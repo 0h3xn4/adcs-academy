@@ -98,6 +98,7 @@ def test_a_cone_is_not_a_comb():
     def cost(ipa, heard):
         return phones.compare(phones.wanted(narrate.STRICT.sub(r"{\1}", ipa)), heard.split())[0]
     assert cost("ðə kˈoʊn", "ð ə k oʊ n") < .5 < cost("ðə kˈoʊn", "ð ə k oʊ m")
+    assert cost("ɪn tˈɛnθs ʌv", "ɪ n t ɛ n θ s ə v") < .5 < cost("ɪn tˈɛnθs ʌv", "ɪ n t ɛ n z ə v")
     assert cost("fˈɪl ðə hˈoʊl", "f ɪ l ð ə h oʊ l") < .5 < narrate.SOUNDS < cost("fˈɪl ðə hˈoʊl", "f ɪ l ð ə h oʊ")
 
 
