@@ -94,6 +94,13 @@ def test_errors_are_not_arrows():
     assert cost("ðə kˈɑːlmən fˈɪltɚ", "ð ə k ɑ m ə n f ɪ l t ɚ") > narrate.SOUNDS
 
 
+def test_a_cone_is_not_a_comb():
+    def cost(ipa, heard):
+        return phones.compare(phones.wanted(narrate.STRICT.sub(r"{\1}", ipa)), heard.split())[0]
+    assert cost("ðə kˈoʊn", "ð ə k oʊ n") < .5 < cost("ðə kˈoʊn", "ð ə k oʊ m")
+    assert cost("fˈɪl ðə hˈoʊl", "f ɪ l ð ə h oʊ l") < .5 < narrate.SOUNDS < cost("fˈɪl ðə hˈoʊl", "f ɪ l ð ə h oʊ")
+
+
 def test_an_incarnation_is_not_an_inclination():
     want = phones.wanted(narrate.STRICT.sub(r"{\1}", "ðə ˌɪnklɪnˈeɪʃən"))
     assert phones.compare(want, "ð ə ɪ n k l ɪ n eɪ ʃ ə n".split()) == (0, [])

@@ -52,6 +52,7 @@ SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to an
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
     "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "ˈɪnklɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
+    "kˈoʊnz?", "hˈoʊlz?",                                                            # cone, hole
     "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
 )) + r")(?![^\s.,?!])")
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
@@ -89,7 +90,7 @@ SYMBOL = re.compile(r"\bltr[A-Za-z]s?(?: ltr[A-Za-z]s?\b)*")
 
 # Words that the voice says better from another spelling, best one first (tested with phones.py on 4 takes each).
 RESPELL = {
-    "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
+    "Xombie": ("Zombie",), "metres": ("meters", "metres"), "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
     "Runge Kutta": ("Runga Kutta", "Roonga Koota", "Runge Kutta"), "Fehlberg": ("Failberg", "Fehlberg"),
     "Lyapunov": ("Lyapunov", "Lya-poonoff"), "chi": ("kai", "chi"), "psi": ("sigh", "sai"), "tau": ("taow", "tau"), "nu": ("new", "nu"), "error": ("errer", "air-er"), "turn": ("tern", "turn"), "Encke": ("Enka", "Enkuh"), "Wahba": ("Wahbah", "Wahba"),
     "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Sholesky"),
