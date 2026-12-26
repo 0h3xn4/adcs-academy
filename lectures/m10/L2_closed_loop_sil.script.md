@@ -90,7 +90,7 @@ Four levels. Position, attitude, rate, and the propellers. The inner ones are fa
 ## hold | Stay where you are
 
 [hold.1 | normal | -]
-Let's go through the levels, from the outside. The first one gets the wanted place and the measured place. The difference is the error. In Module seven, you had the three parts that make something good out of it. P, I, and D.
+Let's look at each level, and we start outside. The first one gets the wanted place and the measured place. The difference is the error. In Module seven, you had the three parts that make something good out of it. P, I, and D.
 
 [hold.2 | normal | -]
 The P part is a spring. The further away you are, the harder it pulls you back. The D part is a brake. It pushes against the speed, so that you don't shoot over the target. And we do that three times. For north, for east, and for down.
@@ -298,4 +298,4 @@ And good enough is a number that you write down before the test. With some margi
 Now it's your turn. In the lesson, you write all of these levels, and the filter, and the loop around them. That's a lot. So test each function alone, before you connect them. And there are the derivations D three and D four.
 
 [recap.6 | normal | -]
-Our pilot lives in Python, on a large computer. It has as much time and as many digits as it wants. The real pilot lives on a chip that's smaller than a fingernail. It has one millisecond for each step, and only about seven digits. In the next lecture, we move there. And we'll see how a clock that counts in tenths of seconds can cost lives.
+Our pilot lives in Python, on a large computer. It has as much time and as many digits as it wants. The real pilot lives on a chip that's smaller than a fingernail. It has one millisecond for each step, and only about seven digits. In the next lecture, we move there. And we'll see how a clock that counts tenths of a second can cost lives.

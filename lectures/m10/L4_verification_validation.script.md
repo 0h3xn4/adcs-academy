@@ -151,7 +151,7 @@ One campaign is one throw of the dice. The number that comes out is itself a bit
 ## spread | What the failures tell you
 
 [spread.1 | normal | Hanson & Beard 2010, §3, p. 19]
-First, the failures. It's tempting to say, only two out of forty, that's not bad, let's go on. But the rule is clear. You look at each failed run, even if you're allowed to have some. A failure shows you a mistake in the simulator, or a weak point in your design. Both are a present.
+First, the failures. It's tempting to say, only two out of forty, that's not bad, let's go on. But the rule is clear. You look at each failed run, even if you're allowed to have some. A failure shows you a mistake in the simulator, or a weak point in your design. Both are a gift.
 
 [spread.2 | normal | Hanson & Beard 2010, §4.5, p. 29]
 For that, you must be able to run exactly this flight again. The dice of a computer aren't real dice. They start with a number, the seed. The same seed gives the same dice, each time. So write down the seed, and you can bring back flight number seventeen whenever you like, and look inside.

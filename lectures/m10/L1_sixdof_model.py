@@ -460,10 +460,10 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
 
     # ============================================================ 5 - slide
     def p_slide_1(self, t):
-        self.show([], rt=.1)
+        self.show([FadeIn(self.drone((4.4, .5), 0, .7))], rt=.4)
         t.at("A car has wheels", FadeIn(self.side_car((-4.4, .6), .9)), FadeIn(T("wheels", -4.4, -.8, 44, GREY_A)))
         t.at("a boat has a rudder", FadeIn(self.boat((0, .6), 1.4)), FadeIn(T("a rudder", 0, -.8, 44, GREY_A)))
-        t.at("What does a drone have", FadeIn(self.drone((4.4, .5), 0, .7)), FadeIn(T("?", 4.4, -.8, 70, EST)))
+        t.at("What does a drone have", FadeIn(T("?", 4.4, -.8, 70, EST)))
 
     def p_slide_2(self, t):
         o = (-3.2, -.8)
