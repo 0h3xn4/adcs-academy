@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+The hardware track has its own nine videos (owner, 2026-12-26).
+
+### Added
+
+- **Nine videos for the hardware track** (`lectures/h01/`): the parts of the
+  drone, the safety rules, and then each lab step by step, from the first
+  sensor data to the autonomous landing. Same narrator and same standard as
+  the lectures. Each script has a claims table with its sources. The videos
+  show no code and no answers. A curve that is not measured is marked.
+- The desktop app and the phone app have a group for these videos in the
+  Lectures tab. A module with a drone lab links to its video.
+
+### Changed
+
+- Module 9 lab: the range sensor needs a light floor and sees a cone, not a
+  thin beam (data sheet). Module 6 lab: the debug probe is optional.
+- Hardware guide: newer KV value of the Meteor75 Pro motors, and the 19 m/s
+  limit for privately built drones under 250 g.
+
 ## [0.23.0] - 2026-12-26
 
 All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:
@@ -29,14 +50,6 @@ All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:
   matrices are said right, and speaks a sentence with a problem again.
 - `lectures/pipeline/listen.py` listens to the finished narration with a
   speech recogniser and names the sentences that it does not understand.
-- **Scripts for a hardware series** (`lectures/h01/`, owner,
-  2026-12-26): nine videos for the drone track, from the parts and the
-  safety rules to the autonomous landing. Each script has a claims table
-  with its sources. The videos follow later.
-- Module 9 lab: the range sensor needs a light floor and sees a cone, not a
-  thin beam (data sheet). Module 6 lab: the debug probe is optional.
-  Hardware guide: newer KV value of the Meteor75 Pro motors, and the 19 m/s
-  limit for privately built drones under 250 g.
 
 ### Changed
 
