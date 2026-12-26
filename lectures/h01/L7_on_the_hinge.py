@@ -56,7 +56,7 @@ assert abs(DP[3][-1]) < .01 and DP[4][-1] > .5                                  
 
 
 class Lecture(HardwarePictures, DronePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {"open.2": "first: not flying", "open.3": "why all of that?", "wake.5": "a small trap", "signs.7": "one wrong sign?", "door.3": "how to weigh the inertia?", "inner.3": "why not the full numbers?", "inner.7": "it sounds rough",
+    LEADS = {"differ.6": "you have found the reason", "open.2": "first: not flying", "open.3": "why all of that?", "wake.5": "a small trap", "signs.7": "one wrong sign?", "door.3": "how to weigh the inertia?", "inner.3": "why not the full numbers?", "inner.7": "it sounds rough",
              "hold.4": "what will it do?", "ball.3": "the pencil and the lamp", "differ.3": "always too late", "string.4": "is the controller bad?", "signs.4": "how do you see it?"}
 
     # ------------------------------------------------------------------ helpers
@@ -513,7 +513,7 @@ class Lecture(HardwarePictures, DronePictures, ControlPictures, EstimatePictures
         t.at("it has met reality", FadeIn(T("now you", 4.8, -1.2, 40, GOOD)), FadeIn(T("may trust it", 4.8, -1.8, 40, GOOD)))
 
     def p_differ_7(self, t):
-        self.show([FadeIn(self.dial((-3.6, -1.0), .4, 1.2))], rt=.3)
+        self.show([FadeIn(self.knob((-3.6, .2), .4, 1.7))], rt=.3)
         t.at("until the lines fit", FadeIn(T("turned until it fits", 2.6, 1.4, 46, BAD)))
         t.at("only painted", FadeIn(T("only painted to look right", 2.6, .2, 42, BAD)))
         t.at("the paint comes off", FadeIn(T("next manoeuvre: the paint is off", 2.4, -1.3, 36, GREY_A)))

@@ -45,7 +45,7 @@ for _i in range(1, 300):
 
 
 class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {"open.4": "now you are the forger", "open.3": "not the picture", "open.2": "what must the forger know?", "why.1": "why not the data?", "bricks.8": "why not ten?", "dice.3": "is it the same gyro?", "twenty.2": "is the model bad?",
+    LEADS = {"open.5": "no new hardware", "open.4": "now you are the forger", "open.3": "not the picture", "open.2": "what must the forger know?", "why.1": "why not the data?", "bricks.8": "why not ten?", "dice.3": "is it the same gyro?", "twenty.2": "is the model bad?",
              "judge.7": "may you turn the numbers?", "limits.3": "all for nothing?", "filter.3": "a third effect", "filter.7": "why by hand?", "bricks.5": "what about B?", "judge.3": "what did the forger forget?"}
 
     # ------------------------------------------------------------------ helpers
@@ -413,7 +413,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def p_judge_7(self, t):
         self.show([], rt=.1)
-        t.at("on the right side", FadeIn(self.dial((0, -1.5), .2, .9)))
+        t.at("on the right side", FadeIn(self.knob((0, -1.5), .2, 1.1)))
 
     def p_judge_8(self, t):
         self.show([], rt=.1)

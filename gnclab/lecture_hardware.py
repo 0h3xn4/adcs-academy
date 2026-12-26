@@ -223,6 +223,13 @@ class HardwarePictures:
         """The mark on every curve that looks like a measurement and is not one."""
         return self.tag(s, at, GREY_B, 30)
 
+    def knob(self, at, share, k=1.0, color=KEY):
+        """A knob with a pointer. share: how far it is turned, 0 to 1."""
+        q = np.radians(225 - 270 * share)
+        g = VGroup(*[_rod((.78 * np.cos(p), .78 * np.sin(p)), (.98 * np.cos(p), .98 * np.sin(p)), GREY_B, 5) for p in np.radians(225 - 27 * np.arange(11))],
+                   Circle(.65, color=WHITE, stroke_width=5, fill_color="#3a424f", fill_opacity=1), _rod((.1 * np.cos(q), .1 * np.sin(q)), (.55 * np.cos(q), .55 * np.sin(q)), color, 10))
+        return _put(g, at, k)
+
     def tick(self, at, k=1.0, color=GOOD):
         p = pic(at)
         return ok(VMobject(color=color, stroke_width=13 * k).set_points_as_corners([p + k * np.array([-.3, .02, 0]), p + k * np.array([-.08, -.22, 0]), p + k * np.array([.36, .32, 0])]))
