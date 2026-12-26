@@ -670,6 +670,8 @@ function moduleBlock(mod) {
         el("button", { type: "button", "aria-label": "Drill the module " + mod.id, onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
         el("button", { type: "button", "aria-label": "Interview questions " + mod.id, onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
         mod.hardware ? modNamed(labLink(mod.hardware, "Drone lab"), "Drone lab " + mod.id) : null,
+        ...mod.drone_videos.map((v) => el("button", { type: "button", "aria-label": "Drone video " + v.title + " " + mod.id,
+                                                      onclick: () => watchLecture(v.id) }, "Drone video: " + v.title)),
       ]),
       el("span", { class: "muted small" }, "Offline, 10 questions; " + mod.exam.pass_mark + "/10 opens the next module"),
       mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null));
@@ -720,9 +722,10 @@ function showContinue() {
   const box = document.getElementById("continue");
   const last = prefs.last;
   const hit = last && allLessons().find(({ lesson }) => lesson.id === last.id);
-  box.hidden = !hit;
-  if (!hit) return;
-  const { mod, lesson } = hit;
+  const series = last && !hit && last.kind === "lecture";       // a hardware video: it has no lesson
+  box.hidden = !hit && !series;
+  if (box.hidden) return;
+  const { mod, lesson } = hit || { lesson: { id: last.id, title: last.id.startsWith("h01.") ? "(hardware project)" : "" } };
   let label, where, go;
   if (last.kind === "lecture") {
     const at = prefs.lecture_positions[lesson.id];
@@ -879,8 +882,9 @@ async function load() {
 // JupyterLab tab it opens from the lesson bar ("Course"): JupyterLab has its own left bar, and
 // at 800 px both do not fit. The selected module is the one that Home shows.
 
-let selectedModule = null, moduleChosen = false;
+let selectedModule = null, moduleChosen = false, selectedSeries = null;
 let lectureMarks = null;   // lecture id -> {downloaded}, from /gnclab/api/lectures (null: not known)
+let lectureSeries = [];    // the groups of videos that belong to no module (the hardware project)
 
 function pickModule() {
   if (!overview) return null;
@@ -982,11 +986,30 @@ function renderTree() {
          l.title, mark ? el("span", { class: "small mark" }, mark) : null));
     })) : null;
     return el("li", { class: "tree-module" }, head, lessons);
-  }));
+  }), ...(lectures ? lectureSeries.map((g) => seriesItem(g, here)) : []));
   if (focused) {
     const again = list.querySelector('[data-id="' + focused + '"]');
     if (again) again.focus();
   }
+}
+
+// A series of videos without lessons (the hardware project): only in the Lectures tab.
+function seriesItem(group, here) {
+  const open = group.id === selectedSeries || (here && here.startsWith(group.id + "."));
+  const watched = group.lectures.filter((l) => prefs.lectures_watched.includes(l.id)).length;
+  const head = el("button", {
+    type: "button", class: "tree-mod", "aria-expanded": String(Boolean(open)), "data-id": group.id,
+    onclick: () => { selectedSeries = open && selectedSeries === group.id ? null : group.id; renderTree(); },
+  }, el("span", { class: "tree-id" }, group.id), " ", el("span", { class: "tree-title" }, group.title),
+     el("span", { class: "tree-meta muted small" }, watched + "/" + group.lectures.length + " watched"));
+  const videos = open ? el("ul", { class: "tree-lessons" }, ...group.lectures.map((l) => {
+    const mark = [prefs.lectures_watched.includes(l.id) ? " · ✓ watched" : "", l.downloaded ? " · offline" : ""].join("");
+    return el("li", {}, el("button", {
+      type: "button", class: "tree-lesson", "data-id": l.id, "aria-current": l.id === here ? "location" : null,
+      onclick: () => openLecture(l.id),
+    }, el("span", { class: "tree-id" }, l.id.split(".")[1]), " ", l.title, mark ? el("span", { class: "small mark" }, mark) : null));
+  })) : null;
+  return el("li", { class: "tree-module" }, head, videos);
 }
 
 function showModule() {
@@ -1055,6 +1078,7 @@ async function loadLectures() {
   let mods;
   try { mods = await call("lectures"); } catch (e) { lectureMarks = null; renderTree(); return; }
   lectureMarks = Object.fromEntries(mods.flatMap((m) => m.lectures.map((l) => [l.id, { downloaded: l.downloaded }])));
+  lectureSeries = overview ? mods.filter((g) => !overview.modules.some((m) => m.id === g.id)) : [];
   renderTree();
 }
 
