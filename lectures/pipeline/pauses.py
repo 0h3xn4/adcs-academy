@@ -14,9 +14,13 @@ SR = 24000
 HOP = SR // 200                   # 5 ms
 QUIET = -58.0                     # dBFS: below this level a sound has ended (speech is at -21)
 BURST = -46.0                     # "t" and "k" end, and "st" begins, with a closed mouth between two sounds: a louder
-RELEASE, HISS = 4, 8              # sound next to it belongs to the word, if it lasts so many frames (a click is shorter)
+RELEASE, HISS = 4, 3              # sound next to it belongs to the word, if it lasts so many frames (a click is shorter;
+                                  # the click at the start of a reading is gone already, see unclick)
 CLEAR, SOUND = -36.0, 5           # only speech is louder than this for so many frames, no breath and no click
 FADE_OUT, FADE_IN = 0.09, 0.02    # s
+SILENT, TICK = -55.0, -42.0      # a tick after a pause: from silence to above this level
+WEAK = -25.0                      # a first word fainter than this is no word (speech is at -21)
+CLICK = -50.0                     # a reading that starts louder than this starts with a click
 LOOK = 0.32                       # s; a sound begins or ends within this time from its middle
 
 
@@ -25,6 +29,31 @@ def levels(a: np.ndarray) -> np.ndarray:
     n = len(a) // HOP
     e = (a[:n * HOP].reshape(n, HOP) ** 2).mean(1) if n else np.zeros(0)
     return 10 * np.log10((e + np.append(e[1:], e[-1:])) / 2 + 1e-12)
+
+
+def unclick(a: np.ndarray) -> np.ndarray:
+    """A reading without the click at its very start.
+
+    The sound model needs about 20 ms to swing in: most readings begin with a loud click, then it is quiet
+    for a moment, then the first word begins. Everything before that quiet moment goes."""
+    n = SR // 400                                        # 2.5 ms
+    if len(a) < 40 * n:
+        return a
+    e = (a[:40 * n].reshape(-1, n) ** 2).mean(1)
+    db = 10 * np.log10(np.convolve(e, np.ones(3) / 3, "same") + 1e-12)
+    click = 10 * np.log10(e[:6].max() + 1e-12)
+    if click < CLICK:
+        return a
+    dip = 4 + int(np.argmin(db[4:28]))                   # 10 to 70 ms
+    for k in range(4, dip):                              # the first quiet moment, if a short word ("it") follows
+        if db[k] < click - 12 and db[k] == db[k - 1:k + 3].min() and db[k:dip].max() > db[k] + 8:
+            dip = k
+            break
+    p, q = (dip * n, 2 * n) if db[dip] < click - 10 else (8 * n, 8 * n)     # no quiet moment: 20 ms, then 20 ms softly
+    a = a.copy()
+    a[:p] = 0
+    a[p:p + q] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(q, dtype=np.float32) / q)
+    return a
 
 
 def _quiet_from(db: np.ndarray, i: int, stop: int, step: int, least: int) -> int | None:
@@ -90,6 +119,73 @@ def edges(a: np.ndarray, words: list[tuple[float, float]], before: float = 0.0, 
     db = levels(a)
     return (sound_start(db, words[0][0] + 0.04, before),
             sound_end(db, words[-1][1] - 0.08, len(a) / SR if after is None else after))
+
+
+def sharp_starts(a: np.ndarray) -> list[tuple[int, int]]:
+    """Where a pause ends with a tick: full level within 10 ms, quiet again within 45 ms, then louder.
+    Sample of the start and of the quiet moment after it."""
+    n = SR // 400                                        # 2.5 ms
+    e = (a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1)
+    db = 10 * np.log10(np.convolve(e, np.ones(3) / 3, "same") + 1e-12) if len(e) > 3 else np.zeros(0)
+    edge = np.diff(np.concatenate([[0], (db > SILENT).astype(int), [0]]))
+    out, end = [], -99
+    for p, q in zip(np.flatnonzero(edge == 1), np.flatnonzero(edge == -1)):
+        before, end = p - end, q
+        if before < 24 or p + 40 > len(db):              # 60 ms of silence before it
+            continue
+        top = p + int(np.argmax(db[p:p + 5]))
+        dip = top + 1 + int(np.argmin(db[top + 1:p + 19]))
+        if db[top] > TICK and db[top] - db[dip] >= 14 and db[dip:dip + 60].max() > db[dip] + 10:
+            out.append((int(max(0, p - 2)) * n, int(dip) * n))
+    return out
+
+
+def ticks(a: np.ndarray, starts: list[tuple[float, bool]]) -> tuple[list[tuple[int, int]], list[int]]:
+    """The ticks before words, and the words that are hardly more than a tick (narrate.py speaks them again).
+
+    starts: when each word starts (s), and whether it begins with a sound that is a burst itself
+    ("p", "t", "k", "b", "d", "g"): that burst is no tick."""
+    found, swallowed = [], []
+    for p, q in sharp_starts(a):
+        k = min(range(len(starts)), key=lambda k: abs(starts[k][0] - p / SR))
+        if starts[k][1] or abs(starts[k][0] - p / SR) > 0.12:
+            continue
+        if k + 1 < len(starts) and starts[k + 1][0] - p / SR < 0.13:
+            swallowed.append(k)
+        else:
+            found.append((p, q))
+    return found, swallowed
+
+
+def weak_start(a: np.ndarray, starts: list[tuple[float, bool]]) -> bool:
+    """Is the first word of a sentence so short and faint that it sounds like a tick? starts: see ticks()."""
+    a = np.concatenate([np.zeros(SR // 10, np.float32), a])
+    starts = [(t + 0.1, burst) for t, burst in starts]
+    if 0 not in ticks(a, starts)[1]:
+        return False
+    p = next(p for p, _ in sharp_starts(a) if abs(p / SR - starts[0][0]) <= 0.12)
+    return bool(levels(a[p:p + SR // 20]).max() < WEAK)
+
+
+def soften(a: np.ndarray, starts: list[tuple[float, bool]]) -> np.ndarray:
+    """The sound without the ticks before words, and without faint noises in the middle of a pause."""
+    a, n = a.copy(), SR // 400
+    for p, q in ticks(a, starts)[0]:
+        a[p:q] *= 0.05
+        a[q:q + 2 * n] *= np.linspace(0.05, 1, 2 * n, dtype=np.float32)
+    db = 10 * np.log10((a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-12)
+    edge = np.diff(np.concatenate([[0], (db > -68).astype(int), [0]]))
+    runs = list(zip(np.flatnonzero(edge == 1), np.flatnonzero(edge == -1)))
+    joined = []
+    for p, q in runs:                                    # sounds with less than 90 ms between them belong together
+        if joined and p - joined[-1][1] < 36:
+            joined[-1][1] = q
+        else:
+            joined.append([p, q])
+    for p, q in joined:
+        if db[p:q].max() < TICK + 4:                     # no speech: a breath or a noise of the lips
+            a[max(0, p - 1) * n:(q + 1) * n] *= 0.03
+    return a
 
 
 def fade(a: np.ndarray, first: float, last: float) -> np.ndarray:
