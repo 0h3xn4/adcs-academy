@@ -22,7 +22,7 @@ R_ = np.random.default_rng(12)
 
 
 class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {"port.1": "a classic mistake", "open.2": "ask the translator?", "compass.3": "a wire next to the compass", "compass.8": "without a compass?", "desk.4": "are 7 digits enough?", "port.4": "what do you gain?",
+    LEADS = {"compass.2": "why a compass at all?", "port.1": "a classic mistake", "open.2": "ask the translator?", "compass.3": "a wire next to the compass", "compass.8": "without a compass?", "desk.4": "are 7 digits enough?", "port.4": "what do you gain?",
              "three.4": "the chip is different", "three.6": "the other way round", "live.3": "why keep the raw data?", "budget.4": "only 30 %?", "budget.7": "why so many times?", "budget.10": "a faster chip?", "trust.2": "a mistake in the letter?"}
 
     # ------------------------------------------------------------------ helpers
@@ -38,7 +38,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def needle(self, at, deg=0.0, k=1.0):
         """A compass; the needle is turned to the right by deg."""
-        g = VGroup(Circle(1.1, color=WHITE, stroke_width=7, fill_color=DARK, fill_opacity=1), txt("N", 34, GREY_A).move_to([0, .83, 0]))
+        g = VGroup(Circle(1.1, color=WHITE, stroke_width=7, fill_color=DARK, fill_opacity=1), txt("N", 38, GREY_A).move_to([0, .83, 0]))
         q = VGroup(Polygon([-.15, 0, 0], [.15, 0, 0], [0, .62, 0], stroke_width=0, fill_color=BAD, fill_opacity=1), Polygon([-.15, 0, 0], [.15, 0, 0], [0, -.62, 0], stroke_width=0, fill_color=GREY_B, fill_opacity=1)).rotate(-np.radians(deg), about_point=ORIGIN)
         return ok(VGroup(g, q).scale(k, about_point=ORIGIN).shift(pic(at)))
 
@@ -508,7 +508,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("Put the drone on a table", FadeIn(m), rt=.3)
         t.at("by ninety degrees", self.go(m, lambda a: self.whoop((-3.6 + 1.6 * a, -1.4 + .75 * a), .9, 90 * a, props=False)), FadeIn(tex(r"90^\circ\ ?", size=80, color=KEY).move_to([3.6, 1.0, 0])), rt=1.6)
         t.at("Turn it back", self.go(m, lambda a: self.whoop((-2.0 - 1.6 * a, -.65 - .75 * a), .9, 90 - 90 * a, props=False)), FadeIn(tex(r"0^\circ\ ?", size=80, color=GOOD).move_to([3.6, -.3, 0])), rt=1.6)
-        t.at("the wrong way round", FadeIn(T("finds a wrong mounting", 3.6, -1.2, 40, BAD)))
+        t.at("the wrong way round", FadeIn(T("finds a wrong mounting", 3.6, -1.2, 36, BAD)))
 
     def p_trust_5(self, t):
         self.show([FadeIn(self.floor(-2.4))], rt=.3)
