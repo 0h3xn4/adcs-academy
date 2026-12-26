@@ -173,9 +173,9 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_open_3(self, t):
         rng = np.random.default_rng(4)
-        self.show([], rt=.1)
         n = VGroup(*[self.mono(f"{q:.0f}", -4.0 + 1.35 * (i % 4) - .7, 1.6 - .75 * (i // 4), 36, CLOUD) for i, q in enumerate(rng.integers(700, 1900, 20))])
-        t.at("just more of them", FadeIn(n))
+        self.show([FadeIn(n[:8])], rt=.4)
+        t.at("just more of them", FadeIn(n[8:]))
         t.at("squeeze ten metres", FadeIn(arrow2([.6, .1, 0], [2.0, .1, 0], WHITE, sw=11, tip=.34)), FadeIn(T("10 m ?", 4.0, .1, 72, EST)))
         t.at("every one of them is wrong", FadeIn(T("every number is wrong", -2.6, -2.5, 44, RED)))
 
