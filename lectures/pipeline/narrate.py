@@ -33,6 +33,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2]), str(Path(__file__).resolve().parent)]
+import pauses  # noqa: E402
 import phones  # noqa: E402
 from gnclab import narration  # noqa: E402
 from gnclab.lecture_script import load_script  # noqa: E402
@@ -247,18 +248,15 @@ def reference(sentence: str) -> str:
 
 # -- one passage ----------------------------------------------------------------
 
-def trim(a: np.ndarray, keep=(0.02, 0.06)) -> np.ndarray:
-    from gnclab.lecture_anim import _fade, trim_silence
-    return _fade(trim_silence(a, SR, -46.0, *keep))
-
-
-def shorten(a: np.ndarray) -> np.ndarray:
-    """No pause inside a sentence longer than LONGEST."""
+def shorten(a: np.ndarray) -> tuple[np.ndarray, list[tuple[float, float]]]:
+    """No pause inside a sentence longer than LONGEST. Also: (time, seconds taken out there)."""
+    out = []
     for p, q in quiet_runs(a)[::-1]:
         if q - p > LONGEST * SR:
             m = int(LONGEST * SR / 2)
             a = np.concatenate([a[:p + m], a[q - m:]])
-    return a
+            out.append(((p + m) / SR, (q - p - 2 * m) / SR))
+    return a, out[::-1]
 
 
 def level(a: np.ndarray) -> np.ndarray:
@@ -306,7 +304,7 @@ class Take:
 
     def __init__(self, text, a, words, cost, problems, of, before=0.0, after=0.0):
         self.text, self.a, self.words, self.cost, self.problems = text, a, words, cost, problems
-        self.of, self.before, self.after = of, before, after          # its reading; silence at both ends
+        self.of, self.before, self.after = of, before, after          # its reading; pause at both ends
 
     def beats(self, other: "Take | None") -> bool:
         return other is None or (bool(self.problems), self.cost) < (bool(other.problems), other.cost)
@@ -355,19 +353,25 @@ class Studio:
             if q - p < 0.1 * SR:
                 out.append(Take(s, whole, [], 99.0, ["not spoken"], of))
                 continue
-            clip = shorten(trim(whole))
-            start = max(0.0, int(np.argmax(np.abs(whole) > 0.012)) / SR - 0.02)
-            mine = [(x, t - p / SR - start) for x, t in heard if p <= t * SR < q]
+            mine = [(x, t - p / SR) for x, t in heard if p <= t * SR < q]
             cost, errors = phones.compare(w, [x for x, _ in mine])
+            clip, start, end = pauses.clean(whole, word_times(self.lexicon, s, mine, len(whole) / SR))
+            first, last = max(0.0, start - pauses.FADE_IN), min(len(whole) / SR, end + pauses.FADE_OUT)
+            clip, short = shorten(clip[int(first * SR):int(last * SR)])
+            if len(clip) < 0.1 * SR:
+                out.append(Take(s, whole, [], 99.0, ["not spoken"], of))
+                continue
+            mine = [(n, t - first) for n, t in mine]
+            mine = [(n, t - sum(d for at, d in short if t > at)) for n, t in mine]
             probs = [x for x in clip_signal_checks(np.concatenate([pad, clip, pad]), SR) if "abrupt" not in x]      # the edges are faded
             if cost > SOUNDS and (cost > SHARE * len(w) or any("*" in e for e in errors)):
                 probs.append(f"sounds {cost:.1f}: " + " ".join(errors))
-            out.append(Take(s, clip, word_times(self.lexicon, s, mine, len(clip) / SR), cost, probs, of, start, max(0.0, (len(whole) - len(clip)) / SR - start)))
+            out.append(Take(s, clip, word_times(self.lexicon, s, mine, len(clip) / SR), cost, probs, of, first, len(whole) / SR - last))
         return out
 
     def _file(self, text: str) -> Path:
         no = [self.rejected.get(s, []) for s in split_sentences(text)]
-        key = f"b4|{no if any(no) else ''}|{self.tag}|{SPELL}|{WHOLE}|{ALONE}|{TAKES}|{SOUNDS}|{SHARE}|{LONGEST}|{LEVEL}|{self.lexicon.phonemes(spoken_text(text))}|{written(text)}"
+        key = f"b5|{no if any(no) else ''}|{self.tag}|{SPELL}|{WHOLE}|{ALONE}|{TAKES}|{SOUNDS}|{SHARE}|{LONGEST}|{LEVEL}|{self.lexicon.phonemes(spoken_text(text))}|{written(text)}"
         return self.cache / f"{hashlib.sha1(key.encode()).hexdigest()[:16]}.npz"
 
     def speak(self, texts: list[str]) -> None:
