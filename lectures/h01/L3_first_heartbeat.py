@@ -534,9 +534,9 @@ class Lecture(HardwarePictures, DronePictures, ControlPictures, EstimatePictures
 
     def p_axes_7(self, t):
         self.show([], rt=.1)
-        t.at("the nose down", FadeIn(self.nose_board((-4.4, .9), 180)), FadeIn(T("nose down", -4.4, -.5, 40)), rt=.6)
-        t.at("the right side down", FadeIn(self.nose_board((0, .9), 90)), FadeIn(T("right side down", 0, -.5, 40)), rt=.6)
-        t.at("upside down", FadeIn(self.side_board((4.4, .9), 180, .8)), FadeIn(T("upside down", 4.4, -.5, 40)), rt=.6)
+        t.at("the nose down", FadeIn(self.nose_board((-4.4, 1.2), 180)), FadeIn(T("nose down", -4.4, -.5, 40)), rt=.6)
+        t.at("the right side down", FadeIn(self.nose_board((0, 1.2), 90)), FadeIn(T("right side down", 0, -.5, 40)), rt=.6)
+        t.at("upside down", FadeIn(self.side_board((4.4, 1.2), 180, .8)), FadeIn(T("upside down", 4.4, -.5, 40)), rt=.6)
         t.at("you write on paper", FadeIn(self.card(["my forecast: axis, sign"], (0, -1.65, 0), 6.0, 42, KEY)))
         t.at("only then do you", FadeIn(T("then look", 0, -2.75, 46, GOOD)))
 

@@ -114,7 +114,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("sleep in its box", FadeIn(T("the drone sleeps", 0, -2.2, 46, GREY_A)))
 
     def p_open_6(self, t):
-        self.show([], rt=.1)
+        self.show([FadeIn(T("what is it good for?", 0, 2.4, 44, GREY_A))], rt=.3)
         t.at("your filter comes", FadeIn(self.block("", (-2.6, .2), KEY, 6.2, 3.4)), FadeIn(T("filter", -4.6, 1.4, 48, KEY)))
         t.at("a small picture of the gyro", FadeIn(self.picture_((-1.8, -.2), .9, 1)), FadeIn(T("gyro", -4.4, -.2, 44, SENSE)))
         t.at("it won't tell you", FadeIn(T("wrong picture:", 3.9, 1.2, 42, BAD)), FadeIn(T("wrong filter", 3.9, .5, 42, BAD)))

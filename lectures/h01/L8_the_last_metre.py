@@ -402,7 +402,7 @@ class Lecture(HardwarePictures, LandingPictures, ControlPictures, EstimatePictur
         self.show([FadeIn(g), FadeIn(self.fake((-1.0, 2.5))), FadeIn(m), FadeIn(self.floor(-2.35, 1.6, 5.4))], rt=.3)
         t.at("Slowly at first", Create(self.curve(P, x, 1.2 - .025 * G0 * x * x, BAD, 9), rate_func=linear), self.go(m, lambda a: self.whoop((3.4, 1.7 - 3.65 * a * a), .8)), rt=3.0)
         t.at("after a bit more than two seconds", FadeIn(T("2.2 s", -.2, -1.5, 48, BAD)))
-        t.at("cannot hold a height", FadeIn(T("thrust alone holds no height", -3.2, -2.85, 40, KEY)))
+        t.at("cannot hold a height", FadeIn(T("thrust alone holds no height", 3.1, 1.6, 38, KEY)))
 
     def hits(self, bad=2, seed=8):
         """A hundred touchdown speeds in cm/s: an example."""
