@@ -1,6 +1,6 @@
 # h01.L1 Meet the drone: claims table
 
-Script: `h01.L1_meet_the_drone.script.md` (92 passages, 55 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L1_meet_the_drone.script.md` (92 passages, 55 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

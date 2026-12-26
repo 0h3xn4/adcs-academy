@@ -1,6 +1,6 @@
 # h01.L7 On the hinge: claims table
 
-Script: `h01.L7_on_the_hinge.script.md` (76 passages, 55 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L7_on_the_hinge.script.md` (76 passages, 55 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

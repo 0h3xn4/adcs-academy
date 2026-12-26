@@ -26,13 +26,13 @@ By the end, you'll know the whole path of one measurement. You'll know what an i
 ## time | Why the time matters
 
 [time.1 | normal | -]
-Let's begin with the clock, because everything in this lab turns around it. Imagine that you sit in a car, and you can't see out. You can only see the speed. Every now and then, somebody calls out a number. Fifty. Fifty. Eighty.
+Let's begin with the clock, because everything in this lab turns around it. Imagine that you sit in a car, and you cannot see out. You can only see the speed. Every now and then, somebody calls out a number. Fifty. Fifty. Eighty.
 
 [time.2 | question | -]
 How far have you travelled?
 
 [time.3 | normal | -]
-You can't say. You know how fast you were, but nobody told you how long. Fifty for one minute is something else than fifty for one hour. A speed without a time is worth nothing.
+You cannot say. You know how fast you were, but nobody told you how long. Fifty for one minute is something else than fifty for one hour. A speed without a time is worth nothing.
 
 [time.4 | normal | Kok et al. 2017, §3.5, p. 26, Eq. (3.57)]
 It's the same with a gyro. It gives you a rate, so a turning speed. What you want is an angle. So you multiply the rate by the time between two samples, and you add up all the small pieces. If the time is wrong, the angle is wrong.
@@ -142,7 +142,7 @@ Imagine that you're waiting for a parcel. You could go to the door every ten sec
 Our chip has such a bell. It's called an interrupt. The sensor has one extra line, and when a new measurement is ready, it pulls on this line. The chip drops whatever it's doing. It runs a small piece of your code. And then it goes back to its book, exactly to the word where it stopped.
 
 [bell.4 | normal | -]
-But the bell isn't the same as opening the door. You have to stand up, and walk there. The chip needs a moment, too, before your code really begins. That's called the latency. And if it was just busy with something that can't be interrupted, it takes a little longer.
+But the bell isn't the same as opening the door. You have to stand up, and walk there. The chip needs a moment, too, before your code really begins. That's called the latency. And if it was just busy with something that cannot be interrupted, it takes a little longer.
 
 [bell.5 | normal | labs, Module 3, task 4]
 What do you do when you're at the door? There are two things to do. You look at the clock, and you write down the time. And you take the parcel, so you read all the values of the sensor, in one go. The lab tells you exactly in which order. The clock comes first.
@@ -159,7 +159,7 @@ For the clock, you take one of the timers of the chip. It counts one million ste
 [bell.9 | key | -]
 The sensor rings, and the chip comes. First you look at the clock, then you read all the values at once. And you keep the work at the door short.
 
-## pack | A letter that can't lie
+## pack | A letter that cannot lie
 
 [pack.1 | normal | -]
 Now there's a measurement, with a time, in the memory of the chip. It has to go through the cable to your computer. That sounds simple. But let's ask what could go wrong on the way.
@@ -183,7 +183,7 @@ You notice it by the page numbers. After page forty one comes page forty three. 
 There's one more part. The bell rings every millisecond, but the cable is sometimes busy. So the letters go into a waiting line. New ones come in at the back, and the cable takes them from the front. When the end of the memory is reached, the line goes on at the beginning. So it's called a ring buffer.
 
 [pack.8 | normal | labs, Module 3, task 5]
-If the cable is busy for too long, the ring is full. And then something has to be thrown away. You can't always prevent it. But you must count it. Once per second, the board sends a small report, so many letters were lost. The best number is zero. But an honest three is better than a silent zero.
+If the cable is busy for too long, the ring is full. And then something has to be thrown away. You cannot always prevent it. But you must count it. Once per second, the board sends a small report, so many letters were lost. The best number is zero. But an honest three is better than a silent zero.
 
 [pack.9 | normal | labs, Module 3, task 6]
 On the other side, there's a small program in Python. It finds the beginning of each letter, it checks the counter and the checksum, and it writes everything to a file, just as it came. Only later, in a second step, does it turn the raw numbers into radians per second. Then you can fix a mistake in the second step, and you don't have to measure again.
@@ -267,7 +267,7 @@ How large may this bias be? For our sensor, the maker allows about half a degree
 Half a degree, times sixty. That's thirty degrees. After one minute on the table, your drone would believe that it's leaning by thirty degrees, and it hasn't moved at all. And that explains the phone, too.
 
 [still.5 | normal | Kok et al. 2017, §2.4, p. 12, Example 2.3]
-Then you look at the accelerometer. Take the average of all three axes, and calculate the length of this arrow. It should be close to nine point eight one. If one of the flat axes isn't zero, there are two possible reasons. The sensor has a bias, or your desk isn't level. From this one test, you can't tell which.
+Then you look at the accelerometer. Take the average of all three axes, and calculate the length of this arrow. It should be close to nine point eight one. If one of the flat axes isn't zero, there are two possible reasons. The sensor has a bias, or your desk isn't level. From this one test, you cannot tell which.
 
 [still.6 | normal | labs, Module 3, "Acceptance criteria"; Vallado, 4th ed., p. 141, Eq. (3-12)]
 The lab allows two percent. You could ask, why not less? One reason is the Earth itself. It pulls with nine point seven eight at the equator, and with nine point eight three at the poles. So nine point eight one isn't a law of nature. It's a good number for the middle.

@@ -64,13 +64,13 @@ The time, and the wires. On your computer, the world waited politely until the c
 Let's calculate it. You pack all the sensor values into one message, forty bytes long. Your serial line sends about one hundred and fifteen thousand bits per second. That sounds like a lot. Is it?
 
 [dream.6 | normal | -]
-Each byte needs ten bits on the wire. So one message takes three and a half thousandths of a second. If your loop runs a thousand times per second, it's already over three rounds late. And the answer still has to come back. So you either need a faster line, or you do something clever.
+Each byte needs ten bits on the wire. So one message takes three and a half milliseconds. If your loop runs a thousand times per second, it's already over three rounds late. And the answer still has to come back. So you either need a faster line, or you do something clever.
 
 [dream.7 | normal | labs, Module 10, "Stage 2"]
 The clever way is this. The world waits. The computer sends one step, and it only goes on when the answer is there. Then your flight takes longer than a real one, but no step gets lost. It's like a game of chess by post. Slow, but correct.
 
 [dream.8 | normal | labs, Module 10, "Stage 2"]
-In each message, there's also a number that counts up, and a checksum. With the number, you see if one is missing. With the checksum, you see if one is broken. You know both of them from your diary in the third video. One lost message that you can't explain is one too many.
+In each message, there's also a number that counts up, and a checksum. With the number, you see if one is missing. With the checksum, you see if one is broken. You know both of them from your diary in the third video. One lost message that you cannot explain is one too many.
 
 [dream.9 | normal | labs, Module 10, "Stage 2"]
 And you measure how long a message takes, there and back. You take this delay, and put it into your simulation on the computer. Then you fly the same flights in both worlds, with the same dice. If they agree, you know something new. Your code can live with the real timing.
@@ -90,7 +90,7 @@ The real board flies in a calculated world. That tests the timing, the cable, an
 And that's why we now need a kitchen scale. Your model says, with this command, a motor pushes this hard. But who has told your model that? Up to now, it was a number from a page, or a guess. Now you weigh it.
 
 [weigh.2 | normal | labs, Module 10, "Stage 3" and "Safety rules"]
-The frame is clamped to a stand, so that it can't fly away. Really clamped, with screws. Then the propellers go on, and you put on the glasses. Nobody stands beside the propellers, because that's where a broken piece would fly. And the scale shows you how hard the arm pulls or pushes.
+The frame is clamped to a stand, so that it cannot fly away. Really clamped, with screws. Then the propellers go on, and you put on the glasses. Nobody stands beside the propellers, because that's where a broken piece would fly. And the scale shows you how hard the arm pulls or pushes.
 
 [weigh.3 | question | -]
 The propeller blows air down. What happens, if this wind hits the plate of your scale?
@@ -131,7 +131,7 @@ The height. The camera only sees an angle. You multiply how fast it changes by t
 And there's a trick that fools the camera. The drone stays exactly in its place, but it leans slowly to the side. What does the camera see?
 
 [place.6 | normal | -]
-The floor moves through the picture. Just as if the drone was flying. At eighty centimetres, a speed of ten centimetres per second looks the same as a turn of seven degrees per second. The camera can't tell the two apart.
+The floor moves through the picture. Just as if the drone was flying. At eighty centimetres, a speed of ten centimetres per second looks the same as a turn of seven degrees per second. The camera cannot tell the two apart.
 
 [place.7 | normal | PX4 Guide, "Optical Flow"]
 But you have a gyro. It knows how fast the drone is turning. So you subtract the turning, and what's left is the real movement. For that, both have to have the right sign, and the same moment in time. You can test it by hand. Turn the drone without moving it, and the speed should stay at zero.
@@ -204,7 +204,7 @@ In the first flights, you still land it yourself, by hand. One new thing per fli
 Why five times in a row? And why not five good ones out of ten?
 
 [fly.8 | normal | labs, Module 10, "Stage 5"; m10.L4]
-Five out of ten means that every second flight goes wrong. In a row means that you can't pick the good ones. But stay honest. You know from the last lecture that five good flights aren't a proof. They only say that the drone isn't very bad. The hundreds of flights at your desk have to say the rest.
+Five out of ten means that every second flight goes wrong. In a row means that you cannot pick the good ones. But stay honest. You know from the last lecture that five good flights aren't a proof. They only say that the drone isn't very bad. The hundreds of flights at your desk have to say the rest.
 
 [fly.9 | normal | labs, Module 10, "Stage 5"]
 And then the whole thing. Take off, hover, land, motors off. Five times, and you haven't touched anything. I'd like to say something wise here. But I think that you'll just stand there, and grin.

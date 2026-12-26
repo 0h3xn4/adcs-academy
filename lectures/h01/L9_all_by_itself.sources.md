@@ -1,6 +1,6 @@
 # h01.L9 All by itself: claims table
 
-Script: `h01.L9_all_by_itself.script.md` (81 passages, 54 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L9_all_by_itself.script.md` (81 passages, 54 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

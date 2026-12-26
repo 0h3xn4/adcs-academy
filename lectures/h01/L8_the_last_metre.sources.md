@@ -1,6 +1,6 @@
 # h01.L8 The last metre: claims table
 
-Script: `h01.L8_the_last_metre.script.md` (84 passages, 56 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L8_the_last_metre.script.md` (84 passages, 56 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

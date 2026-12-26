@@ -32,13 +32,13 @@ Let's begin with an objection. We have three hours of real data. Why don't we ju
 Because the file is only one afternoon. If you test your filter with it a hundred times, you test it a hundred times against the same afternoon. The filter may be good on this one, and bad on the next one. You remember the weather from Module five. One day tells you nothing about a forecast.
 
 [why.3 | normal | -]
-With a model, you can have a thousand afternoons. Each one is different, and each one could have happened. And you can do things that you can't do with the real gyro. You can make it twice as bad, and see what your filter does then.
+With a model, you can have a thousand afternoons. Each one is different, and each one could have happened. And you can do things that you cannot do with the real gyro. You can make it twice as bad, and see what your filter does then.
 
 [why.4 | normal | -]
 And there's a second reason, and it's the more important one. A Kalman filter doesn't want a file. It wants to know, how strong is the noise, and how fast does the zero point wander. It wants two numbers for each axis. A model is just these numbers, and a rule for how to use them.
 
 [why.5 | normal | Chen et al. 2018, §II.B, p. 3]
-What happens if the numbers are wrong? You know both cases from the lecture on honest filters. If you tell the filter that the gyro is better than it is, it gets too sure of itself. If you tell it that the gyro is worse, it gets too scared. And the filter can't notice it on its own.
+What happens if the numbers are wrong? You know both cases from the lecture on honest filters. If you tell the filter that the gyro is better than it is, it gets too sure of itself. If you tell it that the gyro is worse, it gets too scared. And the filter cannot notice it on its own.
 
 [why.6 | key | -]
 A file is one afternoon. A model is the character behind it. The filter needs the character, and not the afternoon.
@@ -99,7 +99,7 @@ Which one gets larger, and which one gets smaller? Both rules are in the text of
 And then the units, once again. Your numbers have a square root of seconds in them, and the simulation wants plain radians per second. The lab says it very clearly. Most of the mistakes in this lab are mistakes with units. Degrees and radians. Hours and seconds. And the root of an hour.
 
 [dice.8 | normal | -]
-Here's a quick test for that. Simulate one minute, only with the first brick. Add up the angle, and do it a few hundred times. With the number from our datasheet, the angles should be spread by about zero point zero two degrees. If you get one degree, or a millionth, you've lost a unit somewhere.
+Here's a quick test for that. Simulate one minute, only with the first brick. Add up the angle, and do it a few hundred times. With the number from our datasheet, the angles should be spread by about zero point zero two degrees. If you get one degree, or almost nothing at all, you've lost a unit somewhere.
 
 [dice.9 | key | labs, Module 5, "Rules" and task 5]
 The numbers N and K belong to the gyro. The strength of each throw depends on them, and also on your time step. If you change the rate and nothing else, you've built another gyro.
@@ -113,7 +113,7 @@ The dice are ready. You make one artificial file, three hours long. You calculat
 Is your model bad?
 
 [twenty.3 | normal | -]
-You can't know that yet. Remember the right side, with only a few windows. There, the curve is wild. If you measured the real gyro again tomorrow, you'd get a different right side, too. So you're comparing one throw of the dice with another one.
+You cannot know that yet. Remember the right side, with only a few windows. There, the curve is wild. If you measured the real gyro again tomorrow, you'd get a different right side, too. So you're comparing one throw of the dice with another one.
 
 [twenty.4 | normal | labs, Module 5, tasks 5 and 6]
 So the lab asks you to do it twenty times. Twenty artificial files, with the same numbers, but each time with new dice. Each one gives a valley. And now you have a bundle of twenty curves. On the left, they lie on top of each other. On the right, they spread out like a broom.
@@ -180,7 +180,7 @@ So was all the work for nothing?
 Not at all. You have a floor now. In flight, the gyro will never be better than on the table. If you see more noise there, you can say how much more, and you know that it comes from the flight. Without the quiet night, you couldn't separate the two.
 
 [limits.5 | normal | labs, Module 5, "Model"]
-And one error was in your file from the start, and the method didn't show it to you. The fixed zero point, when you turn on the gyro. It cancels when you compare neighbours. But it's real, and it's large. For the filter, this means that it can't begin with, the zero point is zero, and I'm sure. It has to begin with, I don't know it yet.
+And one error was in your file from the start, and the method didn't show it to you. The fixed zero point, when you turn on the gyro. It cancels when you compare neighbours. But it's real, and it's large. For the filter, this means that it cannot begin with, the zero point is zero, and I'm sure. It has to begin with, I don't know it yet.
 
 [limits.6 | question | labs, Module 5, task 3]
 There's one more comparison that the lab asks for. You put your three numbers next to the numbers of the datasheet. What if they don't agree?

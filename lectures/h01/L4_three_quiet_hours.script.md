@@ -9,7 +9,7 @@ In India, a group of astronomers sends balloons into the sky. Below the balloon 
 But the box swings and turns. To point the instrument, they have to know which way it looks. For that, they have a tiny motion sensor that weighs a few grams. The flight takes three to four hours. And in all that time, the sensor makes small errors, and they add up.
 
 [open.3 | question | -]
-So what would you do before such a flight? You can't repair anything up there.
+So what would you do before such a flight? You cannot repair anything up there.
 
 [open.4 | normal | Nirmal et al. 2016, §§3.2 and 3.4, pp. 3–5]
 They put the sensor on a heavy, quiet table. They let it do nothing, and they wrote down what it said. And then they used a method that can take the errors apart, one by one. That's exactly what you do in this lab.
@@ -47,7 +47,7 @@ Couldn't we simply take the standard deviation of the whole file? That's one num
 You could, but it tells you nothing about the time. The dog and the walker are in one pot. And there's something worse. If the person walks on and on, the number keeps growing with the length of your file. You measure for one hour, or for three, and you get two different answers for the same gyro.
 
 [mix.8 | key | -]
-A gyro has a fast error and a slow error. You separate them by the time over which you take the average. One single number for the whole file can't do that.
+A gyro has a fast error and a slow error. You separate them by the time over which you take the average. One single number for the whole file cannot do that.
 
 ## allan | Ask the neighbour
 
@@ -55,7 +55,7 @@ A gyro has a fast error and a slow error. You separate them by the time over whi
 The method has a name, the Allan variance. It's about sixty years old, and it wasn't made for gyros at all. It was made for clocks, for the very best clocks that people can build. And it was David Allan who had the idea.
 
 [allan.2 | normal | -]
-A clock that wanders, and a gyro that wanders, are the same problem. You can't compare it with the truth, because nothing in your room is better. So Allan compares it with itself. How different is it from what it was a moment ago?
+A clock that wanders, and a gyro that wanders, are the same problem. You cannot compare it with the truth, because nothing in your room is better. So Allan compares it with itself. How different is it from what it was a moment ago?
 
 [allan.3 | normal | labs, Module 4, "Background"; Malkin 2016, Eq. (6)]
 Let's do it step by step. Choose a window, for example ten seconds. Cut the file into pieces of ten seconds. Take the average of each piece. Now you have a list of averages, one after the other.
@@ -189,7 +189,7 @@ And then you wait. For fifteen minutes, you don't record anything. You let the b
 Why is that necessary? The board doesn't get hot. You can hardly feel it.
 
 [setup.5 | normal | ICM-42688-P datasheet, DS-000347, comparison table]
-But the gyro feels it. Its zero point moves with the temperature. For our sensor, the maker names about five thousandths of a degree per second, for each degree of temperature. If the chip warms up by ten degrees, the zero point moves by zero point zero five.
+But the gyro feels it. Its zero point moves with the temperature. For our sensor, the maker names about zero point zero zero five degrees per second, for each degree of temperature. If the chip warms up by ten degrees, the zero point moves by zero point zero five.
 
 [setup.6 | normal | -]
 Is that much? The bottom of our valley was at about zero point zero zero zero three. So these ten degrees move the zero point by more than a hundred times the thing that you want to measure. You wouldn't see your gyro. You'd see your heating.
@@ -218,7 +218,7 @@ In the curve, this one jump doesn't look like a jump. It makes a clean line with
 How do you protect yourself?
 
 [fool.5 | normal | Greenhall 1987, §II.C, p. 203]
-You look at the data. Not at the curve, but at the plain line over the time. Your eye finds such a jump in one second. The engineer says it in his paper almost in the same way. Look at the raw data first, or you can't trust the conclusion.
+You look at the data. Not at the curve, but at the plain line over the time. Your eye finds such a jump in one second. The engineer says it in his paper almost in the same way. Look at the raw data first, or you cannot trust the conclusion.
 
 [fool.6 | normal | labs, Module 4, task 5; Greenhall 1987, §II.B, p. 203, item (ii)]
 The second warning is about a slow and steady drift. For example, the room gets warmer all night long. Then the zero point moves in one direction, like on a rail. In the curve, that gives a line that goes up, but steeper, with a slope of plus one.
@@ -250,10 +250,10 @@ There's a simple formula for the error bar, and it stands in the lab. For ten wi
 That's why the lab stops at one tenth of the file. With three hours, the longest window is eighteen minutes. The astronomers with the balloon took the same limit. And it's the reason why you need such a long file. Not because of the noise. You'd see the noise after a minute. You need it for the right side.
 
 [sure.6 | normal | labs, Module 4, task 7]
-And if the curve doesn't go up at all, even at eighteen minutes? Then you can't measure K with this file. And that's a result, too. You write down, it's smaller than this. An honest limit is worth more than an invented number.
+And if the curve doesn't go up at all, even at eighteen minutes? Then you cannot measure K with this file. And that's a result, too. You write down, it's smaller than this. An honest limit is worth more than an invented number.
 
 [sure.7 | key | labs, Module 4, tasks 6 and 7]
-The right side stands on only a few windows. So draw the error bars, stop at one tenth of the file, and if you can't see the slope, say so.
+The right side stands on only a few windows. So draw the error bars, stop at one tenth of the file, and if you cannot see the slope, say so.
 
 ## recap | What stays
 

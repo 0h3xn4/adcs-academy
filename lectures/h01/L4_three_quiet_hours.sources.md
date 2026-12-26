@@ -1,6 +1,6 @@
 # h01.L4 Three quiet hours: claims table
 
-Script: `h01.L4_three_quiet_hours.script.md` (84 passages, 50 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L4_three_quiet_hours.script.md` (84 passages, 50 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

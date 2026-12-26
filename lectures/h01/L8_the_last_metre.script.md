@@ -26,13 +26,13 @@ By the end, you'll know how the drone measures its height, and why it needs two 
 On the belly of your drone, there's now a small board. It weighs two grams, and it has two eyes. One of them is a camera for movement, and we leave that one for the next video. The other one measures distance. It looks straight down.
 
 [eye.2 | normal | ST VL53L0X datasheet, DS11555, p. 1]
-How does it do that? It sends out a flash of infrared light, which you can't see. The light hits the floor, and it comes back. And the chip measures how long that took. It's called time of flight. The same idea as with an echo in the mountains, only with light.
+How does it do that? It sends out a flash of infrared light, which you cannot see. The light hits the floor, and it comes back. And the chip measures how long that took. It's called time of flight. The same idea as with an echo in the mountains, only with light.
 
 [eye.3 | question | -]
 From a height of one metre, the light has to go down and up again, so two metres. Light flies three hundred thousand kilometres in one second. How much time does the chip have to measure that?
 
 [eye.4 | normal | -]
-Less than seven billionths of a second. And if you want to know the height to one centimetre, you'd have to see a difference that's another hundred times smaller. That's why one flash isn't enough. The chip sends very many of them, and collects what comes back.
+Less than seven nanoseconds. That's seven, divided by a billion. And if you want to know the height to one centimetre, you'd have to see a difference that's another hundred times smaller. That's why one flash isn't enough. The chip sends very many of them, and collects what comes back.
 
 [eye.5 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
 And that has a consequence. The more light comes back, the better it works. On a white surface, indoors, the maker promises at least one metre and twenty. On a dark grey one, it's only seventy centimetres. The same sensor, only with a different floor.
@@ -99,7 +99,7 @@ The dancing. Say that each height is wrong by three centimetres, once up, once d
 There's a second sensor that knows something about it. The accelerometer. It feels each push, without any delay. If you add up its pushes, you get a speed, and it's wonderfully smooth.
 
 [blend.5 | normal | -]
-But you know this friend from the fourth video. It has a small, constant error. Say, one hundredth of gravity. You add it up twice, and after ten seconds, your height is wrong by five metres. Your drone thinks that it's flying under the roof, and it's lying on the floor.
+But you know this friend from the fourth video. It has a small, constant error. Say, one percent of gravity. You add it up twice, and after ten seconds, your height is wrong by five metres. Your drone thinks that it's flying under the roof, and it's lying on the floor.
 
 [blend.6 | question | -]
 So one of them is right in the long run, but it's nervous. The other one is calm, but it drifts away. Does that remind you of something?
@@ -131,7 +131,7 @@ And you don't make this world too friendly. The eye dances, just as much as the 
 Five percent, that doesn't sound like much. Let's say that your drone wants to stand in the air, and it gets five percent too little. Nobody corrects it. What happens?
 
 [desk.4 | normal | -]
-It sinks. Slowly at first, then faster and faster. From one metre and twenty, it's on the floor after a bit more than two seconds. So thrust alone can't hold a height. Not even a very good guess.
+It sinks. Slowly at first, then faster and faster. From one metre and twenty, it's on the floor after a bit more than two seconds. So thrust alone cannot hold a height. Not even a very good guess.
 
 [desk.5 | normal | labs, Module 9, "Stage 2"]
 Then you let the computer land. Not once, but a hundred times. Each time with a different error, thrown with the dice. And the rule is hard. All hundred of them have to touch down with less than thirty centimetres per second. Not ninety nine.
@@ -262,7 +262,7 @@ Let's go back up once more, and look at the whole way. There's an eye that looks
 At the desk, you've landed a hundred times. Then the drone stood in the air, on its string. And then your law drew a path, and your controller held it there. Gravity was counted once, and not twice.
 
 [recap.3 | normal | Kraft et al. 1970, pp. 2–3]
-And now you know why the lander on the Moon let go of its clever law. Close to the ground, there's too little time left to be clever. You need something simple there, that can't get nervous.
+And now you know why the lander on the Moon let go of its clever law. Close to the ground, there's too little time left to be clever. You need something simple there, that cannot get nervous.
 
 [recap.4 | plain | labs, Module 9]
 Now it's your turn. The lab needs three to four sessions, of two to three hours each. Change only one thing per flight. And at the end, put the landing from your desk next to the one from the drone, and ask yourself what the model has missed.

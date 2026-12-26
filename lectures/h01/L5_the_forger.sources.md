@@ -1,6 +1,6 @@
 # h01.L5 The forger: claims table
 
-Script: `h01.L5_the_forger.script.md` (74 passages, 30 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L5_the_forger.script.md` (74 passages, 30 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

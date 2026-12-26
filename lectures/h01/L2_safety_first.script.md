@@ -44,7 +44,7 @@ When the same thing breaks both of them. Suppose that your code has a limit for 
 For our drone, there are three real walls. The first one is distance and plastic. Rings, glasses, a stand, a string. They work without electricity. The second one is your hand on the kill switch. And the third one is the software that watches itself.
 
 [swiss.7 | key | -]
-Build more than one wall, and make sure that one mistake can't break two of them. The best walls work without any software.
+Build more than one wall, and make sure that one mistake cannot break two of them. The best walls work without any software.
 
 ## battery | The strongest part of the drone
 
@@ -67,7 +67,7 @@ Too much charge. A short circuit, for example when a screwdriver touches both co
 There's one sign that you can always trust. When a cell goes bad, it can swell up. Then it feels like a small pillow. If you see that, it's over. You don't charge it again, not even once. And you don't poke a hole into it.
 
 [battery.7 | normal | MIT EHS, "Lithium Battery Safety Guidance", p. 6; labs, Module 7, "Safety rules"]
-Most of the care is needed while you charge. So here's how you do it. You charge in the safety bag. The bag stands on something that can't burn, like tiles, or a stone plate. Never on a carpet, and never on the sofa. And you stay in the room. You don't go shopping, and you don't go to bed.
+Most of the care is needed while you charge. So here's how you do it. You charge in the safety bag. The bag stands on something that cannot burn, like tiles, or a stone plate. Never on a carpet, and never on the sofa. And you stay in the room. You don't go shopping, and you don't go to bed.
 
 [battery.8 | normal | buying guide, "Before you order", point 8; MIT EHS, "Lithium Battery Safety Guidance", p. 6]
 And you check the charger. Our cells are of the high voltage kind, and they're full at four point three five volts. If your charger has a switch for this, look at it every time. And never use this setting for a normal cell. That one is full at four point two, and everything above it is too much.
@@ -82,7 +82,7 @@ You don't leave them full. A lithium cell doesn't like to be stored with a full 
 At the end of its life, a battery never goes into the normal waste. You bring it to a place that collects batteries. And if it's damaged, you say so, because a damaged one is handled as dangerous waste.
 
 [battery.12 | key | MIT EHS, "Lithium Battery Safety Guidance", pp. 5–7]
-Charge in the bag, on a surface that can't burn, with the right setting, and stay in the room. A swollen cell is finished. And for the shelf, half full is better than full.
+Charge in the bag, on a surface that cannot burn, with the right setting, and stay in the room. A swollen cell is finished. And for the shelf, half full is better than full.
 
 ## props | When do the propellers come off?
 
@@ -119,7 +119,7 @@ You can also think of it like that. A finger heals. An eye often doesn't. The gl
 [props.11 | key | -]
 At the desk, the propellers are off. They go on only when the drone is fixed, and then everybody wears glasses.
 
-## kill | The switch, and what it can't do
+## kill | The switch, and what it cannot do
 
 [kill.1 | normal | -]
 The next wall is the kill switch. You know it from the last video. You flip it, and the motors stop. That sounds like a perfect solution for everything. It isn't.
@@ -163,7 +163,7 @@ Such an automatic reaction is called a failsafe. It has two halves. First, somet
 On the test stand, our list is short. The radio link is lost. The filter says that it doesn't trust itself any more. Or the drone leans too far. In all three cases, the motors go off.
 
 [alone.4 | question | labs, Module 10, "Safety rules"]
-On the stand, that's easy. The drone can't fall. But what about free flight? If the radio link breaks at one metre, is it a good idea to cut the motors?
+On the stand, that's easy. The drone cannot fall. But what about free flight? If the radio link breaks at one metre, is it a good idea to cut the motors?
 
 [alone.5 | normal | labs, Module 10, "Safety rules"]
 No, because then you turn a small problem into a crash. The drone is fine. It has only lost contact with you. So in the air, there are two groups. When control is really lost, or when you flip the switch, the motors go off. For everything else, the drone keeps itself level, takes back the thrust a little, and comes down gently.
@@ -189,7 +189,7 @@ When control is lost, the motors go off. When only a part fails, the drone lands
 Now let's prepare the room. You need a free area of at least three by three metres. On the floor, there's something soft. No lamps that hang down, no glasses on the shelf, and no cat.
 
 [room.2 | normal | hardware guide, "Test stands before free flight"]
-The drone is on a string. For fifty grams, a thin one is enough, and it's tied to something heavy. What does the string do? It draws an invisible bubble around the heavy thing. Inside, the drone can be. Outside, it can't. And you stand outside.
+The drone is on a string. For fifty grams, a thin one is enough, and it's tied to something heavy. What does the string do? It draws an invisible bubble around the heavy thing. Inside, the drone can be. Outside, it cannot. And you stand outside.
 
 [room.3 | question | -]
 So how long may the string be? What does it depend on?
@@ -230,7 +230,7 @@ The rule is about sensors that can record personal data. Our camera sees a tiny 
 The second rule is stricter, and it surprises many people. In Germany, whoever keeps an aircraft needs liability insurance. The paragraph names no lower limit for the weight, so a drone of fifty grams needs it as well. Some private insurance contracts include drones, and some don't. So read yours, or call them.
 
 [law.6 | normal | EASA FAQ, "I build my own drones"]
-And there's a rule for people who build their own drone. Below two hundred and fifty grams, you may fly it in the easiest group, called A one. But only if it can't fly faster than nineteen metres per second. You built it, so nobody else can tell you how fast it is.
+And there's a rule for people who build their own drone. Below two hundred and fifty grams, you may fly it in the easiest group, called A one. But only if it cannot fly faster than nineteen metres per second. You built it, so nobody else can tell you how fast it is.
 
 [law.7 | normal | Transpordiamet (Estonian Transport Administration), drone FAQ; buying guide, "Rules in Germany"]
 And indoors? The authority in Estonia, for example, writes that the European drone rules don't cover flights inside a building. For Germany, we haven't found such a clear sentence. So our guide says it honestly. That wasn't verified. Ask your insurance company if your tests at home are covered.
@@ -253,7 +253,7 @@ Before you begin. Is the area free, and is everybody outside the bubble? Is the 
 Then the test without propellers. You arm, the motors run, you flip the switch, and they stop. Then you disconnect the battery. And only then, you put the propellers on.
 
 [list.4 | normal | labs, Module 7, "Stage 0"]
-When they're on, you look at each one. Is the shape right for the direction in which its motor turns? Remember, this is the mistake that the test without propellers can't find.
+When they're on, you look at each one. Is the shape right for the direction in which its motor turns? Remember, this is the mistake that the test without propellers cannot find.
 
 [list.5 | normal | labs, Module 10, "Safety rules"]
 Then you say out loud what you expect to see. It'll climb to eighty centimetres, and it'll stay there for thirty seconds. If something else happens, you don't watch it with interest. You flip the switch.

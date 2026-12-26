@@ -35,7 +35,7 @@ Let's start with a fair question. If you want to learn how spacecraft are contro
 Think of a lander, on its way down to the Moon. It has a sensor that feels its motion. It has a filter that works out its attitude. It has controllers, one inside the other. And it has a law that brings it down to the ground. A drone has exactly the same chain. It's only much cheaper.
 
 [small.3 | normal | hardware guide, "Why a small whoop"]
-And a drone has one more thing that makes it a good teacher. It's unstable. If you do nothing, it doesn't stay in the air. It falls over. So a mistake in your code can't hide. You see it at once.
+And a drone has one more thing that makes it a good teacher. It's unstable. If you do nothing, it doesn't stay in the air. It falls over. So a mistake in your code cannot hide. You see it at once.
 
 [small.4 | normal | Grip et al. 2018, p. 4; JPL news, 19 April 2021]
 This isn't only a school exercise, by the way. The helicopter that flew on Mars was a small machine with rotors, a small laser that measured its height, and a computer that did everything alone. You'll meet it again and again in this series, because its engineers had to solve the same problems as you.
@@ -53,7 +53,7 @@ The ring has a job. When the drone hits a wall, the ring touches the wall, and n
 That sounds perfect. So what's the price? There's always a price.
 
 [small.9 | normal | hardware guide, "Why a small whoop"]
-There are three. First, it can't carry much. A few grams of sensors, and that's it. Second, one battery lasts only for three or four minutes. And third, everything sits very close together. That's bad for one sensor in particular, and we'll come to that.
+There are three. First, it cannot carry much. A few grams of sensors, and that's it. Second, one battery lasts only for three or four minutes. And third, everything sits very close together. That's bad for one sensor in particular, and we'll come to that.
 
 [small.10 | key | hardware guide, "Why a small whoop"]
 A small drone has the same chain as a lander. Sense, estimate, decide, and push. It's cheap, it's unstable, and it shows you every mistake.
@@ -99,7 +99,7 @@ Compared to your phone, that's very little. But it has something that your phone
 The second one is the motion sensor. It's a black square, smaller than a lentil, and it's called the I M U. That stands for inertial measurement unit. There are two instruments in it. Three gyros feel how fast the drone turns. And three accelerometers feel the push of everything that holds the drone up.
 
 [brain.5 | normal | hardware guide, "Bill of materials"]
-The third one is a memory of eight megabytes. It's the diary of the drone. In flight, there's no cable, and you can't look inside. So the drone writes everything down, and you read it afterwards. You'll do more learning from this diary than from watching the drone.
+The third one is a memory of eight megabytes. It's the diary of the drone. In flight, there's no cable, and you cannot look inside. So the drone writes everything down, and you read it afterwards. You'll do more learning from this diary than from watching the drone.
 
 [brain.6 | normal | hardware guide, "Bill of materials"]
 The fourth one is the radio receiver. It listens to the remote control in your hand. It's already on the board, so you don't have to buy one, and you don't have to solder one.
@@ -163,7 +163,7 @@ A motor has a size and a K V, and the K V has to fit to the battery. Two propell
 The motion sensor on the board is quick, but it's a bit like walking with closed eyes. It feels every movement, and it doesn't know where it is. So the drone gets three more senses, and each one answers a different question.
 
 [senses.2 | normal | M&C §5.1, p. 184; hardware guide, "Bill of materials"]
-The first question is, where's north? Gravity tells the drone where down is. But gravity can't tell you which way the nose points. You can turn on the spot as often as you like, and down stays down. So we add a magnetometer, an electronic compass. It costs less than a cup of coffee.
+The first question is, where's north? Gravity tells the drone where down is. But gravity cannot tell you which way the nose points. You can turn on the spot as often as you like, and down stays down. So we add a magnetometer, an electronic compass. It costs less than a cup of coffee.
 
 [senses.3 | normal | M&C §4.5, p. 136]
 And here's the sensor that suffers from the small size. A magnetometer measures all magnetic fields, added together. The field of the Earth is the one that we want. But a wire with a current makes a field, too, and so does a motor.
@@ -175,10 +175,10 @@ On a satellite, engineers put this sensor at the end of a long arm, far away fro
 As much as we can. The field of a small magnet gets weaker very quickly with the distance. With the third power, so twice as far means eight times weaker. So every centimetre counts. You put the sensor on top, as far away from the battery cable as possible. And you calibrate it with the battery fitted, so that it knows its neighbours.
 
 [senses.6 | normal | hardware guide, "Bill of materials"; ST VL53L0X datasheet, DS11555, p. 1]
-The second question is, how high am I? For that, there's a tiny laser that looks down. It sends out light that you can't see, and it measures how long the light needs to the floor and back. It's a weak laser, in the class that is safe for the eyes. It works from eight centimetres up to about two metres.
+The second question is, how high am I? For that, there's a tiny laser that looks down. It sends out light that you cannot see, and it measures how long the light needs to the floor and back. It's a weak laser, in the class that is safe for the eyes. It works from eight centimetres up to about two metres.
 
 [senses.7 | normal | -]
-How long does the light need, by the way? From one metre above the floor, down and up again, it's less than seven billionths of a second. And this chip can measure that. And it's smaller than a grain of rice.
+How long does the light need, by the way? From one metre above the floor, down and up again, it's less than seven nanoseconds. In one nanosecond, light travels only thirty centimetres. And this chip can measure that. And it's smaller than a grain of rice.
 
 [senses.8 | normal | PX4 Guide, "Optical Flow"]
 The third question is, am I sliding away? For that, there's a small camera that also looks down. It doesn't know what it sees. It only notices how the pattern of the floor moves. If the pattern moves to the back, you're flying forward.
@@ -207,7 +207,7 @@ On this remote control, there's one switch with two positions. We call it the ki
 Your own code could stop the motors as well. So why do we want a switch in a human hand?
 
 [hand.4 | normal | -]
-Because the code is what we're testing. If it has a mistake, you can't ask the mistake to stop the motors. You need a way that doesn't depend on the clever part. That's true in every test centre in the world. There's always somebody with a hand on a red button.
+Because the code is what we're testing. If it has a mistake, you cannot ask the mistake to stop the motors. You need a way that doesn't depend on the clever part. That's true in every test centre in the world. There's always somebody with a hand on a red button.
 
 [hand.5 | normal | ExpressLRS docs, "Binding" and "Firmware Options"]
 The radio link between the two has a name, too. It's E L R S, for express long range system. The remote control and the receiver have to know each other. That's called binding. They only find each other when both have the same major version of the software, and the same region.
@@ -262,10 +262,10 @@ Check the exact version of the sensor, the K V, the five volts, the radio, and t
 How does a pile of parts become something that flies? Not in one jump. There are five steps, and at each one, the drone gets a little bit more freedom.
 
 [path.2 | normal | hardware guide, "Test stands before free flight"]
-First it lies on your desk, without propellers, on a U S B cable. That's where you spend most of your time. Then it gets propellers, and it hangs on a hinge, like a door. It can only turn around one axis, and it can't go anywhere.
+First it lies on your desk, without propellers, on a U S B cable. That's where you spend most of your time. Then it gets propellers, and it hangs on a hinge, like a door. It can only turn around one axis, and it cannot go anywhere.
 
 [path.3 | normal | hardware guide, "Test stands before free flight"]
-Third, it sits on a small ball, like the ball at the back of a car that pulls a trailer. Now it can turn around all three axes, but it still can't fly away. Fourth, it flies, but on a string, over a blanket. And only then, when all of that has worked, it flies free.
+Third, it sits on a small ball, like the ball at the back of a car that pulls a trailer. Now it can turn around all three axes, but it still cannot fly away. Fourth, it flies, but on a string, over a blanket. And only then, when all of that has worked, it flies free.
 
 [path.4 | normal | Grip et al. 2018, §VIII, p. 14]
 The engineers of the Mars helicopter did the same. They first bolted it down on a sensor that measures forces. They put it on a joint that could only roll and pitch. They swung it on a long arm. Every test let one thing free, and held all the others.
@@ -274,7 +274,7 @@ The engineers of the Mars helicopter did the same. They first bolted it down on 
 Why so slowly? Why not just carefully try to fly?
 
 [path.6 | normal | -]
-Because in the air, everything happens at the same time. If it crashes after one second, was it the sensor, the filter, the controller, or a propeller on the wrong motor? You can't know. On the hinge, there's only one thing that can be wrong. And it's still there when you've finished looking.
+Because in the air, everything happens at the same time. If it crashes after one second, was it the sensor, the filter, the controller, or a propeller on the wrong motor? You cannot know. On the hinge, there's only one thing that can be wrong. And it's still there when you've finished looking.
 
 [path.7 | key | hardware guide, "Test stands before free flight"]
 Desk, hinge, ball, string, free. At each step, only one new thing can go wrong. So you always know where to look.
@@ -285,7 +285,7 @@ Desk, hinge, ball, string, free. At each step, only one new thing can go wrong. 
 Let's go back to the piece of chocolate in your hand. It has a brain, on a board like a stamp. It has a motion sensor that feels every turn. It has a diary, four muscles, and a battery that works hard for a few minutes.
 
 [recap.2 | normal | -]
-It has a compass, a laser, and a small camera, for the three things that the motion sensor can't know. And it has a wire to your hand that isn't a wire, and that always has the last word.
+It has a compass, a laser, and a small camera, for the three things that the motion sensor cannot know. And it has a wire to your hand that isn't a wire, and that always has the last word.
 
 [recap.3 | normal | -]
 The shop is the first place where you can make a mistake, and the cheapest place to avoid it. The version of the sensor, the K V, the five volts, the radio, and the charger.

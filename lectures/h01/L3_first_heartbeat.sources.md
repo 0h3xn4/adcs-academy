@@ -1,6 +1,6 @@
 # h01.L3 The first heartbeat: claims table
 
-Script: `h01.L3_first_heartbeat.script.md` (92 passages, 51 with a source). Citation keys: [h01_sources.md](h01_sources.md).
+Script: `L3_first_heartbeat.script.md` (92 passages, 51 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 

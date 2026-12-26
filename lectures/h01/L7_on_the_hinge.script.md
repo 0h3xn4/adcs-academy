@@ -99,7 +99,7 @@ And in the same picture, you see something else. The reaction doesn't come at on
 There's a practical problem. If you give it a push, the drone turns, and it hits the stop. So you give it a double push. A short one to the right, and at once the same one to the left. The engineers call that a doublet. At the end, the drone has moved a bit, but it's standing still again.
 
 [door.7 | normal | labs, Module 7, "Stage 1"]
-And you do that with a very soft controller running, so that it can't run away between two pushes. But without the part that adds up errors. That part would work against you, because it tries to remove exactly what you want to see.
+And you do that with a very soft controller running, so that it cannot run away between two pushes. But without the part that adds up errors. That part would work against you, because it tries to remove exactly what you want to see.
 
 [door.8 | key | labs, Module 7, "Stage 1"]
 On the hinge, there's only one axis. A double push shows you two things at once, the inertia, and the delay of the motor. Now your model has real numbers.
@@ -128,7 +128,7 @@ Then you look at the curve. How quickly does it get there? How far does it go be
 You raise the gain once more, and suddenly the motors sound different. Rough, like a cat that doesn't want to be touched. What do you do?
 
 [inner.8 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
-You flip the switch, and you go back by one step. Your ears are a good instrument here. A fast swing that you can't see yet, you can already hear. And feel the motors afterwards. If they're hot after a short run, they've worked against themselves the whole time.
+You flip the switch, and you go back by one step. Your ears are a good instrument here. A fast swing that you cannot see yet, you can already hear. And feel the motors afterwards. If they're hot after a short run, they've worked against themselves the whole time.
 
 [inner.9 | key | labs, Module 7, "Stage 1"]
 Begin with half of your gains, and go up in small steps. Compare each step with the simulation. And when it sounds rough, go back.
@@ -159,7 +159,7 @@ Order angles, disturb it with a stick, and hang a small weight on one side. A go
 ## ball | On the ball
 
 [ball.1 | normal | hardware guide, "Test stands before free flight"]
-Now the second stand. A post, and on top of it, a small ball with a socket, five millimetres wide. The drone sits on it, and it can roll, pitch, and turn. All three at the same time. It just can't fly away.
+Now the second stand. A post, and on top of it, a small ball with a socket, five millimetres wide. The drone sits on it, and it can roll, pitch, and turn. All three at the same time. It just cannot fly away.
 
 [ball.2 | normal | labs, Module 7, "Stage 2"]
 You do the same steps again, for each axis. And you'll probably notice something. The drone that was so good on the hinge now behaves a bit differently. It leans, and it seems as if somebody was pulling at it, or pushing.
@@ -168,10 +168,10 @@ You do the same steps again, for each axis. And you'll probably notice something
 Think of a pencil that you try to balance on your fingertip. And then think of a lamp that hangs from the ceiling. What's the difference?
 
 [ball.4 | normal | labs, Module 7, "Stage 2"]
-The pencil has its weight above the point where it's held, so gravity tips it over. The lamp has its weight below, so gravity brings it back. Your ball isn't exactly in the centre of mass of the drone. So gravity plays along, a little bit. In free flight, it can't do that.
+The pencil has its weight above the point where it's held, so gravity tips it over. The lamp has its weight below, so gravity brings it back. Your ball isn't exactly in the centre of mass of the drone. So gravity plays along, a little bit. In free flight, it cannot do that.
 
 [ball.5 | normal | -]
-How much is it? Say that the ball is five millimetres below the centre of mass, and the drone leans by twenty degrees. Then gravity turns it with less than one thousandth of a newton metre. That's tiny. But our drone is tiny, too. So you measure it, and you put it into your simulation. If you don't, you'll tune your controller for the stand, and not for the air.
+How much is it? Say that the ball is five millimetres below the centre of mass, and the drone leans by twenty degrees. Then gravity turns it with less than zero point zero zero one newton metres. That's tiny. But our drone is tiny, too. So you measure it, and you put it into your simulation. If you don't, you'll tune your controller for the stand, and not for the air.
 
 [ball.6 | normal | labs, Module 7, "Stage 2"; m07.L5]
 And now a test that was impossible on the hinge. You order a large tilt, and a turn, at the same moment. That's more than the motors can do. In the lecture, you've decided what to give up in this case. The yaw goes first. Now look at the log. Did it really happen like that? And did no motor get an order beyond its limit?
@@ -180,7 +180,7 @@ And now a test that was impossible on the hinge. You order a large tilt, and a t
 If your stand can turn all the way around, there's one last test. Tell the drone to look almost exactly backwards. There are two ways to get there, and one of them is a bit shorter. It should take the short one, and it shouldn't change its mind on the way.
 
 [ball.8 | key | labs, Module 7, "Stage 2"]
-On the ball, all three axes are free. The stand itself adds a bit of gravity, so measure it. And test the moment when the motors can't do everything.
+On the ball, all three axes are free. The stand itself adds a bit of gravity, so measure it. And test the moment when the motors cannot do everything.
 
 ## differ | When the two lines don't agree
 
@@ -223,7 +223,7 @@ The Mars helicopter had a simple answer to that. It didn't stay there. It gave a
 Now it's hovering, perfectly level. And it slides slowly towards the wall. Is your controller bad?
 
 [string.5 | normal | m10.L1]
-No. Your controller holds the attitude, and nothing else. Nobody on board knows where the drone is. If it leans by only one degree, then after three seconds it has moved by almost eighty centimetres. You can't see one degree. So for now, you're the one who holds the position, with your thumbs and with the string.
+No. Your controller holds the attitude, and nothing else. Nobody on board knows where the drone is. If it leans by only one degree, then after three seconds it has moved by almost eighty centimetres. You cannot see one degree. So for now, you're the one who holds the position, with your thumbs and with the string.
 
 [string.6 | normal | hardware guide, "Test stands before free flight"]
 Keep these flights short. Ten seconds are enough. Then you land, you turn it off, and you read the diary. If it was calm, and the angles stayed close to what you ordered, the stand has done its job.

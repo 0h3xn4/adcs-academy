@@ -3,7 +3,7 @@
 ## open | The same letter, twice
 
 [open.1 | normal | -]
-You have a letter in German, and it's important. So you give it to somebody who translates it into Japanese. Now you hold the translation in your hand, and you can't read a word of it. How do you find out if it's right?
+You have a letter in German, and it's important. So you give it to somebody who translates it into Japanese. Now you hold the translation in your hand, and you cannot read a word of it. How do you find out if it's right?
 
 [open.2 | question | -]
 You could ask the translator. But what will the translator say?
@@ -154,7 +154,7 @@ The board sends its answer to your computer. The attitude, the zero point, and h
 Why should you still save the raw data? The filter works now.
 
 [live.4 | normal | labs, Module 6, "Stage 4"]
-Because one day, it'll do something strange. And then you want to play the same moment again. You take the raw data from exactly this minute, and you send it through your filter in Python. You can stop it, look inside, and go back. A strange moment that you can't repeat is only a story. A strange moment in a file is a piece of work.
+Because one day, it'll do something strange. And then you want to play the same moment again. You take the raw data from exactly this minute, and you send it through your filter in Python. You can stop it, look inside, and go back. A strange moment that you cannot repeat is only a story. A strange moment in a file is a piece of work.
 
 [live.5 | normal | m06.L4]
 And then play with it. Lay the drone on the table, and watch the uncertainty shrink. Move it quickly to the side, without turning it. The accelerometer now lies, because it feels your hand. If your filter has the small guard from the lecture, the horizon stays where it is.

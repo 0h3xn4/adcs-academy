@@ -29,7 +29,7 @@ All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:
   matrices are said right, and speaks a sentence with a problem again.
 - `lectures/pipeline/listen.py` listens to the finished narration with a
   speech recogniser and names the sentences that it does not understand.
-- **Scripts for a hardware series** (`lectures/drafts/h01.*`, owner,
+- **Scripts for a hardware series** (`lectures/h01/`, owner,
   2026-12-26): nine videos for the drone track, from the parts and the
   safety rules to the autonomous landing. Each script has a claims table
   with its sources. The videos follow later.
