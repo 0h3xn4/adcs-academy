@@ -411,10 +411,10 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("most of the mistakes", FadeIn(T("most mistakes happen here", 0, -2.6, 42, BAD)))
 
     def p_read_9(self, t):
-        self.show([], rt=.1)
-        t.at("two point eight thousandths", FadeIn(tex(r"N = 0.0028\ \frac{{}^\circ/\mathrm s}{\sqrt{\mathrm{Hz}}}", size=68, color=SENSE).move_to([0, 1.6, 0])))
-        t.at("per root of an hour", FadeIn(tex(r"\sqrt{3600\ \mathrm s} = 60", size=64).move_to([0, 0, 0])))
-        t.at("So we multiply", FadeIn(tex(r"0.0028 \times 60 = 0.17\ {}^\circ/\sqrt{\mathrm h}", size=72, color=KEY).move_to([0, -1.6, 0])))
+        self.show([FadeIn(T("the noise of our gyro", 0, 2.4, 42, GREY_A))], rt=.3)
+        t.at("two point eight thousandths", FadeIn(tex(r"N = 0.0028\ \frac{{}^\circ/\mathrm s}{\sqrt{\mathrm{Hz}}}", size=68, color=SENSE).move_to([0, 1.0, 0])))
+        t.at("per root of an hour", FadeIn(tex(r"\sqrt{3600\ \mathrm s} = 60", size=64).move_to([0, -.4, 0])))
+        t.at("So we multiply", FadeIn(tex(r"0.0028 \times 60 = 0.17\ {}^\circ/\sqrt{\mathrm h}", size=72, color=KEY).move_to([0, -1.9, 0])))
 
     def p_read_10(self, t):
         self.show([], rt=.1)
