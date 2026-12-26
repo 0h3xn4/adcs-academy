@@ -27,6 +27,25 @@ def _put(g, at, k=1.0, deg=0.0):
     return ok(g.scale(k, about_point=ORIGIN).rotate(-np.radians(deg), about_point=ORIGIN).shift(pic(at)))
 
 
+# A gyro that lies still, made by the computer: noise N (data sheet of the ICM-42688-P) and a random walk K (an example).
+N_GYRO, K_GYRO, GYRO_HZ, GYRO_T = .0028, 2e-5, 10., 10800.       # deg/s/sqrt(Hz), deg/s/sqrt(s), Hz, s
+
+
+def quiet_gyro(rng, n=N_GYRO, k=K_GYRO, hz=GYRO_HZ, T=GYRO_T):
+    """The rate (deg/s) that a gyro at rest reports."""
+    m, dt = int(T * hz), 1 / hz
+    return n / np.sqrt(dt) * rng.standard_normal(m) + np.cumsum(k * np.sqrt(dt) * rng.standard_normal(m))
+
+
+def adev(w, taus, hz=GYRO_HZ):
+    """Overlapping Allan deviation of the rate w for the window lengths taus (s)."""
+    th, out = np.concatenate([[0], np.cumsum(w) / hz]), []
+    for m in np.round(np.asarray(taus) * hz).astype(int):
+        d = th[2 * m:] - 2 * th[m:-m] + th[:-2 * m]
+        out.append(np.sqrt(np.mean(d * d) / 2) * hz / m)
+    return np.array(out)
+
+
 class HardwarePictures:
     """Methods for ScriptedLecture. ``at`` is a point (x, y), ``k`` a scale."""
 
@@ -272,5 +291,21 @@ class HardwarePictures:
         """Light the first steps of the picture m of path_()."""
         return self.go(m, lambda a: self.path_(now, y))
 
+    def allan_axes(self, o=(-5.2, -2.3), w=7.4, h=4.2, xr=(0, 3.2), yr=(-4, -2.3), size=30):
+        """Two axes that count in powers of ten: (axes, P). P takes the window in seconds and the deviation in deg/s."""
+        o = pic(o)
 
-__all__ = ["HardwarePictures", "GOOD", "BAD", "KEY", "SENSE", "POWER", "QUIET", "PCB", "DARK", "FRAME_", "CELL", "MARS_", "T", "ok", "pic", "tex", "arrow2"]
+        def P(tau, s):
+            return o + np.array([w * (np.log10(tau) - xr[0]) / (xr[1] - xr[0]), h * (np.log10(s) - yr[0]) / (yr[1] - yr[0]), 0])
+        g = VGroup(Line(o, o + h * UP, color=GREY_B, stroke_width=4), Line(o, o + w * RIGHT, color=GREY_B, stroke_width=4))
+        for d in range(int(np.ceil(xr[0])), int(np.floor(xr[1])) + 1):
+            p = P(10. ** d, 10. ** yr[0])
+            g.add(Line(p, p + .12 * UP, color=GREY_B, stroke_width=4), txt(f"{10. ** d:g} s", size, GREY_B).move_to(p + .38 * DOWN))
+        for d in range(int(np.ceil(yr[0])), int(np.floor(yr[1])) + 1):
+            p = P(10. ** xr[0], 10. ** d)
+            g.add(Line(p, p + .12 * RIGHT, color=GREY_B, stroke_width=4), txt(f"{10. ** d:.{-d}f}", size, GREY_B).next_to(p, LEFT, buff=.12))
+        return ok(g), P
+
+
+__all__ = ["HardwarePictures", "GOOD", "BAD", "KEY", "SENSE", "POWER", "QUIET", "PCB", "DARK", "FRAME_", "CELL", "MARS_", "T", "ok", "pic", "tex", "arrow2",
+           "N_GYRO", "K_GYRO", "GYRO_HZ", "GYRO_T", "quiet_gyro", "adev"]
