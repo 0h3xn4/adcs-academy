@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.1] - 2026-12-26
+
+The narrator's pauses are clean (owner, 2026-12-26: "whenever the speaker
+does a brief pause there is a weird noise and the continuation to the next
+phrase sounds truncated").
+
+### Fixed
+
+- **No more noise at the pauses of the lectures.** The voice model copied
+  the faint room sound of its voice sample, but only while it spoke, so a
+  hiss came and went with every phrase. `lectures/pipeline/denoise.py`
+  (DeepFilterNet 3) removes it from every reading.
+- **The first and last sounds of a sentence stay whole.**
+  `lectures/pipeline/pauses.py` joins sentences where the sound itself is
+  quiet. A pause inside one reading stays as it was spoken.
+- All 42 lectures have a new sound track with the same words at the same
+  times. The pictures, chapters and subtitles did not change. A lecture
+  that you kept offline in the desktop app keeps the old sound until you
+  delete the offline copy and keep it again.
+
+### Changed
+
+- Narration packs use Opus in audio mode with 80 kbit/s instead of voice
+  mode with 64 kbit/s.
+
 ## [0.23.0] - 2026-12-26
 
 All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:
