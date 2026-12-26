@@ -15,12 +15,17 @@ hf "${t[@]}" s3gen_meanflow.safetensors s3gen_meanflow.safetensors
 hf "${o[@]}" tokenizer.json tokenizer.json
 hf "${o[@]}" onnx/speech_encoder.onnx speech_encoder.onnx
 hf "${o[@]}" onnx/speech_encoder.onnx_data speech_encoder.onnx_data
+q=(soniqo/DeepFilterNet3-ONNX 63d8ba442ba900143c468b798e94a04009b2f0c9)     # MIT: removes the hiss (denoise.py)
+hf "${q[@]}" deepfilter.onnx deepfilter.onnx
+hf "${q[@]}" deepfilter-auxiliary.bin deepfilter-auxiliary.bin
 (cd "$to" && sha256sum -c --quiet) <<'SUMS'
 fcf1f8c1d651bb7e3acd69ee5be269b4ac10c02980b7708213d598bc9f7cdf87  t3_turbo_v1.safetensors
 d65cb687a2ed581ee6cc297e919ffefa63386944f42364ae13b78a594945514f  s3gen_meanflow.safetensors
 3f04e34bea22f9144d1a19151154095bc9ce0430bf421304f5797e716288a906  tokenizer.json
 4d66128037517dd51d370edc9b89ce36d42c75dcbd96e7216c7fb45dfae36045  speech_encoder.onnx
 c9915ff6c529e7bb80983b525255e6744d6c39c7e35b12720925ba99ed0d0a2f  speech_encoder.onnx_data
+e1157049059434ae0d5857e32c812abea227b975e946b2eb64d001abbce156d3  deepfilter.onnx
+47e84480f823ab95bee69d9f8a2344074e3d8e7dbb4370d44785b91698a4dca1  deepfilter-auxiliary.bin
 SUMS
 # The network code of the second part. Only the files are needed, not the packages' own requirements.
 python3 -m pip install --quiet --no-deps --target "$to/code" chatterbox-tts==0.1.7 diffusers==0.29.0 conformer==0.3.2 \
