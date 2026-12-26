@@ -103,7 +103,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.show([FadeIn(d), FadeIn(self.floor())], rt=.3)
         t.at("It's unstable", FadeIn(T("unstable", -4.6, 2.1, 50, BAD)))
         t.at("It falls over", self.crash(d, (0, .8), 2.6, 1.5), rt=1.6)
-        t.at("cannot hide", FadeIn(T("a mistake shows at once", -3.2, -.6, 44, KEY)))
+        t.at("cannot hide", FadeIn(T("a mistake shows at once", -3.4, .5, 40, KEY)))
 
     def p_small_4(self, t):
         m = self.ingenuity((-3.4, -.9), 1.35)
