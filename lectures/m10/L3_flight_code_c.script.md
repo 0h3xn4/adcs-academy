@@ -111,7 +111,7 @@ In the last lecture, our sensors had noise. But they always sent a number. In re
 There's even a name for that. Not a number, or short, nan. A computer writes it when a calculation makes no sense. Zero divided by zero, for example. And nan has a nasty habit. It's contagious.
 
 [guard.3 | normal | -]
-Watch what happens. We add up some numbers from a gyro. One of them is nan. From this moment on, the sum is nan, too. The next sample is fine again, but the sum doesn't recover. One bad sample, and the integrator is dead for the rest of the flight.
+Watch what happens. We add up some numbers from a gyro. One of them is not a number. From this moment on, the sum is nan, too. The next sample is fine again, but the sum doesn't recover. One bad sample, and the integrator is dead for the rest of the flight.
 
 [guard.4 | question | -]
 All right, you think, but my controller has a limiter at the end. If the output is larger than the limit, take the limit. If it's smaller than the negative limit, take that. Does the limiter stop the nan?
