@@ -22,6 +22,7 @@ import torch.nn.functional as F
 from safetensors.torch import load_file
 
 START, STOP, SILENCE = 6561, 6562, 4299              # speech tokens
+LEAD = 5                                              # silent tokens (0.2 s) before the first word of a strip
 STRIP, STRIPS = 450, 6                               # speech tokens (25 per second) in one strip, strips in one run
 WIDTH, LAYERS, HEADS = 1024, 24, 16
 TEMPERATURE, TOP_P, TOP_K, REPEAT = 0.7, 0.95, 1000, 1.2
@@ -157,16 +158,18 @@ class Sound:
         """The sound of every take, 24 kHz. Short takes go in one strip, because every strip costs
         10 s more: the voice sample goes in first."""
         takes = [np.concatenate([t, np.full(3, SILENCE)]) for t in takes]
+        lead = np.full(LEAD, SILENCE)                    # the sound swings in with a click: that is cut off
         strips: list[list[int]] = []
         for i in sorted(range(len(takes)), key=lambda i: -len(takes[i])):
             home = next((g for g in strips if sum(len(takes[k]) for k in g) + len(takes[i]) <= STRIP), None)
             if home is None:
                 strips.append(home := [])
             home.append(i)
-        waves = together([np.concatenate([takes[i] for i in g]) for g in strips], len, STRIPS, self._strips)
+        waves = together([np.concatenate([lead] + [takes[i] for i in g]) for g in strips], len, STRIPS, self._strips)
         out = [None] * len(takes)
         for g, wave in zip(strips, waves):
-            at = np.cumsum([0] + [len(takes[i]) for i in g]) * (len(wave) / sum(len(takes[i]) for i in g))
+            at = np.cumsum([LEAD] + [len(takes[i]) for i in g])
+            at = at * (len(wave) / at[-1])
             for i, p, q in zip(g, at, at[1:]):
                 out[i] = wave[int(p):int(q)]
         return out
