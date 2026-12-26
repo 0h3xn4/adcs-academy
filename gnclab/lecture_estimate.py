@@ -30,12 +30,12 @@ def pic(o):
 class EstimatePictures:
     """Methods for ScriptedLecture."""
 
-    def rows(self, t, items, x=0.0, y=1.1, dy=1.1, size=46, left=False):
+    def rows(self, t, items, x=0.0, y=1.1, dy=1.1, size=46, left=False, rt=.8):
         """One line of text per cue: (cue, words, colour)."""
         for k, (cue, s, c) in enumerate(items):
             m = s.copy() if isinstance(s, Mobject) else T(s, x, y - dy * k, size, c)
             m.move_to([x, y - dy * k, 0], aligned_edge=LEFT if left else ORIGIN)
-            t.at(cue, FadeIn(m), rt=.8)
+            t.at(cue, FadeIn(m), rt=rt)
 
     def mono(self, s, x, y, size=44, c=WHITE):
         return Text(s, font=MONO, font_size=size, color=c).move_to([x, y, 0])
