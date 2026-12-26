@@ -64,10 +64,10 @@ So that's the plan. We write a twin of the model, by simple rules, and then we p
 How do you write code that you can trust? Most rule books have more than a hundred rules. Gerard Holzmann, from that same laboratory, thought that a set of rules has to be small, or nobody remembers it. So he wrote down ten. They're strict, and he said so himself.
 
 [rules.2 | normal | Holzmann P10, p. 2, Rule 3]
-We'll look at the ones that matter for us. The first one is about memory. A program can ask for memory while it's running. In C, that's called malloc. It's like a coat check. You ask for a hook, and later, you give it back.
+We'll look at the ones that matter for us. The first one is about memory. A program can ask for memory while it's running. In C, that's called malloc. It's like the cloakroom of a theatre. You ask for a hook, and later, you give it back.
 
 [rules.3 | question | -]
-What could go wrong with a coat check?
+What could go wrong in such a cloakroom?
 
 [rules.4 | normal | Bagnara et al. 2021, pp. 7, 8]
 A lot. You may forget to give it back, and one day, all the hooks are taken. Or there are enough hooks, but only single ones between the coats, and you need five next to each other. That's called fragmentation. And how long you wait depends on the others, so you never know the time.

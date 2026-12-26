@@ -329,7 +329,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         t.at("ask for memory", FadeIn(T("may I have some memory?", 0, 2.0, 48, GREY_A)))
         t.at("called malloc", FadeIn(self.mono("malloc", 0, 1.1, 54, EST)))
         c = self.coats((0, -1.2), (0, 1, 3))
-        t.at("like a coat check", FadeIn(c))
+        t.at("like the cloakroom", FadeIn(c))
         t.at("You ask for a hook", FadeOut(c), FadeIn(self.coats((0, -1.2), (0, 1, 3, 4))))
 
     def p_rules_3(self, t):
