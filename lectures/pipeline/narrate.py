@@ -303,6 +303,12 @@ def word_times(lexicon: Lexicon, sentence: str, heard: list[tuple[str, float]], 
     return narration.align(words, spoken, seconds)            # fills the gaps
 
 
+def begins_with_burst(lexicon: Lexicon, word: str) -> bool:
+    """Does the word begin with a sound that is a short burst itself?"""
+    ph = phones.wanted(lexicon.phonemes(spoken_text(word)))
+    return bool(ph) and ph[0][0][0] in "pbtdkgð"
+
+
 class Take:
     """One spoken sentence, with half of the pauses around it."""
 
@@ -345,7 +351,7 @@ class Studio:
             return group
         self.together(good, lambda x: len(x[1]), VOICE, sound)
         clips = [np.load(f).astype(np.float32) / 32767 for f in files]
-        return [self.quiet(a) if len(a) else None for a in clips]
+        return [self.quiet(pauses.unclick(a)) if len(a) else None for a in clips]
 
     def takes(self, sents: list[str], a: np.ndarray, of: int) -> list[Take]:
         """The sentences of a spoken passage, checked."""
@@ -371,12 +377,15 @@ class Studio:
             probs = [x for x in clip_signal_checks(np.concatenate([pad, heard_part, pad]), SR) if "abrupt" not in x]      # the edges are faded
             if cost > SOUNDS and (cost > SHARE * len(w) or any("*" in e for e in errors)):
                 probs.append(f"sounds {cost:.1f}: " + " ".join(errors))
+            first = max(0.0, start - 0.02)
+            if pauses.weak_start(clip[int(first * SR):], [(t - first, begins_with_burst(self.lexicon, w)) for w, (t, _) in zip(s.split(), words)][:2]):
+                probs.append("the first word is only a tick")
             out.append(Take(s, clip, words, cost, probs, of, start, end))
         return out
 
     def _file(self, text: str) -> Path:
         no = [self.rejected.get(s, []) for s in split_sentences(text)]
-        key = f"b5|{no if any(no) else ''}|{self.tag}|{SPELL}|{WHOLE}|{ALONE}|{TAKES}|{SOUNDS}|{SHARE}|{LONGEST}|{LEVEL}|{self.lexicon.phonemes(spoken_text(text))}|{written(text)}"
+        key = f"b6|{no if any(no) else ''}|{self.tag}|{SPELL}|{WHOLE}|{ALONE}|{TAKES}|{SOUNDS}|{SHARE}|{LONGEST}|{LEVEL}|{self.lexicon.phonemes(spoken_text(text))}|{written(text)}"
         return self.cache / f"{hashlib.sha1(key.encode()).hexdigest()[:16]}.npz"
 
     def speak(self, texts: list[str]) -> None:
@@ -410,6 +419,8 @@ class Studio:
             gaps.append((same, float(np.clip(len(x.a) / SR - x.end + y.start, *PAUSE[end])) if same else USUAL[end]))
         a, moved = pauses.join([(level(x.a), x.start, x.end) for x in takes], gaps)
         times = [(round(max(0.0, p + t), 3), round(q + t, 3)) for x, t in zip(takes, moved) for p, q in x.words]
+        said = [w for x in takes for w in x.text.split()]
+        a = pauses.soften(a, [(t, begins_with_burst(self.lexicon, w)) for w, (t, _) in zip(said, times)])
         probs = [f"{x.text} :: {p}" for x in takes for p in x.problems]
         np.savez(self._file(text), a=a.astype(np.float32), words=json.dumps(times), problems=json.dumps(probs),
                  takes=[x.of for x in takes])
