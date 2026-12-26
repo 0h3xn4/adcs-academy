@@ -111,13 +111,13 @@ In the last lecture, our sensors had noise. But they always sent a number. In re
 There's even a name for that. Not a number, or short, nan. A computer writes it when a calculation makes no sense. Zero divided by zero, for example. And nan has a nasty habit. It's contagious.
 
 [guard.3 | normal | -]
-Watch what happens. We add up some numbers from a gyro. One of them is nan. From this moment on, the sum is nan. The next sample is fine again, but the sum doesn't recover. One bad sample, and the integrator is dead for the rest of the flight.
+Watch what happens. We add up some numbers from a gyro. One of them is nan. From this moment on, the sum is nan, too. The next sample is fine again, but the sum doesn't recover. One bad sample, and the integrator is dead for the rest of the flight.
 
 [guard.4 | question | -]
 All right, you think, but my controller has a limiter at the end. If the output is larger than the limit, take the limit. If it's smaller than the negative limit, take that. Does the limiter stop the nan?
 
 [guard.5 | normal | N1256 §7.12.14, p. 240]
-No. Ask the computer, is nan larger than one? It says no. Is nan smaller than minus one? It says no. All comparisons say no. So the limiter thinks, everything is fine, and it lets the nan through to the motors. It walks past the guard, because it isn't on any list.
+No. Ask the computer, is nan larger than one? It says no. And is it smaller than minus one? It says no. All comparisons say no. So the limiter thinks, everything is fine, and it lets the nan through to the motors. It walks past the guard, because it isn't on any list.
 
 [guard.6 | normal | N1256 §7.12.3.2, p. 216]
 So you have to ask a better question, and you ask it at the door. Is this a finite number? In C, there's a tool for exactly that. It says yes to all normal numbers and to zero. It says no to infinity, and to nan.
@@ -226,7 +226,7 @@ So how do you build a clock? You count. Use a whole number, and add one in each 
 But wait. The system in the desert did count in whole numbers. It counted tenths of a second. So why did it go wrong?
 
 [digits.13 | normal | GAO/IMTEC-92-26, pp. 5, 6]
-Because at the end, somebody needs seconds. So the count was multiplied by one tenth. And one tenth is, for a computer, what one third is for us. Zero point three, three, three, and it never ends. It was cut off after twenty four bits. The count was right, and the translation was wrong.
+Because at the end, somebody needs seconds. So the count was multiplied by zero point one. And one tenth is, for a computer, what one third is for us. Zero point three, three, three, and it never ends. It was cut off after twenty four bits. The count was right, and the translation was wrong.
 
 [digits.14 | normal | GAO/IMTEC-92-26, pp. 6, 7, 9]
 And the larger the count, the larger the error. In a short test, you don't see it. After eight hours, the window in the sky had moved by a fifth. After one hundred hours, it was deadly. It would have helped to switch it off and on again. But the warning only said, very long run times. It didn't say how long.
