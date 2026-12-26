@@ -78,3 +78,71 @@ def test_the_noise_removal_changes_nothing_by_itself():
     a = .1 * np.sin(np.arange(30011) * .2).astype(np.float32)
     b = d(a)
     assert len(b) == len(a) and np.abs(a - b)[200:-200].max() < 1e-3
+
+
+def _tone(seconds: float, level: float) -> np.ndarray:
+    t = np.arange(int(seconds * SR)) / SR
+    return (10 ** (level / 20) * 1.414 * np.sin(2 * np.pi * 400 * t)).astype(np.float32)
+
+
+def _level(a: np.ndarray) -> float:
+    return 10 * np.log10((a ** 2).mean() + 1e-12)
+
+
+def test_the_click_at_the_start_of_a_reading_goes_and_the_word_stays():
+    word = pauses.fade(_tone(0.4, -20), 0.01, 0.01)
+    a = np.concatenate([_tone(0.012, -18), np.zeros(int(0.03 * SR), np.float32), word])
+    out = pauses.unclick(a)
+    assert not out[:int(0.012 * SR)].any()
+    np.testing.assert_array_equal(out[-len(word):], word)
+
+
+def test_a_short_first_word_after_the_click_stays():
+    """"It has": click, a very short "it", closed mouth, "has"."""
+    it = pauses.fade(_tone(0.02, -30), 0.004, 0.004)
+    a = np.concatenate([_tone(0.012, -18), np.zeros(int(0.02 * SR), np.float32), it, np.zeros(int(0.03 * SR), np.float32), _tone(0.3, -20)])
+    out = pauses.unclick(a)
+    p = int(0.012 * SR) + int(0.02 * SR)
+    assert not out[:int(0.012 * SR)].any() and _level(out[p:p + len(it)]) > _level(it) - 1
+
+
+def test_a_reading_with_a_silent_start_is_not_changed():
+    a = np.concatenate([np.zeros(int(0.1 * SR), np.float32), _tone(0.3, -20)])
+    np.testing.assert_array_equal(pauses.unclick(a), a)
+
+
+def _tick_then_word(gap: float = 0.03) -> np.ndarray:
+    quiet = np.zeros(int(0.2 * SR), np.float32)
+    return np.concatenate([quiet, _tone(0.01, -25), np.zeros(int(gap * SR), np.float32), _tone(0.4, -20), quiet])
+
+
+def test_a_tick_before_a_vowel_goes_but_a_burst_stays():
+    a = _tick_then_word()
+    tick = slice(int(0.2 * SR), int(0.21 * SR))
+    assert _level(pauses.soften(a, [(0.2, False), (0.6, False)])[tick]) < _level(a[tick]) - 20
+    np.testing.assert_array_equal(pauses.soften(a, [(0.2, True), (0.6, False)])[tick], a[tick])
+    assert _level(pauses.soften(a, [(0.2, False), (0.6, False)])[int(0.25 * SR):int(0.6 * SR)]) > -21
+
+
+def test_a_word_that_is_only_a_tick_stays_and_is_named():
+    a = _tick_then_word(0.04)
+    starts = [(0.2, False), (0.25, False)]
+    assert pauses.ticks(a, starts) == ([], [0])
+    np.testing.assert_array_equal(pauses.soften(a, starts)[:int(0.5 * SR)], a[:int(0.5 * SR)])
+
+
+def test_faint_noises_in_a_pause_go():
+    quiet = np.zeros(int(0.2 * SR), np.float32)
+    a = np.concatenate([_tone(0.3, -20), quiet, _tone(0.03, -50), quiet, _tone(0.3, -20)])
+    out = pauses.soften(a, [(0.0, False), (0.7, False)])
+    assert _level(out[int(0.5 * SR):int(0.53 * SR)]) < -75
+    assert _level(out[-int(0.3 * SR):]) > -21
+
+
+def test_a_first_word_that_sounds_like_a_tick_is_a_problem():
+    a = _tick_then_word(0.04)[int(0.2 * SR):]
+    a[:int(0.01 * SR)] *= 1.5
+    assert not pauses.weak_start(a, [(0.0, False), (0.05, False)])               # as loud as speech
+    a[:int(0.01 * SR)] *= 0.3
+    assert pauses.weak_start(a, [(0.0, False), (0.05, False)])
+    assert not pauses.weak_start(a, [(0.0, True), (0.05, False)])                # "to": a burst belongs to it
