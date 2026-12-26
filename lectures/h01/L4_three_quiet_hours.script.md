@@ -140,7 +140,7 @@ The third number is B, for the flat bottom. You take the lowest value, and divid
 Now the units, and here you have to be awake. The computer wants radians and seconds. The datasheet speaks in degrees, and sometimes in hours. For N, there's even a square root of the time in the unit. This is where most of the mistakes in this lab are made.
 
 [read.9 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
-So let's do it once. The datasheet of our gyro says, zero point zero zero two eight degrees per second, per root hertz. We want degrees per root of an hour. The root of three thousand six hundred seconds is sixty. So we multiply by sixty, and we get about zero point one seven.
+So let's do it once. The datasheet of our gyro says, two point eight thousandths of a degree per second, per root hertz. We want degrees per root of an hour. The root of three thousand six hundred seconds is sixty. So we multiply by sixty, and we get about zero point one seven.
 
 [read.10 | plain | -]
 And that's a number that you can feel. If you only add up this noise for one hour, your angle is typically wrong by zero point one seven degrees. That's surprisingly little. And that's how you find out that the noise isn't your biggest problem. The zero point is.
@@ -189,7 +189,7 @@ And then you wait. For fifteen minutes, you don't record anything. You let the b
 Why is that necessary? The board doesn't get hot. You can hardly feel it.
 
 [setup.5 | normal | ICM-42688-P datasheet, DS-000347, comparison table]
-But the gyro feels it. Its zero point moves with the temperature. For our sensor, the maker names about zero point zero zero five degrees per second, for each degree of temperature. If the chip warms up by ten degrees, the zero point moves by zero point zero five.
+But the gyro feels it. Its zero point moves with the temperature. For our sensor, the maker names about five thousandths of a degree per second, for each degree of temperature. If the chip warms up by ten degrees, the zero point moves by zero point zero five.
 
 [setup.6 | normal | -]
 Is that much? The bottom of our valley was at about zero point zero zero zero three. So these ten degrees move the zero point by more than a hundred times the thing that you want to measure. You wouldn't see your gyro. You'd see your heating.
