@@ -559,7 +559,9 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.show(self.point(1, "the motion sensor"), rt=.3)
         t.at("two different sensors", FadeIn(self.board((-4.0, -.7), .85, on=("imu",))))
         t.at("four two six eight eight", FadeIn(self.chip((2.6, .6), "42688", 3.2, 1.2, GOOD, 50, 6)), FadeIn(self.tick((5.4, .6), 1.4)))
-        t.at("M P U six thousand", FadeIn(self.chip((2.6, -1.7), "MPU6000", 3.2, 1.2, BAD, 50, 6)), FadeIn(self.cross_((5.4, -1.7), 1.4)))
+        t.at("M P U six thousand", FadeIn(self.chip((2.6, -1.0), "MPU6000", 3.2, 1.2, BAD, 50, 6)), FadeIn(self.cross_((5.4, -1.0), 1.4)))
+        t.at("with a radio receiver", FadeIn(self.tag("with receiver", (2.6, -2.5), GOOD, 44)))
+        t.at("Take it with", FadeIn(self.tick((5.4, -2.4), 1.2)))
 
     def p_shop_5(self, t):
         self.show(self.point(2, "the KV, and the shaft"), rt=.3)
@@ -596,7 +598,8 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
     def p_shop_10(self, t):
         self.show([FadeIn(T("no: in steps", 0, 2.3, 50, GOOD))], rt=.3)
         for i, (w, a, b, c) in enumerate((("the board and a U S B", "Modules 3, 4, 5", "board, USB cable", KEY), ("The compass comes", "Module 6", "compass", SENSE), ("come in Module seven", "Module 7", "motors, battery, remote control", POWER), ("until Module nine", "Module 9", "laser and camera", BAD))):
-            t.at(w, FadeIn(txt(a, 40, c).move_to([-5.6, 1.2 - 1.1 * i, 0], aligned_edge=LEFT)), FadeIn(txt(b, 40).move_to([-1.6, 1.2 - 1.1 * i, 0], aligned_edge=LEFT)))
+            t.at(w, FadeIn(txt(a, 40, c).move_to([-6.4, 1.4 - .95 * i, 0], aligned_edge=LEFT)), FadeIn(txt(b, 40).move_to([-1.6, 1.4 - .95 * i, 0], aligned_edge=LEFT)))
+        t.at("stopped building it", FadeIn(self.tag("no longer made: buy it early", (0, -2.6), BAD, 44)))
 
     def p_shop_11(self, t):
         self.show([FadeIn(self.desk(-1.9)), FadeIn(self.board((-1.6, -.6), .6)), FadeIn(self.cord((-1.6, -1.7), (3.0, -1.7), sag=.0))], rt=.3)
@@ -604,7 +607,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("you haven't lost much", FadeIn(T("little to lose", -4.6, .4, 42, GREY_A)))
 
     def p_shop_12(self, t):
-        self.show([], rt=.1)
+        self.show([FadeIn(T("check:", 4.0, 2.0, 50, GREY_A))], rt=.3)
         for i, (w, s) in enumerate((("version of the sensor", "the sensor: 42688"), ("the K V", "the KV"), ("the five volts", "5 V on the board"), ("the radio", "the radio: EU LBT"), ("the charger", "the charger: LiHV"))):
             t.at(w, FadeIn(self.tick((-5.6, 2.0 - .95 * i), .9)), FadeIn(txt(s, 46).move_to([-4.8, 2.0 - .95 * i, 0], aligned_edge=LEFT)), rt=.5)
         t.at("buy in steps", FadeIn(T("buy in steps", 4.0, .1, 54, KEY)))

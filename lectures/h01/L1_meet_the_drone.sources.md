@@ -49,13 +49,13 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | hand.6 | EU-LBT hardware and firmware; 100 mW limit at 2.4 GHz | hardware guide, "Rules in Germany"; ExpressLRS docs, "Firmware Options" |
 | shop.1 | About €375 plus shipping | hardware guide, "Bill of materials" |
 | shop.2 | Researched on 9 December 2026 from search-engine snapshots | buying guide, "How reliable is this?" |
-| shop.4 | Buy the ICM42688 version, not the MPU6000 version | buying guide, "Before you order", point 1 |
+| shop.4 | Buy the ICM42688 version, not the MPU6000 version, and the one with the ELRS receiver: the shop sells the board also without it | buying guide, "Before you order", point 1 |
 | shop.5 | Check the KV; 1.5 mm shaft | buying guide, "Before you order", point 3; hardware guide, "Bill of materials" |
 | shop.6 | The Matek 3901-L0X needs 4.5–5.5 V | buying guide, "Before you order", point 2; Matek 3901-L0X product page |
-| shop.7 | EU domain on both sides; LiHV cells 4.35 V need a charger with LiHV | buying guide, "Before you order", point 4 |
+| shop.7 | EU domain on both sides; LiHV cells 4.35 V need a charger with LiHV | buying guide, "Before you order", points 4 and 8 |
 | shop.8 | GY-271 boards carry an HMC5883L or a QMC5883L; the registers differ | hardware guide, "When each part is needed"; buying guide, "Before you order", point 6 |
 | shop.9 | Question to the next passage | hardware guide, "When each part is needed" |
-| shop.10 | Nothing to buy before Module 2; parts per module | hardware guide, "When each part is needed" |
+| shop.10 | Nothing to buy before Module 2; parts per module. The maker marks the Matek 3901-L0X as "EOL" (end of life), read on 26 December 2026 | hardware guide, "When each part is needed"; buying guide, "Before you order", point 9; Matek 3901-L0X product page |
 | path.1 | Five stages from the bench to free flight | hardware guide, "Test stands before free flight" |
 | path.2 | Bench with props off, then the 1-DOF hinge stand | hardware guide, "Test stands before free flight" |
 | path.3 | 3-DOF ball joint, tethered hover, then free flight | hardware guide, "Test stands before free flight" |

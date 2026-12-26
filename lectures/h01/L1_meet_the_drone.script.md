@@ -230,7 +230,7 @@ The prices in there were researched in December twenty twenty six, and they came
 The version is where people lose money. So let's go through the five points that look small and aren't. I'd write them on a piece of paper, and tick them off.
 
 [shop.4 | normal | buying guide, "Before you order", point 1]
-Point one is the motion sensor. The same flight controller is sold with two different sensors. The labs are written for the one with the number four two six eight eight. The name of the product has to contain it. If it says M P U six thousand, it's the wrong one.
+Point one is the motion sensor. The same flight controller is sold with two different sensors. The labs are written for the one with the number four two six eight eight. The name of the product has to contain it. If it says M P U six thousand, it's the wrong one. And the shop may ask if you want it with a radio receiver, or without. Take it with the receiver. Without one, your kill switch has nobody to talk to.
 
 [shop.5 | normal | buying guide, "Before you order", point 3; hardware guide, "Bill of materials"]
 Point two is the K V of the motors. You know this trap already. And while you're there, look at the shaft. The motor has a shaft of one and a half millimetres, and the propeller needs a hole of the same size.
@@ -238,7 +238,7 @@ Point two is the K V of the motors. You know this trap already. And while you're
 [shop.6 | normal | buying guide, "Before you order", point 2; Matek 3901-L0X product page]
 Point three is the supply of the laser and the camera. This part wants about five volts, but our battery has less than four and a half. So the board has to make five volts out of it. Look at the picture with the pins, and find a place that says five volts, before you order.
 
-[shop.7 | normal | buying guide, "Before you order", point 4]
+[shop.7 | normal | buying guide, "Before you order", points 4 and 8]
 Point four is the radio. E U and L B T, on both sides. And point five is the charger. Our cells are of a special kind, called L I H V. The H V stands for high voltage. When they're full, they have four point three five volts, and a normal cell has four point two. So the charger must know this kind.
 
 [shop.8 | normal | hardware guide, "When each part is needed"; buying guide, "Before you order", point 6]
@@ -247,8 +247,8 @@ And one more thing, for when the parcel arrives. The small compass exists with t
 [shop.9 | question | hardware guide, "When each part is needed"]
 Do you have to buy all of this at once?
 
-[shop.10 | normal | hardware guide, "When each part is needed"]
-No. There's nothing to buy before Module two, and even then, you can do it in steps. For the labs in Modules three, four and five, you only need the board and a U S B cable. The compass comes in Module six. The motors, the battery, the remote control and the stand come in Module seven. And the laser with the camera waits until Module nine.
+[shop.10 | normal | hardware guide, "When each part is needed"; buying guide, "Before you order", point 9; Matek 3901-L0X product page]
+No. There's nothing to buy before Module two, and even then, you can do it in steps. For the labs in Modules three, four and five, you only need the board and a U S B cable. The compass comes in Module six. The motors, the battery, the remote control and the stand come in Module seven. And the laser with the camera waits until Module nine. But keep an eye on that one. Its maker has stopped building it. So if you know that you want to go all the way, buy it early, while a shop still has it.
 
 [shop.11 | plain | -]
 So you can start with one small board on your desk, and that's enough for months of work. If you find out that this isn't for you, you haven't lost much.

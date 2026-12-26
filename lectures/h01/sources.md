@@ -1,7 +1,7 @@
 # Hardware series h01: sources and citation keys
 
 The third field of a passage in the `h01.LN_*.script.md` files uses these keys. The web pages were read in December 2026,
-partly as text copies (see "Limits"). Open them again before the videos are made: product pages and rules change.
+partly as text copies (see "Limits"), the product and legal pages a second time on 26 December. Product pages and rules change.
 
 ## Course files
 

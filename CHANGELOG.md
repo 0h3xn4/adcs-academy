@@ -24,6 +24,10 @@ The hardware track has its own nine videos (owner, 2026-12-26).
   thin beam (data sheet). Module 6 lab: the debug probe is optional.
 - Hardware guide: newer KV value of the Meteor75 Pro motors, and the 19 m/s
   limit for privately built drones under 250 g.
+- Buying guide, second look on 26 December 2026: choose the flight controller
+  **with** the radio receiver (the shop page opens on the version without
+  one), the flow sensor is end of life at its maker, and the two EU-LBT
+  radios were sold out.
 
 ## [0.23.0] - 2026-12-26
 

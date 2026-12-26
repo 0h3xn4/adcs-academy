@@ -24,4 +24,5 @@ Rules for this series:
 - No footage of the real drone is needed. Pictures: drawn drone from the side and from above,
   block diagrams, the stands, curves from our own simulations. No photos of products.
 - Every curve that looks like a measurement is marked "simulated" on the screen.
-- Read the product pages, the prices and the legal pages again before the videos are made.
+- Product pages, prices and rules change. They were read again on 26 December 2026, just before the
+  videos were made. The guides in `hardware/` are the place for later changes.
