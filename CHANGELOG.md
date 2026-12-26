@@ -11,7 +11,7 @@ All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:
 
 ### Added
 
-- **New lectures for all ten modules**, about 22 to 35 minutes each instead
+- **New lectures for all ten modules**, about 22 to 34 minutes each instead
   of 8 to 12. Each one starts from a real situation, explains every term
   before it is used, derives step by step, and works with numbers. All
   claims were checked again against the books; the numbers are checked by
@@ -39,6 +39,9 @@ All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:
   first, about 25 to 35 minutes, no jumps. The old one asked for short videos.
 - The sound of the new lectures is stored with 64 kbit/s (speech only), so
   that all lectures still fit into one phone app.
+- The security check of the dependencies accepts one known warning in Pillow
+  (CVE-2026-137940, a crash in `ImageMath`), because no Pillow version fixes
+  it yet. The course does not use `ImageMath`. All other warnings still block.
 
 ## [0.22.1] - 2026-12-19
 
