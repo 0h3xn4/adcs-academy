@@ -1,4 +1,4 @@
-"""Lecture scripts as text files (``lectures/mNN/LN_<slug>.script.md``).
+"""Lecture scripts as text files (``lectures/mNN/LN_<slug>.script.md``; ``h01``: the hardware series).
 
 The narration of a lecture lives in one readable file, not inside the
 animation code. The same file feeds the video renderer, the recording page

@@ -114,8 +114,8 @@ Without the multimeter: ≈ 353. The previous 5-inch kit cost about
   no camera, so registration should not be needed. If you add a camera,
   register. [LBA](https://www.lba.de/DE/Drohnen/UAS_Betreiberregistrierung/UAS_Betreiberregistrierung_node.html)
 - **Pilot competency:** privately built drones under 250 g may fly in
-  subcategory A1; check whether a competency proof is needed for your
-  case. [LBA](https://www.lba.de/DE/Drohnen/Fernpiloten/Anforderungen_Fernpiloten_node.html),
+  subcategory A1 if they cannot fly faster than 19 m/s; check whether a
+  competency proof is needed for your case. [LBA](https://www.lba.de/DE/Drohnen/Fernpiloten/Anforderungen_Fernpiloten_node.html),
   [EASA FAQ](https://www.easa.europa.eu/en/the-agency/faqs/i-build-my-own-drones-privately-built-open-category)
 - **Liability insurance is mandatory** for every drone in Germany
   (§ 43 LuftVG), also under 250 g; carry the proof.

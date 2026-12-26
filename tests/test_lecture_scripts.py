@@ -151,7 +151,7 @@ def test_script_is_plain_speech(path):
     assert not bad
 
 
-@pytest.mark.parametrize("path", SCRIPTS, ids=ids)
+@pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)
 def test_claims_table_lists_every_source_of_the_script(path):
     table = path.with_name(path.name.replace(".script.md", ".sources.md")).read_text(encoding="utf-8")
     missing = [b.id for b in load_script(path).blocks if b.cite and f"| {b.id} |" not in table]
