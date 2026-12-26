@@ -1,9 +1,9 @@
-"""Pauses of the narration: whole sounds at both sides, and nothing between them.
+"""Pauses of the narration: where the sound of a sentence begins and ends.
 
 narrate.py takes the sentences of a passage from different readings. A sentence must keep the soft
-end of its last sound and the soft start of its first one. What the voice does in between (breath,
-clicks) must go completely: a rest of it is heard as a noise. So a sound ends and begins here where the
-reading itself is quiet, never at a fixed level or time.
+end of its last sound and the soft start of its first one, but not the clicks that the voice model
+leaves at both ends of a reading. So a sentence is cut where the reading itself is quiet, never at a
+fixed level or time.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ RELEASE, HISS = 4, 8              # sound next to it belongs to the word, if it 
 CLEAR, SOUND = -36.0, 5           # only speech is louder than this for so many frames, no breath and no click
 FADE_OUT, FADE_IN = 0.09, 0.02    # s
 LOOK = 0.32                       # s; a sound begins or ends within this time from its middle
-INSIDE = 0.18                     # s; shortest pause inside a sentence that is cleaned
 
 
 def levels(a: np.ndarray) -> np.ndarray:
@@ -83,27 +82,49 @@ def sound_start(db: np.ndarray, first: float, limit: float) -> float:
     return (near + int(np.argmin(db[near:p]))) / 200
 
 
-def window(n: int, start: float, end: float) -> np.ndarray:
-    """Gain for n samples: 1 from start to end (s), with soft edges outside."""
-    t = np.arange(n) / SR
-    up = np.clip((t - start) / FADE_IN + 1, 0, 1)
-    down = np.clip((end - t) / FADE_OUT + 1, 0, 1)
-    return (0.5 - 0.5 * np.cos(np.pi * np.minimum(up, down))).astype(np.float32)
-
-
-def clean(a: np.ndarray, words: list[tuple[float, float]], before: float = 0.0, after: float | None = None):
-    """One sentence of the reading ``a``, without breath: (sound as long as a, start, end).
+def edges(a: np.ndarray, words: list[tuple[float, float]], before: float = 0.0, after: float | None = None) -> tuple[float, float]:
+    """Start and end (s) of the sound of one sentence in the reading ``a``.
 
     words: when the words of the sentence are heard in the reading (narrate.word_times). The sentence
     before it ends at ``before``, the next one begins at ``after`` (s)."""
-    db, after = levels(a), len(a) / SR if after is None else after
-    start, end = sound_start(db, words[0][0] + 0.04, before), sound_end(db, words[-1][1] - 0.08, after)
-    gain = window(len(a), start, end)
-    for (_, p), (q, _) in zip(words, words[1:]):
-        if q - p < INSIDE - 0.12:                        # word times are 0.12 s wider than the sounds
-            continue
-        x = sound_end(db, p - 0.08, q + 0.04)
-        y = sound_start(db, q + 0.04, x)
-        if y - x >= 0.06:
-            gain *= np.maximum(window(len(a), start - 1, x), window(len(a), y, end + 1))
-    return a * gain, start, end
+    db = levels(a)
+    return (sound_start(db, words[0][0] + 0.04, before),
+            sound_end(db, words[-1][1] - 0.08, len(a) / SR if after is None else after))
+
+
+def fade(a: np.ndarray, first: float, last: float) -> np.ndarray:
+    """The sound with a soft edge of ``first`` seconds at the start and ``last`` seconds at the end."""
+    a = a.copy()
+    p, q = min(int(first * SR), len(a)), min(int(last * SR), len(a))
+    if p:
+        a[:p] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(p, dtype=np.float32) / p)
+    if q:
+        a[-q:] *= 0.5 + 0.5 * np.cos(np.pi * np.arange(q, dtype=np.float32) / q)
+    return a
+
+
+def join(parts: list[tuple[np.ndarray, float, float]], gaps: list[tuple[bool, float]]) -> tuple[np.ndarray, list[float]]:
+    """The sentences of a passage as one sound, and the time by which every part has moved.
+
+    parts: (sound, start, end): a sentence with the pauses around it, and the edges() of its sound.
+    gaps: (are both sentences from the same reading, seconds between their sounds). Inside a reading
+    the pause stays as the narrator made it; only the quiet middle gets longer or shorter."""
+    out, moved, t = [], [], 0.0
+    for k, (a, start, end) in enumerate(parts):
+        left = right = None                              # length of the pause that stays at each side
+        if k and gaps[k - 1][0]:
+            left = min(start, max(gaps[k - 1][1] / 2, gaps[k - 1][1] - (len(parts[k - 1][0]) / SR - parts[k - 1][2])))
+        if k < len(gaps) and gaps[k][0]:
+            right = min(len(a) / SR - end, max(gaps[k][1] / 2, gaps[k][1] - parts[k + 1][1]))
+        p = max(0, int((start - (FADE_IN if left is None else left)) * SR))
+        q = min(len(a), int((end + (FADE_OUT if right is None else right)) * SR))
+        x = fade(a[p:q], FADE_IN if left is None else 0.005, FADE_OUT if right is None else 0.005)
+        if k:                                            # what is missing of the pause is silent
+            rest = gaps[k - 1][1] - (t - sounded) - (start - p / SR)
+            out.append(np.zeros(max(0, int(rest * SR)), np.float32))
+            t += len(out[-1]) / SR
+        moved.append(t - p / SR)
+        out.append(x)
+        t += len(x) / SR
+        sounded = moved[-1] + end
+    return np.concatenate(out), moved

@@ -1,4 +1,4 @@
-"""The pauses of the narration: whole words, no clicks and no breath."""
+"""The pauses of the narration: whole words, no clicks, no hiss."""
 import sys
 
 import numpy as np
@@ -6,43 +6,75 @@ import numpy as np
 from gnclab.paths import repo_root
 
 sys.path.insert(0, str(repo_root() / "lectures" / "pipeline"))
+import denoise  # noqa: E402
 import pauses  # noqa: E402
 
 SR = pauses.SR
-RNG = np.random.default_rng(0)
-
-
-def noise(seconds, db):
-    return (RNG.standard_normal(int(seconds * SR)) * 10 ** (db / 20)).astype(np.float32)
 
 
 def reading(*parts):
     """Sound from (seconds, dBFS) parts, and the start time of every part."""
-    return np.concatenate([noise(*p) for p in parts]), np.cumsum([0.0] + [s for s, _ in parts])
+    rng = np.random.default_rng(0)
+    a = [(rng.standard_normal(int(s * SR)) * 10 ** (db / 20)).astype(np.float32) for s, db in parts]
+    return np.concatenate(a), np.cumsum([0.0] + [s for s, _ in parts])
 
 
-def db(a, start, end):
-    return 20 * np.log10(np.sqrt((a[int(start * SR):int(end * SR)] ** 2).mean()) + 1e-9)
-
-
-def test_a_click_and_a_breath_go_and_the_word_stays():
-    a, t = reading((.1, -75), (.015, -38), (.15, -75), (.5, -20), (.05, -50), (.3, -75), (.2, -49), (.2, -75), (.01, -38), (.1, -75))
-    out, start, end = pauses.clean(a, [(t[3], t[4] + .04)])
-    assert abs(start - t[3]) < .03 and 0 < end - t[4] < .12
-    assert np.allclose(out[int(t[3] * SR):int(t[5] * SR)], a[int(t[3] * SR):int(t[5] * SR)])       # with its soft end
-    assert not out[:int(t[2] * SR)].any() and not out[int(t[6] * SR):].any()
+def test_a_click_at_the_edge_of_a_reading_is_no_sound():
+    a, t = reading((.1, -75), (.015, -38), (.15, -75), (.5, -20), (.05, -50), (.3, -75), (.01, -38), (.1, -75))
+    start, end = pauses.edges(a, [(t[3], t[4] + .04)])
+    assert abs(start - t[3]) < .03 and t[5] - .02 < end < t[5] + .03            # with its soft end
 
 
 def test_the_sounds_around_a_closed_mouth_stay():
     # "stop ... it": hiss, closure, vowel, closure, release
     a, t = reading((.2, -75), (.09, -38), (.05, -65), (.4, -18), (.07, -65), (.04, -40), (.4, -75))
-    out, start, end = pauses.clean(a, [(t[3], t[4])])          # the ear named only the vowel
-    assert abs(start - t[1]) < .03 and end >= t[6] - .01
-    assert db(out, t[1], t[2]) > -39 and db(out, t[5], t[6]) > -41
+    start, end = pauses.edges(a, [(t[3], t[4])])                                 # the ear named only the vowel
+    assert abs(start - t[1]) < .03 and abs(end - t[6]) < .03
 
 
-def test_a_breath_inside_a_sentence_goes():
-    a, t = reading((.1, -75), (.4, -20), (.15, -75), (.15, -50), (.1, -75), (.4, -20), (.2, -75))
-    out, _, _ = pauses.clean(a, [(t[1], t[2] + .04), (t[5], t[6] + .04)])
-    assert db(out, t[3], t[4]) < -100
-    assert abs(db(out, t[1], t[2]) + 20) < .5 and abs(db(out, t[5], t[6]) + 20) < .5
+def test_a_word_that_the_ear_did_not_name_stays():
+    a, t = reading((.2, -75), (.05, -28), (.12, -75), (.4, -18), (.2, -75), (.3, -20), (.3, -75))
+    start, end = pauses.edges(a, [(t[3], t[4])])
+    assert abs(start - t[1]) < .03 and abs(end - t[6]) < .03
+
+
+def test_the_pause_inside_a_reading_stays_as_it_is():
+    a, t = reading((.05, -75), (.5, -20), (.6, -75), (.5, -20), (.05, -75))
+    m = int(.9 * SR)                                                              # any place in the pause
+    x, y = (a[:m], t[1], t[2]), (a[m:], t[3] - .9, t[4] - .9)
+    out, moved = pauses.join([x, y], [(True, .6)])
+    same = a[int((t[1] - pauses.FADE_IN) * SR):][:len(out)]
+    d = np.abs(out[int(.03 * SR):int(1.5 * SR)] - same[int(.03 * SR):int(1.5 * SR)])
+    assert d.max() < 1e-3 and abs((moved[1] + y[1]) - (moved[0] + x[2]) - .6) < 1e-3
+    for gap in (.3, .9):                                                          # shorter, longer
+        out, moved = pauses.join([x, y], [(True, gap)])
+        assert abs((moved[1] + y[1]) - (moved[0] + x[2]) - gap) < 2e-3
+        assert abs(len(out) / SR - (1.0 + gap + pauses.FADE_IN + .05)) < .05
+
+
+def test_sentences_of_two_readings_get_a_clean_pause():
+    a, t = reading((.1, -75), (.01, -35), (.1, -75), (.5, -20), (.1, -75), (.01, -35), (.1, -75))
+    part = (a, t[3], t[4])
+    out, moved = pauses.join([part, part], [(False, .65)])
+    assert abs((moved[1] - moved[0]) - (.5 + .65)) < 2e-3
+    quiet = pauses.levels(out)[int((moved[0] + t[4] + .02) * 200):int((moved[1] + t[3] - .02) * 200)]
+    assert quiet.max() < -60
+
+
+def test_the_noise_removal_changes_nothing_by_itself():
+    """With a network that wants no change, the sound comes back as it was, at the same time."""
+    class Net:
+        def run(self, _, x):
+            n = x["feat_erb"].shape[2]
+            taps = np.zeros((1, 5, n, denoise.LOW, 2), np.float32)
+            taps[0, 2, ..., 0] = 1                                                # the frame itself
+            return np.ones((1, 1, n, denoise.BANDS), np.float32), taps
+    d = denoise.Denoiser.__new__(denoise.Denoiser)
+    band = np.arange(denoise.BINS) * denoise.BANDS // denoise.BINS
+    d.to_bins = np.eye(denoise.BANDS)[:, band]
+    d.to_bands = d.to_bins.T / d.to_bins.sum(1)
+    n = np.arange(denoise.FFT) + .5
+    d.net, d.window = Net(), np.sin(np.pi / 2 * np.sin(np.pi * n / denoise.FFT) ** 2)
+    a = .1 * np.sin(np.arange(30011) * .2).astype(np.float32)
+    b = d(a)
+    assert len(b) == len(a) and np.abs(a - b)[200:-200].max() < 1e-3
