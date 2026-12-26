@@ -283,7 +283,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
     def p_chain_2(self, t):
         self.show([FadeIn(T("the wish: go north", 0, 2.1, 48, GREY_A))], rt=.2)
         names, cols = ["push north", "lean", "turn", "turning force"], [PLACE, EST, RATE, PUSH]
-        b, a = self.chain(names, .3, -5.0, 5.0, 2.7, 1.3, 32, cols)
+        b, a = self.chain(names, .3, -5.15, 5.15, 2.9, 1.3, 32, cols)
         t.at("I need an acceleration", FadeIn(b[0]))
         t.at("the drone has to lean", FadeIn(a[0]), FadeIn(b[1]))
         t.at("it has to turn", FadeIn(a[1]), FadeIn(b[2]))

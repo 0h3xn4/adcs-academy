@@ -182,7 +182,10 @@ class ControlPictures:
     def block(self, s, at, color=WHITE, w=2.4, h=1.3, size=40):
         """One box of a block diagram. A leading $ makes it a formula."""
         o = pic(at)
-        return VGroup(RoundedRectangle(width=w, height=h, corner_radius=.15, color=color, fill_color="#10141b", fill_opacity=1, stroke_width=5).move_to(o), (tex(s[1:], size=size + 16, color=color) if s.startswith("$") else txt(s, size, color)).move_to(o))
+        label = tex(s[1:], size=size + 16, color=color) if s.startswith("$") else txt(s, size, color)
+        if label.width > w - .35:  # leave some room between a long label and the frame
+            label.scale_to_fit_width(w - .35)
+        return VGroup(RoundedRectangle(width=w, height=h, corner_radius=.15, color=color, fill_color="#10141b", fill_opacity=1, stroke_width=5).move_to(o), label.move_to(o))
 
 
 __all__ = ["IN_", "STATE_", "OUT_", "FAST", "SLOW", "SKIN", "second_order", "ControlPictures"]
