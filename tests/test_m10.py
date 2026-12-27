@@ -15,10 +15,10 @@ from scipy import stats
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import content
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.paths import repo_root
 
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 M10 = content.module("m10")
 G = 9.81
 _NUM = r"(-?\d+(?:\.\d+)?(?:e-?\d+)?)"
@@ -26,7 +26,7 @@ _NUM = r"(-?\d+(?:\.\d+)?(?:e-?\d+)?)"
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _val(text, before):
@@ -64,7 +64,7 @@ def test_generators_produce_valid_problems(cid):
 
 
 def test_rotor_torque_drill():
-    from gnclab.content.m10 import g_rotor_torque
+    from adcs_academy.content.m10 import g_rotor_torque
     rng = np.random.default_rng(1)
     for _ in range(100):
         p = g_rotor_torque(rng)
@@ -76,7 +76,7 @@ def test_rotor_torque_drill():
 
 
 def test_allocation_drill():
-    from gnclab.content.m10 import g_allocation
+    from adcs_academy.content.m10 import g_allocation
     rng = np.random.default_rng(2)
     for _ in range(100):
         p = g_allocation(rng)
@@ -90,7 +90,7 @@ def test_allocation_drill():
 
 
 def test_tilt_drill_force_balance():
-    from gnclab.content.m10 import g_tilt_for_accel
+    from adcs_academy.content.m10 import g_tilt_for_accel
     rng = np.random.default_rng(3)
     for _ in range(100):
         p = g_tilt_for_accel(rng)
@@ -106,7 +106,7 @@ def test_tilt_drill_force_balance():
 
 
 def test_specific_force_drill_with_6dof_model():
-    from gnclab.content.m10 import g_specific_force
+    from adcs_academy.content.m10 import g_specific_force
     S = _support()
     rng = np.random.default_rng(4)
     for _ in range(50):
@@ -123,7 +123,7 @@ def test_specific_force_drill_with_6dof_model():
 
 def test_euler_equation_drill_conserves_momentum():
     """With the drill's omega_dot, d/dt (A^T J omega) equals A^T tau (finite difference)."""
-    from gnclab.content.m10 import g_euler_equation
+    from adcs_academy.content.m10 import g_euler_equation
     rng = np.random.default_rng(5)
     for _ in range(30):
         p = g_euler_equation(rng)
@@ -144,7 +144,7 @@ def test_euler_equation_drill_conserves_momentum():
 
 
 def test_pd_drill():
-    from gnclab.content.m10 import g_pd_gains
+    from adcs_academy.content.m10 import g_pd_gains
     import control
     rng = np.random.default_rng(6)
     for _ in range(40):
@@ -171,7 +171,7 @@ def _vertical_steady_error(g, delta, kp, kd=None):
 
 
 def test_mass_error_drill_and_D3():
-    from gnclab.content.m10 import g_mass_error
+    from adcs_academy.content.m10 import g_mass_error
     rng = np.random.default_rng(7)
     for _ in range(20):
         p = g_mass_error(rng)
@@ -194,7 +194,7 @@ def _cf_steady_roll_error(k, b_rad, rate, steps=None):
 
 
 def test_cf_drills_by_simulation():
-    from gnclab.content.m10 import g_cf_bias, g_cf_time_constant
+    from adcs_academy.content.m10 import g_cf_bias, g_cf_time_constant
     rng = np.random.default_rng(8)
     for _ in range(6):
         p = g_cf_bias(rng)
@@ -224,7 +224,7 @@ def test_D4_cf_bias_target():
 
 
 def test_pid_drills_match_grader_reference():
-    from gnclab.content.m10 import g_pid_integrator, g_pid_output
+    from adcs_academy.content.m10 import g_pid_integrator, g_pid_output
     S = _support()
     rng = np.random.default_rng(9)
     n_sat = 0
@@ -243,7 +243,7 @@ def test_pid_drills_match_grader_reference():
 
 
 def test_float_spacing_drill():
-    from gnclab.content.m10 import g_float_spacing
+    from adcs_academy.content.m10 import g_float_spacing
     rng = np.random.default_rng(10)
     for _ in range(30):
         p = g_float_spacing(rng)
@@ -252,7 +252,7 @@ def test_float_spacing_drill():
 
 
 def test_norm_newton_drill_and_D5():
-    from gnclab.content.m10 import g_norm_newton
+    from adcs_academy.content.m10 import g_norm_newton
     rng = np.random.default_rng(11)
     for _ in range(30):
         p = g_norm_newton(rng)
@@ -265,7 +265,7 @@ def test_norm_newton_drill_and_D5():
 
 
 def test_success_run_drills():
-    from gnclab.content.m10 import g_success_run, g_zero_fail_bound
+    from adcs_academy.content.m10 import g_success_run, g_zero_fail_bound
     rng = np.random.default_rng(12)
     for _ in range(40):
         p = g_success_run(rng)
@@ -279,7 +279,7 @@ def test_success_run_drills():
 
 
 def test_wilson_drill_and_D8():
-    from gnclab.content.m10 import g_wilson
+    from adcs_academy.content.m10 import g_wilson
     rng = np.random.default_rng(13)
     for _ in range(40):
         p = g_wilson(rng)
@@ -296,7 +296,7 @@ def test_wilson_drill_and_D8():
 
 
 def test_dispersion_drills():
-    from gnclab.content.m10 import g_three_sigma, g_uniform_std
+    from adcs_academy.content.m10 import g_three_sigma, g_uniform_std
     rng = np.random.default_rng(14)
     for _ in range(30):
         p = g_uniform_std(rng)
@@ -380,7 +380,7 @@ def test_contract_header_copies_are_identical():
 
 
 def test_workspace_stub_raises_not_implemented():
-    ws = importlib.import_module("gnclab.stubs.m10_sixdof")
+    ws = importlib.import_module("adcs_academy.stubs.m10_sixdof")
     given = {"default_params", "default_scenario"}
     for name, fn in inspect.getmembers(ws, inspect.isfunction):
         if fn.__module__ != ws.__name__ or name in given:
@@ -399,8 +399,8 @@ def test_lesson_text_mentions_c_files():
 # ---- independent checks of the remaining drill generators (AUD-03) -----------
 
 def test_hover_thrust_drill_vs_wrench_balance():
-    from gnclab import answers
-    from gnclab.content.m10 import g_hover_thrust
+    from adcs_academy import answers
+    from adcs_academy.content.m10 import g_hover_thrust
     rng = np.random.default_rng(0)
     for _ in range(100):
         p = g_hover_thrust(rng)
@@ -420,7 +420,7 @@ def test_hover_thrust_drill_vs_wrench_balance():
 
 def test_norm_newton_drill_does_not_give_away_D5():
     """The drill uses the D5 result but never states it (prompt or why)."""
-    from gnclab.content.m10 import g_norm_newton
+    from adcs_academy.content.m10 import g_norm_newton
     rng = np.random.default_rng(13)
     for _ in range(10):
         p = g_norm_newton(rng)

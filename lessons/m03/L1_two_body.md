@@ -1,6 +1,6 @@
 # M03 · L1 — The two-body problem
 
-**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `gnclab check m03.L1`
+**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `adcs-academy check m03.L1`
 
 **After this lesson you can:**
 
@@ -100,7 +100,7 @@ is limited to $|\nu| < \nu_\infty = \arccos(-1/e)$, the asymptote
 direction (Vallado Eq. 2-29, Table 2-1).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.conics")   # quick check: the answer and the reason come after
 ```
 
@@ -125,7 +125,7 @@ It depends on $a$ only, not on $e$ (Vallado §1.3.5, Eq. 1-26). An open
 orbit is not closed, so it has no period (Vallado p. 33).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.energy", "m03.period")   # quick check: the answer and the reason come after
 ```
 
@@ -157,7 +157,7 @@ energy sign, $a$ and $e$. Where does the ellipse become a hyperbola?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m03 import conic_explorer
+from adcs_academy.viz_m03 import conic_explorer
 conic_explorer()
 ```
 
@@ -171,7 +171,7 @@ Implement the **Lesson 1** functions in `workspace/m03_orbits.py`:
 `vis_viva_speed`, `conic_radius`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m03.L1")
 ```
 
@@ -213,7 +213,7 @@ $\mathbf r\cdot(\mathbf v\times\mathbf h) = h^2$. Give $|\mathbf e|$ in terms of
 `mu`, `eps` and `h`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m03.D1", "...")   # symbols: mu, r, a
 derive("m03.D2", "...")   # symbols: mu, eps, h
 ```
@@ -222,13 +222,13 @@ derive("m03.D2", "...")   # symbols: mu, eps, h
 
 ## Drill it
 
-`gnclab drill m03.L1` in a terminal. The drills use km and km/s.
+`adcs-academy drill m03.L1` in a terminal. The drills use km and km/s.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m03.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m03.L1`.
 
 1. Why is the orbit planar? Why does it not precess?
 2. Two orbits have the same $a$ but different $e$. Compare their periods
@@ -237,7 +237,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L1`.
    the along-track position after 100 orbits?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m03.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m03.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

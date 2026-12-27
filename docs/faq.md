@@ -54,7 +54,7 @@ No. The exams are for your own practice.
 ## While you learn
 
 **What do I do next?**
-Look at the home screen of the app, or run `gnclab next`.
+Look at the home screen of the app, or run `adcs-academy next`.
 
 **All checks are red. Is something broken?**
 No. At first, every function in `workspace/` is empty, and the check says
@@ -67,11 +67,11 @@ video, then try again. The textbook has a separate
 [answer booklet](getting-started.md#d-printable-textbook) for its printed
 exercises.
 
-**Why should I not open `graders/`, `gnclab/`, `tests/` and `sources/`?**
+**Why should I not open `graders/`, `adcs_academy/`, `tests/` and `sources/`?**
 They contain answers.
 
 **I know this lesson already. Can I skip it?**
-You can take its entry test, for example `gnclab entry m01.L2`. A full pass
+You can take its entry test, for example `adcs-academy entry m01.L2`. A full pass
 does the practice step of the lesson for you.
 
 **I failed an exam. What now?**

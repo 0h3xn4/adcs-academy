@@ -1,6 +1,6 @@
 # M02 · L4 — Numerics and the gravity-gradient torque
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m02.L4`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m02.L4`
 
 **After this lesson you can:**
 
@@ -22,7 +22,7 @@ back cover, and Eq. 8-23, p. 547; the table prints it rounded, 0.0010826267).
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m02.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -78,7 +78,7 @@ must choose it with this kind of study (Vallado §8.5.1 discusses the
 choice of a fixed step).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.step-size")   # quick check: the answer and the reason come after
 ```
 
@@ -137,7 +137,7 @@ Properties to check:
   Eq. 3.198, p. 118).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.gravity-gradient")   # quick check: the answer and the reason come after
 ```
 
@@ -151,7 +151,7 @@ Implement the **Lesson 4** functions: `attitude_rhs`, `propagate`,
 `rk4_step` from your Module 1 workspace.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m02.L4")
 ```
 
@@ -208,7 +208,7 @@ $\boldsymbol\rho\times d\mathbf F$. For $I = \operatorname{diag}(I_1, I_2, I_3)$
 and $\hat{\mathbf n} = (n_1, n_2, n_3)$, give the first component.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m02.D7", "...")   # in mu, R, I1, I2, I3, n1, n2, n3
 ```
 
@@ -223,21 +223,21 @@ derive("m02.D8", "...")   # in z
 
 ## Drill it
 
-`gnclab drill m02.L4` in a terminal. Then the module is ready for
-`gnclab next`, which leads you to the project and the exam.
+`adcs-academy drill m02.L4` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m02.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m02.L4`.
 
 1. Your RK4 drift halves when you halve $\Delta t$. What does that tell you?
 2. Why must the torque function get the stage time, not the step start time?
 3. Where is the gravity-gradient torque zero, and which of those attitudes is stable?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m02.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m02.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -1,6 +1,6 @@
 # M02 · L3 — Axisymmetric torque-free motion
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m02.L3`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m02.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m02.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -62,7 +62,7 @@ $\omega_p$ with the opposite sign: $\lambda = -\omega_p$ (M&C §3.3.4.1).
 Always state your convention.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.nutation")   # quick check: the answer and the reason come after
 ```
 
@@ -98,7 +98,7 @@ slipping on a *space cone* (around $\mathbf H$). The contact line is
 $\boldsymbol\omega$ (M&C pp. 93–94, Fig. 3.4).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.precession")   # quick check: the answer and the reason come after
 ```
 
@@ -136,7 +136,7 @@ $\|\boldsymbol\tau\|\Delta t = H\Delta\vartheta$, so you need large
 torques or long times to move that axis on purpose.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.gyro-stiffness")   # quick check: the answer and the reason come after
 ```
 
@@ -150,7 +150,7 @@ $\boldsymbol\omega$ go around $\mathbf b_3$ in the body?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m02 import nutation_cones
+from adcs_academy.viz_m02 import nutation_cones
 nutation_cones(It=10.0, Ia=14.0)   # oblate
 nutation_cones(It=10.0, Ia=4.0)    # prolate
 ```
@@ -164,7 +164,7 @@ Implement the **Lesson 3** functions: `nutation_rate`, `precession_rate`,
 quaternion functions from Module 1.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m02.L3")
 ```
 
@@ -176,7 +176,7 @@ check("m02.L3")
 $\dot\omega_1 = -\lambda\omega_2$ and $\dot\omega_2 = \lambda\omega_1$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m02.D5", "...")   # in It, Ia, w3
 ```
 
@@ -191,20 +191,20 @@ derive("m02.D6", "...")   # in It, Ia, wt, w3
 
 ## Drill it
 
-`gnclab drill m02.L3` in a terminal.
+`adcs-academy drill m02.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m02.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m02.L3`.
 
 1. Why are $\mathbf b_3$, $\boldsymbol\omega$ and $\mathbf H$ always coplanar?
 2. For an oblate spinner, which is larger: the angle ($\boldsymbol\omega$, $\mathbf b_3$) or the angle ($\mathbf H$, $\mathbf b_3$)?
 3. A thruster pushes on a spinning stage for 2 s. In which direction does the spin axis move?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m02.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m02.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

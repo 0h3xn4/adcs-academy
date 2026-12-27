@@ -13,7 +13,7 @@ from scipy.spatial.transform import Rotation as Rot
 
 from graders._common import _Workspace, arr, fmt  # noqa: F401
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M01", "workspace.m01_attitude"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M01", "workspace.m01_attitude"))
 
 # ---- independent reference (scipy uses ACTIVE matrices, scalar-last q) ----
 

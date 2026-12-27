@@ -7,8 +7,8 @@ import json
 
 
 def test_every_lesson_has_questions_and_matches_are_valid():
-    from gnclab import content, selfcheck
-    from gnclab.content.selfcheck import KEY_POINTS
+    from adcs_academy import content, selfcheck
+    from adcs_academy.content.selfcheck import KEY_POINTS
     keys = set()
     for les in content.all_lessons():
         qs = selfcheck.questions(les.id)
@@ -23,8 +23,8 @@ def test_every_lesson_has_questions_and_matches_are_valid():
 
 
 def test_selfcheck_shows_key_points_after_the_answer_and_logs_marks(capsys, monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import selfcheck, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import selfcheck, state
     typed = iter(["no singularity", "", "1 4 9", "q"])
     assert selfcheck.run("m01.L3", input_fn=lambda _: next(typed)) == 1
     out = capsys.readouterr().out
@@ -37,8 +37,8 @@ def test_selfcheck_shows_key_points_after_the_answer_and_logs_marks(capsys, monk
 
 
 def test_question_without_key_points_points_to_the_lesson(capsys, monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import selfcheck
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import selfcheck
     qs = selfcheck.questions("m01.L3")
     assert not qs[1].points
     typed = iter(["a", "", "", "b", "", "q"])     # q1: answer + no marks; q2: answer; stop
@@ -47,8 +47,8 @@ def test_question_without_key_points_points_to_the_lesson(capsys, monkeypatch, t
 
 
 def test_cli_selfcheck_stops_without_input(capsys, monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import cli
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import cli
     monkeypatch.setattr("builtins.input", lambda _: "q")
     cli.main(["selfcheck", "m02.L1"])
     assert "Check yourself, m02.L1" in capsys.readouterr().out

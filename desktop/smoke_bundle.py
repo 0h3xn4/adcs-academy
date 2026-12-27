@@ -5,7 +5,7 @@
 
 It installs the packed course into a temporary folder, as the app does on
 the first start, and runs the Module 1 and Module 10 graders on the stubs.
-Module 10 is built with the zig compiler inside the app (GNCLAB_CC), so the
+Module 10 is built with the zig compiler inside the app (ADCS_ACADEMY_CC), so the
 test also passes on a computer without gcc or Xcode.
 """
 
@@ -20,10 +20,10 @@ from pathlib import Path
 RESOURCES = Path(sys.executable).absolute().parents[1 if sys.platform == "win32" else 2]
 
 
-def gnclab(course: Path, *args: str, extra_env: dict | None = None) -> subprocess.CompletedProcess:
-    env = dict(os.environ, GNCLAB_ROOT=str(course), GNCLAB_PROGRESS_DIR=str(course / "progress"),
+def run(course: Path, *args: str, extra_env: dict | None = None) -> subprocess.CompletedProcess:
+    env = dict(os.environ, ADCS_ACADEMY_ROOT=str(course), ADCS_ACADEMY_PROGRESS_DIR=str(course / "progress"),
                PYTHONPATH=str(course), PYTHONIOENCODING="utf-8", MPLBACKEND="Agg", **(extra_env or {}))
-    return subprocess.run([sys.executable, "-m", "gnclab.cli", *args], cwd=course, env=env,
+    return subprocess.run([sys.executable, "-m", "adcs_academy.cli", *args], cwd=course, env=env,
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
 
 
@@ -38,23 +38,23 @@ def main() -> int:
     payload = RESOURCES / "course"
     expect((payload / "course.json").is_file(), f"course payload at {payload}")
     with tempfile.TemporaryDirectory() as tmp:
-        course = Path(tmp) / "Documents" / "gnclab"
-        sync = subprocess.run([sys.executable, "-m", "gnclab.course", "sync", str(payload), str(course)],
+        course = Path(tmp) / "Documents" / "ADCS-Academy"
+        sync = subprocess.run([sys.executable, "-m", "adcs_academy.course", "sync", str(payload), str(course)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         expect(sync.returncode == 0 and "Installed course version" in sync.stdout, "course install", sync)
 
-        p = gnclab(course, "lessons")
-        expect(p.returncode == 0 and (course / "notebooks" / "m01").is_dir(), "gnclab lessons", p)
+        p = run(course, "lessons")
+        expect(p.returncode == 0 and (course / "notebooks" / "m01").is_dir(), "adcs-academy lessons", p)
 
-        p = gnclab(course, "check", "m01.L1")
+        p = run(course, "check", "m01.L1")
         expect(p.returncode == 1 and "m01.L1: 0/" in p.stdout and "not implemented yet" in p.stdout,
-               "gnclab check m01.L1 runs on the stub", p)
+               "adcs-academy check m01.L1 runs on the stub", p)
 
         zig = subprocess.list2cmdline([sys.executable, "-m", "ziglang", "cc"]) if sys.platform == "win32" \
             else " ".join(f"'{x}'" for x in (sys.executable, "-m", "ziglang", "cc"))
-        p = gnclab(course, "check", "m10.L3", extra_env={"GNCLAB_CC": zig})
+        p = run(course, "check", "m10.L3", extra_env={"ADCS_ACADEMY_CC": zig})
         expect(p.returncode == 1 and "gnc_quat_mult() is not implemented yet" in p.stdout,
-               "gnclab check m10.L3 builds the C stub with the app's zig", p)
+               "adcs-academy check m10.L3 builds the C stub with the app's zig", p)
     print("SMOKE OK")
     return 0
 

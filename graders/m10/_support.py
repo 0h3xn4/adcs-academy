@@ -19,10 +19,10 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import cbuild
+from adcs_academy import cbuild
 from graders._common import _Workspace, arr, fmt  # noqa: F401
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M10", "workspace.m10_sixdof"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M10", "workspace.m10_sixdof"))
 
 ROOT = Path(__file__).resolve().parents[2]
 G = 9.81
@@ -265,7 +265,7 @@ def closed_loop(t_end, p_ref, seed, plant=None, sensors=None, x0=None, yaw_ref=0
 
 # ---- C build ---------------------------------------------------------------
 
-C_SOURCE = Path(os.environ.get("GNCLAB_WS_M10_C", str(ROOT / "workspace" / "m10_c" / "gnc.c")))
+C_SOURCE = Path(os.environ.get("ADCS_ACADEMY_WS_M10_C", str(ROOT / "workspace" / "m10_c" / "gnc.c")))
 HEADER = Path(__file__).with_name("gnc.h")
 CFLAGS = ["-std=c99", "-O2", "-Wall", "-Wextra", "-pedantic", "-ffp-contract=off",
           "-fno-stack-protector", "-fPIC"]
@@ -316,7 +316,7 @@ def build() -> Build:
         return Build(False, str(exc))
     if not C_SOURCE.exists():
         return Build(False, f"{C_SOURCE} does not exist")
-    tmp = Path(tempfile.mkdtemp(prefix="gnclab_m10_"))
+    tmp = Path(tempfile.mkdtemp(prefix="adcs_academy_m10_"))
     atexit.register(shutil.rmtree, tmp, True)
     shutil.copy(C_SOURCE, tmp / "gnc.c")
     shutil.copy(HEADER, tmp / "gnc.h")
@@ -401,6 +401,6 @@ def includes_of(source: str) -> list[str]:
 
 
 def nm_symbols(obj: Path) -> list[tuple[str, str]]:
-    """(kind, name) of the object file, with nm letters (see gnclab.cbuild.symbols)."""
+    """(kind, name) of the object file, with nm letters (see adcs_academy.cbuild.symbols)."""
     tmp = Path(obj).parent
     return cbuild.symbols(obj, src=tmp / "gnc.c", flags=CFLAGS, include=tmp)

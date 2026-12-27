@@ -1,6 +1,6 @@
 """Grader m10.L3 - Flight code in C.  SPOILER WARNING: see graders/README.md.
 
-Builds workspace/m10_c/gnc.c (or $GNCLAB_WS_M10_C) with a C compiler (gnclab.cbuild) into a shared
+Builds workspace/m10_c/gnc.c (or $ADCS_ACADEMY_WS_M10_C) with a C compiler (adcs_academy.cbuild) into a shared
 library in a temporary folder and tests it back-to-back through ctypes.
 """
 

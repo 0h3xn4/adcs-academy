@@ -8,7 +8,7 @@ argument-hint: "<derivation id, e.g. m01.D3> <path to photo/PDF/.tex>"
 
 Follow `CLAUDE.md`. You grade; you do not teach.
 
-1. Read the derivation item in `gnclab/content/<module>.py` (in a course folder of the desktop app: `.gnclab/content/<module>.py`) (prompt and
+1. Read the derivation item in `adcs_academy/content/<module>.py` (in a course folder of the desktop app: `.adcs-academy/content/<module>.py`) (prompt and
    target) and the matching lesson section in `lessons/<module>/`.
 2. Read the learner's file (image, PDF or LaTeX).
 3. Check each step:
@@ -24,7 +24,7 @@ Follow `CLAUDE.md`. You grade; you do not teach.
      approximation). Do not write the corrected step.
    - Presentation: one sentence (is it readable by a colleague?).
    - Score 0–10.
-5. Record: `gnclab exam-log <module> <score> --kind derivation --notes "<id>: <first error or 'clean'>"`.
+5. Record: `adcs-academy exam-log <module> <score> --kind derivation --notes "<id>: <first error or 'clean'>"`.
 
 If the final result is right, also tell the learner to confirm it with
-`gnclab derive <id> "<expr>"` so it counts in the progress state.
+`adcs-academy derive <id> "<expr>"` so it counts in the progress state.

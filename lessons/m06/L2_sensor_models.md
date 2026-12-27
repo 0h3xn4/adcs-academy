@@ -1,6 +1,6 @@
 # M06 · L2 — Sensor models and Allan variance
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m06.L2`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m06.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m06.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -67,7 +67,7 @@ variance. The workspace uses the simpler form in the `simulate_gyro`
 docstring.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.gyro-noise")   # quick check: the answer and the reason come after
 ```
 
@@ -108,7 +108,7 @@ logged the drone IMU at rest. Now you can turn that log into numbers for
 your filter.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.allan")   # quick check: the answer and the reason come after
 ```
 
@@ -141,7 +141,7 @@ constant part, an offset $\mathbf b_{hi}$ that we call "hard iron".
 Calibrate it first (M&C §6.4 estimates such a bias vector).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.gravity-ref")   # quick check: the answer and the reason come after
 ```
 
@@ -168,7 +168,7 @@ Implement the **Lesson 2** functions: `simulate_gyro`, `allan_deviation`,
 `accel_specific_force`, `gravity_direction`, `mag_model`, `star_tracker`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m06.L2")
 ```
 
@@ -210,7 +210,7 @@ yourself once you have done D4.
 **D4.** Rate random walk with density $K$: give $\sigma^2(\tau)$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m06.D3", "...")   # symbols: N, tau
 derive("m06.D4", "...")   # symbols: K, tau
 ```
@@ -219,13 +219,13 @@ derive("m06.D4", "...")   # symbols: K, tau
 
 ## Drill it
 
-`gnclab drill m06.L2` in a terminal.
+`adcs-academy drill m06.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m06.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m06.L2`.
 
 1. You double the gyro sample rate. What happens to the per-sample noise,
    and to the angle error after one minute?
@@ -233,7 +233,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L2`.
 3. Why is the overlapping Allan estimator preferred to the non-overlapping one?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m06.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m06.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

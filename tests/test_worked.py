@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from gnclab import answers, content, worked
+from adcs_academy import answers, content, worked
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -103,7 +103,7 @@ def test_run_checks_each_hidden_step(capsys):
     assert worked.run("m01.L4", seed=rng_seed, input_fn=typed) == 2
     out = capsys.readouterr().out
     assert out.count("✓ correct.") == 2 and out.count("✗ not this value.") == 1
-    assert "gnclab drill m01.integration" in out
+    assert "adcs-academy drill m01.integration" in out
     assert "Classic RK4 is a fourth-order method" in out
 
 
@@ -133,8 +133,8 @@ def test_each_example_has_one_cell_in_its_lesson_before_the_quick_check():
 
 
 def test_cli_lists_and_runs(capsys, monkeypatch, tmp_path):
-    from gnclab import cli
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path / "prog"))
+    from adcs_academy import cli
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path / "prog"))
     assert cli.main(["worked"]) == 0
     assert "m01.L1, m01.L3, m01.L4" in capsys.readouterr().out
     monkeypatch.setattr("builtins.input", lambda _: "q")
@@ -144,11 +144,11 @@ def test_cli_lists_and_runs(capsys, monkeypatch, tmp_path):
 
 
 def test_book_prints_the_full_example_and_the_command():
-    from gnclab import book
+    from adcs_academy import book
     module = content.module("m01")
     idx = [lsn.id for lsn in module.lessons].index("m01.L3")
     md = book.lesson_md(module, idx, ROOT / "build-unused", figures=False)
     assert "Worked example: quaternion from axis and angle" in md
-    assert "`gnclab worked m01.L3`" in md
+    assert "`adcs-academy worked m01.L3`" in md
     assert "worked_example(" not in md
     assert "**Worked 1.3** *(your turn 1 of 2" in md               # printed fading rounds

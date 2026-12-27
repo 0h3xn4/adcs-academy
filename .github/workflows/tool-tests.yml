@@ -19,7 +19,7 @@ concurrency:
 
 # Only the tool is tested here. The graders test YOUR workspace code and are
 # meant to fail until you solve the lessons, so CI never runs them against
-# your solutions: the tests use the pristine stubs in gnclab/stubs/.
+# your solutions: the tests use the pristine stubs in adcs_academy/stubs/.
 #
 # Actions are pinned to commit SHAs (the comment names the tag).
 # .github/dependabot.yml proposes updates.
@@ -57,7 +57,7 @@ jobs:
       - run: pip install -e ".[test]" -c constraints.txt
       # A colleague's Windows computer has no gcc. The runner image has
       # MinGW gcc and nm on PATH: hide them, so the tests use zig cc (from
-      # the ziglang package) and gnclab's own COFF symbol reader.
+      # the ziglang package) and ADCS Academy's own COFF symbol reader.
       - name: Hide the runner's gcc (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -94,15 +94,15 @@ jobs:
       - run: gcc --version
       - name: CLI journey, every grader on the stubs, every notebook
         env:
-          GNCLAB_E2E: "1"
+          ADCS_ACADEMY_E2E: "1"
           MPLBACKEND: Agg
         run: python -m pytest tests/test_e2e.py -q
-      # The home screen of `gnclab app` in Chromium: nothing leaves the smallest window,
+      # The home screen of `adcs-academy app` in Chromium: nothing leaves the smallest window,
       # text contrast in light and dark, the JupyterLab frame, the terminal panel.
       - name: Home screen layout in a browser (Linux)
         if: runner.os == 'Linux'
         env:
-          GNCLAB_UI: "1"
+          ADCS_ACADEMY_UI: "1"
         run: |
           pip install -e ".[test,ui]" -c constraints.txt
           # packages.microsoft.com is not needed here and answers 403 at times (2026-12-15/16).
@@ -138,6 +138,6 @@ jobs:
       - run: pip install -e ".[test]" "manim>=0.18" -c constraints.txt
       - name: Lecture tests (fail, not skip, without manim)
         env:
-          GNCLAB_LECTURES: "1"
+          ADCS_ACADEMY_LECTURES: "1"
           MPLBACKEND: Agg
         run: python -m pytest tests/test_lectures.py tests/test_narration_sounds.py -q

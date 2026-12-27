@@ -1,7 +1,7 @@
 """h01.L3 - The first heartbeat: the pictures.
 
 The words are in L3_first_heartbeat.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). No code, no register values, and no answers to the review questions of the lab:
+(see adcs_academy/lecture_kit.py). No code, no register values, and no answers to the review questions of the lab:
 the order at the door (bell.5 to bell.7) and the better clock (ten.8, ten.9) stay open on purpose.
 The curves are random numbers with a fixed seed, and each one is marked "simulated".
 Sources: L3_first_heartbeat.sources.md.
@@ -10,12 +10,12 @@ Sources: L3_first_heartbeat.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_drone import DronePictures
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_drone import DronePictures
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 assert round(300 * .001, 3) == .3 and 90 * .9 == 81 and 10 * 60 * 1000 == 600000 and .01 * 600 == 6 and .5 * 60 == 30
 assert 71 < 2 ** 32 / 1e6 / 60 < 72 and round(2 ** 16 / 1000) == 66                      # minutes; milliseconds (65.5)

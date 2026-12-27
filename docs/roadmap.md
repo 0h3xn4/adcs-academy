@@ -1,7 +1,7 @@
 # Roadmap
 
 This page shows the plan of the whole course and the reasons for its order.
-You do not need it to begin: `gnclab next` always tells you the next step.
+You do not need it to begin: `adcs-academy next` always tells you the next step.
 The lessons themselves are in the [list of all lessons](../lessons/README.md),
 and abbreviations are in the [glossary](glossary.md).
 

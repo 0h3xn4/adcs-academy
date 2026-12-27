@@ -1,7 +1,7 @@
 """m03.L4 - Frames and time: the pictures.
 
 The words are in L4_frames_and_time.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not show the z coordinate of a geodetic point
@@ -17,10 +17,10 @@ import datetime
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 # ---------------------------------------------------------------------------- numbers
 OMEGA = 7.292115e-5                                                  # rad/s

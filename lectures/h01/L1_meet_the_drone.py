@@ -1,18 +1,18 @@
 """h01.L1 - Meet the drone: the pictures.
 
 The words are in L1_meet_the_drone.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). The parts are drawings (gnclab/lecture_hardware.py), not photos of products.
+(see adcs_academy/lecture_kit.py). The parts are drawings (adcs_academy/lecture_hardware.py), not photos of products.
 Sources: L1_meet_the_drone.sources.md.
 """
 
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 RPM = 14000 * 3.8
 AMPS = .58 / (4 / 60)

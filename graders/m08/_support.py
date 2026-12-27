@@ -22,7 +22,7 @@ R_E = 6378137.0              # m
 W_E = 7.292115e-5            # rad/s, Earth rotation rate
 
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M08", "workspace.m08_flightdyn"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M08", "workspace.m08_flightdyn"))
 
 
 # ---- independent references ----------------------------------------------

@@ -5,7 +5,7 @@ Rules
 * You write every function body here yourself. No AI, no copying.
 * Use only numpy (and math). scipy is the grader's independent reference,
   so do not use it here.
-* Run `gnclab check m01.L1` (… L4) to grade. Each lesson grades only its
+* Run `adcs-academy check m01.L1` (… L4) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 
 Conventions (Markley & Crassidis, "M&C"; the graders enforce them)
@@ -29,7 +29,7 @@ from __future__ import annotations
 import numpy as np
 
 # ==========================================================================
-# Lesson 1 - Frames and DCMs                     grader: gnclab check m01.L1
+# Lesson 1 - Frames and DCMs                     grader: adcs-academy check m01.L1
 # ==========================================================================
 
 
@@ -74,7 +74,7 @@ def dcm_to_axis_angle(A):
 
 
 # ==========================================================================
-# Lesson 2 - Euler angles                        grader: gnclab check m01.L2
+# Lesson 2 - Euler angles                        grader: adcs-academy check m01.L2
 # ==========================================================================
 
 
@@ -102,7 +102,7 @@ def euler321_rates(angles, omega):
 
 
 # ==========================================================================
-# Lesson 3 - Quaternions                         grader: gnclab check m01.L3
+# Lesson 3 - Quaternions                         grader: adcs-academy check m01.L3
 # ==========================================================================
 
 
@@ -143,7 +143,7 @@ def error_angle(q, q_ref):
 
 
 # ==========================================================================
-# Lesson 4 - Kinematics and integration          grader: gnclab check m01.L4
+# Lesson 4 - Kinematics and integration          grader: adcs-academy check m01.L4
 # ==========================================================================
 
 

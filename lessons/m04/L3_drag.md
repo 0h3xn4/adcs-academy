@@ -1,6 +1,6 @@
 # M04 · L3 — Atmospheric drag and orbit lifetime
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m04.L3`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m04.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m04.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -89,7 +89,7 @@ approach for general studies. In this course it is a definition, not a
 substitute for a real model.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.atmosphere", "m04.drag")   # quick check: the answer and the reason come after
 ```
 
@@ -141,7 +141,7 @@ the IADC guidelines, and no more than 5 years under the newer US FCC rule
 (Shukla & Sawant 2024, arXiv:2408.13562, §1).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.decay")   # quick check: the answer and the reason come after
 ```
 
@@ -154,7 +154,7 @@ slope that changes band by band.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m04 import atmosphere_plot
+from adcs_academy.viz_m04 import atmosphere_plot
 from workspace.m04_perturbations import ATMO_TABLE
 atmosphere_plot(ATMO_TABLE)
 ```
@@ -167,7 +167,7 @@ Implement the **Lesson 3** functions: `density_exp`, `accel_drag`,
 `deriv_j2_drag`, `decay_rate_circular`, `lifetime_circular`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m04.L3")
 ```
 
@@ -182,7 +182,7 @@ first: is the numerical decay faster or slower, and why?
 import numpy as np
 import matplotlib.pyplot as plt
 from workspace import m04_perturbations as pert
-from gnclab.viz_m04 import osculating_elements
+from adcs_academy.viz_m04 import osculating_elements
 
 B, h0, inc = 50.0, 300e3, np.radians(51.6)
 a0 = pert.R_E + h0
@@ -220,7 +220,7 @@ $\sqrt{\mu a_0}$. The orbit decays through many scale heights. Give the
 lifetime.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m04.D6", "...")   # symbols: rho, mu, a, B
 derive("m04.D7", "...")   # symbols: rho0, mu, a0, B, H
 ```
@@ -229,13 +229,13 @@ derive("m04.D7", "...")   # symbols: rho0, mu, a0, B, H
 
 ## Drill it
 
-`gnclab drill m04.L3` in a terminal.
+`adcs-academy drill m04.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m04.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m04.L3`.
 
 1. Drag removes energy, but the satellite speeds up. Explain.
 2. Your lifetime estimate is 6 years. What range would you report, and why?
@@ -243,7 +243,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L3`.
    the flow? How does that enter $B$?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m04.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m04.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

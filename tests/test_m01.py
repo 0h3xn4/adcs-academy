@@ -17,16 +17,16 @@ import pytest
 from scipy.linalg import expm
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import answers
+from adcs_academy import answers
 
-m01 = importlib.import_module("gnclab.content.m01")
+m01 = importlib.import_module("adcs_academy.content.m01")
 
 D2R = np.pi / 180
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _nums(text):

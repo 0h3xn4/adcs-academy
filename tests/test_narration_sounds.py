@@ -9,10 +9,10 @@ import sys
 import numpy as np
 import pytest
 
-from gnclab.paths import repo_root
+from adcs_academy.paths import repo_root
 
 sys.path.insert(0, str(repo_root() / "lectures" / "pipeline"))
-if os.environ.get("GNCLAB_LECTURES") != "1":
+if os.environ.get("ADCS_ACADEMY_LECTURES") != "1":
     pytest.importorskip("manim")                  # the word list of the lectures lives next to the manim code
 narrate = importlib.import_module("narrate")
 phones = importlib.import_module("phones")

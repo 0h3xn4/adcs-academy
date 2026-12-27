@@ -1,7 +1,7 @@
 """m09.L1 - Ascent guidance: the pictures.
 
 The words are in L1_ascent_guidance.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here and asserted.
 
 Examiner rule: not the turn rate over a round planet (D1), only that there is one more piece and that it gives zero on a
 circle. Not the solution of the costates and not the tangent in costate symbols (D2), only the three facts and the law, as
@@ -15,13 +15,13 @@ from manim import *
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
-from gnclab.lecture_orbits import Conic, On
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_orbits import Conic, On
 
 D = PI / 180
 PUSH, SPEED, PULL, BEST, UPC, SIDE = MEAS, "#7fc4ff", "#ff6b6b", GREEN, "#ff9e64", "#c792ea"

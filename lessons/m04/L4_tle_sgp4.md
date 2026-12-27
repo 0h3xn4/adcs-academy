@@ -1,6 +1,6 @@
 # M04 · L4 — TLEs, SGP4 and ground tracks
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m04.L4`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m04.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m04.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -83,7 +83,7 @@ the epoch year, and add (day − 1). Check value: 1 January 2000, 12h is
 JD 2451545.0 (Vallado §3.5.1, p. 183).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.tle")   # quick check: the answer and the reason come after
 ```
 
@@ -168,7 +168,7 @@ little: a prograde orbit's node regresses westward, so the shift grows;
 a Sun-synchronous orbit's node moves eastward, so it shrinks.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.ground")   # quick check: the answer and the reason come after
 ```
 
@@ -181,7 +181,7 @@ measure the westward shift between equator crossings.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m04 import ground_track_iss
+from adcs_academy.viz_m04 import ground_track_iss
 ground_track_iss(hours=3)
 ```
 
@@ -194,7 +194,7 @@ Implement the **Lesson 4** functions: `tle_checksum`, `parse_tle`,
 `ecef_to_geodetic`, `elevation_angle`, `j2_vs_sgp4`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m04.L4")
 ```
 
@@ -249,7 +249,7 @@ angle $g$ between the station and the sub-satellite point. Give the
 elevation angle.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m04.D8", "...")   # symbols: r, R, g
 ```
 
@@ -257,14 +257,14 @@ derive("m04.D8", "...")   # symbols: r, R, g
 
 ## Drill it
 
-`gnclab drill m04.L4` in a terminal. Then `gnclab next` leads you to the
+`adcs-academy drill m04.L4` in a terminal. Then `adcs-academy next` leads you to the
 project and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m04.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m04.L4`.
 
 1. Why must you not use TLE elements as osculating initial conditions?
 2. What goes wrong if you treat TEME as J2000?
@@ -272,7 +272,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L4`.
    Name three possible causes.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m04.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m04.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

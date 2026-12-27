@@ -1,7 +1,7 @@
 """m09.L3 - The cheapest landing: the pictures.
 
 The words are in L3_convex_descent.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here and asserted.
 
 Examiner rule: the Taylor polynomials (D5) and the reference mass (D6) are neither shown nor in this file, the lecture says
 only that there is a polynomial on the safe side. The two matrices of a step are left to the learner. No exercise of the
@@ -17,13 +17,13 @@ from manim import *
 import numpy as np
 from scipy.linalg import expm
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_landing import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_landing import *
+from adcs_academy.lecture_orbits import *
 
 D = PI / 180
 PUSH, GAM, SPEED, PULL, BEST, UPC, SIDE, BAD = MEAS, EST, "#7fc4ff", "#ff6b6b", GREEN, "#ff9e64", "#c792ea", "#ff6b6b"

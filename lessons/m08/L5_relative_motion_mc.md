@@ -1,6 +1,6 @@
 # M08 · L5 — Relative motion and Monte Carlo
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m08.L5`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m08.L5`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m08.L5")   # recall first: the answer and the reason come after
 ```
 
@@ -97,7 +97,7 @@ $\det\Phi_{rv}$ as a function of $t_f$: some times of flight make the
 problem singular (one is a full orbit). Avoid them.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.cw")   # quick check: the answer and the reason come after
 ```
 
@@ -158,7 +158,7 @@ whole sequence, which makes runs repeatable (Hanson & Beard, p. 29). A
 Monte Carlo that cannot be repeated cannot be reviewed.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.monte-carlo")   # quick check: the answer and the reason come after
 ```
 
@@ -171,7 +171,7 @@ Move the sliders. Find: a closed relative orbit (no drift), a pure drift
 
 ```python
 %matplotlib inline
-from gnclab.viz_m08 import cw_explorer
+from adcs_academy.viz_m08 import cw_explorer
 cw_explorer()
 ```
 
@@ -184,7 +184,7 @@ Implement the **Lesson 5** functions: `eci_to_ric`, `cw_stm`,
 `miss_covariance`, `samples_for_zero_failures`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m08.L5")
 ```
 
@@ -238,7 +238,7 @@ do fail.
 **D8.** Give the $\dot y_0$ that removes the secular drift.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m08.D7", "...")   # symbols: n, t, x0, vx0, vy0
 derive("m08.D8", "...")   # symbols: n, x0
 ```
@@ -247,14 +247,14 @@ derive("m08.D8", "...")   # symbols: n, x0
 
 ## Drill it
 
-`gnclab drill m08.L5` in a terminal. Then the module is ready for
-`gnclab next`, which leads you to the project and the exam.
+`adcs-academy drill m08.L5` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m08.L5`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m08.L5`.
 
 1. A colleague's relative velocities differ from yours by about 1 m/s at
    1 km range. What do you check first?
@@ -263,7 +263,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L5`.
 3. Your Monte Carlo shows zero failures in 300 runs. What can you claim?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m08.L5`. It comes back at your next review.
+Write it down with `adcs-academy reflect m08.L5`. It comes back at your next review.
 
 ## Go deeper (optional)
 

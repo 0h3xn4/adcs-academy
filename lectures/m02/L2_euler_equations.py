@@ -1,7 +1,7 @@
 """m02.L2 - Euler's equations and spin stability: the pictures.
 
 The words are in L2_euler_equations.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not show the stability constant or its sign
@@ -17,9 +17,9 @@ Sources: L2_euler_equations.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_kit import *
 
 # ---------------------------------------------------------------------------- numbers
 I0 = np.diag([1., 2, 3])

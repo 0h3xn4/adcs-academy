@@ -1,6 +1,6 @@
 # M02 · L2 — Euler's equations and spin stability
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m02.L2`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m02.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m02.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -79,7 +79,7 @@ gyroscopic torques, p. 112). So a wheel at constant speed still changes
 the body's motion when the body turns.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.euler-equations")   # quick check: the answer and the reason come after
 ```
 
@@ -114,7 +114,7 @@ $I_{max}$ (M&C Eq. 3.86). Compare it with one moment to know which family
 you are in. Which one?
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.energy-momentum")   # quick check: the answer and the reason come after
 ```
 
@@ -153,7 +153,7 @@ Its flat spin is attributed to energy dissipation in its flexible wire
 turnstile antennas (M&C p. 88; Pilkington 1958, App. C).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.spin-stability")   # quick check: the answer and the reason come after
 ```
 
@@ -166,7 +166,7 @@ is the separatrix?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m02 import polhode_explorer, intermediate_axis_demo
+from adcs_academy.viz_m02 import polhode_explorer, intermediate_axis_demo
 polhode_explorer()
 ```
 
@@ -186,7 +186,7 @@ Implement the **Lesson 2** functions: `kinetic_energy`, `angular_momentum`,
 `euler_rhs`, `spin_k`, `spin_stable`, `polhode_axis`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m02.L2")
 ```
 
@@ -198,7 +198,7 @@ check("m02.L2")
 $\omega_2, \omega_3$ and give $k$ in $\ddot\omega_2 = -k\,\omega_2$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m02.D3", "...")   # in I1, I2, I3, W
 ```
 
@@ -213,20 +213,20 @@ derive("m02.D4", "...")   # in I1, I2, I3, w1, w2, w3, h1, h2, h3
 
 ## Drill it
 
-`gnclab drill m02.L2` in a terminal.
+`adcs-academy drill m02.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m02.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m02.L2`.
 
 1. Why does a sign error in $\boldsymbol\omega\times I\boldsymbol\omega$ keep $T$ and $\|\mathbf H\|$ constant?
 2. A wheel spins at constant speed. Why does it still change the body's motion?
 3. Why does energy loss make the minor axis unstable, but not the major axis?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m02.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m02.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -1,4 +1,4 @@
-"""Self-tests of gnclab.course: the course folder of the desktop app (no git)."""
+"""Self-tests of adcs_academy.course: the course folder of the desktop app (no git)."""
 
 import datetime as dt
 import json
@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import course
-from gnclab.paths import repo_root
+from adcs_academy import course
+from adcs_academy.paths import repo_root
 
 ROOT = repo_root()
 NOW = dt.datetime(2026, 12, 13, 10, 0, 0)
@@ -48,17 +48,17 @@ def test_pack_takes_the_course_files_only(tmp_path):
     assert "lessons/m01/L1_frames_and_dcms.md" in files
     assert "projects/m01_attitude_toolkit.md" in files
     assert "CLAUDE.md" in files and ".claude/skills/examine/SKILL.md" in files
-    assert ".gnclab/content/m01.py" in files  # the examiner reads it
+    assert ".adcs-academy/content/m01.py" in files  # the examiner reads it
     for f in files:
         top = f.split("/")[0]
         assert top not in {"workspace", "notebooks", "progress", "tests", "archive",
                            "lectures", ".github", ".git"}, f
-        assert top != ".gnclab" or f.startswith(".gnclab/content/m"), f
-        assert top != "gnclab", f  # would shadow the installed package
+        assert top != ".adcs-academy" or f.startswith(".adcs-academy/content/m"), f
+        assert top != "adcs_academy", f  # would shadow the installed package
         assert not f.endswith((".ipynb", ".pyc")) and "__pycache__" not in f, f
         assert not (top == "projects" and f.count("/") > 1), f  # projects/mXX/ is the learner's
     info = json.loads((payload / course.PAYLOAD_INFO).read_text(encoding="utf-8"))
-    from gnclab import __version__
+    from adcs_academy import __version__
     assert info["version"] == __version__
     with pytest.raises(FileExistsError):
         course.pack(ROOT, payload)
@@ -144,21 +144,21 @@ def test_a_broken_manifest_counts_as_a_new_install(installed):
 
 
 def test_graders_run_in_a_synced_folder(tmp_path):
-    """The real course, packed and synced, works without git: `gnclab check` runs."""
+    """The real course, packed and synced, works without git: `adcs-academy check` runs."""
     payload = tmp_path / "payload"
     course.pack(ROOT, payload)
-    dest = tmp_path / "Documents" / "gnclab"
+    dest = tmp_path / "Documents" / "ADCS-Academy"
     course.sync(payload, dest)
-    env = dict(os.environ, GNCLAB_ROOT=str(dest), GNCLAB_PROGRESS_DIR=str(dest / "progress"),
+    env = dict(os.environ, ADCS_ACADEMY_ROOT=str(dest), ADCS_ACADEMY_PROGRESS_DIR=str(dest / "progress"),
                PYTHONPATH=os.pathsep.join(filter(None, [str(dest), os.environ.get("PYTHONPATH")])),
                PYTHONIOENCODING="utf-8")
-    proc = subprocess.run([sys.executable, "-m", "gnclab.cli", "check", "m01.L1"], cwd=dest, env=env,
+    proc = subprocess.run([sys.executable, "-m", "adcs_academy.cli", "check", "m01.L1"], cwd=dest, env=env,
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "m01.L1: 0/" in proc.stdout and "not implemented yet" in proc.stdout
-    # The examiner's copy of gnclab/content/ does not shadow the installed package.
-    assert (dest / ".gnclab" / "content" / "m01.py").is_file()
-    where = subprocess.run([sys.executable, "-c", "import gnclab; print(gnclab.__file__)"], cwd=dest,
+    # The examiner's copy of adcs_academy/content/ does not shadow the installed package.
+    assert (dest / ".adcs-academy" / "content" / "m01.py").is_file()
+    where = subprocess.run([sys.executable, "-c", "import adcs_academy; print(adcs_academy.__file__)"], cwd=dest,
                            env=env, capture_output=True, text=True, check=True).stdout.strip()
     assert where and not Path(where).is_relative_to(dest), where
 

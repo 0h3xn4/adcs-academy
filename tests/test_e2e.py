@@ -1,10 +1,10 @@
 """End-to-end tests: the CLI as a learner uses it, and every lesson notebook.
 
-Slow. Run with:  GNCLAB_E2E=1 python -m pytest tests/test_e2e.py
+Slow. Run with:  ADCS_ACADEMY_E2E=1 python -m pytest tests/test_e2e.py
 CI runs them in a separate step.
 
 The tests run on a temporary copy of the course whose workspace/ holds the
-pristine stubs from gnclab/stubs/ (AUD-27). So they pass the same way when
+pristine stubs from adcs_academy/stubs/ (AUD-27). So they pass the same way when
 the learner has solved lessons in the real workspace/, and they never write
 into the repository.
 """
@@ -20,14 +20,14 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import content
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.paths import repo_root
 
-pytestmark = pytest.mark.skipif(os.environ.get("GNCLAB_E2E") != "1",
-                                reason="set GNCLAB_E2E=1 to run end-to-end tests")
+pytestmark = pytest.mark.skipif(os.environ.get("ADCS_ACADEMY_E2E") != "1",
+                                reason="set ADCS_ACADEMY_E2E=1 to run end-to-end tests")
 
 ROOT = repo_root()
-STUBS = Path(importlib.import_module("gnclab.stubs").__file__).parent
+STUBS = Path(importlib.import_module("adcs_academy.stubs").__file__).parent
 
 # Per-cell limit for the notebook run. A lesson cell takes seconds; a cell
 # that gets no reply must fail the test fast, not hold CI (AUD-28).
@@ -50,24 +50,24 @@ def course(tmp_path_factory):
 
 
 def _course_env(course: Path) -> dict:
-    """gnclab and the graders use the copy; `import workspace` finds its stubs."""
-    return {"GNCLAB_ROOT": str(course),
+    """ADCS Academy and the graders use the copy; `import workspace` finds its stubs."""
+    return {"ADCS_ACADEMY_ROOT": str(course),
             "PYTHONPATH": os.pathsep.join(filter(None, [str(course), os.environ.get("PYTHONPATH")]))}
 
 
 @pytest.fixture
 def progress(tmp_path, course):
-    return {"GNCLAB_PROGRESS_DIR": str(tmp_path), **_course_env(course)}
+    return {"ADCS_ACADEMY_PROGRESS_DIR": str(tmp_path), **_course_env(course)}
 
 
 def run(*args: str, stdin: str = "", env_extra: dict | None = None, ok=(0,)):
     env = dict(os.environ)
     env.update(env_extra or {})
-    cwd = env.get("GNCLAB_ROOT", str(ROOT))
-    proc = subprocess.run([sys.executable, "-m", "gnclab.cli", *args], input=stdin,
+    cwd = env.get("ADCS_ACADEMY_ROOT", str(ROOT))
+    proc = subprocess.run([sys.executable, "-m", "adcs_academy.cli", *args], input=stdin,
                           capture_output=True, text=True, encoding="utf-8", errors="replace",
                           cwd=cwd, env=env, timeout=600)
-    assert proc.returncode in ok, f"gnclab {' '.join(args)} -> {proc.returncode}\n{proc.stdout}\n{proc.stderr}"
+    assert proc.returncode in ok, f"adcs-academy {' '.join(args)} -> {proc.returncode}\n{proc.stdout}\n{proc.stderr}"
     return proc.stdout
 
 
@@ -94,7 +94,7 @@ def test_cli_learner_journey(progress):
     run("interview", "m01", "-n", "1", stdin="\n2\n", env_extra=progress)
     run("exam-log", "m01", "6.5", "--notes", "e2e", env_extra=progress)
     assert "6.5/10" in run("status", env_extra=progress)
-    assert (Path(progress["GNCLAB_PROGRESS_DIR"]) / "log.jsonl").exists()
+    assert (Path(progress["ADCS_ACADEMY_PROGRESS_DIR"]) / "log.jsonl").exists()
 
 
 @pytest.mark.parametrize("mod", list(content.MODULES))
@@ -120,16 +120,16 @@ def _sources():
 # comes (AUD-28). In the test, interact calls the panel once with the
 # slider defaults instead: the panel code still runs and draws.
 WIDGET_STUB = """\
-import ipywidgets as _gnclab_e2e_w
-def _gnclab_e2e_interact(fn, **widgets):
+import ipywidgets as _course_e2e_w
+def _course_e2e_interact(fn, **widgets):
     return fn(**{k: getattr(w, "value", w) for k, w in widgets.items()})
-_gnclab_e2e_w.interact = _gnclab_e2e_interact
+_course_e2e_w.interact = _course_e2e_interact
 """
 
 
 @pytest.mark.parametrize("src", _sources(), ids=lambda p: p.stem)
 def test_notebook_executes(src, progress, monkeypatch, tmp_path):
-    """Build each lesson notebook exactly as `gnclab lessons` does, then run it
+    """Build each lesson notebook exactly as `adcs-academy lessons` does, then run it
     on the pristine stubs.
 
     Cells may raise NotImplementedError (the learner has not written the
@@ -137,7 +137,7 @@ def test_notebook_executes(src, progress, monkeypatch, tmp_path):
     get a reply, and every cell that shows an explorer must show something."""
     import nbformat
     from nbclient import NotebookClient
-    from gnclab.notebooks import md_to_notebook
+    from adcs_academy.notebooks import md_to_notebook
 
     for key, value in progress.items():
         monkeypatch.setenv(key, value)
@@ -154,7 +154,7 @@ def test_notebook_executes(src, progress, monkeypatch, tmp_path):
     bad = [f"{e.ename}: {e.evalue[:200]}" for e in errors if e.ename != "NotImplementedError"]
     assert not bad, bad
     silent = [c.source.splitlines()[-1] for c in code
-              if "from gnclab.viz" in c.source and not c.get("outputs")]
+              if "from adcs_academy.viz" in c.source and not c.get("outputs")]
     assert not silent, f"explorer cells showed nothing: {silent}"
 
 
@@ -163,7 +163,7 @@ def test_notebook_sees_edited_workspace_code(tmp_path, monkeypatch):
     that calls it runs the new code, without a kernel restart."""
     import nbformat
     from nbclient import NotebookClient
-    from gnclab.notebooks import md_to_notebook
+    from adcs_academy.notebooks import md_to_notebook
 
     mod = tmp_path / "learner_mod.py"
     mod.write_text("def f():\n    return 1\n", encoding="utf-8")

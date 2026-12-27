@@ -1,6 +1,6 @@
 # M07 · L1 — Linear systems
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m07.L1`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m07.L1`
 
 **After this lesson you can:**
 
@@ -72,7 +72,7 @@ systems*: the centre of mass is above a pivot and a force at the bottom
 keeps it upright. A rocket is one of its examples.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.linearization")   # quick check: the answer and the reason come after
 ```
 
@@ -94,7 +94,7 @@ unit circle (M&C §12.1.3, p. 436). Do not mix the two tests up. A discrete syst
 $\lambda = -0.5$ is stable. A continuous one with $\lambda = 0.5$ is not.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.stability")   # quick check: the answer and the reason come after
 ```
 
@@ -118,7 +118,7 @@ The DC gain is $G(0) = -CA^{-1}B + D$: the final value of a unit step,
 if the system is stable (FBS §6.3, p. 6-24).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.transfer-function")   # quick check: the answer and the reason come after
 ```
 
@@ -144,7 +144,7 @@ The grader compares your `step_metrics` with `control.step_info` from
 python-control.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.step-response")   # quick check: the answer and the reason come after
 ```
 
@@ -156,7 +156,7 @@ Move the sliders. Watch the poles and the overshoot together.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m07 import second_order_explorer
+from adcs_academy.viz_m07 import second_order_explorer
 second_order_explorer()
 ```
 
@@ -168,7 +168,7 @@ Implement the **Lesson 1** functions in `workspace/m07_control.py`:
 `linearize`, `cartpole_linear`, `is_stable`, `ss_to_tf`, `step_metrics`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m07.L1")
 ```
 
@@ -211,7 +211,7 @@ $A_{42} = \partial\ddot\theta/\partial\theta$.
 fraction, as a function of `zeta`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m07.D1", "...")   # symbols: M, m, L, g
 derive("m07.D2", "...")   # symbol: zeta
 ```
@@ -220,13 +220,13 @@ derive("m07.D2", "...")   # symbol: zeta
 
 ## Drill it
 
-`gnclab drill m07.L1` in a terminal.
+`adcs-academy drill m07.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m07.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m07.L1`.
 
 1. You linearised a model and the controller works in simulation. When does
    the linear model stop being valid? How would you check?
@@ -235,7 +235,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L1`.
 3. A discrete system has eigenvalues $-0.9$ and $0.3 \pm 0.5j$. Stable?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m07.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m07.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -1,7 +1,7 @@
 """m08.L1 - Impulsive manoeuvres and delta-v budgets: the pictures.
 
 The words are in L1_impulsive_manoeuvres.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: the first Hohmann kick isn't shown in symbols (D1), and neither is Vallado's Eq. (6-5), which contains
@@ -13,13 +13,13 @@ Sources: L1_impulsive_manoeuvres.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
-from gnclab.lecture_orbits import MU, On, Conic, InSpace, sat
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_orbits import MU, On, Conic, InSpace, sat
 
 R1, R2 = 7000.0, 21000.0                                                                  # km
 SMALL, LARGE, WAY, KICK = "#7fc4ff", "#c792ea", EST, "#ff9e64"

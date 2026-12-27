@@ -1,7 +1,7 @@
 # How the course works
 
 You always work in the same rhythm. You do not have to remember it:
-`gnclab next`, or the home screen of the app, tells you the next step.
+`adcs-academy next`, or the home screen of the app, tells you the next step.
 
 ```text
 a day     review what is due (5 to 10 min), then go on with your lesson
@@ -10,20 +10,20 @@ a module  3 to 5 lessons → project → interview questions → exam
 ```
 
 In the desktop app you use buttons. With Python and git you can use the same
-buttons (`gnclab app`) or type the [commands](commands.md).
+buttons (`adcs-academy app`) or type the [commands](commands.md).
 
 ## The parts of a lesson
 
 | Part | What you do | Command |
 | --- | --- | --- |
-| Recall first | Try problems from earlier lessons that this lesson uses. | `gnclab recall m01.L2` |
+| Recall first | Try problems from earlier lessons that this lesson uses. | `adcs-academy recall m01.L2` |
 | Lecture and text | Watch the video, or read the text (10 minutes). Try the figures under "See it". | – |
-| Do it: checks | Write the functions in `workspace/`. The check says *what* is wrong, never how to fix it. | `gnclab check m01.L1` |
-| Derive it | Derive a formula on paper, then type your final result. Any equivalent form is right. | `gnclab derive m01.D1` |
-| Drill it | Short number problems, for pen and calculator. | `gnclab drill m01.L1` |
-| Check yourself | Answer the questions from memory, then compare with the key points. | `gnclab selfcheck m01.L1` |
+| Do it: checks | Write the functions in `workspace/`. The check says *what* is wrong, never how to fix it. | `adcs-academy check m01.L1` |
+| Derive it | Derive a formula on paper, then type your final result. Any equivalent form is right. | `adcs-academy derive m01.D1` |
+| Drill it | Short number problems, for pen and calculator. | `adcs-academy drill m01.L1` |
+| Check yourself | Answer the questions from memory, then compare with the key points. | `adcs-academy selfcheck m01.L1` |
 
-You know a lesson already? The entry test (`gnclab entry m01.L2`) has one
+You know a lesson already? The entry test (`adcs-academy entry m01.L2`) has one
 problem per concept. A full pass does the drill step.
 
 ## Practised and learned
@@ -33,22 +33,22 @@ problem per concept. A full pass does the drill step.
 - It is **learned** when you answer its concepts again correctly on a review
   day, a day or more later.
 
-`gnclab status` and the home screen show both.
+`adcs-academy status` and the home screen show both.
 
 ## Reviews
 
 Each concept comes back after 1, 3, 7, 16, 35 and 80 days, with new
 numbers. A concept that you miss comes back sooner. Do the review each day
-that you study: `gnclab review`, a few minutes.
+that you study: `adcs-academy review`, a few minutes.
 
-**Why reviews come back later, and why they feel hard** (`gnclab why`)
+**Why reviews come back later, and why they feel hard** (`adcs-academy why`)
 
 - Spaced practice: you remember longer when you practise a topic again after a gap than when you practise it the same amount in one sitting (Cepeda et al., 2006).
 - Testing: to recall an answer yourself and then check it helps memory more than to read the text again (Roediger and Karpicke, 2006; Dunlosky et al., 2013).
 - Mixed review: problems from different lessons in one session make you choose the method yourself, as in an exam (Rohrer and Taylor, 2007).
 - Hard is useful: gaps, recall and mixing feel slower, but they often give better results later. Bjork (1994) calls them desirable difficulties.
 
-<!-- REVIEW (DID-18): text draft of 2026-12-18 (gnclab/why.py); check it against the cited papers. -->
+<!-- REVIEW (DID-18): text draft of 2026-12-18 (adcs_academy/why.py); check it against the cited papers. -->
 <details>
 <summary>References</summary>
 
@@ -65,7 +65,7 @@ and so on.
 
 ## The module exam
 
-`gnclab exam m01`, "Take the exam" on the home screen, or the Exams tab of
+`adcs-academy exam m01`, "Take the exam" on the home screen, or the Exams tab of
 the phone app. It takes about 40 minutes and needs no network.
 
 It asks 10 questions from all lessons of the module:
@@ -86,7 +86,7 @@ useful. Type `?` for "I don't know"; `q` stops the exam without a record.
 ## Your progress and your privacy
 
 Your results are in the folder `progress/`. They stay on your computer: git
-ignores the folder, and gnclab does not send your results anywhere. Copy the folder to keep a
+ignores the folder, and ADCS Academy does not send your results anywhere. Copy the folder to keep a
 backup.
 
 ## Optional extras with Claude Code

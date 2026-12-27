@@ -41,7 +41,7 @@ name: release
 #
 # Names: a release is called "ADCS Academy X.Y.Z", its files start with
 # ADCS-Academy (.github/scripts/release_names.py also renames the ones that
-# were made before 0.29.1). The program inside keeps its name, gnclab.
+# were made before 0.29.1).
 #
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:

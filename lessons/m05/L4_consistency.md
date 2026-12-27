@@ -1,6 +1,6 @@
 # M05 · L4 — Tuning, consistency and smoothing
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m05.L4`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m05.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m05.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -76,7 +76,7 @@ filter they are uncorrelated between steps (Chen et al. 2018, Eq. 15), so
 their sample autocorrelation at lags $\ne 0$ should be small.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.nees")   # quick check: the answer and the reason come after
 ```
 
@@ -114,7 +114,7 @@ states, and use the singular values of $\mathcal O$ (what
 `np.linalg.matrix_rank` does), not its determinant.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.observability")   # quick check: the answer and the reason come after
 ```
 
@@ -128,7 +128,7 @@ steady-state gain belongs to linear time-invariant problems. D7 asks for
 the scalar case.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.steady-state")   # quick check: the answer and the reason come after
 ```
 
@@ -165,7 +165,7 @@ notes that the RTS form can have numerical problems and prefers the
 Fraser–Potter form; this course uses RTS for its simple structure.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.smoother")   # quick check: the answer and the reason come after
 ```
 
@@ -179,14 +179,14 @@ leave the 95 % band.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m05 import consistency_demo
+from adcs_academy.viz_m05 import consistency_demo
 consistency_demo()
 ```
 
 Filter versus RTS smoother, position error and $\pm2\sigma$:
 
 ```python
-from gnclab.viz_m05 import smoother_demo
+from adcs_academy.viz_m05 import smoother_demo
 smoother_demo()
 ```
 
@@ -198,7 +198,7 @@ Implement the **Lesson 4** functions: `nees`, `chi2_bounds`,
 `observability_matrix`, `rts_smoother`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m05.L4")
 ```
 
@@ -245,7 +245,7 @@ $z_k = x_k + v_k$ ($\operatorname{var} = r$). Give the steady-state prior
 variance.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m05.D7", "...")   # symbols: q, r
 ```
 
@@ -253,14 +253,14 @@ derive("m05.D7", "...")   # symbols: q, r
 
 ## Drill it
 
-`gnclab drill m05.L4` in a terminal. Then the module is ready for
-`gnclab next`, which leads you to the project, the drone lab and the exam.
+`adcs-academy drill m05.L4` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project, the drone lab and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m05.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m05.L4`.
 
 1. NEES or NIS: which one can you use on flight data, and why?
 2. Your average NEES is 10 for a 2-state filter. What is wrong, and what do
@@ -269,7 +269,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L4`.
    covariance does in that direction.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m05.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m05.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -1,7 +1,7 @@
 """m08.L4 - Batch orbit determination: the pictures.
 
 The words are in L4_batch_od.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here or in gnclab-sources, and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here or in gnclab-sources, and asserted.
 
 Examiner rule: no element of the gravity gradient G (D5) and none of H with the wave (D6), and no page of the book that
 prints them on screen. No range rate from given vectors, no product of two transition matrices and no weighted mean of
@@ -14,13 +14,13 @@ Sources: L4_batch_od.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
-from gnclab.lecture_orbits import MU, RE, Conic, On, sat
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_orbits import MU, RE, Conic, On, sat
 
 PLACE, VEL, SIGHT, STN, FAR, PHI = "#7fc4ff", GREEN, "#ff9e64", "#c792ea", GREY_B, "#f78fb3"
 D = PI / 180

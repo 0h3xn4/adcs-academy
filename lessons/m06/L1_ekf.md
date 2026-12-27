@@ -1,6 +1,6 @@
 # M06 · L1 — Extended Kalman filter
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m06.L1`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m06.L1`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m06.L1")   # recall first: the answer and the reason come after
 ```
 
@@ -78,7 +78,7 @@ is **not** zero in the position rows. Van Loan's method gives $\Phi$ and
 $Q$ with one matrix exponential (M&C Eqs. 6.56–6.58). The grader uses it.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.cv-noise")   # quick check: the answer and the reason come after
 ```
 
@@ -98,7 +98,7 @@ what the range row and bearing row look like geometrically: one is along the
 line of sight, one is across it.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.rb-jacobian")   # quick check: the answer and the reason come after
 ```
 
@@ -111,7 +111,7 @@ correction. Wrap every angle innovation into $[-\pi, \pi)$. The grader flies
 a target across that line.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.kf-update")   # quick check: the answer and the reason come after
 ```
 
@@ -132,7 +132,7 @@ lesson let you compute the bias, and the spread across the line of sight.
 Lesson 5 reduces these errors with the unscented transform.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.linearization")   # quick check: the answer and the reason come after
 ```
 
@@ -169,7 +169,7 @@ Monte Carlo samples (grey) part ways:
 
 ```python
 %matplotlib inline
-from gnclab.viz_m06 import linearization_banana
+from adcs_academy.viz_m06 import linearization_banana
 linearization_banana()
 ```
 
@@ -182,7 +182,7 @@ Implement the **Lesson 1** functions in `workspace/m06_nav.py`:
 `ekf_update`, `run_rb_ekf`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m06.L1")
 ```
 
@@ -193,7 +193,7 @@ A target passes the sensor. Look at the errors and the 3-sigma bounds.
 ```python
 %matplotlib inline
 import numpy as np
-from gnclab.viz_m06 import plot_errors_with_bounds
+from adcs_academy.viz_m06 import plot_errors_with_bounds
 from workspace import m06_nav as nav
 
 rng = np.random.default_rng(0)
@@ -229,7 +229,7 @@ the sensor? Write your answer down before you change anything.
 one step, for the CV model with white acceleration PSD `q`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m06.D1", "...")   # symbols: dx, dy
 derive("m06.D2", "...")   # symbols: q, dt
 ```
@@ -238,13 +238,13 @@ derive("m06.D2", "...")   # symbols: q, dt
 
 ## Drill it
 
-`gnclab drill m06.L1` in a terminal.
+`adcs-academy drill m06.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m06.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m06.L1`.
 
 1. In the EKF, which quantities go through $f$ and $h$, and which through
    $F$ and $H$?
@@ -254,7 +254,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L1`.
    biased?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m06.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m06.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

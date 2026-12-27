@@ -1,4 +1,4 @@
-"""The pristine stubs in gnclab/stubs/ (AUD-27).
+"""The pristine stubs in adcs_academy/stubs/ (AUD-27).
 
 The tool tests and the e2e run use these copies, not workspace/, so CI stays
 green when the learner solves lessons in workspace/. These tests keep the two
@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from gnclab.paths import repo_root
+from adcs_academy.paths import repo_root
 
-STUBS = Path(importlib.import_module("gnclab.stubs").__file__).parent
+STUBS = Path(importlib.import_module("adcs_academy.stubs").__file__).parent
 WORKSPACE = repo_root() / "workspace"
 MODULES = sorted(p.stem for p in STUBS.glob("m*.py"))
 # Functions the course gives to the learner, implemented in the stub.
@@ -59,16 +59,16 @@ def test_workspace_keeps_the_stub_signatures(module):
     stub = _signatures(STUBS / f"{module}.py")
     ws = _signatures(WORKSPACE / f"{module}.py")
     missing = sorted(set(stub) - set(ws))
-    assert not missing, f"workspace/{module}.py lacks {missing}: update gnclab/stubs or workspace"
+    assert not missing, f"workspace/{module}.py lacks {missing}: update adcs_academy/stubs or workspace"
     changed = sorted(n for n in stub if stub[n] != ws[n])
-    assert not changed, f"arguments differ between gnclab/stubs and workspace/{module}.py: {changed}"
+    assert not changed, f"arguments differ between adcs_academy/stubs and workspace/{module}.py: {changed}"
 
 
 @pytest.mark.parametrize("module", MODULES)
 def test_every_graded_function_is_a_stub(module):
     """Every function that a grader calls exists in the pristine stub and is
     not implemented there (raise NotImplementedError)."""
-    mod = importlib.import_module(f"gnclab.stubs.{module}")
+    mod = importlib.import_module(f"adcs_academy.stubs.{module}")
     names = _graded_names(module)
     assert names, f"no grader calls found for {module}"
     for name in sorted(names - GIVEN.get(module, set())):

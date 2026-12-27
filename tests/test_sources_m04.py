@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from gnclab import content
-from gnclab.content import m04
-from gnclab.content.checks import m04 as checks_m04
+from adcs_academy import content
+from adcs_academy.content import m04
+from adcs_academy.content.checks import m04 as checks_m04
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -113,7 +113,7 @@ def test_frozen_phase_space_condition_and_lab_jump_wording():
 def test_density_contract_says_extrapolate():
     """SRC-M04-07: the contract matches the grader at 90 km (first band's formula)."""
     for text in (_read("workspace", "m04_perturbations.py"),
-                 _read("gnclab", "stubs", "m04_perturbations.py"),
+                 _read("adcs_academy", "stubs", "m04_perturbations.py"),
                  _read("lessons", "m04", "L3_drag.md")):
         flat = re.sub(r"[\s#]+", " ", text)
         assert "Below the first row use the first row;" not in flat

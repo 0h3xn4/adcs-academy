@@ -1,6 +1,6 @@
 # M10 · L3 — Flight code in C
 
-**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `gnclab check m10.L3`
+**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `adcs-academy check m10.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m10.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -99,7 +99,7 @@ of Feedback Systems (§11.5, p. 11-20): it avoids the large control peak
 that a step in the reference would cause.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.pid-discrete")   # quick check: the answer and the reason come after
 ```
 
@@ -138,7 +138,7 @@ gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector 
 and treats every warning as a failure.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.numerics")   # quick check: the answer and the reason come after
 ```
 
@@ -164,14 +164,14 @@ part of the code's verification record (Lesson 4).
 
 Call **your** C code from Python. The cell compiles `gnc.c` into a temporary
 folder and calls `gnc_quat_mult`. While the stub is in place, it prints
-status −99. `gnclab.cbuild` finds your C compiler (gcc, clang, or `zig cc`
+status −99. `adcs_academy.cbuild` finds your C compiler (gcc, clang, or `zig cc`
 on Windows) and names the library for your system (`libgnc.so` or
 `gnc.dll`):
 
 ```python
 import ctypes, tempfile, pathlib
-from gnclab import cbuild
-from gnclab.paths import repo_root
+from adcs_academy import cbuild
+from adcs_academy.paths import repo_root
 
 src = repo_root() / "workspace" / "m10_c" / "gnc.c"
 cc = cbuild.find_compiler()
@@ -199,7 +199,7 @@ Implement every function in `workspace/m10_c/gnc.c` against the contract in
 Lesson 2 Python functions.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m10.L3")
 ```
 
@@ -214,7 +214,7 @@ $s = 1$. (It gives a way to renormalise $q$ without a square root.)
 integral path in `gnc_rate_pid_step`. (Background: Chen et al. 2026, §II-A.)
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m10.D5", "...")   # symbol: s
 derive("m10.D6", "...")   # symbols: ki, dt, z
 ```
@@ -223,13 +223,13 @@ derive("m10.D6", "...")   # symbols: ki, dt, z
 
 ## Drill it
 
-`gnclab drill m10.L3` in a terminal.
+`adcs-academy drill m10.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m10.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m10.L3`.
 
 1. Why is a `static` variable inside a filter function a problem for a
    redundant flight computer?
@@ -239,7 +239,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L3`.
    measurement help?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m10.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m10.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

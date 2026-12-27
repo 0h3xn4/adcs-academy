@@ -7,7 +7,7 @@ Rules
   solve_triangular, cho_solve) and `scipy.stats.chi2` (Lesson 4 only).
   Do NOT use np.linalg.lstsq, scipy.linalg.lstsq, scipy.signal, filterpy or
   any other ready-made estimator: the graders use those as references.
-* Run `gnclab check m05.L1` (… L4) to grade. Each lesson grades only its
+* Run `adcs-academy check m05.L1` (… L4) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 
 Conventions (the graders enforce them)
@@ -32,7 +32,7 @@ from __future__ import annotations
 import numpy as np
 
 # ==========================================================================
-# Lesson 1 - Random vectors and least squares     grader: gnclab check m05.L1
+# Lesson 1 - Random vectors and least squares     grader: adcs-academy check m05.L1
 # ==========================================================================
 
 
@@ -79,7 +79,7 @@ def wls(H, y, W):
 
 
 # ==========================================================================
-# Lesson 2 - Linear Kalman filter                  grader: gnclab check m05.L2
+# Lesson 2 - Linear Kalman filter                  grader: adcs-academy check m05.L2
 # ==========================================================================
 
 
@@ -123,7 +123,7 @@ def kalman_filter(x0, P0, F, Q, H, R, zs):
 
 
 # ==========================================================================
-# Lesson 3 - Continuous to discrete                grader: gnclab check m05.L3
+# Lesson 3 - Continuous to discrete                grader: adcs-academy check m05.L3
 # ==========================================================================
 
 
@@ -167,7 +167,7 @@ def gauss_markov(tau, sigma, dt):
 
 
 # ==========================================================================
-# Lesson 4 - Consistency, observability, smoothing grader: gnclab check m05.L4
+# Lesson 4 - Consistency, observability, smoothing grader: adcs-academy check m05.L4
 # ==========================================================================
 
 

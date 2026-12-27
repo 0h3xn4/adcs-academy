@@ -10,7 +10,7 @@ Rules
 * You may import your own earlier workspace modules (for example your
   Module 3 element conversions). The graders call only the functions in
   this file.
-* Run `gnclab check m04.L1` (… L4) to grade. Each lesson grades only its
+* Run `adcs-academy check m04.L1` (… L4) to grade. Each lesson grades only its
   own functions.
 
 Conventions (the graders enforce them)
@@ -71,7 +71,7 @@ ATMO_TABLE = np.array([
 ])
 
 # ==========================================================================
-# Lesson 1 - Cowell's method and J2              grader: gnclab check m04.L1
+# Lesson 1 - Cowell's method and J2              grader: adcs-academy check m04.L1
 # ==========================================================================
 
 
@@ -120,7 +120,7 @@ def propagate(f, y0, t_eval):
 
 
 # ==========================================================================
-# Lesson 2 - Secular J2 effects                  grader: gnclab check m04.L2
+# Lesson 2 - Secular J2 effects                  grader: adcs-academy check m04.L2
 # ==========================================================================
 
 
@@ -152,7 +152,7 @@ def secular_rate_fit(t, angle):
 
 
 # ==========================================================================
-# Lesson 3 - Atmospheric drag                    grader: gnclab check m04.L3
+# Lesson 3 - Atmospheric drag                    grader: adcs-academy check m04.L3
 # ==========================================================================
 
 
@@ -194,7 +194,7 @@ def lifetime_circular(h0, B, h_end=150e3):
 
 
 # ==========================================================================
-# Lesson 4 - TLE and SGP4                        grader: gnclab check m04.L4
+# Lesson 4 - TLE and SGP4                        grader: adcs-academy check m04.L4
 # ==========================================================================
 
 

@@ -1,4 +1,4 @@
-"""Self-tests of the gnclab tool for Module 4 (not of your workspace code).
+"""Self-tests of the ADCS Academy tool for Module 4 (not of your workspace code).
 
 SPOILER WARNING: these tests check drill answers and derivation targets
 against independent numerical references (numerical orbit averaging with
@@ -15,10 +15,10 @@ import sympy as sp
 from scipy.integrate import quad, solve_ivp
 from scipy.optimize import brentq
 
-from gnclab import content
+from adcs_academy import content
 
-derive = importlib.import_module("gnclab.derive")
-C = importlib.import_module("gnclab.content.m04")
+derive = importlib.import_module("adcs_academy.derive")
+C = importlib.import_module("adcs_academy.content.m04")
 M04 = content.module("m04")
 
 MU, R_E, J2, J3 = C.MU, C.R_E, C.J2, C.J3
@@ -27,7 +27,7 @@ D2R = np.pi / 180
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _nums(text):
@@ -368,7 +368,7 @@ def test_grader_fast_rhs_matches_sympy_rhs():
 
 
 def test_content_integrity():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     root = repo_root()
     assert M04.id == "m04" and len(M04.lessons) == 4
     for lesson in M04.lessons:
@@ -400,13 +400,13 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 
 
 def test_ltan_drift_drill_vs_local_time_of_node():
-    from gnclab.content.m04 import g_ltan_drift
+    from adcs_academy.content.m04 import g_ltan_drift
     tropical_year = 365.24219                     # days (mean Sun returns to the equinox)
 
     def ltan_hours(t, rate):
@@ -422,7 +422,7 @@ def test_ltan_drift_drill_vs_local_time_of_node():
 
 def test_scale_height_drill_vs_exponential_fit():
     from scipy.optimize import brentq
-    from gnclab.content.m04 import g_scale_height
+    from adcs_academy.content.m04 import g_scale_height
     for p in _each(g_scale_height):
         fac, dh = _nums(p.prompt)[:2]
         H = brentq(lambda H: np.exp(-dh / H) - 1 / fac, 1.0, 1e4, xtol=1e-12)
@@ -430,7 +430,7 @@ def test_scale_height_drill_vs_exponential_fit():
 
 
 def test_drag_mag_drill_vs_force_over_mass():
-    from gnclab.content.m04 import g_drag_mag
+    from adcs_academy.content.m04 import g_drag_mag
     for p in _each(g_drag_mag):
         rho = _nums(p.prompt.split("rho = ")[1])[0]
         v = _nums(p.prompt.split("air ")[1])[0]

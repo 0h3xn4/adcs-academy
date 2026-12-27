@@ -1,6 +1,6 @@
 # M06 · L4 — Multiplicative EKF for attitude
 
-**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `gnclab check m06.L4`
+**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `adcs-academy check m06.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m06.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -71,7 +71,7 @@ $[\hat{\boldsymbol\omega}\times]$ term turns the attitude covariance with
 the body.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.mekf-prop")   # quick check: the answer and the reason come after
 ```
 
@@ -126,7 +126,7 @@ Then the next vector uses a Jacobian at the corrected attitude, so the
 result is not exactly the batch update.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.mekf-update")   # quick check: the answer and the reason come after
 ```
 
@@ -145,7 +145,7 @@ Initialise with Lesson 3: q-method for $\hat q$, `attitude_covariance` for
 the attitude block of $P_0$.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.consistency")   # quick check: the answer and the reason come after
 ```
 
@@ -167,7 +167,7 @@ Implement the **Lesson 4** functions: `vector_meas_jacobian`,
 `mekf_propagate`, `mekf_update`. You may import your Module 1 functions.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m06.L4")
 ```
 
@@ -180,7 +180,7 @@ only the filter is yours.
 %matplotlib inline
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
-from gnclab.viz_m06 import plot_errors_with_bounds
+from adcs_academy.viz_m06 import plot_errors_with_bounds
 from workspace import m06_nav as nav
 
 rng = np.random.default_rng(3)
@@ -224,7 +224,7 @@ $\partial\mathbf b/\partial\delta\boldsymbol\theta$ at
 $\delta\boldsymbol\theta = 0$, with $[b_1, b_2, b_3] = A(\hat q)\,\mathbf r$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m06.D6", "...")   # symbols: sv, su, dt
 derive("m06.D7", "...")   # symbols: b1, b2, b3
 ```
@@ -233,20 +233,20 @@ derive("m06.D7", "...")   # symbols: b1, b2, b3
 
 ## Drill it
 
-`gnclab drill m06.L4` in a terminal.
+`adcs-academy drill m06.L4` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m06.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m06.L4`.
 
 1. Why three attitude error states and not four?
 2. What goes wrong if you apply the reset on the other side of $\hat q$?
 3. Your NEES is far above the band from the start. Name three possible causes.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m06.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m06.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

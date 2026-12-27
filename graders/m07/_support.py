@@ -69,7 +69,7 @@ class _Workspace:
         return _guard(attr, fn)
 
 
-_MODNAME = [os.environ.get("GNCLAB_WS_M07", "workspace.m07_control")]
+_MODNAME = [os.environ.get("ADCS_ACADEMY_WS_M07", "workspace.m07_control")]
 ws = _Workspace(_MODNAME[0])
 
 

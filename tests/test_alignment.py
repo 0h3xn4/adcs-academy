@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-from gnclab import alignment, content
-from gnclab.content import goals
+from adcs_academy import alignment, content
+from adcs_academy.content import goals
 
 LESSONS = list(content.all_lessons())
 ALL_ITEMS = {(m.id, i) for m in content.MODULES.values()
@@ -34,7 +34,7 @@ def test_one_to_three_goals_with_a_measurable_verb(lesson):
 def test_lesson_page_lists_the_same_goals(lesson):
     """The "After this lesson you can" list of the lesson page has the goals of the content
     file, in the same order (the page may format symbols as math)."""
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     page = (repo_root() / lesson.source).read_text(encoding="utf-8")
     block = page.split("**After this lesson you can:**", 1)[1].split("---", 1)[0]
     listed = re.findall(r"^\d+\. (\S+)", block, re.M)
@@ -45,7 +45,7 @@ def test_every_item_is_in_the_goal_table():
     in_table = set(goals.ITEMS)
     missing = sorted(i for _, i in ALL_ITEMS if i not in in_table)
     unknown = sorted(in_table - {i for _, i in ALL_ITEMS})
-    assert not missing, f"add these items to gnclab/content/goals.py: {missing}"
+    assert not missing, f"add these items to adcs_academy/content/goals.py: {missing}"
     assert not unknown, f"not in the course: {unknown}"
 
 
@@ -89,7 +89,7 @@ def test_report_shows_no_answers():
 
 
 def test_report_command(capsys):
-    from gnclab import cli
+    from adcs_academy import cli
     assert cli.main(["report", "alignment", "m01"]) == 0
     out = capsys.readouterr().out
     assert "m01.L1" in out and "m02.L1" not in out

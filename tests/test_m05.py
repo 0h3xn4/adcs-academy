@@ -14,16 +14,16 @@ import sympy as sp
 from scipy.integrate import solve_ivp
 from scipy.optimize import minimize_scalar
 
-from gnclab import content
+from adcs_academy import content
 
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 M05 = content.module("m05")
-C = importlib.import_module("gnclab.content.m05")
+C = importlib.import_module("adcs_academy.content.m05")
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _after(text, key):
@@ -272,7 +272,7 @@ def test_derive_accepts_equivalent_forms_and_rejects_wrong():
 # ---- content integrity -----------------------------------------------------------
 
 def test_files_exist_and_ids_are_consistent():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     root = repo_root()
     for lesson in M05.lessons:
         assert lesson.id.startswith("m05.L")
@@ -291,7 +291,7 @@ def test_files_exist_and_ids_are_consistent():
 
 
 def test_lessons_mention_their_derivations():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     for d in M05.derivations.values():
         lesson = next(item for item in M05.lessons if item.id == d.lesson)
         text = (repo_root() / lesson.source).read_text(encoding="utf-8")
@@ -308,7 +308,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 
@@ -322,7 +322,7 @@ def _ij(prompt):
 
 
 def test_transform_elem_drill_vs_eigen_sum():
-    from gnclab.content.m05 import g_transform_elem
+    from adcs_academy.content.m05 import g_transform_elem
     for p in _each(g_transform_elem):
         rows = _matrix(p.prompt)
         P, A = np.array(rows[:2]), np.array(rows[2:4])
@@ -333,7 +333,7 @@ def test_transform_elem_drill_vs_eigen_sum():
 
 
 def test_sample_drill_vs_triangular_solve():
-    from gnclab.content.m05 import g_sample
+    from adcs_academy.content.m05 import g_sample
     for p in _each(g_sample):
         m = np.array(_nums(p.prompt.split("m = ")[1].split("]")[0]))
         L = np.array(_matrix(p.prompt.split("L =")[1])[:2])
@@ -344,7 +344,7 @@ def test_sample_drill_vs_triangular_solve():
 
 
 def test_mean_std_drill_vs_weight_vector():
-    from gnclab.content.m05 import g_mean_std
+    from adcs_academy.content.m05 import g_mean_std
     for p in _each(g_mean_std):
         n, s = _nums(p.prompt)[:2]
         w = np.full(int(n), 1 / n)
@@ -352,7 +352,7 @@ def test_mean_std_drill_vs_weight_vector():
 
 
 def test_line_slope_var_drill_vs_closed_form():
-    from gnclab.content.m05 import g_line_slope_var
+    from adcs_academy.content.m05 import g_line_slope_var
     for p in _each(g_line_slope_var):
         t = np.array(_nums(p.prompt.split("t = [")[1].split("]")[0]))
         s = _nums(p.prompt.split("deviation")[1])[0]
@@ -360,7 +360,7 @@ def test_line_slope_var_drill_vs_closed_form():
 
 
 def test_cond_square_drill_vs_exact_eigenvalues():
-    from gnclab.content.m05 import g_cond_square
+    from adcs_academy.content.m05 import g_cond_square
     U = sp.Matrix([[3, -4], [4, 3]]) / 5                 # exact rotation (3-4-5)
     for p in _each(g_cond_square, n=20):
         k = int(re.search(r"1e(\d)", p.prompt).group(1))
@@ -371,7 +371,7 @@ def test_cond_square_drill_vs_exact_eigenvalues():
 
 
 def test_cv_predict_drill_vs_scalar_algebra():
-    from gnclab.content.m05 import g_cv_predict
+    from adcs_academy.content.m05 import g_cv_predict
     for p in _each(g_cv_predict):
         dt = _nums(p.prompt.split("with dt = ")[1])[0]
         (p11, p12), (_, p22) = _matrix(p.prompt.split("P =")[1])[:2]
@@ -381,7 +381,7 @@ def test_cv_predict_drill_vs_scalar_algebra():
 
 
 def test_joseph_scalar_drill_vs_error_propagation():
-    from gnclab.content.m05 import g_joseph_scalar
+    from adcs_academy.content.m05 import g_joseph_scalar
     for p in _each(g_joseph_scalar):
         pp, r, k = [_after(p.prompt, key) for key in ("variance p", "r", "k")]
         # posterior error = (1 - k) * prior error - k * measurement noise (independent)
@@ -390,7 +390,7 @@ def test_joseph_scalar_drill_vs_error_propagation():
 
 
 def test_random_constant_drill_vs_recursive_filter():
-    from gnclab.content.m05 import g_random_constant
+    from adcs_academy.content.m05 import g_random_constant
     for p in _each(g_random_constant):
         P, r = _after(p.prompt, "P0"), _after(p.prompt, "R")
         n = int(_nums(p.prompt.split("after ")[1])[0])
@@ -402,7 +402,7 @@ def test_random_constant_drill_vs_recursive_filter():
 
 def test_gm_qc_drill_vs_lyapunov():
     from scipy.optimize import brentq
-    from gnclab.content.m05 import g_gm_qc
+    from adcs_academy.content.m05 import g_gm_qc
     for p in _each(g_gm_qc):
         tau = _after(p.prompt, "tau")
         sigma = _nums(p.prompt.split("of x is")[1])[0]
@@ -415,7 +415,7 @@ def test_gm_qc_drill_vs_lyapunov():
 
 def test_arw_drill_vs_random_walk_growth():
     from scipy.optimize import brentq
-    from gnclab.content.m05 import g_arw
+    from adcs_academy.content.m05 import g_arw
     for p in _each(g_arw):
         N = _nums(p.prompt.split("N = ")[1])[0]
         f = _nums(p.prompt.split("at ")[1])[0]
@@ -428,7 +428,7 @@ def test_arw_drill_vs_random_walk_growth():
 
 
 def test_rrw_drill_vs_summed_steps():
-    from gnclab.content.m05 import g_rrw
+    from adcs_academy.content.m05 import g_rrw
     for p in _each(g_rrw):
         K = _nums(p.prompt.split("K = ")[1])[0]
         T = _nums(p.prompt.split("after ")[1])[0]
@@ -439,7 +439,7 @@ def test_rrw_drill_vs_summed_steps():
 
 def test_nees_dof_drill_vs_chi2():
     from scipy import stats
-    from gnclab.content.m05 import g_nees_dof
+    from adcs_academy.content.m05 import g_nees_dof
     for p in _each(g_nees_dof):
         n, runs = [int(x) for x in _nums(p.prompt)[:2]]
         if "SUM" in p.prompt:
@@ -467,7 +467,7 @@ _OBS_MODELS = {
 
 
 def test_obs_rank_drill_vs_observability_matrix():
-    from gnclab.content.m05 import g_obs_rank
+    from adcs_academy.content.m05 import g_obs_rank
     seen = set()
     for p in _each(g_obs_rank):
         text = p.prompt.splitlines()[0]

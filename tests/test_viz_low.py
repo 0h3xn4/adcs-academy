@@ -17,8 +17,8 @@ matplotlib.use("Agg")
 import ipywidgets  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
-from gnclab import viz, viz_m02, viz_m03, viz_m05, viz_m06, viz_m07  # noqa: E402
-from gnclab.constants import R_EARTH  # noqa: E402
+from adcs_academy import viz, viz_m02, viz_m03, viz_m05, viz_m06, viz_m07  # noqa: E402
+from adcs_academy.constants import R_EARTH  # noqa: E402
 
 
 def _panel(monkeypatch, explorer):
@@ -108,15 +108,15 @@ def test_frame_labels_sit_at_different_radii():
 
 
 def test_command_line_starts_without_scipy_and_sympy():
-    code = ("import sys, gnclab, gnclab.cli; "
+    code = ("import sys, adcs_academy, adcs_academy.cli; "
             "print(sorted(m for m in ('scipy', 'sympy') if m in sys.modules))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          check=True).stdout.strip()
     assert out == "[]"
     import importlib
 
-    import gnclab
-    importlib.import_module("gnclab.derive")      # the submodule shadows the name
-    from gnclab import check, derive
+    import adcs_academy
+    importlib.import_module("adcs_academy.derive")      # the submodule shadows the name
+    from adcs_academy import check, derive
     assert callable(check) and callable(derive)
-    assert gnclab.derive("m01.D1", "...") is None
+    assert adcs_academy.derive("m01.D1", "...") is None

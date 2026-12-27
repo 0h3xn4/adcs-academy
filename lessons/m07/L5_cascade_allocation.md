@@ -1,6 +1,6 @@
 # M07 · L5 — Cascaded loops and allocation
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m07.L5`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m07.L5`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m07.L5")   # recall first: the answer and the reason come after
 ```
 
@@ -89,7 +89,7 @@ about $\arctan(0.1) \approx 6°$ of phase there. The outer gain
 must use the real $T_{in}$, not $T_{in} = 1$.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.cascade")   # quick check: the answer and the reason come after
 ```
 
@@ -137,7 +137,7 @@ and pitch in its attitude controller for this reason (parameter
 `MC_YAW_WEIGHT`, PX4 Parameter Reference).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.mixer")   # quick check: the answer and the reason come after
 ```
 
@@ -169,7 +169,7 @@ torque instead. At the upper limit PX4 reduces the thrust in both cases
 asks you to compare the two.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.allocation")   # quick check: the answer and the reason come after
 ```
 
@@ -182,7 +182,7 @@ numerically so that the crossovers sit exactly where requested:
 
 ```python
 %matplotlib inline
-from gnclab.viz_m07 import cascade_steps
+from adcs_academy.viz_m07 import cascade_steps
 cascade_steps(ratios=(2, 4, 8))
 ```
 
@@ -194,7 +194,7 @@ Implement the **Lesson 5** functions: `cascade_tfs`, `tune_cascade`,
 `mixer_matrix`, `allocate`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m07.L5")
 ```
 
@@ -229,7 +229,7 @@ plt.xlabel("commanded tau_z (N m)"); plt.ylabel("achieved (normalised)"); plt.le
 $\omega_{cmd} = k\,\theta_{err}$. Give the damping ratio of the attitude loop.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m07.D7", "...")   # symbols: T, tx, ty, tz, l, k
 derive("m07.D8", "...")   # symbols: wi, k
 ```
@@ -238,14 +238,14 @@ derive("m07.D8", "...")   # symbols: wi, k
 
 ## Drill it
 
-`gnclab drill m07.L5` in a terminal. Then the module is ready for
-`gnclab next`: the project, the test-stand lab and the exam.
+`adcs-academy drill m07.L5` in a terminal. Then the module is ready for
+`adcs-academy next`: the project, the test-stand lab and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m07.L5`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m07.L5`.
 
 1. Why must the outer loop be slower than the inner loop? What happens if
    it is not?
@@ -254,7 +254,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L5`.
    allocator give up, and why that one?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m07.L5`. It comes back at your next review.
+Write it down with `adcs-academy reflect m07.L5`. It comes back at your next review.
 
 ## Go deeper (optional)
 

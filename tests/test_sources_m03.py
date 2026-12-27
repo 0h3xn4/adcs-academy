@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from gnclab.content import m03
+from adcs_academy.content import m03
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,7 +49,7 @@ def test_drills_point_to_the_derivation_they_use():
 
 
 def test_exam_statements_are_unambiguous():
-    src = (ROOT / "gnclab/content/checks/m03.py").read_text()
+    src = (ROOT / "adcs_academy/content/checks/m03.py").read_text()
     # SRC-M03-01: the old elevation statement had two defensible keys
     assert "The local 'up' direction for elevation angles is the ellipsoid normal." not in src
     # SRC-M03-02: GMST depends on UT1 only in the IAU-82 model
@@ -58,7 +58,7 @@ def test_exam_statements_are_unambiguous():
 
 
 def test_iss_label_is_gone():
-    for f in ("graders/m03/test_l1_two_body.py", "gnclab/viz_m03.py"):
+    for f in ("graders/m03/test_l1_two_body.py", "adcs_academy/viz_m03.py"):
         assert "ISS" not in (ROOT / f).read_text(), f
 
 
@@ -85,6 +85,6 @@ def test_lesson_wording_fixes():
 
 def test_interview_start_value_location():
     """SRC-M03-06: M +/- e is in Vallado 2.2.5, not on the Hybrid Solutions pages."""
-    src = (ROOT / "gnclab/content/m03.py").read_text()
+    src = (ROOT / "adcs_academy/content/m03.py").read_text()
     assert "algorithm in 2.2.5 starts at M +/- e" in src
     assert "M +/- e or a series start (pp. 74-77)" not in src

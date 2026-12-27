@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import content, notebooks
-from gnclab.paths import repo_root
+from adcs_academy import content, notebooks
+from adcs_academy.paths import repo_root
 
 ROOT = repo_root()
 SRC = "# Lesson\n\ntext\n\n```python\nx = 1\n```\n\nmore\n"
@@ -21,7 +21,7 @@ def root(tmp_path, monkeypatch):
     (tmp_path / "graders").mkdir()
     (tmp_path / "lessons" / "m99").mkdir(parents=True)
     (tmp_path / "lessons" / "m99" / "L1_x.md").write_text(SRC, encoding="utf-8")
-    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_ROOT", str(tmp_path))
     return tmp_path
 
 
@@ -65,7 +65,7 @@ def test_every_lesson_points_to_a_built_notebook_and_a_source():
 def test_build_writes_notebooks_dir_with_source_hash(root):
     report = notebooks.build()
     assert report.written == ["notebooks/m99/L1_x.ipynb"]
-    meta = json.loads(_nb(root).read_text(encoding="utf-8"))["metadata"]["gnclab"]
+    meta = json.loads(_nb(root).read_text(encoding="utf-8"))["metadata"]["adcs_academy"]
     assert meta == {"source": "lessons/m99/L1_x.md",
                     "source_sha256": notebooks.source_hash(SRC)}
     assert not (root / "lessons" / "m99" / "L1_x.ipynb").exists()
@@ -85,7 +85,7 @@ def test_changed_source_is_reported_and_notebook_kept(root):
     assert not report and report.stale == ["notebooks/m99/L1_x.ipynb"]
     assert "my notes" in _nb(root).read_text(encoding="utf-8")
     text = "\n".join(report.lines("m99"))
-    assert "lesson text changed" in text and "gnclab lessons --force --module m99" in text
+    assert "lesson text changed" in text and "adcs-academy lessons --force --module m99" in text
 
 
 def test_force_backs_up_before_rebuilding(root):
@@ -106,7 +106,7 @@ def test_force_backs_up_before_rebuilding(root):
 def test_old_notebook_in_lessons_is_moved_not_lost(root):
     old = root / "lessons" / "m99" / "L1_x.ipynb"
     nb = notebooks.md_to_notebook(SRC)
-    del nb.metadata["gnclab"]                     # as gnclab 0.10 wrote it
+    del nb.metadata["adcs_academy"]                     # as version 0.10 wrote it
     import nbformat
     nbformat.write(nb, old)
     _add_learner_cell(old, "my notes")
@@ -118,7 +118,7 @@ def test_old_notebook_in_lessons_is_moved_not_lost(root):
 
 
 def test_cli_lessons_prints_report(root, capsys):
-    from gnclab.cli import main
+    from adcs_academy.cli import main
     assert main(["lessons"]) == 0
     assert "built   notebooks/m99/L1_x.ipynb" in capsys.readouterr().out
     assert main(["lessons"]) == 0
@@ -127,7 +127,7 @@ def test_cli_lessons_prints_report(root, capsys):
 
 def test_next_says_when_notebook_is_missing_or_stale(root, monkeypatch):
     src = root / "lessons" / "m99" / "L1_x.md"
-    assert "gnclab lessons`" in notebooks.lesson_note("notebooks/m99/L1_x.ipynb")
+    assert "adcs-academy lessons`" in notebooks.lesson_note("notebooks/m99/L1_x.ipynb")
     notebooks.build()
     assert notebooks.lesson_note("notebooks/m99/L1_x.ipynb") == ""
     src.write_text(SRC + "\nfix\n", encoding="utf-8")

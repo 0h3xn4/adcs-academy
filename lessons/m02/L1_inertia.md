@@ -1,6 +1,6 @@
 # M02 · L1 — Inertia: composite bodies and principal axes
 
-**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `gnclab check m02.L1`
+**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `adcs-academy check m02.L1`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m02.L1")   # recall first: the answer and the reason come after
 ```
 
@@ -81,7 +81,7 @@ All $I_k$ must be in the **same** axes before you add them. A part that is
 mounted at an angle needs a frame change first.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.parallel-axis")   # quick check: the answer and the reason come after
 ```
 
@@ -100,7 +100,7 @@ either: if $I_N\mathbf e = J\mathbf e$, then $I_B (A_{BN}\mathbf e) = J\,(A_{BN}
 The eigenvalues are the principal moments (M&C Eq. 3.70). That is a good test.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.inertia-rotation")   # quick check: the answer and the reason come after
 ```
 
@@ -143,7 +143,7 @@ one straight line: the idealised thin rod has one moment equal to zero
 moments, and not the diagonal of an arbitrary frame.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m02.principal-axes")   # quick check: the answer and the reason come after
 ```
 
@@ -157,7 +157,7 @@ happens to the axes there?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m02 import inertia_explorer
+from adcs_academy.viz_m02 import inertia_explorer
 inertia_explorer()
 ```
 
@@ -171,7 +171,7 @@ Open `workspace/m02_dynamics.py`. Implement the **Lesson 1** functions:
 allowed). Then grade:
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m02.L1")
 ```
 
@@ -187,7 +187,7 @@ Give its moment of inertia about a transverse axis through the centre of
 one end face. Start from the CM values, then shift.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m02.D1", "...")   # your expression in m, r, L
 ```
 
@@ -202,20 +202,20 @@ derive("m02.D2", "...")   # your expression in a, b, c
 
 ## Drill it
 
-In a terminal: `gnclab drill m02.L1` (about 10 min, pen and calculator).
+In a terminal: `adcs-academy drill m02.L1` (about 10 min, pen and calculator).
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m02.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m02.L1`.
 
 1. Why does the parallel-axis shift always increase the moments?
 2. You add two inertia matrices from two CAD files. What must you check first?
 3. Your eigen-solver gives $\det = -1$. What do you do, and why is the result still correct?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m02.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m02.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

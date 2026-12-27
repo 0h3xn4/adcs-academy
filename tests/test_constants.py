@@ -1,8 +1,8 @@
 """All copies of the physical constants agree (AUD-54).
 
-Content and explorers import ``gnclab/constants.py``. Graders, workspace
+Content and explorers import ``adcs_academy/constants.py``. Graders, workspace
 stubs and tests keep their own copies on purpose; this test reads every
-copy and compares it with ``gnclab.constants``.
+copy and compares it with ``adcs_academy.constants``.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import constants as C
+from adcs_academy import constants as C
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,10 +26,10 @@ NAMES = {
 }
 # Deliberate local values (not copies of the constant).
 OWN_VALUE = {
-    ("gnclab/content/m06.py", "G0"): "the drill prompt states g = 9.81 m/s^2",
+    ("adcs_academy/content/m06.py", "G0"): "the drill prompt states g = 9.81 m/s^2",
 }
 FILES = sorted(
-    [*ROOT.glob("gnclab/*.py"), *ROOT.glob("gnclab/content/*.py"), *ROOT.glob("gnclab/stubs/*.py"),
+    [*ROOT.glob("adcs_academy/*.py"), *ROOT.glob("adcs_academy/content/*.py"), *ROOT.glob("adcs_academy/stubs/*.py"),
      *ROOT.glob("graders/*/*.py"), *ROOT.glob("tests/*.py")])
 
 
@@ -58,14 +58,14 @@ COPIES = list(_copies())
 def test_copies_are_found():
     files = {rel for rel, _, _ in COPIES}
     assert {"graders/m03/_support.py", "graders/m04/_support.py", "graders/m08/_support.py",
-            "gnclab/stubs/m04_perturbations.py"} <= files
+            "adcs_academy/stubs/m04_perturbations.py"} <= files
 
 
 @pytest.mark.parametrize("rel,name,value", COPIES, ids=[f"{r}:{n}" for r, n, _ in COPIES])
 def test_copy_equals_constants(rel, name, value):
     const, factor = NAMES[name]
     assert value * factor == pytest.approx(getattr(C, const), rel=1e-15), (
-        f"{rel}: {name} = {value} differs from gnclab.constants.{const}")
+        f"{rel}: {name} = {value} differs from adcs_academy.constants.{const}")
 
 
 def test_km_values_match_si():

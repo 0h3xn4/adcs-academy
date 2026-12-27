@@ -1,4 +1,4 @@
-"""Fast silent preview of a lecture that follows a script (gnclab/lecture_kit.py).
+"""Fast silent preview of a lecture that follows a script (adcs_academy/lecture_kit.py).
 
     python lectures/pipeline/preview.py lectures/m01/L1_frames_and_dcms.py OUT_DIR [--only build turn.3]
 
@@ -18,7 +18,7 @@ import os
 import sys
 from pathlib import Path
 
-os.environ.setdefault("GNCLAB_DRAFT", "1")
+os.environ.setdefault("ADCS_ACADEMY_DRAFT", "1")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from manim import config  # noqa: E402

@@ -36,7 +36,7 @@ ATMO = np.array([
     [1000e3, 3.019e-15, 268.00e3]])
 
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M04", "workspace.m04_perturbations"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M04", "workspace.m04_perturbations"))
 
 
 # ---- gravity reference: sympy gradient of the potential --------------------

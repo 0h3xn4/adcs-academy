@@ -1,7 +1,7 @@
 """m09.L2 - Landing with polynomials: the pictures.
 
 The words are in L2_polynomial_descent.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here and asserted.
 
 Examiner rule: the two numbers of the law (D3) and the command of Apollo's law (D4) are neither shown nor in this file. The
 plan is solved here as a least-squares problem on 2000 short pushes. The push curves carry no numbers, neither at the start
@@ -14,13 +14,13 @@ Sources: L2_polynomial_descent.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_landing import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_landing import *
+from adcs_academy.lecture_orbits import *
 
 D = PI / 180
 PUSH, SPEED, PULL, BEST, UPC, SIDE = MEAS, "#7fc4ff", "#ff6b6b", GREEN, "#ff9e64", "#c792ea"

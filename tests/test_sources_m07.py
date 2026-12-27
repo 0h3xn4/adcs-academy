@@ -9,10 +9,10 @@ import re
 import numpy as np
 import pytest
 
-from gnclab import content
-from gnclab.content.checks import m07 as checks
-from gnclab.content import m07
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.content.checks import m07 as checks
+from adcs_academy.content import m07
+from adcs_academy.paths import repo_root
 
 M07 = content.module("m07")
 LESSONS = repo_root() / "lessons" / "m07"
@@ -20,7 +20,7 @@ LESSONS = repo_root() / "lessons" / "m07"
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _norm(text: str) -> str:

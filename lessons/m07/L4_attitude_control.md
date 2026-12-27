@@ -1,6 +1,6 @@
 # M07 · L4 — Attitude control
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m07.L4`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m07.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m07.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -68,7 +68,7 @@ $\dot V = -\boldsymbol\omega^TK_d\boldsymbol\omega \le 0$. Note what
 happens to the gyroscopic term in $\dot V$.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.attitude-pd")   # quick check: the answer and the reason come after
 ```
 
@@ -108,7 +108,7 @@ is the plain switch without hysteresis ($h$ flips as soon as
 $h\,\delta q_4 < 0$).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.unwinding")   # quick check: the answer and the reason come after
 ```
 
@@ -146,7 +146,7 @@ advice: the Lyapunov argument does not cover the saturated loop, and M&C
 §7.1, p. 287, name saturation constraints as a difficulty of large slews).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.torque-terms")   # quick check: the answer and the reason come after
 ```
 
@@ -168,7 +168,7 @@ attitude as 0°:
 
 ```python
 %matplotlib inline
-from gnclab.viz_m07 import unwinding_demo
+from adcs_academy.viz_m07 import unwinding_demo
 unwinding_demo(300.0)
 ```
 
@@ -180,7 +180,7 @@ Implement the **Lesson 4** functions: `quat_pd_torque`,
 `hysteresis_sign`, `saturate_torque`, `simulate_attitude`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m07.L4")
 ```
 
@@ -222,7 +222,7 @@ plt.xlabel("t (s)"); plt.ylabel("error angle (deg)"); plt.legend(); plt.show()
 Give the damping ratio $\zeta$ in terms of `J`, `Kp`, `Kd`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m07.D6", "...")   # symbols: J, Kp, Kd
 ```
 
@@ -230,13 +230,13 @@ derive("m07.D6", "...")   # symbols: J, Kp, Kd
 
 ## Drill it
 
-`gnclab drill m07.L4` in a terminal.
+`adcs-academy drill m07.L4` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m07.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m07.L4`.
 
 1. Your satellite sometimes turns 350° instead of 10°. Name the cause and
    two fixes.
@@ -246,7 +246,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L4`.
    with your simulation.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m07.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m07.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 
