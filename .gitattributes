@@ -1,0 +1,2 @@
+# The lecture videos: never change line endings, never show a text diff.
+*.mp4 binary

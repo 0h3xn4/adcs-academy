@@ -1,0 +1,627 @@
+# Length (seconds), size (bytes) and git blob of each video in videos/, then its
+# chapters with their start times. Written by lectures/pipeline/add_video.py.
+
+h01.L1 1489.6 28237028 70e9bce1bf81344926638de1f9f339a168dcafcd
+  0.0 Half a bar of chocolate
+  116.367 Why such a small one?
+  272.767 One long line
+  389.5 One board, five jobs
+  588.1 Four muscles and some blood
+  781.633 Three more senses
+  986.433 The wire to your hand
+  1099.2 Before you press buy
+  1309.967 From the desk to the air
+  1415.5 What stays
+
+h01.L2 1364.233 25971236 1bcba49bdbf3594c2bd78b58fe547e53a49bb859
+  0.0 One moment
+  119.667 Three walls
+  213.833 The strongest part of the drone
+  409.167 When do the propellers come off?
+  568.733 The switch, and what it cannot do
+  721.433 When nobody has time to react
+  894.2 A room, a string, and a blanket
+  1034.967 What does the law say?
+  1178.2 One page
+  1294.633 What stays
+
+h01.L3 1383.7 24978479 aa4a335e24c50906816103912171303e1beb0d5b
+  0.0 A phone on the table
+  123.7 Why the time matters
+  229.633 Is anybody there?
+  330.267 Asking for a name
+  467.4 How would you like it?
+  601.333 The bell at the door
+  733.633 A letter that cannot lie
+  905.467 Which way is forward?
+  1037.133 Ten quiet minutes
+  1173.267 What a sensor says when nothing happens
+  1312.4 What stays
+
+h01.L4 1286.0 23689255 4fb0a8c52f444f31ed4cadb7cc7d5e1ff750e97b
+  0.0 A balloon with a telescope
+  110.033 Two errors in one line
+  234.467 Ask the neighbour
+  371.533 Down the hill, and up again
+  552.567 Three numbers from one curve
+  721.833 Test the ruler first
+  850.5 How to do nothing properly
+  980.933 How the curve can fool you
+  1112.0 How sure is the right side?
+  1222.4 What stays
+
+h01.L5 1163.4 21860465 f590c8304b78b5ab11ba68ab319b6d0221dd8405
+  0.0 A painting that nobody can tell apart
+  110.033 A model isn't a copy
+  207.067 Two bricks, and maybe a third
+  356.8 How strong are the dice?
+  507.733 Twenty forgeries
+  644.933 The judge has a question
+  806.4 What the forgery doesn't show
+  944.167 What the filter takes from it
+  1094.8 What stays
+
+h01.L6 1150.5 21748916 4e301b26a66028c49a7fb6769e377a095f20ad9a
+  0.0 The same letter, twice
+  96.067 The witness with a bad reputation
+  287.033 Think before you type
+  421.067 One room at a time
+  544.6 Three twins
+  698.9 The first time it's alive
+  834.9 One millisecond is a budget
+  989.867 When is it good enough?
+  1087.3 What stays
+
+h01.L7 1222.833 23341685 6ea4163dda36e94cedfbb5bfdad3b707d3c34fd0
+  0.0 A helicopter that couldn't fly away
+  111.8 The first time with a battery
+  235.433 Which one is number one?
+  392.4 A drone like a door
+  523.8 The inner loop first
+  659.767 Hold still
+  770.233 On the ball
+  907.767 When the two lines don't agree
+  1035.867 The first few seconds in the air
+  1150.433 What stays
+
+h01.L8 1358.933 25743955 b3775ee374c9d31796c78dabe7a2fc040d316cd9
+  0.0 Three feet per second
+  97.4 An eye that looks down
+  272.4 When the drone leans
+  433.8 Two liars, one truth
+  603.0 A hundred landings at the desk
+  738.133 Stand still in the air
+  908.267 Down on a calculated path
+  1109.833 The blind centimetres
+  1284.633 What stays
+
+h01.L9 1303.5 25223819 f8521cab18cfa275a3b90508a202ca1cc3283b7d
+  0.0 Three hours of waiting
+  107.5 Moving in
+  241.933 The drone dreams
+  435.767 The kitchen scale
+  582.267 How it knows where it is
+  764.0 Who's allowed to switch off?
+  920.967 Let go
+  1076.467 Did your simulation tell the truth?
+  1211.8 What stays
+
+m01.L1 1934.1 37970460 4c12ae895c0ba616f0d37ea6b055c58124e3b01a
+  0.0 Frames and direction cosine matrices
+  175.067 1 · What is a reference frame?
+  310.667 2 · One arrow, two sets of numbers
+  493.8 3 · Building the attitude matrix
+  717.6 4 · Reading the matrix like a map
+  836.467 5 · Which matrices are real attitudes?
+  1006.067 6 · Building rotations yourself
+  1217.833 7 · Combining turns
+  1415.4 8 · Every attitude is one single turn
+  1641.7 9 · Getting the angle back
+  1850.5 Recap
+
+m01.L2 1377.233 26968276 c1f7fcae58fd01b21d298543a55c600a7f8396f1
+  0.0 Euler angles and gimbal lock
+  164.067 1 · Three turns in a row
+  369.367 2 · Which three angles do you mean?
+  513.667 3 · From the matrix back to the angles
+  713.267 4 · How fast do the angles change?
+  903.933 5 · Gimbal lock
+  1167.833 6 · Can we avoid it?
+  1282.833 Recap
+
+m01.L3 1646.233 30575664 893921a3c76ecbf1da81333866c646b2cf9786dc
+  0.0 Quaternions
+  133.467 1 · One turn, four numbers
+  279.4 2 · How to read a quaternion
+  476.967 3 · From the quaternion to the matrix
+  654.7 4 · Two quaternions for one attitude
+  826.467 5 · From the matrix to the quaternion
+  989.7 6 · Combining turns, and the big trap
+  1200.067 7 · How far off is the spacecraft?
+  1366.333 8 · The long way round
+  1540.633 Recap
+
+m01.L4 1568.767 28530421 6799a11b09dee969622b19842ea2cc0570f6ab13
+  0.0 Attitude kinematics and integration
+  131.467 1 · What a gyro really tells you
+  299.9 2 · One very small turn
+  455.167 3 · The quaternion equation
+  640.567 4 · A picture of the motion
+  737.233 5 · When the rate is constant
+  904.067 6 · When the rate changes
+  1117.4 7 · Staying on the circle
+  1266.0 8 · The motion that fools the gyros
+  1466.567 Recap
+
+m02.L1 2041.833 37389716 fdd2441ffc1e804b4591f87b4a2b7c1c68aa9ffa
+  0.0 Inertia
+  161.967 1 · Mass, and where it sits
+  349.233 2 · Why one number is not enough
+  586.067 3 · The definition, and three questions to ask
+  789.733 4 · Moving to another point
+  1012.733 5 · A spacecraft from its parts
+  1254.833 6 · The same body in other axes
+  1415.9 7 · The natural axes of a body
+  1624.3 8 · What the computer gives you
+  1788.433 9 · Can this matrix be true?
+  1937.033 Recap
+
+m02.L2 1820.6 34750961 b157ee2e0f0b06cef7af9cf57fb07f814fd69b16
+  0.0 Why does the wing nut flip?
+  133.933 1 · What a torque does
+  289.033 2 · Two people watch one arrow
+  440.8 3 · Euler's equations
+  664.0 4 · Two traps in the simulator
+  854.467 5 · Reaction wheels
+  1083.233 6 · A map of all motions
+  1288.533 7 · Which spin is stable?
+  1507.167 8 · Why Explorer turned over
+  1715.0 Recap
+
+m02.L3 1491.267 31831155 c3416d7674f5578811b7ba9e45697efdac753bb2
+  0.0 The spinning satellite
+  139.533 1 · Coins and pencils
+  262.2 2 · The wobble, seen from the body
+  467.1 3 · The wobble, seen from space
+  716.6 4 · Two cones that roll
+  868.3 5 · An exact solution, and what it is good for
+  1025.167 6 · What happens when you push
+  1229.5 7 · What the spin buys, and what it costs
+  1408.767 Recap
+
+m02.L4 1473.667 28296841 cf83a39d1ca39934a59de0646b667b945d1bdad4
+  0.0 Can you trust the computer?
+  130.233 1 · Seven numbers that belong together
+  283.267 2 · Four looks per step
+  398.833 3 · How long may a step be?
+  527.0 4 · When a step is too long
+  680.733 5 · Measure the error without the answer
+  807.567 6 · A free health check
+  987.833 7 · Gravity pulls unevenly
+  1163.2 8 · Where the satellite comes to rest
+  1374.667 Recap
+
+m03.L1 1868.933 34532839 74bf3538f5a80c941f89fac1ea3f94e15452920f
+  0.0 Why doesn't the station fall?
+  135.867 1 · Falling around the Earth
+  316.633 2 · One equation for all orbits
+  545.667 3 · The first constant, a flat path
+  748.933 4 · What an ellipse is
+  925.1 5 · The second constant, an arrow to the lowest point
+  1168.833 6 · The third constant, the energy
+  1414.033 7 · How long is one round?
+  1570.433 8 · Traps, and a free health check
+  1776.333 The whole story in two minutes
+
+m03.L2 1548.767 31554432 92d082cf46ed836d1c69ba3794cf9b5f9d2e0416
+  0.0 Where exactly is it?
+  134.867 1 · Two ways to describe the same orbit
+  259.5 2 · Where do we start to measure?
+  380.133 3 · Two angles for the plane
+  555.7 4 · Two angles inside the plane
+  705.7 5 · From the state to the elements
+  855.767 6 · The trap in the arc cosine
+  1045.667 7 · From the elements to the state
+  1243.433 8 · When an angle doesn't exist
+  1441.567 The whole story in two minutes
+
+m03.L3 1571.333 29061370 843d9c1759960ff9d9440b70b43c7e4e7c21d0ea
+  0.0 Where will it be in three hours?
+  136.733 1 · Why the obvious way fails
+  251.8 2 · An even clock
+  385.967 3 · The trick with the circle
+  532.067 4 · Kepler's equation
+  711.1 5 · The wrong way around
+  869.867 6 · When Newton jumps too far
+  1033.533 7 · Orbits that never come back
+  1173.0 8 · Carrying a state forward
+  1350.633 9 · Your own propagator
+  1476.133 The whole story in two minutes
+
+m03.L4 1857.633 36680032 b552b402917bbd6adaf44368ba7a9aab07e04f85
+  0.0 Is it above me now?
+  127.567 1 · Which clock turns the Earth?
+  320.4 2 · One number for a date
+  541.2 3 · A day is not one turn
+  686.433 4 · The angle of the Earth
+  895.1 5 · From the stars to the ground
+  1051.8 6 · The velocity from the ground
+  1166.233 7 · What we've left out
+  1310.5 8 · The Earth is not a ball
+  1540.267 9 · Axes that fly along
+  1756.233 The whole story in two minutes
+
+m04.L1 1857.167 36184438 d0aedae467aeb2d66af4cfa29d32ad6cce18455d
+  0.0 Eleven hundred kilometres off
+  122.133 1 · What the point leaves out
+  269.7 2 · One equation for everything
+  434.633 3 · How a computer walks
+  627.767 4 · Small steps where it's fast
+  815.1 5 · A pull is a slope
+  978.033 6 · What the belt does
+  1144.1 7 · Reading the formula
+  1321.933 8 · Why the spin doesn't matter
+  1446.033 9 · What still stays constant
+  1636.067 10 · Can I trust my own program?
+  1761.267 The whole story in two minutes
+
+m04.L2 1695.833 33012774 fbbfcb4c4ba7fbcdc63a7ece37014860c1a37509
+  0.0 Always at half past ten
+  120.033 1 · An orbit that changes all the time
+  241.733 2 · Wobble and drift
+  385.667 3 · Why the plane turns
+  547.367 4 · How fast it turns
+  732.067 5 · What the Sun needs
+  876.733 6 · Choosing the orbit
+  1037.9 7 · Keeping the appointment
+  1164.7 8 · The lowest point walks too
+  1327.733 9 · A frozen orbit
+  1478.3 10 · Finding the drift in the data
+  1610.133 The whole story in two minutes
+
+m04.L3 1594.767 31428748 5a253a24b1e5928e244f907d45ca5b9b0763bf73
+  0.0 The falling station
+  107.033 1 · Wind in space
+  298.233 2 · The air turns too
+  434.733 3 · How thin is the air?
+  636.7 4 · The air breathes
+  763.467 5 · Where the energy goes
+  879.633 6 · Braked, and yet faster
+  1060.633 7 · The long ellipse gets round
+  1157.0 8 · How long does it stay up?
+  1353.867 9 · An honest answer
+  1514.167 The whole story in two minutes
+
+m04.L4 1870.4 39022363 4e9ccd39228af36de019fe602b6f8f769afe93ea
+  0.0 Two satellites meet
+  107.667 1 · A message from the age of punch cards
+  270.933 2 · The orbit in line two
+  436.533 3 · A time, a drag and a check
+  646.733 4 · The numbers are not what they seem
+  825.767 5 · What SGP4 does
+  1036.767 6 · Which frame is it in?
+  1193.267 7 · The line on the map
+  1427.867 8 · How high in your sky?
+  1551.733 9 · Eleven minutes over your antenna
+  1751.4 The whole story in two minutes
+
+m05.L1 1990.5 36806984 23776b9b24dd6fe9382b096feef013458ab0776e
+  0.0 The planet that was lost
+  106.8 1 · What's wrong with a measurement?
+  228.7 2 · A satellite that turns
+  451.9 3 · Down to the bottom of the bowl
+  660.2 4 · Not every measurement is equal
+  804.5 5 · Two errors that hold hands
+  1017.3 6 · The cloud moves with you
+  1153.7 7 · How good is the answer?
+  1382.8 8 · Clouds on demand
+  1514.6 9 · The computer forgets
+  1748.4 10 · Back to the orbit
+  1880.4 What stays
+
+m05.L2 1806.5 33106156 b7eaee7a7dce0dee012be66b7f7feb9c69aae9a4
+  0.0 The satellite that has to stop
+  118.7 1 · The old answer is a measurement too
+  299.1 2 · What moves, and what shakes
+  483.4 3 · First beat, you close your eyes
+  655.2 4 · Second beat, you look
+  782.3 5 · How much do you believe?
+  992.1 6 · Back to the satellite
+  1193.5 7 · When P goes bad
+  1408.4 8 · Is it really the same as least squares?
+  1544.5 9 · Listen to the surprises
+  1694.6 What stays
+
+m05.L3 1986.8 35838987 6c0c7f36ce70e30f4994f4a295d7ef0d28debc7c
+  0.0 Three times worse, and nobody touched the wind
+  108.467 1 · The world and the film
+  266.133 2 · One step, all by itself
+  476.133 3 · The shortcut that leaves the orbit
+  613.533 4 · What your command does
+  820.733 5 · A trap, and a very nice trick
+  951.1 6 · How strong is the wind?
+  1192.667 7 · What the wind leaves behind
+  1405.267 8 · One exponential for everything
+  1553.833 9 · Three programs, one wind
+  1670.233 10 · Errors that walk
+  1871.8 What stays
+
+m05.L4 1625.167 29719944 3ffdfcd277bafa1037b98a4f81cb7c29d80bde22
+  0.0 The filter that stopped listening
+  101.033 1 · What does honest mean?
+  202.133 2 · A ruler for errors
+  369.2 3 · A hundred flights
+  528.233 4 · Too sure, or too scared
+  656.2 5 · In flight, nobody knows the truth
+  860.4 6 · How a filter gets lost
+  1009.8 7 · What you can never see
+  1190.5 8 · When the filter settles down
+  1286.033 9 · Going back
+  1504.167 What stays
+
+m06.L1 1673.7 29082704 66141ccda404fe1281972795c6047fe41a78de2a
+  0.0 A ship in the fog
+  128.033 What a curve does to a bell
+  270.633 Pretend that it's straight
+  409.167 Two roads through the filter
+  578.567 Our ship, in numbers
+  735.3 The matrix of slopes
+  932.133 Two minutes to midnight
+  1094.067 Let it run
+  1228.367 The banana
+  1377.2 A good sensor makes it worse
+  1572.3 What stays
+
+m06.L2 1554.6 27819777 5d58ef492469bd99142e040e4340d3dfd8444369
+  0.0 Ten hours in the dark
+  107.267 A gyro on the table
+  252.2 Small errors add up
+  418.6 How to read a datasheet
+  549.233 From a river to a bucket
+  685.1 Cut it into blocks
+  859.933 A curve with a valley
+  1045.667 The sensor that feels the floor
+  1223.233 The compass and its own iron
+  1328.767 A camera for the stars
+  1464.1 What stays
+
+m06.L3 1738.467 29631097 a957644343306e53722aaac3069a5433819fe796
+  0.0 Opening
+  102.1 Two lists of arrows
+  282.167 Build a corner
+  453.267 Who goes first?
+  614.767 The best fit
+  815.267 One box for all arrows
+  1000.667 The top of the hill
+  1227.6 A race against the computer
+  1361.2 How good is the answer?
+  1539.867 Two answers that are both right
+  1651.367 What stays
+
+m06.L4 1704.067 29398136 4b3fdf35d2c5494278daf4a85ed1f0de8f3cc039
+  0.0 Opening
+  136.967 Eyes closed, eyes open
+  274.467 Why you can't just add
+  467.733 The address and the note
+  658.6 The gyro carries
+  846.467 The secret of the bias
+  995.5 An arrow corrects
+  1146.867 Clean up the note
+  1307.1 Let it run
+  1504.833 From the satellite to your drone
+  1608.267 What stays
+
+m06.L5 1555.1 27296895 e138e536e72f18d10bb133474ff7d336d588226f
+  0.0 Opening
+  113.267 The pizza baker
+  242.933 Three scouts
+  403.9 Scouts in many dimensions
+  552.333 Three knobs
+  695.5 Back to the banana
+  844.3 What's exact, and what isn't
+  967.233 Build the filter
+  1113.2 One echo, with numbers
+  1276.1 Traps and limits
+  1459.5 What stays
+
+m07.L1 1767.167 30366177 b5805e2376ae57a79a2947efcc02a8711c62d841
+  0.0 Opening
+  102.433 Four words
+  228.6 Curves that look straight
+  378.1 A and B
+  574.0 Small, but not too small
+  748.433 Calm down or fall over
+  969.333 Time in steps
+  1130.3 The kitchen scale
+  1355.633 Reading a step
+  1494.0 Two dials
+  1689.167 What stays
+
+m07.L2 1495.067 25423718 1733216d2985a12f9b3970d1e750dfb2ae873a97
+  0.0 Opening
+  108.9 Around the loop
+  220.533 Three letters
+  406.167 Two problems with D
+  540.8 The memory that never forgets
+  700.633 Slow things and fast things
+  853.867 The dangerous point
+  1047.1 One number for both
+  1152.3 The computer takes over
+  1326.167 What the steps cost
+  1415.167 What stays
+
+m07.L3 1406.333 24851773 d16fd2fa2c4c094ebaa6c9ec492b8ee810323d47
+  0.0 One hand, four numbers
+  86.0 Feed back everything
+  226.333 Can you reach everything
+  391.633 Choose the places
+  525.267 Write a bill
+  726.567 One step to the right
+  816.033 A present from the bill
+  919.7 The hill comes back
+  1028.967 The numbers you cannot see
+  1216.1 Put them together
+  1330.633 What stays
+
+m07.L4 1425.3 25948333 8110417d01fcba35b718b1b5daa2b7c0db1bc355
+  0.0 Point it there
+  84.667 One arrow says it all
+  202.433 A door that closes itself
+  329.6 The hidden half
+  442.6 Why it always arrives
+  599.167 The long way round
+  726.267 The short way, and its price
+  911.7 Make up your mind
+  1048.633 The push nobody ordered
+  1187.367 When the wheels say no
+  1353.4 What stays
+
+m07.L5 1381.7 25415608 9d125e6ca98fd73bce6fa6b330b6ba1b40439d45
+  0.0 Four propellers and a window
+  80.033 A captain and a helmsman
+  200.6 Four good reasons
+  353.767 The fast one first
+  481.033 Keep your distance
+  662.967 Four that only push
+  824.367 Four in, four out
+  953.1 The weak one
+  1035.367 When a motor is full
+  1203.2 When a motor should pull
+  1303.7 What stays
+
+m08.L1 1453.567 25588200 dd0049be05933a5c7323306c3c997b6030ba5b79
+  0.0 The wrong orbit
+  93.567 A kick in no time
+  253.933 What a kick costs
+  405.933 How fast is an orbit?
+  540.6 Two kicks
+  726.5 When three are better
+  857.867 Turning the plane
+  1021.867 Two jobs, one kick
+  1122.5 Where to point the engine
+  1247.3 A budget that holds
+  1367.267 What stays
+
+m08.L2 1348.133 24221614 062960d0f869f9fc3d11b490c35b6911659ef845
+  0.0 Be there in forty minutes
+  92.2 One throw fits
+  217.567 There are two ways around
+  369.6 A plan for the search
+  466.4 One number for every orbit
+  628.633 The trouble close to zero
+  744.867 Flying forward
+  888.667 One knob to turn
+  1079.833 Don't believe it, fly it
+  1143.767 A map for the launch
+  1269.633 What stays
+
+m08.L3 1363.7 23959256 c327a445d5ab4c4afef754a07a4448e8056d6730
+  0.0 A dot that got lost
+  95.4 Why we need a first orbit
+  214.7 Three places
+  397.0 When the places are close
+  589.8 Only a direction
+  752.167 The trick with the plane
+  920.367 The first rough answer
+  1078.0 Again, and again
+  1215.433 Which one do you take?
+  1285.3 What stays
+
+m08.L4 1596.433 29479322 66a61434722e69ad19b451ae2b9e684741a9de7f
+  0.0 Ten measurements, or fifty
+  91.767 A car on a long road
+  249.233 What a station sees
+  467.7 A small error at the start
+  750.133 Every measurement gets a vote
+  975.767 And then again
+  1164.633 How good is the answer?
+  1377.167 When is it enough?
+  1520.933 What stays
+
+m08.L5 1418.4 25380075 5a2ddff50dbd3b832605bf150885d31a93762161
+  0.0 The chase that failed
+  87.6 Riding along
+  290.567 Who pushes you there?
+  523.9 Three ways to be close
+  746.767 Two burns to the target
+  917.433 The engine is never perfect
+  1146.433 How often do you have to play?
+  1330.2 What stays
+
+m09.L1 1433.667 24227900 5dc177814e3d9961cfcbe17f00de04d50d02dced
+  0.0 Seven minutes from the Moon
+  114.167 A very simple Moon
+  267.867 Let gravity steer
+  510.3 What is the best way?
+  754.8 A light on the wall
+  928.567 Three knobs, three wishes
+  1145.967 But the Moon is round
+  1350.067 What stays
+
+m09.L2 1591.2 26700463 c9699ec510120a7483f03344ffae37675d054078
+  0.0 Two kilometres above the Moon
+  125.833 The last few kilometres
+  274.6 What if you do nothing?
+  472.567 The gentlest way
+  713.867 One line for the computer
+  914.733 On the way down
+  1139.933 A window for the crew
+  1321.9 How long should it take?
+  1505.0 What stays
+
+m09.L3 1440.9 24720697 5fb58456c07de3be893dd69794ad49fbf8f0a61c
+  0.0 A rocket that changes its mind
+  121.4 A stove that goes out
+  281.767 Why holes are bad
+  449.2 How to fill a hole
+  661.5 The division that disturbs
+  859.167 A flight as a list
+  1004.033 What comes out
+  1189.667 One number is still missing
+  1357.0 What stays
+
+m10.L1 1789.667 30260456 4890eabfba844db000fa08d7c8e355e789acb722
+  0.0 A rocket that turned over
+  140.067 Six arrows
+  326.633 Thirteen numbers
+  449.633 Newton stands on the ground
+  623.6 Euler rides along
+  760.633 It cannot go sideways
+  918.333 Four propellers and a spare hand
+  1125.333 Four in, four out
+  1311.567 From one moment to the next
+  1428.533 Can you believe it?
+  1700.267 What stays
+
+m10.L2 1577.3 27720610 4158b7b7703e3e0dd5686aa94f5bbdafca81c0a4
+  0.0 Fifty four seconds
+  133.2 Two worlds and a wall
+  273.633 Four bosses in a row
+  452.2 Stay where you are
+  581.633 One arrow says it all
+  813.833 What does a drone feel?
+  1026.1 Two bad witnesses
+  1278.2 When is it good enough?
+  1476.1 What stays
+
+m10.L3 1574.5 27504362 c6837eac97fd72951a467fd1aa472d1048f322ed
+  0.0 A clock in the desert
+  121.6 From the desk to the chip
+  279.133 Boring is good
+  506.733 When a sensor sends nonsense
+  748.1 The controller that never gives up
+  966.3 When a number stops counting
+  1249.767 Are they really twins?
+  1495.5 What stays
+
+m10.L4 1624.7 29778870 9fb29ea6a0c097c1b72fb9ba5ce7e2cfa0bfca80
+  0.0 Thirty seven seconds
+  123.7 Two questions
+  259.6 A sentence that you can test
+  410.367 No gaps, and no orphans
+  531.8 Forty drones out of the box
+  733.8 What the failures tell you
+  904.3 How sure are you?
+  1128.867 When everything is green
+  1335.133 From the desk to the sky
+  1526.3 What stays

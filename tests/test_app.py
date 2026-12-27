@@ -360,15 +360,10 @@ def test_update_check_offline_and_odd_answers(tmp_path, monkeypatch):
 
 from gnclab.app import lectures  # noqa: E402
 
-META = {"id": "m01.L1", "title": "Frames", "duration": 675.5, "size_bytes": 12,
-        "chapters": [{"title": "Intro", "start": 0.0}, {"title": "Rows", "start": 170.2}],
-        "narration": "SECRET NARRATION", "take_warnings": ["x"], "citations": []}
-
-
 class FakeGitHub:
     def __init__(self, files=None, fail=False):
         self.calls, self.fail = [], fail
-        self.files = files or {"m01-L1.json": json.dumps(META).encode(), "m01-L1.vtt": b"WEBVTT\n"}
+        self.files = files or {"m01-L1.vtt": b"WEBVTT\n"}
 
     def __call__(self, url):
         self.calls.append(url)
@@ -379,6 +374,7 @@ class FakeGitHub:
 
 @pytest.fixture
 def lecture_root(tmp_path, monkeypatch):
+    """A course folder of the desktop app: it has no videos."""
     monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
     return tmp_path
 
@@ -407,25 +403,56 @@ def test_hardware_videos_have_the_titles_of_their_scripts(lecture_root):
     assert [v["id"] for m in content.MODULES for v in lectures.drone_videos(m)] == sorted(titles)
 
 
-def test_lecture_details_show_no_narration(lecture_root):
+def test_lecture_details(lecture_root):
     gh = FakeGitHub()
-    d = lectures.details("m01.L1", "/gnclab/lectures/files/", fetch=gh)
-    assert d["chapters"] == [{"title": "Intro", "start": 0.0}, {"title": "Rows", "start": 170.2}]
+    d = lectures.details("m01.L1", "/gnclab/lectures/files/", "/gnclab/static/", fetch=gh)
+    assert d["title"] == content.lesson("m01.L1").title
+    assert d["chapters"][0]["start"] == 0.0 and 60 < d["chapters"][1]["start"] < d["duration"]
     assert d["subtitles"] == "/gnclab/lectures/files/m01-L1.vtt"
-    assert d["video"] == d["remote_video"] == f"{lectures.MEDIA}/m01-L1.mp4"
-    assert "NARRATION" not in json.dumps(d) and "take_warnings" not in d
+    assert d["poster"] == "/gnclab/static/posters/m01-L1.jpg"
+    # the videos of this version of the program, not of a later one with other chapter times
+    from gnclab import __version__
+    assert d["video"] == d["remote_video"]
+    assert d["video"].endswith(f"/adcs-gnc-self-study/raw/v{__version__}/videos/m01-L1.mp4")
+    assert not d["downloaded"] and not d["in_clone"]
     # cached: no second fetch; offline later: the cached copy still works
     lectures.details("m01.L1", "/x/", fetch=gh)
-    assert len(gh.calls) == 2
+    assert len(gh.calls) == 1
     old = time.time() - lectures.META_MAX_AGE - 10
     for f in (lecture_root / ".gnclab" / "lectures").iterdir():
         os.utime(f, (old, old))
-    assert lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))["chapters"]
+    assert lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))["subtitles"]
 
 
 def test_lecture_details_offline_without_cache(lecture_root):
-    with pytest.raises(OSError):
-        lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))
+    """Without a connection the chapters are still there; only the subtitles are missing."""
+    d = lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))
+    assert d["chapters"] and d["subtitles"] is None
+
+
+def test_a_clone_plays_its_own_videos(lecture_root):
+    videos = lecture_root / "videos"
+    videos.mkdir()
+    (videos / "m01-L1.mp4").write_bytes(b"video")
+    (videos / "m01-L1.vtt").write_text("WEBVTT\n")
+    gh = FakeGitHub(fail=True)
+    d = lectures.details("m01.L1", "/base/", fetch=gh)
+    assert d["video"] == "/base/m01-L1.mp4" and d["subtitles"] == "/base/m01-L1.vtt"
+    assert d["downloaded"] and d["in_clone"] and gh.calls == []
+    assert lectures.file_folder("m01-L1.mp4") == videos
+    assert lectures.listing()[0]["lectures"][0]["downloaded"]
+    lectures.delete_download("m01.L1")                       # never touches a file of the repository
+    assert (videos / "m01-L1.mp4").is_file()
+
+
+def test_chapters_and_posters_are_complete():
+    table = lectures.video_table()
+    assert list(table) == sorted([l.id for l in content.all_lessons()] + list(lectures.HARDWARE_TITLES))
+    for lid, v in table.items():
+        starts = [c["start"] for c in v.chapters]
+        assert len(starts) > 3 and starts[0] == 0 and starts == sorted(set(starts)) and starts[-1] < v.duration, lid
+        assert (lectures.POSTERS / f"{lectures.stem(lid)}.jpg").read_bytes()[:2] == b"\xff\xd8", lid
+    assert lectures.format_table(table) == lectures.CHAPTERS.read_text(encoding="utf-8")
 
 
 class FakeResponse:
@@ -558,7 +585,6 @@ def test_cancel_route(app_server):
 def test_lecture_routes(app_server):
     folder = app_server["course"] / ".gnclab" / "lectures"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "m01-L1.json").write_text(json.dumps(META), encoding="utf-8")
     (folder / "m01-L1.vtt").write_bytes(b"WEBVTT\n")
     (folder / "m01-L1.mp4").write_bytes(bytes(range(256)) * 40)
     opener, xsrf, _ = _session(app_server)
@@ -567,7 +593,8 @@ def test_lecture_routes(app_server):
     assert mods[0]["lectures"][0] == {"id": "m01.L1", "title": mods[0]["lectures"][0]["title"],
                                       "downloaded": True}
     d = json.loads(opener.open(f"{base}/gnclab/api/lectures/m01.L1", timeout=30).read())
-    assert d["video"] == "/gnclab/lectures/files/m01-L1.mp4" and "NARRATION" not in json.dumps(d)
+    assert d["video"] == "/gnclab/lectures/files/m01-L1.mp4"
+    assert opener.open(f"{base}{d['poster']}", timeout=10).read()[:2] == b"\xff\xd8"
     req = urllib.request.Request(f"{base}{d['video']}", headers={"Range": "bytes=100-199"})
     r = opener.open(req, timeout=10)
     assert r.status == 206 and len(r.read()) == 100  # seeking works
@@ -577,6 +604,11 @@ def test_lecture_routes(app_server):
     assert exc.value.code == 404
     with pytest.raises(urllib.error.HTTPError):
         opener.open(f"{base}/gnclab/lectures/files/..%2F..%2Fprogress%2Fstate.json", timeout=10)
+    # a git clone: the video comes from the folder videos/
+    (app_server["course"] / "videos").mkdir()
+    (app_server["course"] / "videos" / "m01-L2.mp4").write_bytes(b"clone")
+    assert opener.open(f"{base}/gnclab/lectures/files/m01-L2.mp4", timeout=10).read() == b"clone"
+    shutil.rmtree(app_server["course"] / "videos")
     r = json.loads(_post(opener, xsrf, f"{base}/gnclab/api/lectures/m01.L1", {"action": "delete"}).read())
     assert r == {"deleted": True} and not (folder / "m01-L1.mp4").exists()
 

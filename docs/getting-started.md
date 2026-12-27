@@ -6,7 +6,7 @@ Choose **one** way. You can change later: the course is the same.
 | --- | --- | --- |
 | [A. Desktop app](#a-desktop-app-windows-or-linux) | you have Windows 10/11 or Linux. **Best for most people.** | 200 MB (Windows), 420 MB (Linux) |
 | [B. Phone app](#b-phone-app-android) | you have Android 7 or newer | 1.5 GB, all videos inside |
-| [C. Python and git](#c-python-and-git) | you like the terminal, or want to build the drone | about 1 GB |
+| [C. Python and git](#c-python-and-git) | you like the terminal, or want to build the drone | about 4 GB, all videos inside ([1 GB without them](setup-details.md#get-the-course-without-the-videos)) |
 | [D. Printable textbook](#d-printable-textbook) | you want to read on paper | 7 MB |
 
 There is no version for macOS or iPhone. You can still read the
@@ -110,6 +110,9 @@ cd adcs-gnc-self-study
 git config --global user.name "Your Name"         # once per computer
 git config --global user.email "you@example.com"  # once per computer
 ```
+
+The clone holds all lecture videos (1.5 GB), so it takes a few minutes. You can
+also [leave the videos out](setup-details.md#get-the-course-without-the-videos).
 
 git needs a name and an e-mail to save your work. They stay in your local
 settings, and git writes them into each commit that you make.

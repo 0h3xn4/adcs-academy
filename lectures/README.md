@@ -16,16 +16,23 @@ uses `gnclab/lecture_anim.py`. Next to each scene:
 - `LN_<slug>.sources.md`: every technical claim with its source.
 - `LN_<slug>.verification.md`: the independent check of those claims.
 
-The finished videos are files of the release
-[`videos`](https://github.com/0h3xn4/adcs-gnc-self-study/releases/tag/videos)
-of this repository. They are not part of its git history, so a clone stays
-small. The Android app ADCS Academy has them inside.
+The finished videos are in the folder [`videos/`](../videos/README.md) of this
+repository. The Android app ADCS Academy has them inside too.
 
 The render jobs and the Android app are in the repository
-[`gnclab-lectures`](https://github.com/0h3xn4/gnclab-lectures). A render writes
-to its `media` release; the workflow `.github/workflows/videos.yml` here copies
-each new version. It runs every few hours. To copy a new video at once, start
-it by hand (Actions, "videos", "Run workflow").
+[`gnclab-lectures`](https://github.com/0h3xn4/gnclab-lectures). To put a
+finished render into the course:
+
+```bash
+python lectures/pipeline/add_video.py <render folder> m05.L1
+```
+
+It copies the video and the subtitles, and writes the chapter times for the
+home screen (`gnclab/app/chapters.txt`). Two rules:
+
+- **Final versions only.** Git keeps every version of a file for good, so each
+  new version of a video makes every clone 20 to 40 MB larger.
+- **The `.json` file of a render is never published**, here or anywhere else.
 
 ## Verification records
 

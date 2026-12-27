@@ -18,7 +18,7 @@ from gnclab.paths import repo_root
 
 ROOT = repo_root()
 SKIP_DIRS = {".venv", "build", "node_modules", "notebooks", "workspace", "progress"}
-MEDIA = "https://github.com/0h3xn4/adcs-gnc-self-study/releases/download/videos/"
+MEDIA = "https://github.com/0h3xn4/adcs-gnc-self-study/raw/main/videos/"
 
 
 def _pages() -> list[Path]:

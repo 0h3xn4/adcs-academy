@@ -1220,8 +1220,8 @@ function showDownloadState(d) {
     return;
   }
   btn.disabled = false;
-  btn.hidden = false;
-  state.textContent = dl && dl.error
+  btn.hidden = Boolean(d.in_clone);      // the video is a file of the course: nothing to download or delete
+  state.textContent = d.in_clone ? "Plays offline: the video is in the folder videos/ of the course." : dl && dl.error
     ? "The download stopped (" + dl.error + "). The video still plays online; \"Keep offline\" tries again."
     : d.downloaded ? "Saved for offline use." : "";
   btn.textContent = d.downloaded ? "Delete offline copy" : "Keep offline" + (d.size_bytes ? " (" + Math.round(d.size_bytes / 1e6) + " MB)" : "");

@@ -39,11 +39,10 @@ The variable keeps the tests away from your own `progress/` folder.
 | `graders/` | the automatic checks of the learner's code |
 | `desktop/` | the desktop app ([README](desktop/README.md)) |
 | `lectures/` | scripts and pictures of the videos ([README](lectures/README.md)) |
+| `videos/` | the finished videos with subtitles ([README](videos/README.md)) |
 | `tests/` | tests of the program |
 
-The finished videos are files of the release
-[Lecture videos](https://github.com/0h3xn4/adcs-gnc-self-study/releases/tag/videos).
-The phone app, and the jobs that render the videos, are in another repository:
+The finished videos are in [`videos/`](videos/README.md). The phone app, and the jobs that render the videos, are in another repository:
 [gnclab-lectures](https://github.com/0h3xn4/gnclab-lectures).
 
 Rules:

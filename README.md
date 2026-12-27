@@ -25,7 +25,7 @@ The subject has two names that you will see everywhere:
 | **A Windows or Linux computer** | [Install the desktop app](docs/getting-started.md#a-desktop-app-windows-or-linux). One installer, no terminal. **Best choice for most people.** |
 | **An Android phone** | [Install ADCS Academy](docs/getting-started.md#b-phone-app-android). The course as an offline app. |
 | **Python and git on your computer** | [Set it up yourself](docs/getting-started.md#c-python-and-git). Best for the drone labs. |
-| **Only five minutes** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-gnc-self-study/releases/download/videos/m01-L1.mp4). |
+| **Only five minutes** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-gnc-self-study/raw/main/videos/m01-L1.mp4). |
 
 Not sure if the course is for you? Read
 [what you should know before](#what-you-should-know-before) and the
@@ -150,6 +150,7 @@ on this page. If you use git, you work in the first group.
 | `notebooks/` | your copies of the lessons to run and edit; made by `gnclab lessons` |
 | [`projects/`](projects/README.md) | the module projects |
 | [`labs/`](labs/README.md), [`hardware/`](hardware/README.md) | the drone labs, and the parts to buy |
+| [`videos/`](https://github.com/0h3xn4/adcs-gnc-self-study/tree/main/videos) | all lecture videos, with subtitles |
 | [`docs/`](docs/README.md) | guides and reference pages |
 | `progress/` | your results; they stay on your computer |
 | **⚠ Contain answers: do not open them while you learn** | |
