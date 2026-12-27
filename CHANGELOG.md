@@ -29,6 +29,37 @@ The hardware track has its own nine videos (owner, 2026-12-26).
   one), the flow sensor is end of life at its maker, and the two EU-LBT
   radios were sold out.
 
+## [0.23.1] - 2026-12-26
+
+The narrator's pauses are clean (owner, 2026-12-26: "whenever the speaker
+does a brief pause there is a weird noise and the continuation to the next
+phrase sounds truncated").
+
+### Fixed
+
+- **No more noise at the pauses of the lectures.** The voice model copied
+  the faint room sound of its voice sample, but only while it spoke, so a
+  hiss came and went with every phrase. `lectures/pipeline/denoise.py`
+  (DeepFilterNet 3) removes it from every reading.
+- **No more click before the first word of a sentence** (owner: "I heard
+  a weird 'pop'"). The sound model swings in with a click at the start of
+  a reading. New readings start with silence, and finished readings lose
+  the click. Sentences whose first word was hardly audible were spoken
+  again.
+- **The first and last sounds of a sentence stay whole.**
+  `lectures/pipeline/pauses.py` joins sentences where the sound itself is
+  quiet. A pause inside one reading stays as it was spoken.
+- All 42 lectures have a new sound track with the same words; in the few
+  sentences that were spoken again a word can come up to half a second
+  earlier or later. The pictures, chapters and subtitles did not change. A lecture
+  that you kept offline in the desktop app keeps the old sound until you
+  delete the offline copy and keep it again.
+
+### Changed
+
+- Narration packs use Opus in audio mode with 80 kbit/s instead of voice
+  mode with 64 kbit/s.
+
 ## [0.23.0] - 2026-12-26
 
 All 42 lectures are rebuilt and have a new narrator (owner, 2026-12-25:

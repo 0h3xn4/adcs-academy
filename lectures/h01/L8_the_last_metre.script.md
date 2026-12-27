@@ -61,7 +61,7 @@ The eye is fixed to the drone. So it doesn't look down. It looks where the belly
 Take a torch in your hand, and shine it straight down at the floor. Now tilt your hand a bit. Does the beam get longer or shorter?
 
 [lean.3 | normal | -]
-Longer. It now goes down at an angle, and it needs more way to the floor. So your drone thinks, oh, I'm higher than I should be. And it goes down. But it hasn't climbed at all. It has only leaned.
+Longer. It now goes down at an angle, and the way to the floor is longer. So your drone thinks, oh, I'm higher than I should be. And it goes down. But it hasn't climbed at all. It has only leaned.
 
 [lean.4 | normal | -]
 How bad is it? With ten degrees at a height of one metre, it's one and a half centimetres. You could live with that. But with twenty degrees, it's six centimetres already. And your lab allows you five on average.
