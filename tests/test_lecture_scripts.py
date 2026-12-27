@@ -12,7 +12,7 @@ from adcs_academy import narration
 from adcs_academy.lecture_script import Block, load_script
 from adcs_academy.paths import repo_root
 
-SCRIPTS = sorted((repo_root() / "lectures").glob("[mht][0-9][0-9]/L*.script.md"))
+SCRIPTS = sorted((repo_root() / "lectures").glob("[mh][0-9][0-9]/L*.script.md"))
 ids = [f"{p.parent.name}.{p.name.split('_')[0]}" for p in SCRIPTS]
 DRAFTS = sorted((repo_root() / "lectures" / "drafts").glob("*.script.md"))     # scripts without scenes yet
 all_ids = ids + [p.name.split("_")[0] + " draft" for p in DRAFTS]

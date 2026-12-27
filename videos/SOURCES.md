@@ -20,11 +20,7 @@ authors and publishers.
 - **Betaflight docs**: Betaflight: documentation, https://betaflight.com/docs
 - **BetaFPV**: BetaFPV: product page of the drone Meteor75 Pro, https://betafpv.com/collections/all/products/meteor75-pro-brushless-whoop-quadcopter-2022
 - **Blaha & Gilmore 1973**: R. J. Blaha, J. P. Gilmore: "Strapdown System Performance Optimization Test Evaluations (SPOT), Volume 1", NASA CR-135484, 1973, https://ntrs.nasa.gov/citations/19730022877
-- **Cannon 2015**: H. Cannon: "Flight Software for the LADEE Mission", 2015, https://ntrs.nasa.gov/citations/20160000569
 - **Caparroz et al. 2026**: M. Caparroz, K. Soltesz, T. Hägglund, J. L. Guzmán: "Anti-Windup in PID Control: Review, Analysis, and New Tuning Directions", 2026, https://arxiv.org/abs/2606.01959
-- **cFE Developer's Guide**: NASA Goddard Space Flight Center: "cFE Application Developers Guide", in cFS version 7.0.1, 2026, https://github.com/nasa/cFE/blob/v7.0.1/docs/cFE%20Application%20Developers%20Guide.md
-- **cFE User's Guide**: NASA Goddard Space Flight Center: "cFE User's Guide", in cFS version 7.0.1, 2026, https://github.com/nasa/cFE/tree/v7.0.1/docs/src
-- **cFS v7.0.1**: NASA and contributors: "core Flight System (cFS)", version 7.0.1, 2026, Apache License 2.0, https://github.com/nasa/cFS/tree/v7.0.1
 - **Chapman 1958**: D. R. Chapman: "An Approximate Analytical Method for Studying Entry into Planetary Atmospheres", NACA TN 4276, 1958, https://ntrs.nasa.gov/citations/19930085059
 - **Chen et al.**: S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu, J. Liu: "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", 2026, https://arxiv.org/abs/2601.09549
 - **Chen et al. 2018**, **Chen et al., arXiv 1807.08855**: Z. Chen, C. Heckman, S. Julier, N. Ahmed: "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", 2018, https://arxiv.org/abs/1807.08855
@@ -50,7 +46,6 @@ authors and publishers.
 - **Grip et al. 2017**: H. F. Grip, W. Johnson, C. Malpica, D. P. Scharf, M. Mandić, L. Young, B. Allan, B. Mettler, M. San Martin: "Flight Dynamics of a Mars Helicopter", European Rotorcraft Forum, 2017, https://rotorcraft.arc.nasa.gov/Publications/files/ERF2017_final.pdf
 - **Grip et al. 2018**: H. F. Grip, D. P. Scharf, C. Malpica, W. Johnson, M. Mandić, G. Singh, L. Young: "Guidance and Control for a Mars Helicopter", AIAA 2018-1849, 2018, https://rotorcraft.arc.nasa.gov/Publications/files/Grip_AIAA2018_1849.pdf
 - **Gundy-Burlet 2013**: K. Gundy-Burlet: "Validation and Verification of LADEE Models and Software", 2013, https://ntrs.nasa.gov/citations/20130011682
-- **Gundy-Burlet 2015**: K. Gundy-Burlet: "The Use of Standards on the LADEE Mission", 2015, https://ntrs.nasa.gov/citations/20150022370
 - **Han et al. 2024**: S. Han, B.-U. Jo, K. Ho: "Terminal Soft Landing Guidance Law Using Analytic Gravity Turn Trajectory", 2024, https://arxiv.org/abs/2409.01465
 - **Hanson & Beard 2010**, **NASA/TP-2010-216447**: J. M. Hanson, B. B. Beard: "Applying Monte Carlo Simulation to Launch Vehicle Design and Requirements Analysis", NASA/TP-2010-216447, 2010, https://ntrs.nasa.gov/citations/20100038453
 - **Hanson et al. 1995**: J. M. Hanson, M. W. Shrader, C. A. Cruzen: "Ascent Guidance Comparisons", Journal of the Astronautical Sciences 43(3), 1995, https://ntrs.nasa.gov/citations/19970022700
@@ -76,8 +71,6 @@ authors and publishers.
 - **Markley et al. 2005**: F. L. Markley, J. L. Crassidis, Y. Cheng: "Nonlinear Attitude Filtering Methods", AIAA 2005-5927, 2005, https://ntrs.nasa.gov/citations/20050212421
 - **Martin & Sarras 2016**: P. Martin, I. Sarras: "A semi-global model-based state estimator for the quadrotor using only inertial measurements", 2015, https://arxiv.org/abs/1510.03249
 - **Matek 3901-L0X product page**: Matek Systems: product page "Optical Flow & LIDAR Sensor 3901-L0X", https://www.mateksys.com/?p=6403
-- **McComas 2015**: D. McComas: "Lessons from 30 Years of Flight Software", 2015, https://ntrs.nasa.gov/citations/20150019915
-- **McComas et al. 2016**: D. McComas, J. Wilmot, A. Cudmore: "The Core Flight System (cFS) Community: Providing Low Cost Solutions for Small Spacecraft", 2016, https://ntrs.nasa.gov/citations/20160010300
 - **MIT EHS**: Massachusetts Institute of Technology, Environment, Health & Safety Office: "Lithium Battery Safety Guidance", https://ehs.mit.edu/wp-content/uploads/2019/09/Lithium_Battery_Safety_Guidance.pdf
 - **Müllhaupt**: P. Müllhaupt: "A quotient framework for single-input pole placement and associated algorithms", 2023, https://arxiv.org/abs/2311.05750
 - **N1256**: ISO/IEC JTC1/SC22/WG14: "Programming languages: C", committee draft N1256 (C99 with corrections), 2007, https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1256.pdf

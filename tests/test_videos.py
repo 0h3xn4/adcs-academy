@@ -50,7 +50,7 @@ def test_every_cited_source_has_its_full_reference():
     assert len(names) == len(set(names)) > 90
     known = re.compile("(" + "|".join(map(re.escape, names)) + r")(?!\w)")
     # the course's own pages, and "p. 4": goes on with the source before
-    other = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mht]\d\d\.[LD]\d)\b"
+    other = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mh]\d\d\.[LD]\d)\b"
                        r"|(§ ?[\dA-Z]|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")
     cited = {part.strip() for v in lectures.video_table().values() for s in v.sources
              for part in s["cite"].split(";") if part.strip()}
@@ -60,7 +60,7 @@ def test_every_cited_source_has_its_full_reference():
 
 def test_no_render_data_in_the_repository():
     """Owner, 2026-12-27: the .json files of the videos are never shared."""
-    bad = [f for f in index() if re.search(r"(^|/)([mht]\d\d-)?L\d+\.json$", f)]
+    bad = [f for f in index() if re.search(r"(^|/)([mh]\d\d-)?L\d+\.json$", f)]
     assert not bad
 
 
