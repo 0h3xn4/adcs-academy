@@ -30,7 +30,8 @@ if [ "$RUNNER_OS" = Windows ]; then
   native() { cygpath -w "$1"; }
   OLD_APP="$LOCAL/gnclab/gnclab-desktop.exe" NEW_APP="$LOCAL/ADCS Academy/adcs-academy-desktop.exe"
   OLD_SETTINGS="$ROAMING/io.github.gnclab.desktop" NEW_SETTINGS="$ROAMING/io.github.adcs-academy.desktop"
-  OLD_COMMAND=gnclab.cmd NEW_COMMAND=adcs-academy.cmd
+  # The gnclab.cmd of 0.29.0 does not work (a path that the command prompt cannot open).
+  OLD_COMMAND=("$LOCAL/gnclab/python/python.exe" -m gnclab.cli) NEW_COMMAND=adcs-academy.cmd
   RUN=()
   curl -sSfL -o "$WORK/old.exe" "$RELEASE/ADCS-Academy_${OLD_VERSION}_x64-setup.exe"
   cp "$NEW" "$WORK/new.exe"
@@ -43,7 +44,7 @@ else
   native() { echo "$1"; }
   OLD_APP=/usr/bin/gnclab-desktop NEW_APP=/usr/bin/adcs-academy-desktop
   OLD_SETTINGS="$HOME/.config/io.github.gnclab.desktop" NEW_SETTINGS="$HOME/.config/io.github.adcs-academy.desktop"
-  OLD_COMMAND=gnclab NEW_COMMAND=adcs-academy
+  OLD_COMMAND=(./.gnclab/bin/gnclab) NEW_COMMAND=adcs-academy
   RUN=(xvfb-run -a)
   curl -sSfL -o "$WORK/old.deb" "$RELEASE/ADCS-Academy_${OLD_VERSION}_amd64.deb"
   cp "$NEW" "$WORK/new.deb"
@@ -72,8 +73,8 @@ echo "== a learner works in it"
 # The launcher of 0.29.0 needs these; the app sets them for its terminals.
 export GNCLAB_ROOT GNCLAB_PROGRESS_DIR
 GNCLAB_ROOT=$(native "$OLD_COURSE") GNCLAB_PROGRESS_DIR=$(native "$OLD_COURSE/progress")
-(cd "$OLD_COURSE" && "./.gnclab/bin/$OLD_COMMAND" goal 95)
-(cd "$OLD_COURSE" && "./.gnclab/bin/$OLD_COMMAND" check m01.L1 > "$WORK/check.txt" 2>&1) || true
+(cd "$OLD_COURSE" && "${OLD_COMMAND[@]}" goal 95)
+(cd "$OLD_COURSE" && "${OLD_COMMAND[@]}" check m01.L1 > "$WORK/check.txt" 2>&1) || true
 grep -q "m01.L1: 0/" "$WORK/check.txt" || fail "check of $OLD_VERSION: $(cat "$WORK/check.txt")"
 python - "$(native "$OLD_COURSE")" <<'PY'
 import json, sys

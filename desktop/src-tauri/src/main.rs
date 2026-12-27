@@ -224,7 +224,8 @@ fn tail(path: &Path, n: usize) -> String {
 
 fn start(app: AppHandle) {
     let resources = match app.path().resource_dir() {
-        Ok(r) => r,
+        // Windows: `C:\...`, not `\\?\C:\...`, which the command prompt (the launcher) cannot open.
+        Ok(r) => dunce::simplified(&r).to_path_buf(),
         Err(e) => return fail(&app, "The app cannot find its files.", e.to_string()),
     };
     let python = python_exe(&resources);

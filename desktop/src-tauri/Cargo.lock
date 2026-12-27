@@ -7,6 +7,7 @@ name = "adcs-academy-desktop"
 version = "0.0.0"
 dependencies = [
  "dirs 6.0.0",
+ "dunce",
  "getrandom 0.3.4",
  "open",
  "serde",

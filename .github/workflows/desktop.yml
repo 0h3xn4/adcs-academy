@@ -130,16 +130,6 @@ jobs:
           grep -q "^OK home screen loaded" "$ADCS_ACADEMY_DESKTOP_SMOKE"
           test -f "$ADCS_ACADEMY_DESKTOP_COURSE_DIR/notebooks/m01/L1_frames_and_dcms.ipynb"
 
-      # Version 0.29.0 had another name (gnclab): one app after the update, and
-      # the course folder, progress, settings and code of the learner stay.
-      - name: 5. Update from the app with the old name
-        run: |
-          case "$RUNNER_OS" in
-            Linux)   NEW=$(ls desktop/src-tauri/target/release/bundle/deb/*.deb) ;;
-            Windows) NEW=$(ls desktop/src-tauri/target/release/bundle/nsis/*.exe) ;;
-          esac
-          bash .github/scripts/update_from_old_name.sh "$NEW"
-
       - name: Installer sizes
         if: always()
         run: find desktop/src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) -exec ls -la {} \;
@@ -152,6 +142,16 @@ jobs:
             desktop/src-tauri/target/release/bundle/nsis/*.exe
             desktop/src-tauri/target/release/bundle/appimage/*.AppImage
             desktop/src-tauri/target/release/bundle/deb/*.deb
+
+      # Version 0.29.0 had another name (gnclab): one app after the update, and
+      # the course folder, progress, settings and code of the learner stay.
+      - name: 5. Update from the app with the old name
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   NEW=$(ls desktop/src-tauri/target/release/bundle/deb/*.deb) ;;
+            Windows) NEW=$(ls desktop/src-tauri/target/release/bundle/nsis/*.exe) ;;
+          esac
+          bash .github/scripts/update_from_old_name.sh "$NEW"
 
   # Only when release.yml calls this workflow: attach the installers to the
   # release (an existing file of the same name is replaced, so a re-run works).
