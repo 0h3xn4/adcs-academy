@@ -1,0 +1,1546 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:01.900
+It's a foggy morning in a harbour.
+
+00:00:02.662 --> 00:00:05.400
+You can't see the water, and you can't see the ships.
+
+00:00:06.172 --> 00:00:08.715
+But on the pier, there's a radar.
+
+00:00:09.860 --> 00:00:13.240
+It turns, and it sends out short pulses.
+
+00:00:13.919 --> 00:00:17.299
+And when a pulse hits a ship, an echo comes back.
+
+00:00:17.740 --> 00:00:20.900
+From this echo, the radar learns two things.
+
+00:00:21.636 --> 00:00:26.200
+How far away the ship is, from the time that the echo needs.
+
+00:00:26.546 --> 00:00:30.226
+And in which direction it is, from where the antenna was looking.
+
+00:00:31.207 --> 00:00:32.887
+A distance and an angle.
+
+00:00:33.716 --> 00:00:34.249
+That's all.
+
+00:00:34.820 --> 00:00:37.520
+But that's not what you want on your map.
+
+00:00:38.100 --> 00:00:43.176
+On the map, you want to know, so many metres east, so many metres north,
+
+00:00:43.636 --> 00:00:44.616
+and how fast.
+
+00:00:45.230 --> 00:00:48.850
+So the radar speaks one language, and your map speaks another one.
+
+00:00:49.420 --> 00:00:53.960
+In module five, you built a filter that mixes a prediction with a measurement.
+
+00:00:54.790 --> 00:00:57.975
+It was a beautiful machine, but it had a condition.
+
+00:00:58.795 --> 00:01:00.675
+Every step had to be a matrix.
+
+00:01:01.458 --> 00:01:04.918
+F for the motion, H for the sensor.
+
+00:01:05.648 --> 00:01:06.640
+Straight lines only.
+
+00:01:07.423 --> 00:01:11.043
+Now try to write a distance as a matrix times the position.
+
+00:01:11.843 --> 00:01:12.583
+Can you do it?
+
+00:01:15.600 --> 00:01:16.140
+You can't.
+
+00:01:16.990 --> 00:01:19.850
+A distance has squares in it, and a square root.
+
+00:01:20.520 --> 00:01:21.689
+An angle is even worse.
+
+00:01:22.290 --> 00:01:23.315
+And it's not only radar.
+
+00:01:23.980 --> 00:01:26.462
+Gravity gets weaker with the square of the distance.
+
+00:01:27.004 --> 00:01:29.524
+A turning satellite has a sine and a cosine in it.
+
+00:01:29.920 --> 00:01:31.837
+Almost nothing in navigation is straight.
+
+00:01:32.267 --> 00:01:36.287
+The way out was found in the nineteen sixties, at the time of Apollo.
+
+00:01:37.107 --> 00:01:40.967
+It's called the extended Kalman filter, or E K F.
+
+00:01:41.757 --> 00:01:43.057
+It isn't perfect.
+
+00:01:43.727 --> 00:01:46.836
+But it navigated the Space Shuttle on more than one hundred flights,
+
+00:01:47.136 --> 00:01:48.776
+and it's still the workhorse today.
+
+00:01:50.803 --> 00:01:52.063
+So here's the plan.
+
+00:01:52.783 --> 00:01:55.443
+First, we see what goes wrong with curves.
+
+00:01:56.236 --> 00:01:59.696
+Then we learn the trick, and we build the filter for our ship.
+
+00:02:00.215 --> 00:02:04.995
+And then we look for its weak spots, because an E K F can fool you,
+
+00:02:05.155 --> 00:02:06.075
+and you should know how.
+
+00:02:08.086 --> 00:02:10.326
+Let's start with something from the driving school.
+
+00:02:10.846 --> 00:02:13.815
+There's a rule of thumb for how far a car rolls when you brake.
+
+00:02:14.423 --> 00:02:18.695
+Take your speed, divide it by ten, and multiply the result with itself.
+
+00:02:19.259 --> 00:02:21.036
+That's the braking distance in metres.
+
+00:02:21.686 --> 00:02:27.646
+With fifty kilometres per hour, that's five times five, so twenty five metres.
+
+00:02:28.681 --> 00:02:32.341
+With one hundred, it's ten times ten, so one hundred metres.
+
+00:02:33.191 --> 00:02:35.627
+Twice as fast, but four times as far.
+
+00:02:36.765 --> 00:02:38.745
+That's a curve, and not a line.
+
+00:02:38.980 --> 00:02:41.580
+Now suppose that your speedometer is a good one.
+
+00:02:42.200 --> 00:02:44.492
+It says fifty, and sigma is two.
+
+00:02:45.400 --> 00:02:48.480
+So your real speed is a small bell around fifty.
+
+00:02:49.200 --> 00:02:51.472
+How sure are you about the braking distance?
+
+00:02:52.120 --> 00:02:56.240
+Send ten thousand possible speeds through the rule, and look at what comes out.
+
+00:02:56.842 --> 00:02:59.542
+It's a bell again, around twenty five metres.
+
+00:03:00.100 --> 00:03:02.712
+In this small piece, the curve is almost straight.
+
+00:03:03.224 --> 00:03:04.424
+So nothing bad happens.
+
+00:03:05.106 --> 00:03:07.346
+Now take a very bad speedometer.
+
+00:03:08.327 --> 00:03:11.546
+It also says fifty, but sigma is fifteen.
+
+00:03:12.398 --> 00:03:15.726
+So maybe you drive thirty five, and maybe sixty five.
+
+00:03:16.378 --> 00:03:18.338
+Send them through the same rule.
+
+00:03:19.183 --> 00:03:19.783
+What do you see?
+
+00:03:20.973 --> 00:03:22.693
+Is this still a bell?
+
+00:03:25.873 --> 00:03:26.053
+No.
+
+00:03:26.743 --> 00:03:27.718
+It's lopsided.
+
+00:03:28.223 --> 00:03:32.107
+On the left, it's cut short, because the braking distance can't be negative.
+
+00:03:32.916 --> 00:03:34.746
+On the right, there's a long tail.
+
+00:03:35.267 --> 00:03:38.166
+The curve squeezed one side, and stretched the other.
+
+00:03:38.860 --> 00:03:40.160
+And look at the average.
+
+00:03:40.794 --> 00:03:43.314
+It isn't twenty five metres any more.
+
+00:03:43.990 --> 00:03:45.344
+It's more than twenty seven.
+
+00:03:45.925 --> 00:03:50.105
+The fast cars push it up more than the slow cars pull it down.
+
+00:03:50.651 --> 00:03:53.971
+So the average of the curve isn't the curve of the average.
+
+00:03:54.586 --> 00:03:55.626
+That's the whole problem.
+
+00:03:56.361 --> 00:03:59.081
+A Kalman filter only stores a middle and a width.
+
+00:03:59.666 --> 00:04:00.831
+That's enough for a bell.
+
+00:04:01.556 --> 00:04:05.182
+If a bell goes through a straight line, it stays a bell, always.
+
+00:04:05.686 --> 00:04:07.735
+If it goes through a curve, it doesn't.
+
+00:04:08.210 --> 00:04:10.830
+And then a middle and a width don't tell the whole story.
+
+00:04:11.990 --> 00:04:14.070
+But we've also seen the good news.
+
+00:04:14.873 --> 00:04:17.813
+If the bell is narrow, the curve doesn't matter much.
+
+00:04:18.429 --> 00:04:21.769
+Remember this, because the whole lecture hangs on it.
+
+00:04:22.533 --> 00:04:25.009
+What counts isn't how curved the world is.
+
+00:04:25.755 --> 00:04:28.650
+It's how curved it is inside your uncertainty.
+
+00:04:30.786 --> 00:04:32.806
+You already use this trick every day.
+
+00:04:33.916 --> 00:04:34.924
+The earth is a ball.
+
+00:04:35.646 --> 00:04:39.866
+But when you walk through your town with a flat map, nobody falls off.
+
+00:04:40.523 --> 00:04:43.603
+A small piece of a big ball is almost flat.
+
+00:04:44.740 --> 00:04:46.580
+It's the same with a curve.
+
+00:04:47.310 --> 00:04:50.370
+Zoom in on our braking curve, at fifty kilometres per hour.
+
+00:04:51.170 --> 00:04:51.666
+Closer.
+
+00:04:52.290 --> 00:04:53.106
+And closer.
+
+00:04:53.724 --> 00:04:55.726
+The curve gets straighter and straighter.
+
+00:04:56.334 --> 00:04:58.406
+And in the end, it looks like a line.
+
+00:04:59.033 --> 00:05:00.153
+This line has a name.
+
+00:05:00.843 --> 00:05:01.763
+It's the tangent.
+
+00:05:02.154 --> 00:05:06.064
+It touches the curve in one point, and it has the same steepness there.
+
+00:05:06.820 --> 00:05:09.983
+And at fifty, the steepness is exactly one.
+
+00:05:10.864 --> 00:05:13.824
+One kilometre per hour more costs you one metre more.
+
+00:05:14.650 --> 00:05:16.010
+So here's a small test.
+
+00:05:16.440 --> 00:05:17.338
+You drive fifty two.
+
+00:05:18.080 --> 00:05:20.629
+What does the line say, and what does the curve say?
+
+00:05:23.766 --> 00:05:27.286
+The line says twenty five plus two, so twenty seven metres.
+
+00:05:28.016 --> 00:05:30.312
+The curve says twenty seven point zero four.
+
+00:05:31.036 --> 00:05:32.925
+That's a difference of four centimetres.
+
+00:05:33.686 --> 00:05:36.006
+For a car, that's nothing.
+
+00:05:36.673 --> 00:05:37.913
+Now drive eighty.
+
+00:05:38.643 --> 00:05:42.430
+The line says twenty five plus thirty, so fifty five metres.
+
+00:05:43.143 --> 00:05:45.463
+But the curve says sixty four.
+
+00:05:46.403 --> 00:05:48.563
+Now we're wrong by nine metres.
+
+00:05:49.333 --> 00:05:50.191
+That's two cars.
+
+00:05:50.763 --> 00:05:53.660
+The line is a good friend nearby, and a bad friend far away.
+
+00:05:54.320 --> 00:05:57.760
+And this is the extended Kalman filter, in one picture.
+
+00:05:58.470 --> 00:06:01.138
+Stand on the curve, at the place of your best guess.
+
+00:06:01.779 --> 00:06:02.938
+Put a straight line there.
+
+00:06:03.749 --> 00:06:07.809
+And do your statistics with this line, as if the world was straight.
+
+00:06:08.426 --> 00:06:10.886
+There's an assumption in it, and we should say it out loud.
+
+00:06:11.556 --> 00:06:14.098
+The truth has to be close to your guess.
+
+00:06:14.726 --> 00:06:17.742
+Close enough that you can't see the curve between them.
+
+00:06:18.382 --> 00:06:21.082
+The filter believes this in every single step.
+
+00:06:21.475 --> 00:06:22.578
+It never checks it.
+
+00:06:23.153 --> 00:06:24.573
+And there's one more detail.
+
+00:06:25.280 --> 00:06:27.773
+When the guess moves, the line moves too.
+
+00:06:28.665 --> 00:06:31.373
+In every step, you put a new line at the newest guess.
+
+00:06:31.995 --> 00:06:35.350
+That's why the filter has to calculate its slopes while it flies.
+
+00:06:36.039 --> 00:06:37.990
+You can't do it at home, the day before.
+
+00:06:39.216 --> 00:06:44.196
+So, the world is curved, but near your best guess you treat it as straight.
+
+00:06:44.876 --> 00:06:47.199
+And as soon as you have a better guess, you do it again.
+
+00:06:49.260 --> 00:06:51.260
+Let's give the things names.
+
+00:06:51.866 --> 00:06:54.900
+The motion is a function, and we call it f.
+
+00:06:55.617 --> 00:07:00.240
+You put in where the ship is now, and you get out where it is a moment later.
+
+00:07:00.898 --> 00:07:03.920
+The sensor is a function too, and we call it h.
+
+00:07:04.606 --> 00:07:08.340
+You put in where the ship is, and you get out what the radar should show.
+
+00:07:09.074 --> 00:07:11.734
+And each of them has a slope.
+
+00:07:12.484 --> 00:07:14.691
+The slope of f is called capital F.
+
+00:07:15.349 --> 00:07:17.592
+The slope of h is called capital H.
+
+00:07:18.169 --> 00:07:21.508
+In module five, F and H were the world itself.
+
+00:07:21.967 --> 00:07:24.127
+Now they're only the straight lines that touch it.
+
+00:07:24.877 --> 00:07:28.417
+So we have the curve and the line, for both.
+
+00:07:29.047 --> 00:07:31.767
+Now comes the most important question of this lecture.
+
+00:07:32.477 --> 00:07:35.397
+When do you use the curve, and when do you use the line?
+
+00:07:38.387 --> 00:07:39.167
+Think of it like this.
+
+00:07:39.907 --> 00:07:42.867
+You have a number, your best guess.
+
+00:07:43.687 --> 00:07:46.135
+You can send one number through any curve you like.
+
+00:07:46.637 --> 00:07:48.319
+That's easy, and it's exact.
+
+00:07:48.917 --> 00:07:51.697
+So why should you use the line for that?
+
+00:07:52.307 --> 00:07:55.307
+But you also have a width, your uncertainty.
+
+00:07:55.887 --> 00:07:58.001
+And a width doesn't fit through a curve.
+
+00:07:58.737 --> 00:08:00.477
+We've seen that with the cars.
+
+00:08:01.247 --> 00:08:03.075
+So the width has to take the line.
+
+00:08:03.667 --> 00:08:05.327
+So there are two roads through the filter.
+
+00:08:05.962 --> 00:08:07.067
+The guess takes the curve.
+
+00:08:07.562 --> 00:08:09.411
+The uncertainty takes the line.
+
+00:08:10.172 --> 00:08:14.932
+If you keep these two roads apart, you can write down the whole filter yourself.
+
+00:08:15.400 --> 00:08:16.080
+Let's do it.
+
+00:08:16.580 --> 00:08:18.066
+First, the prediction.
+
+00:08:18.950 --> 00:08:21.470
+The new guess is f of the old guess.
+
+00:08:22.260 --> 00:08:23.149
+That's the curve.
+
+00:08:23.730 --> 00:08:27.490
+The new P is F times P times F transpose, plus Q.
+
+00:08:28.270 --> 00:08:29.027
+That's the line.
+
+00:08:29.610 --> 00:08:33.143
+And you know this second one, it's the same as in module five.
+
+00:08:33.700 --> 00:08:34.920
+Then comes the radar.
+
+00:08:35.540 --> 00:08:36.479
+What did we expect?
+
+00:08:37.545 --> 00:08:39.125
+h of our guess.
+
+00:08:40.620 --> 00:08:41.820
+That's the curve again.
+
+00:08:42.540 --> 00:08:46.043
+The measurement minus this expectation is the surprise, the innovation,
+
+00:08:46.003 --> 00:08:47.223
+and we call it nu.
+
+00:08:47.900 --> 00:08:48.960
+And the rest is old.
+
+00:08:49.650 --> 00:08:52.730
+S is H times P times H transpose, plus R.
+
+00:08:53.760 --> 00:08:56.769
+The gain is P times H transpose, times S inverse.
+
+00:08:57.360 --> 00:09:00.991
+And the new guess is the old guess, plus the gain times the surprise.
+
+00:09:01.749 --> 00:09:04.009
+Only here, H is a slope.
+
+00:09:04.737 --> 00:09:06.137
+Now a question to test it.
+
+00:09:06.661 --> 00:09:09.697
+What happens if f and h are straight lines anyway?
+
+00:09:13.007 --> 00:09:16.407
+Then the tangent of a straight line is the line itself.
+
+00:09:16.835 --> 00:09:19.035
+The curve and the slope say the same thing.
+
+00:09:19.627 --> 00:09:23.831
+And you get back the filter of module five, down to the last digit.
+
+00:09:24.517 --> 00:09:26.917
+So it's not a new filter.
+
+00:09:27.487 --> 00:09:29.360
+It's the old one, on a tangent.
+
+00:09:30.410 --> 00:09:31.750
+One sentence to take home.
+
+00:09:32.520 --> 00:09:36.540
+The guess rides on the curve, and the uncertainty rides on the tangent.
+
+00:09:38.594 --> 00:09:40.074
+Now back to the harbour.
+
+00:09:40.874 --> 00:09:42.622
+What do we want to know about the ship?
+
+00:09:43.334 --> 00:09:43.968
+Four numbers.
+
+00:09:44.569 --> 00:09:49.385
+How far east, how far north, the speed to the east, and the speed to the north.
+
+00:09:50.005 --> 00:09:52.465
+That's our state, and we call it x.
+
+00:09:53.207 --> 00:09:56.747
+At the start, the ship is six hundred metres to the west of the radar,
+
+00:09:57.107 --> 00:09:58.967
+and three hundred metres to the north.
+
+00:09:59.397 --> 00:10:03.848
+It sails to the east with ten metres per second, and slowly drifts to the south,
+
+00:10:03.988 --> 00:10:04.428
+with two.
+
+00:10:05.154 --> 00:10:06.194
+What does the radar see?
+
+00:10:07.044 --> 00:10:09.061
+For the distance, there's a right triangle.
+
+00:10:09.655 --> 00:10:12.535
+Six hundred on one side, three hundred on the other.
+
+00:10:13.104 --> 00:10:14.887
+Pythagoras gives you the long side.
+
+00:10:15.584 --> 00:10:18.424
+Six hundred and seventy metres, and a bit.
+
+00:10:19.080 --> 00:10:21.280
+For the direction, we need a starting line.
+
+00:10:21.900 --> 00:10:24.653
+We take the one to the east, and we count against the clock.
+
+00:10:25.360 --> 00:10:29.460
+So north is ninety degrees, and west is one hundred and eighty.
+
+00:10:30.209 --> 00:10:33.029
+Our ship is at one hundred and fifty three degrees.
+
+00:10:33.667 --> 00:10:38.107
+In your code, there's a function for that, the arc tangent with two inputs.
+
+00:10:38.857 --> 00:10:42.774
+You give it both sides of the triangle, and not only their ratio.
+
+00:10:43.507 --> 00:10:48.151
+The ratio alone can't tell the north west from the south east.
+
+00:10:48.987 --> 00:10:51.827
+With both signs, the function knows the right corner.
+
+00:10:52.454 --> 00:10:53.794
+So this is our function h.
+
+00:10:54.508 --> 00:10:57.534
+Four numbers go in, and two numbers come out.
+
+00:10:58.285 --> 00:10:59.585
+Distance and bearing.
+
+00:11:00.268 --> 00:11:03.208
+Bearing is just the sailor's word for direction.
+
+00:11:03.787 --> 00:11:06.087
+Of course, the radar isn't perfect.
+
+00:11:06.747 --> 00:11:11.763
+Let's say sigma is five metres for the distance, and half a degree for the bearing.
+
+00:11:12.287 --> 00:11:16.822
+At a distance of about seven hundred metres, half a degree is six metres
+
+00:11:16.922 --> 00:11:17.662
+to the side.
+
+00:11:18.171 --> 00:11:19.482
+So both are similar here.
+
+00:11:20.242 --> 00:11:23.021
+And far away, the bearing gets worse and worse.
+
+00:11:23.712 --> 00:11:24.712
+And the motion?
+
+00:11:26.067 --> 00:11:28.907
+A ship mostly goes straight ahead, with constant speed.
+
+00:11:29.420 --> 00:11:33.696
+So the next position is the old one, plus the speed times the time step.
+
+00:11:34.200 --> 00:11:35.541
+That's a straight line already.
+
+00:11:36.066 --> 00:11:40.506
+So for our ship, f isn't curved at all, and F is exact.
+
+00:11:40.967 --> 00:11:42.987
+But a real ship isn't on rails.
+
+00:11:43.502 --> 00:11:46.188
+The wind pushes, and the captain turns the wheel a little.
+
+00:11:46.712 --> 00:11:48.244
+You know this from module five.
+
+00:11:48.696 --> 00:11:52.896
+It's the wind that shakes the speed, and the shaken speed shakes the position.
+
+00:11:53.632 --> 00:11:56.172
+So Q has something to say about both.
+
+00:11:56.892 --> 00:11:59.212
+You'll work out this Q yourself.
+
+00:12:00.104 --> 00:12:03.944
+So in our example, the motion is straight and the sensor is curved.
+
+00:12:04.514 --> 00:12:07.454
+For a satellite, it's often the motion that's curved.
+
+00:12:08.124 --> 00:12:09.127
+The recipe doesn't care.
+
+00:12:09.984 --> 00:12:13.264
+You write down f and h, and then you need their slopes.
+
+00:12:15.347 --> 00:12:19.467
+With the car, there was one number in and one number out.
+
+00:12:20.027 --> 00:12:21.727
+So there was one slope.
+
+00:12:22.238 --> 00:12:25.398
+Now we have four numbers in and two numbers out.
+
+00:12:26.012 --> 00:12:27.377
+How many slopes is that?
+
+00:12:27.973 --> 00:12:30.653
+Each output has a slope for each input.
+
+00:12:31.273 --> 00:12:32.913
+Two times four makes eight.
+
+00:12:33.523 --> 00:12:37.215
+We write them into a table, with one row for each measurement,
+
+00:12:37.435 --> 00:12:40.055
+and one column for each number of the state.
+
+00:12:40.845 --> 00:12:42.075
+This table is H.
+
+00:12:42.895 --> 00:12:45.075
+Mathematicians call it a Jacobian.
+
+00:12:45.693 --> 00:12:48.573
+Every place in the table answers one small question.
+
+00:12:49.243 --> 00:12:53.783
+If I push this input a little bit, and I hold all the others,
+
+00:12:54.123 --> 00:12:55.843
+how much does that output move?
+
+00:12:56.863 --> 00:12:59.759
+For example, if the ship goes one metre to the east,
+
+00:13:00.179 --> 00:13:02.379
+how many metres does the distance change?
+
+00:13:02.993 --> 00:13:06.333
+And you can almost see the answers without any formula.
+
+00:13:06.953 --> 00:13:08.217
+Look at the ship from the radar.
+
+00:13:09.116 --> 00:13:13.576
+If you push it straight away from you, the distance grows, and the direction stays.
+
+00:13:14.216 --> 00:13:18.316
+If you push it to the side, the direction changes, and the distance stays,
+
+00:13:18.436 --> 00:13:19.476
+at least at first.
+
+00:13:20.007 --> 00:13:23.967
+So the two rows of H are two arrows on the map.
+
+00:13:24.763 --> 00:13:28.307
+One points along the line of sight, and the other one across it.
+
+00:13:28.907 --> 00:13:30.827
+Which one is which, and how long they are,
+
+00:13:31.527 --> 00:13:33.867
+that's your first derivation in the lesson.
+
+00:13:34.570 --> 00:13:37.450
+And when you've derived it, how do you know that it's right?
+
+00:13:40.547 --> 00:13:44.727
+A wrong sign in a Jacobian is one of the most common mistakes in
+
+00:13:44.667 --> 00:13:45.747
+this whole business.
+
+00:13:46.507 --> 00:13:47.614
+And it's a nasty one.
+
+00:13:48.129 --> 00:13:49.614
+The program doesn't crash.
+
+00:13:50.409 --> 00:13:52.049
+The filter still runs.
+
+00:13:52.950 --> 00:13:55.970
+It just gets a bit worse, or it slowly drifts away.
+
+00:13:56.838 --> 00:13:58.898
+And you'd look for the problem everywhere else.
+
+00:13:59.620 --> 00:14:01.400
+So let the computer check you.
+
+00:14:02.081 --> 00:14:04.900
+Push the input a little bit up, and write down the output.
+
+00:14:05.433 --> 00:14:07.840
+Push it a little bit down, and write it down again.
+
+00:14:08.562 --> 00:14:11.680
+Take the difference, and divide it by the whole step.
+
+00:14:12.440 --> 00:14:15.860
+That's a slope, and you didn't need any calculus for it.
+
+00:14:16.444 --> 00:14:18.003
+It's called a central difference.
+
+00:14:18.673 --> 00:14:21.193
+Why up and down, and not only up?
+
+00:14:21.913 --> 00:14:23.056
+Because the curve bends.
+
+00:14:23.843 --> 00:14:27.463
+If you only go up, the bend spoils your slope.
+
+00:14:28.043 --> 00:14:31.779
+If you go both ways, the two errors cancel almost completely.
+
+00:14:32.323 --> 00:14:35.231
+It costs you twice the work, but it's much more accurate.
+
+00:14:35.800 --> 00:14:37.100
+And how big should the step be?
+
+00:14:38.270 --> 00:14:39.750
+Let's try it for our ship.
+
+00:14:40.410 --> 00:14:43.975
+With a step of one hundred metres, the slope is wrong in the third digit.
+
+00:14:44.480 --> 00:14:45.247
+That's the curve.
+
+00:14:45.910 --> 00:14:48.207
+With one metre, it's right to six digits.
+
+00:14:48.858 --> 00:14:51.087
+With one centimetre, it's right to ten.
+
+00:14:52.423 --> 00:14:53.903
+So let's make the step tiny.
+
+00:14:54.747 --> 00:14:56.463
+Smaller must be better, or not?
+
+00:14:59.587 --> 00:14:59.767
+No.
+
+00:15:00.647 --> 00:15:03.227
+After about a millimetre, it gets worse again.
+
+00:15:03.761 --> 00:15:06.207
+The two outputs are now almost the same number,
+
+00:15:06.627 --> 00:15:09.307
+and the computer only stores about sixteen digits.
+
+00:15:09.911 --> 00:15:12.958
+You subtract them, and only the rounding dust is left.
+
+00:15:13.314 --> 00:15:15.394
+So there's a sweet spot in the middle.
+
+00:15:16.490 --> 00:15:17.470
+So make it a habit.
+
+00:15:17.963 --> 00:15:22.610
+Derive every Jacobian by hand, and then test it with central differences,
+
+00:15:22.830 --> 00:15:24.350
+with several step sizes.
+
+00:15:24.927 --> 00:15:27.007
+If they agree, you can trust it.
+
+00:15:27.563 --> 00:15:30.143
+If they don't, you've just saved yourself a week.
+
+00:15:32.193 --> 00:15:36.353
+Now comes a trap that has caught almost everyone who works with angles.
+
+00:15:37.289 --> 00:15:39.369
+Let me ask you something simple first.
+
+00:15:40.023 --> 00:15:44.530
+It's two minutes to midnight, and your friend comes one minute after midnight.
+
+00:15:45.043 --> 00:15:46.309
+How late is your friend?
+
+00:15:46.886 --> 00:15:47.866
+Three minutes, of course.
+
+00:15:48.606 --> 00:15:50.406
+You don't even think about it.
+
+00:15:51.126 --> 00:15:52.708
+But now ask a stupid computer.
+
+00:15:53.486 --> 00:15:58.926
+It takes zero hours and one minute, and subtracts twenty three hours
+
+00:15:59.106 --> 00:16:00.046
+and fifty eight.
+
+00:16:00.726 --> 00:16:03.940
+And it tells you that your friend came almost one day too early.
+
+00:16:04.586 --> 00:16:06.646
+The bearing has a midnight too.
+
+00:16:07.476 --> 00:16:10.996
+Our function gives angles from minus one hundred and eighty to plus one
+
+00:16:10.996 --> 00:16:11.736
+hundred and eighty degrees.
+
+00:16:12.461 --> 00:16:15.041
+And the jump is behind the radar, in the west.
+
+00:16:15.520 --> 00:16:17.280
+So let's take a second ship.
+
+00:16:17.790 --> 00:16:21.250
+It's six hundred metres to the west, and it sails to the south.
+
+00:16:21.800 --> 00:16:25.457
+Just before it crosses the line, the bearing is almost plus one hundred and eighty.
+
+00:16:26.220 --> 00:16:29.140
+A second later, it's almost minus one hundred and eighty.
+
+00:16:30.050 --> 00:16:31.619
+The ship moved five metres.
+
+00:16:32.370 --> 00:16:34.070
+The number jumped a full circle.
+
+00:16:34.666 --> 00:16:36.886
+And now think about what the filter does.
+
+00:16:37.512 --> 00:16:39.326
+It predicted one side of the jump.
+
+00:16:39.772 --> 00:16:43.459
+And with a little bad luck, the radar reports the other side.
+
+00:16:43.962 --> 00:16:46.213
+So the surprise is almost a full turn.
+
+00:16:46.792 --> 00:16:48.125
+And the filter believes it.
+
+00:16:48.542 --> 00:16:51.182
+It takes the gain, and it multiplies.
+
+00:16:51.886 --> 00:16:52.566
+Look at the map.
+
+00:16:53.126 --> 00:16:55.366
+The error was three metres.
+
+00:16:56.106 --> 00:17:00.141
+In one single step, the estimate flies almost one kilometre away.
+
+00:17:01.016 --> 00:17:04.316
+And it doesn't stop there, because the speed got a kick too.
+
+00:17:05.266 --> 00:17:08.406
+A few seconds later, it's almost two kilometres off.
+
+00:17:09.070 --> 00:17:09.710
+And the ship?
+
+00:17:10.510 --> 00:17:11.914
+What did it do in this time?
+
+00:17:14.973 --> 00:17:15.693
+Nothing special.
+
+00:17:16.328 --> 00:17:17.233
+It just sailed on.
+
+00:17:18.048 --> 00:17:20.268
+And the radar was right too.
+
+00:17:21.388 --> 00:17:23.208
+The only mistake was a subtraction.
+
+00:17:23.806 --> 00:17:25.286
+The cure is short.
+
+00:17:25.963 --> 00:17:30.563
+After you subtract two angles, ask if the result is more than half a turn.
+
+00:17:31.185 --> 00:17:33.264
+If it is, you went the long way around.
+
+00:17:33.915 --> 00:17:37.695
+So add or subtract a full turn, until it's the short way.
+
+00:17:38.505 --> 00:17:39.493
+That's called wrapping.
+
+00:17:40.653 --> 00:17:43.393
+It's what you did with the clock, without thinking.
+
+00:17:43.973 --> 00:17:49.113
+With this one line, the same filter follows the same ship, across the same border,
+
+00:17:49.413 --> 00:17:50.313
+and nothing happens.
+
+00:17:51.097 --> 00:17:52.973
+The error stays at a few metres.
+
+00:17:54.090 --> 00:17:58.430
+So whenever your filter subtracts two angles, wrap the difference.
+
+00:17:59.210 --> 00:18:03.610
+And test it, many times, with a target that really crosses the border.
+
+00:18:04.441 --> 00:18:08.150
+In more than a third of our tries, it went well by pure luck.
+
+00:18:08.930 --> 00:18:12.030
+In real life, you don't want to depend on that.
+
+00:18:14.174 --> 00:18:15.794
+Now we have all the parts.
+
+00:18:16.460 --> 00:18:17.180
+So let's run it.
+
+00:18:17.684 --> 00:18:20.022
+The first ship passes the radar for two minutes,
+
+00:18:20.062 --> 00:18:22.022
+and the radar measures once per second.
+
+00:18:22.554 --> 00:18:23.774
+We start with a rough guess.
+
+00:18:24.584 --> 00:18:28.004
+Sigma is fifty metres for the position, in each direction,
+
+00:18:28.244 --> 00:18:30.724
+and five metres per second for the speed.
+
+00:18:31.504 --> 00:18:33.264
+That's a big circle on the map.
+
+00:18:33.740 --> 00:18:37.740
+Then the first echo comes in, and the circle shrinks to a small ellipse.
+
+00:18:38.360 --> 00:18:41.420
+After ten seconds, sigma is about three metres.
+
+00:18:42.020 --> 00:18:46.280
+That's better than the radar itself, because the filter collects many echoes,
+
+00:18:46.580 --> 00:18:48.240
+and it knows that ships don't jump.
+
+00:18:48.787 --> 00:18:50.827
+And the radar never measured a speed.
+
+00:18:51.562 --> 00:18:55.342
+But the filter finds it anyway, from the way the positions change.
+
+00:18:55.927 --> 00:19:00.326
+After ten seconds, it knows the speed to about sixty centimetres per second.
+
+00:19:01.037 --> 00:19:01.657
+It looks good.
+
+00:19:02.357 --> 00:19:05.017
+But looking good isn't a proof.
+
+00:19:05.677 --> 00:19:07.925
+How do we test if the filter is honest?
+
+00:19:10.974 --> 00:19:12.734
+You know that from the last lecture.
+
+00:19:13.274 --> 00:19:17.084
+We fly the same mission one hundred times, with new noise each time.
+
+00:19:17.774 --> 00:19:21.994
+In every second, we measure the error with the ruler of the filter itself,
+
+00:19:22.534 --> 00:19:23.774
+and we take the average.
+
+00:19:24.539 --> 00:19:25.779
+That's the NEES.
+
+00:19:26.324 --> 00:19:29.984
+We have four states now, so an honest filter should come out at four.
+
+00:19:30.687 --> 00:19:32.067
+And here's the result.
+
+00:19:32.737 --> 00:19:35.557
+The average over the whole voyage is four point zero.
+
+00:19:36.387 --> 00:19:39.387
+Most of the time, the curve stays inside the band.
+
+00:19:40.087 --> 00:19:43.587
+So even with a curved sensor, this filter keeps its promise.
+
+00:19:44.200 --> 00:19:45.840
+But don't stop at the average.
+
+00:19:46.425 --> 00:19:47.422
+Look at the very left.
+
+00:19:47.864 --> 00:19:51.022
+In the first three seconds, the curve is above the band.
+
+00:19:51.524 --> 00:19:54.581
+At the first echo, it's five point six, and not four.
+
+00:19:55.304 --> 00:19:56.385
+That's no accident.
+
+00:19:56.871 --> 00:20:00.011
+Right at the start, our filter is too sure of itself.
+
+00:20:00.527 --> 00:20:05.327
+In the notebook, you'll make this plot with your own filter, with the errors,
+
+00:20:05.667 --> 00:20:06.927
+and the bounds around them.
+
+00:20:07.577 --> 00:20:09.599
+The bounds change their shape on the way.
+
+00:20:10.307 --> 00:20:12.749
+Look at that carefully, and think about why.
+
+00:20:13.829 --> 00:20:14.469
+I won't tell you.
+
+00:20:15.610 --> 00:20:20.690
+So the E K F works, and it works well, as long as the guess is good.
+
+00:20:21.380 --> 00:20:23.949
+The trouble was at the start, when the guess was poor.
+
+00:20:24.900 --> 00:20:26.409
+Let's go there, and look closer.
+
+00:20:28.412 --> 00:20:30.452
+Let's forget the motion for a moment.
+
+00:20:31.040 --> 00:20:32.100
+There's only one echo.
+
+00:20:32.920 --> 00:20:36.340
+The ship is one thousand metres away, straight to the east.
+
+00:20:37.110 --> 00:20:38.725
+The distance is good to ten metres.
+
+00:20:39.606 --> 00:20:41.605
+And the bearing has a sigma of one degree.
+
+00:20:42.420 --> 00:20:43.360
+Where could the ship be?
+
+00:20:44.260 --> 00:20:47.463
+Let's draw three hundred ships that all fit to this echo.
+
+00:20:48.085 --> 00:20:50.385
+Some a bit to the left, some a bit to the right.
+
+00:20:50.910 --> 00:20:54.055
+It's a thin cloud, across the line of sight.
+
+00:20:54.694 --> 00:20:56.854
+And what does the filter store?
+
+00:20:58.098 --> 00:20:58.838
+A straight ellipse.
+
+00:20:59.488 --> 00:21:01.358
+It lies on the cloud, and it fits.
+
+00:21:02.218 --> 00:21:07.318
+If we measure the cloud with the ruler of the ellipse, we get two point zero.
+
+00:21:08.133 --> 00:21:11.053
+And for two numbers, two is exactly right.
+
+00:21:11.837 --> 00:21:13.117
+Now we make the bearing worse.
+
+00:21:13.727 --> 00:21:15.444
+Fifteen degrees, and not one.
+
+00:21:16.169 --> 00:21:17.145
+That's a cheap antenna.
+
+00:21:17.940 --> 00:21:19.144
+What will the cloud look like?
+
+00:21:22.154 --> 00:21:22.874
+It bends.
+
+00:21:23.489 --> 00:21:27.209
+All these ships are still about one thousand metres away from the radar.
+
+00:21:28.024 --> 00:21:30.984
+So they have to lie on a circle around it.
+
+00:21:31.654 --> 00:21:33.118
+The cloud looks like a banana.
+
+00:21:33.734 --> 00:21:35.013
+And the ellipse of the filter?
+
+00:21:36.874 --> 00:21:37.993
+It's still straight.
+
+00:21:38.698 --> 00:21:40.718
+A bell on a tangent can't bend.
+
+00:21:41.193 --> 00:21:46.333
+So it sticks out on both sides, into places where there's no ship at all.
+
+00:21:47.129 --> 00:21:50.709
+And at the ends of the banana, there are ships far outside of it.
+
+00:21:51.000 --> 00:21:52.420
+There are two things wrong here.
+
+00:21:53.060 --> 00:21:54.184
+First, the middle.
+
+00:21:55.200 --> 00:21:58.327
+The ends of the banana bend back towards the radar.
+
+00:21:58.980 --> 00:22:02.172
+So the average ship is closer to you than the filter thinks.
+
+00:22:02.752 --> 00:22:06.092
+This is called a bias, and it's always in the same direction.
+
+00:22:06.792 --> 00:22:09.472
+More echoes of this kind don't take it away.
+
+00:22:10.220 --> 00:22:11.140
+Second, the width.
+
+00:22:11.800 --> 00:22:14.940
+Along the line of sight, the filter says ten metres.
+
+00:22:15.660 --> 00:22:17.832
+But the banana reaches much deeper than that.
+
+00:22:18.540 --> 00:22:21.400
+So the filter is much too sure in this direction.
+
+00:22:22.090 --> 00:22:23.561
+The ruler doesn't say two any more.
+
+00:22:24.230 --> 00:22:25.499
+It says more than thirty.
+
+00:22:26.160 --> 00:22:28.200
+And notice that nobody made a mistake.
+
+00:22:28.700 --> 00:22:29.730
+The sensor is fine.
+
+00:22:30.250 --> 00:22:31.365
+The Jacobian is right.
+
+00:22:31.880 --> 00:22:32.828
+The code is right.
+
+00:22:33.370 --> 00:22:35.134
+The straight line itself is the problem.
+
+00:22:35.790 --> 00:22:39.390
+The bell was too wide for it, like our bad speedometer.
+
+00:22:40.470 --> 00:22:45.790
+So before you trust an E K F, ask how curved the world is inside your uncertainty.
+
+00:22:46.550 --> 00:22:49.350
+If the ellipse fits the cloud, go ahead.
+
+00:22:49.870 --> 00:22:52.630
+If you see a banana, it's time for another idea.
+
+00:22:53.550 --> 00:22:55.220
+We'll build one in lecture five.
+
+00:22:57.253 --> 00:23:00.513
+Now you might think, fine, then I'll buy a better radar.
+
+00:23:01.327 --> 00:23:02.207
+Let's try that.
+
+00:23:02.733 --> 00:23:04.170
+We take a really good one.
+
+00:23:04.723 --> 00:23:06.900
+The distance is now good to one metre.
+
+00:23:07.733 --> 00:23:09.313
+The ship is one thousand metres away.
+
+00:23:10.073 --> 00:23:12.033
+And our first guess is poor.
+
+00:23:12.963 --> 00:23:16.143
+Sigma is one hundred metres in each direction.
+
+00:23:16.803 --> 00:23:18.266
+Then the first echo arrives.
+
+00:23:19.093 --> 00:23:21.433
+The filter takes the echo, and it's delighted.
+
+00:23:21.918 --> 00:23:26.075
+Along the line of sight, it now claims a sigma of one point three metres.
+
+00:23:26.766 --> 00:23:30.015
+But we do this four thousand times, and we look at the real error.
+
+00:23:30.652 --> 00:23:32.115
+It's more than eight metres.
+
+00:23:32.850 --> 00:23:33.630
+How can that be?
+
+00:23:34.580 --> 00:23:36.935
+The measurement was good to one metre.
+
+00:23:37.740 --> 00:23:40.120
+Where do eight metres come from?
+
+00:23:43.100 --> 00:23:43.760
+Look at the map.
+
+00:23:44.379 --> 00:23:47.179
+A distance of one thousand metres is a circle around the radar.
+
+00:23:47.790 --> 00:23:51.213
+But the filter draws a straight line, and it draws it at its poor guess.
+
+00:23:51.800 --> 00:23:53.955
+If the guess is one hundred metres off to the side,
+
+00:23:54.295 --> 00:23:56.635
+the circle and the line are five metres apart.
+
+00:23:57.070 --> 00:23:59.338
+And the filter doesn't know about these five metres.
+
+00:23:59.953 --> 00:24:03.553
+With the old radar, this error was hidden in the noise.
+
+00:24:04.353 --> 00:24:07.293
+With the good radar, it's bigger than the noise.
+
+00:24:07.983 --> 00:24:11.223
+The people who prepared the Space Shuttle found the same thing in
+
+00:24:11.143 --> 00:24:12.383
+the early seventies.
+
+00:24:13.234 --> 00:24:18.454
+A large uncertainty, and a very precise sensor, and the filter becomes too sure.
+
+00:24:19.394 --> 00:24:23.474
+Then it starts to ignore new measurements, even when they shout at it.
+
+00:24:24.000 --> 00:24:26.252
+Their answer was wonderfully simple.
+
+00:24:27.070 --> 00:24:30.690
+Don't trust the echo so much, as long as your guess is poor.
+
+00:24:31.520 --> 00:24:33.465
+When sigma was above one thousand metres,
+
+00:24:33.845 --> 00:24:36.625
+they added twenty percent of the prediction part to S.
+
+00:24:37.543 --> 00:24:39.603
+A larger S means a smaller gain.
+
+00:24:40.147 --> 00:24:41.842
+This is called underweighting.
+
+00:24:42.520 --> 00:24:44.000
+Let's do the same with our ship.
+
+00:24:44.531 --> 00:24:48.091
+Now the filter claims seventeen metres after the first echo,
+
+00:24:48.451 --> 00:24:50.271
+and the real error is eighteen.
+
+00:24:50.800 --> 00:24:52.517
+That's a worse number than before.
+
+00:24:53.290 --> 00:24:54.117
+But it's a true one.
+
+00:24:54.660 --> 00:24:58.163
+And with the next echoes, it gets better quickly, and it stays honest.
+
+00:24:58.813 --> 00:25:02.813
+A good sensor can also hurt you in a second way, and this one is about digits.
+
+00:25:03.603 --> 00:25:08.283
+The short formula for the new P subtracts two numbers that are almost the same.
+
+00:25:08.993 --> 00:25:11.849
+With rounding errors, a variance can come out negative.
+
+00:25:12.332 --> 00:25:15.149
+So we write it in a longer way, called the Joseph form.
+
+00:25:15.721 --> 00:25:17.790
+It only adds things that can't be negative.
+
+00:25:18.300 --> 00:25:20.576
+And there's one last thing that you should know.
+
+00:25:21.480 --> 00:25:23.820
+The linear filter comes with a guarantee.
+
+00:25:24.650 --> 00:25:26.710
+If the model is right, it will converge.
+
+00:25:27.310 --> 00:25:29.739
+The extended filter has no such guarantee.
+
+00:25:30.312 --> 00:25:34.352
+That's why the people who control the attitude of satellites didn't want to
+
+00:25:34.332 --> 00:25:35.392
+use it at first.
+
+00:25:35.940 --> 00:25:37.780
+They were afraid that it would run away.
+
+00:25:38.433 --> 00:25:39.833
+And still, it flew.
+
+00:25:40.623 --> 00:25:45.229
+In Gemini and Apollo, on the Shuttle, on many robotic missions.
+
+00:25:45.803 --> 00:25:50.679
+And N A S A writes that no failure was ever traced back to an E K F.
+
+00:25:51.273 --> 00:25:55.373
+Not because the filter can't fail, but because people knew where it's weak,
+
+00:25:55.553 --> 00:25:57.033
+and they tested exactly that.
+
+00:25:58.017 --> 00:26:01.077
+So a poor guess and a sharp sensor are a dangerous pair.
+
+00:26:01.937 --> 00:26:06.417
+Start with a decent guess, be careful in the first steps,
+
+00:26:06.757 --> 00:26:10.257
+and test your filter one hundred times before you believe it once.
+
+00:26:12.287 --> 00:26:14.327
+Let's collect what we have.
+
+00:26:14.917 --> 00:26:18.557
+The world is curved, and a bell doesn't survive a curve.
+
+00:26:19.167 --> 00:26:21.218
+But a small bell hardly notices it.
+
+00:26:21.888 --> 00:26:25.258
+So near the best guess, we pretend that the world is straight.
+
+00:26:25.840 --> 00:26:29.320
+For the guess, you take the curve, with f and h.
+
+00:26:30.190 --> 00:26:33.030
+The uncertainty takes the tangent, with F and H.
+
+00:26:34.052 --> 00:26:36.592
+And the rest is the filter that you already know.
+
+00:26:37.000 --> 00:26:39.380
+The slopes live in the Jacobian.
+
+00:26:40.079 --> 00:26:44.559
+You derive it by hand, and you test it with small steps, up and down.
+
+00:26:45.260 --> 00:26:48.720
+And whenever you subtract two angles, you wrap the result.
+
+00:26:49.304 --> 00:26:51.304
+And you know the weak spot.
+
+00:26:51.957 --> 00:26:54.902
+When the uncertainty is wide, the cloud becomes a banana,
+
+00:26:55.302 --> 00:26:56.642
+and the filter gets too sure.
+
+00:26:57.419 --> 00:27:00.542
+When the sensor is very sharp, it gets even worse.
+
+00:27:01.369 --> 00:27:04.749
+So you count, over many runs, and you see if the promise is true.
+
+00:27:05.560 --> 00:27:08.620
+In the lesson, you build this filter for the ship.
+
+00:27:09.288 --> 00:27:14.708
+The measurement, its Jacobian, the motion model, the prediction, and the update.
+
+00:27:15.222 --> 00:27:16.348
+It's not much code.
+
+00:27:17.035 --> 00:27:18.928
+And then you let your own ship sail past.
+
+00:27:19.617 --> 00:27:22.197
+But one thing we took for granted.
+
+00:27:22.747 --> 00:27:26.565
+We just said that the radar has a sigma of five metres.
+
+00:27:27.257 --> 00:27:28.417
+Who tells you that?
+
+00:27:29.444 --> 00:27:36.344
+And what does a real sensor do, when it gets warm, or old, or when it slowly drifts?
+
+00:27:39.413 --> 00:27:41.513
+A gyro in a satellite does all of this.
+
+00:27:42.221 --> 00:27:45.921
+And if you don't model it, the best filter in the world won't help you.
+
+00:27:46.676 --> 00:27:49.396
+So in the next lecture, we look inside the sensors,
+
+00:27:49.776 --> 00:27:51.776
+and we learn to read their datasheets.
+
+00:27:52.563 --> 00:27:53.123
+See you there.

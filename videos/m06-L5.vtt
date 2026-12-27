@@ -1,0 +1,1471 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:02.380
+Imagine a big water slide.
+
+00:00:02.886 --> 00:00:06.340
+It's closed on all sides, so you can't look inside.
+
+00:00:06.966 --> 00:00:08.926
+It has a bend somewhere.
+
+00:00:09.856 --> 00:00:12.030
+Soon, a whole school class will go down.
+
+00:00:12.766 --> 00:00:15.006
+And your job is to put the mats in the water,
+
+00:00:15.586 --> 00:00:17.706
+exactly where the children will come out.
+
+00:00:18.300 --> 00:00:19.999
+How could you do that?
+
+00:00:21.020 --> 00:00:24.532
+You could look at the first metre of the slide, at the top.
+
+00:00:25.056 --> 00:00:26.636
+It points a bit to the right.
+
+00:00:27.144 --> 00:00:30.884
+So you draw a straight line, and you put the mats at the end of the line.
+
+00:00:31.400 --> 00:00:32.936
+But the slide has a bend.
+
+00:00:33.443 --> 00:00:35.363
+So the mats are in the wrong place.
+
+00:00:36.000 --> 00:00:37.680
+Or you do something much easier.
+
+00:00:38.230 --> 00:00:40.675
+You ask three children to go first.
+
+00:00:41.211 --> 00:00:45.791
+One from the left side, one from the middle, and one from the right side.
+
+00:00:46.500 --> 00:00:47.880
+You look where they come out.
+
+00:00:48.570 --> 00:00:49.811
+And you put the mats there.
+
+00:00:50.560 --> 00:00:53.693
+You still don't know what the slide looks like inside.
+
+00:00:54.200 --> 00:00:55.024
+And you don't care.
+
+00:00:55.733 --> 00:00:58.273
+The first way is the extended Kalman filter.
+
+00:00:58.993 --> 00:01:02.530
+It looks at the slope at one point, and it follows the straight line.
+
+00:01:03.150 --> 00:01:05.190
+The second way is today's filter.
+
+00:01:05.766 --> 00:01:08.766
+It sends a few scouts, and it looks where they land.
+
+00:01:09.353 --> 00:01:11.673
+It's called the unscented Kalman filter.
+
+00:01:12.403 --> 00:01:15.343
+That's a strange name, and it doesn't help you at all.
+
+00:01:16.027 --> 00:01:18.727
+So most people just say U K F.
+
+00:01:19.548 --> 00:01:20.308
+It's quite young.
+
+00:01:20.667 --> 00:01:23.259
+The first papers are from the late nineteen nineties.
+
+00:01:23.983 --> 00:01:27.603
+In the first lecture of this module, we had a problem that we couldn't solve.
+
+00:01:28.213 --> 00:01:28.730
+The banana.
+
+00:01:29.393 --> 00:01:33.013
+The filter had a straight ellipse, and the real cloud was bent.
+
+00:01:33.683 --> 00:01:35.022
+I promised you another idea.
+
+00:01:35.553 --> 00:01:36.060
+Here it is.
+
+00:01:38.090 --> 00:01:42.130
+After this lecture, you can choose the scouts, and you know how much each
+
+00:01:42.130 --> 00:01:42.870
+of them counts.
+
+00:01:43.670 --> 00:01:46.950
+You know what they get exactly right, and what they don't.
+
+00:01:47.740 --> 00:01:49.060
+You can build a filter with them.
+
+00:01:49.583 --> 00:01:51.303
+And you know when it's worth the work.
+
+00:01:53.340 --> 00:01:55.000
+Let's start in a pizza shop.
+
+00:01:55.600 --> 00:01:59.080
+The baker makes the pizzas by hand, so they're never the same.
+
+00:01:59.750 --> 00:02:02.491
+On average, they're thirty centimetres wide.
+
+00:02:03.077 --> 00:02:05.391
+But some are smaller, and some are larger.
+
+00:02:06.257 --> 00:02:08.351
+The sigma is about six centimetres.
+
+00:02:08.902 --> 00:02:10.152
+It's not a very good baker.
+
+00:02:10.840 --> 00:02:13.220
+How much dough does a pizza need?
+
+00:02:14.480 --> 00:02:16.320
+That depends on its area.
+
+00:02:17.055 --> 00:02:19.455
+And the area grows with the square of the width.
+
+00:02:19.922 --> 00:02:23.455
+So let's say, the dough is the width times the width.
+
+00:02:23.948 --> 00:02:26.835
+For thirty centimetres, that's nine hundred.
+
+00:02:27.458 --> 00:02:28.798
+Nine hundred what?
+
+00:02:29.858 --> 00:02:30.388
+We don't care.
+
+00:02:31.078 --> 00:02:32.638
+Let's call them dough points.
+
+00:02:33.457 --> 00:02:36.037
+Now the baker makes one thousand pizzas.
+
+00:02:36.947 --> 00:02:40.258
+How much dough does the baker need for each pizza, on average?
+
+00:02:41.087 --> 00:02:41.694
+Nine hundred?
+
+00:02:44.740 --> 00:02:47.060
+That's what almost everybody says.
+
+00:02:47.770 --> 00:02:51.808
+The average pizza is thirty wide, so the average dough is nine hundred.
+
+00:02:52.560 --> 00:02:54.500
+But let's check with two pizzas.
+
+00:02:55.225 --> 00:02:57.725
+One is twenty wide, and one is forty wide.
+
+00:02:58.477 --> 00:03:00.004
+Together, the average is thirty.
+
+00:03:00.567 --> 00:03:02.307
+The small one needs four hundred.
+
+00:03:02.820 --> 00:03:04.807
+The large one needs sixteen hundred.
+
+00:03:05.330 --> 00:03:07.819
+The average of these two is one thousand.
+
+00:03:08.366 --> 00:03:09.466
+Not nine hundred.
+
+00:03:10.103 --> 00:03:14.446
+The large pizza needs much more extra dough than the small pizza saves.
+
+00:03:15.350 --> 00:03:17.730
+So here's a sentence that's worth writing down.
+
+00:03:18.403 --> 00:03:23.683
+If the curve bends, then the average of the outputs isn't the output of the average.
+
+00:03:24.387 --> 00:03:27.967
+I tried it with one hundred thousand pizzas on the computer.
+
+00:03:28.787 --> 00:03:31.167
+The true average is nine hundred and forty.
+
+00:03:31.907 --> 00:03:36.327
+So if you order dough for nine hundred, you're out of dough every single evening.
+
+00:03:36.907 --> 00:03:39.267
+And now look at the extended Kalman filter.
+
+00:03:40.007 --> 00:03:44.506
+To predict a measurement, it takes the best guess, and it puts it into the curve.
+
+00:03:44.966 --> 00:03:47.026
+One guess in, one number out.
+
+00:03:47.557 --> 00:03:49.555
+Thirty in, nine hundred out.
+
+00:03:50.707 --> 00:03:52.367
+It makes exactly this mistake.
+
+00:03:53.443 --> 00:03:55.483
+A bent curve moves the average.
+
+00:03:56.334 --> 00:03:59.554
+The extended Kalman filter only sends the middle through the curve,
+
+00:03:59.894 --> 00:04:00.914
+so it misses that.
+
+00:04:03.020 --> 00:04:04.140
+Now the new idea.
+
+00:04:04.662 --> 00:04:07.902
+It comes from two researchers, Julier and Uhlmann.
+
+00:04:08.426 --> 00:04:10.743
+They said, we have a curve and a bell.
+
+00:04:11.303 --> 00:04:14.363
+The old way is to replace the curve by something simple.
+
+00:04:15.036 --> 00:04:16.603
+But a curve can look like anything.
+
+00:04:17.209 --> 00:04:18.289
+A bell is much easier.
+
+00:04:18.875 --> 00:04:22.155
+So let's keep the curve as it is, and replace the bell.
+
+00:04:22.719 --> 00:04:25.179
+And we replace it by three points.
+
+00:04:25.910 --> 00:04:27.350
+One in the middle, at thirty.
+
+00:04:27.890 --> 00:04:30.925
+One to the right, and one to the left, with the same distance.
+
+00:04:31.800 --> 00:04:34.580
+Let's say at forty, and at twenty.
+
+00:04:35.440 --> 00:04:37.880
+These points are called sigma points.
+
+00:04:38.640 --> 00:04:39.952
+I'll call them scouts.
+
+00:04:40.790 --> 00:04:42.930
+But not every scout is equally important.
+
+00:04:43.420 --> 00:04:46.949
+Which one should count more, the one in the middle, or the ones outside?
+
+00:04:49.906 --> 00:04:51.906
+In our case, the one in the middle.
+
+00:04:52.566 --> 00:04:54.346
+Most pizzas are close to thirty.
+
+00:04:54.950 --> 00:04:56.846
+So we give it a weight of sixty percent.
+
+00:04:57.571 --> 00:04:59.406
+The other two get twenty percent each.
+
+00:05:00.201 --> 00:05:02.681
+Together, that's one hundred percent.
+
+00:05:03.333 --> 00:05:06.153
+Let's check if these three can stand for the whole crowd.
+
+00:05:06.673 --> 00:05:07.722
+The average is easy.
+
+00:05:08.303 --> 00:05:11.759
+Twenty and forty are on both sides, so the average is thirty.
+
+00:05:12.503 --> 00:05:12.843
+Good.
+
+00:05:13.593 --> 00:05:14.693
+And the variance?
+
+00:05:15.873 --> 00:05:18.731
+The middle one has no distance, so it adds nothing.
+
+00:05:19.253 --> 00:05:20.526
+The other two are ten away.
+
+00:05:21.113 --> 00:05:22.780
+Ten times ten is one hundred.
+
+00:05:23.353 --> 00:05:25.373
+Twenty percent of one hundred is twenty.
+
+00:05:25.934 --> 00:05:27.774
+And we have two of them, so that's forty.
+
+00:05:28.423 --> 00:05:30.737
+And the root of forty is about six point three.
+
+00:05:31.800 --> 00:05:33.980
+That's exactly the sigma of our baker.
+
+00:05:34.493 --> 00:05:39.719
+So three pizzas have the same average, and the same spread, as one hundred thousand.
+
+00:05:40.220 --> 00:05:42.220
+Now we send them through the real curve.
+
+00:05:42.840 --> 00:05:44.800
+Twenty gives four hundred.
+
+00:05:45.530 --> 00:05:47.070
+Thirty gives nine hundred.
+
+00:05:47.746 --> 00:05:50.006
+Forty gives sixteen hundred.
+
+00:05:50.754 --> 00:05:52.554
+No slopes, no derivatives.
+
+00:05:53.390 --> 00:05:55.490
+We just calculate three pizzas.
+
+00:05:56.106 --> 00:05:58.146
+And then the weighted average.
+
+00:05:58.926 --> 00:06:01.426
+Sixty percent of nine hundred is five hundred and forty.
+
+00:06:02.216 --> 00:06:04.556
+Twenty percent of four hundred is eighty.
+
+00:06:05.366 --> 00:06:07.973
+Twenty percent of sixteen hundred is three hundred and twenty.
+
+00:06:08.596 --> 00:06:09.173
+Add them up.
+
+00:06:09.678 --> 00:06:10.598
+Nine hundred and forty.
+
+00:06:11.386 --> 00:06:12.166
+Nine hundred and forty.
+
+00:06:12.906 --> 00:06:15.866
+The same as with one hundred thousand pizzas.
+
+00:06:16.556 --> 00:06:17.677
+And we only needed three.
+
+00:06:18.686 --> 00:06:22.710
+When I saw this for the first time, I thought that there must be a trick.
+
+00:06:23.436 --> 00:06:24.296
+There's no trick.
+
+00:06:24.796 --> 00:06:27.527
+The three scouts carry the average and the spread.
+
+00:06:28.137 --> 00:06:31.347
+And for this curve, that's all you need to get the right average.
+
+00:06:32.876 --> 00:06:34.116
+Don't replace the curve.
+
+00:06:35.006 --> 00:06:39.746
+Replace the bell by a few chosen points, send them through the real curve,
+
+00:06:40.106 --> 00:06:41.946
+and take the weighted average.
+
+00:06:44.173 --> 00:06:46.253
+A pizza has one number.
+
+00:06:47.093 --> 00:06:50.093
+But our ship has at least two, east and north.
+
+00:06:50.663 --> 00:06:54.987
+So now we have an ellipse, and we need scouts for an ellipse.
+
+00:06:55.833 --> 00:06:57.153
+Where should they stand?
+
+00:06:57.780 --> 00:06:59.020
+One stands in the middle.
+
+00:06:59.582 --> 00:07:01.902
+And then we take one pair for each number.
+
+00:07:02.490 --> 00:07:04.065
+For two numbers, that's two pairs.
+
+00:07:04.638 --> 00:07:05.925
+So we have five scouts.
+
+00:07:06.608 --> 00:07:09.007
+In general, it's two n plus one.
+
+00:07:09.708 --> 00:07:12.636
+For the six numbers of our attitude filter, that's thirteen.
+
+00:07:13.377 --> 00:07:16.317
+And the ellipse can lie at an angle.
+
+00:07:17.307 --> 00:07:19.827
+So in which directions do we send the pairs?
+
+00:07:22.960 --> 00:07:25.580
+You've solved this already, in module five.
+
+00:07:26.290 --> 00:07:29.090
+There, you wanted to make noise with a given covariance.
+
+00:07:30.123 --> 00:07:32.383
+You needed the square root of a matrix.
+
+00:07:33.290 --> 00:07:37.390
+A matrix L, so that L times L transposed gives you P.
+
+00:07:38.230 --> 00:07:40.030
+The Cholesky factor.
+
+00:07:40.700 --> 00:07:42.479
+And here it is again.
+
+00:07:43.226 --> 00:07:45.446
+Each column of L is a small arrow.
+
+00:07:46.190 --> 00:07:50.017
+You go from the middle along the first column, and there's a scout.
+
+00:07:50.550 --> 00:07:54.032
+You go the same way backwards, and there's the next one.
+
+00:07:54.632 --> 00:07:56.492
+Then you do the same with the second column.
+
+00:07:57.092 --> 00:07:57.452
+That's all.
+
+00:07:58.293 --> 00:08:00.873
+The columns don't point along the axes of the ellipse.
+
+00:08:01.333 --> 00:08:03.613
+That looks a bit strange, but it's fine.
+
+00:08:04.414 --> 00:08:06.314
+Any square root of the matrix works.
+
+00:08:07.133 --> 00:08:10.853
+In our course, we always take the lower Cholesky factor.
+
+00:08:11.922 --> 00:08:15.962
+Then your points and the points of the grader are in the same order.
+
+00:08:16.367 --> 00:08:17.447
+How far do they go?
+
+00:08:18.387 --> 00:08:20.119
+This is set by one number, lambda.
+
+00:08:20.786 --> 00:08:25.226
+We don't take the root of P, but the root of n plus lambda, times P.
+
+00:08:25.966 --> 00:08:28.866
+If lambda is larger, the scouts go further out.
+
+00:08:29.513 --> 00:08:31.413
+And the weights fit to that.
+
+00:08:32.123 --> 00:08:34.439
+The middle gets lambda over n plus lambda.
+
+00:08:35.173 --> 00:08:38.353
+And every other scout gets one over two times n plus lambda.
+
+00:08:39.053 --> 00:08:41.497
+If the scouts are far away, they count less.
+
+00:08:42.517 --> 00:08:44.157
+If they're close, they count more.
+
+00:08:44.500 --> 00:08:46.040
+And now comes the nice part.
+
+00:08:46.621 --> 00:08:50.140
+Whatever you choose, the scouts always have the right average,
+
+00:08:50.540 --> 00:08:51.860
+and the right covariance.
+
+00:08:52.661 --> 00:08:55.261
+They always stand for the same bell.
+
+00:08:55.993 --> 00:08:57.733
+That's how these weights were made.
+
+00:08:58.757 --> 00:09:01.697
+For n numbers, we need two n plus one scouts.
+
+00:09:02.427 --> 00:09:06.087
+One in the middle, and a pair along each column of the matrix square root.
+
+00:09:06.777 --> 00:09:10.317
+They always carry the right average, and the right covariance.
+
+00:09:12.373 --> 00:09:14.053
+So who chooses lambda?
+
+00:09:14.913 --> 00:09:16.482
+You do, but not directly.
+
+00:09:17.223 --> 00:09:19.512
+There are three knobs with Greek names.
+
+00:09:20.493 --> 00:09:22.533
+Alpha, beta, and kappa.
+
+00:09:23.273 --> 00:09:25.450
+In the papers, they often fall from the sky.
+
+00:09:26.144 --> 00:09:27.264
+So let's see what they do.
+
+00:09:27.920 --> 00:09:29.480
+Alpha is the important one.
+
+00:09:30.000 --> 00:09:31.860
+It sets how far the scouts go out.
+
+00:09:32.520 --> 00:09:38.160
+In a formula, lambda is alpha squared, times n plus kappa, minus n.
+
+00:09:38.748 --> 00:09:42.157
+So with a small alpha, the scouts stay close to the middle.
+
+00:09:42.956 --> 00:09:44.356
+Why would you want that?
+
+00:09:45.378 --> 00:09:48.498
+If they all stand together, they don't see much of the curve.
+
+00:09:51.473 --> 00:09:53.613
+Sometimes, that's exactly what you want.
+
+00:09:54.156 --> 00:09:56.473
+Imagine that your ship is close to a coast.
+
+00:09:57.213 --> 00:10:00.473
+A scout that goes too far stands on the land.
+
+00:10:01.366 --> 00:10:02.593
+Its answer is nonsense.
+
+00:10:03.366 --> 00:10:06.706
+So you keep the scouts closer, where the answers mean something.
+
+00:10:07.326 --> 00:10:08.686
+But it has a price.
+
+00:10:09.456 --> 00:10:12.676
+The scouts still have to stand for the full width of the bell.
+
+00:10:13.356 --> 00:10:16.216
+So if they're close together, they need huge weights.
+
+00:10:16.966 --> 00:10:19.950
+With an alpha of zero point three and two numbers,
+
+00:10:20.310 --> 00:10:23.610
+each of the outer scouts gets a weight of plus two point eight.
+
+00:10:24.136 --> 00:10:25.994
+And the middle one gets minus ten.
+
+00:10:26.606 --> 00:10:27.306
+Minus ten.
+
+00:10:28.004 --> 00:10:28.924
+A negative weight.
+
+00:10:29.476 --> 00:10:33.988
+That feels wrong, but the sum is still one, and the mathematics still works.
+
+00:10:34.894 --> 00:10:38.888
+In one popular recipe, alpha is zero point zero zero one.
+
+00:10:39.444 --> 00:10:41.935
+Then the weight in the middle is minus one million.
+
+00:10:42.526 --> 00:10:43.346
+But be careful.
+
+00:10:43.937 --> 00:10:47.106
+With negative weights, a covariance can become negative too.
+
+00:10:47.787 --> 00:10:49.750
+And a negative variance doesn't exist.
+
+00:10:50.321 --> 00:10:53.021
+Then your square root fails, and the filter stops.
+
+00:10:53.562 --> 00:10:55.701
+It's a rounding problem, and it really happens.
+
+00:10:56.766 --> 00:10:58.006
+Then there's beta.
+
+00:10:58.736 --> 00:11:00.946
+It changes only one single number.
+
+00:11:01.696 --> 00:11:04.996
+The weight of the middle scout, when we compute the covariance.
+
+00:11:05.736 --> 00:11:08.136
+For a bell, the papers suggest two.
+
+00:11:08.936 --> 00:11:09.556
+And why two?
+
+00:11:10.876 --> 00:11:12.336
+That's your derivation.
+
+00:11:13.326 --> 00:11:14.120
+It's a nice one.
+
+00:11:14.666 --> 00:11:15.225
+And kappa?
+
+00:11:16.130 --> 00:11:19.750
+In all three recipes of the report that we use, it's zero.
+
+00:11:20.376 --> 00:11:23.638
+So leave it at zero, until you have a good reason.
+
+00:11:24.676 --> 00:11:26.336
+Alpha sets how far the scouts go.
+
+00:11:26.982 --> 00:11:29.582
+A small alpha gives a large negative weight in the middle.
+
+00:11:30.446 --> 00:11:33.486
+Beta is two for a bell, and kappa is usually zero.
+
+00:11:35.580 --> 00:11:37.060
+Now we're ready for the banana.
+
+00:11:37.865 --> 00:11:38.846
+You remember the ship.
+
+00:11:39.600 --> 00:11:41.620
+It's one thousand metres away.
+
+00:11:42.770 --> 00:11:46.063
+The distance is good to ten metres, but the bearing is really bad.
+
+00:11:46.590 --> 00:11:47.473
+Fifteen degrees.
+
+00:11:48.020 --> 00:11:50.054
+And the real cloud was bent around the radar.
+
+00:11:50.773 --> 00:11:53.853
+We have two numbers, the distance and the bearing.
+
+00:11:54.374 --> 00:11:55.674
+So we have five scouts.
+
+00:11:56.283 --> 00:11:56.957
+One in the middle.
+
+00:11:57.638 --> 00:11:59.558
+Two with a bit more or less distance.
+
+00:12:00.318 --> 00:12:03.018
+And two with a bit more or less bearing.
+
+00:12:03.688 --> 00:12:07.887
+With our setting, these two are twenty six degrees to the left, and to the right.
+
+00:12:08.473 --> 00:12:11.193
+Now each scout gets the same question.
+
+00:12:12.033 --> 00:12:14.673
+If this were the echo, where would the ship be?
+
+00:12:15.800 --> 00:12:19.380
+We calculate it with the real formulas, with sine and cosine.
+
+00:12:20.090 --> 00:12:22.110
+And look, they land on the banana.
+
+00:12:22.822 --> 00:12:23.502
+Of course they do.
+
+00:12:24.548 --> 00:12:26.262
+They went through the real curve.
+
+00:12:26.807 --> 00:12:29.007
+And then we collect them.
+
+00:12:29.937 --> 00:12:33.211
+We need the average of the scouts, and their spread around this average.
+
+00:12:33.834 --> 00:12:35.454
+Both are simple weighted sums.
+
+00:12:36.307 --> 00:12:38.447
+You'll write them yourself in the lesson.
+
+00:12:39.210 --> 00:12:40.890
+So where's the new middle?
+
+00:12:42.040 --> 00:12:43.940
+Still at one thousand metres?
+
+00:12:47.040 --> 00:12:47.220
+No.
+
+00:12:48.256 --> 00:12:50.380
+It's at nine hundred and sixty six metres.
+
+00:12:51.146 --> 00:12:54.786
+It moved towards the radar, because the two outer scouts are closer.
+
+00:12:55.496 --> 00:12:58.789
+As a test, I also took two hundred thousand random ships.
+
+00:12:59.656 --> 00:13:01.736
+Their middle is at nine hundred and sixty six, too.
+
+00:13:02.627 --> 00:13:05.867
+And the depth of the cloud, along the line of sight?
+
+00:13:06.957 --> 00:13:09.197
+The old filter said ten metres.
+
+00:13:09.817 --> 00:13:11.588
+The scouts say forty nine.
+
+00:13:12.299 --> 00:13:15.308
+And the two hundred thousand ships say forty eight.
+
+00:13:16.219 --> 00:13:18.082
+That's really good, for five points.
+
+00:13:18.700 --> 00:13:21.209
+You remember the ruler from the last module.
+
+00:13:21.870 --> 00:13:23.962
+For two numbers, it should say two.
+
+00:13:24.790 --> 00:13:27.770
+For the straight ellipse, it said more than thirty.
+
+00:13:28.420 --> 00:13:31.715
+For the new ellipse, it says two point zero.
+
+00:13:32.400 --> 00:13:34.162
+So the filter is honest again.
+
+00:13:34.700 --> 00:13:35.720
+But look closely.
+
+00:13:36.490 --> 00:13:39.550
+The new ellipse is still an ellipse.
+
+00:13:40.290 --> 00:13:41.346
+It isn't bent.
+
+00:13:41.868 --> 00:13:45.088
+There are places inside where no ship can be.
+
+00:13:45.871 --> 00:13:48.249
+The scouts didn't make the bell crooked.
+
+00:13:48.789 --> 00:13:53.489
+They only found the best straight bell for a crooked cloud.
+
+00:13:54.523 --> 00:13:56.383
+The scouts land on the banana.
+
+00:13:57.093 --> 00:14:00.293
+Their average and their spread give an honest ellipse.
+
+00:14:01.083 --> 00:14:02.406
+But it's still an ellipse.
+
+00:14:04.437 --> 00:14:05.917
+So how good is this method?
+
+00:14:06.627 --> 00:14:07.978
+Is it always this good?
+
+00:14:09.037 --> 00:14:11.137
+Let's go through three cases.
+
+00:14:14.253 --> 00:14:15.933
+First, a straight line.
+
+00:14:16.700 --> 00:14:18.520
+There, the scouts are perfect.
+
+00:14:19.056 --> 00:14:24.196
+The average is exact, and the covariance is exact, with every setting of the knobs.
+
+00:14:25.068 --> 00:14:30.348
+That's no surprise, because the scouts have the right average and the right spread,
+
+00:14:30.748 --> 00:14:33.208
+and a straight line doesn't bend anything.
+
+00:14:33.887 --> 00:14:36.547
+And that's a wonderful test for your code.
+
+00:14:37.252 --> 00:14:39.892
+Take a matrix, and send the scouts through it.
+
+00:14:40.577 --> 00:14:45.036
+If the result isn't exactly M P M transposed, you have a mistake.
+
+00:14:45.742 --> 00:14:47.422
+You don't need any statistics for that.
+
+00:14:48.053 --> 00:14:50.733
+Second, a square, like our pizza.
+
+00:14:51.487 --> 00:14:53.307
+There, the average is exact.
+
+00:14:53.848 --> 00:14:58.047
+The true average is the curve at the middle, plus one extra term,
+
+00:14:58.587 --> 00:15:01.307
+and this term only depends on the covariance.
+
+00:15:02.058 --> 00:15:04.838
+For the pizza, it's simply the variance.
+
+00:15:05.797 --> 00:15:07.397
+Nine hundred, plus forty.
+
+00:15:08.053 --> 00:15:11.413
+If you have several numbers, the square looks like this.
+
+00:15:12.060 --> 00:15:13.880
+x transposed M x.
+
+00:15:14.524 --> 00:15:17.559
+And the extra term is the trace of M times P.
+
+00:15:18.214 --> 00:15:19.260
+The scouts find it.
+
+00:15:19.941 --> 00:15:22.621
+And the extended Kalman filter doesn't.
+
+00:15:22.933 --> 00:15:24.518
+And the spread of a square?
+
+00:15:25.773 --> 00:15:28.691
+That's only exact for some settings of the knobs.
+
+00:15:29.473 --> 00:15:30.933
+I won't tell you which ones.
+
+00:15:31.673 --> 00:15:34.293
+But you know now where you can find out.
+
+00:15:34.953 --> 00:15:36.695
+It's the derivation of this lesson.
+
+00:15:37.253 --> 00:15:39.373
+And third, everything else.
+
+00:15:40.093 --> 00:15:42.613
+All the curves that you meet in navigation.
+
+00:15:43.249 --> 00:15:47.709
+There, the scouts are usually very good, but not exact.
+
+00:15:48.415 --> 00:15:52.309
+With the banana, we had forty nine metres and not forty eight.
+
+00:15:52.931 --> 00:15:55.528
+The wilder the curve, the larger the gap.
+
+00:15:56.557 --> 00:15:58.997
+For a straight line, everything is exact.
+
+00:15:59.717 --> 00:16:02.377
+For a square, the average is exact.
+
+00:16:02.967 --> 00:16:05.204
+For everything else, it's a good approximation.
+
+00:16:07.240 --> 00:16:09.460
+Let's put the scouts to work, in a filter.
+
+00:16:10.098 --> 00:16:12.918
+It has the same two steps as always.
+
+00:16:13.598 --> 00:16:15.558
+Predict, and correct.
+
+00:16:16.112 --> 00:16:17.132
+And I have good news.
+
+00:16:17.853 --> 00:16:20.132
+You already know almost everything.
+
+00:16:20.720 --> 00:16:22.020
+We start with the correction.
+
+00:16:22.750 --> 00:16:25.650
+We have a guess of the ship, and a covariance.
+
+00:16:26.515 --> 00:16:27.675
+A new echo comes in.
+
+00:16:28.190 --> 00:16:30.109
+The first question is always the same.
+
+00:16:30.772 --> 00:16:32.170
+What do we expect to measure?
+
+00:16:32.820 --> 00:16:35.860
+So our guess gets five scouts around it.
+
+00:16:36.510 --> 00:16:40.384
+And we ask each of them, if you were the ship, what would the radar say?
+
+00:16:41.635 --> 00:16:43.675
+Each one gives us a distance and a bearing.
+
+00:16:44.110 --> 00:16:47.750
+The weighted average of these five answers is our expected echo.
+
+00:16:48.500 --> 00:16:50.200
+Then we need two spreads.
+
+00:16:51.174 --> 00:16:54.474
+First, how much do the five answers differ from each other?
+
+00:16:55.320 --> 00:16:57.829
+That's the uncertainty of our expected echo.
+
+00:16:58.532 --> 00:17:00.049
+We call it P z z.
+
+00:17:00.760 --> 00:17:04.200
+And second, how do the answers go together with the places?
+
+00:17:05.243 --> 00:17:09.363
+If a scout stands further out, does its answer also get larger?
+
+00:17:10.490 --> 00:17:12.990
+That's the cross covariance, P x z.
+
+00:17:13.840 --> 00:17:16.091
+And remember what we learned in the last lecture.
+
+00:17:16.730 --> 00:17:19.910
+This is the bridge from what we see, to what we want to know.
+
+00:17:20.533 --> 00:17:23.268
+And then it's the good old Kalman filter.
+
+00:17:24.113 --> 00:17:27.013
+S is P z z, plus the noise of the sensor.
+
+00:17:27.763 --> 00:17:30.968
+The gain is P x z, times the inverse of S.
+
+00:17:31.593 --> 00:17:33.346
+That's the bridge, divided by the noise.
+
+00:17:34.143 --> 00:17:35.306
+Exactly as you know it.
+
+00:17:35.820 --> 00:17:39.920
+The new guess is the old guess, plus the gain times the surprise.
+
+00:17:40.568 --> 00:17:45.428
+And the new covariance is the old one, minus K S K transposed.
+
+00:17:46.180 --> 00:17:48.040
+No Jacobian anywhere.
+
+00:17:48.736 --> 00:17:50.196
+Not a single derivative.
+
+00:17:50.920 --> 00:17:51.760
+And the prediction?
+
+00:17:52.620 --> 00:17:55.920
+You send the scouts through the motion, and you collect them again.
+
+00:17:56.650 --> 00:17:58.350
+Then you add Q.
+
+00:17:59.207 --> 00:18:01.787
+But for our ship, the motion is a straight line.
+
+00:18:02.388 --> 00:18:07.428
+So the normal Kalman filter is already exact there, and we don't need any scouts.
+
+00:18:08.100 --> 00:18:09.580
+Here's another great test.
+
+00:18:10.300 --> 00:18:13.340
+Give your new filter a sensor that's a straight line.
+
+00:18:14.199 --> 00:18:18.519
+Then it must give you exactly the same numbers as the normal Kalman filter.
+
+00:18:19.348 --> 00:18:21.148
+If it doesn't, don't go on.
+
+00:18:21.631 --> 00:18:23.028
+Find the mistake first.
+
+00:18:23.970 --> 00:18:26.790
+The scouts tell us the expected measurement, its spread,
+
+00:18:27.010 --> 00:18:28.250
+and the bridge to the state.
+
+00:18:29.010 --> 00:18:31.190
+After that, it's the normal Kalman filter.
+
+00:18:33.200 --> 00:18:34.900
+That was a lot of letters.
+
+00:18:35.483 --> 00:18:37.623
+So let's do one echo with numbers.
+
+00:18:38.460 --> 00:18:40.580
+A ship drives along a straight lane.
+
+00:18:41.290 --> 00:18:44.647
+Your radar stands three hundred metres next to the lane.
+
+00:18:45.525 --> 00:18:47.865
+It only measures the distance to the ship.
+
+00:18:48.440 --> 00:18:52.500
+And you want to know how far the ship is along the lane.
+
+00:18:53.120 --> 00:18:56.360
+Your guess is four hundred metres, with a sigma of one hundred and eleven.
+
+00:18:57.050 --> 00:18:58.766
+So you hardly know anything.
+
+00:18:59.460 --> 00:19:02.720
+We have only one number, so we need three scouts.
+
+00:19:03.490 --> 00:19:04.908
+One at four hundred.
+
+00:19:05.540 --> 00:19:07.660
+One at two hundred and twenty five.
+
+00:19:08.290 --> 00:19:10.740
+And one at five hundred and seventy five.
+
+00:19:11.573 --> 00:19:12.393
+Now ask them.
+
+00:19:13.068 --> 00:19:14.208
+What would the radar say?
+
+00:19:15.353 --> 00:19:17.333
+You can do this with Pythagoras.
+
+00:19:18.113 --> 00:19:20.651
+The first scout says five hundred metres.
+
+00:19:21.213 --> 00:19:23.735
+The near one says three hundred and seventy five.
+
+00:19:24.423 --> 00:19:27.283
+And the far one says six hundred and forty nine.
+
+00:19:28.003 --> 00:19:29.223
+Look at these three answers.
+
+00:19:29.973 --> 00:19:32.993
+The near scout is one hundred and twenty five below the middle one.
+
+00:19:33.663 --> 00:19:36.123
+The far scout is one hundred and forty nine above it.
+
+00:19:36.813 --> 00:19:37.991
+What does this difference tell you?
+
+00:19:41.033 --> 00:19:42.013
+The curve bends.
+
+00:19:42.666 --> 00:19:45.066
+A straight line would give the same step on both sides.
+
+00:19:45.633 --> 00:19:49.503
+So the expected distance isn't five hundred, but a little more.
+
+00:19:50.323 --> 00:19:53.043
+With our weights, it's five hundred and five metres.
+
+00:19:53.793 --> 00:19:56.793
+The extended Kalman filter would say five hundred.
+
+00:19:57.352 --> 00:19:58.572
+And the bridge?
+
+00:19:59.673 --> 00:20:04.104
+The far scout has the long distance, and the near scout has the short one.
+
+00:20:04.684 --> 00:20:08.124
+So they go together, and P x z is positive.
+
+00:20:08.874 --> 00:20:13.474
+If the radar says more than expected, the ship is further down the lane.
+
+00:20:13.653 --> 00:20:15.253
+Now the real echo comes in.
+
+00:20:15.963 --> 00:20:19.423
+Five hundred and sixty metres, with a sigma of twenty.
+
+00:20:20.263 --> 00:20:22.883
+That's fifty five more than expected.
+
+00:20:23.673 --> 00:20:24.891
+The gain is one point two.
+
+00:20:25.623 --> 00:20:29.924
+So we move the guess by sixty seven metres, to four hundred and sixty seven.
+
+00:20:30.520 --> 00:20:31.200
+Is that right?
+
+00:20:32.200 --> 00:20:36.959
+Pythagoras backwards says that a distance of five hundred and sixty belongs to four
+
+00:20:36.979 --> 00:20:37.859
+hundred and seventy three.
+
+00:20:38.570 --> 00:20:40.233
+So we're only six metres off.
+
+00:20:40.900 --> 00:20:43.800
+And our new sigma is twenty six metres.
+
+00:20:44.530 --> 00:20:46.941
+Before, it was one hundred and eleven.
+
+00:20:47.670 --> 00:20:50.090
+All of that, with three small calculations.
+
+00:20:50.803 --> 00:20:53.663
+And notice how little the filter knows about your sensor.
+
+00:20:54.233 --> 00:20:57.484
+It only asks questions, and it looks at the answers.
+
+00:20:58.043 --> 00:21:02.184
+You could give it a formula, a table, or a whole computer program.
+
+00:21:02.873 --> 00:21:03.613
+It doesn't care.
+
+00:21:04.937 --> 00:21:08.457
+Place the scouts, ask them, collect the answers, and correct.
+
+00:21:09.167 --> 00:21:11.867
+The filter only has to ask your sensor function.
+
+00:21:12.676 --> 00:21:14.096
+It never has to look inside.
+
+00:21:16.120 --> 00:21:17.840
+Of course, some things can go wrong.
+
+00:21:18.400 --> 00:21:19.741
+The first one is an old friend.
+
+00:21:20.479 --> 00:21:24.800
+Let's say, one scout has a bearing of plus one hundred and seventy degrees.
+
+00:21:25.520 --> 00:21:27.497
+And another one has minus one hundred and seventy.
+
+00:21:27.985 --> 00:21:31.885
+They look almost in the same direction, just left and right of the line behind you.
+
+00:21:32.690 --> 00:21:34.650
+What's the average of plus one hundred and seventy,
+
+00:21:35.190 --> 00:21:36.490
+and minus one hundred and seventy?
+
+00:21:39.613 --> 00:21:39.973
+Zero.
+
+00:21:40.686 --> 00:21:41.653
+Straight ahead.
+
+00:21:42.396 --> 00:21:44.436
+And the ship is behind you.
+
+00:21:45.216 --> 00:21:47.136
+So never average raw angles.
+
+00:21:47.856 --> 00:21:51.922
+Choose one direction as a reference, average the small differences to it,
+
+00:21:52.102 --> 00:21:53.082
+and wrap the result.
+
+00:21:53.953 --> 00:21:55.973
+The second trap is the quaternion.
+
+00:21:56.663 --> 00:21:58.583
+You can't simply average quaternions.
+
+00:21:59.133 --> 00:21:59.655
+You know why.
+
+00:22:00.513 --> 00:22:03.373
+The average of two quaternions isn't a quaternion any more.
+
+00:22:04.203 --> 00:22:06.671
+If two attitudes are one hundred degrees apart,
+
+00:22:06.971 --> 00:22:09.811
+the average has a length of zero point nine one.
+
+00:22:10.453 --> 00:22:12.093
+And you also know the way out.
+
+00:22:12.736 --> 00:22:14.456
+The address and the note.
+
+00:22:15.053 --> 00:22:20.096
+John Crassidis and Landis Markley, the authors of our book, built such a filter.
+
+00:22:20.733 --> 00:22:23.664
+The scouts stand on the note, in three small numbers.
+
+00:22:24.285 --> 00:22:26.985
+And the quaternion carries the big part.
+
+00:22:27.533 --> 00:22:30.019
+It's called U S Q U E.
+
+00:22:30.860 --> 00:22:31.620
+Does it help?
+
+00:22:32.700 --> 00:22:36.880
+They tested it on a satellite that only had a gyro and a magnetometer.
+
+00:22:37.640 --> 00:22:41.920
+And they started with a terrible guess, up to one hundred and sixty degrees wrong.
+
+00:22:42.660 --> 00:22:46.780
+The extended Kalman filter needed almost eight hours to find the attitude.
+
+00:22:47.590 --> 00:22:49.740
+The new one needed less than thirty minutes.
+
+00:22:50.420 --> 00:22:53.080
+But with a good start, there was no difference.
+
+00:22:53.880 --> 00:22:57.860
+Both filters gave the same answer, to one millionth of a radian.
+
+00:22:58.480 --> 00:22:59.299
+That makes sense.
+
+00:22:59.899 --> 00:23:03.259
+If your bell is small, every curve looks straight.
+
+00:23:03.817 --> 00:23:06.597
+Then the scouts and the tangent see the same thing.
+
+00:23:07.220 --> 00:23:08.240
+And it costs a bit more.
+
+00:23:09.020 --> 00:23:12.360
+For each measurement, you need one matrix square root,
+
+00:23:12.800 --> 00:23:16.000
+and two n plus one calls of your sensor function.
+
+00:23:16.729 --> 00:23:20.009
+If that function is a big simulation, you'll feel it.
+
+00:23:20.620 --> 00:23:25.200
+But you never have to write a Jacobian, and that saves you a lot of mistakes.
+
+00:23:25.887 --> 00:23:27.047
+And one limit stays.
+
+00:23:27.874 --> 00:23:29.874
+Everything ends in one single bell.
+
+00:23:30.481 --> 00:23:33.594
+If the ship is either in the left harbour, or in the right one,
+
+00:23:33.954 --> 00:23:36.634
+then a single bell puts it in the middle, on the land.
+
+00:23:37.316 --> 00:23:39.373
+For such cases, there are other filters.
+
+00:23:40.106 --> 00:23:42.626
+They use thousands of random points.
+
+00:23:43.496 --> 00:23:45.416
+They're called particle filters.
+
+00:23:46.107 --> 00:23:48.167
+And this isn't only theory.
+
+00:23:48.936 --> 00:23:51.556
+NASA tested a parachute for a Mars mission,
+
+00:23:51.976 --> 00:23:54.156
+on a rocket that started from Wallops Island.
+
+00:23:54.736 --> 00:23:57.796
+Afterwards, they wanted to know exactly how the rocket had flown.
+
+00:23:58.677 --> 00:24:01.577
+So they used scouts, with the real data from the flight.
+
+00:24:02.327 --> 00:24:06.667
+The path was almost the same as with the old filter, but with a smaller uncertainty.
+
+00:24:07.717 --> 00:24:11.918
+The scouts help when the curve is strong, or when the start is bad.
+
+00:24:12.567 --> 00:24:15.398
+With a small bell, both filters are the same.
+
+00:24:16.051 --> 00:24:17.511
+And it's still only one bell.
+
+00:24:20.080 --> 00:24:21.740
+Let's go back to the water slide.
+
+00:24:22.463 --> 00:24:26.060
+You don't look inside, and you don't guess from the first metre.
+
+00:24:26.826 --> 00:24:28.880
+You send a few scouts, chosen well.
+
+00:24:29.606 --> 00:24:32.366
+One in the middle, and a pair for each direction.
+
+00:24:33.096 --> 00:24:34.476
+You look where they come out.
+
+00:24:35.113 --> 00:24:36.433
+Each scout has a weight.
+
+00:24:36.982 --> 00:24:40.662
+Together, they have the right average, and the right spread.
+
+00:24:41.222 --> 00:24:46.022
+And after the curve, their average and their spread tell you what to expect.
+
+00:24:46.533 --> 00:24:49.082
+The rest is the Kalman filter that you know.
+
+00:24:49.787 --> 00:24:52.467
+In the lesson, you write three functions.
+
+00:24:53.027 --> 00:24:54.130
+One places the scouts.
+
+00:24:54.757 --> 00:24:57.059
+One sends them through a curve and collects them.
+
+00:24:57.667 --> 00:24:59.047
+And one is the update.
+
+00:24:59.717 --> 00:25:03.777
+Then you let both filters run against each other, the old one and the new one.
+
+00:25:04.583 --> 00:25:07.283
+And with that, module six is done.
+
+00:25:08.209 --> 00:25:09.229
+Look at what you have now.
+
+00:25:10.085 --> 00:25:11.985
+A filter for curved worlds.
+
+00:25:12.685 --> 00:25:16.505
+Models of real sensors, with all their little lies.
+
+00:25:17.120 --> 00:25:18.964
+The attitude from two arrows.
+
+00:25:19.610 --> 00:25:22.385
+The attitude filter that flies on real satellites.
+
+00:25:22.986 --> 00:25:25.466
+And a filter without a single derivative.
+
+00:25:26.217 --> 00:25:28.937
+So now we know where we are, and where we're pointing.
+
+00:25:29.847 --> 00:25:31.408
+But have you noticed something?
+
+00:25:32.227 --> 00:25:33.984
+We haven't moved a single thing.
+
+00:25:34.547 --> 00:25:35.625
+We've only watched.
+
+00:25:38.667 --> 00:25:40.626
+In the next module, that changes.
+
+00:25:41.347 --> 00:25:42.955
+We take the wheel in our hands.
+
+00:25:43.582 --> 00:25:47.889
+You'll learn why some systems calm down on their own, and others fall over.
+
+00:25:48.472 --> 00:25:51.130
+And you'll learn how to push, just hard enough.
+
+00:25:51.689 --> 00:25:53.129
+See you in module seven.
+
+00:25:53.738 --> 00:25:54.538
+That's control.
