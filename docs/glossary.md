@@ -82,6 +82,10 @@ All other sources: [list of all sources](sources.md). The rules for them:
 | ELRS | ExpressLRS: an open radio-control link. |
 | MSP | MultiWii Serial Protocol: a serial message format used by some sensors and flight controllers. |
 | DFU | Device Firmware Upgrade: flashing a microcontroller over USB. |
+| cFS | core Flight System: NASA's open framework for flight software. Its core is the cFE (core Flight Executive). |
+| Software bus | The part of cFS that carries messages between the apps. |
+| LC / SC | Limit Checker / Stored Command: two apps of cFS. LC compares telemetry with limits, SC sends stored lists of commands. |
+| RTS | Relative Time Sequence: a stored list of commands with waiting times, for SC. |
 | GPIO | General Purpose Input/Output: a microcontroller pin used as a digital input or output. |
 | ISR | Interrupt Service Routine: the code that runs when a hardware interrupt fires. |
 | SPI / I2C / UART | Serial buses for sensors and other chips. |

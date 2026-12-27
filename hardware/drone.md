@@ -104,6 +104,10 @@ You build and fly at your own risk: see the
 | 9 | Altitude hold, guided landing | flow and range sensor |
 | 10 | Autonomous take-off, hover, land; SIL/HIL against your 6-DOF sim | all |
 
+The [cFS lab](../labs/m10_cfs_flight_computer.md) needs only the flight controller
+and the USB cable, and those only for its last stage. NASA's cFS runs on your PC
+and not on the flight controller, which has too little memory for it.
+
 The Module 10 simulator models a heavier 5-inch quad by default. For the
 lab, replace its parameters with the values of your own whoop (mass,
 inertia, arm length, thrust curve from your kitchen-scale test).

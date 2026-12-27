@@ -1,0 +1,13 @@
+CFE_APP, sch_lab,   SCH_LAB_AppMain,  SCH_LAB,   80, 16384, 0x0, 0;
+CFE_APP, ci_lab,    CI_LAB_AppMain,   CI_LAB,    60, 16384, 0x0, 0;
+CFE_APP, to_lab,    TO_LAB_AppMain,   TO_LAB,    70, 16384, 0x0, 0;
+CFE_APP, drone_io,  DRONE_IO_Main,    DRONE_IO,  50, 65536, 0x0, 0;
+CFE_APP, lc,        LC_AppMain,       LC,        75, 65536, 0x0, 0;
+CFE_APP, sc,        SC_AppMain,       SC,        75, 65536, 0x0, 0;
+!
+! cFS reads this file when it starts, up to the first "!". One line for each
+! app: type, file name, main function, name, priority (a small number goes
+! first), stack size, load address (not used), and what to do after a crash
+! (0 = restart only this app).
+!
+! Stage 2: add a line for your app above the first "!".

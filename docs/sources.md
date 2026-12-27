@@ -47,7 +47,9 @@ In the order of the first author's name.
 - S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu, J. Liu: "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", 2026, [arXiv:2601.09549](https://arxiv.org/abs/2601.09549)
 - Z. Chen, C. Heckman, S. Julier, N. Ahmed: "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", 2018, [arXiv:1807.08855](https://arxiv.org/abs/1807.08855)
 - Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman: "Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization", 2023, [arXiv:2306.07225](https://arxiv.org/abs/2306.07225)
+- M. Consiglio, B. Duffy, S. Balachandran, L. Glaab, C. Muñoz: "Sense and Avoid Characterization of the Independent Configurable Architecture for Reliable Operations of Unmanned Systems", 13th USA/Europe Air Traffic Management Research and Development Seminar, 2019, [NASA NTRS 20200002709](https://ntrs.nasa.gov/citations/20200002709)
 - F.-X. Crahay, R. Rampat, M. Tonglet, J.-M. Rakic: "Drones' side effect: facial and ocular trauma caused by an aerial drone", BMJ Case Reports 14(3), 2021, [doi:10.1136/bcr-2020-238316](https://doi.org/10.1136/bcr-2020-238316)
+- A. Cudmore: "Porting the Core Flight System to the Dellingr Cubesat", slides, Flight Software Workshop, 2017, [NASA NTRS 20170011566](https://ntrs.nasa.gov/citations/20170011566)
 - D. Cunningham, B. W. L. Margolis, D. Woffinden: "Preserving Symplectic Structure in Higher Order Expansions of Relative Flow", AAS 26-795, 2026, [NASA NTRS 20260005716](https://ntrs.nasa.gov/citations/20260005716)
 - O. De Silva, G. K. I. Mann, R. G. Gosine: "The Right Invariant Nonlinear Complementary Filter for Low Cost Attitude and Heading Estimation of Platforms", 2016, [arXiv:1611.10346](https://arxiv.org/abs/1611.10346)
 - B. H. Demirbilek: "QuadSim: A Quadcopter Rotational Dynamics Simulation Framework For Reinforcement Learning Algorithms", 2022, [arXiv:2202.07021](https://arxiv.org/abs/2202.07021)
@@ -65,6 +67,7 @@ In the order of the first author's name.
 - C. A. Greenhall: "Frequency Stability Review", TDA Progress Report 42-88, 1987, [NASA NTRS 19870008536](https://ntrs.nasa.gov/citations/19870008536)
 - H. F. Grip, D. P. Scharf, C. Malpica, W. Johnson, M. Mandić, G. Singh, L. Young: "Guidance and Control for a Mars Helicopter", AIAA 2018-1849, 2018, [rotorcraft.arc.nasa.gov](https://rotorcraft.arc.nasa.gov/Publications/files/Grip_AIAA2018_1849.pdf)
 - H. F. Grip, W. Johnson, C. Malpica, D. P. Scharf, M. Mandić, L. Young, B. Allan, B. Mettler, M. San Martin: "Flight Dynamics of a Mars Helicopter", European Rotorcraft Forum, 2017, [rotorcraft.arc.nasa.gov](https://rotorcraft.arc.nasa.gov/Publications/files/ERF2017_final.pdf)
+- K. Gundy-Burlet: "The Use of Standards on the LADEE Mission", 2015, [NASA NTRS 20150022370](https://ntrs.nasa.gov/citations/20150022370)
 - K. Gundy-Burlet: "Validation and Verification of LADEE Models and Software", 2013, [NASA NTRS 20130011682](https://ntrs.nasa.gov/citations/20130011682)
 - A. Gupta: "Basilisk and Docker for Reproducible GN&C Simulation: A Workflow Reference", 2026, [arXiv:2605.12443](https://arxiv.org/abs/2605.12443)
 - B. C. Hacker, J. M. Grimwood: "On the Shoulders of Titans: A History of Project Gemini", NASA SP-4203, 1977, [NASA NTRS 19780012208](https://ntrs.nasa.gov/citations/19780012208)
@@ -88,6 +91,7 @@ In the order of the first author's name.
 - T. Lee, M. Leok, N. H. McClamroch: "Control of Complex Maneuvers for a Quadrotor UAV using Geometric Methods on SE(3)", 2010, [arXiv:1003.2005](https://arxiv.org/abs/1003.2005)
 - C. Levit, W. Marshall: "Improved orbit predictions using two-line elements", 2010, [arXiv:1002.2277](https://arxiv.org/abs/1002.2277)
 - J. L. Lions (chairman): "Ariane 5, Flight 501 Failure", Report by the Inquiry Board, 1996, [sci.esa.int](https://sci.esa.int/web/cluster/-/38889-ariane-501-report-by-board-of-inquiry)
+- M. Lowry, A. Bajwa, M. Dalal and others: "Autonomy Operating System for UAVs: Pilot-in-a-Box", 2017, [NASA NTRS 20200000291](https://ntrs.nasa.gov/citations/20200000291)
 - X. Luo, I. M. Moroz, I. Hoteit: "Scaled unscented transform Gaussian sum filter: theory and application", 2010, [arXiv:1005.2665](https://arxiv.org/abs/1005.2665)
 - B. Mahajan, G. L. Condon: "Enhancements to Space Shuttle Powered Explicit Guidance for Planetary Ascent and Descent", AAS 25-844, 2025, [NASA NTRS 20250011251](https://ntrs.nasa.gov/citations/20250011251)
 - Z. Malkin: "Application of the Allan Variance to Time Series Analysis in Astrometry and Geodesy: A Review", 2016, [arXiv:1607.04712](https://arxiv.org/abs/1607.04712)
@@ -96,6 +100,7 @@ In the order of the first author's name.
 - P. Mardešić, L. Van Damme, G. J. Gutierrez Guillen, D. Sugny: "Geometric Origin of the Tennis Racket Effect", Physical Review Letters 125, 2020, [arXiv:2003.13539](https://arxiv.org/abs/2003.13539)
 - F. L. Markley, J. L. Crassidis, Y. Cheng: "Nonlinear Attitude Filtering Methods", AIAA 2005-5927, 2005, [NASA NTRS 20050212421](https://ntrs.nasa.gov/citations/20050212421)
 - P. Martin, I. Sarras: "A semi-global model-based state estimator for the quadrotor using only inertial measurements", 2015, [arXiv:1510.03249](https://arxiv.org/abs/1510.03249)
+- D. McComas: "Lessons from 30 Years of Flight Software", slides, 2015, [NASA NTRS 20150019915](https://ntrs.nasa.gov/citations/20150019915)
 - P. Müllhaupt: "A quotient framework for single-input pole placement and associated algorithms", 2023, [arXiv:2311.05750](https://arxiv.org/abs/2311.05750)
 - NASA: "NASA Systems Engineering Handbook", NASA/SP-2016-6105 Rev 2, 2016, [NASA NTRS 20170001761](https://ntrs.nasa.gov/citations/20170001761)
 - K. Nirmal, A. G. Sreejith, J. Mathew, M. Sarpotdar, A. Suresh, A. Prakash, M. Safonova, J. Murthy: "Noise modeling and analysis of an IMU-based attitude sensor: improvement of performance by filtering and sensor fusion", 2016, [arXiv:1608.07053](https://arxiv.org/abs/1608.07053)
@@ -118,6 +123,7 @@ In the order of the first author's name.
 - R. Vrabel: "Generalization of the Matrix Determinant Lemma and its application to the controllability of single input control systems", 2016, [arXiv:1608.03207](https://arxiv.org/abs/1608.03207)
 - S. Wang, Q. Bao: "Decorrelated Unbiased Converted Measurement for Bistatic Radar Tracking", 2020, [arXiv:2004.00793](https://arxiv.org/abs/2004.00793)
 - J. M. Wheeler, J. N. Chamoun, V. Dangui, M. J. F. Digonnet: "Analytic Method for Estimating Aircraft Fix Displacement from Gyroscope's Allan-Deviation Parameters", 2022, [arXiv:2202.09360](https://arxiv.org/abs/2202.09360)
+- Q. Wu, M. Xin: "Porting NASA cFS Flight Software Framework to Safety Microcontroller TMS570 with FreeRTOS", Electronics 15(5), 1020, 2026, [doi:10.3390/electronics15051020](https://doi.org/10.3390/electronics15051020)
 - Y. Yu, T. Wang, R. J. Samworth: "A useful variant of the Davis–Kahan theorem for statisticians", 2014, [arXiv:1405.0680](https://arxiv.org/abs/1405.0680)
 
 ## Data sheets, manuals and web pages
@@ -143,6 +149,7 @@ Web pages change. The course read them in December 2026.
 - Luftverkehrsgesetz (German Aviation Act), § 43, [gesetze-im-internet.de](https://www.gesetze-im-internet.de/luftvg)
 - Massachusetts Institute of Technology, Environment, Health & Safety Office: "Lithium Battery Safety Guidance", [ehs.mit.edu](https://ehs.mit.edu/wp-content/uploads/2019/09/Lithium_Battery_Safety_Guidance.pdf)
 - Matek Systems: product page "Optical Flow & LIDAR Sensor 3901-L0X", [mateksys.com](https://www.mateksys.com/?p=6403)
+- NASA and contributors: "core Flight System (cFS)", version 7.0.1, 13 May 2026, source code and the manual "cFE Application Developers Guide", [github.com](https://github.com/nasa/cFS/tree/v7.0.1)
 - NASA/JPL: "NASA's Ingenuity Mars Helicopter Succeeds in Historic First Flight", news release, 19 April 2021, [jpl.nasa.gov](https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/)
 - NumPy: documentation of the function arctan2, [numpy.org](https://numpy.org/doc)
 - PX4 Autopilot: User Guide, [docs.px4.io](https://docs.px4.io)
@@ -251,8 +258,15 @@ in [`constraints.txt`](https://github.com/0h3xn4/adcs-academy/blob/main/constrai
   (GUST Font License) and [DejaVu](https://dejavu-fonts.github.io)
 
 **Optional, not part of the course files:**
-[Basilisk](https://avslab.github.io/basilisk/) by the AVS Lab, University of
-Colorado Boulder (ISC), as a second opinion in some projects.
+
+- [Basilisk](https://avslab.github.io/basilisk/) by the AVS Lab, University of
+  Colorado Boulder (ISC), as a second opinion in some projects
+- [core Flight System (cFS)](https://github.com/nasa/cFS) by NASA and
+  contributors (Apache-2.0). The cFS drone lab downloads it. The files in
+  `labs/cfs/start/mission/` follow the layout of its example mission. NASA has
+  not made, checked or approved the lab
+- [cFS Basecamp](https://github.com/cfs-tools/cfs-basecamp) by David McComas
+  (AGPL-3.0 with extra terms), a learning kit that the same lab recommends
 
 ## How the course was made
 
