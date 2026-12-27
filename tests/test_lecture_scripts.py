@@ -221,6 +221,28 @@ def test_changed_text_needs_new_audio(tmp_path, monkeypatch):
         n.passage("a.2")
 
 
+def test_a_longer_pause_before_a_new_thought(tmp_path):
+    f = tmp_path / "L1.script.md"
+    f.write_text("# m01.L1 T\n## a | A\n[a.1 | normal | -]\none\n[a.2 | normal | Book, p. 1 | pause]\ntwo\n"
+                 "[a.3 | question | -]\nthree?\n## b | B\n[b.1 | key | -]\nfour\n[b.2 | normal | -]\nfive\n",
+                 encoding="utf-8")
+    s = load_script(f)
+    assert [b.pause for b in s.blocks] == [False, True, True, False, True]      # marked, and the ends of the chapters
+    assert s["a.2"].cite == "Book, p. 1"
+    n = narration.Narration(s, draft=True)
+    n.cache = tmp_path
+    p = [n.passage(b.id) for b in s.blocks]
+    gap = [a.tail + b.lead for a, b in zip(p, p[1:])]
+    assert gap[1] == pytest.approx(narration.NEW_THOUGHT) and gap[0] < 1 and gap[3] < 1.5
+    assert gap[2] > 3                                                           # the time to think stays
+
+
+@pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: p.stem)
+def test_the_introduction_ends_with_a_longer_pause(path):
+    opening = load_script(path).chapters[0].blocks
+    assert any(b.pause for b in opening[2:-1])
+
+
 def test_no_voice_data_in_the_repository():
     """Recordings and the voice file of the narrator are personal data."""
     r = subprocess.run(["git", "ls-files"], cwd=repo_root(), capture_output=True, text=True)

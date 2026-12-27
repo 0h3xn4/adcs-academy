@@ -14,7 +14,7 @@ In the last lecture, we only watched a system. We found out if it calms down on 
 [open.4 | normal | FBS §11, p. 11-1]
 And there's one recipe for it that runs almost everywhere. In refineries and paper mills, somebody counted more than eleven thousand controllers. Ninety seven percent of them used this recipe. It has three letters. P, I, D.
 
-[open.5 | question | -]
+[open.5 | question | - | pause]
 The recipe fits on one line. But the shower shows that feedback can also make things worse. So how do you know that your loop will calm down? And how far away are you from the ice water?
 
 [open.6 | key | -]

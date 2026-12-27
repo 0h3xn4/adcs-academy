@@ -11,10 +11,10 @@ A young man called Gauss took these few measurements. They covered only nine deg
 [open.3 | normal | M&C §12.3.1, p. 451]
 Think about how strange that is. Nobody has ever seen an orbit. You see a point of light, and you write down a direction. And each of these numbers is a little bit wrong, because no measurement is perfect.
 
-[open.4 | question | -]
+[open.4 | question | - | pause]
 So here's the question for today, and for this whole module. You have many measurements, and all of them are wrong. How do you get one good answer out of them? And how good is it?
 
-[open.5 | normal | M&C §12.3.1, p. 450]
+[open.5 | normal | M&C §12.3.1, p. 450 | pause]
 It's the same question for each satellite that you will ever work with. Where is it, and where does it point? The program that answers this is called an estimator. It takes measurements and a model, and it gives you its best guess. And a good one also tells you how much you can trust the guess.
 
 [open.6 | key | -]

@@ -14,7 +14,7 @@ So you know two points and a time. What you don't know is the orbit between them
 [open.4 | normal | Vallado §7.6, p. 467]
 This question is more than two hundred and fifty years old. Lambert found the first solution in seventeen sixty one, long before anybody could fly there. Today, we use it for spacecraft, and it still carries his name. Lambert's problem.
 
-[open.5 | normal | Vallado §12.3, p. 954]
+[open.5 | normal | Vallado §12.3, p. 954 | pause]
 And it's everywhere. A flight to a space station. A flight to Mars. If you've ever seen a map that shows when to launch to Mars, then every point on this map is one answer to Lambert's question.
 
 [open.6 | key | -]

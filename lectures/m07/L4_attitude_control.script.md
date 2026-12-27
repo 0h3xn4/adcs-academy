@@ -14,7 +14,7 @@ In the last lecture we kept a broom upright. That was one angle, and the angle w
 [open.4 | question | -]
 So here's what we need to find out. The satellite knows where it is, and it knows where it should be. How do we make a twist out of that, a twist that always brings it home?
 
-[open.5 | normal | M&C §7.2, p. 289; §7.3, p. 294]
+[open.5 | normal | M&C §7.2, p. 289; §7.3, p. 294 | pause]
 The book calls this job regulation. Bring the body to one fixed attitude, and bring it to rest. That's what the Hubble telescope does, each time it looks at a new star field and then holds still.
 
 [open.6 | key | -]

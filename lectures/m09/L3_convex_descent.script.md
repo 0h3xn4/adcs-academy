@@ -14,10 +14,10 @@ But we already have a landing law, from the last lecture. ZEM and ZEV, one line,
 [open.4 | normal | Malyuta Survey §3.1, pp. 32–33]
 Because the old law is polite, but it's blind. It doesn't know that an engine has limits. It doesn't know that there may be a hill next to the landing place. And it saves effort, but it doesn't save fuel. We had to check all of that afterwards, and hope.
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 Today, we do it the other way round. We write down everything that we want, and everything that's forbidden. Then we give the whole list to the computer, and it finds the best landing. Not a good one. The best one.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 Three things from before will help you. From Module eight, the rocket loses mass while it burns. From the last lecture, the push is thrust divided by mass, and gravity is separate. And from school, the logarithm. I'll remind you when we need it.
 
 [open.7 | key | -]

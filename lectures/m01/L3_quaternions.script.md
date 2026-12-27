@@ -8,7 +8,7 @@ Late in nineteen seventy nine, a satellite called Magsat was launched. The team 
 [open.2 | normal | M&C Ch. 1, p. 2]
 A good method was already known. But it needed so much computing that it was not practical for most missions, not even on the mainframe computers of that time. So Malcolm Shuster developed a faster one for Magsat. It was the first method of its kind that was suited to computers on board a spacecraft. And according to our main book, it is still the most widely used one.
 
-[open.3 | normal | M&C Ch. 1, p. 2]
+[open.3 | normal | M&C Ch. 1, p. 2 | pause]
 The method is called Quest, and that is short for quaternion estimator. So at the heart of it there is no matrix, and there are no yaw, pitch and roll. There is a quaternion. That is a set of four numbers, and today you will learn what these four numbers mean.
 
 [open.4 | normal | -]
@@ -17,7 +17,7 @@ Quaternions have a bad reputation. Many people learn the rules, use a library, a
 [open.5 | normal | M&C §2.8, p. 40; §2.9.2, p. 45]
 Let me remind you where we are in Module one. In lesson one we built the attitude matrix, and we found that every attitude is one single turn, by one angle, about one axis. In lesson two we tried to describe an attitude with three angles. That was easy to picture, but at one pitch angle it broke down. And we heard that no set of three numbers can avoid such a bad point.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 So three numbers are not enough, and nine are far more than we need. Today we take four. And in lesson four, we will let the spacecraft move, and see how these four numbers change with time.
 
 [open.7 | key | -]

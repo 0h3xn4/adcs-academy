@@ -17,7 +17,7 @@ That sentence is the reason for this video. He knew. Most accidents don't happen
 [open.5 | normal | hardware guide, "Why a small whoop"]
 Our drone is much smaller than his. It weighs fifty grams, and its propellers sit in plastic rings. That makes many things harmless. But it doesn't make everything harmless. It has a battery that can burn. And it has something that no racing drone has. Software that you've just written.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 So in this video, there are no formulas. We go through the few things that can really hurt you, or your home. For each one, I tell you what happens, and why. And then we make a habit out of it, one that also works on a day when you're tired.
 
 [open.7 | key | -]

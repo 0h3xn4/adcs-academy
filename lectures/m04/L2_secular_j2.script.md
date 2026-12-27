@@ -14,13 +14,13 @@ But wait. The orbit is a plane that stands still among the stars. The Earth goes
 [open.4 | normal | -]
 It can't, if the plane stands still. The plane has to turn, once around in a year, exactly as fast as the Sun moves across the sky. And no satellite has enough fuel to do that with an engine.
 
-[open.5 | normal | Vallado §11.4.1, p. 863]
+[open.5 | normal | Vallado §11.4.1, p. 863 | pause]
 But we know somebody who turns orbits for free. It's the belt of the Earth from the last lecture. You only have to choose the right orbit, and the belt does the rest.
 
 [open.6 | normal | -]
 From before, you need the elements of an orbit, from Module three. The inclination says how much the plane is tilted. The node says where it crosses the equator, going north. And the argument of perigee says where the lowest point is.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 And from the last lecture, you need the belt. It pulls the satellite towards the equator. The energy with the belt stays constant, and so does the z part of h.
 
 [open.8 | key | -]

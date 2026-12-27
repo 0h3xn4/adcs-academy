@@ -11,13 +11,13 @@ What does the forger have to know for that?
 [open.3 | normal | -]
 Not the picture. The painter. How thick is the brush? How fast is the hand? Which mistakes does the master make again and again? If you know that, you can paint as many new pictures as you like.
 
-[open.4 | normal | labs, Module 5, "Why this lab"]
+[open.4 | normal | labs, Module 5, "Why this lab" | pause]
 Today, you're the forger, and your old master is a gyro. This is the third drone lab. It belongs to Module five. You'll build an artificial gyro on your computer, and it should make the same kind of errors as the real one. Not the same errors. The same kind.
 
 [open.5 | normal | labs, Module 5, "Safety" and "Data"]
 You don't need any new hardware for this lab. You have the long, quiet file from the last one, and the function that makes the valley. So this time, you work only at the computer. The drone may sleep in its box.
 
-[open.6 | normal | labs, Module 5, "Why this lab"]
+[open.6 | normal | labs, Module 5, "Why this lab" | pause]
 And what's it good for? In the next lab, your filter comes onto the drone. The filter carries a small picture of the gyro inside it. If this picture is wrong, the filter is wrong, and it won't tell you. So we test the picture before we hang it on the wall.
 
 [open.7 | key | labs, Module 5, "Acceptance criteria"]

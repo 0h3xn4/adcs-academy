@@ -11,10 +11,10 @@ From now on, there's only one simple order. Go straight down, with three feet pe
 [open.3 | question | -]
 You know the clever law from Module nine. You've written it yourself. Why does it need a stupid helper, exactly at the moment that matters most?
 
-[open.4 | normal | labs, Module 9, "Goal"]
+[open.4 | normal | labs, Module 9, "Goal" | pause]
 Today, you'll feel the answer in your own hands. This is the sixth drone lab, and it belongs to Module nine. Your drone will stand in the air, at a height that you've chosen. Then your own guidance law will bring it down, and a simple helper will put it on the floor.
 
-[open.5 | normal | labs, Module 9, "Goal"]
+[open.5 | normal | labs, Module 9, "Goal" | pause]
 Only the height is guided today. Your controller from the last lab keeps the drone level. And the string makes sure that it doesn't slide away too far. So we take one single direction, up and down, and we do that one properly.
 
 [open.6 | key | labs, Module 9, "Stages"]

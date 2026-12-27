@@ -14,10 +14,10 @@ How can that be? We can say where the planets will stand in a hundred years. Why
 [open.4 | normal | -]
 In the last lecture, we met the belt of the Earth. It turns the orbit, but it never pulls it down. Today, we meet the force that does. It's the air. And compared with the belt, the air is a really bad partner for predictions.
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 Hold on, air? In space? Yes. At four hundred kilometres, there's still a tiny bit of it. The atmosphere doesn't end at a border. It only gets thinner and thinner.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 From before, you need two things. First, the energy of an orbit. It only depends on the size a, and it's negative. Second, the idea from lecture one. You add small accelerations, and you let the computer make many small steps.
 
 [open.7 | key | -]

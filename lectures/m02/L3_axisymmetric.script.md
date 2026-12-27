@@ -17,10 +17,10 @@ But the spin had a second purpose, and it was even more important. A spinning bo
 [open.5 | normal | -]
 Two questions come up at once. If the spin isn't perfect, how does the spacecraft wobble? In the last lesson, we saw the general map. Today we take the special case that matters most in practice, a body that's round about its spin axis. For this case, we can write down the motion exactly.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 And the second question is, what happens when somebody pushes a spinning body? The answer is really strange when you feel it for the first time, and that's the reason why spinning things are so steady.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 From the last two lessons, you need three things. Angular momentum is the inertia matrix times the rate. Without a torque, the arrow H stands still in space. And Euler's equations tell you how omega changes in the body.
 
 [open.8 | key | -]

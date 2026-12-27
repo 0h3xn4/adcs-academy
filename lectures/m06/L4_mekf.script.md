@@ -17,7 +17,7 @@ That's this lecture. The steps with closed eyes are the gyro. The short looks ar
 [open.5 | normal | M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; Markley et al. 2005, §XII, p. 27]
 It has a long name. The multiplicative extended Kalman filter. Most people just say M E K F. The idea was first used in nineteen sixty nine, and it has flown on a great number of space missions. A big survey calls it the method of choice for the great majority of applications.
 
-[open.6 | plain | -]
+[open.6 | plain | - | pause]
 And you already have all the parts. The quaternion is from module one. The Kalman filter is from module five. The linearization, the gyro, and the arrows are from the last three lectures. Today, we put them together. There's only one new idea. But it's a really good one.
 
 [open.7 | key | -]

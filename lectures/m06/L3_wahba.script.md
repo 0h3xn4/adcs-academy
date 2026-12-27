@@ -14,7 +14,7 @@ So the satellite does what you did. It looks around. There's the sun. There's th
 [open.4 | normal | -]
 With two landmarks, that sounds easy. But every sensor lies a little bit. The church says one thing, and the lake says something slightly different. So the map never fits perfectly. What do you do then?
 
-[open.5 | normal | M&C Ch. 5, p. 183; M&C Ch. 1, p. 2]
+[open.5 | normal | M&C Ch. 5, p. 183; M&C Ch. 1, p. 2 | pause]
 This lecture has two answers. The first one is from nineteen sixty four, and it's so simple that you could do it with a pencil. The second one came a year later, and it's the best answer that you can get.
 
 [open.6 | key | -]

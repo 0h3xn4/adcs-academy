@@ -14,7 +14,7 @@ In the last two modules, we asked where the spacecraft is, and which way it poin
 [open.4 | question | -]
 Before you push something, you should know what it does on its own. Does it calm down, or does it fall over? And how fast? Can you answer that without trying it out? With a rocket, you'd rather not try.
 
-[open.5 | plain | -]
+[open.5 | plain | - | pause]
 Yes, you can. A few numbers tell you the whole story. They're hidden in the equations, and today we take them out. It's the same trick for a broom, a car, a rocket and a kitchen scale.
 
 [open.6 | key | -]

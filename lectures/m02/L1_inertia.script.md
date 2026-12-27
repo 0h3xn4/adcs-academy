@@ -11,7 +11,7 @@ The plan was simple. Explorer one should spin about its long axis, like a pencil
 [open.3 | question | -]
 Nobody had pushed it. No thruster had fired. So how can a satellite change its own axis of rotation?
 
-[open.4 | normal | M&C §3.3.3.2, p. 88]
+[open.4 | normal | M&C §3.3.3.2, p. 88 | pause]
 The full answer has two parts. One part is energy. Explorer one had four flexible wire antennas, and their motion slowly used up some of the energy of the spin. We'll come to that in the next lesson. The other part is the shape of the body, or more exactly, the way its mass is spread out. A pencil has one axis about which it is very easy to turn, and others about which it is hard. That is today's topic, and it is called inertia.
 
 [open.5 | normal | M&C Ch. 3, p. 67]
@@ -20,7 +20,7 @@ This is the first lesson of Module two, so let me say where we are. In Module on
 [open.6 | normal | -]
 We go step by step. Today, we find out how hard it is to turn a body. In lesson two, we add the torque, and we get the equation of motion. In lesson three, we look at spinning satellites. And in lesson four, we put everything on a computer, together with the torque that gravity makes.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 From Module one, you need the attitude matrix, which takes the components of an arrow from one frame to another. And you need the angular velocity omega. That's the arrow along the axis of the turn, and its length is the turning rate. Everything else we build here.
 
 [open.8 | key | -]

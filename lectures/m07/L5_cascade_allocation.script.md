@@ -14,7 +14,7 @@ So how does it get to the window? It has to lean. When the whole drone leans to 
 [open.4 | normal | -]
 But to lean, it has to turn. To turn, it needs a torque. And a torque only comes from one place. Some propellers have to push harder than the others.
 
-[open.5 | question | -]
+[open.5 | question | - | pause]
 So your wish is go to the window. And what arrives at the end is four numbers, one for each motor. How do we get from the one to the other?
 
 [open.6 | key | -]

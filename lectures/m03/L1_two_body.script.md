@@ -17,10 +17,10 @@ So gravity is there, and it's strong. The station has no engine that holds it up
 [open.5 | normal | Vallado §9.10, p. 726, Table 9-4 and p. 725, Fig. 9-28]
 The same equation also explains a much stranger path. There's a satellite called Molniya. At its lowest point, it's only eighteen hundred kilometres high. A few hours later, it's more than thirty eight thousand kilometres high, over Russia. Then it comes all the way back down. And it does that twice a day.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 In the first two modules, we only looked at how a satellite turns. We never asked where it is. From now on, we forget the turning for a while. The satellite becomes a small point, and we follow the path of this point around the Earth.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 You need three things from before. The cross product of two vectors. The idea that a quantity can stay constant while everything moves, like the angular momentum in Module two. And the state, the list of numbers that a simulation carries along.
 
 [open.8 | key | -]

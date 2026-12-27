@@ -14,7 +14,7 @@ So here's a simple question. You want to go up. In which direction do you fire t
 [open.4 | normal | -]
 Most people say, fire down, and push yourself up. That's what a rocket does at the launch. In orbit, it's a bad idea. You don't push up. You push forward.
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 And it gets stranger. We'll speed up two times. And at the end, we'll be slower than before. If that sounds impossible, good. In half an hour, it will sound normal.
 
 [open.6 | key | -]

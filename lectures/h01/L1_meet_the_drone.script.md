@@ -14,13 +14,13 @@ Now here's the part that matters. Who tells it how to do all of that?
 [open.4 | normal | hardware guide, "Principle: you write the flight code, not the motor code"]
 You do. You don't buy a finished drone, and you don't load somebody else's flight software. You write the code that reads the sensors. You write the filter, and you write the controllers. When it flies, it flies because your numbers are right.
 
-[open.5 | normal | hardware guide, "Status"]
+[open.5 | normal | hardware guide, "Status" | pause]
 In the course, you learn all the theory on a computer. This series is the other half. There are nine videos. In this one, we look at the parts. In the next one, we talk about safety. And then there's one video for each of the seven drone labs.
 
 [open.6 | normal | -]
 You can watch this one early, before you've bought anything. In fact, that's the best moment for it. Some of the mistakes that you can make with this drone are made in the shop.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 You don't need any electronics for today. If you know what a battery is, and that a motor turns, that's enough. Every other word gets explained when we meet it.
 
 [open.8 | key | -]

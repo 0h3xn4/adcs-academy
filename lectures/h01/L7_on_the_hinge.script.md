@@ -14,10 +14,10 @@ They had a mathematical model of the helicopter. They had calculated everything.
 [open.4 | normal | Grip et al. 2017, §8.1.2]
 Because the machine doesn't read the paper. In these tests, one effect of the wind was about two and a half times stronger than the model had said. With the hardware in front of you, you can measure such a thing, and repair the model. And you find it on the stand, and not in the air.
 
-[open.5 | normal | labs, Module 7, "Goal"]
+[open.5 | normal | labs, Module 7, "Goal" | pause]
 Today, we do the same. This is the fifth drone lab, and it belongs to Module seven. For the first time, your own controller moves something real. First on a hinge, where the drone can only roll. And then on a small ball, where it can turn in all directions.
 
-[open.6 | normal | hardware guide, "Rules and safety"]
+[open.6 | normal | hardware guide, "Rules and safety" | pause]
 And for the first time, there are propellers on it. So if you haven't seen the second video, the one about safety, please stop here, and watch it first. I mean it. This lab begins with the rules, and not with the fun.
 
 [open.7 | key | labs, Module 7, "Acceptance criteria"]

@@ -20,7 +20,7 @@ And a lander has it harder than a bike. It moves in all directions, gravity pull
 [open.6 | normal | -]
 For the ascent, we didn't care where exactly we arrived over the ground. Now we care about everything. The place, the speed, and the time. The nice thing is that for this problem, there's an answer that fits in one line.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 You need only two things from before. How things fall, so half of the acceleration, times the time squared. And from Module eight, delta v, the measure for the fuel. Everything else, we build together.
 
 [open.8 | key | -]

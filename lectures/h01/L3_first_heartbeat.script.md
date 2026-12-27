@@ -11,13 +11,13 @@ After ten seconds, the computer has its answer. The phone has turned by a few de
 [open.3 | normal | -]
 Nothing was broken there. That's just what happens when you add up small errors, a hundred times per second, or a thousand times. So if you want to use such a sensor, you have to know it very well. And the first thing that you have to know is, when did it say that?
 
-[open.4 | normal | labs, Module 3, "Why this lab"]
+[open.4 | normal | labs, Module 3, "Why this lab" | pause]
 This is the first drone lab. It belongs to Module three. In this lab, nothing flies, and nothing even turns. You build one single line. From the sensor, through your own code, through a cable, into a file on your computer. And you'll use this line until the very end of the course.
 
 [open.5 | normal | labs, Module 3, "Safety"]
 It's also the safest lab of all. You need the small board, and a U S B cable. No battery, no motor, no propeller. So you can sit down with a cup of tea, and make as many mistakes as you like.
 
-[open.6 | normal | labs, Module 3, "Rules"]
+[open.6 | normal | labs, Module 3, "Rules" | pause]
 You write the code yourself, in the language C. I won't show you any code in this video, and I won't tell you which register to write. That's your work, and the datasheet will tell you. What I'll do is show you the map. What comes first, why it's there, and where people fall into a hole.
 
 [open.7 | key | labs, Module 3, "Acceptance criteria"]

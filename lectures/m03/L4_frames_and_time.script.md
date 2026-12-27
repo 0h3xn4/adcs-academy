@@ -17,10 +17,10 @@ No. Your field isn't standing still. It sits on the Earth, and the Earth turns. 
 [open.5 | normal | Vallado §3.5, p. 174]
 And the satellite itself moves by almost eight kilometres in every second. So if your clock is wrong by only one second, you look at the wrong place. In spaceflight, everything moves so far and so fast that time becomes just as important as place.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 So this lecture is about two things that belong together. Time, and the frames that turn with it. We start with a date on a calendar. And at the end, we have a latitude, a longitude and a height above the ground.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 You need three things from before. The matrix for turning about the z axis, from Module one. The rule for the velocity in a turning frame, from Module two. And the frame that stands still, with its x axis toward the vernal equinox, from lecture two of this module.
 
 [open.8 | key | -]

@@ -17,7 +17,7 @@ You did. In each step, you added the same Q. And now there are ten times as many
 [open.5 | normal | -]
 The nasty thing is that nothing breaks. There's no error message. The filter runs, it gives you numbers, and they look good. It's only wrong about how good they are.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 So today, we go back to where F and Q really come from. That's the physics. And physics doesn't know your time step.
 
 [open.7 | key | -]

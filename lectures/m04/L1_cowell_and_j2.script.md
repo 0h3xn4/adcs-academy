@@ -17,10 +17,10 @@ That's farther than from Berlin to Paris. And your program had no bug. So what w
 [open.5 | normal | Vallado §8.2, p. 519]
 The program solved the wrong problem. It took the Earth as one single point. But the real Earth is a little bit thicker at the equator, and the extra mass there also pulls. If you leave this out, you can't say where a satellite will be after a long time.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 In this module, we repair that. We add the forces that Module three left out, one after the other. The biggest one comes today. And with it comes a method that's so simple that you can use it for every other force as well.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 From before, you need the equation of two bodies, with the pull of mu over r squared. You need the state with its six numbers. And you need the frame that stands still among the stars.
 
 [open.8 | key | -]

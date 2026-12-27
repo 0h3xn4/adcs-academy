@@ -17,7 +17,7 @@ The first way is the extended Kalman filter. It looks at the slope at one point,
 [open.5 | normal | Vedvik & Karlgaard 2024, §1, p. 3]
 It's called the unscented Kalman filter. That's a strange name, and it doesn't help you at all. So most people just say U K F. It's quite young. The first papers are from the late nineteen nineties.
 
-[open.6 | plain | -]
+[open.6 | plain | - | pause]
 In the first lecture of this module, we had a problem that we couldn't solve. The banana. The filter had a straight ellipse, and the real cloud was bent. I promised you another idea. Here it is.
 
 [open.7 | key | -]

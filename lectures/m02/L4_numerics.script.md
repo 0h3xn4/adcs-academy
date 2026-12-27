@@ -14,10 +14,10 @@ So how do you know whether you can trust a number that comes out of your simulat
 [open.4 | normal | -]
 That's the first half of today's lesson. We build the complete simulator, attitude and rate together. We choose the time step, and we learn three ways to find out if the result is good. None of them needs the correct answer.
 
-[open.5 | normal | eoPortal, Transit (TRAAC, Transit-5A-3)]
+[open.5 | normal | eoPortal, Transit (TRAAC, Transit-5A-3) | pause]
 The second half is about a real torque. In nineteen sixty three, a small navigation satellite, one of the Transit series, unfolded a long boom in orbit. And from then on, it kept one side towards the Earth, without any fuel. It only used gravity, and it was the first satellite that managed to do that. We'll see how it works, because the same torque acts on every satellite, whether you want it or not.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 From before, you need the equation for the quaternion from Module one, and Euler's equations from lesson two of this module. And you know the Runge Kutta method, which looks four times at the slope before it takes one step.
 
 [open.7 | key | -]
