@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.29.0] - 2026-12-27
+
+The whole repository states its sources and a disclaimer (owner, 2026-12-27).
+
+### Added
+
+- **[All sources](docs/sources.md) on one page:** 119 books, papers, reports,
+  data sheets and web pages with authors, full title, year and link. Further
+  reading that was not read for the course, and software and fonts with their
+  licences, are listed separately.
+- **[Disclaimer](docs/disclaimer.md):** for learning only, no warranty, own
+  risk, drones and batteries, rules and prices, no connection with the sources.
+- The front page states the main books and the disclaimer itself. The lists of
+  lessons, projects and labs, the safety section of every lab and the hardware
+  pages link to both.
+- The desktop app has "Sources and disclaimer" in its help. The textbook and the
+  answer booklet have both on the page after the title.
+- Tests: a paper that the course cites but that is not on the sources page
+  fails the tests.
+
+### Changed
+
+- `videos/SOURCES.md`: 18 web pages, news reports and data sheets now have their
+  full address.
+
 ## [0.28.0] - 2026-12-27
 
 The lecture videos are files of the repository, so every clone has them
