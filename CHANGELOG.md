@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.0] - 2026-12-27
+
+The lecture videos are now part of this repository (owner, 2026-12-27).
+
+### Added
+
+- **Release "Lecture videos"** (tag `videos`): the 42 lectures and the nine
+  drone videos, each with subtitles, a still picture and chapters. They are
+  release files, not part of the git history, so an installation stays small.
+- Workflow `videos` (`.github/scripts/copy_videos.py`): copies each new version
+  of a video from the render jobs in `gnclab-lectures`, checks it, and only
+  then replaces the old one. A half-finished upload is never copied.
+
+### Changed
+
+- The lesson list, the labs page, the README and the desktop app load the
+  videos from this repository. Desktop apps up to 0.26.0 keep working: the
+  files at the old address stay. The Android app has its videos inside, so
+  nothing changes there.
+
 ## [0.26.0] - 2026-12-27
 
 All lecture videos leave more time between two thoughts (owner, 2026-12-27).
