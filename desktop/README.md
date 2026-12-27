@@ -22,12 +22,13 @@ terminals stop), then stops the server.
 The app also writes small `adcs-academy` launchers (`adcs-academy.cmd` on Windows) to
 `<course folder>/.adcs-academy/bin` and puts that folder first on `PATH` for the
 server, so terminals in the app run `adcs-academy ...` with the app's Python.
+Outside the app, call the launcher by its path.
 The module exam (`adcs-academy exam`, the "Take the exam" button) runs in such a
 terminal, offline. Claude Code, if you use its optional extras, uses the
 same launcher (see `CLAUDE.md`).
 
 Logs: the app's log folder (`server.log`, `course-sync.log`), for example
-`~/.local/share/io.github.adcs_academy.desktop/logs` on Linux.
+`~/.local/share/io.github.adcs-academy.desktop/logs` on Linux.
 
 ## Files
 
@@ -39,7 +40,8 @@ Logs: the app's log folder (`server.log`, `course-sync.log`), for example
 | `smoke_bundle.py` | Tests the app's Python: course install, Module 1 and 10 graders |
 | `icon.svg` | The ADCS Academy icon (a copy of `site/icons/icon.svg` from gnclab-lectures) |
 | `make_icons.py` | Draws every app icon (`src-tauri/icons/`, `ui/icon.png`) from `icon.svg` |
-| `src-tauri/nsis/hooks.nsh` | Windows installer hook: Explorer drops its cached icons after an update |
+| `src-tauri/nsis/hooks.nsh` | Windows installer hooks: replace the app of version 0.29 or older, which had another name; Explorer drops its cached icons after an update |
+| `src-tauri/src/carry_over.rs` | Takes over the settings and the course folder of that old app |
 
 ## Build it yourself
 

@@ -21,6 +21,8 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod carry_over;
+
 use std::fs;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -112,19 +114,19 @@ fn free_port() -> std::io::Result<u16> {
 /// The course folder: `ADCS_ACADEMY_DESKTOP_COURSE_DIR`, else the saved setting,
 /// else `Documents/ADCS-Academy` (the home folder if there is no Documents folder).
 fn course_dir(app: &AppHandle) -> PathBuf {
-    if let Some(dir) = std::env::var_os("ADCS_ACADEMY_DESKTOP_COURSE_DIR") {
+    if let Some(dir) = carry_over::env("DESKTOP_COURSE_DIR") {
         return PathBuf::from(dir);
     }
     let settings_file = app.path().app_config_dir().ok().map(|d| d.join("settings.json"));
-    if let Some(file) = &settings_file {
-        if let Ok(text) = fs::read_to_string(file) {
-            if let Ok(Settings { course_dir: Some(dir) }) = serde_json::from_str::<Settings>(&text) {
-                return dir;
-            }
-        }
-    }
+    let saved = settings_file.as_ref().and_then(|file| {
+        serde_json::from_str::<Settings>(&fs::read_to_string(file).ok()?).ok()?.course_dir
+    });
     let base = dirs::document_dir().or_else(dirs::home_dir).unwrap_or_else(|| PathBuf::from("."));
-    let dir = base.join("ADCS-Academy");
+    let dir = saved.clone().unwrap_or_else(|| carry_over::default_course_folder(&base));
+    let dir = carry_over::course_folder(dir);
+    if saved.as_ref() == Some(&dir) {
+        return dir;
+    }
     if let Some(file) = settings_file {
         if let Some(parent) = file.parent() {
             let _ = fs::create_dir_all(parent);
@@ -136,13 +138,20 @@ fn course_dir(app: &AppHandle) -> PathBuf {
 
 /// Small `adcs-academy` launchers in `<course>/.adcs-academy/bin`, so terminals in the app
 /// and Claude Code in the course folder can run `adcs-academy ...` with the app's Python.
+/// Outside the app they find the course folder from their own place in it.
 fn write_launchers(bin: &Path, python: &Path) -> std::io::Result<()> {
     fs::create_dir_all(bin)?;
     if cfg!(windows) {
-        fs::write(bin.join("adcs-academy.cmd"), format!("@\"{}\" -m adcs_academy.cli %*\r\n", python.display()))?;
+        fs::write(bin.join("adcs-academy.cmd"), format!(
+            "@echo off\r\nsetlocal\r\nif not defined ADCS_ACADEMY_ROOT set \"ADCS_ACADEMY_ROOT=%~dp0..\\..\"\r\n\"{}\" -m adcs_academy.cli %*\r\n",
+            python.display()
+        ))?;
     } else {
         let path = bin.join("adcs-academy");
-        fs::write(&path, format!("#!/bin/sh\nexec \"{}\" -m adcs_academy.cli \"$@\"\n", python.display()))?;
+        fs::write(&path, format!(
+            "#!/bin/sh\n: \"${{ADCS_ACADEMY_ROOT:=$(cd \"$(dirname \"$0\")/../..\" && pwd)}}\"\nexport ADCS_ACADEMY_ROOT\nexec \"{}\" -m adcs_academy.cli \"$@\"\n",
+            python.display()
+        ))?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -453,7 +462,7 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
 }
 
 fn main() {
-    let smoke = std::env::var_os("ADCS_ACADEMY_DESKTOP_SMOKE").map(PathBuf::from);
+    let smoke = carry_over::env("DESKTOP_SMOKE").map(PathBuf::from);
     let app = tauri::Builder::default()
         .manage(AppState {
             status: Mutex::new(Status { text: "Starting…".into(), ..Default::default() }),
@@ -484,6 +493,18 @@ fn main() {
             }
         })
         .setup(|app| {
+            let paths = app.path();
+            for dir in [paths.app_config_dir(), paths.app_data_dir()].into_iter().flatten() {
+                carry_over::app_folder(&dir);
+            }
+            // Windows only: elsewhere this is the data folder of above.
+            #[cfg(windows)]
+            if let Ok(dir) = paths.app_local_data_dir() {
+                carry_over::cache_folder(&dir);
+            }
+            if let Ok(dir) = paths.app_cache_dir() {
+                carry_over::cache_folder(&dir);
+            }
             let menu = build_menu(app.handle())?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("ADCS Academy")
