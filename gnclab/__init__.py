@@ -12,7 +12,7 @@ Use it from the terminal (``gnclab next``) or from a lesson notebook::
 """
 
 # Modules such as ``gnclab.state`` read it.
-__version__ = "0.24.1"
+__version__ = "0.24.2"
 
 __all__ = ["check", "derive", "try_it", "worked_example", "recall", "__version__"]
 

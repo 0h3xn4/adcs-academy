@@ -4,6 +4,35 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.2] - 2026-12-27
+
+The repository is easier to understand for beginners (owner, 2026-12-27).
+
+### Changed
+
+- **New front page and guides.** The README is now short: what the course is,
+  four ways to start, how a lesson works, what to know before, and where to
+  find each thing. The details have pages of their own in `docs/`: getting
+  started (with a first lesson step by step), how the course works, commands,
+  common questions and setup details. `docs/README.md` is the index.
+- **A list of all lessons** (`lessons/README.md`) with the text, the work time
+  and the video of each one. The folders `projects/`, `labs/`, `hardware/`,
+  `sources/`, `gnclab/` and `archive/` say what they are and if they hold
+  answers.
+- `CONTRIBUTING.md`, and forms to report a mistake, report a problem or ask a
+  question.
+- New screenshots. The size of the phone app is now correct (1.5 GB).
+
+### Fixed
+
+- **`gnclab app` prints an address that opens** when no browser starts, for
+  example in WSL. Before, the address had `token=...` instead of the token.
+
+### Added
+
+- `tests/test_docs.py`: a dead link in the guides, or a list that does not
+  match the course, now fails the tests.
+
 ## [0.24.1] - 2026-12-27
 
 ### Fixed
