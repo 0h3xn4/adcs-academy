@@ -10,8 +10,8 @@ NASA did not make, check or approve this lecture. It uses no NASA logo and no NA
 **McComas 2015** = D. McComas, *Lessons from 30 Years of Flight Software*, NASA Goddard, 2015, NTRS 20150019915 (slide numbers), https://ntrs.nasa.gov/citations/20150019915
 **Cannon 2015** = H. Cannon, *Flight Software for the LADEE Mission*, Aerospace Control and Guidance Systems Committee Meeting #116, 2015, NTRS 20160000569 (slides), https://ntrs.nasa.gov/citations/20160000569
 **cFS v7.0.1** = NASA and contributors, *core Flight System (cFS)*, version 7.0.1, 2026, Apache License 2.0, with the name of the file, https://github.com/nasa/cFS/tree/v7.0.1
-**cFE Developer's Guide** = NASA Goddard, *cFE Application Developers Guide*, in cFS v7.0.1 (`cfe/docs/cFE Application Developers Guide.md`), https://github.com/nasa/cFE/tree/main/docs
-**cFE User's Guide** = NASA Goddard, *cFE User's Guide*, in cFS v7.0.1 (`cfe/docs/src/cfe_es.dox`, `cfe_sb.dox`), https://github.com/nasa/cFE/tree/main/docs/src
+**cFE Developer's Guide** = NASA Goddard, *cFE Application Developers Guide*, in cFS v7.0.1 (`cfe/docs/cFE Application Developers Guide.md`), https://github.com/nasa/cFE/tree/v7.0.1/docs
+**cFE User's Guide** = NASA Goddard, *cFE User's Guide*, in cFS v7.0.1 (`cfe/docs/src/cfe_es.dox`, `cfe_sb.dox`), https://github.com/nasa/cFE/tree/v7.0.1/docs/src
 **STM32F405 datasheet** = STMicroelectronics, *STM32F405xx STM32F407xx datasheet*, DS8626 Rev 12, https://www.st.com/resource/en/datasheet/stm32f405rg.pdf
 **t01.L2 verification** = our own runs on the real cFS v7.0.1 on Linux, see `L2_core_flight_system.verification.md`.
 
