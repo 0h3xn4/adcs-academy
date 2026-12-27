@@ -15,6 +15,8 @@ measure the timing budget of every step.
 
 ## Safety and setup
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 - Follow `hardware/drone.md`. **No propellers** at any time in this lab.
   The motors stay disarmed; the ESCs may stay unpowered.
 - Battery only when needed; USB power is enough for the flight controller.

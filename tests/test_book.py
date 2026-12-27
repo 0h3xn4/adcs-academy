@@ -227,6 +227,9 @@ def test_book_has_title_pages_contents_and_index(indexed_text):
     assert indexed_text.count("\\index{") > 100
     meta = book.meta_tex(book.TITLE, book.SUBTITLE, book.TRIMS["17x24"], answers_book=False)
     assert "\\newcommand{\\gnclabtitlepages}" in meta and "17 \\texttimes{} 24 cm" in meta
+    # owner, 2026-12-27: state all sources and disclaim everything
+    assert "Disclaimer." in meta and "without any warranty" in " ".join(meta.split())
+    assert "\\url{https://github.com/0h3xn4/adcs-academy/blob/main/docs/sources.md}" in meta
 
 
 def test_exercises_are_fenced_for_the_print_filter(book_text, answers_text):

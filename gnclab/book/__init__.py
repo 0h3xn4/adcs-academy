@@ -1305,6 +1305,8 @@ def _build_date() -> str:
 
 def meta_tex(title: str, subtitle: str, trim: Trim, answers_book: bool) -> str:
     """\\gnclabtitlepages: half title, title page and the imprint page."""
+    from gnclab.book.cover import URL    # cover.py imports this module
+
     t, sub = _tex_escape(title), _tex_escape(subtitle)
     big = t.replace(" and ", "\\\\ and ", 1)    # two balanced lines on the title page
     size = trim.label
@@ -1337,6 +1339,15 @@ def meta_tex(title: str, subtitle: str, trim: Trim, answers_book: bool) -> str:
     Attitude Determination and Control}}, Springer, 2014 (M\&C); D.\,A. Vallado,
     \emph{{Fundamentals of Astrodynamics and Applications}}, 4th ed., Microcosm Press,
     2013.\par\medskip
+    All sources, with authors, titles, years and links:
+    \url{{https://{URL}/blob/main/docs/sources.md}}\par\medskip
+    \textbf{{Disclaimer.}} This book is for learning only. It can contain errors and comes
+    without any warranty. Do not use it as the only basis for decisions about real hardware,
+    flights or safety. You use it at your own risk; liability is excluded as far as the law
+    allows. The authors, publishers, agencies and companies named as sources have not checked,
+    approved or endorsed this book, and gnclab is not connected with them. Names and trademarks
+    belong to their owners. The text was made with the help of AI and checked against the
+    sources.\par\medskip
     Released under the MIT License (see LICENSE in the course repository).\par\medskip
     Print format: {size}, no bleed. The figures and the text stay readable
     in black and white.\par}}%

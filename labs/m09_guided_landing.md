@@ -18,6 +18,8 @@ controller holds the drone level. Horizontal drift is limited by the tether
 
 ## Safety rules (read before every session)
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 - All `hardware/drone.md` rules apply. Kill switch tested at the start of
   every session. LiPo in its bag when charging.
 - **Indoors, tethered,** over a soft surface, with a clear area of at least

@@ -38,6 +38,19 @@ There is no app for them. On an iPhone you can watch the
 [videos](../lessons/README.md) and read the lessons here on GitHub. macOS is
 not supported or tested.
 
+**Where does the content come from?**
+From books, NASA reports, papers and data sheets that were read for the
+course. See the [list of all sources](sources.md). The texts and videos were
+made with the help of AI and checked against these sources.
+
+**Can I use the results or the code for a real spacecraft or drone?**
+The course is for learning only and comes without any warranty. Do not use it
+as the only basis for decisions about real hardware, flights or safety. See
+the [disclaimer](disclaimer.md).
+
+**Is the exam an official certificate?**
+No. The exams are for your own practice.
+
 ## While you learn
 
 **What do I do next?**

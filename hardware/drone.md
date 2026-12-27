@@ -79,6 +79,9 @@ module, separate VL53L1X.
 
 ## Rules and safety
 
+You build and fly at your own risk: see the
+[disclaimer](../docs/disclaimer.md).
+
 - Indoors and tethered, the flight stages of this course stay away from
   people and property. If you ever fly outdoors, check the rules first:
   [sourcing-germany.md](sourcing-germany.md#rules-in-germany-check-the-sources-yourself).

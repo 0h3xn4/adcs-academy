@@ -13,7 +13,8 @@ conventions, see [conventions.md](conventions.md).
 | **Vallado** | D. A. Vallado, *Fundamentals of Astrodynamics and Applications*, 4th ed., Microcosm Press, 2013. |
 | **NFBP** | J. R. Carpenter, C. N. D'Souza (eds.), *Navigation Filter Best Practices*, NASA/TP-2018-219822, 2018 (free). |
 
-Full source rules and other open sources: [sources-policy.md](sources-policy.md).
+All other sources: [list of all sources](sources.md). The rules for them:
+[sources policy](sources-policy.md).
 
 ## Domain abbreviations
 

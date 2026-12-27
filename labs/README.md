@@ -7,6 +7,10 @@ project uses a recording from its motion sensor.
 
 > **Safety first.** Read the safety section of a lab before you power
 > anything. The propellers stay off until a lab tells you to mount them.
+>
+> Drones can injure people, and lithium batteries can burn. A lab cannot
+> replace your own judgement. You do the labs at your own risk, without any
+> warranty. Please read the [disclaimer](../docs/disclaimer.md).
 
 ## Before you start
 

@@ -21,7 +21,8 @@ from gnclab import __version__
 
 REPO = "0h3xn4/adcs-academy"
 LATEST_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
-RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
+REPO_PAGE = f"https://github.com/{REPO}"
+RELEASES_PAGE = f"{REPO_PAGE}/releases/latest"
 CACHE_SECONDS = 24 * 3600
 TIMEOUT = 5.0
 

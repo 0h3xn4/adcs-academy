@@ -8,6 +8,9 @@ minutes each, 20 to 40 MB). To run the figures and check your code,
 - The modules build on each other. Start with Module 1.
 - The videos have subtitles in the apps. A clone of this repository has all
   videos and subtitles in the folder `videos/`.
+- The lessons are for learning only, without any warranty: see the
+  [disclaimer](../docs/disclaimer.md). Here are
+  [all sources](../docs/sources.md).
 
 **Modules:** [1](#module-1-attitude-representations-and-kinematics) ·
 [2](#module-2-rigid-body-dynamics-and-numerics) ·

@@ -18,6 +18,8 @@ uses these logs for the Allan variance.
 
 ## Safety
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 - **Props off.** They stay off for the whole lab. This lab never needs
   them.
 - Power the board from USB only. Do not connect a LiPo; the ESCs stay

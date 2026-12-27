@@ -14,6 +14,8 @@ the other pages to begin.
 | [Setup details](setup-details.md) | you use WSL, the C compiler, Basilisk or a fork, or you want to start again from zero |
 | [Glossary](glossary.md) | you meet an abbreviation that you do not know |
 | [Conventions](conventions.md) | your result has the wrong sign, or you use a formula from another book |
+| [Sources](sources.md) | you want to know which books, papers and web pages the course uses |
+| [Disclaimer](disclaimer.md) | you want to know what the course is not made for, and who is responsible |
 | [Roadmap](roadmap.md) | you want to see the plan of all modules and the reasons for the order |
 
 Other lists: [all lessons and videos](../lessons/README.md),

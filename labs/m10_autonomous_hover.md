@@ -18,6 +18,8 @@ the flight logs with the simulation of the same manoeuvre.
 
 ## Safety rules (read before every session)
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 - All `hardware/drone.md` rules apply. Test the kill switch at the start
   of every session. Charge the LiPo in its bag, never unattended.
 - **Props off** for stages 1–2. Stage 3: props on only with the frame
