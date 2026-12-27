@@ -4,7 +4,7 @@ The words are in L1_least_squares.script.md. Each method ``p_<chapter>_<n>`` dra
 one passage of it (see gnclab/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
-The marble is Example 10-1 and 10-2 of Vallado.
+The turning satellite is our own example: seven angles, one per second.
 
 Examiner rule: this lecture does not show the variance of a x1 + b x2 (derivation
 D1) or the fused estimate of two scalar measurements (D2), not how to turn standard
@@ -27,35 +27,35 @@ from gnclab.lecture_kit import *
 from gnclab.lecture_orbits import *
 
 BAD = RED
-# ---------------------------------------------------------------------------- the marble
-XM = np.arange(1, 9.0)
-YM = np.array([1, 1, 2, 3, 3, 4, 4, 6.0])
-HM = np.c_[np.ones(8), XM]
-assert (HM.T @ HM).tolist() == [[8, 36], [36, 204]] and (HM.T @ YM).tolist() == [24, 136]
+# ---------------------------------------------------------------------------- the turning satellite: time (s) and angle (deg)
+TM = np.arange(7.0)
+YM = np.array([5, 11, 19, 25, 33, 34, 41.0])
+HM = np.c_[np.ones(7), TM]
+assert (HM.T @ HM).tolist() == [[7, 21], [21, 91]] and (HM.T @ YM).tolist() == [168, 672]
 
 
 def cost(a, b, y=YM):
-    return float(((y - a - b * XM) ** 2).sum())
+    return float(((y - a - b * TM) ** 2).sum())
 
 
 def fit(y, w=None):
-    w = np.ones(8) if w is None else np.asarray(w, float)
+    w = np.ones(7) if w is None else np.asarray(w, float)
     return np.linalg.solve(HM.T @ (HM * w[:, None]), HM.T @ (w * y))
 
 
 A0, B0 = fit(YM)
-assert abs(A0) < 1e-12 and abs(B0 - 2 / 3) < 1e-12 and round(cost(A0, B0), 2) == 1.33 and round(10 * B0, 1) == 6.7
-assert cost(3, 0) == 20 and cost(0, .5) == 7 and cost(1, .5) == 3 and (YM - 3).sum() == 0
-Q7 = np.polynomial.Polynomial.fit(XM, YM, 7)
-assert np.allclose(Q7(XM), YM) and round(Q7(9)) == 69 and round(Q7(10)) == 427
+assert abs(A0 - 6) < 1e-12 and abs(B0 - 6) < 1e-12 and round(cost(A0, B0), 9) == 18 and round(A0 + 8 * B0, 9) == 54
+assert cost(24, 0) == 1026 and cost(0, 7) == 109 and cost(9, 5) == 46 and (YM - 24).sum() == 0 and abs(YM - A0 - B0 * TM).min() > .9
+Q6 = np.polynomial.Polynomial.fit(TM, YM, 6)
+assert np.allclose(Q6(TM), YM) and round(Q6(7)) == 180 and round(Q6(8)) == 837 and 1.7 < (Q6(8) - Q6(7)) / 360 < 2
 YB = YM.copy()
-YB[6] = 7
+YB[5] = 54
 AB, BB = fit(YB)
-AW, BW = fit(YB, [4, 4, 4, 4, 4, 4, .25, 4])
-assert (round(AB, 2), round(BB, 2)) == (-.43, .85) and round(BW, 2) == .73 and 4 / .25 == 16
-_v = np.random.default_rng(3).normal(0, .5, (400, 8))
-AB400 = np.linalg.lstsq(HM, (2 / 3 * XM + _v).T, rcond=None)[0].T
-assert round(-36 / math.sqrt(8 * 204), 1) == -.9 and round(np.corrcoef(AB400.T)[0, 1], 1) == -.9
+AW, BW = fit(YB, [4, 4, 4, 4, 4, .25, 4])
+assert (round(AB, 2), round(BB, 2)) == (4.57, 7.43) and round(BW, 1) == 6.3 and 4 / .25 == 16
+_v = np.random.default_rng(3).normal(0, 2, (400, 7))
+AB400 = np.linalg.lstsq(HM, (6 + 6 * TM + _v).T, rcond=None)[0].T
+assert round(-21 / math.sqrt(7 * 91), 1) == -.8 and round(np.corrcoef(AB400.T)[0, 1], 1) == -.8
 
 # ---------------------------------------------------------------------------- the boat
 PN = cov2(2, 1, .6)
@@ -92,7 +92,7 @@ assert round(math.sqrt(np.linalg.eigvalsh(pair(10)).max()) / .2) == 8
 # ---------------------------------------------------------------------------- sixteen digits (plain floats: the same on every computer)
 def slope_normal(clock):
     n = sx = sxx = sy = sxy = 0.0
-    for x, y in zip(XM, YM):
+    for x, y in zip(TM, YM):
         x, y = float(clock + x), float(y)
         n, sx, sxx, sy, sxy = n + 1, sx + x, sxx + x * x, sy + y, sxy + x * y
     rest = n * sxx - sx * sx
@@ -100,8 +100,8 @@ def slope_normal(clock):
 
 
 def slope_qr(clock):
-    h = [float(clock + x) for x in XM]
-    q1 = [1 / math.sqrt(8)] * 8
+    h = [float(clock + x) for x in TM]
+    q1 = [1 / math.sqrt(7)] * 7
     for _ in range(2):                                                         # Gram-Schmidt, twice
         c = 0.0
         for a, b in zip(q1, h):
@@ -111,12 +111,12 @@ def slope_qr(clock):
     return sum(v / r * float(y) for v, y in zip(h, YM)) / r
 
 
-CLOCK = 100_000_000
-EXACT = sum((CLOCK + k) ** 2 for k in range(1, 9))
+CLOCK = 150_000_000
+EXACT = sum((CLOCK + k) ** 2 for k in range(7))
 SXX, REST, SLOPE = slope_normal(CLOCK)
-assert EXACT == 80000007200000204 and int(SXX) == 80000007200000208 and len(str(EXACT)) == 17
-assert slope_normal(0)[1] == 336 and REST == 384 and round(SLOPE, 2) == .58 and round(slope_qr(CLOCK), 3) == .667
-assert slope_normal(2 * CLOCK)[1] == 0 and 3 < CLOCK / 86400 / 365.25 < 3.3
+assert EXACT == 157500006300000091 and int(SXX) == 157500006300000064 and len(str(EXACT)) == 18
+assert slope_normal(0) == (91, 196, 6) and REST == 128 and round(SLOPE, 2) == 9.19 and round(slope_qr(CLOCK), 6) == 6
+assert slope_normal(200_000_000)[1] == 0 and 4.7 < CLOCK / 86400 / 365.25 < 4.8
 
 # ---------------------------------------------------------------------------- three lighthouses
 LH = np.array([[0, 0], [10, 0], [3, 8.0]])
@@ -156,23 +156,23 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ shared pictures
     def pts(self, P, y=YM, color=MEAS, r=.11):
-        return VGroup(*[Dot(P(a, b), radius=r, color=color) for a, b in zip(XM, y)])
+        return VGroup(*[Dot(P(a, b), radius=r, color=color) for a, b in zip(TM, y)])
 
-    def ln(self, P, a, b, color=EST, x0=.0, x1=8.8, sw=7):
+    def ln(self, P, a, b, color=EST, x0=.0, x1=8.6, sw=7):
         return Line(P(x0, a + b * x0), P(x1, a + b * x1), color=color, stroke_width=sw)
 
     def res(self, P, a, b, y=YM, color=RED, sw=6):
-        return VGroup(*[Line(P(u, v), P(u, a + b * u), color=color, stroke_width=sw) for u, v in zip(XM, y) if abs(v - a - b * u) > .02])
+        return VGroup(*[Line(P(u, v), P(u, a + b * u), color=color, stroke_width=sw) for u, v in zip(TM, y) if abs(v - a - b * u) > .2])
 
     def sqs(self, P, a, b, y=YM, color=RED):
         g = VGroup()
-        for u, v in zip(XM, y):
+        for u, v in zip(TM, y):
             s = abs(P(u, v)[1] - P(u, a + b * u)[1])
             if s > .02:
                 g.add(Square(s, color=color, fill_color=color, fill_opacity=.35, stroke_width=4).move_to((P(u, v) + P(u, a + b * u)) / 2, aligned_edge=ORIGIN).shift(s / 2 * LEFT))
         return g
 
-    def marble(self, y=YM, line=None, color=EST):
+    def turning(self, y=YM, line=None, color=EST):
         g, P = self.table()
         m = VGroup(g, self.pts(P, y))
         if line is not None:
@@ -326,93 +326,104 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("called the residual", FadeIn(self.span([-.4, -.5, 0], [3.0, -.5, 0], EST)), FadeIn(T("residual: you can compute it", 2.6, -1.0, 40, EST)))
         t.at("It's not the error", FadeIn(self.span([-2.8, -1.6, 0], [3.0, -1.6, 0], RED)), FadeIn(T("error: you never know it", .1, -2.1, 40, RED)))
 
-    # ============================================================ 2 - the marble
-    def p_marble_1(self, t):
-        g, P = self.table()
-        self.show([FadeIn(g)], rt=.6)
-        t.at("A steel marble", FadeIn(m := Dot(P(0, 0), radius=.2, color=GREY_A)))
-        t.at("Sensors along the edge", m.animate(rate_func=linear).move_to(P(8.6, 5.75)), rt=2.2)
-        t.at("eight times", LaggedStart(*[FadeIn(d) for d in self.pts(P)], lag_ratio=.15), rt=1.0)
+    # ============================================================ 2 - a satellite that turns
+    def little(self, k=1.0, deg=0.0):
+        """A small satellite with two solar panels, seen along its axis of rotation."""
+        g = VGroup(Rectangle(width=.8, height=.8, color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4),
+                   *[VGroup(Rectangle(width=1.1, height=.55, color=CLOUD, fill_color=BLUE_E, fill_opacity=1, stroke_width=4).move_to([q * 1.05, 0, 0])) for q in (-1, 1)],
+                   Triangle(color=EST, fill_color=EST, fill_opacity=1).scale(.16).move_to([0, .22, 0]))
+        return g.scale(k, about_point=ORIGIN).rotate(np.radians(deg), about_point=ORIGIN)
 
-    def p_marble_2(self, t):
-        m, P = self.marble()
-        self.show([FadeIn(m)], rt=.4)
-        t.at("one to eight", FadeIn(T("x", 3.6, 2.6, 40, GREY_B)), *[FadeIn(T(str(k + 1), 3.6, 2.0 - .62 * k, 38)) for k in range(8)])
-        t.at("the values of y", FadeIn(T("y", 5.2, 2.6, 40, MEAS)), rt=.4)
-        t.at("One, one, two", LaggedStart(*[FadeIn(T(str(int(YM[k])), 5.2, 2.0 - .62 * k, 38, MEAS)) for k in range(8)], lag_ratio=.6), rt=3.6)
+    def p_spin_1(self, t):
+        o = np.array([-3.2, -.1, 0])
+        s = self.little(1.5).shift(o)
+        self.show([FadeIn(s)], rt=.6)
+        t.at("it turns slowly", Rotate(s, 40 * DEGREES, about_point=o, rate_func=linear), FadeIn(CurvedArrow(o + 2.6 * np.array([np.cos(.5), np.sin(.5), 0]), o + 2.6 * np.array([np.cos(1.7), np.sin(1.7), 0]), angle=1.2, color=EST, stroke_width=6)), rt=1.8)
+        t.at("how far it has turned", FadeIn(T("How far?", 3.6, 1.4, 50, MEAS)), FadeIn(T("once per second", 3.6, .6, 40, GREY_A)))
+        t.at("seven numbers", FadeIn(T("7 numbers", 3.6, -.9, 50)))
 
-    def p_marble_3(self, t):
-        m, P = self.marble()
+    def p_spin_2(self, t):
+        m, P = self.turning()
+        self.show([FadeIn(m[0])], rt=.4)
+        t.at("at second zero", FadeIn(T("t", 3.6, 2.6, 40, GREY_B)), *[FadeIn(T(str(k), 3.6, 1.9 - .68 * k, 40)) for k in range(7)])
+        t.at("the angles, in degrees", FadeIn(T("angle", 5.0, 2.6, 40, MEAS)), rt=.4)
+        for k, w in enumerate(("Five", "eleven", "nineteen", "twenty five", "thirty three", "thirty four", "forty one")):
+            t.at(w, FadeIn(T(f"{YM[k]:.0f}°", 5.0, 1.9 - .68 * k, 40, MEAS)), FadeIn(m[1][k]), rt=.35)
+
+    def p_spin_3(self, t):
+        m, P = self.turning()
         self.show([FadeIn(m)], rt=.4)
-        q = np.linspace(1, 8, 200)
-        t.at("goes through all the points", Create(self.curve(P, q, Q7(q), RED)), rt=2)
-        t.at("order seven", FadeIn(T("polynomial,", 4.6, 1.6, 40, RED)), FadeIn(T("order 7", 4.6, 1.0, 40, RED)))
+        q = np.linspace(0, 6, 200)
+        t.at("goes through all the points", Create(self.curve(P, q, Q6(q), RED)), rt=2)
+        t.at("order six", FadeIn(T("polynomial,", 4.6, 1.6, 40, RED)), FadeIn(T("order 6", 4.6, 1.0, 40, RED)))
         t.at("All residuals are zero", FadeIn(T("residuals: 0", 4.6, -.4, 42, GREEN)))
 
     def far(self):
-        g, P = self.table(o=(-5.7, -2.55), w=7.2, xr=(0, 11), yr=(0, 450), ticks=(2, 4, 6, 8, 10), yt=())
-        for y in (100, 200, 300, 400):
-            g.add(txt(str(y), 30, GREY_B).move_to(P(0, y) + .1 * LEFT, aligned_edge=RIGHT))
+        g, P = self.table(o=(-5.5, -2.55), w=7.0, xr=(0, 9), yr=(0, 900), ticks=(0, 2, 4, 6, 8), yt=())
+        for y in (180, 360, 540, 720):
+            g.add(txt(f"{y}°", 30, GREY_B).move_to(P(0, y) + .1 * LEFT, aligned_edge=RIGHT))
         return g, P
 
-    def p_marble_4(self, t):
-        m, P = self.marble()
-        q = np.linspace(1, 8, 200)
-        self.show([FadeIn(m), FadeIn(self.curve(P, q, Q7(q), RED))], rt=.4)
-        t.at("at place nine", FadeIn(T("x = 9:  ?", 4.7, 1.2, 48)))
-        t.at("at place ten", FadeIn(T("x = 10:  ?", 4.7, .1, 48)))
+    def p_spin_4(self, t):
+        m, P = self.turning()
+        q = np.linspace(0, 6, 200)
+        self.show([FadeIn(m), FadeIn(self.curve(P, q, Q6(q), RED))], rt=.4)
+        t.at("at second seven", FadeIn(T("t = 7:  ?", 4.7, 1.2, 48)))
+        t.at("at second eight", FadeIn(T("t = 8:  ?", 4.7, .1, 48)))
 
-    def p_marble_5(self, t):
+    def p_spin_5(self, t):
         g, P = self.far()
-        q = np.linspace(1, 10, 300)
-        self.show([FadeIn(g), FadeIn(VGroup(*[Dot(P(a, b), radius=.09, color=MEAS) for a, b in zip(XM, YM)]))], rt=.4)
-        t.at("sixty nine", Create(self.curve(P, q[q <= 9], Q7(q[q <= 9]), RED)), FadeIn(T("x = 9:  69", 4.7, 1.2, 46, RED)), rt=1)
-        t.at("four hundred and twenty seven", Create(self.curve(P, q[q >= 9], np.minimum(Q7(q[q >= 9]), 450), RED)), FadeIn(T("x = 10:  427", 4.7, .1, 46, RED)), rt=1)
+        q = np.linspace(0, 8, 300)
+        self.show([FadeIn(g), FadeIn(VGroup(*[Dot(P(a, b), radius=.09, color=MEAS) for a, b in zip(TM, YM)]))], rt=.4)
+        t.at("one hundred and eighty", Create(self.curve(P, q[q <= 7], Q6(q[q <= 7]), RED)), FadeIn(T("t = 7:  180°", 4.6, 1.2, 46, RED)), rt=1)
+        t.at("eight hundred and thirty seven", Create(self.curve(P, q[q >= 6.98], Q6(q[q >= 6.98]), RED)), FadeIn(T("t = 8:  837°", 4.6, .1, 46, RED)), rt=1)
+        t.at("almost twice", FadeIn(T("almost 2 turns", 4.6, -1.3, 40)), FadeIn(T("in 1 second", 4.6, -1.9, 40)))
 
-    def p_marble_6(self, t):
-        m, P = self.marble()
-        q = np.linspace(1, 8, 200)
-        self.show([FadeIn(m), FadeIn(self.curve(P, q, Q7(q), RED))], rt=.4)
+    def p_spin_6(self, t):
+        m, P = self.turning()
+        q = np.linspace(0, 6, 200)
+        self.show([FadeIn(m), FadeIn(self.curve(P, q, Q6(q), RED))], rt=.4)
         t.at("It learned the noise", FadeIn(T("it learned", 4.7, 1.4, 44, RED)), FadeIn(T("the noise", 4.7, .75, 44, RED)))
         t.at("a perfect fit", FadeIn(T("perfect fit", 4.7, -.7, 42)), FadeIn(T("≠ knowledge", 4.7, -1.35, 42)))
 
-    def p_marble_7(self, t):
-        m, P = self.marble()
+    def p_spin_7(self, t):
+        m, P = self.turning()
         self.show([FadeIn(m)], rt=.4)
-        t.at("in a straight line", FadeIn(self.ln(P, .2, .62, GREY_B)))
-        t.at("Y is a plus b", FadeIn(tex("y = a + b\\,x", size=70, color=EST).move_to([4.6, 1.6, 0])))
+        t.at("Nothing pushes", FadeIn(T("no torque", 4.6, 2.5, 38, GREY_A)))
+        t.at("Its rate stays the same", FadeIn(self.ln(P, 6.4, 5.8, GREY_B)))
+        t.at("a plus b", FadeIn(tex("y = a + b\\,t", size=70, color=EST).move_to([4.6, 1.6, 0])))
         t.at("The two numbers", FadeIn(T("2 unknowns", 4.6, .2, 42, EST)))
-        t.at("eight measurements", FadeIn(T("8 measurements", 4.6, -.6, 34, MEAS)))
+        t.at("seven measurements", FadeIn(T("7 measurements", 4.6, -.6, 34, MEAS)))
 
-    def p_marble_8(self, t):
-        m, P = self.marble()
-        L = [self.ln(P, *q, GREY_B, sw=5) for q in ((.8, .45), (-.5, .75), (.2, .6), (1.6, .35))]
+    def p_spin_8(self, t):
+        m, P = self.turning()
+        L = [self.ln(P, *q, GREY_B, sw=5) for q in ((9, 4.6), (2, 7), (6, 6), (13, 3.6))]
         self.show([FadeIn(m)], rt=.4)
         t.at("no line goes through", *[FadeIn(q) for q in L])
         t.at("which line is the best one", FadeIn(T("Which one", 4.7, 1.0, 46)), FadeIn(T("is the best?", 4.7, .35, 46)))
         t.at("how bad a line is", FadeIn(T("how bad?", 4.7, -1.2, 46, RED)))
 
-    def p_marble_9(self, t):
-        m, P = self.marble(line=(1, .5))
+    def p_spin_9(self, t):
+        m, P = self.turning(line=(9, 5))
         self.show([FadeIn(m)], rt=.4)
-        t.at("the distance between the point", FadeIn(self.res(P, 1, .5)), FadeIn(T("residual r", 4.6, 1.8, 44, RED)))
-        t.at("square each of them", FadeIn(self.sqs(P, 1, .5)), FadeIn(tex("r^2", size=70, color=RED).move_to([4.6, .7, 0])))
-        t.at("add them all up", FadeIn(tex(r"J = \sum_{i=1}^{8} r_i^2", size=66).move_to([4.6, -1.2, 0])))
+        t.at("the distance between the point", FadeIn(self.res(P, 9, 5)), FadeIn(T("residual r", 4.6, 1.8, 44, RED)))
+        t.at("square each of them", FadeIn(self.sqs(P, 9, 5)), FadeIn(tex("r^2", size=70, color=RED).move_to([4.6, .7, 0])))
+        t.at("add them all up", FadeIn(tex(r"J = \sum_{i=1}^{7} r_i^2", size=66).move_to([4.6, -1.2, 0])))
 
-    def p_marble_10(self, t):
+    def p_spin_10(self, t):
         self.show([FadeIn(tex(r"\sum r_i^2", size=110, color=GREEN).move_to([-3, .2, 0]))], rt=.5)
         t.at("just add up", FadeIn(tex(r"\sum r_i\;?", size=110, color=RED).move_to([3, .2, 0])))
 
-    def p_marble_11(self, t):
-        m, P = self.marble(line=(3, 0))
+    def p_spin_11(self, t):
+        m, P = self.turning(line=(24, 0))
         self.show([FadeIn(m)], rt=.4)
-        up = VGroup(*[Line(P(u, v), P(u, 3), color=GREEN if v > 3 else RED, stroke_width=9) for u, v in zip(XM, YM) if v != 3])
-        t.at("on the left are below", *[FadeIn(q) for q in up[:3]], FadeIn(tex("-2-2-1", size=52, color=RED).move_to([4.6, 1.7, 0])))
-        t.at("on the right are above", *[FadeIn(q) for q in up[3:]], FadeIn(tex("+1+1+3", size=52, color=GREEN).move_to([4.6, .9, 0])))
+        up = VGroup(*[Line(P(u, v), P(u, 24), color=GREEN if v > 24 else RED, stroke_width=9) for u, v in zip(TM, YM)])
+        t.at("on the left are below", *[FadeIn(q) for q in up[:3]], FadeIn(tex("-19-13-5", size=52, color=RED).move_to([4.6, 1.7, 0])))
+        t.at("on the right are above", *[FadeIn(q) for q in up[3:]], FadeIn(tex("+1+9+10+17", size=52, color=GREEN).move_to([4.6, .9, 0])))
         t.at("add up to zero", FadeIn(tex("= 0", size=60).move_to([4.6, 0, 0])))
         t.at("Squares never cancel", FadeIn(T("squares never cancel", 4.5, -1.4, 30, EST)))
 
-    def p_marble_12(self, t):
+    def p_spin_12(self, t):
         self.show([HD("the price of a residual")], rt=.3)
 
         def sq(n, x):
@@ -424,25 +435,25 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("A residual of two", FadeIn(sq(2, -1.2)))
         t.at("A residual of three", FadeIn(sq(3, 3.4)))
 
-    def p_marble_13(self, t):
-        m, P = self.marble()
+    def p_spin_13(self, t):
+        m, P = self.turning()
         self.show([FadeIn(m)], rt=.4)
         old = None
-        for k, (cue, a, b, v) in enumerate((("The flat line at three", 3, 0, 20), ("slope one half", 0, .5, 7), ("lift this one", 1, .5, 3))):
+        for k, (cue, a, b, v) in enumerate((("The flat line at", 24, 0, 1026), ("slope of seven", 0, 7, 109), ("begin at nine", 9, 5, 46))):
             g = VGroup(self.ln(P, a, b), self.res(P, a, b))
             t.at(cue, FadeIn(g), *([FadeOut(old)] if old else []), rt=.7)
             t.do(FadeIn(tex(f"J = {v}", size=64, color=(RED, MEAS, EST)[k]).move_to([4.6, 1.5 - 1.2 * k, 0])), rt=.4)
             old = g
 
-    def p_marble_14(self, t):
+    def p_spin_14(self, t):
         g, p = self.bowl()
-        self.show([], rt=.2)
-        t.at("for all the lines", FadeIn(VGroup(arrow2([-5.6, -2.7, 0], [.9, -2.7, 0], GREY_B, sw=5), T("a, b", 1.5, -2.7, 40, GREY_B), arrow2([-5.6, -2.7, 0], [-5.6, 2.4, 0], GREY_B, sw=5), T("J", -6.0, 2.3, 44, GREY_B))))
+        self.show([FadeIn(VGroup(arrow2([-5.6, -2.7, 0], [.9, -2.7, 0], GREY_B, sw=5), arrow2([-5.6, -2.7, 0], [-5.6, 2.4, 0], GREY_B, sw=5)))], rt=.3)
+        t.at("for all the lines", FadeIn(VGroup(T("a, b", 1.5, -2.7, 40, GREY_B), T("J", -6.0, 2.3, 44, GREY_B))))
         t.at("It's a bowl", FadeIn(g))
         t.at("one lowest point", FadeIn(Dot(p(0, 0), radius=.17, color=EST)))
         t.at("the best line", FadeIn(T("the best line", 4.3, -1.9, 46, EST)), FadeIn(arrow2([2.2, -1.95, 0], p(0, 0) + .3 * RIGHT, EST, sw=5)))
 
-    def p_marble_15(self, t):
+    def p_spin_15(self, t):
         self.show([HD("least squares")], rt=.4)
         self.rows(t, (("choose the model first", "1   choose the model", WHITE),), y=1.0, size=52)
         t.at("the sum of the squared residuals", FadeIn(T("2   make this as small as possible:", 0, -.2, 48)), FadeIn(tex(r"J = \sum r_i^2", size=90, color=EST).move_to([0, -1.7, 0])))
@@ -457,53 +468,53 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("the slope along b", FadeIn(tex(r"\frac{\partial J}{\partial b} = 0", size=72, color=GREEN).move_to([4.2, -.9, 0])))
 
     def p_solve_2(self, t):
-        m, P = self.marble(line=(A0, B0))
+        m, P = self.turning(line=(A0, B0))
         self.show([FadeIn(m), FadeIn(self.res(P, A0, B0))], rt=.5)
         t.at("the residuals add up", FadeIn(tex(r"\sum r_i = 0", size=66, color=EST).move_to([4.6, 1.7, 0])))
-        t.at("the residuals times x", FadeIn(tex(r"\sum r_i\,x_i = 0", size=66, color=GREEN).move_to([4.6, .3, 0])))
+        t.at("the residuals times t", FadeIn(tex(r"\sum r_i\,t_i = 0", size=66, color=GREEN).move_to([4.6, .3, 0])))
         t.at("no shift", FadeIn(T("no shift helps", 4.6, -1.0, 40, EST)))
         t.at("no tilt", FadeIn(T("no tilt helps", 4.6, -1.7, 40, GREEN)))
 
     def p_solve_3(self, t):
         self.show([], rt=.2)
-        for k, (cue, s, v, c) in enumerate((("How many points", r"\textstyle\sum 1", 8, WHITE), ("The sum of all x", r"\textstyle\sum x", 36, WHITE), ("The sum of all x squared", r"\textstyle\sum x^2", 204, WHITE), ("The sum of all y", r"\textstyle\sum y", 24, MEAS), ("the sum of x times y", r"\textstyle\sum x\,y", 136, MEAS))):
+        for k, (cue, s, v, c) in enumerate((("How many points", r"\textstyle\sum 1", 7, WHITE), ("The sum of all times is", r"\textstyle\sum t", 21, WHITE), ("The sum of all times squared", r"\textstyle\sum t^2", 91, WHITE), ("The sum of all angles", r"\textstyle\sum y", 168, MEAS), ("the sum of time times angle", r"\textstyle\sum t\,y", 672, MEAS))):
             y = 1.9 - 1.0 * k
             t.at(cue, FadeIn(tex(s, size=60, color=c).move_to([-1.4, y, 0], aligned_edge=RIGHT)), FadeIn(tex(f"= {v}", size=60, color=c).move_to([-1.0, y, 0], aligned_edge=LEFT)), rt=.7)
 
     def eqs(self, y=(1.7, .8), size=72):
-        return [tex(s, size=size).move_to([0, q, 0]) for s, q in zip((r"8\,a + 36\,b = 24", r"36\,a + 204\,b = 136"), y)]
+        return [tex(s, size=size).move_to([0, q, 0]) for s, q in zip((r"7\,a + 21\,b = 168", r"21\,a + 91\,b = 672"), y)]
 
     def p_solve_4(self, t):
         e = self.eqs((1.2, 0), 84)
         self.show([], rt=.2)
-        t.at("Eight times a", FadeIn(e[0]))
-        t.at("And thirty six times a", FadeIn(e[1]))
+        t.at("Seven times a", FadeIn(e[0]))
+        t.at("And twenty one times a", FadeIn(e[1]))
         t.at("Stop here", FadeIn(T("pause, and solve them on paper", 0, -1.8, 46, EST)))
 
     def p_solve_5(self, t):
         e = self.eqs((2.1, 1.2), 66)
         self.show([FadeIn(q) for q in e], rt=.4)
-        t.at("Multiply the first one", FadeIn(tex(r"36\,a + 162\,b = 108", size=66, color=GREY_A).move_to([0, .2, 0])), FadeIn(T("first × 4.5", 4.9, .2, 38, GREY_B)))
-        t.at("forty two b", FadeIn(Line([-3, -.3, 0], [3, -.3, 0], color=GREY_B, stroke_width=4)), FadeIn(tex(r"42\,b = 28", size=66).move_to([0, -.85, 0])))
-        t.at("b is two thirds", FadeIn(tex(r"b = \tfrac{2}{3}", size=80, color=EST).move_to([-2.0, -2.2, 0])))
-        t.at("a is zero", FadeIn(tex(r"a = 0", size=80, color=EST).move_to([2.2, -2.2, 0])))
+        t.at("Multiply the first one", FadeIn(tex(r"21\,a + 63\,b = 504", size=66, color=GREY_A).move_to([0, .2, 0])), FadeIn(T("first × 3", 4.9, .2, 38, GREY_B)))
+        t.at("twenty eight b", FadeIn(Line([-3, -.3, 0], [3, -.3, 0], color=GREY_B, stroke_width=4)), FadeIn(tex(r"28\,b = 168", size=66).move_to([0, -.85, 0])))
+        t.at("b is six", FadeIn(tex(r"b = 6", size=80, color=EST).move_to([-2.0, -2.2, 0])))
+        t.at("the number a is six", FadeIn(tex(r"a = 6", size=80, color=EST).move_to([2.2, -2.2, 0])))
 
     def p_solve_6(self, t):
-        m, P = self.marble()
+        m, P = self.turning()
         self.show([FadeIn(m)], rt=.4)
-        t.at("starts at zero", Create(self.ln(P, A0, B0)), FadeIn(tex(r"y = \tfrac23\,x", size=68, color=EST).move_to([4.6, 1.8, 0])), rt=1.2)
-        t.at("most of the points", FadeIn(self.res(P, A0, B0)))
-        t.at("one point three three", FadeIn(tex("J = 1.33", size=60).move_to([4.6, .3, 0])))
-        t.at("at place ten", FadeIn(T("x = 10:  6.7", 4.7, -1.1, 46, GREEN)))
+        t.at("starts at six", Create(self.ln(P, A0, B0)), FadeIn(tex(r"y = 6 + 6\,t", size=68, color=EST).move_to([4.6, 1.8, 0])), rt=1.2)
+        t.at("a single point", FadeIn(self.res(P, A0, B0)))
+        t.at("J is eighteen", FadeIn(tex("J = 18", size=60).move_to([4.6, .3, 0])))
+        t.at("at second eight", FadeIn(T("t = 8:  54°", 4.7, -1.1, 46, GREEN)))
 
     def p_solve_7(self, t):
         self.show([], rt=.2)
-        y = tex(r"\mathbf y = \begin{bmatrix} 1\\1\\2\\3\\3\\4\\4\\6 \end{bmatrix}", size=52, color=MEAS).move_to([-3.4, -.3, 0])
+        y = tex(r"\mathbf y = \begin{bmatrix} 5\\11\\19\\25\\33\\34\\41 \end{bmatrix}", size=52, color=MEAS).move_to([-3.4, -.3, 0])
         t.at("one long list", FadeIn(y))
         t.at("The unknown numbers", FadeIn(tex(r"\mathbf x = \begin{bmatrix} a\\b \end{bmatrix}", size=72, color=EST).move_to([3.0, .6, 0])))
 
     def big_eq(self, noise=True):
-        g = VGroup(tex(r"\begin{bmatrix} 1\\1\\2\\3\\3\\4\\4\\6 \end{bmatrix}", size=48, color=MEAS), tex("=", size=60), tex(r"\begin{bmatrix} 1&1\\1&2\\1&3\\1&4\\1&5\\1&6\\1&7\\1&8 \end{bmatrix}", size=48), tex(r"\begin{bmatrix} a\\b \end{bmatrix}", size=56, color=EST), tex("+", size=60), tex(r"\mathbf v", size=70, color=RED)).arrange(RIGHT, buff=.4).move_to([0, .1, 0])
+        g = VGroup(tex(r"\begin{bmatrix} 5\\11\\19\\25\\33\\34\\41 \end{bmatrix}", size=48, color=MEAS), tex("=", size=60), tex(r"\begin{bmatrix} 1&0\\1&1\\1&2\\1&3\\1&4\\1&5\\1&6 \end{bmatrix}", size=48), tex(r"\begin{bmatrix} a\\b \end{bmatrix}", size=56, color=EST), tex("+", size=60), tex(r"\mathbf v", size=70, color=RED)).arrange(RIGHT, buff=.4).move_to([0, .1, 0])
         return g
 
     def p_solve_8(self, t):
@@ -511,7 +522,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(g[0]), FadeIn(g[3])], rt=.4)
         t.at("a matrix H", FadeIn(g[1]), FadeIn(g[2]), FadeIn(tex(r"\mathbf H", size=60).next_to(g[2], DOWN, buff=.15)))
         t.at("what would I measure", FadeIn(T("what would I", 4.6, 2.2, 36, GREY_A)), FadeIn(T("measure?", 4.6, 1.65, 36, GREY_A)))
-        t.at("the row is one", FadeIn(Rectangle(width=g[2].width * .72, height=.42, color=VEC, stroke_width=5).move_to([g[2].get_x(), g[2].get_top()[1] - .3, 0])))
+        t.at("the row is one", FadeIn(Rectangle(width=g[2].width * .86, height=.42, color=VEC, stroke_width=5).move_to([g[2].get_x(), g[2].get_top()[1] - .3, 0])))
         t.at("the noise v", FadeIn(g[4]), FadeIn(g[5]))
         t.do(FadeIn(tex(r"\mathbf y = \mathbf H\mathbf x + \mathbf v", size=60, color=VEC).move_to([4.6, -2.3, 0])), rt=.6)
 
@@ -526,31 +537,31 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
             return VGroup(Rectangle(width=w, height=h, color=c, fill_color=c, fill_opacity=.2, stroke_width=5), tex(s, size=48, color=c)).move_to([x, y, 0])
         g = VGroup(box(3.6, .8, r"\mathbf H^T", -4.4, CLOUD), box(.8, 3.6, r"\mathbf H", -1.5, CLOUD), tex("=", size=70).move_to([-.4, .2, 0]))
         self.show([FadeIn(g)], rt=.5)
-        t.at("eight thousand", FadeIn(T("8000 rows", -1.5, -2.2, 40, CLOUD)))
+        t.at("seven thousand", FadeIn(T("7000 rows", -1.5, -2.2, 40, CLOUD)))
         t.at("two by two", FadeIn(box(1.2, 1.2, r"2\times2", .8, EST)))
         t.at("it's six by six", FadeIn(VGroup(Rectangle(width=1.5, height=1.5, color=EST, fill_color=EST, fill_opacity=.2, stroke_width=5), tex(r"6\times6", size=52, color=EST)).move_to([4.4, .2, 0])), FadeIn(T("for an orbit", 4.4, -1.1, 42, EST)))
 
     def one_place(self):
         g, P = self.table()
-        d = VGroup(*[Dot(P(4, 2.7 + q), radius=.11, color=MEAS) for q in (-.8, -.5, -.3, -.1, .15, .35, .6, .85)])
+        d = VGroup(*[Dot(P(4, 30 + q), radius=.11, color=MEAS) for q in (-6.5, -4, -1.8, .3, 2.6, 4.8, 7)])
         return VGroup(g, d), P
 
     def p_solve_11(self, t):
         m, P = self.one_place()
         self.show([FadeIn(m[0])], rt=.4)
-        t.at("at the same place", FadeIn(m[1]))
+        t.at("at the same moment", FadeIn(m[1]))
         t.at("Can you still find", FadeIn(T("Which line?", 4.7, .6, 48, RED)))
 
     def p_solve_12(self, t):
         m, P = self.one_place()
         self.show([FadeIn(m)], rt=.4)
-        t.at("how high the line is", FadeIn(Dot(P(4, 2.7), radius=.16, color=EST)))
+        t.at("how high the line is", FadeIn(Dot(P(4, 30), radius=.16, color=EST)))
         a = ValueTracker(0)
-        L = always_redraw(lambda: self.ln(P, 2.7 - 4 * a.get_value(), a.get_value(), x0=.6, x1=7.4))
+        L = always_redraw(lambda: self.ln(P, 30 - 4 * a.get_value(), a.get_value(), x0=.6, x1=7.4))
         t.at("it can turn around", FadeIn(L), rt=.3)
-        self.play(a.animate.set_value(.6), run_time=.9)
-        self.play(a.animate.set_value(-.6), run_time=1.3)
-        self.play(a.animate.set_value(.25), run_time=.9)
+        self.play(a.animate.set_value(5), run_time=.9)
+        self.play(a.animate.set_value(-5), run_time=1.3)
+        self.play(a.animate.set_value(2), run_time=.9)
         self.stop(L)
         t.at("can't be inverted", FadeIn(tex(r"\det(\mathbf H^T\mathbf H) = 0", size=52, color=RED).move_to([4.7, 1.5, 0])))
         t.at("isn't observable", FadeIn(T("slope:", 4.7, .3, 42)), FadeIn(T("not observable", 4.6, -.35, 36, RED)))
@@ -558,25 +569,25 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ 4 - weights
     def bad(self, line=None, color=EST):
-        g, P = self.table(yr=(0, 8))
+        g, P = self.table()
         d = self.pts(P, YB)
-        d[6].set_color(BAD).scale(1.3)
+        d[5].set_color(BAD).scale(1.3)
         m = VGroup(g, d)
         if line is not None:
             m.add_to_back(self.ln(P, *line, color))
         return m, P
 
     def p_weight_1(self, t):
-        g, P = self.table(yr=(0, 8))
+        g, P = self.table()
         d = self.pts(P)
         self.show([FadeIn(g), FadeIn(d)], rt=.4)
-        t.at("says seven", FadeIn(Circle(.17, color=GREY_B, stroke_width=4).move_to(P(7, 4))), d[6].animate.move_to(P(7, 7)).set_color(BAD).scale(1.3))
-        t.do(FadeIn(T("7, not 4", 4.7, 1.4, 48, BAD)), rt=.4)
+        t.at("says fifty four", FadeIn(Circle(.17, color=GREY_B, stroke_width=4).move_to(P(5, 34))), d[5].animate.move_to(P(5, 54)).set_color(BAD).scale(1.3))
+        t.do(FadeIn(T("54°, not 34°", 4.7, 1.4, 48, BAD)), rt=.4)
 
     def p_weight_2(self, t):
         m, P = self.bad((A0, B0), GREY_B)
         self.show([FadeIn(m)], rt=.4)
-        t.at("seven good points", FadeIn(T("7 good points", 4.7, .9, 42, MEAS)))
+        t.at("six good points", FadeIn(T("6 good points", 4.7, .9, 42, MEAS)))
         t.at("one bad one", FadeIn(T("1 bad point", 4.7, .1, 42, BAD)))
 
     def p_weight_3(self, t):
@@ -584,36 +595,36 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(m)], rt=.4)
         L = self.ln(P, A0, B0)
         self.add(L)
-        t.at("goes up to meet", Transform(L, self.ln(P, AB, BB, x0=.6)), rt=1.4)
-        t.at("zero point six seven", FadeIn(T("slope  0.67", 4.7, 1.6, 44, GREY_B)))
-        t.at("zero point eight five", FadeIn(T("slope  0.85", 4.7, .8, 44, EST)))
+        t.at("goes up to meet", Transform(L, self.ln(P, AB, BB, x1=7.4)), rt=1.4)
+        t.at("grows from six", FadeIn(T("slope  6.0", 4.7, 1.6, 44, GREY_B)))
+        t.at("seven point four", FadeIn(T("slope  7.4", 4.7, .8, 44, EST)))
         t.at("One big residual", FadeIn(self.sqs(P, AB, BB, YB)))
 
     def p_weight_4(self, t):
         m, P = self.bad((A0, B0), GREY_B)
         self.show([FadeIn(m)], rt=.4)
-        t.at("throw the bad point away", FadeIn(strike(Square(.6).move_to(P(7, 7)))))
+        t.at("throw the bad point away", FadeIn(strike(Square(.6).move_to(P(5, 54)))))
         t.at("much larger than sigma", FadeIn(T("only if r ≫ σ", 4.7, 1.0, 44)))
         t.at("you will always be right", FadeIn(T("else you learn", 4.7, -.4, 40, RED)), FadeIn(T("nothing", 4.7, -1.0, 40, RED)))
 
     def sig_bars(self, P, s):
-        return VGroup(*[Line(P(u, max(0, v - q)), P(u, min(8.9, v + q)), color=c, stroke_width=6) for u, v, q, c in zip(XM, YB, s, [MEAS] * 6 + [BAD, MEAS])])
+        return VGroup(*[Line(P(u, max(0, v - q)), P(u, min(62, v + q)), color=c, stroke_width=6) for u, v, q, c in zip(TM, YB, s, [MEAS] * 5 + [BAD, MEAS])])
 
     def p_weight_5(self, t):
         m, P = self.bad()
         self.show([FadeIn(m)], rt=.4)
-        b = self.sig_bars(P, [.5] * 6 + [2, .5])
-        t.at("seven of them are good", *[FadeIn(b[k]) for k in range(8) if k != 6], FadeIn(tex(r"\sigma = 0.5", size=58, color=MEAS).move_to([4.7, 1.4, 0])))
-        t.at("a cheap one", FadeIn(b[6]), FadeIn(tex(r"\sigma = 2", size=58, color=BAD).move_to([4.7, .3, 0])))
+        b = self.sig_bars(P, [2] * 5 + [8, 2])
+        t.at("from a good one", *[FadeIn(b[k]) for k in range(7) if k != 5], FadeIn(tex(r"\sigma = 2^\circ", size=58, color=MEAS).move_to([4.7, 1.4, 0])))
+        t.at("a cheap one", FadeIn(b[5]), FadeIn(tex(r"\sigma = 8^\circ", size=58, color=BAD).move_to([4.7, .3, 0])))
         t.at("before you measured", FadeIn(T("known before", 4.7, -1.2, 40, GREY_B)))
 
     def p_weight_6(self, t):
         self.show([], rt=.2)
         t.at("divide each residual", FadeIn(tex(r"\left(\frac{r_i}{\sigma_i}\right)^2", size=92, color=EST).move_to([-3.8, .7, 0])))
         t.at("how many sigmas", FadeIn(T("How many sigmas away?", -3.6, -1.4, 34)))
-        t.at("Three units", FadeIn(T("3 units away", 3.4, 1.8, 40, GREY_B)))
-        t.at("for a good sensor", FadeIn(tex(r"\frac{3}{0.5} = 6\,\sigma", size=66, color=RED).move_to([3.4, .5, 0])))
-        t.at("For the cheap one", FadeIn(tex(r"\frac{3}{2} = 1.5\,\sigma", size=66, color=GREEN).move_to([3.4, -1.3, 0])))
+        t.at("Sixteen degrees", FadeIn(T("16° away", 3.4, 1.8, 40, GREY_B)))
+        t.at("for a good sensor", FadeIn(tex(r"\frac{16}{2} = 8\,\sigma", size=66, color=RED).move_to([3.4, .5, 0])))
+        t.at("For the cheap one", FadeIn(tex(r"\frac{16}{8} = 2\,\sigma", size=66, color=GREEN).move_to([3.4, -1.3, 0])))
 
     def p_weight_7(self, t):
         self.show([], rt=.2)
@@ -624,11 +635,11 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_weight_8(self, t):
         m, P = self.bad((A0, B0), GREY_B)
-        b = self.sig_bars(P, [.5] * 6 + [2, .5])
-        self.show([FadeIn(m), FadeIn(b), FadeIn(DashedVMobject(self.ln(P, AB, BB, RED, x0=.6), 30))], rt=.4)
+        b = self.sig_bars(P, [2] * 5 + [8, 2])
+        self.show([FadeIn(m), FadeIn(b), FadeIn(DashedVMobject(self.ln(P, AB, BB, RED, x1=7.4), 30))], rt=.4)
         t.go("the slope is")
-        self.play(FadeIn(self.ln(P, AW, BW, x0=.3)), run_time=.6)
-        self.play(FadeIn(T("slope", 4.7, 2.0, 40, GREY_B)), FadeIn(T("unweighted 0.85", 4.7, 1.2, 34, RED)), FadeIn(T("weighted 0.73", 4.7, .4, 34, EST)), FadeIn(T("before 0.67", 4.7, -.4, 34, GREY_B)), run_time=.5)
+        self.play(FadeIn(self.ln(P, AW, BW)), run_time=.6)
+        self.play(FadeIn(T("slope", 4.7, 2.0, 40, GREY_B)), FadeIn(T("unweighted 7.4", 4.7, 1.2, 34, RED)), FadeIn(T("weighted 6.3", 4.7, .4, 34, EST)), FadeIn(T("before 6.0", 4.7, -.4, 34, GREY_B)), run_time=.5)
 
     def p_weight_9(self, t):
         self.show([HD("Gauss, 1809")], rt=.4)
@@ -649,27 +660,27 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ 5 - the cloud
     def p_cloud_1(self, t):
-        m, P = self.marble(line=(A0, B0))
+        m, P = self.turning(line=(A0, B0))
         self.show([FadeIn(m)], rt=.4)
-        t.at("our a and b have errors", FadeIn(tex(r"a = 0 \pm\;?", size=64, color=EST).move_to([4.6, 1.2, 0])), FadeIn(tex(r"b = \tfrac23 \pm\;?", size=64, color=EST).move_to([4.6, .1, 0])))
+        t.at("our a and b have errors", FadeIn(tex(r"a = 6 \pm\;?", size=64, color=EST).move_to([4.6, 1.2, 0])), FadeIn(tex(r"b = 6 \pm\;?", size=64, color=EST).move_to([4.6, .1, 0])))
 
     def ab_chart(self):
-        g, P = self.chart((-6.0, -2.4), 6.2, 4.6, (-1.3, 1.3), (.42, .92))
-        o = P(0, 2 / 3)
-        g = VGroup(Line(P(-1.3, 2 / 3), P(1.3, 2 / 3), color=GREY_B, stroke_width=4), Line(P(0, .42), P(0, .92), color=GREY_B, stroke_width=4),
-                   txt("a", 44, GREY_B).move_to(P(1.3, 2 / 3) + .3 * RIGHT), txt("b", 44, GREY_B).move_to(P(0, .92) + .3 * UP))
+        g, P = self.chart((-6.0, -2.4), 6.2, 4.6, (1.8, 10.2), (4.8, 7.2))
+        o = P(6, 6)
+        g = VGroup(Line(P(1.8, 6), P(10.2, 6), color=GREY_B, stroke_width=4), Line(P(6, 4.8), P(6, 7.2), color=GREY_B, stroke_width=4),
+                   txt("a", 44, GREY_B).move_to(P(10.2, 6) + .3 * RIGHT), txt("b", 44, GREY_B).move_to(P(6, 7.2) + .3 * UP))
         return g, P, o
 
     def small_fit(self, k):
-        g, P = self.chart((2.0, -1.8), 4.4, 3.4, (0, 9), (0, 7))
-        y = 2 / 3 * XM + _v[k]
-        return VGroup(g, *[Dot(P(a, max(0, b)), radius=.09, color=MEAS) for a, b in zip(XM, y)], self.ln(P, *AB400[k], x1=8.8, sw=5))
+        g, P = self.chart((2.0, -1.8), 4.4, 3.4, (0, 7), (0, 52))
+        y = 6 + 6 * TM + _v[k]
+        return VGroup(g, *[Dot(P(a, max(0, b)), radius=.09, color=MEAS) for a, b in zip(TM, y)], self.ln(P, *AB400[k], x1=6.8, sw=5))
 
     def p_cloud_2(self, t):
         g, P, o = self.ab_chart()
         self.show([], rt=.2)
-        t.at("what the truth is", FadeIn(tex(r"\text{truth: } a = 0,\; b = \tfrac23", size=52, color=TRUTH).move_to([3.9, 2.4, 0])))
-        t.at("eight measurements", FadeIn(s := self.small_fit(0)))
+        t.at("what the truth is", FadeIn(tex(r"\text{truth: } a = 6,\; b = 6", size=52, color=TRUTH).move_to([3.9, 2.4, 0])))
+        t.at("seven measurements", FadeIn(s := self.small_fit(0)))
         t.at("one point in this picture", FadeIn(g), FadeIn(Dot(P(*AB400[0]), radius=.11, color=CLOUD)))
         t.at("with new noise", FadeOut(s), FadeIn(self.small_fit(1)), FadeIn(Dot(P(*AB400[1]), radius=.11, color=CLOUD)))
 
@@ -680,7 +691,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("What shape", FadeIn(T("Which shape?", 4.0, .2, 50, EST)))
 
     def ab_cloud(self, P, sel=slice(None)):
-        m = VGroup(*[Dot(P(a, b), radius=.05, color=CLOUD, fill_opacity=.85) for a, b in AB400[sel] if abs(a) < 1.3 and .42 < b < .92])
+        m = VGroup(*[Dot(P(a, b), radius=.05, color=CLOUD, fill_opacity=.85) for a, b in AB400[sel] if 1.8 < a < 10.2 and 4.8 < b < 7.2])
         m.audit_ok = True
         return m
 
@@ -691,17 +702,17 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.play(LaggedStart(*[FadeIn(d) for d in c], lag_ratio=.005), run_time=1.8)
         t.at("starts too high", FadeIn(T("a too large", 4.0, 1.4, 48, RED)))
         t.at("its slope is almost", FadeIn(T("b too small", 4.0, .5, 48, RED)))
-        t.at("go hand in hand", FadeIn(Ellipse(width=2.6, height=1.2, color=EST, stroke_width=6).rotate(-.72).move_to(P(.62, .55))))
+        t.at("go hand in hand", FadeIn(Ellipse(width=2.6, height=1.2, color=EST, stroke_width=6).rotate(-.72).move_to(P(8.0, 5.45))))
 
     def p_cloud_5(self, t):
-        m, P = self.marble()
+        m, P = self.turning()
         self.show([FadeIn(m)], rt=.4)
         a = ValueTracker(B0)
-        L = always_redraw(lambda: self.ln(P, 3 - 4.5 * a.get_value(), a.get_value(), x0=0, x1=8.6))
-        t.at("the middle of the points", FadeIn(L), FadeIn(Triangle(color=EST, fill_color=EST, fill_opacity=1).scale(.22).move_to(P(4.5, 3) + .32 * DOWN)))
-        t.at("starts too high", a.animate.set_value(.42), rt=1)
+        L = always_redraw(lambda: self.ln(P, 24 - 3 * a.get_value(), a.get_value(), x0=0, x1=8.0))
+        t.at("the middle of the points", FadeIn(L), FadeIn(Triangle(color=EST, fill_color=EST, fill_opacity=1).scale(.22).move_to(P(3, 24) + .32 * DOWN)))
+        t.at("starts too high", a.animate.set_value(3.4), rt=1)
         t.at("it must climb less", FadeIn(T("a up,  b down", 4.7, 1.2, 42, RED)))
-        t.at("like a seesaw", FadeIn(T("a seesaw", 4.7, .1, 46, EST)), a.animate.set_value(.66), rt=1.2)
+        t.at("like a seesaw", FadeIn(T("a seesaw", 4.7, .1, 46, EST)), a.animate.set_value(6), rt=1.2)
         self.stop(L)
 
     def p_cloud_6(self, t):
@@ -768,7 +779,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         g, P, o = self.ab_chart()
         a = VGroup(g, self.ab_cloud(P)).scale(.72).move_to([-3.7, .2, 0])
         self.show([FadeIn(a)], rt=.4)
-        t.at("minus zero point nine", FadeIn(tex(r"\rho \approx -0.9", size=60, color=EST).move_to([-3.7, -2.5, 0])))
+        t.at("minus zero point eight", FadeIn(tex(r"\rho \approx -0.8", size=60, color=EST).move_to([-3.7, -2.5, 0])))
         t.at("Real orbits", FadeIn(self.sats_pic((3.6, .4), 1.0)), FadeIn(Circle(1.7, color=VC, stroke_width=5).move_to([3.6, .4, 0])))
         t.at("The drag depends on the height", FadeIn(T("size of the orbit", 3.6, 2.5, 36, VC)), FadeIn(T("and drag: linked", 3.6, -1.9, 36, RED)))
 
@@ -1063,44 +1074,44 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ 9 - digits
     def p_digits_1(self, t):
-        m, P = self.marble(line=(A0, B0))
+        m, P = self.turning(line=(A0, B0))
         self.show([FadeIn(m)], rt=.4)
         t.at("a trap", FadeIn(T("the trap", 4.7, 1.0, 50, RED)), FadeIn(T("is in here:", 4.7, .2, 40, GREY_A)), FadeIn(tex(r"\mathbf H^T\mathbf H", size=80, color=RED).move_to([4.7, -.9, 0])))
 
     def p_digits_2(self, t):
-        m, P = self.marble()
+        m, P = self.turning()
         self.show([FadeIn(m)], rt=.4)
-        t.at("We take them as seconds", FadeIn(T("x: seconds on a clock", 4.5, 2.2, 30)))
-        t.at("It shows", LaggedStart(*[FadeIn(self.mono(f"100 000 00{k}", 4.7, 1.2 - .75 * (k - 1), 36, MEAS)) for k in (1, 2, 3)], lag_ratio=.9), rt=3.4)
+        t.at("from a clock on board", FadeIn(T("t: seconds on a clock", 4.5, 2.2, 30)))
+        t.at("It shows", LaggedStart(*[FadeIn(self.mono(f"150 000 00{k}", 4.7, 1.2 - .75 * k, 36, MEAS)) for k in (0, 1, 2)], lag_ratio=.9), rt=3.4)
         t.do(FadeIn(self.mono("…", 4.7, -1.1, 36, MEAS)), rt=.3)
 
     def p_digits_3(self, t):
         self.show([], rt=.2)
-        t.at("the slope must still be", FadeIn(tex(r"\text{slope} = \tfrac23 = 0.667\;?", size=90, color=EST).move_to([0, .3, 0])))
+        t.at("the slope must still be", FadeIn(tex(r"\text{slope} = 6\;?", size=90, color=EST).move_to([0, .3, 0])))
 
     def p_digits_4(self, t):
         self.show([HD("normal equations, double precision")], rt=.4)
-        t.at("zero point five eight", FadeIn(self.mono("slope = 0.583", 0, .5, 66, RED)))
+        t.at("nine point two", FadeIn(self.mono("slope = 9.19", 0, .5, 66, RED)))
         t.at("No error, no warning", FadeIn(T("no error, no warning", 0, -.9, 46, GREY_A)))
 
     def num17(self, tail, y, c):
-        a = self.mono("80 000 007 200 000 ", 0, 0, 52)
+        a = self.mono("157 500 006 300 000 ", 0, 0, 52)
         b = self.mono(tail, 0, 0, 52, c)
         return VGroup(a, b).arrange(RIGHT, buff=.35).move_to([.6, y, 0])
 
     def p_digits_5(self, t):
         self.show([], rt=.2)
-        t.at("the sum of all x squared", FadeIn(tex(r"\textstyle\sum x^2 =", size=64).move_to([-4.6, 2.2, 0])))
-        t.at("seventeen digits", FadeIn(self.num17("204", 1.1, EST)))
-        t.at("the last three", FadeIn(T("the marble", 4.6, 2.0, 38, EST)))
+        t.at("the sum of all times squared", FadeIn(tex(r"\textstyle\sum t^2 =", size=64).move_to([-4.6, 2.2, 0])))
+        t.at("eighteen digits", FadeIn(self.num17("091", 1.1, EST)))
+        t.at("the last two", FadeIn(T("our satellite", 4.6, 2.0, 38, EST)))
         t.at("about sixteen digits", FadeIn(T("the computer keeps about 16 digits", 0, -.2, 42, GREY_A)))
-        t.at("it stores", FadeIn(self.num17("208", -1.5, RED)))
+        t.at("it stores", FadeIn(self.num17("064", -1.5, RED)))
 
     def p_digits_6(self, t):
         self.show([], rt=.2)
-        t.at("subtract two giants", FadeIn(tex(r"8\textstyle\sum x^2 - \left(\sum x\right)^2", size=76).move_to([0, 1.8, 0])), FadeIn(T("giant  −  giant", 0, .8, 42, GREY_B)))
-        t.at("It should be", FadeIn(T("exact:  336", 0, -.2, 50, GREEN)))
-        t.at("The computer gets", FadeIn(T("computer:  384", 0, -1.1, 50, RED)))
+        t.at("subtract two giants", FadeIn(tex(r"7\textstyle\sum t^2 - \left(\sum t\right)^2", size=76).move_to([0, 1.8, 0])), FadeIn(T("giant  −  giant", 0, .8, 42, GREY_B)))
+        t.at("It should be", FadeIn(T("exact:  196", 0, -.2, 50, GREEN)))
+        t.at("The computer gets", FadeIn(T("computer:  128", 0, -1.1, 50, RED)))
         t.at("it gets zero", FadeIn(T("clock at 200 million:  0", 0, -2.2, 46, RED)))
 
     def p_digits_7(self, t):
@@ -1145,8 +1156,8 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_digits_12(self, t):
         self.show([HD("same clock, same 16 digits")], rt=.4)
         t.go("It says")
-        self.play(FadeIn(T("normal equations", -3.2, .8, 42, GREY_A)), FadeIn(self.mono("0.583", 3.0, .8, 60, RED)), run_time=.5)
-        self.play(FadeIn(T("QR", -3.2, -.7, 48, GREY_A)), FadeIn(self.mono("0.667", 3.0, -.7, 60, GREEN)), run_time=.5)
+        self.play(FadeIn(T("normal equations", -3.2, .8, 42, GREY_A)), FadeIn(self.mono("9.19", 3.0, .8, 60, RED)), run_time=.5)
+        self.play(FadeIn(T("QR", -3.2, -.7, 48, GREY_A)), FadeIn(self.mono("6.00", 3.0, -.7, 60, GREEN)), run_time=.5)
 
     def p_digits_13(self, t):
         self.show([], rt=.2)
@@ -1156,7 +1167,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_digits_14(self, t):
         self.show([], rt=.2)
-        t.at("from the first measurement", FadeIn(self.mono("100 000 003", -3.3, 1.2, 44, GREY_A)), FadeIn(arrow2([-.9, 1.2, 0], [.9, 1.2, 0], EST)), FadeIn(self.mono("3 s", 3.0, 1.2, 50, GREEN)))
+        t.at("from the first measurement", FadeIn(self.mono("150 000 003", -3.3, 1.2, 44, GREY_A)), FadeIn(arrow2([-.9, 1.2, 0], [.9, 1.2, 0], EST)), FadeIn(self.mono("3 s", 3.0, 1.2, 50, GREEN)))
         t.at("choose units", FadeIn(self.mono("7 000 000 m", -3.3, -.1, 44, GREY_A)), FadeIn(arrow2([-.9, -.1, 0], [.9, -.1, 0], EST)), FadeIn(self.mono("7.0 (10³ km)", 3.5, -.1, 42, GREEN)))
         t.at("This is called scaling", FadeIn(T("scaling: a good habit, but no cure", 0, -1.8, 46, VEC)))
 
@@ -1260,7 +1271,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ recap
     def p_recap_1(self, t):
-        m, P = self.marble(line=(A0, B0))
+        m, P = self.turning(line=(A0, B0))
         self.show([FadeIn(m)], rt=.4)
         t.at("true values plus noise", FadeIn(tex(r"\mathbf y = \mathbf H\mathbf x + \mathbf v", size=62).move_to([4.6, 1.6, 0])))
         t.at("make the squared residuals", FadeIn(self.sqs(P, A0, B0)), FadeIn(T("smallest squares", 4.6, .2, 34, RED)))
