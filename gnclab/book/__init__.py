@@ -1,6 +1,6 @@
 """Printable course textbook (maintainers).
 
-Builds two PDFs from the course sources, so the book never drifts from the
+Builds these PDFs from the course sources, so the book never drifts from the
 course:
 
 * ``ADCS-GNC-Textbook.pdf``: one chapter per module. A chapter starts with
@@ -17,12 +17,14 @@ course:
   checks, interview key points and reference code are never printed (the
   course checks those with ``gnclab derive``, ``gnclab check`` and
   ``gnclab exam``).
+* ``ADCS-GNC-Textbook-Cover-KDP.pdf`` and ``-Cover-Lulu.pdf``: the soft cover
+  of the textbook (back, spine, front), see ``gnclab/book/cover.py``.
 
 All problems are drill problems with fixed seeds (``gnclab/book/practice.py``
 for the learning steps), so every build prints the same numbers and the
 answer booklet matches the book.
 
-Both PDFs are print-ready for a bound book (print on demand): DIN A4 pages
+The book and the booklet are print-ready for a bound book (print on demand): DIN A4 pages
 (``--trim 17x24`` for the smaller European textbook format), a wide inner
 (gutter) margin, all text at least 12.7 mm from the edge, no bleed, chapters on right-hand pages,
 running heads, a contents list, an index of the glossary terms, black links,
@@ -1417,6 +1419,21 @@ def check_pdf(pdf: Path, trim: Trim) -> list[str]:
         if abs(float(w) - want[0]) > 1 or abs(float(h) - want[1]) > 1:
             problems.append(f"page {page}: {w} x {h} pt, not {want[0]:.0f} x {want[1]:.0f} pt")
             break
+    return problems + font_problems(pdf)
+
+
+def pdf_pages(pdf: Path) -> int | None:
+    """Page count of a PDF (None without poppler-utils)."""
+    if not shutil.which("pdfinfo"):
+        return None
+    info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout
+    m = re.search(r"^Pages:\s+(\d+)", info, re.M)
+    return int(m.group(1)) if m else None
+
+
+def font_problems(pdf: Path) -> list[str]:
+    """Fonts that are not embedded, or bitmap (Type 3) fonts."""
+    problems: list[str] = []
     fonts = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True).stdout
     for row in fonts.splitlines()[2:]:
         cols = row.split()
@@ -1430,7 +1447,9 @@ def check_pdf(pdf: Path, trim: Trim) -> list[str]:
 
 def build(out_dir: Path, *, pdf: bool = True, figures: bool = True,
           modules: list[str] | None = None, trim: str = DEFAULT_TRIM) -> list[Path]:
-    """Write the book and the answer booklet (Markdown, and PDF if ``pdf``)."""
+    """Write the book and the answer booklet (Markdown; PDF and the covers if ``pdf``)."""
+    from gnclab.book import cover   # here, so that python -m gnclab.book.cover runs cleanly
+
     page = TRIMS[trim]
     out_dir = Path(out_dir).resolve()   # pandoc and XeLaTeX run inside out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1449,4 +1468,10 @@ def build(out_dir: Path, *, pdf: bool = True, figures: bool = True,
             if problems and not problems[0].endswith("print check skipped"):
                 raise RuntimeError(f"{path.name} is not print-ready: " + "; ".join(problems))
         written += pdfs
+        pages = pdf_pages(pdfs[0])
+        if pages:    # the spine width needs the page count
+            chapters = [m.title for m in content.MODULES.values()]
+            written += [cover.build_cover(out_dir, BOOK_NAME, page, printer, pages, TITLE,
+                                          SUBTITLE, chapters)
+                        for printer in cover.PRINTERS.values()]
     return written

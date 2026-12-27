@@ -174,6 +174,7 @@ def test_relative_output_folder(tmp_path, monkeypatch):
 
     monkeypatch.setattr(book, "_latex_pdf", latex_pdf)
     monkeypatch.setattr(book, "check_pdf", lambda *_a: [])
+    monkeypatch.setattr(book, "pdf_pages", lambda *_a: None)    # no PDF: no cover
     monkeypatch.chdir(tmp_path)
     book.build(book.Path("build/book"), figures=False, modules=["m01"])
     assert calls and all(md.is_absolute() and md.exists() for md in calls)
@@ -407,3 +408,79 @@ def test_book_says_why_and_has_a_learning_record(indexed_text, book_text):
 def test_num_ranges():
     assert book._num_ranges(["1.3", "1.4", "1.5", "1.9"]) == "1.3–1.5, 1.9"
     assert book._num_ranges(["2.1"]) == "2.1"
+
+
+# --------------------------------------------------------------------------
+# Cover (gnclab/book/cover.py)
+
+def _covers():
+    from gnclab.book import cover
+
+    return cover, [cover.Cover(t.width, t.height, p.spine(346), p.bleed)
+                   for t in book.TRIMS.values() for p in cover.PRINTERS.values()]
+
+
+def test_cover_size_follows_the_printers_rules():
+    """346 pages: KDP 346 x 0.002252 in, Lulu 346 / 17.48 + 1.524 mm; bleed 0.125 in."""
+    cover, _ = _covers()
+    kdp, lulu = cover.PRINTERS["KDP"], cover.PRINTERS["Lulu"]
+    assert kdp.spine(346) == pytest.approx(19.79, abs=0.01)
+    assert lulu.spine(346) == pytest.approx(21.32, abs=0.01)
+    c = cover.Cover(210, 297, kdp.spine(346), kdp.bleed)
+    assert c.width == pytest.approx(2 * 210 + 19.79 + 6.35, abs=0.01)
+    assert c.height == pytest.approx(297 + 6.35)
+
+
+def test_cover_art_is_physically_right():
+    """Every line keeps |h| and the energy; the tumble does too, and closes."""
+    import numpy as np
+
+    cover, _ = _covers()
+
+    def energy(h):
+        return (h ** 2 / cover.INERTIA).sum(axis=1)
+
+    for _, pts in cover.momentum_paths():
+        assert np.allclose(np.linalg.norm(pts, axis=1), 1.0)
+        assert np.ptp(energy(pts)) < 1e-9
+    dots = cover.tumble()
+    assert np.allclose(np.linalg.norm(dots, axis=1), 1.0, atol=1e-4)
+    assert np.ptp(energy(dots)) < 1e-4
+    gaps = np.linalg.norm(np.diff(np.vstack([dots, dots[:1]]), axis=0), axis=1)
+    assert gaps.max() < 0.35 and gaps.min() < 0.02      # closed; dots crowd at the slow part
+
+
+def test_cover_prints_in_cmyk_within_the_ink_limit():
+    """CMYK only (KDP: do not mix colour spaces), at most 270 % ink (Lulu), no transparency."""
+    import re
+
+    cover, covers = _covers()
+    assert all(sum(ink) <= cover.MAX_INK for ink in cover.COLOURS.values())
+    ops = cover.artwork(covers[0]).ops
+    assert not re.search(r"\b(rg|RG|g|G|gs|sh|Do)\b", " ".join(ops))
+    widths = [float(m) for m in re.findall(r"K ([\d.]+) w", " ".join(ops))]
+    assert min(widths) * 72 / 25.4 >= 0.6               # thin light lines fill in on dark ink
+
+
+def test_cover_keeps_the_spine_and_the_barcode_area_free():
+    cover, covers = _covers()
+    for c in covers:
+        x, _, r = (v * c.scale for v in cover.FRONT_SPHERE)
+        assert x - r > 3.2                              # the spine may shift
+        x, _, r = (v * c.scale for v in cover.BACK_SPHERE)
+        assert x + r < c.trim_width - cover.BARCODE[0] - 6.4
+
+
+def test_cover_text():
+    cover, covers = _covers()
+    titles = [m.title for m in content.MODULES.values()]
+    tex = cover.cover_tex(covers[0], book.TITLE, book.SUBTITLE, titles, "art.pdf")
+    for title in titles:
+        assert title.replace("&", r"\&") in tex
+    assert "Dynamics" in tex and "TrimBox" in tex
+    printed = _norm(tex)
+    for module in content.MODULES.values():
+        for d in module.derivations.values():
+            assert _norm(d.target) not in printed, d.id
+    assert r"\rotatebox" not in cover.cover_tex(covers[0], book.TITLE, book.SUBTITLE, titles,
+                                                "art.pdf", spine_text=False)

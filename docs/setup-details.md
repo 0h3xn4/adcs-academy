@@ -124,6 +124,13 @@ python -m gnclab.book
 This needs pandoc, XeLaTeX and the TeX Gyre fonts. `--trim 17x24` makes a
 book of 17 × 24 cm instead of A4.
 
+It also writes the cover for Amazon KDP and Lulu. For another printer, take
+the spine width and the bleed (both in mm) from its cover calculator:
+
+```bash
+python -m gnclab.book.cover --pages 346 --spine 20.5 --bleed 5
+```
+
 ## Update from a very old version
 
 <details>

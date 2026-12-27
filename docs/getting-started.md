@@ -169,6 +169,9 @@ ready to print on A4. Download it from the
 - `ADCS-GNC-Textbook.pdf`: the book.
 - `ADCS-GNC-Textbook-Answers.pdf`: the answers, in a separate file so that
   you do not see them by accident.
+- `ADCS-GNC-Textbook-Cover-KDP.pdf` or `ADCS-GNC-Textbook-Cover-Lulu.pdf`:
+  the cover (front, spine and back), if you order a soft cover book from
+  Amazon KDP or Lulu.
 
 You can also [build the book yourself](setup-details.md#build-the-textbook).
 
