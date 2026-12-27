@@ -1,8 +1,8 @@
 """Lecture videos in the home screen (tab "Lectures").
 
-The videos are the assets of the ``media`` release of the lectures
-repository (``mNN-LN.mp4``, ``.vtt`` subtitles, ``.jpg`` poster, ``.json``
-details), the same files as in the Android app. ``h01`` is the hardware
+The videos are the assets of the ``videos`` release of this repository
+(``mNN-LN.mp4``, ``.vtt`` subtitles, ``.jpg`` poster, ``.json`` details),
+the same files as in the Android app. ``h01`` is the hardware
 series: one video for each drone lab, after two that prepare them. The home screen streams a
 video from GitHub, or plays a copy that the learner downloaded for offline
 use. Downloads and the small files (subtitles, chapters) are kept in
@@ -85,7 +85,7 @@ def _fresh(path: Path) -> bool:
 
 
 def _cached(name: str, fetch=_get) -> Path:
-    """The file ``name`` of the media release, from the cache or GitHub."""
+    """The file ``name`` of the videos release, from the cache or GitHub."""
     path = folder() / name
     if not _fresh(path):
         try:

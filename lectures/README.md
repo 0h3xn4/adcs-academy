@@ -16,10 +16,16 @@ uses `gnclab/lecture_anim.py`. Next to each scene:
 - `LN_<slug>.sources.md`: every technical claim with its source.
 - `LN_<slug>.verification.md`: the independent check of those claims.
 
-The videos are published in the separate repository
-[`gnclab-lectures`](https://github.com/0h3xn4/gnclab-lectures): as files on its
-`media` release and inside the Android app ADCS Academy. This keeps the
-course repository small.
+The finished videos are files of the release
+[`videos`](https://github.com/0h3xn4/adcs-gnc-self-study/releases/tag/videos)
+of this repository. They are not part of its git history, so a clone stays
+small. The Android app ADCS Academy has them inside.
+
+The render jobs and the Android app are in the repository
+[`gnclab-lectures`](https://github.com/0h3xn4/gnclab-lectures). A render writes
+to its `media` release; the workflow `.github/workflows/videos.yml` here copies
+each new version. It runs every few hours. To copy a new video at once, start
+it by hand (Actions, "videos", "Run workflow").
 
 ## Verification records
 

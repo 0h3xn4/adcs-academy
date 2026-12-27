@@ -16,9 +16,6 @@ name: videos
 #
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:
-  push:
-    branches: [claude/project-thread-8wir7c]
-    paths: [.github/workflows/videos.yml]
   workflow_dispatch:
   schedule:
     - cron: "23 * * * *"
@@ -32,6 +29,7 @@ concurrency:
 
 jobs:
   copy:
+    if: github.ref == 'refs/heads/main'
     timeout-minutes: 60
     runs-on: ubuntu-latest
     permissions:
