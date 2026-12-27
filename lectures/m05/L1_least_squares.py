@@ -345,10 +345,10 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_spin_2(self, t):
         m, P = self.turning()
         self.show([FadeIn(m[0])], rt=.4)
-        t.at("at second zero", FadeIn(T("t", 3.6, 2.6, 40, GREY_B)), *[FadeIn(T(str(k), 3.6, 1.9 - .68 * k, 40)) for k in range(7)])
-        t.at("the angles, in degrees", FadeIn(T("angle", 5.0, 2.6, 40, MEAS)), rt=.4)
+        t.at("at second zero", FadeIn(T("t", 3.6, 2.4, 40, GREY_B)), *[FadeIn(T(str(k), 3.6, 1.7 - .68 * k, 40)) for k in range(7)])
+        t.at("the angles, in degrees", FadeIn(T("angle", 5.0, 2.4, 40, MEAS)), rt=.4)
         for k, w in enumerate(("Five", "eleven", "nineteen", "twenty five", "thirty three", "thirty four", "forty one")):
-            t.at(w, FadeIn(T(f"{YM[k]:.0f}°", 5.0, 1.9 - .68 * k, 40, MEAS)), FadeIn(m[1][k]), rt=.35)
+            t.at(w, FadeIn(T(f"{YM[k]:.0f}°", 5.0, 1.7 - .68 * k, 40, MEAS)), FadeIn(m[1][k]), rt=.35)
 
     def p_spin_3(self, t):
         m, P = self.turning()

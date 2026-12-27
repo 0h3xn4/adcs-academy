@@ -760,8 +760,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_slew_2(self, t):
         g = self.table3([("angle", "80°", "± 5°"), ("rate", "−4 °/s", "± 0.5 °/s"), ("braking", "0.1 °/s²", "± 0.05 °/s²")])
-        self.show([], rt=.2)
-        t.at("The angle to the star", *[FadeIn(r[0]) for r in g])
+        self.show([FadeIn(r[0]) for r in g], rt=.5)
         t.at("eighty degrees", FadeIn(g[0][1:]))
         t.at("Four degrees per second", FadeIn(g[1][1:]))
         t.at("one tenth of a degree", FadeIn(g[2][1:]))
