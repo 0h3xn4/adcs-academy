@@ -142,6 +142,7 @@ PY
 cd "$COURSE"
 "./.adcs-academy/bin/$NEW_COMMAND" lessons | tee "$WORK/lessons.txt"
 grep -q "up to date" "$WORK/lessons.txt" || fail "notebooks count as changed"
-"./.adcs-academy/bin/$NEW_COMMAND" status | tee "$WORK/status.txt" | head -20
+"./.adcs-academy/bin/$NEW_COMMAND" status > "$WORK/status.txt"
+head -n 8 "$WORK/status.txt"
 "./.adcs-academy/bin/$NEW_COMMAND" goal | grep 95 || fail "the weekly goal is lost"
 echo "ALL OK: one app, and everything of the learner is there"
