@@ -1,0 +1,1588 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.540
+It's morning in a control room.
+
+00:00:02.337 --> 00:00:06.617
+Yesterday, at the same time, somebody measured the position and the velocity
+
+00:00:06.657 --> 00:00:07.557
+of a satellite.
+
+00:00:08.097 --> 00:00:10.997
+It flies four hundred and twenty kilometres above the ground.
+
+00:00:11.597 --> 00:00:13.557
+Now you want to know where it is today.
+
+00:00:14.300 --> 00:00:16.240
+You have everything that you need.
+
+00:00:16.940 --> 00:00:20.200
+In Module three, you wrote a program for exactly this.
+
+00:00:20.970 --> 00:00:25.450
+You put in yesterday's position and velocity, you let it run for one day,
+
+00:00:26.030 --> 00:00:27.490
+and it gives you a new position.
+
+00:00:28.365 --> 00:00:32.110
+The orbit is a perfect circle, and the mathematics is correct.
+
+00:00:32.720 --> 00:00:37.720
+So you turn your antenna to this place in the sky, and you listen.
+
+00:00:38.727 --> 00:00:39.467
+And there's nothing.
+
+00:00:40.082 --> 00:00:41.266
+The satellite isn't there.
+
+00:00:41.992 --> 00:00:45.032
+It's more than eleven hundred kilometres away.
+
+00:00:45.883 --> 00:00:48.322
+That's farther than from Berlin to Paris.
+
+00:00:49.078 --> 00:00:51.218
+And your program had no bug.
+
+00:00:51.893 --> 00:00:53.103
+So what went wrong?
+
+00:00:56.233 --> 00:00:58.673
+The program solved the wrong problem.
+
+00:00:59.393 --> 00:01:01.973
+It took the Earth as one single point.
+
+00:01:02.633 --> 00:01:05.973
+But the real Earth is a little bit thicker at the equator,
+
+00:01:06.253 --> 00:01:09.073
+and the extra mass there also pulls.
+
+00:01:09.813 --> 00:01:13.993
+If you leave this out, you can't say where a satellite will be after a long time.
+
+00:01:14.600 --> 00:01:16.900
+In this module, we repair that.
+
+00:01:17.580 --> 00:01:21.940
+We add the forces that Module three left out, one after the other.
+
+00:01:22.674 --> 00:01:24.114
+The biggest one comes today.
+
+00:01:24.800 --> 00:01:28.033
+And with it comes a method that's so simple that you can use it for every other
+
+00:01:28.013 --> 00:01:28.853
+force as well.
+
+00:01:30.866 --> 00:01:33.720
+From before, you need the equation of two bodies,
+
+00:01:33.980 --> 00:01:36.160
+with the pull of mu over r squared.
+
+00:01:37.028 --> 00:01:38.848
+You need the state with its six numbers.
+
+00:01:39.409 --> 00:01:42.008
+And you need the frame that stands still among the stars.
+
+00:01:44.037 --> 00:01:46.577
+By the end, you will be able to do three things.
+
+00:01:47.327 --> 00:01:51.067
+Write the pull of the thick equator as the slope of one function.
+
+00:01:51.817 --> 00:01:55.845
+Let a computer fly the orbit, and know how far you can trust it.
+
+00:01:56.525 --> 00:02:00.105
+And name the two quantities that stay constant, even on the real Earth.
+
+00:02:02.120 --> 00:02:05.300
+Let's collect what pulls and pushes on a real satellite.
+
+00:02:05.890 --> 00:02:07.740
+First, the Earth isn't a perfect ball.
+
+00:02:08.630 --> 00:02:10.870
+Then there's still a little bit of air.
+
+00:02:11.540 --> 00:02:12.858
+The Sun and the Moon pull.
+
+00:02:13.478 --> 00:02:15.058
+The light of the Sun pushes.
+
+00:02:15.786 --> 00:02:18.686
+And if the satellite has an engine, that pushes too.
+
+00:02:19.460 --> 00:02:21.860
+Each of these is called a perturbation.
+
+00:02:22.431 --> 00:02:25.540
+The word means that something disturbs the ideal motion.
+
+00:02:26.173 --> 00:02:28.680
+The orbit is still almost an ellipse.
+
+00:02:29.500 --> 00:02:33.780
+But it's not exactly an ellipse any more, and the difference grows with time.
+
+00:02:34.450 --> 00:02:36.030
+Which one of them is the biggest?
+
+00:02:37.073 --> 00:02:40.913
+Take a satellite a few hundred kilometres above the ground, and make a guess.
+
+00:02:43.793 --> 00:02:46.213
+Close to the Earth, it's the shape of the Earth.
+
+00:02:46.783 --> 00:02:48.543
+The air comes second.
+
+00:02:49.193 --> 00:02:51.320
+But that order isn't fixed.
+
+00:02:51.908 --> 00:02:54.920
+In the last few turns, before a satellite burns up,
+
+00:02:55.200 --> 00:02:57.680
+the air can become stronger than the shape.
+
+00:02:58.198 --> 00:03:02.115
+And far away from the Earth, the Sun, the Moon and the light are more
+
+00:03:02.115 --> 00:03:03.215
+important than both.
+
+00:03:03.686 --> 00:03:06.966
+So how far is the Earth from being a ball?
+
+00:03:08.046 --> 00:03:12.386
+Its radius at the equator is about twenty one kilometres larger than at the poles.
+
+00:03:13.096 --> 00:03:16.287
+In the picture, I've made this much bigger than it is.
+
+00:03:17.001 --> 00:03:20.808
+If I drew it to scale, you couldn't see any difference from a circle.
+
+00:03:21.460 --> 00:03:24.320
+Think of it as a ball that wears a belt.
+
+00:03:25.090 --> 00:03:28.970
+The belt lies around the equator, and it's made of rock and water.
+
+00:03:29.676 --> 00:03:32.916
+It's thin, but it goes all the way around the Earth.
+
+00:03:33.536 --> 00:03:36.336
+Twenty one kilometres out of more than six thousand.
+
+00:03:36.826 --> 00:03:39.386
+Why should a satellite care about something so small?
+
+00:03:42.433 --> 00:03:43.693
+Because it never stops.
+
+00:03:44.433 --> 00:03:47.213
+The belt pulls in every second, on every turn,
+
+00:03:47.533 --> 00:03:50.753
+and a low satellite makes more than fifteen turns per day.
+
+00:03:51.648 --> 00:03:55.168
+A tiny push that comes back again and again can add up to something large.
+
+00:03:55.770 --> 00:03:58.748
+After one day, we were eleven hundred kilometres off.
+
+00:03:59.306 --> 00:04:02.546
+To be honest, that number depends on where you start.
+
+00:04:03.206 --> 00:04:06.949
+In our example, the satellite starts above the equator.
+
+00:04:07.550 --> 00:04:12.650
+If I start the same circle farther north, the difference after one day is only about
+
+00:04:12.589 --> 00:04:13.850
+three hundred kilometres.
+
+00:04:14.710 --> 00:04:17.430
+But it's never small enough to forget.
+
+00:04:18.376 --> 00:04:20.856
+So the point is only the beginning.
+
+00:04:21.516 --> 00:04:25.416
+Close to the Earth, the largest correction is the thick equator,
+
+00:04:26.176 --> 00:04:27.896
+and the next one is the air.
+
+00:04:29.923 --> 00:04:31.343
+Now we have a list of forces.
+
+00:04:31.933 --> 00:04:33.618
+How do we get them into the orbit?
+
+00:04:34.492 --> 00:04:35.798
+The ellipse was a formula.
+
+00:04:36.332 --> 00:04:38.213
+Do we need a new formula for each force?
+
+00:04:41.233 --> 00:04:42.413
+There's a much simpler way.
+
+00:04:43.073 --> 00:04:44.549
+Go back to the equation of motion.
+
+00:04:45.415 --> 00:04:48.815
+The acceleration is minus mu over r cubed, times the arrow r.
+
+00:04:49.713 --> 00:04:52.393
+Now just add the other accelerations on the right side.
+
+00:04:52.893 --> 00:04:57.453
+The thick equator is one term, the air is one term, the Moon is one term.
+
+00:04:58.078 --> 00:04:58.578
+That's all.
+
+00:04:59.167 --> 00:05:04.667
+This is called Cowell's formulation, and in everyday language, Cowell's method.
+
+00:05:05.257 --> 00:05:08.217
+Philip Cowell used it more than one hundred years ago.
+
+00:05:08.997 --> 00:05:12.333
+He followed a small moon of Jupiter, step by step.
+
+00:05:12.820 --> 00:05:17.094
+And together with a colleague, he calculated when Halley's comet comes back.
+
+00:05:17.633 --> 00:05:22.013
+For the computer, we write it as six equations of first order, as we did before.
+
+00:05:22.783 --> 00:05:25.303
+The state is the position and the velocity.
+
+00:05:25.963 --> 00:05:27.755
+The position changes with the velocity.
+
+00:05:28.323 --> 00:05:31.277
+And the velocity changes with the sum of all accelerations.
+
+00:05:31.973 --> 00:05:34.853
+Look at how little you have to change in your program.
+
+00:05:35.393 --> 00:05:36.857
+The state stays the same.
+
+00:05:37.453 --> 00:05:39.002
+The solver stays the same.
+
+00:05:39.563 --> 00:05:42.535
+You only write one new function that takes a position,
+
+00:05:42.815 --> 00:05:44.555
+and gives back an acceleration.
+
+00:05:45.270 --> 00:05:47.310
+Then you put a plus sign in front of it.
+
+00:05:47.960 --> 00:05:50.500
+There's one rule that you must not forget.
+
+00:05:51.090 --> 00:05:55.750
+All of this happens in the frame that stands still, in E C I.
+
+00:05:56.682 --> 00:06:01.530
+If a force is easier to describe in the frame of the Earth, you compute it there,
+
+00:06:02.230 --> 00:06:06.390
+and then you turn the arrow back into E C I, before you add it.
+
+00:06:07.177 --> 00:06:08.557
+But isn't that a waste?
+
+00:06:09.597 --> 00:06:12.897
+The pull of the point is almost everything, and we know its solution.
+
+00:06:13.608 --> 00:06:17.148
+Why do we compute the whole motion again, and not only the small rest?
+
+00:06:20.140 --> 00:06:21.000
+You can do that.
+
+00:06:21.730 --> 00:06:24.270
+It's called Encke's method.
+
+00:06:24.950 --> 00:06:27.750
+You let the ellipse run along as a reference,
+
+00:06:28.190 --> 00:06:30.210
+and you only add up the small difference.
+
+00:06:31.065 --> 00:06:35.305
+When people had very little computing power, this was a big advantage.
+
+00:06:35.850 --> 00:06:41.203
+Today, a computer does the whole thing so quickly that the simple way is
+
+00:06:41.183 --> 00:06:42.423
+usually the better one.
+
+00:06:43.040 --> 00:06:44.940
+The simple way also has a price.
+
+00:06:45.765 --> 00:06:49.860
+The result is one path, for one satellite, from one starting point.
+
+00:06:50.355 --> 00:06:54.265
+If you change the start by a metre, you have to compute everything again.
+
+00:06:55.295 --> 00:06:57.995
+A formula can tell you why something happens.
+
+00:06:58.709 --> 00:07:00.409
+Steps only tell you what happens.
+
+00:07:00.836 --> 00:07:03.069
+In the next lecture, we'll need the why.
+
+00:07:04.330 --> 00:07:07.230
+So Cowell's method is one equation for everything.
+
+00:07:07.860 --> 00:07:10.869
+Take the pull of the point, add each other acceleration,
+
+00:07:10.949 --> 00:07:12.589
+and go forward step by step.
+
+00:07:14.740 --> 00:07:15.680
+Step by step.
+
+00:07:16.410 --> 00:07:20.370
+We've said that a few times now, but what does a computer really do there?
+
+00:07:21.489 --> 00:07:25.289
+It's worth a closer look, because this is the place where good equations
+
+00:07:25.309 --> 00:07:26.509
+give bad orbits.
+
+00:07:27.173 --> 00:07:29.393
+Let's take the easiest example from the book.
+
+00:07:30.333 --> 00:07:31.993
+A quantity starts at zero.
+
+00:07:33.122 --> 00:07:35.829
+Its rate of change is the cosine of the time.
+
+00:07:36.627 --> 00:07:38.969
+We want the value after half a second.
+
+00:07:39.596 --> 00:07:41.029
+Here we know the true answer.
+
+00:07:41.786 --> 00:07:45.889
+It's the sine of one half, and that's zero point four seven nine.
+
+00:07:46.660 --> 00:07:49.240
+Now we act as if we didn't know it.
+
+00:07:49.990 --> 00:07:52.750
+At the start, the rate is one.
+
+00:07:53.470 --> 00:07:57.310
+So we go straight forward with this rate, for the whole half second.
+
+00:07:57.730 --> 00:07:59.802
+We arrive at zero point five.
+
+00:08:00.543 --> 00:08:04.462
+That's too much, because the curve bends down, and we haven't noticed it.
+
+00:08:04.920 --> 00:08:07.040
+Next, we take five small steps.
+
+00:08:07.570 --> 00:08:11.364
+After each step, we look at the rate again, and we correct the direction.
+
+00:08:12.120 --> 00:08:14.780
+Now we arrive at zero point four eight five.
+
+00:08:15.393 --> 00:08:18.613
+It's still too much, but the error is almost four times smaller.
+
+00:08:19.443 --> 00:08:21.043
+So smaller steps are better.
+
+00:08:21.603 --> 00:08:23.689
+Why don't we simply take a billion of them?
+
+00:08:26.686 --> 00:08:27.686
+For two reasons.
+
+00:08:28.236 --> 00:08:30.299
+It takes much more time.
+
+00:08:31.035 --> 00:08:34.135
+And a computer keeps only a limited number of digits.
+
+00:08:34.876 --> 00:08:38.156
+Every step rounds a little bit, and after very many steps,
+
+00:08:38.296 --> 00:08:40.416
+these small errors add up as well.
+
+00:08:41.046 --> 00:08:43.957
+At some point, more steps don't help you any more.
+
+00:08:44.693 --> 00:08:47.353
+The better idea is to take cleverer steps.
+
+00:08:48.103 --> 00:08:50.783
+That's what the Runge Kutta method does.
+
+00:08:51.673 --> 00:08:54.452
+Before it moves, it looks at the rate in four places.
+
+00:08:55.045 --> 00:08:57.912
+At the start, twice in the middle, and at the end.
+
+00:08:58.372 --> 00:09:01.112
+Then it takes an average, and goes one step with that.
+
+00:09:01.666 --> 00:09:04.116
+How long may a step be for an orbit?
+
+00:09:05.136 --> 00:09:06.831
+There's an old rule of thumb.
+
+00:09:07.566 --> 00:09:11.941
+For a nearly circular orbit, take about one hundred steps for each turn.
+
+00:09:12.481 --> 00:09:15.601
+In a low orbit, that's about one step per minute.
+
+00:09:16.376 --> 00:09:18.476
+And here are real numbers.
+
+00:09:19.526 --> 00:09:23.385
+Two satellites called Landsat, about eight hundred kilometres high.
+
+00:09:24.106 --> 00:09:27.821
+With steps of one minute, the error was about forty seven metres.
+
+00:09:28.756 --> 00:09:32.494
+Now somebody is in a hurry, and takes steps of three minutes.
+
+00:09:33.253 --> 00:09:34.373
+How big is the error now?
+
+00:09:35.382 --> 00:09:36.241
+Three times bigger?
+
+00:09:39.480 --> 00:09:41.660
+It's nine hundred and thirty six metres.
+
+00:09:42.420 --> 00:09:46.989
+The steps are three times longer, but the error is twenty times larger.
+
+00:09:47.759 --> 00:09:51.959
+So a step that's only a bit too long doesn't make your orbit a bit worse.
+
+00:09:52.525 --> 00:09:53.441
+It can ruin it.
+
+00:09:54.035 --> 00:09:57.195
+And what about a long ellipse?
+
+00:09:58.500 --> 00:10:02.140
+Down at the lowest point, the satellite races around the Earth,
+
+00:10:02.620 --> 00:10:04.740
+and the direction of the pull changes quickly.
+
+00:10:05.530 --> 00:10:08.410
+Far out, it almost stands still for hours.
+
+00:10:09.150 --> 00:10:11.370
+One fixed step can't fit both.
+
+00:10:12.294 --> 00:10:15.694
+It's too long at the bottom, and it's a waste of time at the top.
+
+00:10:16.623 --> 00:10:19.243
+So the step decides how good your orbit is.
+
+00:10:19.993 --> 00:10:22.203
+For a circle, one step length is fine.
+
+00:10:22.903 --> 00:10:25.923
+For a long ellipse, the step has to change on the way.
+
+00:10:28.057 --> 00:10:31.237
+How can a program find the right step on its own?
+
+00:10:32.067 --> 00:10:33.565
+It doesn't know the true answer.
+
+00:10:34.178 --> 00:10:37.438
+So how should it know that its step was too long?
+
+00:10:40.494 --> 00:10:41.774
+There's a beautiful trick.
+
+00:10:42.274 --> 00:10:46.599
+The program makes each step twice, with two methods of different quality.
+
+00:10:47.214 --> 00:10:49.254
+Then it compares the two answers.
+
+00:10:49.844 --> 00:10:51.756
+If they agree, the step was fine.
+
+00:10:52.284 --> 00:10:56.593
+If they don't, the step was too long, and it tries again with a shorter one.
+
+00:10:57.134 --> 00:11:02.034
+Here's a satellite on a long ellipse, from five hundred up to thirty
+
+00:11:01.974 --> 00:11:03.314
+nine thousand kilometres.
+
+00:11:04.018 --> 00:11:06.378
+Each dot is one step of such a program.
+
+00:11:07.291 --> 00:11:09.811
+Near the Earth, it takes a step every few minutes.
+
+00:11:10.684 --> 00:11:13.304
+Far away, one step takes almost an hour.
+
+00:11:14.051 --> 00:11:15.411
+Nobody told it to do that.
+
+00:11:15.854 --> 00:11:19.674
+You only tell the program how close the two answers have to be.
+
+00:11:20.394 --> 00:11:23.234
+That's called a tolerance, and you give two of them.
+
+00:11:24.064 --> 00:11:27.191
+The relative tolerance is a share of the value itself.
+
+00:11:27.765 --> 00:11:30.331
+The absolute tolerance is a fixed amount.
+
+00:11:30.825 --> 00:11:34.962
+The error of each number may be as large as both together.
+
+00:11:35.660 --> 00:11:38.740
+Now comes the most common trap of this whole module.
+
+00:11:39.360 --> 00:11:43.279
+If you don't say anything, the solver in Python takes its own values.
+
+00:11:43.980 --> 00:11:46.887
+The relative tolerance is one part in a thousand.
+
+00:11:47.740 --> 00:11:49.007
+That sounds fine, doesn't it?
+
+00:11:49.807 --> 00:11:51.727
+Think about what it means for an orbit.
+
+00:11:52.320 --> 00:11:56.180
+Our satellite is about six thousand eight hundred kilometres away from the centre.
+
+00:11:56.840 --> 00:12:00.200
+One part in a thousand of that is almost seven kilometres.
+
+00:12:00.627 --> 00:12:04.957
+So in each single step, the solver is happy with an error of seven kilometres.
+
+00:12:05.570 --> 00:12:07.877
+And the next step starts from this wrong place.
+
+00:12:08.540 --> 00:12:09.620
+I've tried it.
+
+00:12:10.360 --> 00:12:13.360
+The orbit is a circle at four hundred and twenty kilometres,
+
+00:12:13.860 --> 00:12:16.100
+and there's no force except the pull of the point.
+
+00:12:16.791 --> 00:12:21.151
+After eighty minutes, the computed satellite is lower than one hundred kilometres.
+
+00:12:22.047 --> 00:12:25.067
+And after less than two and a half hours, it's under the ground.
+
+00:12:25.174 --> 00:12:26.334
+The equations were correct.
+
+00:12:27.004 --> 00:12:28.164
+The start was correct.
+
+00:12:28.854 --> 00:12:29.922
+There was no error message.
+
+00:12:30.541 --> 00:12:31.881
+Only the tolerance was wrong.
+
+00:12:32.441 --> 00:12:36.141
+So never use a solver for orbits without setting the tolerances yourself.
+
+00:12:36.674 --> 00:12:39.034
+The absolute tolerance has another trap.
+
+00:12:39.700 --> 00:12:43.554
+It's a number without a unit, so it takes the units of your state.
+
+00:12:44.314 --> 00:12:46.514
+If you work in metres, it means metres.
+
+00:12:47.202 --> 00:12:51.354
+If you work in kilometres, the same number is a thousand times more generous.
+
+00:12:52.222 --> 00:12:54.322
+And it counts for the velocity as well.
+
+00:12:55.037 --> 00:12:56.497
+So how small is small enough?
+
+00:12:57.237 --> 00:12:58.629
+I could give you two numbers now.
+
+00:12:59.247 --> 00:13:01.259
+But that wouldn't help you with your next orbit.
+
+00:13:01.955 --> 00:13:03.479
+How can you find out on your own?
+
+00:13:06.474 --> 00:13:07.834
+You can ask your program.
+
+00:13:08.392 --> 00:13:12.874
+Compute the orbit, and then compute it again, with both tolerances cut in half.
+
+00:13:13.828 --> 00:13:17.688
+If the end point moves by more than you can accept, you weren't there yet.
+
+00:13:18.462 --> 00:13:22.195
+And later in this lecture, you'll get a second test that's even better.
+
+00:13:23.250 --> 00:13:25.590
+So a good solver chooses its steps on its own.
+
+00:13:26.400 --> 00:13:27.880
+But you choose the tolerance.
+
+00:13:28.624 --> 00:13:33.104
+The default values are made for a quick look at some curve, and not for orbits.
+
+00:13:35.120 --> 00:13:38.300
+Now we need the new term itself, the pull of the belt.
+
+00:13:39.010 --> 00:13:43.530
+We could cut the belt into a million small pieces, and add a million small arrows.
+
+00:13:44.250 --> 00:13:45.066
+That would work.
+
+00:13:46.180 --> 00:13:50.800
+But there's a much more elegant way, and it's used everywhere in physics.
+
+00:13:50.987 --> 00:13:52.647
+Think of a map of the mountains.
+
+00:13:53.297 --> 00:13:56.707
+For each place, the map gives you one number, the height.
+
+00:13:57.496 --> 00:13:59.976
+From this single number, you can find an arrow.
+
+00:14:00.579 --> 00:14:03.277
+It points where the ground goes up most steeply.
+
+00:14:04.099 --> 00:14:06.499
+And its length tells you how steep it is.
+
+00:14:07.167 --> 00:14:09.679
+This arrow is called the gradient.
+
+00:14:10.367 --> 00:14:14.270
+In space, we have three directions, so it has three parts.
+
+00:14:14.999 --> 00:14:18.369
+How much does the number grow if you go a little bit along x?
+
+00:14:19.329 --> 00:14:20.121
+How much along y?
+
+00:14:21.399 --> 00:14:22.599
+How much along z?
+
+00:14:23.300 --> 00:14:24.840
+Gravity has such a map too.
+
+00:14:25.622 --> 00:14:29.600
+For each place around the Earth, there's one number, and it's called the potential.
+
+00:14:30.412 --> 00:14:33.072
+For a point, it's as simple as it can be.
+
+00:14:33.850 --> 00:14:35.170
+It's mu divided by r.
+
+00:14:36.062 --> 00:14:38.882
+And its gradient is the acceleration.
+
+00:14:39.486 --> 00:14:41.206
+Let's test that with real numbers.
+
+00:14:41.997 --> 00:14:46.310
+At a height of five hundred kilometres, mu over r is fifty seven point nine
+
+00:14:46.290 --> 00:14:47.150
+five one eight.
+
+00:14:47.697 --> 00:14:51.078
+One kilometre higher, it's fifty seven point nine four three four.
+
+00:14:51.937 --> 00:14:55.597
+So over one kilometre, it falls by zero point zero zero eight four.
+
+00:14:56.307 --> 00:14:59.527
+In metres, that's eight point four metres per second squared.
+
+00:15:00.187 --> 00:15:02.906
+And that's exactly the gravity of the Earth at this height.
+
+00:15:03.627 --> 00:15:07.647
+We've found the acceleration, and we only used two numbers from the map.
+
+00:15:08.237 --> 00:15:10.097
+The number is larger near the Earth.
+
+00:15:10.777 --> 00:15:14.297
+So the map has a high peak, with the Earth inside.
+
+00:15:14.937 --> 00:15:16.697
+But a ball rolls down a hill.
+
+00:15:17.397 --> 00:15:20.277
+Why does the satellite fall towards the peak?
+
+00:15:23.380 --> 00:15:24.920
+Because of a choice of sign.
+
+00:15:25.478 --> 00:15:29.480
+In this book and in our course, the potential is the energy of height
+
+00:15:29.880 --> 00:15:31.100
+with the opposite sign.
+
+00:15:31.918 --> 00:15:34.518
+So here, the force points uphill.
+
+00:15:35.210 --> 00:15:38.970
+Other books don't change the sign, and then the force points downhill.
+
+00:15:39.690 --> 00:15:40.550
+Both are correct.
+
+00:15:41.157 --> 00:15:44.817
+But if you mix them, your satellite flies away from the Earth.
+
+00:15:45.603 --> 00:15:48.123
+And why is one number better than an arrow?
+
+00:15:51.253 --> 00:15:53.093
+Because numbers are easy to add.
+
+00:15:53.763 --> 00:15:57.343
+For an Earth with a strange shape, each piece gives a number,
+
+00:15:57.743 --> 00:15:59.663
+and the potential is just the sum.
+
+00:16:00.353 --> 00:16:03.672
+You only have to think about directions once, at the very end,
+
+00:16:03.712 --> 00:16:04.812
+when you take the gradient.
+
+00:16:05.803 --> 00:16:09.043
+So the potential is a map with one number for each place.
+
+00:16:09.873 --> 00:16:12.273
+Its gradient is the acceleration.
+
+00:16:12.963 --> 00:16:16.174
+For the Earth as a point, the number is mu over r.
+
+00:16:18.183 --> 00:16:21.643
+Before we look at the formula, let's guess what it has to say.
+
+00:16:22.473 --> 00:16:25.933
+Imagine that you hang above the equator, and then above a pole.
+
+00:16:26.603 --> 00:16:28.575
+The distance to the centre is the same.
+
+00:16:29.293 --> 00:16:32.013
+Where does the thick Earth pull harder?
+
+00:16:35.173 --> 00:16:37.933
+Let's replace the belt by a ring of small weights,
+
+00:16:38.313 --> 00:16:41.453
+and we compare it with the same weight in one point at the centre.
+
+00:16:42.173 --> 00:16:45.165
+First, you're above the equator, in the plane of the ring.
+
+00:16:45.846 --> 00:16:48.426
+One side of the ring is closer to you than the centre.
+
+00:16:49.316 --> 00:16:50.825
+The other side is farther away.
+
+00:16:51.566 --> 00:16:54.126
+You might think that this cancels out.
+
+00:16:54.826 --> 00:16:57.330
+But gravity gets weaker with the square of the distance.
+
+00:16:58.156 --> 00:17:01.016
+So the close side wins more than the far side loses.
+
+00:17:01.745 --> 00:17:04.345
+If the ring reaches out to three tenths of your distance,
+
+00:17:04.325 --> 00:17:06.745
+it pulls seven percent harder than the point.
+
+00:17:07.400 --> 00:17:10.260
+Now go above the pole, and look down at the ring.
+
+00:17:10.943 --> 00:17:14.243
+Every single weight is farther away from you than the centre is.
+
+00:17:14.860 --> 00:17:18.555
+And every weight also pulls a bit to the side, and these parts cancel.
+
+00:17:19.340 --> 00:17:22.080
+So the ring pulls less than the point.
+
+00:17:22.780 --> 00:17:25.420
+In our example, it's twelve percent less.
+
+00:17:26.126 --> 00:17:28.166
+So the effect has two faces.
+
+00:17:28.956 --> 00:17:31.856
+Over the equator, the belt adds something to the pull,
+
+00:17:32.116 --> 00:17:34.696
+and the extra arrow points in, to the Earth.
+
+00:17:35.306 --> 00:17:37.346
+Over the poles, something is missing.
+
+00:17:37.876 --> 00:17:40.667
+We draw that as an extra arrow that points out.
+
+00:17:41.253 --> 00:17:44.313
+Here's the same picture, computed for the real Earth.
+
+00:17:44.993 --> 00:17:50.393
+Every arrow is only the extra part, so the pull of the point isn't in it.
+
+00:17:51.063 --> 00:17:52.843
+Over the equator, it points in.
+
+00:17:53.663 --> 00:17:56.963
+Over the poles, it points out, and it's twice as long.
+
+00:17:57.543 --> 00:17:59.123
+And in between, it turns.
+
+00:17:59.883 --> 00:18:00.603
+Wait a moment.
+
+00:18:01.336 --> 00:18:03.476
+If you stand on the ground at the North Pole,
+
+00:18:03.476 --> 00:18:05.996
+a scale shows more than at the equator.
+
+00:18:06.616 --> 00:18:08.916
+We've just said that gravity is weaker there.
+
+00:18:09.398 --> 00:18:10.518
+Is that a contradiction?
+
+00:18:13.646 --> 00:18:14.226
+It isn't.
+
+00:18:14.776 --> 00:18:18.743
+At the pole, you stand about twenty one kilometres closer to the centre,
+
+00:18:19.163 --> 00:18:21.463
+and that counts more than the missing part.
+
+00:18:22.239 --> 00:18:25.559
+And at the equator, the Earth also turns under you,
+
+00:18:25.959 --> 00:18:28.119
+and that takes a little from your weight.
+
+00:18:28.686 --> 00:18:33.790
+In our picture, we've always compared places with the same distance from the centre.
+
+00:18:34.433 --> 00:18:36.273
+And now look at the places in between.
+
+00:18:36.813 --> 00:18:39.822
+There, the extra arrow doesn't point straight to the centre,
+
+00:18:40.162 --> 00:18:41.882
+and it doesn't point straight away from it.
+
+00:18:42.528 --> 00:18:45.408
+It pulls the satellite towards the plane of the equator.
+
+00:18:46.138 --> 00:18:48.193
+Keep this sideways pull in mind.
+
+00:18:48.858 --> 00:18:52.435
+In the next lecture, it will turn the whole orbit.
+
+00:18:53.523 --> 00:18:57.523
+So the belt pulls harder over the equator, and weaker over the poles,
+
+00:18:57.763 --> 00:18:58.663
+twice as strongly.
+
+00:18:59.413 --> 00:19:02.133
+And in between, it pulls towards the equator.
+
+00:19:04.133 --> 00:19:06.133
+Now we're ready for the formula.
+
+00:19:06.829 --> 00:19:09.429
+This is the part of the potential that comes from the belt.
+
+00:19:09.863 --> 00:19:10.647
+It looks long.
+
+00:19:11.334 --> 00:19:14.968
+But it's only a product of four things, and you can read them one after the other.
+
+00:19:15.633 --> 00:19:17.093
+The first one is mu over r.
+
+00:19:17.783 --> 00:19:19.622
+That's the potential of the point.
+
+00:19:20.168 --> 00:19:24.337
+So everything else just says which share of it the belt adds or takes away.
+
+00:19:24.933 --> 00:19:26.313
+The second one is J two.
+
+00:19:26.873 --> 00:19:30.160
+It's a pure number, and it says how strong the belt is.
+
+00:19:30.943 --> 00:19:34.803
+For the Earth, it's about zero point zero zero one zero eight.
+
+00:19:35.393 --> 00:19:36.294
+It's a measured value.
+
+00:19:36.821 --> 00:19:39.253
+People found it by watching how satellites move.
+
+00:19:39.700 --> 00:19:44.400
+The third one is the radius of the Earth, divided by r, and squared.
+
+00:19:45.060 --> 00:19:47.060
+This makes the belt fade away with height.
+
+00:19:47.965 --> 00:19:52.145
+The pull of the point gets weaker too, but the belt gets weaker much faster.
+
+00:19:52.855 --> 00:19:56.004
+From very far away, any planet looks like a point.
+
+00:19:56.573 --> 00:20:01.793
+The fourth one is called P two, and it's one of the polynomials of Legendre.
+
+00:20:02.585 --> 00:20:04.745
+It only asks for z over r.
+
+00:20:05.744 --> 00:20:09.664
+That's the sine of your latitude, as seen from the centre of the Earth.
+
+00:20:10.140 --> 00:20:12.720
+So it says how far north or south you are.
+
+00:20:13.633 --> 00:20:15.073
+Let's put in two places.
+
+00:20:15.826 --> 00:20:19.934
+On the equator, z is zero, and P two is minus one half.
+
+00:20:20.633 --> 00:20:24.753
+Over a pole, z over r is one, and P two is plus one.
+
+00:20:25.344 --> 00:20:29.444
+So it changes its sign on the way, and at the pole, it's twice as large.
+
+00:20:30.041 --> 00:20:31.710
+That fits what we've seen with the ring.
+
+00:20:32.490 --> 00:20:33.650
+Why J two?
+
+00:20:35.050 --> 00:20:37.210
+What happened to J zero and J one?
+
+00:20:40.400 --> 00:20:42.620
+The formula is part of a long list.
+
+00:20:43.410 --> 00:20:46.210
+The term with number zero is the point itself.
+
+00:20:47.020 --> 00:20:50.979
+Number one is zero, because we've put the origin into the centre of mass.
+
+00:20:51.790 --> 00:20:53.030
+Number two is the belt.
+
+00:20:53.770 --> 00:20:58.630
+Then come three, four, five, with finer and finer bands around the Earth.
+
+00:20:59.067 --> 00:21:01.487
+But J two is by far the largest.
+
+00:21:02.104 --> 00:21:05.427
+If you divide it by J three, you get more than four hundred.
+
+00:21:06.124 --> 00:21:09.424
+That's why the first correction is also the most important one.
+
+00:21:10.040 --> 00:21:12.240
+So how strong is it in the end?
+
+00:21:13.080 --> 00:21:16.584
+Take a height of five hundred kilometres, above the equator.
+
+00:21:17.310 --> 00:21:21.530
+The extra pull is one point four parts in a thousand of the normal pull.
+
+00:21:22.220 --> 00:21:26.340
+If a person weighs seventy kilograms, the belt is like an extra one hundred
+
+00:21:26.300 --> 00:21:27.260
+grams in the pocket.
+
+00:21:27.787 --> 00:21:30.447
+What's still missing is the acceleration itself.
+
+00:21:31.137 --> 00:21:36.737
+For that, you take the gradient of this formula, in x, y and z.
+
+00:21:37.467 --> 00:21:40.227
+You do that yourself, in derivation D one.
+
+00:21:40.947 --> 00:21:43.097
+And you already have two checks for your result.
+
+00:21:43.607 --> 00:21:46.859
+In over the equator, out over the poles, and twice as strong.
+
+00:21:47.890 --> 00:21:50.710
+So the belt is one extra term in the potential.
+
+00:21:51.340 --> 00:21:53.101
+J two says how strong it is.
+
+00:21:53.910 --> 00:21:56.450
+R over r squared lets it fade with height.
+
+00:21:57.170 --> 00:22:00.050
+And P two says what your latitude does.
+
+00:22:02.050 --> 00:22:04.415
+There's something that should make you nervous.
+
+00:22:05.220 --> 00:22:06.560
+The Earth turns.
+
+00:22:07.380 --> 00:22:12.380
+Our formula is for the Earth, and we use it in a frame that stands still.
+
+00:22:13.060 --> 00:22:17.095
+In the last lecture, we needed a matrix with the angle of the Earth for that.
+
+00:22:17.704 --> 00:22:18.715
+Where is this angle now?
+
+00:22:21.933 --> 00:22:24.753
+We don't need it, and the reason is simple.
+
+00:22:25.393 --> 00:22:30.860
+Turn a wheel that's perfectly round, and take one picture before and one after.
+
+00:22:31.484 --> 00:22:33.060
+You can't tell them apart.
+
+00:22:33.798 --> 00:22:34.960
+Our belt is like that.
+
+00:22:35.678 --> 00:22:38.258
+It looks the same from each longitude.
+
+00:22:38.928 --> 00:22:41.710
+So it doesn't matter how far the Earth has turned.
+
+00:22:42.286 --> 00:22:44.226
+You can see that in the formula as well.
+
+00:22:44.733 --> 00:22:46.333
+There's r, and there's z.
+
+00:22:46.956 --> 00:22:50.013
+There's no longitude in it, and there's no time in it.
+
+00:22:50.781 --> 00:22:54.061
+For a satellite, the field of the belt stands completely still.
+
+00:22:54.566 --> 00:22:58.346
+But this only works if z points along the axis of the Earth.
+
+00:22:58.956 --> 00:23:02.476
+In this module, we also say that this axis doesn't move.
+
+00:23:03.446 --> 00:23:07.826
+Really, it wanders very slowly, by about fifty seconds of arc per year,
+
+00:23:08.226 --> 00:23:09.246
+and it nods a little.
+
+00:23:10.026 --> 00:23:12.746
+For a few days, we can leave that out.
+
+00:23:13.576 --> 00:23:16.936
+And what if the Earth also has a bump on one side only?
+
+00:23:17.816 --> 00:23:22.636
+Not a belt around everything, but one heavy region at one longitude?
+
+00:23:25.686 --> 00:23:28.226
+There are such regions, and there are terms for them.
+
+00:23:28.776 --> 00:23:31.076
+Some of them look like the slices of an orange,
+
+00:23:31.356 --> 00:23:33.236
+and some look like the tiles of a floor.
+
+00:23:34.095 --> 00:23:36.155
+These patterns turn together with the Earth.
+
+00:23:36.865 --> 00:23:41.176
+So for them, you do need the angle of the Earth, and their field changes with time.
+
+00:23:41.793 --> 00:23:43.733
+In this course, we only keep the belt.
+
+00:23:44.433 --> 00:23:47.973
+But a program for real missions uses many of these terms.
+
+00:23:49.045 --> 00:23:52.145
+At each step, it turns the position into the frame of the Earth,
+
+00:23:52.405 --> 00:23:54.925
+computes the force there, and turns it back.
+
+00:23:55.603 --> 00:23:58.383
+So the belt is the same all the way around.
+
+00:23:59.043 --> 00:24:03.423
+That's why its field doesn't change with time, as long as z is the axis
+
+00:24:03.423 --> 00:24:04.023
+of the Earth.
+
+00:24:06.033 --> 00:24:08.933
+In Module three, we had three wonderful constants.
+
+00:24:09.633 --> 00:24:12.949
+The energy, the vector h, and the eccentricity vector.
+
+00:24:13.683 --> 00:24:15.903
+We used them to test our program.
+
+00:24:16.713 --> 00:24:18.913
+Now the Earth isn't a point any more.
+
+00:24:19.773 --> 00:24:22.093
+So let's look at what's left of them.
+
+00:24:22.686 --> 00:24:26.966
+We begin with the energy, half of v squared, minus mu over r.
+
+00:24:27.786 --> 00:24:31.552
+Here it is over three turns, computed with the belt.
+
+00:24:32.332 --> 00:24:33.732
+It isn't constant any more.
+
+00:24:34.455 --> 00:24:37.303
+It goes up and down, twice in each turn.
+
+00:24:38.170 --> 00:24:39.450
+Is energy being lost here?
+
+00:24:40.630 --> 00:24:42.650
+Or did we forget something?
+
+00:24:45.686 --> 00:24:46.626
+We forgot something.
+
+00:24:47.126 --> 00:24:50.588
+Gravity doesn't waste any energy, and the belt is gravity too.
+
+00:24:51.366 --> 00:24:53.667
+When the satellite moves through the field of the belt,
+
+00:24:53.827 --> 00:24:56.207
+the belt also gives and takes some energy.
+
+00:24:56.946 --> 00:24:59.686
+So we have to put it into our sum.
+
+00:25:00.326 --> 00:25:03.746
+The energy of height is the potential with a minus sign.
+
+00:25:04.456 --> 00:25:08.056
+So we subtract the potential of the point, and we also subtract the potential
+
+00:25:08.036 --> 00:25:08.696
+of the belt.
+
+00:25:09.396 --> 00:25:10.615
+Now look at the new sum.
+
+00:25:11.153 --> 00:25:12.133
+It's a flat line.
+
+00:25:12.903 --> 00:25:16.583
+In my computation, it stays the same for more than twelve digits.
+
+00:25:16.953 --> 00:25:19.773
+This also has a strange effect on the size of the orbit.
+
+00:25:20.333 --> 00:25:24.293
+You know that we get the semi major axis from the energy of two bodies.
+
+00:25:24.933 --> 00:25:28.033
+If that energy goes up and down, then the size does it too.
+
+00:25:28.831 --> 00:25:33.711
+For our satellite, it swings by twelve kilometres, twice in each turn.
+
+00:25:34.286 --> 00:25:37.386
+The orbit doesn't really grow and shrink like a balloon.
+
+00:25:38.056 --> 00:25:42.926
+At each moment, we ask which ellipse would fit, if the belt vanished right now.
+
+00:25:43.741 --> 00:25:45.886
+And the answer changes a little all the time.
+
+00:25:46.832 --> 00:25:49.792
+In the next lecture, this will get its own name.
+
+00:25:50.596 --> 00:25:52.176
+Now the vector h.
+
+00:25:52.839 --> 00:25:55.199
+It stands at a right angle to the orbit.
+
+00:25:55.820 --> 00:25:58.800
+It changes when something pulls the satellite sideways.
+
+00:25:59.556 --> 00:26:00.916
+Does the belt do that?
+
+00:26:03.933 --> 00:26:04.793
+Yes, it does.
+
+00:26:05.413 --> 00:26:08.733
+We've seen that the belt pulls the satellite towards the equator.
+
+00:26:09.302 --> 00:26:12.070
+So the vector h can't stay where it is.
+
+00:26:12.892 --> 00:26:14.931
+The plane of the orbit slowly turns.
+
+00:26:15.500 --> 00:26:17.500
+But one part of h survives.
+
+00:26:18.180 --> 00:26:23.080
+The belt looks the same from all sides, so it can't pull to the left or to the right
+
+00:26:23.180 --> 00:26:24.660
+around the axis of the Earth.
+
+00:26:25.504 --> 00:26:29.059
+Its pull always goes towards the axis, or along it.
+
+00:26:29.640 --> 00:26:33.080
+And a pull like that can't turn anything around this axis.
+
+00:26:33.700 --> 00:26:36.640
+So the z part of h stays exactly the same.
+
+00:26:37.328 --> 00:26:38.680
+You can imagine it like this.
+
+00:26:39.418 --> 00:26:44.218
+The tip of h moves sideways, but it always keeps the same height above the
+
+00:26:44.218 --> 00:26:45.298
+plane of the equator.
+
+00:26:46.166 --> 00:26:49.066
+But be careful, both constants need our two assumptions.
+
+00:26:49.786 --> 00:26:53.749
+The field must not change with time, and there must be no force that wastes energy.
+
+00:26:54.476 --> 00:26:57.876
+As soon as you add the bumps that turn with the Earth, or the air,
+
+00:26:58.456 --> 00:27:00.296
+the energy isn't constant any more.
+
+00:27:01.416 --> 00:27:03.976
+So with the belt, two things stay constant.
+
+00:27:04.416 --> 00:27:06.352
+The energy, if you count the belt in.
+
+00:27:07.212 --> 00:27:09.112
+And the z part of h.
+
+00:27:09.649 --> 00:27:14.167
+The old energy, the size, and the direction of h all move.
+
+00:27:16.224 --> 00:27:17.504
+Back to the control room.
+
+00:27:18.074 --> 00:27:21.744
+You've added the belt to your program, and it gives you a new position.
+
+00:27:22.244 --> 00:27:24.104
+Who says that it's right this time?
+
+00:27:27.140 --> 00:27:28.660
+Now you have your second test.
+
+00:27:29.230 --> 00:27:33.462
+You don't need another program for it, and you don't need a true orbit.
+
+00:27:34.280 --> 00:27:38.989
+Compute the energy with the belt at every step, and compute the z part of h.
+
+00:27:39.698 --> 00:27:41.398
+Then look at how much they move.
+
+00:27:42.117 --> 00:27:45.496
+Let's say that the energy of your satellite slowly drifts away.
+
+00:27:46.259 --> 00:27:47.337
+What could be the reason?
+
+00:27:50.327 --> 00:27:51.587
+There are two suspects.
+
+00:27:52.407 --> 00:27:54.067
+Either the tolerance is too loose.
+
+00:27:54.672 --> 00:27:57.812
+Then the drift gets much smaller when you make it tighter.
+
+00:27:58.607 --> 00:28:00.867
+Or there's a mistake in your new function.
+
+00:28:01.527 --> 00:28:04.482
+Then the drift stays, no matter how small the steps are.
+
+00:28:05.189 --> 00:28:07.209
+So the test even tells you where to look.
+
+00:28:07.774 --> 00:28:09.134
+But there is a blind spot.
+
+00:28:09.844 --> 00:28:14.144
+Imagine that you've typed a wrong value for J two, and you use it everywhere,
+
+00:28:14.684 --> 00:28:16.804
+in the acceleration and in the energy.
+
+00:28:17.564 --> 00:28:21.683
+Then your energy is perfectly constant, and the orbit is still wrong.
+
+00:28:22.237 --> 00:28:25.457
+So a constant energy says that your program fits together.
+
+00:28:26.494 --> 00:28:28.814
+It doesn't say that your numbers are right.
+
+00:28:29.420 --> 00:28:33.240
+For that, you need simple cases that you can check by hand.
+
+00:28:33.980 --> 00:28:37.540
+Set J two to zero, and you must get your old circle back.
+
+00:28:38.246 --> 00:28:41.746
+Go above the equator, and the new arrow must point in.
+
+00:28:42.370 --> 00:28:46.825
+Go above the pole, and it must point out, twice as long.
+
+00:28:47.427 --> 00:28:49.627
+And there are two classic mistakes.
+
+00:28:50.207 --> 00:28:51.767
+The first one is the units.
+
+00:28:52.527 --> 00:28:56.407
+If mu is in kilometres, and the radius of the Earth is in metres,
+
+00:28:56.767 --> 00:28:59.367
+the belt becomes a million times too strong.
+
+00:29:00.035 --> 00:29:01.607
+The second one is the axis.
+
+00:29:02.738 --> 00:29:06.878
+The z in the formula is the axis of the Earth, and not some other z.
+
+00:29:08.050 --> 00:29:09.530
+So test it in three ways.
+
+00:29:10.380 --> 00:29:13.660
+Tighten the tolerance, and see if the end point moves.
+
+00:29:14.536 --> 00:29:15.796
+Watch the two constants.
+
+00:29:16.550 --> 00:29:19.250
+And check the cases where you already know the answer.
+
+00:29:21.314 --> 00:29:23.994
+Let's go back to the empty sky above the antenna.
+
+00:29:24.694 --> 00:29:26.914
+The program flew around a point.
+
+00:29:27.605 --> 00:29:32.625
+The real Earth has a belt around its equator, about twenty one kilometres thick,
+
+00:29:33.025 --> 00:29:35.245
+and this belt pulls in every second.
+
+00:29:35.880 --> 00:29:37.500
+So we took Cowell's method.
+
+00:29:38.121 --> 00:29:40.640
+One equation, and each force is one more term.
+
+00:29:41.241 --> 00:29:43.103
+The computer goes forward step by step.
+
+00:29:43.566 --> 00:29:47.043
+It finds the step on its own, but you have to choose the tolerance.
+
+00:29:47.667 --> 00:29:51.407
+The belt came as a potential, one number for each place.
+
+00:29:52.240 --> 00:29:53.620
+Its size is J two.
+
+00:29:54.331 --> 00:29:56.920
+It fades with height, and it depends on the latitude.
+
+00:29:57.521 --> 00:29:58.896
+Its slope is the pull.
+
+00:29:59.591 --> 00:30:02.382
+In over the equator, and out over the poles.
+
+00:30:02.834 --> 00:30:07.974
+And because the belt looks the same from all sides, two things stay constant.
+
+00:30:08.543 --> 00:30:11.874
+The energy with the belt in it, and the z part of h.
+
+00:30:12.723 --> 00:30:16.063
+They're the best test that your program can get.
+
+00:30:16.680 --> 00:30:17.560
+Now it's your turn.
+
+00:30:18.240 --> 00:30:21.280
+In derivation D one, you take the gradient.
+
+00:30:21.993 --> 00:30:25.073
+In D two, you show why the energy stays constant.
+
+00:30:25.596 --> 00:30:27.776
+Then you add the belt to your propagator.
+
+00:30:28.490 --> 00:30:32.130
+In the lesson, you'll also compare two solvers with different tolerances.
+
+00:30:32.860 --> 00:30:35.937
+Before you run that, draw the curves that you expect.
+
+00:30:36.515 --> 00:30:41.115
+And after that, you'll have an orbit that wobbles, and a plane that slowly turns.
+
+00:30:41.850 --> 00:30:43.825
+But the steps only tell you that it happens.
+
+00:30:44.440 --> 00:30:46.131
+How fast does the plane turn?
+
+00:30:47.013 --> 00:30:50.793
+And can we choose an orbit that turns exactly as fast as we want?
+
+00:30:51.890 --> 00:30:55.070
+There's a formula for that, and whole missions are built on it.
+
+00:30:55.640 --> 00:30:56.597
+That's the next lecture.

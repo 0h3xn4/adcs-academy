@@ -1,0 +1,1450 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:04.700
+In July nineteen seventy nine, a whole space station fell out of the sky.
+
+00:00:05.510 --> 00:00:07.750
+Its name was Skylab.
+
+00:00:08.640 --> 00:00:11.120
+People knew that it would come down.
+
+00:00:11.830 --> 00:00:13.730
+But nobody could tell them where.
+
+00:00:14.553 --> 00:00:17.433
+Even for its last few orbits, the prediction didn't work.
+
+00:00:17.953 --> 00:00:21.636
+In the end, parts of it came down in a remote part of Australia.
+
+00:00:22.204 --> 00:00:24.084
+That was luck, and not a plan.
+
+00:00:24.750 --> 00:00:25.561
+How can that be?
+
+00:00:26.890 --> 00:00:30.170
+We can say where the planets will stand in a hundred years.
+
+00:00:30.861 --> 00:00:34.801
+Why can't we say where a space station comes down in a few hours?
+
+00:00:37.900 --> 00:00:40.560
+In the last lecture, we met the belt of the Earth.
+
+00:00:41.030 --> 00:00:43.480
+It turns the orbit, but it never pulls it down.
+
+00:00:44.171 --> 00:00:46.680
+Today, we meet the force that does.
+
+00:00:47.620 --> 00:00:48.120
+It's the air.
+
+00:00:49.071 --> 00:00:53.131
+And compared with the belt, the air is a really bad partner for predictions.
+
+00:00:53.667 --> 00:00:54.867
+Hold on, air?
+
+00:00:55.957 --> 00:00:56.677
+In space?
+
+00:00:57.917 --> 00:00:58.197
+Yes.
+
+00:00:58.937 --> 00:01:02.814
+At four hundred kilometres, there's still a tiny bit of it.
+
+00:01:03.477 --> 00:01:05.902
+The atmosphere doesn't end at a border.
+
+00:01:06.707 --> 00:01:09.487
+It only gets thinner and thinner.
+
+00:01:11.540 --> 00:01:13.100
+From before, you need two things.
+
+00:01:13.660 --> 00:01:15.700
+First, the energy of an orbit.
+
+00:01:16.200 --> 00:01:18.914
+It only depends on the size a, and it's negative.
+
+00:01:19.600 --> 00:01:21.840
+Second, the idea from lecture one.
+
+00:01:22.580 --> 00:01:26.929
+You add small accelerations, and you let the computer make many small steps.
+
+00:01:28.936 --> 00:01:31.776
+By the end, you will be able to do three things.
+
+00:01:32.504 --> 00:01:33.696
+Compute the pull of the air.
+
+00:01:34.444 --> 00:01:38.744
+Say what it does to an orbit, and why a satellite gets faster when
+
+00:01:38.704 --> 00:01:39.844
+something brakes it.
+
+00:01:40.564 --> 00:01:44.984
+And estimate how long a satellite stays up, with an honest range.
+
+00:01:47.020 --> 00:01:49.680
+Think of riding a bicycle on a day without any wind.
+
+00:01:50.182 --> 00:01:51.440
+The air stands still.
+
+00:01:52.207 --> 00:01:55.160
+But you still feel it in your face, because you move through it.
+
+00:01:55.720 --> 00:01:58.239
+The faster you ride, the harder it pushes.
+
+00:01:58.800 --> 00:02:00.840
+For a satellite, it's the same.
+
+00:02:01.800 --> 00:02:05.320
+It flies into the particles of the air, and they hold it back.
+
+00:02:05.920 --> 00:02:07.098
+We call this drag.
+
+00:02:07.620 --> 00:02:08.920
+So how much air is that?
+
+00:02:10.140 --> 00:02:14.580
+Take a satellite with a front of one square metre, at four hundred kilometres.
+
+00:02:15.289 --> 00:02:18.949
+In a whole day, it hits only about two and a half grams of air.
+
+00:02:19.890 --> 00:02:22.990
+That's as much as two litres of the air around you.
+
+00:02:23.766 --> 00:02:24.806
+It sounds like nothing.
+
+00:02:25.336 --> 00:02:28.755
+But the satellite hits these two grams with more than seven and a
+
+00:02:28.755 --> 00:02:30.155
+half kilometres per second.
+
+00:02:30.971 --> 00:02:33.135
+And it does it every day, without a break.
+
+00:02:33.666 --> 00:02:36.066
+Here's the formula for the acceleration by drag.
+
+00:02:37.066 --> 00:02:39.526
+It looks a bit crowded, so let's take it apart.
+
+00:02:40.306 --> 00:02:42.546
+We go through it piece by piece.
+
+00:02:43.086 --> 00:02:46.686
+Start with the minus sign, and with the vector v at the end.
+
+00:02:47.306 --> 00:02:50.686
+Together, they say in which direction the drag points.
+
+00:02:51.556 --> 00:02:53.596
+It always points against the motion.
+
+00:02:54.306 --> 00:02:58.764
+The little letters r e l mean that it's the velocity relative to the air.
+
+00:02:59.463 --> 00:03:00.463
+More about that later.
+
+00:03:01.086 --> 00:03:02.386
+Then there's the speed.
+
+00:03:03.123 --> 00:03:04.903
+It's in there twice.
+
+00:03:05.756 --> 00:03:09.196
+Once as the length of v, and once more in the vector itself.
+
+00:03:10.063 --> 00:03:12.863
+So drag grows with the square of the speed.
+
+00:03:13.456 --> 00:03:14.156
+Why the square?
+
+00:03:15.366 --> 00:03:17.886
+You ride your bicycle twice as fast.
+
+00:03:18.466 --> 00:03:20.423
+What happens to the air in your face?
+
+00:03:23.706 --> 00:03:24.646
+Two things happen.
+
+00:03:25.247 --> 00:03:27.886
+You hit twice as many particles each second.
+
+00:03:28.521 --> 00:03:31.126
+And each particle hits you twice as fast.
+
+00:03:31.766 --> 00:03:33.026
+Two times two is four.
+
+00:03:33.997 --> 00:03:37.926
+So with twice the speed, the drag is four times as large.
+
+00:03:38.600 --> 00:03:39.880
+Next, there's rho.
+
+00:03:40.741 --> 00:03:45.021
+That's the density of the air, how many kilograms there are in one cubic metre.
+
+00:03:45.794 --> 00:03:48.681
+The book calls it perhaps the most difficult number to find.
+
+00:03:49.198 --> 00:03:49.918
+Remember that.
+
+00:03:50.564 --> 00:03:52.207
+It's the villain of this lecture.
+
+00:03:52.818 --> 00:03:55.698
+And then there's B, the ballistic coefficient.
+
+00:03:56.370 --> 00:04:00.610
+It's the mass, divided by the area and by the drag coefficient.
+
+00:04:01.270 --> 00:04:03.741
+The area is the one that faces the flow.
+
+00:04:04.550 --> 00:04:07.950
+The drag coefficient describes the shape, and for satellites,
+
+00:04:08.350 --> 00:04:10.110
+people often take two point two.
+
+00:04:10.853 --> 00:04:11.993
+What does B tell you?
+
+00:04:13.146 --> 00:04:15.506
+Throw a stone, and then throw a sheet of paper.
+
+00:04:16.107 --> 00:04:20.087
+The stone has a lot of mass and a small area, so its B is large,
+
+00:04:20.207 --> 00:04:22.047
+and the air hardly slows it down.
+
+00:04:22.593 --> 00:04:25.389
+The sheet has a small B, and it stops almost at once.
+
+00:04:26.173 --> 00:04:27.313
+Now a trap.
+
+00:04:27.863 --> 00:04:29.943
+Many people turn the fraction around.
+
+00:04:30.463 --> 00:04:34.827
+They put the area on top and the mass below, and use the same name for it.
+
+00:04:35.605 --> 00:04:39.345
+Then a large number suddenly means a lot of drag.
+
+00:04:40.035 --> 00:04:45.075
+So whenever you get a ballistic coefficient from somebody, look at the units first.
+
+00:04:45.770 --> 00:04:48.290
+So drag points against the motion through the air.
+
+00:04:49.140 --> 00:04:52.300
+It grows with the density, and with the square of the speed.
+
+00:04:52.897 --> 00:04:56.337
+And with our B, a large number means little drag.
+
+00:04:58.350 --> 00:05:01.050
+We still have those three little letters, r e l.
+
+00:05:01.810 --> 00:05:02.690
+Relative to the air.
+
+00:05:03.574 --> 00:05:06.308
+But isn't the air just standing still up there?
+
+00:05:09.526 --> 00:05:09.706
+No.
+
+00:05:10.401 --> 00:05:12.961
+The Earth turns, and it takes its air with it.
+
+00:05:13.586 --> 00:05:17.606
+If the air stood still, you would have a terrible storm outside your window
+
+00:05:17.666 --> 00:05:18.366
+all the time.
+
+00:05:19.036 --> 00:05:23.433
+So up there, too, the air moves to the east, roughly like the ground below it.
+
+00:05:24.020 --> 00:05:26.160
+You already know how to write that.
+
+00:05:26.850 --> 00:05:30.930
+In Module one, you met the velocity of a point on a turning body.
+
+00:05:31.669 --> 00:05:33.749
+It's omega cross r.
+
+00:05:34.572 --> 00:05:39.252
+So we take the velocity of the satellite, and subtract the velocity of the air.
+
+00:05:40.344 --> 00:05:43.133
+What's left is the wind that the satellite feels.
+
+00:05:43.666 --> 00:05:45.226
+How fast is this air?
+
+00:05:46.256 --> 00:05:48.863
+Over the equator, at three hundred kilometres,
+
+00:05:48.983 --> 00:05:51.063
+it's about half a kilometre per second.
+
+00:05:51.827 --> 00:05:54.323
+The satellite flies with almost eight.
+
+00:05:54.983 --> 00:05:56.363
+So it's about six percent.
+
+00:05:57.090 --> 00:06:00.650
+Now a satellite flies to the east, like the space station.
+
+00:06:01.350 --> 00:06:04.890
+Does the turning air make its drag larger or smaller?
+
+00:06:07.973 --> 00:06:08.513
+Smaller.
+
+00:06:09.243 --> 00:06:11.823
+The satellite flies in the same direction as the air,
+
+00:06:12.383 --> 00:06:13.963
+so it has the wind in its back.
+
+00:06:14.654 --> 00:06:17.914
+Over the equator, the speed against the air is six percent lower.
+
+00:06:18.593 --> 00:06:21.790
+And because of the square, the drag is about twelve percent lower.
+
+00:06:22.600 --> 00:06:25.480
+If you fly to the west, it's the other way around.
+
+00:06:25.990 --> 00:06:29.987
+You have the wind in your face, and the drag is about thirteen percent higher.
+
+00:06:30.590 --> 00:06:33.101
+And over the poles, the air comes from the side.
+
+00:06:33.641 --> 00:06:35.281
+There, it hardly matters.
+
+00:06:35.886 --> 00:06:38.806
+In reality, it's a bit more complicated.
+
+00:06:39.407 --> 00:06:42.467
+The air higher up doesn't quite keep up with the Earth,
+
+00:06:42.567 --> 00:06:44.047
+and there are real winds on top.
+
+00:06:44.786 --> 00:06:46.426
+We leave that out here.
+
+00:06:47.296 --> 00:06:49.936
+But it's good to know what you leave out.
+
+00:06:50.646 --> 00:06:53.626
+In your code, this is a typical place for a mistake.
+
+00:06:54.286 --> 00:06:56.882
+If you forget the turning air, nothing crashes.
+
+00:06:57.646 --> 00:06:58.846
+The orbit still looks fine.
+
+00:06:59.346 --> 00:07:02.865
+But for many orbits, your drag is wrong by several percent.
+
+00:07:04.063 --> 00:07:07.363
+So always take the velocity relative to the turning air.
+
+00:07:08.079 --> 00:07:10.579
+If you fly with the Earth, there's less drag.
+
+00:07:10.943 --> 00:07:12.754
+If you fly against it, there's more.
+
+00:07:14.826 --> 00:07:16.586
+Now to the villain, the density.
+
+00:07:17.546 --> 00:07:18.647
+Think of a high mountain.
+
+00:07:19.355 --> 00:07:22.447
+On the top, it's harder to breathe, because the air is thinner.
+
+00:07:23.385 --> 00:07:25.955
+If you climb on and on, it never stops.
+
+00:07:26.691 --> 00:07:28.275
+But how fast does it fall?
+
+00:07:28.986 --> 00:07:30.886
+Why is there less air up there?
+
+00:07:32.076 --> 00:07:34.997
+The air at the ground carries all the air above it.
+
+00:07:35.506 --> 00:07:36.559
+So it's pressed together.
+
+00:07:37.326 --> 00:07:40.899
+Higher up, there's less air on top, so there's less pressure,
+
+00:07:41.399 --> 00:07:42.539
+and the air is thinner.
+
+00:07:43.173 --> 00:07:45.433
+That gives a very simple rule.
+
+00:07:46.093 --> 00:07:49.214
+With each step up, the density doesn't fall by the same amount.
+
+00:07:49.913 --> 00:07:51.433
+It falls by the same factor.
+
+00:07:52.283 --> 00:07:54.163
+That's an exponential function.
+
+00:07:54.910 --> 00:07:56.150
+Imagine a staircase.
+
+00:07:56.880 --> 00:08:00.880
+On each step, you keep a bit more than one third of the air from the step before.
+
+00:08:01.720 --> 00:08:04.480
+One third of one third, of one third.
+
+00:08:05.130 --> 00:08:07.646
+After ten steps, almost nothing is left.
+
+00:08:08.565 --> 00:08:09.846
+But it's never quite zero.
+
+00:08:10.533 --> 00:08:11.913
+Here's the formula for it.
+
+00:08:12.603 --> 00:08:15.843
+Rho zero is the density at a height where you know it.
+
+00:08:16.554 --> 00:08:22.414
+Then comes the exponential function, with the height above this point, divided by H.
+
+00:08:23.394 --> 00:08:26.674
+This H is the height of one step on our staircase.
+
+00:08:27.420 --> 00:08:29.094
+It's called the scale height.
+
+00:08:29.773 --> 00:08:34.573
+If you climb by one scale height, the density falls by the factor e.
+
+00:08:35.593 --> 00:08:36.753
+That's about two point seven.
+
+00:08:37.253 --> 00:08:39.733
+That's all you have to remember about it.
+
+00:08:40.336 --> 00:08:42.316
+Is the staircase the same everywhere?
+
+00:08:43.486 --> 00:08:47.686
+Do you think that a step is as high at one hundred kilometres as at one thousand?
+
+00:08:50.740 --> 00:08:51.420
+Not at all.
+
+00:08:51.940 --> 00:08:55.940
+At one hundred kilometres, a step is only about six kilometres high.
+
+00:08:56.801 --> 00:09:00.201
+At one thousand kilometres, it's two hundred and sixty eight.
+
+00:09:00.871 --> 00:09:03.871
+So near the bottom, the density falls like a rock.
+
+00:09:04.395 --> 00:09:06.251
+Higher up, it falls slowly.
+
+00:09:06.906 --> 00:09:10.446
+That's why we can't take one single formula for all heights.
+
+00:09:11.458 --> 00:09:13.218
+We cut the atmosphere into bands.
+
+00:09:13.778 --> 00:09:18.278
+Each band has its own starting height, its own density, and its own scale height.
+
+00:09:18.850 --> 00:09:22.658
+The table in your lesson comes from the book, and it has nineteen of them.
+
+00:09:23.233 --> 00:09:25.632
+Here you see the whole table as a curve.
+
+00:09:26.263 --> 00:09:28.623
+To the right, there's the height.
+
+00:09:29.246 --> 00:09:32.326
+Upwards, there's the density, but watch the scale.
+
+00:09:33.043 --> 00:09:35.423
+Each line means one hundred times more.
+
+00:09:36.323 --> 00:09:39.613
+On such a scale, an exponential function is a straight line.
+
+00:09:40.175 --> 00:09:43.235
+And you see that the slope changes from band to band.
+
+00:09:44.193 --> 00:09:45.473
+Let's put in some numbers.
+
+00:09:46.063 --> 00:09:49.698
+At the ground, a cubic metre of air has a bit more than one kilogram.
+
+00:09:50.203 --> 00:09:54.976
+At four hundred kilometres, it's more than three hundred billion times thinner.
+
+00:09:55.600 --> 00:09:58.460
+And between one thousand kilometres and one hundred and fifty,
+
+00:09:59.100 --> 00:10:02.860
+the density grows by a factor of almost seven hundred thousand.
+
+00:10:03.545 --> 00:10:07.365
+So a satellite that sinks doesn't just meet a bit more air.
+
+00:10:08.310 --> 00:10:09.910
+It flies into a wall.
+
+00:10:10.500 --> 00:10:11.600
+How good is this model?
+
+00:10:12.500 --> 00:10:16.352
+The book says it's a very simple approach, with moderate results.
+
+00:10:17.039 --> 00:10:19.572
+It's good enough to learn with, and for a first design.
+
+00:10:20.229 --> 00:10:23.029
+But the real air has a life of its own.
+
+00:10:24.050 --> 00:10:27.350
+So the density falls by the same factor with each scale height.
+
+00:10:28.076 --> 00:10:31.816
+Near the ground, the steps are small, and higher up, they are large.
+
+00:10:32.440 --> 00:10:34.824
+That's why drag matters most for low orbits.
+
+00:10:36.836 --> 00:10:39.676
+Our table gives one density for each height.
+
+00:10:40.196 --> 00:10:43.756
+Always the same, day and night, this year and next year.
+
+00:10:44.388 --> 00:10:45.208
+Do you believe that?
+
+00:10:48.233 --> 00:10:48.893
+You shouldn't.
+
+00:10:49.537 --> 00:10:51.033
+The Sun heats the air up there.
+
+00:10:51.747 --> 00:10:53.078
+And what does warm air do?
+
+00:10:54.047 --> 00:10:54.900
+It expands.
+
+00:10:55.857 --> 00:10:57.993
+The whole upper atmosphere swells up.
+
+00:10:58.667 --> 00:11:01.927
+So at a fixed height, there's suddenly more air than before.
+
+00:11:02.633 --> 00:11:04.153
+It starts with day and night.
+
+00:11:04.693 --> 00:11:07.133
+On the day side, the air forms a bulge.
+
+00:11:07.933 --> 00:11:10.133
+It isn't highest at noon, but a bit later,
+
+00:11:10.473 --> 00:11:13.413
+between two and half past two in the afternoon.
+
+00:11:14.273 --> 00:11:16.833
+That's just like the hottest time of a summer day.
+
+00:11:17.542 --> 00:11:20.717
+And at about four in the morning, there's the least air.
+
+00:11:21.520 --> 00:11:26.000
+So on each turn, a satellite flies once through the bulge,
+
+00:11:26.440 --> 00:11:28.960
+and once through the thin air on the other side.
+
+00:11:29.660 --> 00:11:31.880
+Its drag goes up and down all the time.
+
+00:11:32.420 --> 00:11:34.940
+Then there's the big rhythm.
+
+00:11:35.670 --> 00:11:38.226
+The Sun has a cycle of about eleven years.
+
+00:11:38.967 --> 00:11:43.265
+When there are many spots on the Sun, it sends out much more of the light that heats
+
+00:11:43.245 --> 00:11:43.885
+the upper air.
+
+00:11:44.692 --> 00:11:47.425
+In these years, satellites sink much faster.
+
+00:11:48.000 --> 00:11:51.920
+And sometimes, the Sun throws out clouds of charged particles.
+
+00:11:52.555 --> 00:11:56.060
+They shake the magnetic field of the Earth, and they heat the air, too.
+
+00:11:56.705 --> 00:11:58.382
+We call that a magnetic storm.
+
+00:11:59.290 --> 00:12:01.521
+It's very hard to say when the next one comes.
+
+00:12:02.147 --> 00:12:05.167
+Of course, there are better models than our table.
+
+00:12:05.947 --> 00:12:08.725
+They take the height, the place and the time,
+
+00:12:09.164 --> 00:12:12.005
+and then numbers for the Sun and for the magnetic field.
+
+00:12:12.597 --> 00:12:15.217
+But then they need a forecast for the Sun.
+
+00:12:15.996 --> 00:12:19.316
+And that's as difficult as a weather forecast, only for years.
+
+00:12:19.853 --> 00:12:22.773
+So now you see why the air is such a bad partner.
+
+00:12:23.523 --> 00:12:26.983
+The belt of the Earth is the same tomorrow as today.
+
+00:12:27.803 --> 00:12:30.178
+The air depends on the mood of the Sun.
+
+00:12:31.203 --> 00:12:36.023
+So the density changes with the height, with the time of the day and with the Sun.
+
+00:12:36.693 --> 00:12:41.492
+When the Sun is active, the air swells up, and the drag grows.
+
+00:12:43.520 --> 00:12:44.480
+We know the force now.
+
+00:12:45.080 --> 00:12:46.700
+So what does it do to the orbit?
+
+00:12:47.500 --> 00:12:49.191
+We could simply start the computer.
+
+00:12:50.103 --> 00:12:52.531
+But first, let's ask the energy.
+
+00:12:53.263 --> 00:12:56.343
+That often tells you the end of the story before you've computed anything.
+
+00:12:56.987 --> 00:12:59.427
+When a force pushes you forward, you win energy.
+
+00:13:00.010 --> 00:13:02.767
+When it pushes against your motion, you lose energy.
+
+00:13:03.439 --> 00:13:07.627
+How much you lose per second is the dot product of the velocity and the force.
+
+00:13:08.251 --> 00:13:12.167
+Here, we take the acceleration, so it's the energy per kilogram.
+
+00:13:12.814 --> 00:13:14.654
+The drag points against the motion.
+
+00:13:15.544 --> 00:13:17.620
+So this product is always negative.
+
+00:13:18.164 --> 00:13:21.460
+At each moment, in each place, the energy only goes down.
+
+00:13:22.014 --> 00:13:24.620
+With the belt, it went up and down, and it came back.
+
+00:13:25.154 --> 00:13:26.605
+This energy never comes back.
+
+00:13:27.114 --> 00:13:27.890
+It becomes heat.
+
+00:13:28.454 --> 00:13:30.554
+By the way, that's a great test for your code.
+
+00:13:31.064 --> 00:13:34.001
+You compute the energy of the orbit before and after.
+
+00:13:34.781 --> 00:13:37.181
+And you add up the dot product along the way.
+
+00:13:37.961 --> 00:13:41.061
+If the two don't match, there's a mistake in your force.
+
+00:13:41.587 --> 00:13:44.387
+And what does less energy mean for the orbit?
+
+00:13:45.457 --> 00:13:47.677
+You know this formula since Module three.
+
+00:13:48.477 --> 00:13:51.286
+The energy is minus mu over two a.
+
+00:13:52.274 --> 00:13:54.766
+If the energy falls, it gets more negative.
+
+00:13:55.335 --> 00:13:57.226
+So the orbit has to become smaller.
+
+00:13:57.887 --> 00:13:59.527
+So the orbit shrinks.
+
+00:14:00.083 --> 00:14:05.403
+Not in one big drop, but in a long spiral, a tiny bit lower with each turn.
+
+00:14:05.967 --> 00:14:08.574
+And because each turn is lower, there's more air.
+
+00:14:09.547 --> 00:14:12.287
+So the next step down is a bit larger.
+
+00:14:12.920 --> 00:14:14.280
+How fast does it sink?
+
+00:14:15.080 --> 00:14:16.640
+You have all the pieces now.
+
+00:14:17.340 --> 00:14:20.917
+The energy per second, the size, the speed on a circle.
+
+00:14:21.530 --> 00:14:22.997
+Put them together yourself.
+
+00:14:23.590 --> 00:14:26.290
+That's derivation D six in your lesson.
+
+00:14:27.357 --> 00:14:31.937
+So drag only takes energy away, and it never gives any back.
+
+00:14:32.557 --> 00:14:34.017
+That's why the orbit shrinks.
+
+00:14:34.792 --> 00:14:37.832
+And the lower it gets, the faster it shrinks.
+
+00:14:39.856 --> 00:14:42.636
+Now comes my favourite question in this lecture.
+
+00:14:43.466 --> 00:14:44.747
+The air brakes the satellite.
+
+00:14:45.216 --> 00:14:47.176
+It pushes against it, all the time.
+
+00:14:47.856 --> 00:14:51.816
+After one year, is the satellite slower or faster than before?
+
+00:14:55.106 --> 00:14:57.206
+Everything in you says slower.
+
+00:14:58.296 --> 00:14:59.687
+Your bicycle gets slower.
+
+00:15:00.566 --> 00:15:01.606
+A car gets slower.
+
+00:15:02.426 --> 00:15:05.006
+But look at the formula for a circle.
+
+00:15:05.756 --> 00:15:08.173
+The speed is the square root of mu over a.
+
+00:15:08.917 --> 00:15:10.377
+And the orbit gets smaller.
+
+00:15:10.996 --> 00:15:12.396
+So the speed gets larger.
+
+00:15:13.273 --> 00:15:14.633
+Let's look at it in the computer.
+
+00:15:15.190 --> 00:15:19.370
+I've made the drag much too strong, so that something happens in a few turns.
+
+00:15:19.953 --> 00:15:22.635
+The satellite starts at four hundred kilometres.
+
+00:15:23.393 --> 00:15:26.033
+It spirals down to two hundred and fifty.
+
+00:15:26.745 --> 00:15:27.605
+Watch the speed.
+
+00:15:28.120 --> 00:15:31.680
+It starts at seven point six seven, and it ends at seven point seven
+
+00:15:31.660 --> 00:15:33.120
+five kilometres per second.
+
+00:15:33.686 --> 00:15:35.326
+So the brake makes it faster.
+
+00:15:35.896 --> 00:15:37.893
+This is so strange that it has a name.
+
+00:15:38.596 --> 00:15:40.413
+It's called the drag paradox.
+
+00:15:41.498 --> 00:15:44.698
+A paradox is something that sounds wrong, but is true.
+
+00:15:44.986 --> 00:15:46.746
+Where does the speed come from?
+
+00:15:47.556 --> 00:15:48.293
+From the height.
+
+00:15:48.966 --> 00:15:52.246
+While the satellite sinks, it falls a little towards the Earth.
+
+00:15:52.966 --> 00:15:54.575
+And falling makes you faster.
+
+00:15:55.436 --> 00:15:59.076
+The question is only who wins, the brake or the fall.
+
+00:15:59.950 --> 00:16:01.170
+Think of it with money.
+
+00:16:01.908 --> 00:16:03.930
+The air asks you for one euro.
+
+00:16:04.565 --> 00:16:07.770
+You don't have it in cash, so you sell some of your height.
+
+00:16:08.268 --> 00:16:10.070
+For that, you get two euros.
+
+00:16:10.838 --> 00:16:12.718
+One euro goes to the air.
+
+00:16:13.605 --> 00:16:15.305
+And the other one, you keep.
+
+00:16:15.942 --> 00:16:16.965
+It becomes speed.
+
+00:16:17.646 --> 00:16:20.686
+And that's really the exact ratio, for a circle.
+
+00:16:21.386 --> 00:16:26.082
+When drag takes one part of energy, the energy of height falls by two parts.
+
+00:16:26.666 --> 00:16:28.008
+One part is lost to the air.
+
+00:16:28.928 --> 00:16:31.508
+And the energy of motion grows by one part.
+
+00:16:32.236 --> 00:16:32.956
+Wait a moment.
+
+00:16:33.552 --> 00:16:36.736
+If I'm on a bicycle and I stop, I don't get faster.
+
+00:16:37.416 --> 00:16:38.316
+What's the difference?
+
+00:16:41.433 --> 00:16:43.293
+The bicycle stands on a road.
+
+00:16:43.793 --> 00:16:44.689
+It can't fall.
+
+00:16:45.223 --> 00:16:47.280
+The satellite is falling all the time.
+
+00:16:47.925 --> 00:16:49.840
+When the air makes it a tiny bit slower,
+
+00:16:50.220 --> 00:16:52.840
+its speed isn't enough any more for this height.
+
+00:16:53.255 --> 00:16:57.005
+So it falls inwards, and it wins speed, until it fits again.
+
+00:16:57.645 --> 00:16:58.905
+Only then, it's lower.
+
+00:16:59.665 --> 00:17:01.425
+And lower orbits are faster.
+
+00:17:02.120 --> 00:17:03.020
+How much is it?
+
+00:17:04.020 --> 00:17:06.940
+If you lose one kilometre of height at four hundred kilometres,
+
+00:17:07.200 --> 00:17:09.000
+you win about half a metre per second.
+
+00:17:09.672 --> 00:17:10.472
+That's not much.
+
+00:17:11.168 --> 00:17:13.472
+But the satellite also has a shorter way around.
+
+00:17:13.988 --> 00:17:17.209
+So it comes earlier with each turn, and that adds up.
+
+00:17:17.820 --> 00:17:19.600
+People really use this.
+
+00:17:20.685 --> 00:17:23.345
+If you see that a satellite comes a little too early each day,
+
+00:17:23.925 --> 00:17:25.085
+you know that it's sinking.
+
+00:17:25.525 --> 00:17:28.885
+You can measure the air up there, only by looking at your watch.
+
+00:17:30.003 --> 00:17:33.003
+So drag brakes the satellite, and the satellite gets faster.
+
+00:17:33.683 --> 00:17:38.679
+It sells height, pays the air with one half, and keeps the other half as speed.
+
+00:17:40.686 --> 00:17:43.586
+Up to now, we've only looked at circles.
+
+00:17:44.216 --> 00:17:45.868
+But what happens to a long ellipse?
+
+00:17:46.807 --> 00:17:50.767
+One that dives deep at one end, and goes far out at the other end?
+
+00:17:51.543 --> 00:17:52.983
+Where does the air pull on it?
+
+00:17:53.804 --> 00:17:55.924
+Everywhere, or only in one place?
+
+00:17:59.073 --> 00:18:01.553
+Almost only at the lowest point.
+
+00:18:02.333 --> 00:18:06.153
+There, the air is densest, and the satellite is fastest.
+
+00:18:06.982 --> 00:18:09.613
+At the highest point, there's hardly any air at all.
+
+00:18:10.362 --> 00:18:14.173
+So on each turn, it gets one short push of the brake, at perigee.
+
+00:18:15.030 --> 00:18:16.410
+And now remember Module three.
+
+00:18:17.200 --> 00:18:18.654
+You brake at perigee.
+
+00:18:19.430 --> 00:18:21.590
+Which side of the orbit comes down?
+
+00:18:24.653 --> 00:18:25.473
+The other side.
+
+00:18:26.163 --> 00:18:31.083
+Perigee stays almost where it is, because the satellite always comes back to the
+
+00:18:31.083 --> 00:18:32.383
+point where the push was.
+
+00:18:33.123 --> 00:18:35.849
+But on the opposite side, it doesn't get as high any more.
+
+00:18:36.673 --> 00:18:39.353
+So the highest point comes down, turn after turn.
+
+00:18:39.900 --> 00:18:40.720
+Here's an example.
+
+00:18:41.590 --> 00:18:45.130
+An orbit with its lowest point at two hundred and twenty kilometres,
+
+00:18:45.410 --> 00:18:47.070
+and its highest at two thousand.
+
+00:18:47.790 --> 00:18:51.330
+After four months, the highest point has come down by about one hundred
+
+00:18:51.250 --> 00:18:52.370
+and eighty kilometres.
+
+00:18:53.080 --> 00:18:53.945
+And the lowest one?
+
+00:18:54.850 --> 00:18:55.681
+By less than two.
+
+00:18:56.420 --> 00:18:59.400
+So a long ellipse slowly becomes a circle.
+
+00:19:00.220 --> 00:19:03.139
+And when it's a circle, there's air all around.
+
+00:19:03.780 --> 00:19:06.524
+Then the whole orbit goes down, and it's soon over.
+
+00:19:07.570 --> 00:19:11.830
+So drag works at the lowest point, but it pulls down the highest point.
+
+00:19:12.480 --> 00:19:13.772
+First the orbit gets round.
+
+00:19:14.303 --> 00:19:15.043
+Then it falls.
+
+00:19:17.133 --> 00:19:19.253
+Now the question that every customer asks.
+
+00:19:19.953 --> 00:19:22.293
+How long will my satellite stay up there?
+
+00:19:23.413 --> 00:19:27.275
+We could compute every single turn, with small steps, for years.
+
+00:19:28.183 --> 00:19:29.555
+That's thousands of turns.
+
+00:19:30.187 --> 00:19:31.167
+There's a smarter way.
+
+00:19:31.997 --> 00:19:35.154
+In one turn, the orbit loses only very little height.
+
+00:19:35.739 --> 00:19:38.454
+So at each moment, it's still almost a circle.
+
+00:19:39.159 --> 00:19:40.679
+We forget the single turns.
+
+00:19:41.419 --> 00:19:44.719
+We only look at the height, and at how fast it sinks.
+
+00:19:45.633 --> 00:19:47.253
+Then it's like a car trip.
+
+00:19:47.833 --> 00:19:50.913
+You know your speed at each kilometre of the road.
+
+00:19:51.565 --> 00:19:57.365
+So for each short piece, you divide the length by the speed, and you get a time.
+
+00:19:58.363 --> 00:20:00.321
+Then you add up all the times.
+
+00:20:01.026 --> 00:20:03.646
+Written down, that's this integral.
+
+00:20:04.427 --> 00:20:08.904
+You add up small steps of a, each one divided by the rate at which a falls.
+
+00:20:09.669 --> 00:20:13.283
+You start at your height, and you stop where the satellite burns up.
+
+00:20:13.806 --> 00:20:14.606
+Let's do it.
+
+00:20:15.317 --> 00:20:19.737
+We start at four hundred kilometres, with a B of one hundred.
+
+00:20:20.337 --> 00:20:23.563
+That's something like two hundred and twenty kilograms for each square metre.
+
+00:20:24.319 --> 00:20:26.083
+The result is three hundred and nine days.
+
+00:20:26.839 --> 00:20:28.559
+That's about ten months.
+
+00:20:29.187 --> 00:20:30.847
+But look at the form of this curve.
+
+00:20:31.287 --> 00:20:32.399
+That's the important part.
+
+00:20:33.097 --> 00:20:35.317
+For months, almost nothing happens.
+
+00:20:36.040 --> 00:20:40.240
+After half of its life, the satellite has only lost thirty five kilometres.
+
+00:20:40.834 --> 00:20:43.414
+And then it falls faster and faster, like a stone.
+
+00:20:44.183 --> 00:20:47.843
+How long do you think the last one hundred and fifty kilometres take?
+
+00:20:48.853 --> 00:20:51.993
+From two hundred and fifty down to one hundred?
+
+00:20:55.080 --> 00:20:56.060
+Eleven days.
+
+00:20:56.691 --> 00:20:58.151
+Out of three hundred and nine.
+
+00:20:58.900 --> 00:21:02.320
+The satellite spends most of its life close to its first height.
+
+00:21:02.830 --> 00:21:04.878
+And then comes a very short end.
+
+00:21:05.460 --> 00:21:07.940
+That's why it doesn't matter much where you stop the integral.
+
+00:21:08.780 --> 00:21:12.260
+If you stop at one hundred and fifty kilometres instead of one hundred,
+
+00:21:12.540 --> 00:21:14.520
+your result changes by a few hours.
+
+00:21:15.270 --> 00:21:16.561
+The top is what counts.
+
+00:21:17.390 --> 00:21:20.070
+And that gives you an estimate for your pocket.
+
+00:21:20.887 --> 00:21:22.827
+Take one scale height at the start.
+
+00:21:23.688 --> 00:21:26.628
+Then divide it by the speed of sinking at the start.
+
+00:21:27.360 --> 00:21:30.100
+In our example, that's three hundred and fifty days.
+
+00:21:30.869 --> 00:21:32.469
+Not exact, but close.
+
+00:21:33.187 --> 00:21:34.047
+Why does it work?
+
+00:21:35.137 --> 00:21:39.057
+One scale height lower, the air is almost three times as dense,
+
+00:21:39.017 --> 00:21:42.097
+so everything goes almost three times as fast.
+
+00:21:42.657 --> 00:21:44.420
+What comes after that is short.
+
+00:21:44.937 --> 00:21:47.477
+You'll show it exactly in derivation D seven.
+
+00:21:48.087 --> 00:21:50.067
+And what does the height do?
+
+00:21:51.099 --> 00:21:54.859
+This is the lifetime against the first height, for the same satellite.
+
+00:21:55.537 --> 00:21:58.536
+At three hundred kilometres, it's about forty days.
+
+00:21:59.277 --> 00:22:02.297
+At five hundred, it's five years.
+
+00:22:03.042 --> 00:22:05.122
+At six hundred, twenty six years.
+
+00:22:05.839 --> 00:22:08.262
+And at seven hundred, more than a hundred years.
+
+00:22:08.940 --> 00:22:13.300
+So one hundred kilometres more or less decides between years and decades.
+
+00:22:14.050 --> 00:22:16.009
+That's the exponential function again.
+
+00:22:16.716 --> 00:22:19.496
+A small step in height is a huge step in time.
+
+00:22:20.503 --> 00:22:24.203
+So you get the lifetime when you add up the time for each piece of height.
+
+00:22:24.766 --> 00:22:26.886
+Most of it is spent near the start.
+
+00:22:27.501 --> 00:22:32.041
+A good estimate is one scale height, divided by the first speed of sinking.
+
+00:22:34.070 --> 00:22:36.250
+So the customer gets a number.
+
+00:22:37.360 --> 00:22:39.040
+Three hundred and nine days.
+
+00:22:39.770 --> 00:22:40.594
+Would you sign that?
+
+00:22:43.734 --> 00:22:44.414
+Better not.
+
+00:22:45.114 --> 00:22:48.553
+The book says that the lifetime depends heavily on the model of the air,
+
+00:22:49.033 --> 00:22:50.493
+and on the forecast for the Sun.
+
+00:22:51.054 --> 00:22:52.359
+We've used a fixed table.
+
+00:22:52.984 --> 00:22:54.431
+The Sun hasn't read our table.
+
+00:22:55.087 --> 00:22:59.487
+Let's say that the real density is twice as high as in our table.
+
+00:23:00.347 --> 00:23:04.007
+Then the satellite sinks twice as fast, and it lives half as long.
+
+00:23:04.707 --> 00:23:08.001
+If the density is only half, it lives twice as long.
+
+00:23:08.567 --> 00:23:11.847
+So the honest answer for our satellite is between five months and one
+
+00:23:11.847 --> 00:23:12.907
+point seven years.
+
+00:23:13.607 --> 00:23:14.396
+That's a wide range.
+
+00:23:14.977 --> 00:23:17.516
+But it's true, and the single number is not.
+
+00:23:18.187 --> 00:23:19.407
+And it's not only the air.
+
+00:23:20.357 --> 00:23:22.577
+The drag coefficient isn't known exactly.
+
+00:23:23.391 --> 00:23:26.311
+And the area depends on how the satellite stands in the wind.
+
+00:23:26.817 --> 00:23:29.751
+When it starts to tumble, the area changes all the time.
+
+00:23:30.334 --> 00:23:33.411
+In practice, people turn the problem around.
+
+00:23:34.088 --> 00:23:36.548
+They watch how fast the satellite really sinks.
+
+00:23:37.200 --> 00:23:39.560
+Then they fit the drag, so that it matches.
+
+00:23:40.534 --> 00:23:43.463
+That's better than any table, at least for the next few days.
+
+00:23:44.120 --> 00:23:45.100
+Now back to Skylab.
+
+00:23:45.700 --> 00:23:50.420
+It was big, it was tumbling, and nobody knew the density exactly.
+
+00:23:50.992 --> 00:23:56.112
+In the last hours, a small error in the time is a huge error in the place.
+
+00:23:56.868 --> 00:23:59.968
+Because in one minute, you fly more than four hundred kilometres.
+
+00:24:00.587 --> 00:24:03.587
+Today, lifetime is also a question of rules.
+
+00:24:04.127 --> 00:24:06.607
+Dead satellites are dangerous for all the others.
+
+00:24:07.352 --> 00:24:11.272
+So the space agencies recommend that a satellite is gone twenty five years
+
+00:24:11.312 --> 00:24:12.112
+after its mission.
+
+00:24:12.889 --> 00:24:16.509
+And in the United States, there's a newer rule for low orbits.
+
+00:24:17.009 --> 00:24:18.129
+It says five years.
+
+00:24:18.937 --> 00:24:20.217
+Look at the curve again.
+
+00:24:20.937 --> 00:24:25.517
+With our satellite, how high can you fly, if the air alone has to clean up
+
+00:24:25.557 --> 00:24:26.377
+in five years?
+
+00:24:29.527 --> 00:24:32.127
+Only up to about five hundred kilometres.
+
+00:24:32.737 --> 00:24:35.477
+If you fly higher, you have to do something.
+
+00:24:36.276 --> 00:24:38.096
+You keep some fuel to come down.
+
+00:24:38.677 --> 00:24:41.577
+Or you make the satellite easier to brake.
+
+00:24:42.180 --> 00:24:43.280
+How does that work?
+
+00:24:44.160 --> 00:24:46.520
+You unfold a big sail at the end of the mission.
+
+00:24:47.100 --> 00:24:50.070
+The mass of the satellite stays the same, but the area grows.
+
+00:24:50.638 --> 00:24:54.178
+So B gets smaller, and the air has more to push against.
+
+00:24:54.810 --> 00:24:56.970
+It's called a drag sail.
+
+00:24:57.929 --> 00:24:59.369
+The enemy becomes a helper.
+
+00:25:00.510 --> 00:25:03.010
+So a lifetime is never one number.
+
+00:25:03.741 --> 00:25:08.610
+It depends on the Sun, on the air and on how the satellite stands in the wind.
+
+00:25:09.238 --> 00:25:12.170
+Always give a range, and say where it comes from.
+
+00:25:14.167 --> 00:25:15.480
+Let's go once around.
+
+00:25:16.228 --> 00:25:18.308
+Even high above the Earth, there's a bit of air.
+
+00:25:19.067 --> 00:25:22.417
+It pushes against the motion, with the square of the speed.
+
+00:25:23.077 --> 00:25:26.790
+And it's the speed relative to the air, which turns with the Earth.
+
+00:25:27.320 --> 00:25:30.720
+The density falls by the same factor with each scale height.
+
+00:25:31.380 --> 00:25:33.973
+But it also breathes with the day, and with the Sun.
+
+00:25:34.722 --> 00:25:37.722
+That's the part that nobody can predict well.
+
+00:25:38.067 --> 00:25:40.647
+Drag takes energy, so the orbit shrinks.
+
+00:25:41.357 --> 00:25:45.734
+And the satellite gets faster, because it sells more height than it has to pay.
+
+00:25:46.947 --> 00:25:49.707
+A long ellipse first gets round, and then it falls.
+
+00:25:50.400 --> 00:25:53.240
+Most of the lifetime is spent near the first height.
+
+00:25:53.760 --> 00:25:56.019
+And an honest lifetime is a range.
+
+00:25:56.820 --> 00:26:00.000
+That's why nobody could say where Skylab would come down.
+
+00:26:00.627 --> 00:26:02.427
+Now it's your turn.
+
+00:26:03.157 --> 00:26:06.657
+In derivation D six, you find the speed of sinking.
+
+00:26:07.356 --> 00:26:09.296
+In D seven, you find the lifetime.
+
+00:26:10.012 --> 00:26:11.896
+Then you build the air into your program.
+
+00:26:12.696 --> 00:26:17.076
+Before you compare it with your formula, write down which one you think is faster.
+
+00:26:17.674 --> 00:26:19.174
+And one question is still open.
+
+00:26:19.911 --> 00:26:22.951
+All this helps you with your own satellite.
+
+00:26:23.524 --> 00:26:25.468
+But what about the thousands of others up there?
+
+00:26:26.427 --> 00:26:30.287
+Somebody publishes their orbits every day, in two short lines of text.
+
+00:26:31.086 --> 00:26:33.166
+In the next lecture, you learn to read them.
+
+00:26:33.624 --> 00:26:34.184
+See you there.
