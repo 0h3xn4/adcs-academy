@@ -17,7 +17,9 @@ private data.
 2. Change the text and send it as a pull request.
 
 - Every technical statement needs a source that you have read:
-  [sources policy](docs/sources-policy.md).
+  [sources policy](docs/sources-policy.md). Add the source with authors, full
+  title, year and link to the [list of all sources](docs/sources.md). A test
+  looks for missing papers.
 - Write short sentences in plain English. Many readers are beginners, and
   many do not speak English as their first language.
 - Lesson texts are in `lessons/`. If you add a lesson, add it to the

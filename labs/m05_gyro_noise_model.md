@@ -18,6 +18,8 @@ Allan deviation with the measured one.
 
 ## Safety
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 - **Props off** for the whole lab. Power from USB only; the ESCs stay
   unpowered.
 - If you need a new long log (task 1), put the board on a still surface

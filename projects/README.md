@@ -7,6 +7,9 @@ and the acceptance criteria.
 Do a project when all lessons of its module pass their checks. Your own files
 go in a folder next to these pages: `projects/m01/`, `projects/m02/` and so on.
 
+The scenarios are exercises, not real missions. They are for learning only: see
+the [disclaimer](../docs/disclaimer.md) and [all sources](../docs/sources.md).
+
 | Module | Project | Time |
 | --- | --- | --- |
 | 1 | [Attitude toolkit, cross-validated](m01_attitude_toolkit.md) | 4–6 h |

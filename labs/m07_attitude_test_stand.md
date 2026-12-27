@@ -13,6 +13,8 @@ simulation model and update the model where it is wrong.
 
 ## Safety rules (read before every session)
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 1. **Props off** for all bench work: firmware, logging, motor direction,
    mixer sign checks (PX4 gives the same warning for its actuator tests:
    PX4 Guide, "Actuator Configuration and Testing"). Props go on only when the drone is fixed to a stand.

@@ -17,7 +17,8 @@ version for good.
 
 ## Sources and credits
 
-- **Sources:** [all books, papers and pages that the videos cite](SOURCES.md).
+- **Sources:** [all books, papers and pages that the videos cite](SOURCES.md),
+  and the [sources of the whole course](../docs/sources.md).
 - **Narrator:** an AI voice, modelled on the author's own voice with the
   author's consent (Chatterbox Turbo by Resemble AI, MIT; cleaned with
   DeepFilterNet, MIT or Apache-2.0).
@@ -40,6 +41,8 @@ video cannot replace your own judgement. Read the safety section of each lab
 before you power anything. Rules and prices are as of December 2026 and for
 Germany. This is not legal advice: check the current rules where you live. No
 product shown is sponsored.
+
+The [disclaimer of the whole course](../docs/disclaimer.md) has more details.
 
 ## License
 

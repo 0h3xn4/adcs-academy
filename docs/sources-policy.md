@@ -18,6 +18,9 @@ by code in the lesson). Computed results show their code.
 
 ## Sources
 
+The full list with authors, titles, years and links is on the page
+[Sources](sources.md). A new source must be added there: a test checks it.
+
 | Key | Source | Access |
 | --- | --- | --- |
 | **M&C** | F. L. Markley, J. L. Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer, 2014 (corrected publication 2019) | the course owner's copy (private) |
@@ -44,7 +47,8 @@ Eq. (2.125)`.
 The books are used only to verify statements. Lessons and lectures are
 original explanations; they do not reproduce the books' text, figures or
 examples. Short quotations are limited to what is needed to identify a
-definition. The books themselves are not part of this repository.
+definition. The books themselves are not part of this repository. All rights
+in the sources belong to their authors and publishers.
 
 ## Conventions
 

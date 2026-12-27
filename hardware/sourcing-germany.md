@@ -125,6 +125,9 @@ Without the multimeter: ≈ 353. The previous 5-inch kit cost about
 
 ## Rules in Germany (check the sources yourself)
 
+As of December 2026. This is not legal advice: see the
+[disclaimer](../docs/disclaimer.md).
+
 - **Operator registration** at the Luftfahrt-Bundesamt (LBA) is required
   for drones of **250 g or more**, or lighter drones **with a camera** (a
   sensor that can capture personal data). This whoop is about 50 g and has

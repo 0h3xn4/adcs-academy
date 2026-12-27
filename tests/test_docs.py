@@ -160,3 +160,77 @@ def test_no_file_uses_the_old_address_of_the_repository():
     bad = [n for n in names if (ROOT / n).is_file() and old.encode() in (ROOT / n).read_bytes()]
     assert not bad, bad
     assert URL == f"github.com/{REPO}"
+
+
+# ---- sources and disclaimers (owner, 2026-12-27: state all sources clearly, disclaim everything)
+
+def _source_ids(text: str) -> set[str]:
+    """arXiv, NASA NTRS and DOI numbers in a text."""
+    return (set(re.findall(r"(?i)(?:arxiv[: ]*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", text))
+            | set(re.findall(r"(?:ntrs\.nasa\.gov/(?:api/)?citations/|NTRS[ :]*)(\d{11})", text))
+            | set(re.findall(r"doi\.org/([^\s)\]]+)", text)))
+
+
+def _sources_page() -> str:
+    return (ROOT / "docs" / "sources.md").read_text(encoding="utf-8")
+
+
+def test_sources_page_has_every_paper_that_the_course_cites():
+    known = _source_ids(_sources_page())
+    assert len(known) > 70
+    missing = {}
+    for folder in ("lessons", "labs", "projects", "hardware", "docs", "sources", "lectures",
+                   "gnclab/content", "graders"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            rel = path.relative_to(ROOT)
+            if (path.suffix not in (".md", ".py") or "build" in rel.parts
+                    or (rel.parts[0] == "projects" and len(rel.parts) > 2)):
+                continue
+            if new := _source_ids(path.read_text(encoding="utf-8")) - known:
+                missing[rel.as_posix()] = new
+    assert missing == {}, "add the full reference to docs/sources.md"
+
+
+def test_sources_page_has_every_source_of_the_videos():
+    """videos/SOURCES.md has the short names of the screen, docs/sources.md
+    has the same references once, with links that are easy to tap."""
+    def plain(text: str) -> str:
+        return re.sub(r"\[[^\]]+\]\((https?://[^)]+)\)", r"\1", text)
+    page = {line[2:] for line in plain(_sources_page()).splitlines() if line.startswith("- ")}
+    videos = [line.split("**: ", 1)[1] for line in
+              (ROOT / "videos" / "SOURCES.md").read_text(encoding="utf-8").splitlines()
+              if line.startswith("- **")]
+    assert len(videos) > 90
+    assert set(videos) - page == set()
+
+
+def test_sources_page_names_the_software_that_the_course_ships():
+    import tomllib
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    names = {re.match(r"[\w-]+", d)[0] for d in project["dependencies"]}
+    shown = {"control": "python-control", "ziglang": "zig"}
+    page = _sources_page().lower()
+    assert {n for n in names if shown.get(n, n) not in page} == set()
+
+
+@pytest.mark.parametrize("page", ["README.md", "docs/README.md", "docs/faq.md", "lessons/README.md",
+                                  "labs/README.md", "projects/README.md", "hardware/README.md",
+                                  "videos/README.md"])
+def test_start_pages_lead_to_sources_and_disclaimer(page):
+    links = {link.partition("#")[0].rsplit("/", 1)[-1]
+             for link in _links((ROOT / page).read_text(encoding="utf-8"))}
+    assert "disclaimer.md" in links
+    assert "sources.md" in links or page == "labs/README.md"
+
+
+def test_every_lab_has_the_disclaimer_in_its_safety_section():
+    for lab in sorted((ROOT / "labs").glob("m*.md")):
+        safety = lab.read_text(encoding="utf-8").split("\n## Safety", 1)[1].split("\n## ", 1)[0]
+        assert "(../docs/disclaimer.md)" in safety, lab.name
+
+
+def test_the_front_page_states_the_disclaimer_itself():
+    text = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split("\n## Disclaimer\n")[1].split())
+    for words in ("for learning only", "without any warranty", "at your own risk",
+                  "have not checked, approved or endorsed", "Drone project", "not legal advice"):
+        assert words in text

@@ -20,6 +20,8 @@ numbers into a validated noise model.
 
 ## Safety
 
+You do this lab at your own risk: see the [disclaimer](../docs/disclaimer.md).
+
 - **Props off** for the whole lab. This lab never needs them.
 - Power the board from USB only. Do not connect a LiPo; the ESCs stay
   unpowered. If your board only boots with battery power, remove the
