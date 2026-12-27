@@ -293,7 +293,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_old_5(self, t):
         A = cov2(1.25, .8, .5)
-        o = np.array(self.HERE)
+        o = np.array(self.OS)
         z = np.array([.9, 0])
         k = A[:, 0] / (A[0, 0] + .16)
         n, N = k * z[0], A - np.outer(k, A[0])

@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.26.0] - 2026-12-27
+
+All lecture videos leave more time between two thoughts (owner, 2026-12-27).
+
+### Added
+
+- **Longer pauses in the lecture scripts.** `| pause` in the header of a
+  passage gives a pause of 2 seconds after it, and the end of each chapter has
+  this pause without a mark. A test makes sure that every opening has one.
+
+### Changed
+
+- **2 seconds of silence after the introduction and before every chapter**, in
+  all 42 lectures and the 9 videos of the hardware track. Before, it was
+  0.5 to 0.9 seconds. The words and the pictures of the videos are the same.
+  Subtitles and chapter marks fit the new times.
+- **Module 5, lectures 1 and 2 have examples of their own.** They retold two
+  worked examples of a textbook with its story and its numbers, which the
+  sources policy of this course rules out. Now lecture 1 finds the rate of a
+  turning satellite from seven angles, and in lecture 2 a satellite has to stop
+  at a star. The methods and their sources stay the same.
+
 ## [0.25.0] - 2026-12-27
 
 The textbook has a printable cover, and the repository is easier to
