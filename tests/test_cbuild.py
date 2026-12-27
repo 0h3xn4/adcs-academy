@@ -1,4 +1,4 @@
-"""Self-tests of gnclab.cbuild: the C build of Module 10 on Linux and Windows.
+"""Self-tests of adcs_academy.cbuild: the C build of Module 10 on Linux and Windows.
 
 The C files here are small test programs, not Module 10 solutions: they
 check that the build works and that the symbol check sees what it must
@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import cbuild
+from adcs_academy import cbuild
 
-STUBS = Path(importlib.import_module("gnclab.stubs").__file__).parent / "m10_c"
+STUBS = Path(importlib.import_module("adcs_academy.stubs").__file__).parent / "m10_c"
 FLAGS = ["-std=c99", "-O2", "-Wall", "-Wextra", "-pedantic", "-ffp-contract=off",
          "-fno-stack-protector", "-fPIC"]
 DATA_KINDS = "BbDdCGgSs"
@@ -67,26 +67,26 @@ def test_a_compiler_is_found():
 def test_windows_installs_zig():
     if sys.platform != "win32":
         pytest.skip("Windows only")
-    assert HAS_ZIG, "ziglang must be installed with gnclab on Windows"
+    assert HAS_ZIG, "ziglang must be installed with ADCS Academy on Windows"
 
 
-def test_gnclab_cc_overrides(monkeypatch):
-    monkeypatch.setenv("GNCLAB_CC", sys.executable)
+def test_adcs_academy_cc_overrides(monkeypatch):
+    monkeypatch.setenv("ADCS_ACADEMY_CC", sys.executable)
     assert cbuild.find_compiler().cmd == (sys.executable,)
-    monkeypatch.setenv("GNCLAB_CC", "no-such-compiler-xyz")
-    with pytest.raises(cbuild.CompilerNotFound, match="GNCLAB_CC"):
+    monkeypatch.setenv("ADCS_ACADEMY_CC", "no-such-compiler-xyz")
+    with pytest.raises(cbuild.CompilerNotFound, match="ADCS_ACADEMY_CC"):
         cbuild.find_compiler()
 
 
-def test_gnclab_cc_with_a_quoted_path(monkeypatch):
+def test_adcs_academy_cc_with_a_quoted_path(monkeypatch):
     """A quoted interpreter path (spaces, Windows backslashes) plus arguments."""
-    monkeypatch.setenv("GNCLAB_CC", f'"{sys.executable}" -m ziglang cc')
+    monkeypatch.setenv("ADCS_ACADEMY_CC", f'"{sys.executable}" -m ziglang cc')
     cc = cbuild.find_compiler()
     assert cc.cmd == (sys.executable, "-m", "ziglang", "cc") and cc.is_zig
 
 
 def test_no_compiler_names_the_fix(monkeypatch):
-    monkeypatch.delenv("GNCLAB_CC", raising=False)
+    monkeypatch.delenv("ADCS_ACADEMY_CC", raising=False)
     monkeypatch.setattr(cbuild.shutil, "which", lambda exe: None)
     monkeypatch.setattr(cbuild, "_zig", lambda: None)
     with pytest.raises(cbuild.CompilerNotFound, match="ziglang"):
@@ -155,27 +155,27 @@ def _hanging_compiler(tmp_path, mode):
 
 
 def test_a_hanging_compiler_is_stopped_with_its_children(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_CC_TIMEOUT", "1.5")
+    monkeypatch.setenv("ADCS_ACADEMY_CC_TIMEOUT", "1.5")
     src = _write(tmp_path, "ok.c", CLEAN)
     t0 = time.monotonic()
     r = cbuild.compile_object(src, tmp_path / "ok.o", FLAGS, compiler=_hanging_compiler(tmp_path, "always"))
     assert time.monotonic() - t0 < 30
     assert not r.ok and r.path is None
-    assert "gave no answer in 1.5 s (2 tries)" in r.log and "GNCLAB_CC" in r.log, r.log
+    assert "gave no answer in 1.5 s (2 tries)" in r.log and "ADCS_ACADEMY_CC" in r.log, r.log
     assert (tmp_path / "calls").read_text() == "2"
     time.sleep(4)
     assert not (tmp_path / "alive").exists(), "the compiler's child process still runs"
 
 
 def test_a_compiler_that_hangs_once_is_tried_again(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_CC_TIMEOUT", "1.5")
+    monkeypatch.setenv("ADCS_ACADEMY_CC_TIMEOUT", "1.5")
     r = cbuild._run(list(_hanging_compiler(tmp_path, "once").cmd))
     assert r.returncode == 0
     assert (tmp_path / "calls").read_text() == "2"
 
 
 def test_a_bad_timeout_setting_uses_the_default(monkeypatch):
-    monkeypatch.setenv("GNCLAB_CC_TIMEOUT", "soon")
+    monkeypatch.setenv("ADCS_ACADEMY_CC_TIMEOUT", "soon")
     assert cbuild._timeout() == cbuild.TIMEOUT_S
 
 

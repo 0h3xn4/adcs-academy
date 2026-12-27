@@ -1,6 +1,6 @@
 # M06 · L3 — Static attitude determination
 
-**Read:** ~10 min · **Work:** 2 h · **Grader:** `gnclab check m06.L3`
+**Read:** ~10 min · **Work:** 2 h · **Grader:** `adcs-academy check m06.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m06.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -93,7 +93,7 @@ when a robust eigenvalue solver is available (p. 189), so
 `numpy.linalg.eigh` of a 4×4 matrix is fine.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.wahba")   # quick check: the answer and the reason come after
 ```
 
@@ -119,7 +119,7 @@ give a large error about their common direction (see the two-vector case,
 M&C §5.5.3). Geometry matters as much as sensor quality.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.att-accuracy")   # quick check: the answer and the reason come after
 ```
 
@@ -144,7 +144,7 @@ accuracy? Move the sliders (this uses scipy, not your code):
 
 ```python
 %matplotlib inline
-from gnclab.viz_m06 import wahba_geometry
+from adcs_academy.viz_m06 import wahba_geometry
 wahba_geometry()
 ```
 
@@ -156,7 +156,7 @@ Implement the **Lesson 3** functions: `triad`, `davenport_K`, `q_method`,
 `attitude_covariance`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m06.L3")
 ```
 
@@ -168,7 +168,7 @@ check("m06.L3")
 variance of the attitude error about the axis perpendicular to both.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m06.D5", "...")   # symbols: s1, s2
 ```
 
@@ -176,13 +176,13 @@ derive("m06.D5", "...")   # symbols: s1, s2
 
 ## Drill it
 
-`gnclab drill m06.L3` in a terminal.
+`adcs-academy drill m06.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m06.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m06.L3`.
 
 1. Which vector do you put first in TRIAD, and why?
 2. Why is the q-method answer the eigenvector of the **largest**
@@ -191,7 +191,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L3`.
    poorly known?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m06.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m06.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

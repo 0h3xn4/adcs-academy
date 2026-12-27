@@ -5,15 +5,15 @@ import os
 import numpy as np
 import pytest
 
-# CI's "lectures" job sets GNCLAB_LECTURES=1: there a missing manim is an
+# CI's "lectures" job sets ADCS_ACADEMY_LECTURES=1: there a missing manim is an
 # error, so the job cannot pass by skipping every test.
-if os.environ.get("GNCLAB_LECTURES") == "1":
+if os.environ.get("ADCS_ACADEMY_LECTURES") == "1":
     import manim  # noqa: F401
 else:
     pytest.importorskip("manim")
 
-from gnclab import audio_audit as aa  # noqa: E402
-from gnclab import lecture_anim as la  # noqa: E402
+from adcs_academy import audio_audit as aa  # noqa: E402
+from adcs_academy import lecture_anim as la  # noqa: E402
 
 SR = la.SR
 
@@ -182,7 +182,7 @@ def test_compare_uses_spoken_forms():
 
 
 def test_take_reference_keeps_acronyms_and_expands_symbols():
-    from gnclab.lecture_anim import phonon_symbols_plain, speakable, take_reference
+    from adcs_academy.lecture_anim import phonon_symbols_plain, speakable, take_reference
     # spelled acronyms are compared as written, not as matrix symbols
     assert phonon_symbols_plain(take_reference(speakable("The TLE comes from ESA."))) == "The TLE comes from ESA."
     # symbols are compared in the spoken "matrix A, B N" form
@@ -275,7 +275,7 @@ def test_citation_sits_top_right_clear_of_heading_and_controls():
     citation goes to the top right, above the heading, and the visual audit
     reports text that touches it."""
     from manim import UP, Text
-    from gnclab.visual_audit import cite_overlaps
+    from adcs_academy.visual_audit import cite_overlaps
 
     class Scene:
         _cite_mob = None

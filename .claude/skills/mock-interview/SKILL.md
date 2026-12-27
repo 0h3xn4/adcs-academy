@@ -12,7 +12,7 @@ engineer for a launcher or lander, unless the arguments name another. Follow
 
 ## Prepare (silently)
 
-Read `progress/state.json`, the content files `gnclab/content/<module>.py` (in a course folder of the desktop app: `.gnclab/content/<module>.py`)
+Read `progress/state.json`, the content files `adcs_academy/content/<module>.py` (in a course folder of the desktop app: `.adcs-academy/content/<module>.py`)
 for the named modules (interview key points), and `docs/roadmap.md`. Only
 ask about modules the learner has finished or names.
 
@@ -40,4 +40,4 @@ answers, verification mindset, communication. Give a hire / lean hire /
 lean no-hire / no-hire signal with two sentences of reasoning. List the 3
 most valuable things to practise, each with a lesson or module pointer.
 
-Record: `gnclab exam-log <first module> <mean score × 2> --kind mock-interview --notes "<3 practise points>"`
+Record: `adcs-academy exam-log <first module> <mean score × 2> --kind mock-interview --notes "<3 practise points>"`

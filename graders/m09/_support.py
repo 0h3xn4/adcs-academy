@@ -13,7 +13,7 @@ from scipy.integrate import quad, solve_ivp
 
 from graders._common import _Workspace, fmt  # noqa: F401
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M09", "workspace.m09_guidance"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M09", "workspace.m09_guidance"))
 G0 = 9.80665
 
 

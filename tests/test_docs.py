@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from gnclab.app.lectures import HARDWARE_VIDEOS
-from gnclab.app.updates import REPO
-from gnclab.book.cover import URL
-from gnclab.content import MODULES
-from gnclab.course import course_files
-from gnclab.paths import repo_root
+from adcs_academy.app.lectures import HARDWARE_VIDEOS
+from adcs_academy.app.updates import REPO
+from adcs_academy.book.cover import URL
+from adcs_academy.content import MODULES
+from adcs_academy.course import course_files
+from adcs_academy.paths import repo_root
 
 ROOT = repo_root()
 SKIP_DIRS = {".venv", "build", "node_modules", "notebooks", "workspace", "progress"}
@@ -128,12 +128,12 @@ def test_project_and_lab_lists_are_complete():
 
 
 def test_commands_page_lists_every_command(capsys):
-    from gnclab.cli import main
+    from adcs_academy.cli import main
     with pytest.raises(SystemExit):
         main(["--help"])
     commands = re.search(r"\{([\w,\-]+)\}", capsys.readouterr().out).group(1).split(",")
     page = (ROOT / "docs" / "commands.md").read_text(encoding="utf-8")
-    listed = set(re.findall(r"`gnclab ([\w\-]+)", page))
+    listed = set(re.findall(r"`adcs-academy ([\w\-]+)", page))
     assert listed == set(commands)
 
 
@@ -180,7 +180,7 @@ def test_sources_page_has_every_paper_that_the_course_cites():
     assert len(known) > 70
     missing = {}
     for folder in ("lessons", "labs", "projects", "hardware", "docs", "sources", "lectures",
-                   "gnclab/content", "graders"):
+                   "adcs_academy/content", "graders"):
         for path in sorted((ROOT / folder).rglob("*")):
             rel = path.relative_to(ROOT)
             if (path.suffix not in (".md", ".py") or "build" in rel.parts

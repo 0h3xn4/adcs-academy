@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from gnclab.app import lectures
+from adcs_academy.app import lectures
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("add_video", ROOT / "lectures" / "pipeline" / "add_video.py")
@@ -37,7 +37,7 @@ def test_every_video_is_in_the_repository_with_its_chapters():
     table = lectures.video_table()
     want = {f"videos/{lectures.stem(lid)}.{ext}" for lid in table for ext in ("mp4", "vtt")}
     extra = {f for f in files if not f.endswith(".md")} - want
-    assert want <= set(files) and not extra, "videos/ and gnclab/app/videos.txt do not match"
+    assert want <= set(files) and not extra, "videos/ and adcs_academy/app/videos.txt do not match"
     for lid, v in table.items():
         assert files[f"videos/{lectures.stem(lid)}.mp4"] == v.blob, f"{lid}: chapters of another version of the video"
 
@@ -85,7 +85,7 @@ def _render(folder: Path, size=None) -> Path:
 
 @pytest.fixture
 def target(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_ROOT", str(tmp_path))
     monkeypatch.setattr(lectures, "POSTERS", tmp_path / "posters")
     monkeypatch.setattr(lectures, "TABLE", tmp_path / "videos.txt")
     lectures.video_table.cache_clear()

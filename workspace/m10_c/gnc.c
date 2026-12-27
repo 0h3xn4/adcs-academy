@@ -2,7 +2,7 @@
  * gnc.c - Module 10 flight code. YOU write every function body here.
  *
  * Contract: gnc.h (read it first; do not edit it).
- * Grader:   gnclab check m10.L3
+ * Grader:   adcs-academy check m10.L3
  *           It compiles this file with
  *             gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off
  *                 -fno-stack-protector -fPIC

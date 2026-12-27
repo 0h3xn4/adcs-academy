@@ -1,4 +1,4 @@
-> **Retired.** This was the first version of the course (27 weeks at 20 h/week). It is replaced by the gnclab program in the repository root. Links in these files point to their old locations and may be broken. Kept as raw material.
+> **Retired.** This was the first version of the course (27 weeks at 20 h/week). It is replaced by the course in the repository root. Links in these files point to their old locations and may be broken. Kept as raw material.
 
 # ADCS/GNC Self-Study – Course Repo
 

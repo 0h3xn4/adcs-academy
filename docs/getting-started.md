@@ -33,9 +33,8 @@ You need no terminal and no git.
      because the app is not signed. Click **More info**, then **Run anyway**.
    - **.deb:** `sudo apt install ./ADCS-Academy_<version>_amd64.deb`
    - **AppImage:** make the file executable, then start it.
-3. Start **gnclab**: that is the name of the program inside. The first start
-   takes up to a minute. The app makes your course folder `Documents/gnclab`
-   and opens the home screen.
+3. Start **ADCS Academy**. The first start takes up to a minute. The app makes
+   your course folder `Documents/ADCS-Academy` and opens the home screen.
 
 ![The home screen of the desktop app](img/screenshots/desktop-home.png)
 
@@ -129,7 +128,7 @@ can see your solutions.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e . -c constraints.txt
-gnclab lessons
+adcs-academy lessons
 ```
 
 **Windows, in PowerShell:**
@@ -138,7 +137,7 @@ gnclab lessons
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e . -c constraints.txt
-gnclab lessons
+adcs-academy lessons
 ```
 
 The first two lines make a separate Python for the course and switch it on.
@@ -152,13 +151,13 @@ on again: `source .venv/bin/activate` (Windows:
 ### Step 4: open the course
 
 ```bash
-gnclab app
+adcs-academy app
 ```
 
 This opens the home screen in your browser. It has a button for each step.
 Now do [your first lesson](#your-first-lesson).
 
-You like the terminal better? `gnclab next` tells you the next step, and
+You like the terminal better? `adcs-academy next` tells you the next step, and
 `jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb` opens the first lesson.
 All commands: [commands.md](commands.md).
 
@@ -194,7 +193,7 @@ lesson page.
    `raise NotImplementedError`.
 3. **Write the function.** Replace `raise NotImplementedError` with your own
    code. Save the file.
-4. **Check it.** Click **Check**, or run `gnclab check m01.L1`. At first,
+4. **Check it.** Click **Check**, or run `adcs-academy check m01.L1`. At first,
    almost everything is red. That is normal: the other functions are still
    empty.
 
@@ -223,12 +222,12 @@ git add -A
 git commit -m "my work"   # skip if nothing changed
 git pull --no-rebase
 pip install -e . -c constraints.txt
-gnclab lessons
+adcs-academy lessons
 ```
 
-- `gnclab lessons` makes the notebooks of new lessons. It never changes a
+- `adcs-academy lessons` makes the notebooks of new lessons. It never changes a
   notebook that you already have. It lists the ones whose lesson text
-  changed. To get the new text, run `gnclab lessons --force --module m01`
+  changed. To get the new text, run `adcs-academy lessons --force --module m01`
   (your old notebooks are saved in `notebooks/backup/` first).
 - git reports a conflict in `workspace/` or `projects/m01/`? Keep your
   version: `git checkout --ours <file>`, then `git add <file>` and
@@ -245,14 +244,14 @@ gnclab lessons
 | --- | --- |
 | Windows: "Windows protected your PC" | Click **More info**, then **Run anyway**. The app is not signed. |
 | Android: the new app does not install | Uninstall the old app first. [Save your progress](#b-phone-app-android) before that. |
-| `gnclab: command not found` | Go to the course folder and run `source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`). |
+| `adcs-academy: command not found` | Go to the course folder and run `source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`). |
 | `running scripts is disabled on this system` (Windows) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again. |
 | `ResolutionImpossible` or `conflicting dependencies` from `pip` | Your Python is too old. Install 3.11.5 or newer, delete the folder `.venv`, and do step 3 again with the new Python (for example `python3.12 -m venv .venv`). |
 | `Please tell me who you are` from git | Set your name and e-mail ([step 2](#step-2-get-the-course)). |
 | `Your local changes ... would be overwritten` from git | Save your work first ([update the course](#update-the-course)). |
 | `no C compiler found` in Module 10 | Linux: `sudo apt install build-essential`. Windows: `python -m pip install ziglang`. |
 | `math.h: No such file or directory` in Module 10 | `sudo apt install build-essential` |
-| No browser opens (WSL, remote computer) | Copy the address that `gnclab app` prints (`http://localhost:...`) into your browser. |
+| No browser opens (WSL, remote computer) | Copy the address that `adcs-academy app` prints (`http://localhost:...`) into your browser. |
 
 Something else? [Open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose)
 and paste the message that you see.

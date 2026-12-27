@@ -1,15 +1,15 @@
 [package]
-name = "gnclab-desktop"
+name = "adcs-academy-desktop"
 # The app version comes from pyproject.toml: desktop/build_bundle.py passes
 # it to `tauri build --config`. This number is not used.
 version = "0.0.0"
-description = "gnclab desktop app: the GNC course with Python, JupyterLab and a C compiler inside"
+description = "ADCS Academy desktop app: the GNC course with Python, JupyterLab and a C compiler inside"
 edition = "2021"
 license = "MIT"
 publish = false
 
 [[bin]]
-name = "gnclab-desktop"
+name = "adcs-academy-desktop"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -22,6 +22,7 @@ serde_json = "1"
 getrandom = "0.3"
 dirs = "6"
 open = "5"
+dunce = "1"
 
 [profile.release]
 codegen-units = 1

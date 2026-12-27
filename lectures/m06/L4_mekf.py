@@ -1,7 +1,7 @@
 """m06.L4 - Multiplicative EKF for attitude: the pictures.
 
 The words are in L4_mekf.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: this lecture never shows the attitude block of the measurement matrix (derivation
@@ -19,11 +19,11 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from scipy.stats import chi2
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 GYRO, SEE, MAP_, NOTE, BIAS = GREEN, EST, CLOUD, "#c792ea", "#ffb454"
 

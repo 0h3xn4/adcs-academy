@@ -1,4 +1,4 @@
-"""Tool tests for the grading run (gnclab check): time limit, load errors,
+"""Tool tests for the grading run (adcs-academy check): time limit, load errors,
 crashes in the grader process, and what is recorded."""
 
 from __future__ import annotations
@@ -10,15 +10,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from gnclab import grading, state
+from adcs_academy import grading, state
 
 LESSON = "mxx.T1"
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path / "progress"))
-    monkeypatch.delenv("GNCLAB_CHECK_TIMEOUT", raising=False)
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path / "progress"))
+    monkeypatch.delenv("ADCS_ACADEMY_CHECK_TIMEOUT", raising=False)
 
 
 @pytest.fixture
@@ -96,13 +96,13 @@ def test_time_limit_from_environment(grader, capsys, monkeypatch):
             while True:
                 time.sleep(0.05)
     ''')
-    monkeypatch.setenv("GNCLAB_CHECK_TIMEOUT", "6")
+    monkeypatch.setenv("ADCS_ACADEMY_CHECK_TIMEOUT", "6")
     assert grading.check(LESSON) is False
     assert "stopped after 6 s" in capsys.readouterr().out
 
 
 def test_bad_time_limit(monkeypatch, capsys):
-    monkeypatch.setenv("GNCLAB_CHECK_TIMEOUT", "soon")
+    monkeypatch.setenv("ADCS_ACADEMY_CHECK_TIMEOUT", "soon")
     assert grading._time_limit(None) == grading.DEFAULT_TIMEOUT
     assert "not a number" in capsys.readouterr().out
     with pytest.raises(ValueError):
@@ -111,7 +111,7 @@ def test_bad_time_limit(monkeypatch, capsys):
 
 def test_grader_import_error_is_shown_and_not_recorded(grader, capsys):
     grader('''
-        import gnclab_no_such_module_for_test
+        import course_no_such_module_for_test
 
         def test_one():
             """First check."""
@@ -120,7 +120,7 @@ def test_grader_import_error_is_shown_and_not_recorded(grader, capsys):
     out = capsys.readouterr().out
     assert "0/0" not in out
     assert "could not be loaded" in out
-    assert "gnclab_no_such_module_for_test" in out
+    assert "course_no_such_module_for_test" in out
     assert "not recorded" in out
     assert _recorded() is None
 
@@ -199,9 +199,9 @@ def test_grading_io_does_not_depend_on_the_locale(tmp_path):
         'def test_a():\n    """Check a."""\n    assert 0, "\\u03c9 is wrong"\n',
         encoding="utf-8")
     env = dict(os.environ, PYTHONWARNDEFAULTENCODING="1", PYTHONIOENCODING="utf-8",
-               PYTHONWARNINGS="error::EncodingWarning:gnclab.pytest_plugin,"
-                              "error::EncodingWarning:gnclab.grading")
-    code = ("import sys; from pathlib import Path; from gnclab.grading import run_grader; "
+               PYTHONWARNINGS="error::EncodingWarning:adcs_academy.pytest_plugin,"
+                              "error::EncodingWarning:adcs_academy.grading")
+    code = ("import sys; from pathlib import Path; from adcs_academy.grading import run_grader; "
             "r = run_grader(Path(sys.argv[1]), Path(sys.argv[2]), 60); "
             "print(r.status, [x['message'] for x in r.results])")
     proc = subprocess.run([sys.executable, "-c", code, str(graders / "test_e.py"),

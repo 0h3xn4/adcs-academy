@@ -1,7 +1,7 @@
 """m08.L5 - Relative motion and Monte Carlo: the pictures.
 
 The words are in L5_relative_motion_mc.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here or in gnclab-sources, and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here or in gnclab-sources, and asserted.
 
 Examiner rule: not the solution x(t) and no row of Phi (D7), not the condition that removes the drift (D8), no drift for a
 given height (drill), no sideways solution (drill), not the covariance of the burn error and no size of it (drill), no
@@ -14,13 +14,13 @@ Sources: L5_relative_motion_mc.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
-from gnclab.lecture_orbits import MU, RE, sat
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_orbits import MU, RE, sat
 
 CHIEF, DEP, UPC, INC_, CRS, PUSH = "#7fc4ff", EST, "#ff9e64", GREEN, "#c792ea", "#f78fb3"
 EARTH_, FAR_ = "#1f4f8f", GREY_B

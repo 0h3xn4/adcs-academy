@@ -1,18 +1,18 @@
 """h01.L2 - Safety first: the pictures.
 
 The words are in L2_safety_first.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). The accident is told with a stick figure and words only, without a picture of a wound.
+(see adcs_academy/lecture_kit.py). The accident is told with a stick figure and words only, without a picture of a wound.
 Sources: L2_safety_first.sources.md.
 """
 
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 WH = .58 * 3.8
 JOULE = WH * 3600

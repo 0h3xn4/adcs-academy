@@ -32,7 +32,7 @@ minutes each, 20 to 40 MB). To run the figures and check your code,
 | [3. Quaternions](m01/L3_quaternions.md) | 90–120 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L3.mp4) |
 | [4. Attitude kinematics and integration](m01/L4_kinematics.md) | 90–120 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L4.mp4) |
 
-After the lessons: the [project](../projects/m01_attitude_toolkit.md) and the exam (`gnclab exam m01`).
+After the lessons: the [project](../projects/m01_attitude_toolkit.md) and the exam (`adcs-academy exam m01`).
 
 ## Module 2: Rigid-body dynamics and numerics
 
@@ -43,7 +43,7 @@ After the lessons: the [project](../projects/m01_attitude_toolkit.md) and the ex
 | [3. Axisymmetric torque-free motion](m02/L3_axisymmetric.md) | 90–120 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m02-L3.mp4) |
 | [4. Numerics and the gravity-gradient torque](m02/L4_numerics.md) | 90–120 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m02-L4.mp4) |
 
-After the lessons: the [project](../projects/m02_tumbling_simulator.md) and the exam (`gnclab exam m02`).
+After the lessons: the [project](../projects/m02_tumbling_simulator.md) and the exam (`adcs-academy exam m02`).
 
 ## Module 3: Orbital mechanics I: the two-body problem
 
@@ -54,7 +54,7 @@ After the lessons: the [project](../projects/m02_tumbling_simulator.md) and the 
 | [3. Kepler's equation and propagation](m03/L3_kepler_propagation.md) | 120–180 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m03-L3.mp4) |
 | [4. Frames and time](m03/L4_frames_and_time.md) | 90–150 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m03-L4.mp4) |
 
-After the lessons: the [project](../projects/m03_two_body_propagator.md), the exam (`gnclab exam m03`)
+After the lessons: the [project](../projects/m03_two_body_propagator.md), the exam (`adcs-academy exam m03`)
 and, if you build the drone, the [lab](../labs/m03_imu_bringup.md).
 
 ## Module 4: Orbital mechanics II: perturbations and propagation
@@ -66,7 +66,7 @@ and, if you build the drone, the [lab](../labs/m03_imu_bringup.md).
 | [3. Atmospheric drag and orbit lifetime](m04/L3_drag.md) | 90–120 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m04-L3.mp4) |
 | [4. TLEs, SGP4 and ground tracks](m04/L4_tle_sgp4.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m04-L4.mp4) |
 
-After the lessons: the [project](../projects/m04_perturbed_propagator.md), the exam (`gnclab exam m04`)
+After the lessons: the [project](../projects/m04_perturbed_propagator.md), the exam (`adcs-academy exam m04`)
 and, if you build the drone, the [lab](../labs/m04_imu_logging_allan.md).
 
 ## Module 5: Estimation I: least squares and the Kalman filter
@@ -78,7 +78,7 @@ and, if you build the drone, the [lab](../labs/m04_imu_logging_allan.md).
 | [3. From continuous to discrete models](m05/L3_discretization.md) | 90–120 min | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m05-L3.mp4) |
 | [4. Tuning, consistency and smoothing](m05/L4_consistency.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m05-L4.mp4) |
 
-After the lessons: the [project](../projects/m05_tracking_filter.md), the exam (`gnclab exam m05`)
+After the lessons: the [project](../projects/m05_tracking_filter.md), the exam (`adcs-academy exam m05`)
 and, if you build the drone, the [lab](../labs/m05_gyro_noise_model.md).
 
 ## Module 6: Estimation II: EKF, MEKF and UKF for navigation
@@ -91,7 +91,7 @@ and, if you build the drone, the [lab](../labs/m05_gyro_noise_model.md).
 | [4. Multiplicative EKF for attitude](m06/L4_mekf.md) | 3–4 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m06-L4.mp4) |
 | [5. Unscented Kalman filter](m06/L5_ukf.md) | 2 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m06-L5.mp4) |
 
-After the lessons: the [project](../projects/m06_attitude_estimator.md), the exam (`gnclab exam m06`)
+After the lessons: the [project](../projects/m06_attitude_estimator.md), the exam (`adcs-academy exam m06`)
 and, if you build the drone, the [lab](../labs/m06_mekf_on_drone.md).
 
 ## Module 7: Control
@@ -104,7 +104,7 @@ and, if you build the drone, the [lab](../labs/m06_mekf_on_drone.md).
 | [4. Attitude control](m07/L4_attitude_control.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m07-L4.mp4) |
 | [5. Cascaded loops and allocation](m07/L5_cascade_allocation.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m07-L5.mp4) |
 
-After the lessons: the [project](../projects/m07_cascaded_attitude_controller.md), the exam (`gnclab exam m07`)
+After the lessons: the [project](../projects/m07_cascaded_attitude_controller.md), the exam (`adcs-academy exam m07`)
 and, if you build the drone, the [lab](../labs/m07_attitude_test_stand.md).
 
 ## Module 8: Flight dynamics: manoeuvres, Lambert, orbit determination
@@ -117,7 +117,7 @@ and, if you build the drone, the [lab](../labs/m07_attitude_test_stand.md).
 | [4. Batch least-squares orbit determination](m08/L4_batch_od.md) | 3–4 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m08-L4.mp4) |
 | [5. Relative motion and Monte Carlo](m08/L5_relative_motion_mc.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m08-L5.mp4) |
 
-After the lessons: the [project](../projects/m08_rendezvous_and_od.md) and the exam (`gnclab exam m08`).
+After the lessons: the [project](../projects/m08_rendezvous_and_od.md) and the exam (`adcs-academy exam m08`).
 
 ## Module 9: Guidance: ascent and powered descent
 
@@ -127,7 +127,7 @@ After the lessons: the [project](../projects/m08_rendezvous_and_od.md) and the e
 | [2. Powered descent: polynomial (E-guidance) laws](m09/L2_polynomial_descent.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m09-L2.mp4) |
 | [3. Convex powered-descent guidance](m09/L3_convex_descent.md) | 3–4 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m09-L3.mp4) |
 
-After the lessons: the [project](../projects/m09_lander_trade_study.md), the exam (`gnclab exam m09`)
+After the lessons: the [project](../projects/m09_lander_trade_study.md), the exam (`adcs-academy exam m09`)
 and, if you build the drone, the [lab](../labs/m09_guided_landing.md).
 
 ## Module 10: 6-DOF integration, flight code in C, and V&V
@@ -139,5 +139,5 @@ and, if you build the drone, the [lab](../labs/m09_guided_landing.md).
 | [3. Flight code in C](m10/L3_flight_code_c.md) | 3–4 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m10-L3.mp4) |
 | [4. Verification and validation](m10/L4_verification_validation.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m10-L4.mp4) |
 
-After the lessons: the [project](../projects/m10_sil_verification_campaign.md), the exam (`gnclab exam m10`)
+After the lessons: the [project](../projects/m10_sil_verification_campaign.md), the exam (`adcs-academy exam m10`)
 and, if you build the drone, the [lab](../labs/m10_autonomous_hover.md).

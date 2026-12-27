@@ -1,10 +1,10 @@
 """Build the files that go inside the desktop app (desktop/src-tauri/resources/).
 
 - ``python/``: a standalone, relocatable CPython (python-build-standalone,
-  installed with ``uv python install``) with gnclab, every dependency in the
+  installed with ``uv python install``) with ADCS Academy, every dependency in the
   tested versions of ``constraints.txt``, and ``ziglang`` (the C compiler of
   Module 10, so no separate compiler install is needed on any system);
-- ``course/``: the course files of this version (``python -m gnclab.course pack``).
+- ``course/``: the course files of this version (``python -m adcs_academy.course pack``).
 
 Run it from the repository root, on the system that you build the app for
 (the Python inside is for this system only)::
@@ -117,9 +117,9 @@ def main(argv: list[str] | None = None) -> int:
         print("removed:", *(p.name for p in drop_tk(out / "python")))
     run("uv", "pip", "install", "--python", py, "--no-cache", "--compile-bytecode",
         "-c", REPO / "constraints.txt", REPO, f"ziglang=={pinned('ziglang')}")
-    run(py, "-m", "gnclab.course", "pack", REPO, out / "course")
-    run(py, "-c", "import gnclab, gnclab.app, ziglang, jupyterlab, numpy, scipy; "
-                  "print('gnclab', gnclab.__version__)")
+    run(py, "-m", "adcs_academy.course", "pack", REPO, out / "course")
+    run(py, "-c", "import adcs_academy, adcs_academy.app, ziglang, jupyterlab, numpy, scipy; "
+                  "print('adcs-academy', adcs_academy.__version__)")
     print(f"python/: {size_mb(out / 'python'):.0f} MB, course/: {size_mb(out / 'course'):.1f} MB")
     return 0
 

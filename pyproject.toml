@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gnclab"
+name = "adcs-academy"
 version = "0.29.0"
 description = "Interactive GNC/flight-dynamics learning program: short reads, auto-graded exercises, drills and a review queue."
 requires-python = ">=3.11"
@@ -26,25 +26,25 @@ dependencies = [
 [project.optional-dependencies]
 # Tool self-tests (tests/). nbclient runs the lesson notebooks in tests/test_e2e.py.
 test = ["nbclient>=0.10"]
-# Layout tests of the home screen in a real browser (tests/test_app.py, GNCLAB_UI=1).
+# Layout tests of the home screen in a real browser (tests/test_app.py, ADCS_ACADEMY_UI=1).
 # After the install: python -m playwright install chromium
 ui = ["playwright>=1.50"]
 lectures = ["manim>=0.18", "kokoro-onnx>=0.4", "soundfile>=0.12", "faster-whisper>=1.0"]
 
 [project.scripts]
-gnclab = "gnclab.cli:main"
+adcs-academy = "adcs_academy.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["gnclab*", "workspace*"]
+include = ["adcs_academy*", "workspace*"]
 
 [tool.setuptools.package-data]
-# The C stub of Module 10 (pristine copy, see gnclab/stubs/__init__.py).
-"gnclab.stubs" = ["m10_c/*.c", "m10_c/*.h"]
-# The home screen of `gnclab app` (xterm.js is vendored, MIT licence).
-"gnclab.app" = ["videos.txt", "static/*", "static/posters/*", "static/vendor/*", "lab_settings/*"]
+# The C stub of Module 10 (pristine copy, see adcs_academy/stubs/__init__.py).
+"adcs_academy.stubs" = ["m10_c/*.c", "m10_c/*.h"]
+# The home screen of `adcs-academy app` (xterm.js is vendored, MIT licence).
+"adcs_academy.app" = ["videos.txt", "static/*", "static/posters/*", "static/vendor/*", "lab_settings/*"]
 # LaTeX preamble, pandoc filter, code style and index style of the printable
-# textbook (python -m gnclab.book).
-"gnclab.book" = ["preamble.tex", "print.lua", "print.theme", "index.ist"]
+# textbook (python -m adcs_academy.book).
+"adcs_academy.book" = ["preamble.tex", "print.lua", "print.theme", "index.ist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

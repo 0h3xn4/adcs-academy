@@ -8,7 +8,7 @@ branch (main) that
 
 - has the subject "chore(release): X.Y.Z" (the squash merge of a release PR),
 - sets ``version = "X.Y.Z"`` in pyproject.toml and ``__version__ = "X.Y.Z"``
-  in gnclab/__init__.py, and
+  in adcs_academy/__init__.py, and
 - changes the pyproject.toml version (its first parent has another one).
 
 For each release commit, oldest first:
@@ -41,6 +41,8 @@ import tempfile
 SUBJECT = re.compile(r"^chore\(release\): (\d+\.\d+\.\d+)(?:\s|$)")
 PYPROJECT_VERSION = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
 INIT_VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
+# The package that holds the command line, from [project.scripts].
+PACKAGE = re.compile(r'^[\w-]+\s*=\s*"(\w+)\.cli:main"', re.M)
 
 
 def git(*args: str) -> str:
@@ -96,8 +98,11 @@ def release_commits(ref: str = "HEAD") -> tuple[list[tuple[str, str]], list[str]
         if not m:
             continue
         version = m.group(1)
-        pyproject = version_in(file_at(sha, "pyproject.toml"), PYPROJECT_VERSION)
-        init = version_in(file_at(sha, "gnclab/__init__.py"), INIT_VERSION)
+        project = file_at(sha, "pyproject.toml")
+        pyproject = version_in(project, PYPROJECT_VERSION)
+        # Older releases have the package under another name.
+        package = version_in(project, PACKAGE) or "adcs_academy"
+        init = version_in(file_at(sha, f"{package}/__init__.py"), INIT_VERSION)
         before = (
             version_in(file_at(parents[0], "pyproject.toml"), PYPROJECT_VERSION)
             if parents
@@ -106,7 +111,7 @@ def release_commits(ref: str = "HEAD") -> tuple[list[tuple[str, str]], list[str]
         if pyproject != version or init != version or before == version:
             problems.append(
                 f"{sha[:7]} '{subject}': pyproject.toml has {pyproject}, "
-                f"gnclab/__init__.py has {init}, parent had {before}; not tagged"
+                f"{package}/__init__.py has {init}, parent had {before}; not tagged"
             )
             continue
         found.append((version, sha))

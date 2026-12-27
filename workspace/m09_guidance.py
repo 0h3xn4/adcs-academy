@@ -5,7 +5,7 @@ Rules
 * You write every function body here yourself. No AI, no copying.
 * Allowed: numpy, scipy.integrate, scipy.optimize, and cvxpy (Lesson 3).
   The graders use their own independent references.
-* Run `gnclab check m09.L1` (… L3) to grade. Each lesson grades only its
+* Run `adcs-academy check m09.L1` (… L3) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 * You may import your earlier modules (for example an RK4 step from
   Module 1: `from workspace.m01_attitude import rk4_step`). The graders do
@@ -34,7 +34,7 @@ from __future__ import annotations
 import numpy as np
 
 # ==========================================================================
-# Lesson 1 - Ascent guidance                    grader: gnclab check m09.L1
+# Lesson 1 - Ascent guidance                    grader: adcs-academy check m09.L1
 # ==========================================================================
 
 
@@ -77,7 +77,7 @@ def lts_target(h_f, vx_f, a_thrust, g, x0, guess=None):
 
 
 # ==========================================================================
-# Lesson 2 - Polynomial powered descent         grader: gnclab check m09.L2
+# Lesson 2 - Polynomial powered descent         grader: adcs-academy check m09.L2
 # ==========================================================================
 
 
@@ -123,7 +123,7 @@ def select_tgo(r0, v0, r_f, v_f, g, a_max, t_lo, t_hi):
 
 
 # ==========================================================================
-# Lesson 3 - Convex powered-descent guidance    grader: gnclab check m09.L3
+# Lesson 3 - Convex powered-descent guidance    grader: adcs-academy check m09.L3
 # ==========================================================================
 #
 # The problem P is a dict with keys

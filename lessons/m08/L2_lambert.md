@@ -1,6 +1,6 @@
 # M08 · L2 — Universal variables and Lambert's problem
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m08.L2`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m08.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m08.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -128,7 +128,7 @@ departure and arrival dates; each cell is one Lambert solution (Vallado
 §12.3).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.lambert-geometry", "m08.departure")   # quick check: the answer and the reason come after
 ```
 
@@ -140,7 +140,7 @@ Implement the **Lesson 2** functions: `stumpff_C`, `stumpff_S`,
 `kepler_propagate`, `lambert`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m08.L2")
 ```
 
@@ -208,7 +208,7 @@ best cell with the Hohmann delta-v from Lesson 1.
 **D3.** Give the Taylor polynomial of $C(z)$ up to and including $z^2$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m08.D2", "...")   # symbols: r1, r2, dth
 derive("m08.D3", "...")   # symbol: z
 ```
@@ -217,13 +217,13 @@ derive("m08.D3", "...")   # symbol: z
 
 ## Drill it
 
-`gnclab drill m08.L2` in a terminal.
+`adcs-academy drill m08.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m08.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m08.L2`.
 
 1. For given $\mathbf r_1$, $\mathbf r_2$ and $\Delta t$, how many
    zero-revolution solutions are there? What selects one?
@@ -233,7 +233,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L2`.
    likely reasons.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m08.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m08.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

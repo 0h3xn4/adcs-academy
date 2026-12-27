@@ -47,7 +47,7 @@ is not responsible for what they say or sell.
 ## No connection with the sources
 
 The authors, publishers, agencies and companies named in the course have not
-checked, approved or endorsed it. gnclab and ADCS Academy are not connected
+checked, approved or endorsed it. ADCS Academy is not connected
 with them. Names and trademarks belong to their owners. They are used only to
 say what is meant.
 

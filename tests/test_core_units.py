@@ -11,10 +11,10 @@ import re
 import numpy as np
 import pytest
 
-from gnclab import interview, pytest_plugin, state
+from adcs_academy import interview, pytest_plugin, state
 
 
-# --- gnclab.pytest_plugin: what the grader run writes for gnclab check ---------
+# --- adcs_academy.pytest_plugin: what the grader run writes for adcs-academy check ---------
 
 @pytest.fixture
 def plugin_run(pytester, monkeypatch):
@@ -23,11 +23,11 @@ def plugin_run(pytester, monkeypatch):
     monkeypatch.setattr(pytest_plugin, "_collected", [])
     monkeypatch.setattr(pytest_plugin, "_titles", {})
     out = pytester.path / "results.json"
-    monkeypatch.setenv("GNCLAB_RESULTS", str(out))
+    monkeypatch.setenv("ADCS_ACADEMY_RESULTS", str(out))
 
     def run(source: str):
         pytester.makepyfile(test_grader=source)
-        pytester.runpytest("-p", "gnclab.pytest_plugin", "-p", "no:cacheprovider", "-q")
+        pytester.runpytest("-p", "adcs_academy.pytest_plugin", "-p", "no:cacheprovider", "-q")
         state_file = out.with_name(out.name + ".state")
         return json.loads(out.read_text(encoding="utf-8")), json.loads(state_file.read_text(encoding="utf-8"))
 
@@ -88,18 +88,18 @@ def test_plugin_reports_a_file_that_cannot_load(plugin_run):
 
 
 def test_plugin_writes_nothing_without_results_path(pytester, monkeypatch):
-    monkeypatch.delenv("GNCLAB_RESULTS", raising=False)
+    monkeypatch.delenv("ADCS_ACADEMY_RESULTS", raising=False)
     monkeypatch.setattr(pytest_plugin, "_results", [])
     pytester.makepyfile(test_grader="def test_a():\n    pass\n")
-    res = pytester.runpytest("-p", "gnclab.pytest_plugin", "-p", "no:cacheprovider", "-q")
+    res = pytester.runpytest("-p", "adcs_academy.pytest_plugin", "-p", "no:cacheprovider", "-q")
     res.assert_outcomes(passed=1)
     assert not [p.name for p in pytester.path.iterdir() if p.suffix in (".json", ".state", ".tmp")]
 
 
-# --- gnclab.interview ---------------------------------------------------------
+# --- adcs_academy.interview ---------------------------------------------------------
 
 def _pool(module_id="m01"):
-    from gnclab import content
+    from adcs_academy import content
     return content.module(module_id).interview
 
 
@@ -146,16 +146,16 @@ matplotlib = pytest.importorskip("matplotlib")
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-VIZ_MODULES = ["gnclab.viz"] + [f"gnclab.viz_m{k:02d}" for k in range(2, 11)]
+VIZ_MODULES = ["adcs_academy.viz"] + [f"adcs_academy.viz_m{k:02d}" for k in range(2, 11)]
 
 # Panels that need arguments: the arguments that their lesson cell passes.
 NEEDS_ARGS = {
-    "gnclab.viz_m07.loop_plots": dict(num=[4.0], den=[1.0, 3.0, 2.0, 0.0], title="4/(s(s+1)(s+2))"),
+    "adcs_academy.viz_m07.loop_plots": dict(num=[4.0], den=[1.0, 3.0, 2.0, 0.0], title="4/(s(s+1)(s+2))"),
 }
 # Helpers (not panels) and panels whose input is learner data.
-NOT_PANELS = {"gnclab.viz.draw_frames", "gnclab.viz.slider", "gnclab.viz.tidy_3d",
-              "gnclab.viz_m04.atmosphere_plot", "gnclab.viz_m04.osculating_elements",
-              "gnclab.viz_m06.plot_errors_with_bounds", "gnclab.viz_m06.plot_nees"}
+NOT_PANELS = {"adcs_academy.viz.draw_frames", "adcs_academy.viz.slider", "adcs_academy.viz.tidy_3d",
+              "adcs_academy.viz_m04.atmosphere_plot", "adcs_academy.viz_m04.osculating_elements",
+              "adcs_academy.viz_m06.plot_errors_with_bounds", "adcs_academy.viz_m06.plot_nees"}
 
 
 def _panels():
@@ -166,7 +166,7 @@ def _panels():
             full = f"{name}.{fname}"
             if fn.__module__ != name or fname.startswith("_") or full in NOT_PANELS:
                 continue
-            found.append(pytest.param(fn, NEEDS_ARGS.get(full, {}), id=full.removeprefix("gnclab.")))
+            found.append(pytest.param(fn, NEEDS_ARGS.get(full, {}), id=full.removeprefix("adcs_academy.")))
     return found
 
 
@@ -195,7 +195,7 @@ def _show(monkeypatch, capsys, fn, kwargs, pick=lambda w: w.value):
 
 def test_every_panel_is_found():
     assert len(PANELS) >= 35
-    assert not set(NEEDS_ARGS) - {f"gnclab.{p.id}" for p in PANELS}
+    assert not set(NEEDS_ARGS) - {f"adcs_academy.{p.id}" for p in PANELS}
 
 
 @pytest.mark.parametrize("fn, kwargs", PANELS)
@@ -213,15 +213,15 @@ def test_panel_runs_at_slider_limits(monkeypatch, capsys, fn, kwargs, end):
 
 SEE_IT = [
     # (module, panel, words that would answer the question in lessons/mXX)
-    ("gnclab.viz_m02", "inertia_explorer", ["cross", "swap", "degenerate", "jump"]),       # m02 L1
-    ("gnclab.viz_m02", "polhode_explorer", ["separatrix"]),                                # m02 L2
-    ("gnclab.viz_m03", "elements_explorer", ["plane", "in-plane", "only the satellite"]),  # m03 L2
-    ("gnclab.viz_m03", "eci_vs_ecef", ["west", "shift", "per orbit", "per rev"]),          # m03 L4
-    ("gnclab.viz_m04", "ground_track_iss", ["west", "shift", "per orbit", "revolutions"]), # m04 L4
-    ("gnclab.viz_m10", "pass_count_spread", ["spread", "±", "+/-"]),                       # m10 L4
-    ("gnclab.viz_m03", "conic_explorer", ["v_esc", "1.414", "sqrt"]),                       # m03 L1
-    ("gnclab.viz_m05", "sampling_explorer", ["%", "inside", "fraction"]),                   # m05 L1
-    ("gnclab.viz_m08", "cw_explorer", ["n x0", "n*x0", "n * x0", "2n", "2 n"]),             # m08 L5, D8
+    ("adcs_academy.viz_m02", "inertia_explorer", ["cross", "swap", "degenerate", "jump"]),       # m02 L1
+    ("adcs_academy.viz_m02", "polhode_explorer", ["separatrix"]),                                # m02 L2
+    ("adcs_academy.viz_m03", "elements_explorer", ["plane", "in-plane", "only the satellite"]),  # m03 L2
+    ("adcs_academy.viz_m03", "eci_vs_ecef", ["west", "shift", "per orbit", "per rev"]),          # m03 L4
+    ("adcs_academy.viz_m04", "ground_track_iss", ["west", "shift", "per orbit", "revolutions"]), # m04 L4
+    ("adcs_academy.viz_m10", "pass_count_spread", ["spread", "±", "+/-"]),                       # m10 L4
+    ("adcs_academy.viz_m03", "conic_explorer", ["v_esc", "1.414", "sqrt"]),                       # m03 L1
+    ("adcs_academy.viz_m05", "sampling_explorer", ["%", "inside", "fraction"]),                   # m05 L1
+    ("adcs_academy.viz_m08", "cw_explorer", ["n x0", "n*x0", "n * x0", "2n", "2 n"]),             # m08 L5, D8
 ]
 
 
@@ -238,7 +238,7 @@ def test_explorer_does_not_answer_see_it(monkeypatch, capsys, module, panel, giv
 
 def test_sampling_explorer_shows_the_count_only_when_asked(monkeypatch, capsys):
     """The 2-sigma count is a check after the learner predicts: off by default, on when ticked."""
-    from gnclab.viz_m05 import sampling_explorer
+    from adcs_academy.viz_m05 import sampling_explorer
 
     tick = lambda w: True if isinstance(w.value, bool) else w.value  # noqa: E731
     text = _show(monkeypatch, capsys, sampling_explorer, {}, pick=tick)

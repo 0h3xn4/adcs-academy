@@ -6,8 +6,9 @@ import json
 import re
 from pathlib import Path
 
-import gnclab
-from gnclab.paths import repo_root
+import adcs_academy
+from adcs_academy.carry_over import OLD
+from adcs_academy.paths import repo_root
 
 DESKTOP = repo_root() / "desktop"
 
@@ -20,7 +21,7 @@ def _module(name):
 
 
 def test_app_version_is_the_course_version():
-    assert _module("build_bundle").version() == gnclab.__version__
+    assert _module("build_bundle").version() == adcs_academy.__version__
 
 
 def test_bundle_pins_zig_from_the_constraints():
@@ -58,6 +59,23 @@ def test_tauri_config():
     nsis = conf["bundle"]["windows"]["nsis"]
     assert nsis["installerIcon"] == nsis["uninstallerIcon"] == "icons/icon.ico"
     assert "icons/icon.ico" in conf["bundle"]["icon"]
+
+
+def test_the_app_is_adcs_academy_and_replaces_the_old_one():
+    """Owner, 2026-12-27: only the name ADCS Academy. Up to 0.29 the app had another name; an
+    update must not leave two apps (.github/scripts/update_from_old_name.sh tests the real thing)."""
+    conf = json.loads((DESKTOP / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+    assert conf["productName"] == conf["bundle"]["publisher"] == "ADCS Academy"
+    assert conf["identifier"] == "io.github.adcs-academy.desktop"
+    deb = conf["bundle"]["linux"]["deb"]
+    assert deb["conflicts"] == deb["replaces"] == deb["provides"] == [OLD]
+    hooks = (DESKTOP / "src-tauri" / "nsis" / "hooks.nsh").read_text(encoding="utf-8")
+    assert f'!define OLD_NAME "{OLD}"' in hooks
+    assert "/DELETEAPPDATA" not in "".join(ln for ln in hooks.splitlines() if not ln.strip().startswith(";"))
+    main = (DESKTOP / "src-tauri" / "src" / "main.rs").read_text(encoding="utf-8")
+    assert '.title("ADCS Academy")' in main and "carry_over::course_folder(" in main
+    page = (DESKTOP / "ui" / "index.html").read_text(encoding="utf-8")
+    assert "<title>ADCS Academy</title>" in page and "<h1>ADCS Academy</h1>" in page
 
 
 def test_course_pages_get_no_tauri_api():

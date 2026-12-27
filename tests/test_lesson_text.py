@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from gnclab.paths import repo_root
+from adcs_academy.paths import repo_root
 
 ROOT = repo_root()
 WORKSPACES = sorted((ROOT / "workspace").glob("m*.py"))
@@ -33,7 +33,7 @@ def _ric_lvlh_lines(text):
     return [ln for ln in text.splitlines() if "RIC" in ln and "LVLH" in ln]
 
 
-@pytest.mark.parametrize("rel", ["workspace/m08_flightdyn.py", "gnclab/content/m08.py"])
+@pytest.mark.parametrize("rel", ["workspace/m08_flightdyn.py", "adcs_academy/content/m08.py"])
 def test_ric_is_not_called_lvlh(rel):
     """AUD-10: the course LVLH (M03 L4, M&C Eq. 2.78) is not RIC."""
     doc = _docstring(ROOT / rel)
@@ -42,7 +42,7 @@ def test_ric_is_not_called_lvlh(rel):
 
 
 def test_interview_question_does_not_equate_ric_and_lvlh():
-    from gnclab import content
+    from adcs_academy import content
     q = next(q for q in content.module("m03").interview if q.id == "m03.i10")
     assert "(or LVLH)" not in q.question and "LVLH" in q.question
 

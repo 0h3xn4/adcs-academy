@@ -1,7 +1,7 @@
 """h01.L8 - The last metre: the pictures.
 
 The words are in L8_the_last_metre.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). No code and no gains. The landings are small simulations of one direction, and they are
+(see adcs_academy/lecture_kit.py). No code and no gains. The landings are small simulations of one direction, and they are
 marked "simulated". Drawn propellers turn slowly, so that you can see them.
 Sources: L8_the_last_metre.sources.md.
 """
@@ -9,12 +9,12 @@ Sources: L8_the_last_metre.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_landing import LandingPictures
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_landing import LandingPictures
 
 G0 = 9.81
 CLOTH, SHEET = "#3b4250", "#e9edf2"

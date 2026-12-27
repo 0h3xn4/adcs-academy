@@ -1,4 +1,4 @@
-"""Make the narration pack of a lecture from its script (see gnclab/narration.py).
+"""Make the narration pack of a lecture from its script (see adcs_academy/narration.py).
 
     python lectures/pipeline/narrate.py lectures/m01/L1_frames_and_dcms.script.md [--only open.1 build]
 
@@ -17,8 +17,8 @@ sentences are joined where they are quiet (pauses.py).
 The narrator's voice is a file made by ``--enroll`` from a recording. It is personal data: it stays on
 the maintainer's machine or in private storage and never goes into a public repository.
 
-Environment: GNCLAB_TURBO, GNCLAB_WHISPER, GNCLAB_PHONES (model folders), GNCLAB_NARRATOR (voice file),
-GNCLAB_VOICE_DIR (packs).
+Environment: ADCS_ACADEMY_TURBO, ADCS_ACADEMY_WHISPER, ADCS_ACADEMY_PHONES (model folders), ADCS_ACADEMY_NARRATOR (voice file),
+ADCS_ACADEMY_VOICE_DIR (packs).
 """
 
 from __future__ import annotations
@@ -39,9 +39,9 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2]), str(Path(__file__).res
 import pauses  # noqa: E402
 import phones  # noqa: E402
 from denoise import Denoiser  # noqa: E402
-from gnclab import narration  # noqa: E402
-from gnclab.lecture_script import load_script  # noqa: E402
-from gnclab.paths import repo_root  # noqa: E402
+from adcs_academy import narration  # noqa: E402
+from adcs_academy.lecture_script import load_script  # noqa: E402
+from adcs_academy.paths import repo_root  # noqa: E402
 
 SR = 24000
 BUILD = repo_root() / "lectures" / "build"
@@ -68,7 +68,7 @@ ROOM = 14000                                      # letters of the texts read to
 
 def spoken_text(text: str) -> str:
     """Script text with the course's symbols marked for the letter pronunciations."""
-    from gnclab.lecture_anim import _ACRONYM, _KEEP, SPOKEN
+    from adcs_academy.lecture_anim import _ACRONYM, _KEEP, SPOKEN
     for k, v in {**SPOKEN, "atan2": "ltrA tan two", "WMAP": "ltrW map", "N A S A": "nasa"}.items():
         text = re.sub(rf"(?<![\w-]){re.escape(k)}(?![\w-])", v, text) if k[0].isalnum() else text.replace(k, v)
     text = _ACRONYM.sub(lambda m: m[0] if m[1] in _KEEP else " ".join("ltr" + c for c in m[1]) + ("s" if m[2] else ""),
@@ -181,7 +181,7 @@ class Lexicon:
     """How every word of the course sounds."""
 
     def __init__(self):
-        from gnclab.lecture_anim import LEXICON
+        from adcs_academy.lecture_anim import LEXICON
         from kokoro_onnx.tokenizer import Tokenizer
         self.espeak = Tokenizer()
         many = {k + "s": v + ("ɪz" if v[-1] in "sʃ" else "s" if v[-1] == "f" else "z") for k, v in LEXICON.items() if k.startswith("ltr")}
@@ -323,10 +323,10 @@ class Take:
 class Studio:
     def __init__(self, voice_file: Path):
         import voice_model
-        d = Path(os.environ.get("GNCLAB_TURBO", BUILD / "turbo"))
+        d = Path(os.environ.get("ADCS_ACADEMY_TURBO", BUILD / "turbo"))
         voice = dict(np.load(voice_file))
         self.lexicon = Lexicon()
-        self.ear = phones.Ear(os.environ.get("GNCLAB_PHONES", BUILD / "phones"))
+        self.ear = phones.Ear(os.environ.get("ADCS_ACADEMY_PHONES", BUILD / "phones"))
         self.reader, self.sound, self.together = voice_model.Reader(d, voice["cond"]), voice_model.Sound(d, voice), voice_model.together
         self.quiet = Denoiser(d)
         self.rejected: dict[str, list[int]] = {}             # sentence: takes that a listener did not accept
@@ -355,7 +355,7 @@ class Studio:
 
     def takes(self, sents: list[str], a: np.ndarray, of: int) -> list[Take]:
         """The sentences of a spoken passage, checked."""
-        from gnclab.audio_audit import clip_signal_checks
+        from adcs_academy.audio_audit import clip_signal_checks
         want = [phones.wanted(self.lexicon.phonemes(spoken_text(s), mark=True)) for s in sents]
         heard = self.ear.listen(to16k(a))
         at, out, pad = cuts(a, want, heard), [], np.zeros(int(0.3 * SR), np.float32)
@@ -477,7 +477,7 @@ def enroll(sources: list[Path], out: Path) -> None:
     """Make the narrator's voice file from a clean recording (its first 15 s)."""
     import onnxruntime as ort
     a = np.concatenate([decode(s) for s in sources])[:int(SAMPLE * SR)]
-    encoder = ort.InferenceSession(str(Path(os.environ.get("GNCLAB_TURBO", BUILD / "turbo")) / "speech_encoder.onnx"),
+    encoder = ort.InferenceSession(str(Path(os.environ.get("ADCS_ACADEMY_TURBO", BUILD / "turbo")) / "speech_encoder.onnx"),
                                    providers=["CPUExecutionProvider"])
     cond, tokens, speaker, features = encoder.run(None, {"audio_values": a[None]})
     np.savez(out, cond=cond, tokens=tokens, speaker=speaker, features=features)
@@ -493,10 +493,10 @@ def main(argv=None) -> int:
     if a.enroll:
         enroll(a.files, a.enroll)
         return 0
-    if "GNCLAB_NARRATOR" not in os.environ:
-        p.error("GNCLAB_NARRATOR must name the voice file (make one with --enroll)")
+    if "ADCS_ACADEMY_NARRATOR" not in os.environ:
+        p.error("ADCS_ACADEMY_NARRATOR must name the voice file (make one with --enroll)")
     for f in a.files:
-        write_pack(f, a.only, Path(os.environ["GNCLAB_NARRATOR"]), a.listened)
+        write_pack(f, a.only, Path(os.environ["ADCS_ACADEMY_NARRATOR"]), a.listened)
     return 0
 
 

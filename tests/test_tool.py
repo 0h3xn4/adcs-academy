@@ -1,4 +1,4 @@
-"""Self-tests of the gnclab tool (not of your workspace code).
+"""Self-tests of the ADCS Academy tool (not of your workspace code).
 
 SPOILER WARNING: these tests check drill answers and derivation targets
 against independent references.
@@ -11,16 +11,16 @@ import pytest
 import sympy as sp
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import answers, content, notebooks, state
+from adcs_academy import answers, content, notebooks, state
 import importlib
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 
 M01 = content.module("m01")
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 # ---- answers ---------------------------------------------------------------
@@ -59,7 +59,7 @@ def test_generators_produce_valid_problems(cid):
 
 def test_elementary_entry_matches_textbook_matrices():
     """The scipy-based helper must reproduce the textbook passive R1, R2, R3."""
-    from gnclab.content.m01 import _A_elem
+    from adcs_academy.content.m01 import _A_elem
     a = 0.4
     c, s = np.cos(a), np.sin(a)
     R1 = np.array([[1, 0, 0], [0, c, s], [0, -s, c]])
@@ -70,7 +70,7 @@ def test_elementary_entry_matches_textbook_matrices():
 
 
 def test_quat_product_answer_obeys_composition():
-    from gnclab.content.m01 import _A_q, g_quat_product
+    from adcs_academy.content.m01 import _A_q, g_quat_product
     rng = np.random.default_rng(2)
     for _ in range(100):
         p = g_quat_product(rng)
@@ -81,7 +81,7 @@ def test_quat_product_answer_obeys_composition():
 
 
 def test_drill_session_updates_queue(monkeypatch):
-    from gnclab import drills
+    from adcs_academy import drills
     replies = iter(["0 0 0 0", "0"])
     right, total = drills.run_concepts(["m01.quat-def", "m01.euler321"], seed=0,
                                        input_fn=lambda _: next(replies))
@@ -189,7 +189,7 @@ def test_derive_accepts_equivalent_forms_and_rejects_wrong():
 # ---- content integrity -------------------------------------------------------
 
 def test_lessons_reference_existing_files():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     for lesson in M01.lessons:
         assert (repo_root() / lesson.grader).exists(), lesson.grader
         assert (repo_root() / lesson.source).exists(), lesson.notebook
@@ -206,13 +206,13 @@ def test_notebook_conversion():
 
 
 def test_next_steps_on_fresh_state():
-    from gnclab.progress import next_steps
+    from adcs_academy.progress import next_steps
     steps = next_steps()
     assert "m01.L1" in steps[0]
 
 
 def test_cli_records_exam_and_interview():
-    from gnclab.cli import main
+    from adcs_academy.cli import main
     assert main(["exam-log", "m01", "7.5", "--kind", "oral", "--notes", "x"]) == 0
     state.record_interview("m01.i01", 2, 30.0)
     st = state.load()
@@ -221,23 +221,23 @@ def test_cli_records_exam_and_interview():
 
 
 def test_reset_needs_confirmation(tmp_path, monkeypatch):
-    from gnclab.cli import main
+    from adcs_academy.cli import main
     state.record_concept("m01.quat-def", True)
     assert main(["reset"]) == 1
     assert state.load()["concepts"]
-    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))  # keep the real PROGRESS.md
+    monkeypatch.setenv("ADCS_ACADEMY_ROOT", str(tmp_path))  # keep the real PROGRESS.md
     assert main(["reset", "--yes"]) == 0
     assert state.load()["concepts"] == {}
 
 
 def test_cli_derive_accepts_leading_minus():
-    from gnclab.cli import main
+    from adcs_academy.cli import main
     assert main(["derive", "m01.D6", "-(q1*w1 + q2*w2 + q3*w3)/2"]) == 0
     assert main(["derive", "m01.D6", "-", "(q1*w1", "+", "q2*w2", "+", "q3*w3)/2"]) == 0
 
 
 def test_lab_files_exist():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     for mod in content.MODULES.values():
         if mod.hardware.endswith(".md"):   # a lab brief; free text is also allowed
             assert (repo_root() / mod.hardware).exists(), mod.hardware

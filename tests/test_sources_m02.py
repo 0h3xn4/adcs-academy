@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from gnclab.content import m02
-from gnclab.content.checks import m02 as checks
+from adcs_academy.content import m02
+from adcs_academy.content.checks import m02 as checks
 
 ROOT = Path(__file__).resolve().parents[1]
 L2 = (ROOT / "lessons/m02/L2_euler_equations.md").read_text(encoding="utf-8")

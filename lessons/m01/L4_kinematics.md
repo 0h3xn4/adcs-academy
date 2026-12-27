@@ -1,6 +1,6 @@
 # M01 · L4 — Attitude kinematics and integration
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m01.L4`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m01.L4`
 
 **After this lesson you can:**
 
@@ -17,7 +17,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m01.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -65,7 +65,7 @@ $\|q\| = 1$ (M&C Eq. 3.19). A numerical integrator only approximates the
 exact solution; the cell below shows what happens to the norm.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.quat-kinematics")   # quick check: the answer and the reason come after
 ```
 
@@ -98,15 +98,15 @@ update (§5.8, p. 222).
 
 **Worked example.** The cell below shows one problem solved step by step.
 Then it gives new numbers and leaves the last steps to you, one more step
-each round. Terminal: `gnclab worked m01.L4`.
+each round. Terminal: `adcs-academy worked m01.L4`.
 
 ```python
-from gnclab import worked_example
+from adcs_academy import worked_example
 worked_example("m01.L4")   # worked example: all steps first, then the last steps are yours
 ```
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.integration")   # quick check: the answer and the reason come after
 ```
 
@@ -129,7 +129,7 @@ Implement the **Lesson 4** functions: `quat_dot`, `quat_step_exact`,
 `rk4_step`, `propagate_attitude`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m01.L4")
 ```
 
@@ -185,7 +185,7 @@ What slopes do you expect? Write the answer down **before** you run it.
 $\dot q_4$ in terms of `q1..q4` and `w1..w3`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m01.D6", "...")
 ```
 
@@ -193,21 +193,21 @@ derive("m01.D6", "...")
 
 ## Drill it
 
-`gnclab drill m01.L4` in a terminal. Then the module is ready for
-`gnclab next`, which leads you to the project and the exam.
+`adcs-academy drill m01.L4` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m01.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m01.L4`.
 
 1. Why does $\delta q$ compose on the left and not on the right?
 2. You integrate gyro data at 100 Hz. Which integrator, and why?
 3. Why does forward Euler make $\|q\|$ grow, never shrink? (Hint: $q^T\dot q = 0$.)
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m01.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m01.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

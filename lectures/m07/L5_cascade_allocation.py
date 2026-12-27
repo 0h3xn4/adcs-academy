@@ -1,7 +1,7 @@
 """m07.L5 - Cascaded loops and allocation: the pictures.
 
 The words are in L5_cascade_allocation.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: no closed outer loop, no damping ratio (D8), no row or entry of the mixer or of its inverse (D7),
@@ -14,12 +14,12 @@ from manim import *
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 OUTER, INNER, ORDER = "#c792ea", "#7fc4ff", IN_
 SPIN1, SPIN2 = "#7fc4ff", "#ff9e64"

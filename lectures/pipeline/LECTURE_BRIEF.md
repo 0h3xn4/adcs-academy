@@ -23,7 +23,7 @@ Read the script of L1 in full before you write.
    and the goals as the last passage (`key`). No formula before the question is clear.
    The passage that says what the lecture is about ends with a longer pause: write
    `[open.4 | normal | source | pause]`. So does the passage before the goals. The pause is
-   2 seconds (`NEW_THOUGHT` in `gnclab/narration.py`), and every new chapter gets it without a mark.
+   2 seconds (`NEW_THOUGHT` in `adcs_academy/narration.py`), and every new chapter gets it without a mark.
 2. **Chapters.** Every new idea goes through these steps, in this order:
    the question it answers → a picture or an experience from daily life → the name → how it is
    built, step by step → an example with real numbers → a check that it is right → what it
@@ -63,15 +63,15 @@ The script is spoken by a voice. Read it aloud. Write as a calm, friendly engine
   the lesson cites. Paraphrase. Never copy text, figures or worked examples.
 - No source, no claim. Computed results need no citation, and the narration says that they are computed.
 - Conventions are those of the lesson. A difference between book and lesson is explained or reported.
-- **Never show drill answers or derivation targets** (`gnclab/content/mNN.py`, spoiler file).
+- **Never show drill answers or derivation targets** (`adcs_academy/content/mNN.py`, spoiler file).
   Lead the viewer to the door, name the derivation or the drill, and leave the last step to them.
 
 ## The files
 
 | file | content |
 |---|---|
-| `LN_<slug>.script.md` | the narration (format: `gnclab/lecture_script.py`) |
-| `LN_<slug>.py` | the pictures: `class Lecture(ScriptedLecture)`, one method `p_<chapter>_<n>(self, t)` per passage (`gnclab/lecture_kit.py`) |
+| `LN_<slug>.script.md` | the narration (format: `adcs_academy/lecture_script.py`) |
+| `LN_<slug>.py` | the pictures: `class Lecture(ScriptedLecture)`, one method `p_<chapter>_<n>(self, t)` per passage (`adcs_academy/lecture_kit.py`) |
 | `LN_<slug>.sources.md` | claims table: passage, claim, source. Then the computed numbers |
 | `LN_<slug>.verification.md` | what was checked, how, and the result |
 
@@ -104,5 +104,5 @@ repository `gnclab-sources`, never into this one.
 5. Narrate: `python lectures/pipeline/narrate.py SCRIPT.md`, then `lectures/pipeline/listen.py`, then
    `narrate.py --listened`. `MORE_WORDS` says how a term must sound. Reword a sentence that stays unclear;
    never use a trick spelling in the script.
-6. Render, then `python -m gnclab.audio_audit` on the finished video.
+6. Render, then `python -m adcs_academy.audio_audit` on the finished video.
 7. Commit the four files. **Voice files and recordings never go into this repository.**

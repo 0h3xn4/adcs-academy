@@ -1,6 +1,6 @@
 # M04 · L2 — Secular J2 effects and Sun-synchronous orbits
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m04.L2`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m04.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m04.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -76,7 +76,7 @@ Put numbers into your $\dot\Omega$: the ISS orbit plane (400 km, 51.6°)
 turns once in about 70 days.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.nodal-rates")   # quick check: the answer and the reason come after
 ```
 
@@ -108,7 +108,7 @@ purpose so that the node drifts back through the window (Vallado §11.4.1,
 pp. 866–868).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.sun-sync")   # quick check: the answer and the reason come after
 ```
 
@@ -142,7 +142,7 @@ $e$ and $\omega$ circle around it. Farther away, the path is no longer a
 circle (Vallado p. 887).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.critical-frozen")   # quick check: the answer and the reason come after
 ```
 
@@ -162,7 +162,7 @@ Move the slider. Watch the Sun-synchronous inclination grow with altitude.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m04 import sun_sync_curve
+from adcs_academy.viz_m04 import sun_sync_curve
 sun_sync_curve()
 ```
 
@@ -174,7 +174,7 @@ Implement the **Lesson 2** functions: `j2_secular_rates`,
 `sun_sync_inclination`, `secular_rate_fit`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m04.L2")
 ```
 
@@ -186,7 +186,7 @@ rates. Compare them with your formulas.
 ```python
 import numpy as np
 from workspace import m04_perturbations as pert
-from gnclab.viz_m04 import osculating_elements
+from adcs_academy.viz_m04 import osculating_elements
 
 a0, e0, i0 = 7000e3, 0.1, np.radians(45)
 p = a0 * (1 - e0 ** 2)
@@ -220,7 +220,7 @@ $\dot\Omega$ equals `Wdot`.
 **D5.** Give $\dot\omega / \dot\Omega$ as a function of $i$ alone.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m04.D3", "...")   # symbols: n, J2, R, a, e, i
 derive("m04.D4", "...")   # symbols: Wdot, a, mu, J2, R
 derive("m04.D5", "...")   # symbol: i
@@ -230,13 +230,13 @@ derive("m04.D5", "...")   # symbol: i
 
 ## Drill it
 
-`gnclab drill m04.L2` in a terminal.
+`adcs-academy drill m04.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m04.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m04.L2`.
 
 1. Why must a Sun-synchronous orbit be retrograde?
 2. Which elements have secular J2 rates, and which have none? Why?
@@ -244,7 +244,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L2`.
    possible causes that are not bugs.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m04.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m04.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

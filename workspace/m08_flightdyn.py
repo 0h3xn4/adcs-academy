@@ -7,7 +7,7 @@ Rules
   scipy.integrate.solve_ivp as a general ODE integrator (or your own RK4
   from Module 1). Do not use any other scipy routine here: the graders use
   scipy as their independent reference.
-* Run `gnclab check m08.L1` (… L5) to grade. Each lesson grades only its
+* Run `adcs-academy check m08.L1` (… L5) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 * You may import your earlier work, e.g.
   `from workspace.m01_attitude import skew, rk4_step`. The graders of this
@@ -45,7 +45,7 @@ R_EARTH = 6378137.0         # m
 G0 = 9.80665                # m/s^2
 
 # ==========================================================================
-# Lesson 1 - Impulsive manoeuvres                grader: gnclab check m08.L1
+# Lesson 1 - Impulsive manoeuvres                grader: adcs-academy check m08.L1
 # ==========================================================================
 
 
@@ -115,7 +115,7 @@ def circularize_equatorial_dv(r, v, mu=MU_EARTH):
 
 
 # ==========================================================================
-# Lesson 2 - Universal variables, Lambert        grader: gnclab check m08.L2
+# Lesson 2 - Universal variables, Lambert        grader: adcs-academy check m08.L2
 # ==========================================================================
 
 
@@ -157,7 +157,7 @@ def lambert(r1, r2, tof, mu=MU_EARTH, prograde=True):
 
 
 # ==========================================================================
-# Lesson 3 - Initial orbit determination         grader: gnclab check m08.L3
+# Lesson 3 - Initial orbit determination         grader: adcs-academy check m08.L3
 # ==========================================================================
 
 
@@ -204,7 +204,7 @@ def gauss_angles(L, R, t, mu=MU_EARTH):
 
 
 # ==========================================================================
-# Lesson 4 - Batch least-squares OD              grader: gnclab check m08.L4
+# Lesson 4 - Batch least-squares OD              grader: adcs-academy check m08.L4
 # ==========================================================================
 
 
@@ -259,7 +259,7 @@ def batch_ls(x0_guess, t, site_r, site_v, z, sigma, mu=MU_EARTH, max_iter=10):
 
 
 # ==========================================================================
-# Lesson 5 - Relative motion, Monte Carlo        grader: gnclab check m08.L5
+# Lesson 5 - Relative motion, Monte Carlo        grader: adcs-academy check m08.L5
 # ==========================================================================
 
 

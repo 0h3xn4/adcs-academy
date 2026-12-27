@@ -5,7 +5,7 @@ Rules
 * You write every function body here yourself. No AI, no copying.
 * Use only numpy (and math). scipy is the grader's independent reference,
   so do not use it here.
-* Run `gnclab check m03.L1` (… L4) to grade. Each lesson grades only its
+* Run `adcs-academy check m03.L1` (… L4) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 * You may import your Module 1 code, for example
   `from workspace.m01_attitude import R1, R3`. The m03 graders do not
@@ -44,7 +44,7 @@ OMEGA_EARTH = 7.292115e-5       # rad/s, Earth rotation rate (Vallado 4th ed., p
 J2000_JD = 2451545.0            # Julian date of the J2000.0 epoch
 
 # ==========================================================================
-# Lesson 1 - The two-body problem                grader: gnclab check m03.L1
+# Lesson 1 - The two-body problem                grader: adcs-academy check m03.L1
 # ==========================================================================
 
 
@@ -99,7 +99,7 @@ def conic_radius(p, e, nu):
 
 
 # ==========================================================================
-# Lesson 2 - Orbital elements                    grader: gnclab check m03.L2
+# Lesson 2 - Orbital elements                    grader: adcs-academy check m03.L2
 # ==========================================================================
 
 
@@ -140,7 +140,7 @@ def rv2coe(r, v, mu=MU_EARTH, tol=1e-10):
 
 
 # ==========================================================================
-# Lesson 3 - Kepler's equation and propagation   grader: gnclab check m03.L3
+# Lesson 3 - Kepler's equation and propagation   grader: adcs-academy check m03.L3
 # ==========================================================================
 
 
@@ -201,7 +201,7 @@ def propagate_kepler(r0, v0, dt, mu=MU_EARTH):
 
 
 # ==========================================================================
-# Lesson 4 - Frames and time                     grader: gnclab check m03.L4
+# Lesson 4 - Frames and time                     grader: adcs-academy check m03.L4
 # ==========================================================================
 
 

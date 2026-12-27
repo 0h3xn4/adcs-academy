@@ -1,4 +1,4 @@
-"""Tool tests of the offline module exam (`gnclab exam`, gnclab/exam.py).
+"""Tool tests of the offline module exam (`adcs-academy exam`, adcs_academy/exam.py).
 
 SPOILER WARNING: these tests use the exam answers.
 """
@@ -10,8 +10,8 @@ import re
 import numpy as np
 import pytest
 
-from gnclab import cli, content, exam, progress, state
-from gnclab.model import Module
+from adcs_academy import cli, content, exam, progress, state
+from adcs_academy.model import Module
 
 
 def _right(q: exam.Question) -> str:
@@ -209,7 +209,7 @@ def _answers(qs, good: int):
 
 def test_a_passed_exam_opens_the_next_module(capsys):
     _finish_lessons("m01")
-    assert "gnclab exam m01" in "\n".join(progress.next_steps())
+    assert "adcs-academy exam m01" in "\n".join(progress.next_steps())
     qs = exam.build("m01", seed=21)
     answers = _answers(qs, 7)
     res = exam.run("m01", seed=21, input_fn=lambda _: next(answers))
@@ -234,7 +234,7 @@ def test_a_failed_exam_keeps_the_module_closed_and_names_gaps(capsys):
     assert res["gaps"] == list(dict.fromkeys(q.topic for q in missed))
     assert state.load()["exams"][-1]["notes"] == ", ".join(res["gaps"])
     text = "\n".join(progress.next_steps())
-    assert "m02.L1" not in text and "gnclab exam m01" in text and "6.0/10" in text
+    assert "m02.L1" not in text and "adcs-academy exam m01" in text and "6.0/10" in text
     out = capsys.readouterr().out
     assert "Not passed" in out and "Re-read" in out
 

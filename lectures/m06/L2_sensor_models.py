@@ -1,7 +1,7 @@
 """m06.L2 - Sensor models and the Allan variance: the pictures.
 
 The words are in L2_sensor_models.script.md. Each method ``p_<chapter>_<n>`` draws one passage
-of it (see gnclab/lecture_kit.py). Every number on screen is computed here from the same values
+of it (see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values
 that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not say which of the two spreads of a sample grows with the
@@ -15,11 +15,11 @@ Sources: L2_sensor_models.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 NOISE, BIAS, IRON = "#7fc4ff", "#ffb454", "#ff8a80"
 

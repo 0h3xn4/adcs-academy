@@ -1,6 +1,6 @@
 # M04 · L1 — Cowell's method and the J2 acceleration
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m04.L1`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m04.L1`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m04.L1")   # recall first: the answer and the reason come after
 ```
 
@@ -86,7 +86,7 @@ looks small. But it acts in the same sense orbit after orbit, so the
 effects accumulate (Lesson 2).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.j2-accel")   # quick check: the answer and the reason come after
 ```
 
@@ -135,7 +135,7 @@ Conserved quantities are your best **independent test** of a propagator.
 They need no reference solution.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m04.j2-energy")   # quick check: the answer and the reason come after
 ```
 
@@ -167,7 +167,7 @@ secular drift of the node and the perigee, and no drift of $a$.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m04 import j2_osculating_elements, energy_two_ways
+from adcs_academy.viz_m04 import j2_osculating_elements, energy_two_ways
 j2_osculating_elements(h_km=700, e=0.01, i_deg=50, days=2)
 energy_two_ways()
 ```
@@ -180,7 +180,7 @@ Implement the **Lesson 1** functions: `accel_two_body`, `accel_j2`,
 `energy_j2`, `deriv_j2`, `propagate`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m04.L1")
 ```
 
@@ -230,7 +230,7 @@ Give the J2 term of $E$ (the term you add to $v^2/2 - \mu/r$) in terms of
 `r`, `z`, `mu`, `J2`, `R`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m04.D1", "...")   # symbols: x, y, z, mu, J2, R
 derive("m04.D2", "...")   # symbols: r, z, mu, J2, R
 ```
@@ -239,13 +239,13 @@ derive("m04.D2", "...")   # symbols: r, z, mu, J2, R
 
 ## Drill it
 
-`gnclab drill m04.L1` in a terminal.
+`adcs-academy drill m04.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m04.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m04.L1`.
 
 1. Why is $v^2/2 - \mu/r$ not constant under J2, while $h_z$ is?
 2. Which assumption breaks energy conservation if you add $C_{2,2}$ and $S_{2,2}$?
@@ -253,7 +253,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L1`.
    without a reference solution?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m04.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m04.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

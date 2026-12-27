@@ -1,7 +1,7 @@
 """h01.L9 - All by itself: the pictures.
 
 The words are in L9_all_by_itself.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). No code and no gains. Curves that look like a measurement are marked "simulated",
+(see adcs_academy/lecture_kit.py). No code and no gains. Curves that look like a measurement are marked "simulated",
 "a sketch" or "an example". Drawn propellers turn slowly, so that you can see them.
 Sources: L9_all_by_itself.sources.md.
 """
@@ -9,11 +9,11 @@ Sources: L9_all_by_itself.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 CLOTH, SHEET = "#3b4250", "#e9edf2"
 assert 3.4 < 40 * 10 / 115200 * 1e3 < 3.5 and round(100 * (1 - (6 / 7) ** 2)) == 27                    # ms; % of the thrust

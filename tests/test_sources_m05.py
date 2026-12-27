@@ -11,9 +11,9 @@ import mpmath as mp
 import numpy as np
 import pytest
 
-from gnclab import content
-from gnclab.content import m05
-from gnclab.content.checks import m05 as checks_m05
+from adcs_academy import content
+from adcs_academy.content import m05
+from adcs_academy.content.checks import m05 as checks_m05
 
 ROOT = Path(__file__).resolve().parents[1]
 EPS = np.finfo(float).eps
@@ -60,7 +60,7 @@ def test_stiff_grader_case_is_resolvable_in_double_precision(seed):
 
 def test_kf_update_contract_matches_floating_point():
     ws = _read("workspace", "m05_estimation.py")
-    assert ws == _read("gnclab", "stubs", "m05_estimation.py")
+    assert ws == _read("adcs_academy", "stubs", "m05_estimation.py")
     doc = _flat(ws[ws.index("def kf_update"):ws.index("def kalman_filter")])
     assert "R ~ 1e-8" not in doc
     assert "R ~ 1e-4" in doc and "round-off" in doc.lower()

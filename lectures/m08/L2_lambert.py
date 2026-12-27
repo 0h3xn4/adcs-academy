@@ -1,7 +1,7 @@
 """m08.L2 - Universal variables and Lambert's problem: the pictures.
 
 The words are in L2_lambert.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: no terms of the series of C (D3), no size of the ellipse with minimum energy and no chord (D2),
@@ -17,13 +17,13 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import fsolve
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
-from gnclab.lecture_orbits import MU, RE, Conic, On, sat
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_orbits import MU, RE, Conic, On, sat
 
 START, MEET, WAY, LONG, HYP = "#7fc4ff", "#c792ea", EST, "#ff9e64", RED
 

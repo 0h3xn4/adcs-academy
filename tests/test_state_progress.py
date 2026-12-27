@@ -1,4 +1,4 @@
-"""Self-tests of the progress state, the review queue and `gnclab next`.
+"""Self-tests of the progress state, the review queue and `adcs-academy next`.
 
 Audit findings AUD-04 (review queue), AUD-05 (exam gate), AUD-11 (grader
 regression) and AUD-20 (damaged or concurrent state.json).
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import content, progress, state
+from adcs_academy import content, progress, state
 
 REPO = Path(__file__).resolve().parents[1]
 DAY = dt.date(2026, 1, 1)
@@ -21,7 +21,7 @@ DAY = dt.date(2026, 1, 1)
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _state_file(tmp_path):
@@ -98,7 +98,7 @@ def _next_text():
 def test_no_exam_keeps_the_module_open():
     _finish_lessons("m01")
     text = _next_text()
-    assert "gnclab exam m01" in text and "m02.L1" not in text
+    assert "adcs-academy exam m01" in text and "m02.L1" not in text
 
 
 def test_failed_oral_exam_does_not_open_the_next_module():
@@ -106,7 +106,7 @@ def test_failed_oral_exam_does_not_open_the_next_module():
     state.record_exam("m01", 1.5, "oral", "double cover")
     text = _next_text()
     assert "m02.L1" not in text
-    assert "gnclab exam m01" in text
+    assert "adcs-academy exam m01" in text
     assert "1.5/10" in text and "7.0" in text
 
 
@@ -173,7 +173,7 @@ def test_grader_run_that_ran_nothing_changes_nothing():
 
 
 def test_grader_records_the_version():
-    from gnclab import __version__
+    from adcs_academy import __version__
     state.record_grader("m01.L1", 1, 2)
     assert state.load()["lessons"]["m01.L1"]["grader"]["version"] == __version__
 
@@ -236,7 +236,7 @@ def test_merge_conflict_is_named(tmp_path):
 
 @pytest.mark.parametrize("cmd", [["next"], ["status"], ["review"]])
 def test_cli_reports_a_damaged_state_without_traceback(tmp_path, capsys, cmd):
-    from gnclab.cli import main
+    from adcs_academy.cli import main
     _state_file(tmp_path).write_text("{not json", encoding="utf-8")
     assert main(cmd) == 2
     err = capsys.readouterr().err
@@ -339,7 +339,7 @@ def test_status_fits_the_terminal(columns):
 
 
 def test_next_wraps_under_the_text(capsys, monkeypatch):
-    from gnclab import cli
+    from adcs_academy import cli
     state.record_grader("m01.L1", 10, 10)
     state.record_grader("m01.L1", 3, 10)            # its reason line is about 150 characters
     monkeypatch.setenv("COLUMNS", "80")
@@ -419,8 +419,8 @@ def test_marks_started_and_new():
 
 def test_a_solved_derivation_gets_a_review_date(monkeypatch, tmp_path):
     import datetime as dt
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import state
     d0 = dt.date(2026, 3, 1)
     state.record_derivation("m01.D1", False, d0)              # not solved yet: nothing scheduled
     assert "due" not in state.load()["derivations"]["m01.D1"]
@@ -436,8 +436,8 @@ def test_a_solved_derivation_gets_a_review_date(monkeypatch, tmp_path):
 
 
 def test_old_derivation_entries_still_load_and_are_not_due(monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import state
     st = state.load()
     st["derivations"]["m01.D1"] = {"tries": 2, "done": "2026-01-01"}
     state.save(st)
@@ -445,8 +445,8 @@ def test_old_derivation_entries_still_load_and_are_not_due(monkeypatch, tmp_path
 
 
 def test_exam_misses_come_back_sooner(monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import exam, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import exam, state
     rows = [{"kind": "drill", "id": "m01.elementary", "points": 0, "most": 1},
             {"kind": "drill", "id": "m01.composition", "points": 1, "most": 1},
             {"kind": "derive", "id": "m01.D1", "points": 0, "most": 1},
@@ -461,10 +461,10 @@ def test_exam_misses_come_back_sooner(monkeypatch, tmp_path):
 
 def test_review_lists_due_derivations(monkeypatch, tmp_path, capsys):
     import datetime as dt
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import drills, progress, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import drills, progress, state
     state.derive_again("m01.D4", state.today() - dt.timedelta(days=2))
     drills.review()
     out = capsys.readouterr().out
-    assert "Derive again on paper (1 due)" in out and "gnclab derive m01.D4   (m01.L3)" in out
+    assert "Derive again on paper (1 due)" in out and "adcs-academy derive m01.D4   (m01.L3)" in out
     assert "1 derivation(s) due" in progress.next_steps()[0]

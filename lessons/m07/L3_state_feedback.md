@@ -1,6 +1,6 @@
 # M07 · L3 — State feedback
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m07.L3`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m07.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m07.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -50,7 +50,7 @@ input needed to reach a state can be very large when the time allowed is
 short.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.controllability")   # quick check: the answer and the reason come after
 ```
 
@@ -122,7 +122,7 @@ placement has no such guarantee: FBS shows reasonable-looking pole-placement
 designs that are not robust (FBS §14.5, pp. 14-20–14-21).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.lqr")   # quick check: the answer and the reason come after
 ```
 
@@ -168,7 +168,7 @@ cited by Kashyap & Lessard, arXiv:2304.07576, §2). Check them at the
 plant input.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.pole-placement", "m07.separation")   # quick check: the answer and the reason come after
 ```
 
@@ -207,7 +207,7 @@ Implement the **Lesson 3** functions: `ctrb`, `place_siso`, `lqr`,
 `lqr_cost`, `lqi`, `observer_gain`, `observer_closed_loop`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m07.L3")
 ```
 
@@ -246,7 +246,7 @@ Answer on paper before you run it.
 $\int(qx^2 + ru^2)\,dt$. Give $K$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m07.D5", "...")   # symbols: a, b, q, r
 ```
 
@@ -254,13 +254,13 @@ derive("m07.D5", "...")   # symbols: a, b, q, r
 
 ## Drill it
 
-`gnclab drill m07.L3` in a terminal.
+`adcs-academy drill m07.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m07.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m07.L3`.
 
 1. Pole placement and LQR both give a $K$. Name two reasons to prefer LQR.
 2. Why does integral action remove the steady-state error for any
@@ -268,7 +268,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L3`.
 3. The separation principle holds. Why can the loop still be fragile?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m07.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m07.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -26,7 +26,7 @@ RE = 6378137.0
 TWO_PI = 2.0 * np.pi
 
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M03", "workspace.m03_orbits"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M03", "workspace.m03_orbits"))
 
 
 @contextlib.contextmanager

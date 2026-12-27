@@ -99,6 +99,6 @@ When all boxes are ticked, review the project yourself, offline: for each
 acceptance criterion, write down the evidence (file and line, test output,
 plot) in a short `projects/m04/REVIEW.md`, and mark each one met, partly
 met or not met. The project does not gate the next module; the module
-exam does (`gnclab exam m04`). Optional: with Claude Code, run
+exam does (`adcs-academy exam m04`). Optional: with Claude Code, run
 `/examine m04 project` for an outside review that points to weaknesses
 but does not fix them.

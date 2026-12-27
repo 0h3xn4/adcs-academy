@@ -3,7 +3,7 @@ import sys
 
 import numpy as np
 
-from gnclab.paths import repo_root
+from adcs_academy.paths import repo_root
 
 sys.path.insert(0, str(repo_root() / "lectures" / "pipeline"))
 import denoise  # noqa: E402

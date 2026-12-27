@@ -1,6 +1,6 @@
 # M08 · L1 — Impulsive manoeuvres and delta-v budgets
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m08.L1`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m08.L1`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m08.L1")   # recall first: the answer and the reason come after
 ```
 
@@ -56,7 +56,7 @@ $I_{sp}$ is in seconds. The logarithm is the key fact: for a fixed final
 Invert the equation yourself for the propellant mass.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.rocket")   # quick check: the answer and the reason come after
 ```
 
@@ -86,7 +86,7 @@ minimum-$\Delta v$ two-impulse transfer between coplanar circular orbits
 (Vallado Fig. 6-4, p. 323).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.hohmann")   # quick check: the answer and the reason come after
 ```
 
@@ -152,7 +152,7 @@ The grader applies your $\Delta\mathbf v$, integrates the two-body
 equations numerically, and checks the orbit you reach.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.plane-change")   # quick check: the answer and the reason come after
 ```
 
@@ -180,7 +180,7 @@ maximum of the Hohmann curve (Eq. 6-6).
 
 ```python
 %matplotlib inline
-from gnclab.viz_m08 import transfer_compare
+from adcs_academy.viz_m08 import transfer_compare
 transfer_compare()
 ```
 
@@ -194,7 +194,7 @@ Implement the **Lesson 1** functions in `workspace/m08_flightdyn.py`:
 `circularize_equatorial_dv`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m08.L1")
 ```
 
@@ -210,7 +210,7 @@ apogee. Write down the saving **before** you compute it.
 `mu`, `r1`, `r2`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m08.D1", "...")   # symbols: mu, r1, r2
 ```
 
@@ -218,13 +218,13 @@ derive("m08.D1", "...")   # symbols: mu, r1, r2
 
 ## Drill it
 
-`gnclab drill m08.L1` in a terminal.
+`adcs-academy drill m08.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m08.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m08.L1`.
 
 1. Why is it wrong to add propellant masses of separate burns computed
    from the same initial mass?
@@ -233,7 +233,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L1`.
    it cost instead?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m08.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m08.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -1,4 +1,4 @@
-"""Self-tests of the home screen (`gnclab app`, gnclab/app/)."""
+"""Self-tests of the home screen (`adcs-academy app`, adcs_academy/app/)."""
 
 import http.cookiejar
 import importlib
@@ -16,17 +16,17 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import content, state
-from gnclab.app import api, server
-from gnclab.paths import repo_root
+from adcs_academy import content, state
+from adcs_academy.app import api, server
+from adcs_academy.paths import repo_root
 
 ROOT = repo_root()
-STUBS = Path(importlib.import_module("gnclab.stubs").__file__).parent
+STUBS = Path(importlib.import_module("adcs_academy.stubs").__file__).parent
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path / "progress"))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path / "progress"))
 
 
 # ---- api ---------------------------------------------------------------------
@@ -96,9 +96,9 @@ def test_allowed_commands(cmd, arg, expected):
 
 
 @pytest.mark.parametrize("cmd,arg", [
-    ("rm", "-rf"),                     # not a gnclab command
+    ("rm", "-rf"),                     # not a command of the course
     ("reset", "--yes"),                # deletes progress: not from the home screen
-    ("exam-log", "m01"),               # only `gnclab exam` (or /examine) records exams
+    ("exam-log", "m01"),               # only `adcs-academy exam` (or /examine) records exams
     ("exam", ""),                      # needs a module
     ("exam", "m01.L1"),                # a lesson, not a module
     ("check", ""),                     # needs a lesson
@@ -121,8 +121,8 @@ def test_concept_ids_are_drill_targets():
 
 def test_cli_passes_options_to_the_app(monkeypatch):
     seen = {}
-    monkeypatch.setattr("gnclab.app.launch", lambda argv: seen.setdefault("argv", argv) and 0)
-    from gnclab import cli
+    monkeypatch.setattr("adcs_academy.app.launch", lambda argv: seen.setdefault("argv", argv) and 0)
+    from adcs_academy import cli
     cli.main(["app", "--no-browser", "--port", "9999"])
     assert seen["argv"] == ["--no-browser", "--port", "9999"]
 
@@ -132,8 +132,8 @@ def test_jupyter_options():
     argv = server.jupyter_argv(args, "tok")
     assert "--ServerApp.port=1234" in argv and "--no-browser" in argv and "--allow-root" in argv
     assert "--IdentityProvider.token=tok" in argv
-    assert argv[argv.index("--ServerApp.jpserver_extensions") + 1] == "gnclab.app=True"
-    assert "--ServerApp.default_url=/gnclab" in argv
+    assert argv[argv.index("--ServerApp.jpserver_extensions") + 1] == "adcs_academy.app=True"
+    assert "--ServerApp.default_url=/adcs-academy" in argv
     assert "--LabApp.news_url=" in argv  # no calls to the internet
     assert "--ServerApp.ip=127.0.0.1" in argv  # never listens on the network by default
     assert "--LabApp.expose_app_in_browser=True" in argv  # UX-03/04: save and open from the home page
@@ -159,7 +159,7 @@ def test_app_prints_an_address_that_opens(monkeypatch, capsys):
         return capsys.readouterr().out
 
     monkeypatch.setattr(server, "_print_address", False)
-    assert "    http://localhost:4321/gnclab?token=tok\n" in start([])
+    assert "    http://localhost:4321/adcs-academy?token=tok\n" in start([])
     assert "tok" not in start(["--token", "tok"])      # the desktop app: not in its log file
 
 
@@ -188,7 +188,7 @@ def _free_port() -> int:
 
 @pytest.fixture(scope="module")
 def app_server(tmp_path_factory):
-    """`gnclab app` on a course copy (graders, lessons, pristine stubs)."""
+    """`adcs-academy app` on a course copy (graders, lessons, pristine stubs)."""
     course = tmp_path_factory.mktemp("course")
     skip = shutil.ignore_patterns("__pycache__", "*.pyc", "*.ipynb")
     for name in ("graders", "lessons", "projects"):
@@ -196,13 +196,13 @@ def app_server(tmp_path_factory):
     shutil.copytree(STUBS, course / "workspace", ignore=skip)
     (course / "workspace" / "__init__.py").write_text("", encoding="utf-8")
     port, token = _free_port(), "test-token-123"
-    env = dict(os.environ, GNCLAB_ROOT=str(course), GNCLAB_PROGRESS_DIR=str(course / "progress"),
+    env = dict(os.environ, ADCS_ACADEMY_ROOT=str(course), ADCS_ACADEMY_PROGRESS_DIR=str(course / "progress"),
                PYTHONPATH=os.pathsep.join(filter(None, [str(course), os.environ.get("PYTHONPATH")])),
                JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8",
                JUPYTERLAB_WORKSPACES_DIR=str(course / ".workspaces"))   # no layout from other runs
     extra = ["--allow-root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
     log = open(course / "server.log", "w", encoding="utf-8")
-    proc = subprocess.Popen([sys.executable, "-m", "gnclab.cli", "app", "--no-browser",
+    proc = subprocess.Popen([sys.executable, "-m", "adcs_academy.cli", "app", "--no-browser",
                              "--port", str(port), "--token", token, *extra],
                             cwd=course, env=env, stdout=log, stderr=subprocess.STDOUT)
     base = f"http://127.0.0.1:{port}"
@@ -217,9 +217,9 @@ def app_server(tmp_path_factory):
             time.sleep(0.5)
     else:
         proc.kill()
-        pytest.fail("gnclab app did not start:\n" + (course / "server.log").read_text(encoding="utf-8"))
+        pytest.fail("adcs-academy app did not start:\n" + (course / "server.log").read_text(encoding="utf-8"))
     if proc.poll() is not None:
-        pytest.fail("gnclab app stopped:\n" + (course / "server.log").read_text(encoding="utf-8"))
+        pytest.fail("adcs-academy app stopped:\n" + (course / "server.log").read_text(encoding="utf-8"))
     yield {"base": base, "token": token, "course": course}
     proc.terminate()
     try:
@@ -233,7 +233,7 @@ def _session(srv):
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar),
                                          urllib.request.ProxyHandler({}))
-    page = opener.open(f"{srv['base']}/gnclab?token={srv['token']}", timeout=10).read().decode()
+    page = opener.open(f"{srv['base']}/adcs-academy?token={srv['token']}", timeout=10).read().decode()
     xsrf = next(c.value for c in jar if c.name == "_xsrf")
     return opener, xsrf, page
 
@@ -251,27 +251,27 @@ def test_app_builds_the_notebooks_first(app_server):
 def test_home_page_needs_the_token(app_server):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with pytest.raises(urllib.error.HTTPError) as exc:
-        opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=10)
+        opener.open(f"{app_server['base']}/adcs-academy/api/overview", timeout=10)
     assert exc.value.code == 403
-    page = opener.open(f"{app_server['base']}/gnclab", timeout=10)
+    page = opener.open(f"{app_server['base']}/adcs-academy", timeout=10)
     assert "/login" in page.geturl()  # no token: the login page, not the home screen
 
 
 def test_home_page_and_overview(app_server):
     opener, _, page = _session(app_server)
-    assert "<title>Home – gnclab</title>" in page and "/gnclab/static/app.js" in page
-    data = json.loads(opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30).read())
+    assert "<title>Home – ADCS Academy</title>" in page and "/adcs-academy/static/app.js" in page
+    data = json.loads(opener.open(f"{app_server['base']}/adcs-academy/api/overview", timeout=30).read())
     assert data["root"] == str(app_server["course"])
-    js = opener.open(f"{app_server['base']}/gnclab/static/app.js", timeout=10).read()
+    js = opener.open(f"{app_server['base']}/adcs-academy/static/app.js", timeout=10).read()
     assert b"runInTerminal" in js
 
 
 def test_check_runs_the_grader(app_server):
     opener, xsrf, _ = _session(app_server)
-    r = json.loads(_post(opener, xsrf, f"{app_server['base']}/gnclab/api/check",
+    r = json.loads(_post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/check",
                          {"lesson": "m01.L1"}).read())
     assert r["code"] == 1 and "m01.L1: 0/" in r["output"] and "not implemented yet" in r["output"]
-    data = json.loads(opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30).read())
+    data = json.loads(opener.open(f"{app_server['base']}/adcs-academy/api/overview", timeout=30).read())
     l1 = data["modules"][0]["lessons"][0]
     assert l1["grader"] and l1["grader"]["passed"] == 0  # the check was recorded
 
@@ -279,25 +279,25 @@ def test_check_runs_the_grader(app_server):
 def test_post_needs_the_xsrf_header(app_server):
     opener, _, _ = _session(app_server)
     with pytest.raises(urllib.error.HTTPError) as exc:
-        _post(opener, "wrong", f"{app_server['base']}/gnclab/api/check", {"lesson": "m01.L1"})
+        _post(opener, "wrong", f"{app_server['base']}/adcs-academy/api/check", {"lesson": "m01.L1"})
     assert exc.value.code == 403
 
 
 def test_run_opens_a_terminal_only_for_allowed_commands(app_server):
     opener, xsrf, _ = _session(app_server)
-    r = json.loads(_post(opener, xsrf, f"{app_server['base']}/gnclab/api/run",
+    r = json.loads(_post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/run",
                          {"cmd": "drill", "arg": "m01.L1"}).read())
-    assert r["command"] == "gnclab drill m01.L1" and r["name"]
+    assert r["command"] == "adcs-academy drill m01.L1" and r["name"]
     terms = json.loads(opener.open(f"{app_server['base']}/api/terminals", timeout=10).read())
     assert r["name"] in [t["name"] for t in terms]
     with pytest.raises(urllib.error.HTTPError) as exc:
-        _post(opener, xsrf, f"{app_server['base']}/gnclab/api/run", {"cmd": "reset", "arg": "--yes"})
+        _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/run", {"cmd": "reset", "arg": "--yes"})
     assert exc.value.code == 400
 
 
 # ---- update check (desktop app only) ----------------------------------------
 
-from gnclab.app import updates  # noqa: E402
+from adcs_academy.app import updates  # noqa: E402
 
 
 @pytest.mark.parametrize("latest,current,newer", [
@@ -310,23 +310,23 @@ def test_is_newer(latest, current, newer):
 
 
 def test_no_update_check_outside_the_desktop_app(tmp_path, monkeypatch):
-    monkeypatch.delenv("GNCLAB_DESKTOP", raising=False)
+    monkeypatch.delenv("ADCS_ACADEMY_DESKTOP", raising=False)
     calls = []
     out = updates.check(tmp_path / "c.json", fetch=lambda: calls.append(1) or {})
     assert not out["enabled"] and not out["newer"] and not calls
 
 
 def test_update_check_can_be_turned_off(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_DESKTOP", "1")
-    monkeypatch.setenv("GNCLAB_NO_UPDATE_CHECK", "1")
+    monkeypatch.setenv("ADCS_ACADEMY_DESKTOP", "1")
+    monkeypatch.setenv("ADCS_ACADEMY_NO_UPDATE_CHECK", "1")
     calls = []
     assert not updates.check(tmp_path / "c.json", fetch=lambda: calls.append(1) or {})["enabled"]
     assert not calls
 
 
 def test_update_check_once_a_day(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_DESKTOP", "1")
-    monkeypatch.delenv("GNCLAB_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setenv("ADCS_ACADEMY_DESKTOP", "1")
+    monkeypatch.delenv("ADCS_ACADEMY_NO_UPDATE_CHECK", raising=False)
     calls = []
 
     def fetch():
@@ -343,8 +343,8 @@ def test_update_check_once_a_day(tmp_path, monkeypatch):
 
 
 def test_update_check_offline_and_odd_answers(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_DESKTOP", "1")
-    monkeypatch.delenv("GNCLAB_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setenv("ADCS_ACADEMY_DESKTOP", "1")
+    monkeypatch.delenv("ADCS_ACADEMY_NO_UPDATE_CHECK", raising=False)
 
     def offline():
         raise OSError("no network")
@@ -358,7 +358,7 @@ def test_update_check_offline_and_odd_answers(tmp_path, monkeypatch):
 
 # ---- lectures tab ------------------------------------------------------------
 
-from gnclab.app import lectures  # noqa: E402
+from adcs_academy.app import lectures  # noqa: E402
 
 class FakeGitHub:
     def __init__(self, files=None, fail=False):
@@ -375,7 +375,7 @@ class FakeGitHub:
 @pytest.fixture
 def lecture_root(tmp_path, monkeypatch):
     """A course folder of the desktop app: it has no videos."""
-    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_ROOT", str(tmp_path))
     return tmp_path
 
 
@@ -393,7 +393,7 @@ def test_lecture_listing(lecture_root):
 
 def test_hardware_videos_have_the_titles_of_their_scripts(lecture_root):
     """The hardware series (h01) has no lessons: its titles are in the app, and the scripts are the reference."""
-    from gnclab.lecture_script import load_script
+    from adcs_academy.lecture_script import load_script
     scripts = sorted((Path(__file__).resolve().parents[1] / "lectures" / "h01").glob("L*.script.md"))
     titles = {s.lecture_id: s.title for s in map(load_script, scripts)}
     group = lectures.listing()[-1]
@@ -405,13 +405,13 @@ def test_hardware_videos_have_the_titles_of_their_scripts(lecture_root):
 
 def test_lecture_details(lecture_root):
     gh = FakeGitHub()
-    d = lectures.details("m01.L1", "/gnclab/lectures/files/", "/gnclab/static/", fetch=gh)
+    d = lectures.details("m01.L1", "/adcs-academy/lectures/files/", "/adcs-academy/static/", fetch=gh)
     assert d["title"] == content.lesson("m01.L1").title
     assert d["chapters"][0]["start"] == 0.0 and 60 < d["chapters"][1]["start"] < d["duration"]
-    assert d["subtitles"] == "/gnclab/lectures/files/m01-L1.vtt"
-    assert d["poster"] == "/gnclab/static/posters/m01-L1.jpg"
+    assert d["subtitles"] == "/adcs-academy/lectures/files/m01-L1.vtt"
+    assert d["poster"] == "/adcs-academy/static/posters/m01-L1.jpg"
     # the videos of this version of the program, not of a later one with other chapter times
-    from gnclab import __version__
+    from adcs_academy import __version__
     assert d["video"] == d["remote_video"]
     assert d["video"].endswith(f"/adcs-academy/raw/v{__version__}/videos/m01-L1.mp4")
     assert not d["downloaded"] and not d["in_clone"]
@@ -419,7 +419,7 @@ def test_lecture_details(lecture_root):
     lectures.details("m01.L1", "/x/", fetch=gh)
     assert len(gh.calls) == 1
     old = time.time() - lectures.META_MAX_AGE - 10
-    for f in (lecture_root / ".gnclab" / "lectures").iterdir():
+    for f in (lecture_root / ".adcs-academy" / "lectures").iterdir():
         os.utime(f, (old, old))
     assert lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))["subtitles"]
 
@@ -486,7 +486,7 @@ def test_a_broken_download_leaves_no_file(lecture_root):
     state = lectures.start_download("m01.L2", opener=lambda req, timeout: FakeResponse(b"abc", length=99),
                                     wait=True)
     assert state["error"] and "stopped" in state["error"]
-    assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L2*"))
+    assert not list((lecture_root / ".adcs-academy" / "lectures").glob("m01-L2*"))
 
 
 class SlowResponse(FakeResponse):
@@ -518,7 +518,7 @@ def test_a_download_can_be_cancelled(lecture_root):
             break
         time.sleep(0.05)
     assert lectures._download_state("m01.L3") == {}            # no error shown: the learner chose it
-    assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L3*"))
+    assert not list((lecture_root / ".adcs-academy" / "lectures").glob("m01-L3*"))
     assert not lectures.cancel_download("m01.L3")             # nothing runs now
 
 
@@ -547,7 +547,7 @@ def _alive(pid):
 def test_cancel_stops_a_job_and_its_children(tmp_path):
     """UX-12: Cancel stops a running check with the grader that it started (the whole tree)."""
     import threading
-    from gnclab.app import server
+    from adcs_academy.app import server
     result = {}
     t = threading.Thread(target=lambda: result.update(
         r=server._run_job([sys.executable, "-c", _SLOW_TREE], "check", tmp_path)))
@@ -576,54 +576,54 @@ def test_cancel_stops_a_job_and_its_children(tmp_path):
 def test_cancel_route(app_server):
     opener, xsrf, _ = _session(app_server)
     base = app_server["base"]
-    assert json.loads(_post(opener, xsrf, f"{base}/gnclab/api/cancel", {"job": "check"}).read()) == \
+    assert json.loads(_post(opener, xsrf, f"{base}/adcs-academy/api/cancel", {"job": "check"}).read()) == \
         {"cancelled": False}
     with pytest.raises(urllib.error.HTTPError) as exc:
-        _post(opener, xsrf, f"{base}/gnclab/api/cancel", {"job": "rm"})
+        _post(opener, xsrf, f"{base}/adcs-academy/api/cancel", {"job": "rm"})
     assert exc.value.code == 400
 
 
 def test_lecture_routes(app_server):
-    folder = app_server["course"] / ".gnclab" / "lectures"
+    folder = app_server["course"] / ".adcs-academy" / "lectures"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "m01-L1.vtt").write_bytes(b"WEBVTT\n")
     (folder / "m01-L1.mp4").write_bytes(bytes(range(256)) * 40)
     opener, xsrf, _ = _session(app_server)
     base = app_server["base"]
-    mods = json.loads(opener.open(f"{base}/gnclab/api/lectures", timeout=10).read())
+    mods = json.loads(opener.open(f"{base}/adcs-academy/api/lectures", timeout=10).read())
     assert mods[0]["lectures"][0] == {"id": "m01.L1", "title": mods[0]["lectures"][0]["title"],
                                       "downloaded": True}
-    d = json.loads(opener.open(f"{base}/gnclab/api/lectures/m01.L1", timeout=30).read())
-    assert d["video"] == "/gnclab/lectures/files/m01-L1.mp4"
+    d = json.loads(opener.open(f"{base}/adcs-academy/api/lectures/m01.L1", timeout=30).read())
+    assert d["video"] == "/adcs-academy/lectures/files/m01-L1.mp4"
     assert opener.open(f"{base}{d['poster']}", timeout=10).read()[:2] == b"\xff\xd8"
     req = urllib.request.Request(f"{base}{d['video']}", headers={"Range": "bytes=100-199"})
     r = opener.open(req, timeout=10)
     assert r.status == 206 and len(r.read()) == 100  # seeking works
     assert opener.open(f"{base}{d['subtitles']}", timeout=10).read() == b"WEBVTT\n"
     with pytest.raises(urllib.error.HTTPError) as exc:
-        opener.open(f"{base}/gnclab/api/lectures/m01.L99", timeout=10)
+        opener.open(f"{base}/adcs-academy/api/lectures/m01.L99", timeout=10)
     assert exc.value.code == 404
     with pytest.raises(urllib.error.HTTPError):
-        opener.open(f"{base}/gnclab/lectures/files/..%2F..%2Fprogress%2Fstate.json", timeout=10)
+        opener.open(f"{base}/adcs-academy/lectures/files/..%2F..%2Fprogress%2Fstate.json", timeout=10)
     # a git clone: the video comes from the folder videos/
     (app_server["course"] / "videos").mkdir()
     (app_server["course"] / "videos" / "m01-L2.mp4").write_bytes(b"clone")
-    assert opener.open(f"{base}/gnclab/lectures/files/m01-L2.mp4", timeout=10).read() == b"clone"
+    assert opener.open(f"{base}/adcs-academy/lectures/files/m01-L2.mp4", timeout=10).read() == b"clone"
     shutil.rmtree(app_server["course"] / "videos")
-    r = json.loads(_post(opener, xsrf, f"{base}/gnclab/api/lectures/m01.L1", {"action": "delete"}).read())
+    r = json.loads(_post(opener, xsrf, f"{base}/adcs-academy/api/lectures/m01.L1", {"action": "delete"}).read())
     assert r == {"deleted": True} and not (folder / "m01-L1.mp4").exists()
 
 
 # ---- layout in a real browser (visual audit 2026-12-15) ---------------------------
-# Needs Playwright with Chromium: CI runs these in the e2e job on Linux (GNCLAB_UI=1).
+# Needs Playwright with Chromium: CI runs these in the e2e job on Linux (ADCS_ACADEMY_UI=1).
 
-UI = os.environ.get("GNCLAB_UI") == "1"
-ui = pytest.mark.skipif(not UI, reason="browser layout tests: set GNCLAB_UI=1 (needs Playwright)")
+UI = os.environ.get("ADCS_ACADEMY_UI") == "1"
+ui = pytest.mark.skipif(not UI, reason="browser layout tests: set ADCS_ACADEMY_UI=1 (needs Playwright)")
 
 
 @pytest.fixture(scope="module")
 def browser():
-    from playwright.sync_api import sync_playwright   # GNCLAB_UI=1 without Playwright fails here
+    from playwright.sync_api import sync_playwright   # ADCS_ACADEMY_UI=1 without Playwright fails here
     with sync_playwright() as p:
         b = p.chromium.launch()
         yield b
@@ -632,7 +632,7 @@ def browser():
 
 def _home(browser, srv, width=800, height=560, scheme="light"):
     page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
-    page.goto(f"{srv['base']}/gnclab?token={srv['token']}")
+    page.goto(f"{srv['base']}/adcs-academy?token={srv['token']}")
     page.wait_for_selector("section.module")
     page.click("#tree .tree-mod[data-id=m01]")   # Home shows the module of the last place: start at m01
     page.wait_for_selector("section.module[data-id=m01]")
@@ -719,7 +719,7 @@ def test_layout_terminal_shows_only_the_command(browser, app_server):
     page.wait_for_function("document.querySelector('.xterm-rows') && /answer>/.test(document.querySelector('.xterm-rows').innerText)",
                            timeout=60000)
     text = page.inner_text(".xterm-rows")
-    assert "gnclab drill" not in text and "$ " not in text.split("answer>")[0]
+    assert "adcs-academy drill" not in text and "$ " not in text.split("answer>")[0]
     page.click("#panel-close")
     page.close()
 
@@ -755,7 +755,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     assert page.is_visible("#confirm")
     page.keyboard.press("Escape")
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
-    assert page.inner_text("#panel-title") == "gnclab exam m01"
+    assert page.inner_text("#panel-title") == "adcs-academy exam m01"
     assert _terminals(page) == running
     page.click("#panel-close")
     page.click("#confirm-stop")
@@ -777,7 +777,7 @@ def test_session_goes_on_while_another_tab_is_open(browser, app_server):
     page.click("#tab-lectures")
     assert page.is_hidden("#panel")
     assert page.is_visible("#session-marker")
-    assert "gnclab drill m01.L1" in page.inner_text("#session-marker")
+    assert "adcs-academy drill m01.L1" in page.inner_text("#session-marker")
     page.click("#session-marker")
     assert page.get_attribute("#tab-home", "aria-current") == "page"
     assert page.is_visible("#panel") and page.is_hidden("#session-marker")
@@ -853,7 +853,7 @@ def test_escape_on_a_running_exam_asks_first(browser, app_server):
 # ---- display preferences and zoom (UX-07) -------------------------------------------
 
 def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
-    from gnclab.app import prefs
+    from adcs_academy.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
     defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False,
                 "panel_h": None, "tree_w": None, "help_w": None, "subtitles": False}
@@ -866,7 +866,7 @@ def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
 
 
 def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
-    from gnclab.app import prefs
+    from adcs_academy.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
     assert prefs.save({"zoom": 1.25})["zoom"] == 1.25
     assert prefs.load()["zoom"] == 1.25
@@ -889,7 +889,7 @@ def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
 
 def test_prefs_route(app_server):
     opener, xsrf, _ = _session(app_server)
-    url = f"{app_server['base']}/gnclab/api/prefs"
+    url = f"{app_server['base']}/adcs-academy/api/prefs"
     assert json.loads(_post(opener, xsrf, url, {"zoom": 1.5}).read())["zoom"] == 1.5
     assert json.loads(opener.open(url, timeout=10).read())["zoom"] == 1.5
     with pytest.raises(urllib.error.HTTPError) as exc:
@@ -909,7 +909,7 @@ def test_zoom_keys_in_the_desktop_app(browser, app_server):
     JupyterLab frame, and the level is there again at the next start."""
     page = browser.new_page(viewport={"width": 1280, "height": 860})
     page.add_init_script(_FAKE_TAURI)
-    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
     page.wait_for_selector("section.module")
     zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
     page.keyboard.press("Control+Equal")
@@ -922,22 +922,22 @@ def test_zoom_keys_in_the_desktop_app(browser, app_server):
     lab.locator("#jp-main-dock-panel").click()
     page.keyboard.press("Control+Minus")
     assert page.evaluate(zooms)[-1] == 1.1
-    page.wait_for_function("fetch('gnclab/api/prefs').then((r) => r.json()).then((p) => p.zoom === 1.1)")
+    page.wait_for_function("fetch('adcs-academy/api/prefs').then((r) => r.json()).then((p) => p.zoom === 1.1)")
     page.close()
     again = browser.new_page(viewport={"width": 1280, "height": 860})
     again.add_init_script(_FAKE_TAURI)
-    again.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    again.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
     again.wait_for_function(zooms + ".length > 0")
     assert again.evaluate(zooms) == [1.1]
     again.keyboard.press("Control+Digit0")
     assert again.evaluate(zooms)[-1] == 1
-    again.wait_for_function("fetch('gnclab/api/prefs').then((r) => r.json()).then((p) => p.zoom === 1)")
+    again.wait_for_function("fetch('adcs-academy/api/prefs').then((r) => r.json()).then((p) => p.zoom === 1)")
     again.close()
 
 
 @ui
 def test_no_zoom_calls_in_a_browser(browser, app_server):
-    """In a normal browser (`gnclab app`) the browser's own zoom stays: no keys are taken."""
+    """In a normal browser (`adcs-academy app`) the browser's own zoom stays: no keys are taken."""
     page = _home(browser, app_server, width=1280, height=860)
     page.keyboard.press("Control+Equal")
     assert page.is_hidden("#zoom-status")
@@ -986,7 +986,7 @@ def test_home_reload_keeps_an_open_more_list(browser, app_server):
     page = _home(browser, app_server, width=1280, height=860)
     row = page.locator("section.module[data-id=m01] tr").first
     row.locator("details.more > summary").first.click()
-    with page.expect_response(lambda r: "/gnclab/api/overview" in r.url):
+    with page.expect_response(lambda r: "/adcs-academy/api/overview" in r.url):
         page.evaluate("window.dispatchEvent(new Event('focus'))")
     page.wait_for_timeout(100)
     row = page.locator("section.module[data-id=m01] tr").first
@@ -1013,22 +1013,22 @@ def test_links_open_files_in_the_running_jupyterlab(browser, app_server):
 
 @ui
 def test_window_close_saves_and_asks_about_a_running_exam(browser, app_server, stub_m01):
-    """UX-05 and UX-01: before the desktop window closes (main.rs calls gnclabBeforeClose and
+    """UX-05 and UX-01: before the desktop window closes (main.rs calls academyBeforeClose and
     reads the title), open files are saved, and a running exam asks first."""
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-ON-CLOSE\n")
     page.click("#tab-home")
     _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
-    page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
+    page.evaluate("() => { window.academyBeforeClose(); }")   # main.rs does not wait for it either
     page.wait_for_selector("#confirm", state="visible", timeout=5000)
-    assert page.title() == "gnclab-close:1:asking"
+    assert page.title() == "adcs-academy-close:1:asking"
     page.click("#confirm-keep")
-    page.wait_for_function("document.title === 'gnclab-close:1:stay'", timeout=5000)
+    page.wait_for_function("document.title === 'adcs-academy-close:1:stay'", timeout=5000)
     assert "SAVED-ON-CLOSE" not in stub_m01.read_text(encoding="utf-8")   # the learner stays
-    page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
+    page.evaluate("() => { window.academyBeforeClose(); }")   # main.rs does not wait for it either
     page.click("#confirm-stop")
-    page.wait_for_function("document.title === 'gnclab-close:2:close'", timeout=10000)
+    page.wait_for_function("document.title === 'adcs-academy-close:2:close'", timeout=10000)
     assert "SAVED-ON-CLOSE" in stub_m01.read_text(encoding="utf-8")
     page.close()
 
@@ -1123,7 +1123,7 @@ def test_continue_opens_the_last_place(browser, app_server):
     assert "/42 lessons learned" in page.inner_text("#course-total")
     _act(page.locator("section.module[data-id=m01] tr").nth(2), "Code")
     page.frame_locator("#lab").locator(".jp-FileEditor").first.wait_for(timeout=60000)
-    page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
+    page.wait_for_function("""fetch('adcs-academy/api/prefs').then((r) => r.json())
         .then((p) => p.last && p.last.id === 'm01.L3' && p.last.file === 'code')""", timeout=10000)
     page.close()
     again = _home(browser, app_server, width=1280, height=860)
@@ -1139,9 +1139,9 @@ def test_continue_opens_the_last_place(browser, app_server):
 def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     """UX-09: a lesson's More list opens its lecture; the lecture list marks watched lectures."""
     opener, xsrf, _ = _session(app_server)
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": ["m01.L2"]})
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"lectures_watched": ["m01.L2"]})
     page = _home(browser, app_server, width=1280, height=860)
-    page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(status=502, body="{}"))  # offline here
+    page.route("**/adcs-academy/api/lectures/m01.L1", lambda r: r.fulfill(status=502, body="{}"))  # offline here
     _act(page.locator("section.module[data-id=m01] tr").first, "Watch the lecture")
     assert page.get_attribute("#tab-lectures", "aria-current") == "page"
     page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
@@ -1149,7 +1149,7 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
     assert "watched" not in page.inner_text("#tree .tree-lesson[data-id='m01.L3']")
     assert page.get_attribute("#tree .tree-lesson[data-id='m01.L1']", "aria-current") == "location"
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"lectures_watched": [], "last": None})
     page.close()
 
 
@@ -1157,9 +1157,9 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
 def test_the_hardware_videos_have_their_own_group(browser, app_server):
     """The nine drone videos belong to no lesson: a group in the Lectures tab, and a link in the module's More list."""
     opener, xsrf, _ = _session(app_server)
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": ["h01.L1"], "last": None})
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"lectures_watched": ["h01.L1"], "last": None})
     page = _home(browser, app_server, width=1280, height=860)
-    page.route("**/gnclab/api/lectures/h01.*", lambda r: r.fulfill(status=502, body="{}"))  # offline here
+    page.route("**/adcs-academy/api/lectures/h01.*", lambda r: r.fulfill(status=502, body="{}"))  # offline here
     assert not page.locator("#tree [data-id=h01]").count()                  # Home shows modules only
     page.click("#tab-lectures")
     page.click("#tree .tree-mod[data-id=h01]")
@@ -1169,7 +1169,7 @@ def test_the_hardware_videos_have_their_own_group(browser, app_server):
     page.wait_for_selector("#tree .tree-lesson[data-id='h01.L3'][aria-current=location]")
     page.click("#tab-home")
     assert "h01.L3" in page.inner_text("#continue")
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"lectures_watched": [], "last": None})
     page.close()
 
 
@@ -1181,7 +1181,7 @@ def test_help_is_in_the_same_place_on_every_tab(browser, app_server, tab):
     """UX-10, WCAG 3.2.6: the Help button is at the same place on every tab; F1 and the
     button open a panel on the right that starts with the current tab's part; Escape closes it."""
     opener, xsrf, _ = _session(app_server)    # the last test's "closed" may not have reached the server
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"help_open": False})
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"help_open": False})
     page = _home(browser, app_server, width=1280, height=860)
     page.click("#tab-" + tab)
     box = page.locator("#help-toggle").bounding_box()
@@ -1284,12 +1284,12 @@ def test_a_long_check_shows_busy_time_and_cancel(browser, app_server):
     after 10 s; Cancel asks the server to stop the grader and says so in plain words."""
     page = browser.new_page(viewport={"width": 1280, "height": 860})
     page.clock.install()
-    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
     page.wait_for_selector("section.module")
     page.click("#tree .tree-mod[data-id=m01]")
     held, cancels = [], []
-    page.route("**/gnclab/api/check", lambda route: held.append(route))
-    page.route("**/gnclab/api/cancel", lambda route: (cancels.append(route.request.post_data_json),
+    page.route("**/adcs-academy/api/check", lambda route: held.append(route))
+    page.route("**/adcs-academy/api/cancel", lambda route: (cancels.append(route.request.post_data_json),
                                                       route.fulfill(json={"cancelled": True})))
     _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.startsWith('Running')")
@@ -1325,7 +1325,7 @@ def test_jupyterlab_shows_a_busy_sign_while_it_starts(browser, app_server):
 # ---- resizable panels (UX-13) -----------------------------------------------------------
 
 def _prefs(page):
-    return page.evaluate("fetch('gnclab/api/prefs').then((r) => r.json())")
+    return page.evaluate("fetch('adcs-academy/api/prefs').then((r) => r.json())")
 
 
 @ui
@@ -1334,7 +1334,7 @@ def test_panels_are_resizable_and_keep_their_size(browser, app_server):
     the help panel change size by drag, by click (no drag needed) and by arrow keys; the sizes
     are there again at the next start."""
     page = _home(browser, app_server, width=1280, height=800)
-    page.route("**/gnclab/api/check", lambda route: None)           # the check never ends here
+    page.route("**/adcs-academy/api/check", lambda route: None)           # the check never ends here
     _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_selector("#panel:not([hidden])")
     height = lambda: page.evaluate("document.getElementById('panel').offsetHeight")
@@ -1366,7 +1366,7 @@ def test_panels_are_resizable_and_keep_their_size(browser, app_server):
     page.focus("#help-resize")
     page.keyboard.press("ArrowLeft")
     assert help_w() == wide + 16
-    page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
+    page.wait_for_function("""fetch('adcs-academy/api/prefs').then((r) => r.json())
         .then((p) => p.tree_w && p.help_w && p.panel_h)""")
     saved = _prefs(page)
     page.close()
@@ -1376,7 +1376,7 @@ def test_panels_are_resizable_and_keep_their_size(browser, app_server):
     assert again.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--panel-h').trim()") \
         == f"{saved['panel_h'] * 100:g}vh"
     opener, xsrf, _ = _session(app_server)
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs",
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs",
           {"panel_h": None, "tree_w": None, "help_w": None, "help_open": False})
     again.close()
 
@@ -1402,7 +1402,7 @@ def test_a_damaged_progress_file_gives_its_cause_and_next_step(app_server, damag
     not "Unhandled error"."""
     opener, _, _ = _session(app_server)
     with pytest.raises(urllib.error.HTTPError) as exc:
-        opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30)
+        opener.open(f"{app_server['base']}/adcs-academy/api/overview", timeout=30)
     assert exc.value.code == 409
     message = json.loads(exc.value.read())["message"]
     assert "is damaged" in message and "state.json.bak" in message
@@ -1411,7 +1411,7 @@ def test_a_damaged_progress_file_gives_its_cause_and_next_step(app_server, damag
 @ui
 def test_home_explains_a_damaged_progress_file(browser, app_server, damaged_state):
     page = browser.new_page(viewport={"width": 1280, "height": 860})
-    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
     box = page.locator("#due .problem")
     box.wait_for()
     text = box.inner_text()
@@ -1426,12 +1426,12 @@ def test_errors_say_what_to_do(browser, app_server):
     """UX-14: a server that does not answer, or a lecture without a connection, gives the
     cause and the next step in plain words, not an HTTP status."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.route("**/gnclab/api/check", lambda route: route.abort())
+    page.route("**/adcs-academy/api/check", lambda route: route.abort())
     _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('did not run')")
     out = page.inner_text("#panel-output")
     assert "does not answer" in out and "Close the app and open it again" in out
-    page.route("**/gnclab/api/lectures/m01.L2", lambda r: r.fulfill(
+    page.route("**/adcs-academy/api/lectures/m01.L2", lambda r: r.fulfill(
         status=502, json={"message": "cannot reach the lecture files: timed out"}))
     page.click("#panel-close")
     page.click("#tab-lectures")
@@ -1479,8 +1479,8 @@ def test_practised_lesson_due_for_review_shows_drill(browser, app_server):
                    drilled={"done": 3, "total": 3}, learned={"done": 1, "total": 3})
         route.fulfill(json=data)
 
-    page.route("**/gnclab/api/overview", practised)
-    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.route("**/adcs-academy/api/overview", practised)
+    page.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
     page.wait_for_selector("section.module")
     page.click("#tree .tree-mod[data-id=m01]")
     row = page.locator("section.module[data-id=m01] tr").first
@@ -1501,11 +1501,11 @@ def test_next_steps_use_the_words_of_the_buttons(browser, app_server):
     page = _home(browser, app_server, width=1280, height=860)
     steps = page.locator("#next-steps")
     text = steps.inner_text()
-    assert "gnclab " not in text and "notebooks/" not in text and "workspace/" not in text
+    assert "adcs-academy " not in text and "notebooks/" not in text and "workspace/" not in text
     assert "grader at" not in text
     cmd = steps.locator("button.cmd").first
     assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview", "Entry")
-    assert cmd.get_attribute("title").startswith("Terminal: gnclab ")
+    assert cmd.get_attribute("title").startswith("Terminal: adcs-academy ")
     link = steps.locator("a").first
     assert "/" in link.get_attribute("title") and "/" not in link.inner_text()
     chips = page.locator("section.module tr").first.locator(".chip").all_inner_texts()
@@ -1523,7 +1523,7 @@ def test_screen_reader_names_and_structure(browser, app_server):
     the end of a check is announced. UX-19: a 2 px focus ring."""
     page = _home(browser, app_server, width=1280, height=860)
     assert page.get_attribute("#tab-home", "aria-current") == "page"
-    assert page.title() == "Home – gnclab"
+    assert page.title() == "Home – ADCS Academy"
     visible_h1 = "[...document.querySelectorAll('h1')].filter((h) => !h.closest('[hidden]')).length"
     assert page.evaluate(visible_h1) == 1
     names = page.evaluate("""() => [...document.querySelectorAll('#modules tr button, #modules tr a')]
@@ -1531,14 +1531,14 @@ def test_screen_reader_names_and_structure(browser, app_server):
     assert names and all(re.search(r"m\d\d\.L\d", n) for n in names), names[:5]
     marks = page.locator("#modules [role=img]").evaluate_all("ms => ms.map((m) => m.getAttribute('aria-label'))")
     assert marks and set(marks) <= {"learned", "practised", "started", "not started"}
-    page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
+    page.route("**/adcs-academy/api/check", lambda r: r.fulfill(json={
         "ok": False, "code": 1, "cancelled": False, "output": "m01.L1: 3/10 checks passed\n"}))
     _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('announce').textContent.includes('3/10 checks passed')")
     assert page.get_attribute("#announce", "role") == "status"
     page.click("#panel-close")
     page.click("#tab-lectures")
-    assert page.title() == "Lectures – gnclab" and page.get_attribute("#tab-home", "aria-current") is None
+    assert page.title() == "Lectures – ADCS Academy" and page.get_attribute("#tab-home", "aria-current") is None
     assert page.evaluate(visible_h1) == 1
     page.focus("#tab-home")
     page.keyboard.press("Shift+Tab")
@@ -1551,7 +1551,7 @@ def test_screen_reader_names_and_structure(browser, app_server):
 
 # ---- design tokens and timing in one place (UX-18) ----------------------------------------
 
-STATIC_DIR = ROOT / "gnclab" / "app" / "static"
+STATIC_DIR = ROOT / "adcs_academy" / "app" / "static"
 
 
 def test_design_tokens_are_in_one_place():
@@ -1559,7 +1559,7 @@ def test_design_tokens_are_in_one_place():
     file (a copy, because it loads before the course server runs)."""
     tokens = (STATIC_DIR / "tokens.css").read_text(encoding="utf-8")
     assert (ROOT / "desktop" / "ui" / "tokens.css").read_text(encoding="utf-8") == tokens, \
-        "copy gnclab/app/static/tokens.css to desktop/ui/tokens.css"
+        "copy adcs_academy/app/static/tokens.css to desktop/ui/tokens.css"
     colour = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
     for css in (STATIC_DIR / "style.css", ROOT / "desktop" / "ui" / "start.css"):
         text = css.read_text(encoding="utf-8")
@@ -1670,12 +1670,12 @@ def test_shortcuts_switch_views_and_check(browser, app_server):
     lab.locator("#jp-main-dock-panel").wait_for(timeout=60000)
     assert lab.locator("[data-id='extensionmanager.main-view'], [data-id='jp-debugger-sidebar']").count() == 0
     page.select_option("#lessonbar-lesson", "m01.L2")
-    page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
+    page.route("**/adcs-academy/api/check", lambda r: r.fulfill(json={
         "ok": True, "code": 0, "cancelled": False, "output": "m01.L2: 6/6 checks passed\n"}))
     lab.locator("#jp-main-dock-panel").click()
     page.keyboard.press("Control+Shift+Enter")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('6/6 checks passed')")
-    assert page.inner_text("#panel-title") == "gnclab check m01.L2"
+    assert page.inner_text("#panel-title") == "adcs-academy check m01.L2"
     page.click("#panel-close")
     lab.locator("#jp-main-dock-panel").click()
     page.keyboard.press("Alt+1")
@@ -1694,7 +1694,7 @@ def test_subtitles_off_at_first_and_delete_can_be_undone(browser, app_server):
     UX-23: "Delete offline copy" shows Undo; Undo keeps the file (no delete call)."""
     page = _home(browser, app_server, width=1280, height=860)
     deletes = []
-    page.route("**/gnclab/api/lectures/m01.L1", lambda r: (
+    page.route("**/adcs-academy/api/lectures/m01.L1", lambda r: (
         deletes.append(1) if r.request.method == "POST" else None,
         r.fulfill(json={"deleted": True} if r.request.method == "POST" else _LECTURE)))
     page.click("#tab-lectures")
@@ -1711,27 +1711,27 @@ def test_subtitles_off_at_first_and_delete_can_be_undone(browser, app_server):
     page.click("#lecture-state button")               # Undo
     assert page.inner_text("#lecture-download") == "Delete offline copy" and not deletes
     opener, xsrf, _ = _session(app_server)
-    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"subtitles": False})
+    _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"subtitles": False})
     page.close()
 
 
 @ui
 def test_desktop_menu_commands(browser, app_server):
-    """UX-22: the desktop menu bar (main.rs) calls window.gnclabMenu: views, zoom and Help."""
+    """UX-22: the desktop menu bar (main.rs) calls window.academyMenu: views, zoom and Help."""
     page = browser.new_page(viewport={"width": 1280, "height": 860})
     page.add_init_script(_FAKE_TAURI)
-    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
     page.wait_for_selector("section.module")
-    page.evaluate("window.gnclabMenu('lectures')")
+    page.evaluate("window.academyMenu('lectures')")
     assert page.get_attribute("#tab-lectures", "aria-current") == "page"
-    page.evaluate("window.gnclabMenu('zoom-in')")
+    page.evaluate("window.academyMenu('zoom-in')")
     zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
     assert page.evaluate(zooms)[-1] == 1.1
-    page.evaluate("window.gnclabMenu('zoom-reset')")
+    page.evaluate("window.academyMenu('zoom-reset')")
     assert page.evaluate(zooms)[-1] == 1
-    page.evaluate("window.gnclabMenu('help')")
+    page.evaluate("window.academyMenu('help')")
     assert page.is_visible("#help")
-    page.evaluate("window.gnclabMenu('help')")
+    page.evaluate("window.academyMenu('help')")
     assert page.is_hidden("#help")
     page.close()
 
@@ -1739,9 +1739,9 @@ def test_desktop_menu_commands(browser, app_server):
 @ui
 def test_lecture_offers_a_quick_check_after_the_video(browser, app_server):
     """DID-04: under a lecture, a quick check (one drill problem per concept of its lesson);
-    when the video ends it becomes the focused main button; it runs `gnclab drill <lesson>`."""
+    when the video ends it becomes the focused main button; it runs `adcs-academy drill <lesson>`."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(json={
+    page.route("**/adcs-academy/api/lectures/m01.L1", lambda r: r.fulfill(json={
         "id": "m01.L1", "title": "Frames", "video": "about:blank", "poster": "", "subtitles": "",
         "chapters": [], "downloaded": False, "remote_video": "about:blank"}))
     page.click("#tab-lectures")
@@ -1752,7 +1752,7 @@ def test_lecture_offers_a_quick_check_after_the_video(browser, app_server):
     page.evaluate("document.getElementById('video').dispatchEvent(new Event('ended'))")
     assert page.evaluate("document.activeElement.id") == "lecture-quiz-start"
     assert "primary" in page.get_attribute("#lecture-quiz-start", "class")
-    page.route("**/gnclab/api/run", lambda r: r.fulfill(json={"error": "test"}, status=503))
+    page.route("**/adcs-academy/api/run", lambda r: r.fulfill(json={"error": "test"}, status=503))
     page.click("#lecture-quiz-start")
-    page.wait_for_function("document.getElementById('panel-title').textContent === 'gnclab drill m01.L1'")
+    page.wait_for_function("document.getElementById('panel-title').textContent === 'adcs-academy drill m01.L1'")
     page.close()

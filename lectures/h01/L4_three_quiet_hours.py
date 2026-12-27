@@ -1,7 +1,7 @@
 """h01.L4 - Three quiet hours: the pictures.
 
 The words are in L4_three_quiet_hours.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). The valley is the Allan deviation of a gyro that the computer plays (quiet_gyro), so it is
+(see adcs_academy/lecture_kit.py). The valley is the Allan deviation of a gyro that the computer plays (quiet_gyro), so it is
 marked "simulated". The reason for the reading times (read.5) and the gain of the overlap (first.7) are questions of the
 lab: the pictures ask them and do not answer them.
 Sources: L4_three_quiet_hours.sources.md.
@@ -10,11 +10,11 @@ Sources: L4_three_quiet_hours.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 N, K = N_GYRO, K_GYRO
 TAUS = np.unique(np.geomspace(10, GYRO_T * GYRO_HZ / 10, 25).astype(int)) / GYRO_HZ

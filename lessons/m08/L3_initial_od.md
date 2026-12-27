@@ -1,6 +1,6 @@
 # M08 · L3 — Initial orbit determination
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m08.L3`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m08.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m08.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -62,7 +62,7 @@ Herrick–Gibbs between 1 deg and 5 deg (p. 467). Where exactly depends on
 the noise: you will find the crossover yourself below.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.gibbs")   # quick check: the answer and the reason come after
 ```
 
@@ -150,7 +150,7 @@ less. Laplace's method and the double-r method are alternatives; Vallado
 compares them (§7.3, p. 434).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.iod-angles")   # quick check: the answer and the reason come after
 ```
 
@@ -162,7 +162,7 @@ Implement the **Lesson 3** functions: `radec_to_los`, `gibbs`,
 `herrick_gibbs`, `gauss_angles`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m08.L3")
 ```
 
@@ -218,7 +218,7 @@ $\ddot{\mathbf r} = -\mu\mathbf r/r^3$. Give $f$ up to and including the
 $\tau^2$ term.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m08.D4", "...")   # symbols: mu, r, tau
 ```
 
@@ -226,13 +226,13 @@ derive("m08.D4", "...")   # symbols: mu, r, tau
 
 ## Drill it
 
-`gnclab drill m08.L3` in a terminal.
+`adcs-academy drill m08.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m08.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m08.L3`.
 
 1. Why does Gibbs fail for closely spaced vectors although it is "exact"?
 2. Why must the observer positions in Gauss's method be inertial, and
@@ -240,7 +240,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L3`.
 3. The eighth-degree polynomial has two positive roots. What do you do?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m08.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m08.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

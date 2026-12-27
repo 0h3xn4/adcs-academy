@@ -13,7 +13,7 @@ import soundfile as sf
 
 REPO = "/home/user/adcs-academy"
 sys.path.insert(0, REPO)
-from gnclab.lecture_anim import PhononVoice  # noqa: E402
+from adcs_academy.lecture_anim import PhononVoice  # noqa: E402
 from faster_whisper import WhisperModel  # noqa: E402
 
 v = PhononVoice()

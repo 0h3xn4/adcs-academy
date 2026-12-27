@@ -1,6 +1,6 @@
 # M05 · L3 — From continuous to discrete models
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m05.L3`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m05.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m05.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -59,7 +59,7 @@ $\Gamma$ as blocks. Hint: the augmented state $[\mathbf x;\mathbf u]$ with
 $\dot{\mathbf u} = 0$ obeys a linear ODE.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.zoh")   # quick check: the answer and the reason come after
 ```
 
@@ -99,7 +99,7 @@ compare with D5. Symmetrise the result to remove round-off. The method
 assumes $A$, $G$ and $Q_c$ are constant over the step (M&C p. 251).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.process-noise")   # quick check: the answer and the reason come after
 ```
 
@@ -147,7 +147,7 @@ project) you build a gyro model from these blocks and check it with the
 Allan deviation.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.gauss-markov", "m05.sensor-noise")   # quick check: the answer and the reason come after
 ```
 
@@ -161,7 +161,7 @@ velocity noise.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m05 import discretization_demo
+from adcs_academy.viz_m05 import discretization_demo
 discretization_demo()
 ```
 
@@ -173,7 +173,7 @@ Implement the **Lesson 3** functions: `discretize_zoh`, `van_loan`,
 `cv_model`, `gauss_markov`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m05.L3")
 ```
 
@@ -206,7 +206,7 @@ print("simulated std:", x[100:].std(), " expected:", sigma)
 $q_d$ for step `dt`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m05.D5", "...")   # symbols: q, dt
 derive("m05.D6", "...")   # symbols: qc, tau, dt
 ```
@@ -215,13 +215,13 @@ derive("m05.D6", "...")   # symbols: qc, tau, dt
 
 ## Drill it
 
-`gnclab drill m05.L3` in a terminal.
+`adcs-academy drill m05.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m05.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m05.L3`.
 
 1. What are the units of $Q_c$ for white acceleration noise, and why is it
    not a covariance?
@@ -230,7 +230,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L3`.
    $Q_d$, and what happens to the discrete gyro noise variance?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m05.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m05.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

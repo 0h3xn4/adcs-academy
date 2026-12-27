@@ -78,7 +78,7 @@ When all boxes are ticked, review the project yourself, offline: for each
 acceptance criterion, write down the evidence (file and line, test output,
 plot) in a short `projects/m06/REVIEW.md`, and mark each one met, partly
 met or not met. The project does not gate the next module; the module
-exam does (`gnclab exam m06`). Optional: with Claude Code, run
+exam does (`adcs-academy exam m06`). Optional: with Claude Code, run
 `/examine m06 project` for an outside review that points to weaknesses
 but does not fix them. Then go to the drone lab
 `labs/m06_mekf_on_drone.md`.

@@ -9,7 +9,7 @@ Rules
 * You may import your own Module 1 functions, for example
   `from workspace.m01_attitude import quat_mult, quat_inv`.
   The Module 7 graders test only the functions in this file.
-* Run `gnclab check m07.L1` (… L5) to grade. Each lesson grades only its
+* Run `adcs-academy check m07.L1` (… L5) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 
 Conventions (the graders enforce them)
@@ -32,7 +32,7 @@ from __future__ import annotations
 import numpy as np
 
 # ==========================================================================
-# Lesson 1 - Linear systems                      grader: gnclab check m07.L1
+# Lesson 1 - Linear systems                      grader: adcs-academy check m07.L1
 # ==========================================================================
 
 
@@ -106,7 +106,7 @@ def step_metrics(t, y):
 
 
 # ==========================================================================
-# Lesson 2 - PID and loop shaping                grader: gnclab check m07.L2
+# Lesson 2 - PID and loop shaping                grader: adcs-academy check m07.L2
 # ==========================================================================
 
 
@@ -186,7 +186,7 @@ def discretize(A, B, C, D, dt, method="zoh"):
 
 
 # ==========================================================================
-# Lesson 3 - State feedback                      grader: gnclab check m07.L3
+# Lesson 3 - State feedback                      grader: adcs-academy check m07.L3
 # ==========================================================================
 
 
@@ -250,7 +250,7 @@ def observer_closed_loop(A, B, C, K, L):
 
 
 # ==========================================================================
-# Lesson 4 - Attitude control                    grader: gnclab check m07.L4
+# Lesson 4 - Attitude control                    grader: adcs-academy check m07.L4
 # ==========================================================================
 
 
@@ -302,7 +302,7 @@ def simulate_attitude(J, q0, omega0, controller, t_final, dt):
 
 
 # ==========================================================================
-# Lesson 5 - Cascaded loops and allocation       grader: gnclab check m07.L5
+# Lesson 5 - Cascaded loops and allocation       grader: adcs-academy check m07.L5
 # ==========================================================================
 
 

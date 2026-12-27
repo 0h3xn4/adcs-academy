@@ -1,7 +1,7 @@
 """m04.L4 - TLEs, SGP4 and ground tracks: the pictures.
 
 The words are in L4_tle_sgp4.script.md. Each method ``p_<chapter>_<n>`` draws
-one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 The TLE is the ISS element set printed in the documentation of the sgp4 package
@@ -24,12 +24,12 @@ from sgp4.api import WGS72, Satrec
 from sgp4.io import compute_checksum
 from sgp4.propagation import gstime
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_belt import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_land import LAND_OUTLINES
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_belt import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_land import LAND_OUTLINES
+from adcs_academy.lecture_orbits import *
 
 D = PI / 180
 WE = 7.292115e-5                                                     # rad/s
@@ -1274,7 +1274,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
 
     def p_recap_5(self, t):
         self.show([HD("now you")], rt=.4)
-        self.rows(t, (("nine functions", "nine functions:  gnclab check m04.L4", WHITE), ("In derivation D eight", "D8: elevation, round Earth", VEC), ("fly against S G P four", "your program against SGP4", GREEN), ("write down what you expect", "first write down what you expect", RED)), y=1.4, dy=1.05, size=44)
+        self.rows(t, (("nine functions", "nine functions for you to write", WHITE), ("In derivation D eight", "D8: elevation, round Earth", VEC), ("fly against S G P four", "your program against SGP4", GREEN), ("write down what you expect", "first write down what you expect", RED)), y=1.4, dy=1.05, size=44)
 
     def p_recap_6(self, t):
         self.show([HD("Module 4")], rt=.4)

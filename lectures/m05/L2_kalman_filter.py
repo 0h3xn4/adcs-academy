@@ -1,7 +1,7 @@
 """m05.L2 - Recursive least squares and the Kalman filter: the pictures.
 
 The words are in L2_kalman_filter.script.md. Each method ``p_<chapter>_<n>`` draws
-one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 The satellite with the broken gyro is our own example. The seven angles are those of lecture 1.
@@ -17,11 +17,11 @@ Sources: L2_kalman_filter.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 PRED, WIND = "#d59bff", "#ff8a80"                                              # the prediction, the process noise
 
@@ -1167,7 +1167,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_recap_5(self, t):
         self.show([], rt=.2)
         self.rows(t, [("the filter in four functions", "your filter: 4 functions", EST), ("derivation D three", "D3: the best gain", WHITE), ("In D four", "D4: the true variance for any gain", WHITE), ("run your own filter", "your own filter, with wind and without", MEAS)], y=1.9, dy=1.1, size=46)
-        t.at("Play with it", FadeIn(self.mono("gnclab check m05.L2", 0, -2.5, 40, GREEN)))
+        t.at("Play with it", FadeIn(T("play with it", 0, -2.5, 40, GREEN)))
 
     def p_recap_6(self, t):
         self.show([], rt=.2)

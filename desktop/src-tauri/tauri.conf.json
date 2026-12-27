@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "gnclab",
+  "productName": "ADCS Academy",
   "version": "0.0.0",
-  "identifier": "io.github.gnclab.desktop",
+  "identifier": "io.github.adcs-academy.desktop",
   "build": {
     "frontendDist": "../ui"
   },
@@ -15,9 +15,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "ADCS Academy",
     "category": "Education",
     "shortDescription": "Learn GNC and flight dynamics by doing",
-    "longDescription": "gnclab: lessons, auto-graded exercises, drills and a review queue for spacecraft and launcher GNC. Python, JupyterLab and a C compiler are inside.",
+    "longDescription": "ADCS Academy: lessons, auto-graded exercises, drills and a review queue for spacecraft and launcher GNC. Python, JupyterLab and a C compiler are inside.",
     "copyright": "See LICENSE",
     "icon": [
       "icons/32x32.png",
@@ -39,7 +40,10 @@
     },
     "linux": {
       "deb": {
-        "depends": []
+        "depends": [],
+        "provides": ["gnclab"],
+        "conflicts": ["gnclab"],
+        "replaces": ["gnclab"]
       }
     }
   }

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from gnclab.lecture_script import load_script  # noqa: E402
+from adcs_academy.lecture_script import load_script  # noqa: E402
 
 SAY = ('Symbols: "A B N" is three separate letters. "atan2" is "a tan two". "phi" rhymes with "fly". '
        '"Euler" sounds like "oiler". "DCM" and "WMAP" are "D C M" and "W map".')

@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from gnclab import content
-from gnclab.content import m10
-from gnclab.content.checks import m10 as checks_m10
+from adcs_academy import content
+from adcs_academy.content import m10
+from adcs_academy.content.checks import m10 as checks_m10
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -81,7 +81,7 @@ def test_lesson_compile_flags_match_the_grader():
 
 def test_default_params_docstring_does_not_claim_a_hardware_source():
     """SRC-M10-06: hardware/drone.md does not give the default vehicle's numbers."""
-    for path in ("workspace/m10_sixdof.py", "gnclab/stubs/m10_sixdof.py"):
+    for path in ("workspace/m10_sixdof.py", "adcs_academy/stubs/m10_sixdof.py"):
         text = (ROOT / path).read_text(encoding="utf-8")
         assert "5-inch quad of hardware/drone.md" not in text
 

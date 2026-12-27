@@ -1,7 +1,7 @@
 """m08.L3 - Initial orbit determination: the pictures.
 
 The words are in L3_initial_od.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here or in gnclab-sources, and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here or in gnclab-sources, and asserted.
 
 Examiner rule: no series for f or g and none for c1 and c3 (D4, drill), no A, B or polynomial coefficients as formulas,
 no coplanarity formula or angle (drill), no line of sight from given angles (drill), only the first dot product and no
@@ -14,13 +14,13 @@ Sources: L3_initial_od.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
-from gnclab.lecture_orbits import MU, RE, Conic, On, sat
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_orbits import MU, RE, Conic, On, sat
 
 PLACE, VEL, WIRE, STN, FAR = "#7fc4ff", GREEN, "#ff9e64", "#c792ea", GREY_B
 D = PI / 180

@@ -1,4 +1,4 @@
-"""Self-tests of the gnclab tool for Module 8 (not of your workspace code).
+"""Self-tests of the ADCS Academy tool for Module 8 (not of your workspace code).
 
 SPOILER WARNING: these tests check drill answers and derivation targets
 against independent references (numerical integration, matrix
@@ -15,16 +15,16 @@ from scipy.integrate import solve_ivp
 from scipy.linalg import expm
 from scipy.optimize import minimize
 
-from gnclab import content
+from adcs_academy import content
 
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 M08 = content.module("m08")
 MU = 3.986004418e14
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _cw_A(n):
@@ -62,7 +62,7 @@ def _numbers(text):
 
 def test_hohmann_drill_by_propagation():
     """Total Hohmann delta-v from the drill equals a propagated two-burn transfer."""
-    from gnclab.content.m08 import g_hohmann_total
+    from adcs_academy.content.m08 import g_hohmann_total
     rng = np.random.default_rng(3)
     for _ in range(5):
         p = g_hohmann_total(rng)
@@ -85,7 +85,7 @@ def test_hohmann_drill_by_propagation():
 
 
 def test_phasing_drift_drill_matches_expm():
-    from gnclab.content.m08 import g_phasing_drift
+    from adcs_academy.content.m08 import g_phasing_drift
     rng = np.random.default_rng(4)
     n = 1.1e-3
     for _ in range(20):
@@ -97,7 +97,7 @@ def test_phasing_drift_drill_matches_expm():
 
 
 def test_cross_track_drill_matches_expm():
-    from gnclab.content.m08 import g_cross_track
+    from adcs_academy.content.m08 import g_cross_track
     rng = np.random.default_rng(5)
     for _ in range(20):
         p = g_cross_track(rng)
@@ -110,7 +110,7 @@ def test_cross_track_drill_matches_expm():
 
 
 def test_exec_sigma_drill_matches_monte_carlo():
-    from gnclab.content.m08 import g_exec_sigma
+    from adcs_academy.content.m08 import g_exec_sigma
     p = g_exec_sigma(np.random.default_rng(6))
     dv = float(re.search(r"\|dv\| = ([\d.]+)", p.prompt).group(1))
     sm = float(re.search(r"1-sigma ([\d.]+) %", p.prompt).group(1))
@@ -124,7 +124,7 @@ def test_exec_sigma_drill_matches_monte_carlo():
 
 
 def test_zero_failure_drill_is_binomial():
-    from gnclab.content.m08 import g_zero_fail
+    from adcs_academy.content.m08 import g_zero_fail
     rng = np.random.default_rng(7)
     for _ in range(30):
         p = g_zero_fail(rng)
@@ -258,7 +258,7 @@ def test_derive_accepts_equivalent_forms():
 # ---- content integrity -------------------------------------------------------
 
 def test_lessons_reference_existing_files():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     root = repo_root()
     assert len(M08.lessons) == 5
     for lesson in M08.lessons:
@@ -282,7 +282,7 @@ def test_every_lesson_has_a_derivation_and_concepts():
 
 def test_workspace_stub_names_match_graders():
     """Every ws.<name> used by a grader exists in the workspace stub."""
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     root = repo_root()
     stub = (root / M08.extra["workspace"]).read_text(encoding="utf-8")
     for lesson in M08.lessons:
@@ -305,7 +305,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 
@@ -326,7 +326,7 @@ def _burn_dv(isp, m0, mf):
 
 
 def test_rocket_dv_drill_vs_burn_integration():
-    from gnclab.content.m08 import g_rocket_dv
+    from adcs_academy.content.m08 import g_rocket_dv
     for p in _each(g_rocket_dv):
         isp, m0, mf = _after(p.prompt, "Isp = "), _after(p.prompt, "from "), _after(p.prompt, "down to ")
         assert _accepts(p, _burn_dv(isp, m0, mf))
@@ -334,7 +334,7 @@ def test_rocket_dv_drill_vs_burn_integration():
 
 def test_prop_mass_drill_vs_burn_integration():
     from scipy.optimize import brentq
-    from gnclab.content.m08 import g_prop_mass
+    from adcs_academy.content.m08 import g_prop_mass
     for p in _each(g_prop_mass):
         m0, isp, dv = _after(p.prompt, "of "), _after(p.prompt, "Isp = "), _after(p.prompt, "needs a ")
         mp = brentq(lambda mp: _burn_dv(isp, m0, m0 - mp) - dv, 1e-9, m0 * 0.999, xtol=1e-12)
@@ -342,7 +342,7 @@ def test_prop_mass_drill_vs_burn_integration():
 
 
 def test_hohmann_tof_drill_by_propagation():
-    from gnclab.content.m08 import g_hohmann_tof
+    from adcs_academy.content.m08 import g_hohmann_tof
     RE = 6378.137
     for p in _each(g_hohmann_tof, n=20):
         h1, h2 = _after(p.prompt, "from "), _after(p.prompt, "to ")
@@ -364,7 +364,7 @@ def _rot_z(v, ang):
 
 
 def test_pure_plane_change_drill_vs_velocity_vectors():
-    from gnclab.content.m08 import g_pure_plane_change
+    from adcs_academy.content.m08 import g_pure_plane_change
     for p in _each(g_pure_plane_change):
         h, di = _after(p.prompt, "at "), _after(p.prompt, "change of ")
         v = np.sqrt(MU / (6378137.0 + h * 1e3))
@@ -374,7 +374,7 @@ def test_pure_plane_change_drill_vs_velocity_vectors():
 
 
 def test_combined_burn_drill_vs_velocity_vectors():
-    from gnclab.content.m08 import g_combined_burn
+    from adcs_academy.content.m08 import g_combined_burn
     for p in _each(g_combined_burn):
         v1, v2, di = _after(p.prompt, "speed "), _after(p.prompt, "GEO speed "), _after(p.prompt, "remove ")
         a = np.radians(di)
@@ -383,7 +383,7 @@ def test_combined_burn_drill_vs_velocity_vectors():
 
 
 def test_transfer_angle_drill_vs_polar_angles():
-    from gnclab.content.m08 import g_transfer_angle
+    from adcs_academy.content.m08 import g_transfer_angle
     for p in _each(g_transfer_angle):
         r1, r2 = _bracket(p.prompt, "r1 ="), _bracket(p.prompt, "r2 =")
         a1, a2 = np.degrees(np.arctan2(r1[1], r1[0])), np.degrees(np.arctan2(r2[1], r2[0]))
@@ -393,7 +393,7 @@ def test_transfer_angle_drill_vs_polar_angles():
 
 def test_amin_drill_vs_empty_focus_search():
     from scipy.optimize import minimize as smin
-    from gnclab.content.m08 import g_amin
+    from adcs_academy.content.m08 import g_amin
     for p in _each(g_amin, n=40):
         r1, r2, dth = _after(p.prompt, "|r1| = "), _after(p.prompt, "|r2| = "), _after(p.prompt, "angle ")
         P1 = np.array([r1, 0.0])
@@ -408,7 +408,7 @@ def test_amin_drill_vs_empty_focus_search():
 
 def test_c3_drill_vs_escape_integration():
     from scipy.optimize import brentq
-    from gnclab.content.m08 import g_c3
+    from adcs_academy.content.m08 import g_c3
     for p in _each(g_c3, n=15):
         h, c3 = _after(p.prompt, "at "), _after(p.prompt, "C3 = ")
         r = 6378.137 + h
@@ -427,7 +427,7 @@ def test_c3_drill_vs_escape_integration():
 
 
 def test_lagrange_g_drill_vs_series_of_circular_orbit():
-    from gnclab.content.m08 import g_lagrange_g
+    from adcs_academy.content.m08 import g_lagrange_g
     t, n = sp.symbols("tau n", positive=True)
     series = sp.series(sp.sin(n * t) / n, t, 0, 4).removeO()   # exact g of a circular orbit
     g3 = sp.lambdify((t, n), series)
@@ -437,7 +437,7 @@ def test_lagrange_g_drill_vs_series_of_circular_orbit():
 
 
 def test_coplanar_drill_vs_projection():
-    from gnclab.content.m08 import g_coplanar
+    from adcs_academy.content.m08 import g_coplanar
     for p in _each(g_coplanar):
         r1, r2, r3 = _bracket(p.prompt, "r1 ="), _bracket(p.prompt, "r2 ="), _bracket(p.prompt, "r3 =")
         n = np.cross(r2, r3)
@@ -448,7 +448,7 @@ def test_coplanar_drill_vs_projection():
 
 
 def test_weighted_mean_drill_vs_batch_least_squares():
-    from gnclab.content.m08 import g_weighted_mean
+    from adcs_academy.content.m08 import g_weighted_mean
     for p in _each(g_weighted_mean):
         n = int(_after(p.prompt, "gives "))
         s1, s2 = _after(p.prompt, "sigma = "), _after(p.prompt.split("Sensor B")[1], "sigma = ")
@@ -458,7 +458,7 @@ def test_weighted_mean_drill_vs_batch_least_squares():
 
 
 def test_range_rate_drill_vs_finite_difference():
-    from gnclab.content.m08 import g_range_rate
+    from adcs_academy.content.m08 import g_range_rate
     h = 1e-4
     for p in _each(g_range_rate):
         d, dv = _bracket(p.prompt, "position"), _bracket(p.prompt, "velocity")
@@ -468,7 +468,7 @@ def test_range_rate_drill_vs_finite_difference():
 
 def test_mc_std_err_drill_vs_binomial():
     from scipy import stats
-    from gnclab.content.m08 import g_mc_std_err
+    from adcs_academy.content.m08 import g_mc_std_err
     for p in _each(g_mc_std_err):
         k, N = [int(x) for x in _numbers(p.prompt)[:2]]
         assert _accepts(p, stats.binom(N, k / N).std() / N)
@@ -476,7 +476,7 @@ def test_mc_std_err_drill_vs_binomial():
 
 def test_radec_drill_vs_scipy_rotation():
     from scipy.spatial.transform import Rotation as Rot
-    from gnclab.content.m08 import g_radec
+    from adcs_academy.content.m08 import g_radec
     for p in _each(g_radec):
         ra, dec = _after(p.prompt, "ascension "), _after(p.prompt, "declination ")
         u = Rot.from_euler("ZY", [ra, -dec], degrees=True).apply([1.0, 0, 0])
@@ -484,7 +484,7 @@ def test_radec_drill_vs_scipy_rotation():
 
 
 def test_stm_compose_drill_vs_sequential_propagation():
-    from gnclab.content.m08 import g_stm_compose
+    from adcs_academy.content.m08 import g_stm_compose
     for p in _each(g_stm_compose):
         nums = _numbers(p.prompt.split("Phi(t1, t0) = ")[1])
         A, B = np.array(nums[:4]).reshape(2, 2), np.array(nums[4 + 2:4 + 6]).reshape(2, 2)
