@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.1] - 2026-12-27
+
+### Fixed
+
+- **A hanging C compiler no longer blocks a check forever** (`gnclab/cbuild.py`).
+  On the Windows CI runner `zig cc` once hung for 9 minutes until the job
+  limit stopped it; a Module 10 check on a learner's computer would hang the
+  same way. Each compiler or `nm` call now has a limit of 240 s. After a
+  timeout gnclab stops the compiler and all programs it started, and tries
+  once more. A second hang fails the check with a message that says what to
+  do.
+
+### Changed
+
+- New setting `GNCLAB_CC_TIMEOUT` (seconds) changes the compiler time limit
+  (README, "Optional extras"). A hang now gives a failed check instead of
+  waiting without end.
+
 ## [0.24.0] - 2026-12-27
 
 The hardware track has its own nine videos (owner, 2026-12-26).
