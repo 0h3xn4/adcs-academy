@@ -32,8 +32,8 @@ def _zoom(value: Any) -> float:
     return round(float(value), 2)
 
 
-_LESSON_ID = re.compile(r"^[mh]\d\d\.L\d{1,2}$")    # h01: the hardware videos
-MAX_ITEMS = 100            # lectures and lessons: 42 lessons and 9 hardware videos now
+_LESSON_ID = re.compile(r"^[mht]\d\d\.L\d{1,2}$")    # h01: the hardware videos, t01: the tools videos
+MAX_ITEMS = 100            # lectures and lessons: 42 lessons and 9 hardware videos now, and the tools videos
 MAX_POSITION = 24 * 3600   # s
 
 

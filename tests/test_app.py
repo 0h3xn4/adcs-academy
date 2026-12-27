@@ -379,7 +379,7 @@ def lecture_root(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x", "h01.L10", "h02.L1"])
+@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x", "h01.L10", "h02.L1", "t01.L99", "t02.L1"])
 def test_lecture_ids_are_checked(bad):
     with pytest.raises(lectures.UnknownLecture):
         lectures.check_id(bad)
@@ -387,7 +387,7 @@ def test_lecture_ids_are_checked(bad):
 
 def test_lecture_listing(lecture_root):
     mods = lectures.listing()
-    assert [l["id"] for m in mods[:-1] for l in m["lectures"]] == [l.id for l in content.all_lessons()]
+    assert [l["id"] for m in mods if m["id"] in content.MODULES for l in m["lectures"]] == [l.id for l in content.all_lessons()]
     assert not any(l["downloaded"] for m in mods for l in m["lectures"])
 
 
@@ -396,11 +396,26 @@ def test_hardware_videos_have_the_titles_of_their_scripts(lecture_root):
     from adcs_academy.lecture_script import load_script
     scripts = sorted((Path(__file__).resolve().parents[1] / "lectures" / "h01").glob("L*.script.md"))
     titles = {s.lecture_id: s.title for s in map(load_script, scripts)}
-    group = lectures.listing()[-1]
-    assert group["id"] == "h01" and {l["id"]: l["title"] for l in group["lectures"]} == titles
+    group = next(g for g in lectures.listing() if g["id"] == "h01")
+    assert {l["id"]: l["title"] for l in group["lectures"]} == titles
     assert lectures.check_id("h01.L9") == "h01.L9"
     # every video belongs to the drone work of one module
     assert [v["id"] for m in content.MODULES for v in lectures.drone_videos(m)] == sorted(titles)
+
+
+def test_tools_videos_have_the_titles_of_their_scripts(lecture_root, monkeypatch):
+    """The tools series (t01): the app lists only finished videos, a script can be there before its video."""
+    from adcs_academy.lecture_script import load_script
+    scripts = (Path(__file__).resolve().parents[1] / "lectures" / "t01").glob("L*.script.md")
+    titles = {s.lecture_id: s.title for s in map(load_script, scripts)}
+    assert lectures.TOOLS_TITLES.items() <= titles.items()
+    monkeypatch.setattr(lectures, "TOOLS_TITLES", {"t01.L1": "One tool"})
+    monkeypatch.setattr(lectures, "SERIES_TITLES", {"t01.L1": "One tool"})
+    assert lectures.listing()[-1] == {"id": "t01", "title": lectures.TOOLS_TITLE, "lectures": [
+        {"id": "t01.L1", "title": "One tool", "downloaded": False}]}
+    assert lectures.check_id("t01.L1") == "t01.L1"
+    monkeypatch.setattr(lectures, "TOOLS_TITLES", {})
+    assert lectures.listing()[-1]["id"] == "h01"             # no empty group before the first video
 
 
 def test_lecture_details(lecture_root):
@@ -447,7 +462,7 @@ def test_a_clone_plays_its_own_videos(lecture_root):
 
 def test_chapters_and_posters_are_complete():
     table = lectures.video_table()
-    assert list(table) == sorted([l.id for l in content.all_lessons()] + list(lectures.HARDWARE_TITLES))
+    assert list(table) == sorted([l.id for l in content.all_lessons()] + list(lectures.SERIES_TITLES))
     for lid, v in table.items():
         starts = [c["start"] for c in v.chapters]
         assert v.sources and all(0 <= c["time"] < v.duration for c in v.sources), lid

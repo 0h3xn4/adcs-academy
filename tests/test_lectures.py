@@ -204,7 +204,7 @@ def test_lecture_scripts_do_not_copy_the_shared_helpers():
     assert {"play", "wait", "swap", "seq", "sent_times", "_layout_check"} <= set(shared)
     root = Path(__file__).resolve().parents[1]
     users = 0
-    for path in sorted(root.glob("lectures/[mh][0-9][0-9]/L*.py")):
+    for path in sorted(root.glob("lectures/[mht][0-9][0-9]/L*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Lecture")
         bases = [b.id for b in cls.bases if isinstance(b, ast.Name)]

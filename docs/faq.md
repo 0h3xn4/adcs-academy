@@ -80,7 +80,8 @@ the exam again; the numbers are new each time.
 
 **What does a name like `m01.L2` mean?**
 Module 1, lesson 2. `m01.D3` is derivation 3 of Module 1. `h01.L4` is
-video 4 of the drone series.
+video 4 of the drone series, `t01.L1` is video 1 about the tools of real
+missions.
 
 ## Your data
 

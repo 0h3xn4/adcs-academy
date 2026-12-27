@@ -717,15 +717,20 @@ function setLast(place) {
   renderTree();
 }
 
+// What the Continue button says about a video that belongs to no lesson.
+function seriesName(id) {
+  return id.startsWith("h01.") ? "(hardware project)" : id.startsWith("t01.") ? "(tools)" : "";
+}
+
 // The Continue button opens the last lesson (notebook or code) or lecture (at its position).
 function showContinue() {
   const box = document.getElementById("continue");
   const last = prefs.last;
   const hit = last && allLessons().find(({ lesson }) => lesson.id === last.id);
-  const series = last && !hit && last.kind === "lecture";       // a hardware video: it has no lesson
+  const series = last && !hit && last.kind === "lecture";       // a hardware or tools video: it has no lesson
   box.hidden = !hit && !series;
   if (box.hidden) return;
-  const { mod, lesson } = hit || { lesson: { id: last.id, title: last.id.startsWith("h01.") ? "(hardware project)" : "" } };
+  const { mod, lesson } = hit || { lesson: { id: last.id, title: seriesName(last.id) } };
   let label, where, go;
   if (last.kind === "lecture") {
     const at = prefs.lecture_positions[lesson.id];
@@ -884,7 +889,7 @@ async function load() {
 
 let selectedModule = null, moduleChosen = false, selectedSeries = null;
 let lectureMarks = null;   // lecture id -> {downloaded}, from /adcs-academy/api/lectures (null: not known)
-let lectureSeries = [];    // the groups of videos that belong to no module (the hardware project)
+let lectureSeries = [];    // the groups of videos that belong to no module (the hardware project, the tools)
 
 function pickModule() {
   if (!overview) return null;
@@ -993,7 +998,7 @@ function renderTree() {
   }
 }
 
-// A series of videos without lessons (the hardware project): only in the Lectures tab.
+// A series of videos without lessons (the hardware project, the tools): only in the Lectures tab.
 function seriesItem(group, here) {
   const open = group.id === selectedSeries || (here && here.startsWith(group.id + "."));
   const watched = group.lectures.filter((l) => prefs.lectures_watched.includes(l.id)).length;
