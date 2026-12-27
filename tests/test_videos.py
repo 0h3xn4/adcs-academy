@@ -84,7 +84,7 @@ def test_add_a_video(target):
     assert v.sources == [{"cite": "M&C §4", "time": 3.0}] and v.script == "abc"
     assert v.blob == "39d367e63c54ec1096fc48243bca5a579f989426"          # git hash-object
     made = [p for p in target.rglob("*") if p.is_file() and "out" not in p.parts]
-    assert sorted(p.name for p in made) == ["videos.txt", "m01-L1.jpg", "m01-L1.mp4", "m01-L1.vtt"]
+    assert sorted(p.name for p in made) == ["m01-L1.jpg", "m01-L1.mp4", "m01-L1.vtt", "videos.txt"]
     assert not any(b"SECRET" in p.read_bytes() for p in made)
 
 
