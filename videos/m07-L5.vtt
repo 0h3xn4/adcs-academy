@@ -1,0 +1,1204 @@
+WEBVTT
+
+00:00:00.260 --> 00:00:02.660
+A small drone hangs in the air in front of you.
+
+00:00:03.430 --> 00:00:07.330
+You want it to fly to the window, three metres to the right.
+
+00:00:08.000 --> 00:00:09.519
+That's a simple wish, isn't it?
+
+00:00:10.107 --> 00:00:12.187
+Now look at what the drone can do.
+
+00:00:13.500 --> 00:00:17.740
+It has four propellers, and all four push in the same direction.
+
+00:00:18.238 --> 00:00:18.780
+Upwards.
+
+00:00:19.378 --> 00:00:21.427
+There's no propeller that pushes to the right.
+
+00:00:22.027 --> 00:00:24.367
+So how does it get to the window?
+
+00:00:25.284 --> 00:00:26.724
+It has to lean.
+
+00:00:27.297 --> 00:00:30.856
+When the whole drone leans to the right, the push leans too,
+
+00:00:31.416 --> 00:00:33.696
+and a part of it now points to the window.
+
+00:00:34.507 --> 00:00:36.867
+But to lean, it has to turn.
+
+00:00:37.737 --> 00:00:39.556
+To turn, it needs a torque.
+
+00:00:40.070 --> 00:00:42.850
+And a torque only comes from one place.
+
+00:00:43.647 --> 00:00:46.567
+Some propellers have to push harder than the others.
+
+00:00:47.403 --> 00:00:49.223
+So your wish is go to the window.
+
+00:00:49.803 --> 00:00:53.783
+And what arrives at the end is four numbers, one for each motor.
+
+00:00:54.363 --> 00:00:56.490
+How do we get from the one to the other?
+
+00:01:00.017 --> 00:01:04.677
+By the end of this lecture, you'll know how to split one hard job into a
+
+00:01:04.677 --> 00:01:05.957
+chain of easy ones.
+
+00:01:06.767 --> 00:01:10.987
+You'll know how far apart in speed the parts of this chain have to be.
+
+00:01:11.737 --> 00:01:14.105
+You'll know how four propellers share the work.
+
+00:01:14.837 --> 00:01:18.077
+And you'll know what to give up when a motor cannot give more.
+
+00:01:20.266 --> 00:01:21.486
+Think of a big ship.
+
+00:01:22.106 --> 00:01:23.926
+On the bridge, there's a captain.
+
+00:01:24.857 --> 00:01:28.936
+The captain looks at the map, and says, steer north west.
+
+00:01:29.769 --> 00:01:31.496
+The captain doesn't touch the wheel.
+
+00:01:32.066 --> 00:01:34.526
+At the wheel, there's a helmsman.
+
+00:01:35.216 --> 00:01:37.217
+The helmsman doesn't look at the map.
+
+00:01:37.806 --> 00:01:40.326
+There's only the compass, and the order.
+
+00:01:41.167 --> 00:01:45.507
+A wave pushes the ship to one side, and the helmsman corrects it at once.
+
+00:01:46.526 --> 00:01:48.182
+The captain doesn't even notice.
+
+00:01:48.860 --> 00:01:51.360
+So there are two jobs, and two speeds.
+
+00:01:52.100 --> 00:01:54.799
+The captain thinks slowly, and far ahead.
+
+00:01:55.600 --> 00:01:58.959
+The helmsman is quick, and thinks only about the next moment.
+
+00:01:59.776 --> 00:02:01.996
+And what goes from one to the other is an order.
+
+00:02:02.796 --> 00:02:04.376
+A number that should be reached.
+
+00:02:04.951 --> 00:02:07.591
+In control, we call this a cascade.
+
+00:02:08.331 --> 00:02:09.451
+Loops inside loops.
+
+00:02:10.131 --> 00:02:12.511
+Many electric drives work like this.
+
+00:02:13.304 --> 00:02:18.224
+The outer loop cares for the position, and it gives an order to the loop
+
+00:02:18.164 --> 00:02:18.864
+for the speed.
+
+00:02:19.724 --> 00:02:22.984
+And this one gives an order to the loop for the current.
+
+00:02:23.373 --> 00:02:25.373
+And drones work like this too.
+
+00:02:26.193 --> 00:02:31.813
+In P X four, a flight software that everybody can read, there are four loops.
+
+00:02:32.553 --> 00:02:35.351
+Position, velocity, attitude, and rate.
+
+00:02:35.907 --> 00:02:38.367
+Each loop gives its order to the next one.
+
+00:02:38.920 --> 00:02:41.200
+Let's follow our wish down the chain.
+
+00:02:41.870 --> 00:02:44.264
+You're too far to the left, so fly to the right.
+
+00:02:45.100 --> 00:02:47.460
+For that, lean by ten degrees.
+
+00:02:48.260 --> 00:02:51.560
+For that, turn, with thirty degrees per second.
+
+00:02:52.270 --> 00:02:54.050
+And for that, give me this torque.
+
+00:02:54.836 --> 00:02:58.816
+In the last lecture, one rule did all of this in a single step.
+
+00:02:59.443 --> 00:03:03.716
+It took the attitude error and the turning speed, and gave us the torque.
+
+00:03:04.416 --> 00:03:05.096
+That worked.
+
+00:03:05.648 --> 00:03:07.163
+So why should we cut it in two?
+
+00:03:10.843 --> 00:03:12.603
+A cascade is a chain of loops.
+
+00:03:13.173 --> 00:03:15.425
+The outer loop is slow and gives orders.
+
+00:03:16.423 --> 00:03:18.603
+The inner loop is fast and carries them out.
+
+00:03:20.620 --> 00:03:21.280
+Here's the cut.
+
+00:03:22.060 --> 00:03:26.360
+The outer loop looks at the attitude error, and orders a rate.
+
+00:03:27.070 --> 00:03:29.293
+Turn that way, this fast.
+
+00:03:29.940 --> 00:03:34.617
+The inner loop compares this order with the real rate, and orders the torque.
+
+00:03:35.087 --> 00:03:36.707
+The first reason is the sensor.
+
+00:03:37.277 --> 00:03:41.765
+There's a gyro on board, and a gyro measures exactly what the inner loop needs,
+
+00:03:42.025 --> 00:03:42.565
+the rate.
+
+00:03:43.132 --> 00:03:46.205
+It measures it directly, and hundreds of times per second.
+
+00:03:46.773 --> 00:03:49.433
+You could also get the rate from the attitude.
+
+00:03:50.103 --> 00:03:54.522
+Take two attitudes, and divide the difference by the time between them.
+
+00:03:55.133 --> 00:03:56.802
+But this makes the noise bigger.
+
+00:03:57.633 --> 00:03:59.982
+And the shorter the time, the worse it gets.
+
+00:04:00.687 --> 00:04:02.007
+Let's look at an example.
+
+00:04:02.817 --> 00:04:07.097
+The attitude has a noise of only zero point zero five degrees.
+
+00:04:07.995 --> 00:04:11.795
+You measure two hundred times per second, and you take the differences.
+
+00:04:12.367 --> 00:04:15.507
+Then the noise in the rate is fourteen degrees per second.
+
+00:04:16.035 --> 00:04:18.235
+The real motion here is about as big.
+
+00:04:18.717 --> 00:04:20.013
+You can hardly see it.
+
+00:04:20.586 --> 00:04:23.306
+The second reason is the wave that hits the ship.
+
+00:04:24.021 --> 00:04:25.981
+A gust of wind pushes on a propeller.
+
+00:04:26.672 --> 00:04:30.420
+The rate changes first, long before the attitude has gone wrong.
+
+00:04:31.079 --> 00:04:33.940
+The inner loop sees that, and corrects it right there.
+
+00:04:34.567 --> 00:04:36.527
+The third reason is your own life.
+
+00:04:37.054 --> 00:04:39.367
+You don't have to tune everything at once.
+
+00:04:40.269 --> 00:04:42.669
+You start with the inner loop, until it's good.
+
+00:04:43.304 --> 00:04:45.604
+Then you close the next one around it.
+
+00:04:46.154 --> 00:04:50.184
+And if you change the motors later, you only repair the inner loop.
+
+00:04:50.760 --> 00:04:51.760
+And the fourth reason.
+
+00:04:52.290 --> 00:04:55.233
+There's an order in the middle, and you can limit an order.
+
+00:04:55.833 --> 00:04:57.093
+Never faster than this.
+
+00:04:57.955 --> 00:05:00.475
+Do you remember our satellite with the weak wheels?
+
+00:05:01.555 --> 00:05:06.628
+It flew almost sixty degrees past its target, because it started to brake too late.
+
+00:05:07.220 --> 00:05:10.480
+We take the same satellite, with the same weak wheels.
+
+00:05:11.010 --> 00:05:15.154
+But now it has two loops, and the outer loop may never order more than
+
+00:05:15.154 --> 00:05:16.514
+four degrees per second.
+
+00:05:17.030 --> 00:05:20.374
+The satellite turns, slows down in time, and stops.
+
+00:05:21.025 --> 00:05:23.985
+No swing past the target, and it's there after one minute.
+
+00:05:24.740 --> 00:05:26.560
+Before, it took nearly two.
+
+00:05:27.470 --> 00:05:29.170
+That's strange, if you think about it.
+
+00:05:29.870 --> 00:05:32.810
+We gave it a speed limit, and it arrives earlier.
+
+00:05:33.670 --> 00:05:36.110
+But you know that from the bicycle.
+
+00:05:36.830 --> 00:05:39.544
+If you can stop, you don't have to come back.
+
+00:05:40.657 --> 00:05:42.737
+The order between the loops is a rate.
+
+00:05:43.507 --> 00:05:47.467
+The gyro measures it directly, disturbances are caught early,
+
+00:05:48.107 --> 00:05:51.747
+you tune one loop after the other, and you can set a speed limit.
+
+00:05:53.754 --> 00:05:57.154
+So let's build it, from the inside to the outside.
+
+00:05:57.737 --> 00:06:00.274
+The inner loop gets an order, a rate.
+
+00:06:00.937 --> 00:06:05.637
+It measures the real rate, and there's a P I controller, just like in lecture two.
+
+00:06:06.380 --> 00:06:08.360
+You also know how to judge it.
+
+00:06:09.170 --> 00:06:11.659
+Draw the open loop, over the frequency.
+
+00:06:12.637 --> 00:06:17.679
+Where the curve crosses one, that's the crossover, and that's the speed of the loop.
+
+00:06:18.040 --> 00:06:22.580
+Now close the loop, and ask what comes out for an order that goes in.
+
+00:06:23.297 --> 00:06:26.137
+At low frequencies, the loop gain is very large.
+
+00:06:26.710 --> 00:06:29.103
+So the closed loop is almost exactly one.
+
+00:06:29.909 --> 00:06:33.729
+You order ten degrees per second, and you get ten degrees per second.
+
+00:06:34.267 --> 00:06:38.627
+At high frequencies, the loop gain gets small, and nearly nothing comes out.
+
+00:06:39.477 --> 00:06:42.497
+If you order faster than the loop can work, nobody follows.
+
+00:06:43.197 --> 00:06:45.981
+The limit between the two is about at the crossover.
+
+00:06:46.757 --> 00:06:50.097
+Now put yourself in the place of the captain, the outer loop.
+
+00:06:50.747 --> 00:06:55.407
+As long as your orders are slow, what do you notice of the helmsman, of the waves,
+
+00:06:55.447 --> 00:06:56.407
+and of the motors?
+
+00:06:59.434 --> 00:06:59.894
+Nothing.
+
+00:07:00.514 --> 00:07:03.592
+You say a rate, and the rate is there.
+
+00:07:04.443 --> 00:07:08.403
+All the difficult things have disappeared into one box, and on the box,
+
+00:07:08.463 --> 00:07:09.203
+there's a one.
+
+00:07:09.744 --> 00:07:12.371
+For the outer loop, only one thing is left.
+
+00:07:13.194 --> 00:07:16.734
+A rate becomes an angle, and that's an integrator.
+
+00:07:17.374 --> 00:07:19.774
+And an integrator is the nicest plant there is.
+
+00:07:20.698 --> 00:07:21.978
+A single gain is enough.
+
+00:07:22.304 --> 00:07:26.238
+If the angle is wrong by one degree, order k degrees per second.
+
+00:07:26.858 --> 00:07:29.459
+The larger k is, the faster the outer loop.
+
+00:07:29.958 --> 00:07:31.460
+Its crossover is simply k.
+
+00:07:32.234 --> 00:07:34.134
+Let's test that with numbers.
+
+00:07:34.894 --> 00:07:38.900
+The inner loop has a speed of forty radians per second, and k is four.
+
+00:07:39.574 --> 00:07:42.971
+If the box were really a one, the crossover would be at four.
+
+00:07:43.694 --> 00:07:47.278
+With the real inner loop, it's at three point nine eight.
+
+00:07:47.901 --> 00:07:49.278
+You cannot see the difference.
+
+00:07:50.384 --> 00:07:53.424
+Inside its speed, a closed loop is almost a one.
+
+00:07:54.164 --> 00:07:59.044
+So for the outer loop, the inner loop disappears, and only an integrator is left.
+
+00:08:01.053 --> 00:08:04.193
+But all of this hangs on one small word.
+
+00:08:04.693 --> 00:08:06.832
+As long as your orders are slow.
+
+00:08:07.720 --> 00:08:09.832
+What happens when the captain gets impatient?
+
+00:08:10.306 --> 00:08:12.006
+The captain shouts, left.
+
+00:08:12.654 --> 00:08:15.366
+The ship starts to turn, but that takes time.
+
+00:08:15.954 --> 00:08:18.754
+The captain sees no change, and shouts, more left.
+
+00:08:19.297 --> 00:08:22.014
+Now the ship turns quickly, and it's already too far.
+
+00:08:22.809 --> 00:08:23.689
+Right, right!
+
+00:08:24.296 --> 00:08:26.469
+And the ship swings from one side to the other.
+
+00:08:27.333 --> 00:08:29.733
+Nobody made a mistake at the wheel.
+
+00:08:30.412 --> 00:08:31.992
+Every order was carried out.
+
+00:08:32.663 --> 00:08:35.503
+But the orders changed faster than the ship could follow.
+
+00:08:36.240 --> 00:08:38.140
+Let's look at that in our loop.
+
+00:08:38.820 --> 00:08:40.547
+The gain of the outer loop stays at four.
+
+00:08:41.190 --> 00:08:43.583
+We only change the speed of the inner loop.
+
+00:08:44.419 --> 00:08:47.183
+First, it's ten times faster than the outer one.
+
+00:08:48.041 --> 00:08:50.421
+The angle goes to its target, quietly.
+
+00:08:50.693 --> 00:08:53.853
+Now the inner loop is only two times faster.
+
+00:08:54.693 --> 00:08:57.033
+The angle goes a little bit too far.
+
+00:08:57.883 --> 00:09:01.857
+And when both have the same speed, it goes clearly too far, and comes back.
+
+00:09:02.420 --> 00:09:06.760
+And if the inner loop is even slower than the outer one, they fight.
+
+00:09:07.300 --> 00:09:10.760
+The angle swings, and it takes a long time until there's peace.
+
+00:09:11.630 --> 00:09:14.610
+And notice that we didn't touch the outer loop at all.
+
+00:09:15.303 --> 00:09:17.683
+So how far apart should they be?
+
+00:09:18.883 --> 00:09:20.563
+Is there a number that you can remember?
+
+00:09:23.700 --> 00:09:27.040
+There's an example in the book, an aircraft that can hover.
+
+00:09:27.860 --> 00:09:31.660
+For the position, they want a speed of one radian per second.
+
+00:09:32.250 --> 00:09:35.277
+For the loop inside, the roll angle, they take ten.
+
+00:09:35.948 --> 00:09:36.728
+A factor of ten.
+
+00:09:37.308 --> 00:09:40.548
+And they say clearly that the simple picture is only an assumption,
+
+00:09:40.888 --> 00:09:42.628
+and that you have to check it at the end.
+
+00:09:43.133 --> 00:09:45.684
+With a smaller factor you lose damping.
+
+00:09:46.383 --> 00:09:47.343
+How much exactly?
+
+00:09:48.510 --> 00:09:50.270
+That's your derivation, number eight.
+
+00:09:50.963 --> 00:09:55.283
+Take the simple model of the inner loop, close the outer loop around it,
+
+00:09:55.603 --> 00:09:58.343
+and you'll find a good old friend from lecture one.
+
+00:09:58.993 --> 00:10:02.153
+Then why not make the inner loop a hundred times faster?
+
+00:10:03.073 --> 00:10:04.373
+Because of the motors.
+
+00:10:05.173 --> 00:10:07.993
+A propeller needs some time to change its speed.
+
+00:10:08.432 --> 00:10:11.692
+This lag costs phase, as you know from lecture two,
+
+00:10:12.072 --> 00:10:14.392
+and it sets the limit for the innermost loop.
+
+00:10:15.012 --> 00:10:17.672
+Every loop outside has to be slower than that.
+
+00:10:18.273 --> 00:10:20.713
+So in practice, you work like this.
+
+00:10:21.503 --> 00:10:26.063
+First the rate loop, as fast as the motors allow, and with a healthy margin.
+
+00:10:26.713 --> 00:10:29.613
+Then you look at what the closed loop really does.
+
+00:10:30.353 --> 00:10:32.988
+Only then you choose k, well below that.
+
+00:10:33.923 --> 00:10:38.403
+And at the end, you test the two together, because the one in the box was
+
+00:10:38.403 --> 00:10:39.223
+only an assumption.
+
+00:10:40.010 --> 00:10:42.830
+So the motor decides how fast the rate loop can be.
+
+00:10:43.900 --> 00:10:46.700
+The rate loop decides how fast the attitude loop can be.
+
+00:10:47.476 --> 00:10:50.776
+And the attitude loop decides how fast you get to the window.
+
+00:10:51.976 --> 00:10:55.456
+The outer loop has to be clearly slower than the inner one.
+
+00:10:56.216 --> 00:10:57.616
+A factor of ten is comfortable.
+
+00:10:58.236 --> 00:11:00.981
+If they come close to each other, they start to swing.
+
+00:11:03.007 --> 00:11:07.827
+Our chain now ends with a torque, and with a total thrust that carries the drone.
+
+00:11:08.507 --> 00:11:10.598
+But a motor doesn't understand torque.
+
+00:11:11.160 --> 00:11:13.520
+It only understands, push this hard.
+
+00:11:14.200 --> 00:11:16.160
+So let's look at the drone from above.
+
+00:11:16.620 --> 00:11:21.400
+Four arms, like an X, and a motor at the end of each.
+
+00:11:22.107 --> 00:11:23.760
+The front is at the top of this picture.
+
+00:11:24.387 --> 00:11:26.919
+So there are two motors in front and two at the back,
+
+00:11:27.159 --> 00:11:28.979
+two on the left and two on the right.
+
+00:11:29.554 --> 00:11:32.814
+Each propeller pushes straight up, out of the plane of the drone.
+
+00:11:33.681 --> 00:11:36.561
+If you add up all four, that's the total thrust.
+
+00:11:37.209 --> 00:11:41.522
+It always points along the same axis of the body, however the drone leans.
+
+00:11:42.174 --> 00:11:42.914
+Now the torques.
+
+00:11:43.580 --> 00:11:46.700
+A push at the end of an arm is a lever, like a child on a seesaw.
+
+00:11:47.304 --> 00:11:50.918
+If the two motors on one side push harder than the two on the other side,
+
+00:11:51.098 --> 00:11:52.978
+the drone tips over to the weaker side.
+
+00:11:53.714 --> 00:11:54.694
+That's roll.
+
+00:11:55.404 --> 00:11:56.909
+With front and back, it's pitch.
+
+00:11:57.586 --> 00:11:59.846
+You know the formula from Module two.
+
+00:12:00.617 --> 00:12:03.368
+The torque is the arm, cross the force.
+
+00:12:04.216 --> 00:12:08.048
+The arm goes from the middle to the motor, and the force is the thrust.
+
+00:12:08.613 --> 00:12:11.709
+In the notebook, you'll work this out for all four motors.
+
+00:12:12.537 --> 00:12:15.977
+So we can go up, and we can tip in two directions.
+
+00:12:16.547 --> 00:12:20.011
+But the drone should also turn on the spot, to look at something else.
+
+00:12:20.621 --> 00:12:21.961
+All four push straight up.
+
+00:12:22.607 --> 00:12:24.327
+Where should this torque come from?
+
+00:12:27.554 --> 00:12:28.434
+It comes from the air.
+
+00:12:29.414 --> 00:12:30.794
+A propeller doesn't only push.
+
+00:12:31.422 --> 00:12:35.397
+It also has to fight its way through the air, and the air holds it back.
+
+00:12:36.197 --> 00:12:36.857
+That's drag.
+
+00:12:37.458 --> 00:12:41.778
+More speed gives more thrust, and in the same way, it gives more drag.
+
+00:12:42.374 --> 00:12:47.194
+So every propeller also twists the drone a little, about the vertical axis.
+
+00:12:47.867 --> 00:12:50.767
+And this twist is proportional to its thrust.
+
+00:12:51.464 --> 00:12:53.644
+We call the factor k yaw.
+
+00:12:54.554 --> 00:12:57.454
+The direction depends on which way the propeller spins.
+
+00:12:58.087 --> 00:13:01.887
+Now you see why two of them spin one way, and two spin the other way.
+
+00:13:02.523 --> 00:13:05.447
+When all four push equally, the twists cancel,
+
+00:13:05.527 --> 00:13:07.167
+and the drone stands still in the air.
+
+00:13:08.027 --> 00:13:11.707
+If all four turned the same way, it would spin like a carousel.
+
+00:13:12.314 --> 00:13:15.894
+And if you want to turn, you make one pair a bit faster,
+
+00:13:16.354 --> 00:13:18.054
+and the other pair a bit slower.
+
+00:13:18.758 --> 00:13:21.954
+The total thrust stays the same, and nothing tips over.
+
+00:13:22.868 --> 00:13:24.954
+But the twists don't cancel any more.
+
+00:13:25.835 --> 00:13:27.514
+Which pair is it for which direction?
+
+00:13:28.349 --> 00:13:30.669
+Find that out yourself, it's part of your work.
+
+00:13:31.690 --> 00:13:34.530
+Differences between left and right give roll.
+
+00:13:35.290 --> 00:13:37.990
+Differences between front and back give pitch.
+
+00:13:38.820 --> 00:13:42.360
+And differences between the two directions of spin give yaw.
+
+00:13:44.367 --> 00:13:45.267
+Let's count.
+
+00:13:45.967 --> 00:13:49.526
+We have four motors, so there are four numbers that we can choose.
+
+00:13:50.107 --> 00:13:51.966
+And what we want is also four numbers.
+
+00:13:52.587 --> 00:13:56.219
+The total thrust, and three torques.
+
+00:13:56.294 --> 00:13:58.694
+Each of the four results is a simple sum.
+
+00:13:59.354 --> 00:14:02.854
+A bit of motor one, a bit of motor two, and so on.
+
+00:14:03.617 --> 00:14:05.477
+No squares, no angles.
+
+00:14:06.207 --> 00:14:10.970
+So it can be written as a matrix, four by four, and this matrix is called the mixer.
+
+00:14:11.824 --> 00:14:12.784
+The name fits.
+
+00:14:13.644 --> 00:14:17.224
+Think of a tap with one handle for hot water, and one for cold.
+
+00:14:17.944 --> 00:14:19.724
+You don't want hot or cold.
+
+00:14:20.394 --> 00:14:22.283
+You want warm, and a lot of it.
+
+00:14:22.814 --> 00:14:25.974
+So you have to translate your wish into the two handles.
+
+00:14:26.707 --> 00:14:30.987
+The matrix goes from the motors to the thrust and the torques.
+
+00:14:31.635 --> 00:14:33.207
+But we need the other direction.
+
+00:14:33.734 --> 00:14:36.069
+We know what we want, and we ask for the motors.
+
+00:14:36.689 --> 00:14:37.849
+So we need the inverse.
+
+00:14:38.684 --> 00:14:41.253
+Can we be sure that there is an inverse?
+
+00:14:42.394 --> 00:14:45.274
+What would have to go wrong, so that there's none?
+
+00:14:48.374 --> 00:14:51.514
+There would be a wish that the motors cannot make.
+
+00:14:52.254 --> 00:14:57.314
+If k yaw were zero, for example, no propeller could twist the drone,
+
+00:14:57.694 --> 00:15:00.234
+and there would be no way to turn it.
+
+00:15:00.874 --> 00:15:06.314
+Or if all the motors sat on one line, you couldn't tip it to both directions.
+
+00:15:07.204 --> 00:15:10.442
+With an X and real propellers, all four wishes are possible.
+
+00:15:11.054 --> 00:15:12.234
+And there's a second good thing.
+
+00:15:12.904 --> 00:15:15.724
+The four wishes don't disturb each other.
+
+00:15:16.442 --> 00:15:22.022
+If you ask for more roll, some motors go up, and others go down, by the same amount.
+
+00:15:22.724 --> 00:15:25.964
+The total thrust stays as it was, and so do pitch and yaw.
+
+00:15:26.567 --> 00:15:32.167
+In your derivation, number seven, you'll build this for our X, and turn it around.
+
+00:15:32.797 --> 00:15:34.132
+Be careful with the signs.
+
+00:15:34.917 --> 00:15:38.177
+The z axis of our drone points down, and the thrust points up.
+
+00:15:38.827 --> 00:15:40.683
+That's where most mistakes are made.
+
+00:15:41.684 --> 00:15:43.284
+The mixer is one matrix.
+
+00:15:44.014 --> 00:15:47.246
+It translates four motors into one thrust and three torques.
+
+00:15:47.974 --> 00:15:51.059
+Its inverse translates your wishes into four motors.
+
+00:15:53.067 --> 00:15:55.447
+So on paper, all four wishes are equal.
+
+00:15:56.207 --> 00:15:58.107
+But they aren't equally easy.
+
+00:15:58.957 --> 00:16:02.236
+Let's look at a real drone, from a well known paper.
+
+00:16:02.787 --> 00:16:05.787
+Its arms are thirty one and a half centimetres long.
+
+00:16:06.577 --> 00:16:09.333
+That's the lever for roll and pitch.
+
+00:16:10.140 --> 00:16:12.900
+And its factor k yaw is eight millimetres.
+
+00:16:13.730 --> 00:16:16.690
+Both are lengths, so we can compare them.
+
+00:16:17.370 --> 00:16:19.230
+What do these two numbers tell you?
+
+00:16:22.320 --> 00:16:24.720
+Take one motor, and push a little harder.
+
+00:16:25.490 --> 00:16:28.050
+The torque that tips the drone is this little bit,
+
+00:16:28.070 --> 00:16:30.890
+times thirty one and a half centimetres.
+
+00:16:31.840 --> 00:16:35.980
+The torque for the yaw turn is the same little bit, times eight millimetres.
+
+00:16:36.640 --> 00:16:38.991
+That's thirty nine times less.
+
+00:16:39.843 --> 00:16:42.083
+It's like opening a heavy door.
+
+00:16:43.003 --> 00:16:46.103
+For roll and pitch, you push at the handle.
+
+00:16:46.903 --> 00:16:51.283
+But for the yaw turn, you have to push right next to the hinge.
+
+00:16:51.967 --> 00:16:55.587
+So for a little bit of yaw, the motors have to work hard.
+
+00:16:56.247 --> 00:16:59.136
+One pair goes far up, and the other one goes far down.
+
+00:16:59.697 --> 00:17:01.497
+And that brings us to the next problem.
+
+00:17:02.103 --> 00:17:03.923
+A motor cannot go up forever.
+
+00:17:05.090 --> 00:17:08.990
+Yaw is weak, because its lever is only a few millimetres.
+
+00:17:09.770 --> 00:17:13.390
+A small yaw torque needs large differences between the motors.
+
+00:17:15.420 --> 00:17:18.160
+In our model of the drone, a motor can only push,
+
+00:17:18.280 --> 00:17:20.320
+and it cannot push harder than its limit.
+
+00:17:21.030 --> 00:17:25.130
+Say, not less than zero point three newtons, and not more than six.
+
+00:17:25.794 --> 00:17:27.154
+Now we send an order.
+
+00:17:27.807 --> 00:17:31.127
+A lot of thrust, some roll, some pitch, and a bit of yaw.
+
+00:17:31.841 --> 00:17:35.927
+We ask the inverse of the mixer, and it gives us four numbers.
+
+00:17:36.501 --> 00:17:37.823
+Three of them are fine.
+
+00:17:38.511 --> 00:17:41.651
+But one motor should push with six point eight newtons.
+
+00:17:42.570 --> 00:17:43.310
+It cannot.
+
+00:17:43.898 --> 00:17:47.250
+The simplest idea is to give this motor its six newtons,
+
+00:17:47.610 --> 00:17:49.170
+and leave the others as they are.
+
+00:17:50.328 --> 00:17:51.228
+What's wrong with that?
+
+00:17:54.287 --> 00:17:56.267
+You only wanted to cut a little bit.
+
+00:17:56.687 --> 00:17:59.116
+But this motor worked for all four wishes.
+
+00:17:59.678 --> 00:18:01.438
+So now, all of them are wrong.
+
+00:18:02.035 --> 00:18:07.398
+In our example, only about half of the roll is left, and only a third of the pitch.
+
+00:18:08.097 --> 00:18:11.577
+The drone leans less than you wanted, and in a different direction.
+
+00:18:12.207 --> 00:18:15.847
+And you don't even notice it, because nobody has decided that.
+
+00:18:16.339 --> 00:18:17.259
+It just happened.
+
+00:18:17.864 --> 00:18:20.218
+It's much better if we choose what we give up.
+
+00:18:20.910 --> 00:18:22.190
+So let's choose.
+
+00:18:22.930 --> 00:18:25.670
+You have thrust, roll, pitch, and yaw.
+
+00:18:26.640 --> 00:18:29.680
+What does the drone need most, and what can wait?
+
+00:18:32.760 --> 00:18:35.160
+Think about where the thrust points.
+
+00:18:35.727 --> 00:18:38.360
+It always points along the axis of the body.
+
+00:18:38.931 --> 00:18:43.251
+Roll and pitch tilt this axis, so they decide where the drone flies,
+
+00:18:43.431 --> 00:18:44.331
+and if it falls.
+
+00:18:44.930 --> 00:18:47.330
+Yaw only turns the drone around this axis.
+
+00:18:47.848 --> 00:18:50.315
+The thrust still points in the same direction.
+
+00:18:50.920 --> 00:18:52.820
+So yaw can wait.
+
+00:18:53.530 --> 00:18:56.748
+If the drone looks at the window a second later, nothing happens.
+
+00:18:57.300 --> 00:18:59.049
+P X four thinks the same way.
+
+00:18:59.900 --> 00:19:04.700
+Its manual says that yaw isn't critical for hovering or for finding the way,
+
+00:19:05.180 --> 00:19:06.420
+and that it's weak anyway.
+
+00:19:07.220 --> 00:19:08.886
+So it gets a lower priority.
+
+00:19:09.580 --> 00:19:11.100
+This gives us a simple plan.
+
+00:19:11.724 --> 00:19:14.440
+First, make sure that the total thrust is possible.
+
+00:19:15.140 --> 00:19:16.840
+Then try the whole order.
+
+00:19:17.520 --> 00:19:19.040
+If it fits, take it.
+
+00:19:19.736 --> 00:19:24.376
+If not, keep the thrust, the roll and the pitch, and turn the yaw down,
+
+00:19:24.716 --> 00:19:25.816
+only as much as needed.
+
+00:19:26.387 --> 00:19:29.627
+In our example, about half of the yaw remains.
+
+00:19:30.177 --> 00:19:32.885
+The full motor is now exactly at its limit.
+
+00:19:33.450 --> 00:19:37.024
+And the thrust, the roll and the pitch are exactly what we ordered.
+
+00:19:37.640 --> 00:19:40.300
+And if it still doesn't fit, even without any yaw?
+
+00:19:41.480 --> 00:19:44.960
+Then the roll and the pitch have to shrink too, but both by the same factor.
+
+00:19:45.623 --> 00:19:48.763
+So the drone tips more slowly, but in the right direction.
+
+00:19:49.290 --> 00:19:51.927
+You know that idea from the torque of the satellite.
+
+00:19:52.970 --> 00:19:56.010
+When a motor is full, choose what you give up.
+
+00:19:56.756 --> 00:19:57.856
+Yaw goes first.
+
+00:19:58.419 --> 00:20:01.239
+Roll and pitch come last, and they shrink together.
+
+00:20:03.275 --> 00:20:05.475
+There's also the other end.
+
+00:20:06.173 --> 00:20:08.473
+Imagine that the drone comes down quickly.
+
+00:20:09.173 --> 00:20:12.305
+The thrust is low, and all the motors are nearly off.
+
+00:20:12.863 --> 00:20:15.463
+And just now, a gust tips it over.
+
+00:20:16.087 --> 00:20:20.447
+To correct that, one side has to push more, and the other side less.
+
+00:20:20.997 --> 00:20:23.898
+But the other side is already almost at zero.
+
+00:20:24.499 --> 00:20:26.119
+Less than nothing isn't possible.
+
+00:20:26.914 --> 00:20:28.534
+A normal propeller cannot pull.
+
+00:20:29.643 --> 00:20:32.463
+You have two choices, and both have a price.
+
+00:20:33.193 --> 00:20:33.982
+Can you see them?
+
+00:20:37.080 --> 00:20:40.460
+The first one is to keep the thrust, and correct less.
+
+00:20:41.260 --> 00:20:44.640
+The drone comes down as you want it, but it stays tipped for longer.
+
+00:20:45.360 --> 00:20:48.401
+And with no thrust at all, it cannot correct anything.
+
+00:20:49.053 --> 00:20:51.833
+The second one is to raise all motors together,
+
+00:20:52.193 --> 00:20:54.313
+until the weakest one is just at zero.
+
+00:20:55.123 --> 00:20:56.923
+Now there's room for the full correction.
+
+00:20:57.588 --> 00:20:59.688
+But the drone gets more thrust than you ordered.
+
+00:21:00.489 --> 00:21:02.488
+P X four calls this air mode.
+
+00:21:03.052 --> 00:21:04.492
+And that has a price too.
+
+00:21:05.243 --> 00:21:08.959
+If the attitude loop is badly tuned, and swings all the time,
+
+00:21:09.319 --> 00:21:11.459
+it asks for corrections all the time.
+
+00:21:12.183 --> 00:21:15.003
+Then the thrust is raised all the time.
+
+00:21:15.673 --> 00:21:19.172
+And the drone climbs, although you've told it to come down.
+
+00:21:19.903 --> 00:21:22.663
+So there's no perfect answer, only a decision.
+
+00:21:23.361 --> 00:21:27.503
+And decisions like that belong in your design, written down, and tested.
+
+00:21:28.041 --> 00:21:30.961
+In the project, you'll compare the two.
+
+00:21:32.170 --> 00:21:37.050
+At the lower end, you can correct less, or you can raise the thrust to make room.
+
+00:21:37.656 --> 00:21:38.950
+Both have a price.
+
+00:21:39.756 --> 00:21:41.716
+So decide it on purpose.
+
+00:21:43.820 --> 00:21:45.440
+Let's look back at our wish.
+
+00:21:46.255 --> 00:21:47.100
+Go to the window.
+
+00:21:47.727 --> 00:21:52.307
+It went down a chain of loops, and each loop gave an order to the next one,
+
+00:21:52.607 --> 00:21:55.247
+faster and faster, down to the motors.
+
+00:21:55.887 --> 00:21:58.787
+Inside its speed, the inner loop disappears.
+
+00:21:59.511 --> 00:22:01.887
+But only if the outer loop keeps its distance.
+
+00:22:02.667 --> 00:22:05.347
+A captain who's too impatient makes the ship swing.
+
+00:22:06.033 --> 00:22:07.173
+Then came the mixer.
+
+00:22:07.993 --> 00:22:11.193
+Four motors, four wishes, one matrix.
+
+00:22:11.816 --> 00:22:15.736
+Yaw is the weak one, and so it's the first one that has to wait when a
+
+00:22:15.736 --> 00:22:16.796
+motor is full.
+
+00:22:17.547 --> 00:22:19.987
+And with that, Module seven is complete.
+
+00:22:20.647 --> 00:22:23.141
+You can describe a system with a matrix.
+
+00:22:23.717 --> 00:22:26.001
+You can shape a loop, and read its margins.
+
+00:22:26.757 --> 00:22:29.617
+You can feed back a whole state, point a satellite,
+
+00:22:29.877 --> 00:22:31.817
+and split a hard job into easy ones.
+
+00:22:32.643 --> 00:22:34.443
+Now it's your turn.
+
+00:22:35.159 --> 00:22:38.619
+In the notebook, you'll tune the two loops, build the mixer,
+
+00:22:39.039 --> 00:22:41.059
+and write the plan for the full motors.
+
+00:22:41.771 --> 00:22:46.551
+Then there's the project, and at the end, a real drone on a test stand, if you like.
+
+00:22:47.217 --> 00:22:50.577
+In the next module, we leave the drone, and go back to space.
+
+00:22:51.187 --> 00:22:52.891
+We know how to point a spacecraft.
+
+00:22:53.507 --> 00:22:55.727
+Now we want to send it somewhere else.
+
+00:22:56.497 --> 00:22:59.721
+How much fuel does that cost, and which way is the cheapest?
+
+00:23:00.447 --> 00:23:00.920
+See you there.

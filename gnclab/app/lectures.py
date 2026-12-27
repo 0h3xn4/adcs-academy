@@ -1,33 +1,39 @@
 """Lecture videos in the home screen (tab "Lectures").
 
-The videos are the assets of the ``videos`` release of this repository
-(``mNN-LN.mp4``, ``.vtt`` subtitles, ``.jpg`` poster, ``.json`` details),
-the same files as in the Android app. ``h01`` is the hardware
-series: one video for each drone lab, after two that prepare them. The home screen streams a
-video from GitHub, or plays a copy that the learner downloaded for offline
-use. Downloads and the small files (subtitles, chapters) are kept in
-``<course folder>/.gnclab/lectures/``.
+The videos and their subtitles are the files ``videos/mNN-LN.mp4`` and
+``.vtt`` of the repository. ``h01`` is the hardware series: one video for
+each drone lab, after two that prepare them.
 
-Subtitles must come from the same server as the page (browsers block
-cross-site subtitle files), so the server fetches them; the page never
-sees the narration text or the QA data of the ``.json`` file.
+- A git clone has the videos: the home screen plays them from there.
+- The desktop app does not carry them (1.5 GB). It streams a video from the
+  repository on GitHub, at the tag of its own version, or plays a copy that
+  the learner downloaded for offline use. Downloads and subtitles are kept in
+  ``<course folder>/.gnclab/lectures/``.
+
+Chapter times, sources, lengths and posters are part of the program (``videos.txt``,
+``static/posters/``); ``lectures/pipeline/add_video.py`` writes them together
+with the video. Subtitles must come from the same server as the page
+(browsers block cross-site subtitle files), so the server fetches them.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import threading
 import time
 import urllib.request
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from gnclab import __version__, content
+from gnclab.app.updates import REPO
 from gnclab.paths import repo_root
 
-REPO = "0h3xn4/adcs-gnc-self-study"
-MEDIA = f"https://github.com/{REPO}/releases/download/videos"
-META_MAX_AGE = 7 * 24 * 3600   # re-read details and subtitles after a week (new renders)
+MEDIA = f"https://github.com/{REPO}/raw/v{__version__}/videos"
+TABLE = Path(__file__).with_name("videos.txt")
+POSTERS = Path(__file__).with_name("static") / "posters"
+META_MAX_AGE = 7 * 24 * 3600   # re-read subtitles after a week (a new version of the app)
 TIMEOUT = 20.0
 _ID = re.compile(r"^[mh]\d{2}\.L\d{1,2}$")
 HARDWARE = "h01"
@@ -46,7 +52,13 @@ class UnknownLecture(ValueError):
 
 
 def folder() -> Path:
+    """Offline copies and subtitles (desktop app)."""
     return repo_root() / ".gnclab" / "lectures"
+
+
+def videos() -> Path:
+    """The videos of the repository; only a git clone has this folder."""
+    return repo_root() / "videos"
 
 
 def stem(lecture_id: str) -> str:
@@ -74,6 +86,59 @@ def drone_videos(module_id: str) -> list[dict]:
     return [{"id": f"{HARDWARE}.L{n}", "title": HARDWARE_VIDEOS[n]} for n in _LABS.get(module_id, ())]
 
 
+# ---- videos.txt ------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Video:
+    duration: float       # seconds
+    size_bytes: int
+    blob: str             # git's name of the file content; tests compare it with videos/
+    script: str           # hash of the lecture's script files at the render (gnclab-lectures, plan_renders.py)
+    chapters: list[dict]  # {"title", "start"}
+    sources: list[dict]   # {"cite", "time"}, each source once
+
+
+_HEAD = """\
+# The videos in videos/. For each one: length (seconds), size (bytes), git blob of
+# the video and hash of the script that it was made from; then its chapters and its
+# sources with their times. Written by lectures/pipeline/add_video.py.
+"""
+
+
+def format_table(table: dict[str, Video]) -> str:
+    out = [_HEAD]
+    for lid in sorted(table):
+        v = table[lid]
+        out.append(f"\n{lid} {v.duration} {v.size_bytes} {v.blob} {v.script}\n")
+        out += [f"  chapter {c['start']} {c['title']}\n" for c in v.chapters]
+        out += [f"  source {c['time']} {c['cite']}\n" for c in v.sources]
+    return "".join(out)
+
+
+@lru_cache(maxsize=1)
+def video_table() -> dict[str, Video]:
+    return parse_table(TABLE.read_text(encoding="utf-8"))
+
+
+def parse_table(text: str) -> dict[str, Video]:
+    table: dict[str, Video] = {}
+    for line in text.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("  "):
+            kind, time_, text = line.strip().split(" ", 2)
+            if kind == "chapter":
+                table[lid].chapters.append({"title": text, "start": float(time_)})
+            else:
+                table[lid].sources.append({"cite": text, "time": float(time_)})
+        else:
+            lid, duration, size, blob, script = line.split()
+            table[lid] = Video(float(duration), int(size), blob, script, [], [])
+    return table
+
+
+# ---- files -------------------------------------------------------------------
+
 def _get(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": f"gnclab/{__version__}"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
@@ -85,7 +150,7 @@ def _fresh(path: Path) -> bool:
 
 
 def _cached(name: str, fetch=_get) -> Path:
-    """The file ``name`` of the videos release, from the cache or GitHub."""
+    """The file ``name`` of videos/, from the cache or GitHub."""
     path = folder() / name
     if not _fresh(path):
         try:
@@ -102,7 +167,18 @@ def _cached(name: str, fetch=_get) -> Path:
 
 
 def video_file(lecture_id: str) -> Path:
+    """Where the offline copy of a video goes (desktop app)."""
     return folder() / f"{stem(lecture_id)}.mp4"
+
+
+def in_clone(lecture_id: str) -> bool:
+    """Is the video here as a file of the repository?"""
+    return (videos() / f"{stem(lecture_id)}.mp4").is_file()
+
+
+def file_folder(name: str) -> Path:
+    """The folder that serves ``name`` (mNN-LN.mp4 or .vtt): the clone first, then the offline copies."""
+    return videos() if (videos() / name).is_file() else folder()
 
 
 def listing() -> list[dict]:
@@ -110,34 +186,35 @@ def listing() -> list[dict]:
     groups = [(mod.id, mod.title, [(les.id, les.title) for les in mod.lessons]) for mod in content.MODULES.values()]
     groups.append((HARDWARE, HARDWARE_TITLE, list(HARDWARE_TITLES.items())))
     return [{"id": gid, "title": title, "lectures": [
-        {"id": lid, "title": name, "downloaded": video_file(lid).is_file(), **_download_state(lid)}
-        for lid, name in videos]} for gid, title, videos in groups]
+        {"id": lid, "title": name, "downloaded": in_clone(lid) or video_file(lid).is_file(), **_download_state(lid)}
+        for lid, name in group]} for gid, title, group in groups]
 
 
-def details(lecture_id: str, base: str, fetch=_get) -> dict:
+def details(lecture_id: str, base: str, static: str = "/gnclab/static/", fetch=_get) -> dict:
     """What the player needs: chapters, duration, video, subtitle and poster URLs.
 
-    ``base`` is the server's URL prefix for the cached files
-    (``/gnclab/lectures/files/``).
+    ``base`` is the server's URL prefix for the video files
+    (``/gnclab/lectures/files/``), ``static`` the one for the program's files.
     """
     lid = check_id(lecture_id)
-    s = stem(lid)
-    meta = json.loads(_cached(f"{s}.json", fetch).read_text(encoding="utf-8"))
+    s, info = stem(lid), video_table()[lid]
+    here = in_clone(lid)
     out = {
         "id": lid,
-        "title": meta.get("title") or _title(lid),
-        "duration": meta.get("duration"),
-        "chapters": [{"title": str(c.get("title", "")), "start": float(c.get("start", 0))}
-                     for c in meta.get("chapters", [])],
+        "title": _title(lid),
+        "duration": info.duration,
+        "chapters": info.chapters,
         "subtitles": None,
-        "poster": f"{MEDIA}/{s}.jpg",
+        "poster": f"{static}posters/{s}.jpg",
         "remote_video": f"{MEDIA}/{s}.mp4",
-        "size_bytes": meta.get("size_bytes"),
-        "downloaded": video_file(lid).is_file(),
+        "size_bytes": info.size_bytes,
+        "downloaded": here or video_file(lid).is_file(),
+        "in_clone": here,
         **_download_state(lid),
     }
     try:
-        _cached(f"{s}.vtt", fetch)
+        if not (videos() / f"{s}.vtt").is_file():
+            _cached(f"{s}.vtt", fetch)
         out["subtitles"] = f"{base}{s}.vtt"
     except Exception:
         pass

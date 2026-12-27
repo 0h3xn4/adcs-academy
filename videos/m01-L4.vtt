@@ -1,0 +1,1267 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.980
+Imagine that your spacecraft is taking a long picture of a distant galaxy.
+
+00:00:04.690 --> 00:00:07.363
+In the middle of it, the star tracker goes blind,
+
+00:00:07.623 --> 00:00:09.983
+because something bright has moved into its view.
+
+00:00:10.820 --> 00:00:14.060
+For the next minute, it gives you no attitude at all.
+
+00:00:14.890 --> 00:00:18.988
+But the picture is still running, and the telescope has to stay on its target.
+
+00:00:19.487 --> 00:00:20.427
+What do you still have?
+
+00:00:21.187 --> 00:00:23.852
+You have the last good attitude, and you have the gyros.
+
+00:00:24.547 --> 00:00:27.502
+Gyros don't tell you where you are pointing.
+
+00:00:28.437 --> 00:00:30.797
+They tell you how fast you are turning.
+
+00:00:31.507 --> 00:00:32.644
+So the question is this.
+
+00:00:33.261 --> 00:00:36.864
+If you know where you started, and how fast you turned at every moment,
+
+00:00:37.364 --> 00:00:38.804
+can you work out where you are now?
+
+00:00:39.620 --> 00:00:42.280
+You know this problem from a car in a long tunnel.
+
+00:00:43.180 --> 00:00:47.080
+The navigation system loses the satellites, but it knows where you entered,
+
+00:00:47.080 --> 00:00:48.300
+and it knows your speed.
+
+00:00:48.955 --> 00:00:51.595
+So it keeps moving the little arrow along the road.
+
+00:00:52.260 --> 00:00:55.327
+That works well for a while, and then the errors add up.
+
+00:00:56.000 --> 00:01:00.980
+For attitude it is the same, only that turns are more complicated than kilometres.
+
+00:01:01.567 --> 00:01:05.627
+An attitude filter does this all the time, whether the star tracker is blind or not.
+
+00:01:06.187 --> 00:01:10.127
+In between two measurements, it moves the attitude forward with the gyros.
+
+00:01:10.889 --> 00:01:13.569
+So what you learn today is not an emergency plan.
+
+00:01:14.257 --> 00:01:17.436
+It is one half of the filter that you will build in Module six.
+
+00:01:19.434 --> 00:01:20.874
+Let me pick up what we need.
+
+00:01:21.404 --> 00:01:26.602
+In lesson one we built the attitude matrix, and found out that every attitude is one
+
+00:01:26.582 --> 00:01:28.142
+turn about one axis.
+
+00:01:28.934 --> 00:01:31.914
+In lesson three we packed that turn into a quaternion,
+
+00:01:32.294 --> 00:01:34.994
+with the sine and the cosine of half the angle.
+
+00:01:35.754 --> 00:01:39.394
+And we combined two turns with the quaternion product,
+
+00:01:40.154 --> 00:01:42.474
+the first one on the right and the new one on the left.
+
+00:01:42.815 --> 00:01:45.295
+Today that last rule does most of the work.
+
+00:01:47.304 --> 00:01:50.324
+By the end, you will be able to do four things.
+
+00:01:51.084 --> 00:01:53.884
+Explain what the three numbers of a gyro mean.
+
+00:01:54.834 --> 00:01:58.474
+Write down the equation that tells you how a quaternion changes with time.
+
+00:01:59.242 --> 00:02:02.242
+Move an attitude forward exactly when the rate is constant,
+
+00:02:02.602 --> 00:02:04.482
+and very accurately when it is not.
+
+00:02:05.326 --> 00:02:09.506
+And recognise two traps that let the attitude drift away without any warning.
+
+00:02:11.520 --> 00:02:13.080
+Let's begin with the word rate.
+
+00:02:13.620 --> 00:02:17.980
+If a spacecraft turns by one degree every second about its vertical axis,
+
+00:02:18.240 --> 00:02:20.280
+its rate is one degree per second.
+
+00:02:20.809 --> 00:02:21.540
+That is easy.
+
+00:02:22.159 --> 00:02:26.595
+But a spacecraft can turn about any axis, so we need to say two things.
+
+00:02:27.054 --> 00:02:29.995
+How fast is it turning, and about which axis?
+
+00:02:30.637 --> 00:02:33.637
+We put both into one arrow, and we call it omega.
+
+00:02:34.424 --> 00:02:36.983
+The arrow points along the axis of the turn,
+
+00:02:37.543 --> 00:02:42.603
+in the direction that your right thumb shows when your fingers curl with the motion.
+
+00:02:43.265 --> 00:02:45.305
+And its length is the speed of the turn.
+
+00:02:46.184 --> 00:02:48.164
+A long arrow means a fast turn.
+
+00:02:48.958 --> 00:02:51.618
+No arrow means no turn at all.
+
+00:02:52.220 --> 00:02:56.480
+Like every arrow, omega gets its numbers from the axes we choose.
+
+00:02:57.220 --> 00:03:01.649
+The gyros are bolted to the spacecraft, so they measure along b one,
+
+00:03:01.829 --> 00:03:03.129
+b two and b three.
+
+00:03:03.750 --> 00:03:08.772
+In this course, omega is always the rate of the body, seen from the reference frame,
+
+00:03:09.232 --> 00:03:11.552
+and its numbers are always body numbers.
+
+00:03:12.310 --> 00:03:13.890
+Please keep that in mind.
+
+00:03:14.560 --> 00:03:18.055
+It will decide whether we multiply from the left or from the right.
+
+00:03:18.600 --> 00:03:21.280
+Here is the example that we will use today.
+
+00:03:22.050 --> 00:03:25.969
+The gyros show zero point three, zero, and zero point four.
+
+00:03:26.860 --> 00:03:31.195
+The unit is radians per second, because all the formulas need radians.
+
+00:03:31.760 --> 00:03:33.582
+How fast is the spacecraft turning?
+
+00:03:34.390 --> 00:03:38.659
+The length of the arrow is the square root of zero point zero nine plus
+
+00:03:38.719 --> 00:03:40.099
+zero point one six.
+
+00:03:40.680 --> 00:03:42.217
+That is zero point five.
+
+00:03:42.835 --> 00:03:47.496
+So it turns by half a radian per second, which is about twenty nine degrees.
+
+00:03:48.100 --> 00:03:49.820
+And about which axis?
+
+00:03:51.030 --> 00:03:57.390
+Divide the arrow by its length, and you get zero point six, zero, zero point eight.
+
+00:03:58.130 --> 00:04:02.266
+So the axis lies between b one and b three, a little closer to b three.
+
+00:04:02.860 --> 00:04:04.098
+This is quite a fast turn.
+
+00:04:04.837 --> 00:04:09.297
+Most spacecraft turn far more slowly, but in a picture you can see it better.
+
+00:04:09.767 --> 00:04:12.095
+There are two kinds of gyros.
+
+00:04:12.907 --> 00:04:15.547
+The first kind gives you the rate itself.
+
+00:04:16.147 --> 00:04:20.907
+The second kind adds up the turn and gives you a small angle for every time step.
+
+00:04:21.567 --> 00:04:26.367
+For our mathematics this makes little difference, because a rate times a short time
+
+00:04:26.567 --> 00:04:27.427
+is a small angle.
+
+00:04:28.114 --> 00:04:30.614
+One more word, because you will meet it often.
+
+00:04:31.354 --> 00:04:35.174
+The question how a known rate changes the attitude is called kinematics.
+
+00:04:35.894 --> 00:04:38.884
+It does not ask why the spacecraft is turning.
+
+00:04:39.604 --> 00:04:44.144
+As soon as torques and masses come in, we call it dynamics, and that is Module two.
+
+00:04:44.894 --> 00:04:46.676
+Today we simply believe the gyros.
+
+00:04:47.677 --> 00:04:49.357
+The rate is an arrow.
+
+00:04:50.147 --> 00:04:54.198
+Its direction is the axis of the turn, and its length is the speed.
+
+00:04:54.824 --> 00:04:57.878
+The gyros give you its three numbers along the body axes.
+
+00:04:59.887 --> 00:05:02.767
+How can we get from a rate to a new attitude?
+
+00:05:03.967 --> 00:05:06.547
+A whole minute of motion looks hopeless at first,
+
+00:05:06.907 --> 00:05:08.887
+because the rate may change all the time.
+
+00:05:09.587 --> 00:05:10.953
+So we use an old trick.
+
+00:05:11.497 --> 00:05:15.516
+We cut the time into very short pieces, and look at just one of them.
+
+00:05:16.133 --> 00:05:17.890
+Take a tenth of a second.
+
+00:05:18.483 --> 00:05:22.975
+In that time, the rate has no chance to change much, so we treat it as constant.
+
+00:05:23.551 --> 00:05:25.936
+The spacecraft then makes one tiny turn.
+
+00:05:26.401 --> 00:05:31.230
+The axis is the axis of omega, and the angle is the speed times the time.
+
+00:05:31.811 --> 00:05:36.049
+For our example, that is zero point five times zero point one,
+
+00:05:36.369 --> 00:05:40.109
+so zero point zero five radians, or about three degrees.
+
+00:05:40.837 --> 00:05:46.057
+We had an attitude before this tiny turn, and we want the attitude after it.
+
+00:05:46.757 --> 00:05:49.897
+Both are matrices, and so is the tiny turn.
+
+00:05:50.820 --> 00:05:54.160
+On which side of the old attitude does the tiny turn belong?
+
+00:05:57.167 --> 00:06:00.007
+It belongs on the left, because it is the newest turn.
+
+00:06:00.717 --> 00:06:03.277
+That is the rule from lesson one.
+
+00:06:04.017 --> 00:06:05.836
+And it fits the gyros too.
+
+00:06:06.740 --> 00:06:10.520
+A matrix on the left works on numbers that are already body numbers,
+
+00:06:11.100 --> 00:06:13.020
+and our rate is given in body numbers.
+
+00:06:13.841 --> 00:06:18.341
+So the new attitude is the tiny turn, times the old attitude.
+
+00:06:18.820 --> 00:06:21.220
+What does the matrix of a tiny turn look like?
+
+00:06:22.250 --> 00:06:25.290
+Remember the formula with the axis and the angle.
+
+00:06:26.010 --> 00:06:28.859
+It had a cosine, a sine and one minus a cosine.
+
+00:06:29.455 --> 00:06:32.659
+For a very small angle, the cosine is almost one,
+
+00:06:33.239 --> 00:06:35.379
+and the sine is almost the angle itself.
+
+00:06:35.866 --> 00:06:37.779
+So the matrix is nearly the identity.
+
+00:06:38.384 --> 00:06:42.598
+Only a small piece is taken away, the cross product matrix of omega,
+
+00:06:42.998 --> 00:06:44.158
+times the short time.
+
+00:06:44.753 --> 00:06:47.513
+Now ask how much the attitude has changed.
+
+00:06:48.013 --> 00:06:51.600
+Take the new matrix, minus the old one, and divide by the time.
+
+00:06:52.153 --> 00:06:55.992
+The identity drops out, and what remains is a wonderfully short equation.
+
+00:06:56.738 --> 00:07:01.550
+The rate of change of A is minus the cross product matrix of omega, times A.
+
+00:07:02.603 --> 00:07:04.003
+And why the minus sign?
+
+00:07:04.753 --> 00:07:05.767
+You know it from the train.
+
+00:07:06.273 --> 00:07:10.475
+When the train starts to move to the right, the station seems to move to the left.
+
+00:07:11.013 --> 00:07:15.363
+When the spacecraft turns one way, all the stars drift the other way in its camera.
+
+00:07:15.913 --> 00:07:19.918
+The matrix describes what the spacecraft sees, so it gets the minus.
+
+00:07:21.090 --> 00:07:24.750
+In a very short time, every motion is one tiny turn.
+
+00:07:25.260 --> 00:07:28.688
+It is the newest turn, so it goes on the left.
+
+00:07:29.269 --> 00:07:33.168
+That single idea gives us the equation of motion for the attitude.
+
+00:07:35.167 --> 00:07:38.607
+The matrix equation is correct, but it has to update nine numbers,
+
+00:07:38.827 --> 00:07:40.747
+and you have to watch six conditions.
+
+00:07:41.741 --> 00:07:44.647
+In lesson three we saw that four numbers do the same job.
+
+00:07:45.367 --> 00:07:47.767
+So let's repeat the same steps with a quaternion.
+
+00:07:48.434 --> 00:07:50.127
+You will see that nothing new happens.
+
+00:07:50.700 --> 00:07:53.780
+First, we need the quaternion of the tiny turn.
+
+00:07:54.450 --> 00:07:57.402
+The vector part is the axis times the sine of half the angle.
+
+00:07:58.080 --> 00:08:01.260
+For a tiny angle, the sine is the angle itself.
+
+00:08:01.816 --> 00:08:06.336
+So the vector part is just one half, times omega, times the short time.
+
+00:08:06.860 --> 00:08:11.344
+The scalar part is the cosine of half the angle, and for a tiny angle that is one.
+
+00:08:11.887 --> 00:08:15.127
+Let's check how good this is, with our numbers.
+
+00:08:15.847 --> 00:08:20.187
+Half of omega times a tenth of a second is zero point zero one five, zero,
+
+00:08:20.547 --> 00:08:21.647
+and zero point zero two.
+
+00:08:22.567 --> 00:08:27.527
+The exact quaternion has the same first three numbers, down to the fifth digit.
+
+00:08:28.277 --> 00:08:32.217
+And the last number is zero point nine nine nine seven, instead of one.
+
+00:08:32.937 --> 00:08:36.257
+So for a turn of three degrees, the short form is already very good.
+
+00:08:37.000 --> 00:08:41.180
+Now combine it with the old attitude, with the tiny turn on the left.
+
+00:08:41.760 --> 00:08:47.560
+The tiny quaternion has two parts, the one at the end, and the small vector part.
+
+00:08:48.220 --> 00:08:52.560
+The part with the one doesn't change anything, so it returns the old quaternion.
+
+00:08:53.260 --> 00:08:55.327
+The small part adds a little bit to it.
+
+00:08:55.920 --> 00:09:00.440
+Take away the old quaternion, divide by the time, and there it is.
+
+00:09:01.280 --> 00:09:05.400
+The rate of change of q is one half, times omega, times q.
+
+00:09:06.180 --> 00:09:11.700
+Omega is written here as a quaternion, with its three numbers in the vector part and
+
+00:09:11.700 --> 00:09:13.080
+a zero at the end.
+
+00:09:14.012 --> 00:09:19.132
+And the cross in the circle is the product of our book, the one from lesson three.
+
+00:09:19.820 --> 00:09:22.940
+The one half comes from the half angle, and nothing else.
+
+00:09:23.745 --> 00:09:26.725
+If the spacecraft turns with one degree per second,
+
+00:09:27.025 --> 00:09:31.185
+the angle inside the quaternion grows with half a degree per second.
+
+00:09:31.820 --> 00:09:36.420
+You saw that on the circle, where the point moved half as fast as the spacecraft.
+
+00:09:36.907 --> 00:09:38.527
+Now compare this with lesson two.
+
+00:09:39.457 --> 00:09:44.697
+There, the speeds of yaw and roll had the cosine of the pitch angle below the line,
+
+00:09:45.017 --> 00:09:48.097
+and near ninety degrees they ran away to infinity.
+
+00:09:48.797 --> 00:09:50.401
+Here nothing is below a line.
+
+00:09:50.923 --> 00:09:52.923
+There is no sine and no cosine.
+
+00:09:53.436 --> 00:09:56.076
+There are only products of the rate with the four numbers.
+
+00:09:56.597 --> 00:09:59.493
+Whatever the attitude is, this equation behaves well.
+
+00:10:00.074 --> 00:10:02.854
+You can also sort the same equation in another way.
+
+00:10:03.664 --> 00:10:07.584
+The numbers of q go into a table with four rows and three columns,
+
+00:10:07.884 --> 00:10:09.844
+and you multiply that table by omega.
+
+00:10:10.714 --> 00:10:13.186
+The lesson asks you to write down this table yourself.
+
+00:10:13.834 --> 00:10:18.514
+And in derivation D six, you find the rate of the last number, q four.
+
+00:10:19.324 --> 00:10:20.053
+Do it on paper.
+
+00:10:20.834 --> 00:10:26.454
+It is only a few lines, and it shows you nicely what happens to the scalar part.
+
+00:10:27.924 --> 00:10:31.864
+A quaternion changes with one half, times omega, times q.
+
+00:10:32.920 --> 00:10:36.480
+The equation is short, it needs no sine and no cosine,
+
+00:10:36.940 --> 00:10:38.560
+and it works for every attitude.
+
+00:10:40.607 --> 00:10:42.607
+Let's look at what this equation does.
+
+00:10:43.177 --> 00:10:47.229
+We take the simplest motion, a steady turn about the vertical axis,
+
+00:10:47.589 --> 00:10:49.309
+with half a radian per second.
+
+00:10:49.862 --> 00:10:51.869
+On the right you see our circle again.
+
+00:10:52.400 --> 00:10:55.769
+The scalar part goes to the right, and the vector part goes upwards.
+
+00:10:56.387 --> 00:10:58.807
+The point runs along the circle.
+
+00:10:59.557 --> 00:11:03.896
+The small green arrow at the point is the rate of change that our equation gives us.
+
+00:11:04.556 --> 00:11:07.116
+It is like the direction of a car on a round track.
+
+00:11:07.810 --> 00:11:12.010
+It always points along the track, never towards the middle and never away from it.
+
+00:11:12.717 --> 00:11:15.276
+What does that mean for the length of the quaternion?
+
+00:11:16.277 --> 00:11:19.850
+Remember, the length is the distance of the point from the middle.
+
+00:11:23.000 --> 00:11:24.780
+The length can't change.
+
+00:11:25.600 --> 00:11:29.720
+The arrow is perpendicular to the line from the middle to the point.
+
+00:11:30.393 --> 00:11:35.113
+So the motion is always sideways, and the distance stays exactly one.
+
+00:11:35.763 --> 00:11:40.612
+In mathematics, the dot product of q with its own rate of change is zero.
+
+00:11:41.627 --> 00:11:45.767
+That holds for every motion, also when omega jumps around wildly.
+
+00:11:46.407 --> 00:11:48.247
+This is good to know for two reasons.
+
+00:11:49.027 --> 00:11:51.218
+It tells you that the equation is healthy.
+
+00:11:51.770 --> 00:11:55.618
+If you start with a proper attitude, you will always have a proper attitude.
+
+00:11:56.407 --> 00:11:58.407
+And it gives you a free test for your software.
+
+00:11:59.127 --> 00:12:02.887
+If your numbers leave the circle, then the mathematics is not to blame.
+
+00:12:03.376 --> 00:12:04.787
+It is the way you compute it.
+
+00:12:05.817 --> 00:12:09.637
+The true motion keeps the length of the quaternion at exactly one.
+
+00:12:10.187 --> 00:12:14.040
+If the length changes in your computer, you are looking at an error
+
+00:12:14.140 --> 00:12:15.240
+of the calculation.
+
+00:12:17.273 --> 00:12:19.133
+Now we want to go forward in time.
+
+00:12:19.695 --> 00:12:23.115
+There is one case where we can do it without any error at all.
+
+00:12:23.673 --> 00:12:28.716
+That is when the rate stays constant during the step, in size and in direction.
+
+00:12:29.413 --> 00:12:32.993
+Then the motion is one single turn about one fixed axis,
+
+00:12:33.073 --> 00:12:35.253
+and we already know how to describe that.
+
+00:12:35.874 --> 00:12:38.753
+The axis is omega, divided by its length.
+
+00:12:39.444 --> 00:12:43.224
+The angle is the length of omega, times the time.
+
+00:12:44.054 --> 00:12:48.237
+Take half of that angle, put the sine and the cosine in the right places,
+
+00:12:48.557 --> 00:12:50.437
+and you have the quaternion of the step.
+
+00:12:51.077 --> 00:12:53.697
+Then multiply, with the step on the left.
+
+00:12:54.206 --> 00:12:58.026
+With our numbers, a tenth of a second gives an angle of zero point
+
+00:12:58.026 --> 00:12:59.486
+zero five radians.
+
+00:13:00.306 --> 00:13:07.146
+The quaternion of the step is zero point zero one five, zero, zero point zero two,
+
+00:13:07.606 --> 00:13:10.146
+and zero point nine nine nine seven.
+
+00:13:10.846 --> 00:13:14.526
+You multiply it with the old attitude, and that is the new one.
+
+00:13:15.126 --> 00:13:17.586
+We never said that the step has to be small.
+
+00:13:18.396 --> 00:13:22.372
+If the rate really is constant, you can take the whole minute in one single step.
+
+00:13:22.906 --> 00:13:27.066
+Sixty seconds, with half a radian per second, makes thirty radians.
+
+00:13:27.646 --> 00:13:29.649
+That is almost five full turns.
+
+00:13:30.287 --> 00:13:33.109
+One product of two quaternions, and you are there,
+
+00:13:33.649 --> 00:13:36.069
+without any error except rounding.
+
+00:13:36.666 --> 00:13:38.166
+There is another advantage.
+
+00:13:38.906 --> 00:13:43.998
+The quaternion of the step has the length one, because it is a real turn.
+
+00:13:44.548 --> 00:13:46.928
+The old attitude has the length one too.
+
+00:13:47.813 --> 00:13:51.813
+And the product of two such quaternions again has the length one.
+
+00:13:52.793 --> 00:13:55.973
+So this method stays on the circle all by itself.
+
+00:13:56.743 --> 00:14:00.423
+There is one case where this recipe breaks in your computer,
+
+00:14:00.803 --> 00:14:03.603
+and that's the most harmless motion you can think of.
+
+00:14:04.213 --> 00:14:05.041
+Can you find it?
+
+00:14:08.086 --> 00:14:09.246
+It is no motion at all.
+
+00:14:09.926 --> 00:14:16.546
+If omega is zero, its length is zero, and to find the axis you divide zero by zero.
+
+00:14:16.996 --> 00:14:18.172
+The result is not a number.
+
+00:14:18.746 --> 00:14:22.276
+It spreads into the attitude, and from there into everything else.
+
+00:14:22.846 --> 00:14:24.644
+The right answer would have been so simple.
+
+00:14:25.320 --> 00:14:27.920
+No turn, so the step is the identity quaternion.
+
+00:14:28.548 --> 00:14:32.560
+Your function has to notice this case, and the grader will ask for it.
+
+00:14:33.019 --> 00:14:36.339
+Real gyros give you a new rate many times per second,
+
+00:14:36.599 --> 00:14:39.499
+and between two readings you often treat it as constant.
+
+00:14:40.290 --> 00:14:42.770
+Then this exact step is all you need.
+
+00:14:43.430 --> 00:14:46.153
+The filter in our main book does it in just this way.
+
+00:14:46.766 --> 00:14:49.126
+In the lesson you will write this function yourself,
+
+00:14:49.246 --> 00:14:50.966
+and it needs only about ten lines.
+
+00:14:52.070 --> 00:14:55.670
+With a constant rate, the step is one turn about a fixed axis.
+
+00:14:56.460 --> 00:14:59.300
+Build its quaternion, multiply it from the left,
+
+00:14:59.480 --> 00:15:02.040
+and take care of the case where nothing turns.
+
+00:15:04.034 --> 00:15:06.714
+But what if the rate changes during the step?
+
+00:15:07.724 --> 00:15:11.303
+In a simulation, you often want longer steps to save time,
+
+00:15:11.643 --> 00:15:14.543
+and torques change the rate while you are inside the step.
+
+00:15:15.076 --> 00:15:17.476
+Then our recipe is only an approximation.
+
+00:15:18.159 --> 00:15:20.736
+We need a method that can follow a changing rate.
+
+00:15:21.867 --> 00:15:23.707
+Let's think about a car once more.
+
+00:15:23.947 --> 00:15:26.404
+You want to know how far you will get in one hour,
+
+00:15:26.784 --> 00:15:28.544
+but you may only look at the speedometer.
+
+00:15:29.117 --> 00:15:31.766
+The simplest way is to look once, at the start,
+
+00:15:31.966 --> 00:15:34.566
+and to assume that you keep that speed for the whole hour.
+
+00:15:35.432 --> 00:15:36.944
+This is called the Euler method.
+
+00:15:37.392 --> 00:15:40.705
+If you were just leaving a car park when you looked, the answer will be terrible.
+
+00:15:41.300 --> 00:15:42.820
+Here is the same thing with numbers.
+
+00:15:43.370 --> 00:15:46.619
+Take a quantity that always grows as fast as it is large.
+
+00:15:47.180 --> 00:15:48.209
+It starts at one.
+
+00:15:48.846 --> 00:15:51.369
+So at the start it grows with a speed of one.
+
+00:15:52.026 --> 00:15:55.606
+If you keep that speed for one second, you end up at two.
+
+00:15:56.416 --> 00:16:00.605
+But the true answer is two point seven two, because the quantity gets larger,
+
+00:16:00.965 --> 00:16:02.945
+and so it grows faster and faster.
+
+00:16:03.654 --> 00:16:06.894
+A better way is to look at the speedometer several times.
+
+00:16:07.734 --> 00:16:11.094
+A famous method of this kind was presented around nineteen hundred,
+
+00:16:11.394 --> 00:16:13.934
+by Carl Runge and Wilhelm Kutta.
+
+00:16:14.694 --> 00:16:16.745
+It looks four times in each step.
+
+00:16:17.365 --> 00:16:21.825
+Once at the start, twice in the middle, and once at the end.
+
+00:16:22.300 --> 00:16:25.040
+Of course we don't know the middle yet, because we haven't been there.
+
+00:16:25.630 --> 00:16:27.150
+So we use what we have.
+
+00:16:27.820 --> 00:16:30.620
+With the first speed, we take a trial step to the middle,
+
+00:16:30.720 --> 00:16:31.840
+and look at the speed there.
+
+00:16:32.670 --> 00:16:35.250
+With this second speed, we go back to the start,
+
+00:16:35.350 --> 00:16:38.570
+take a new trial step to the middle, and look again.
+
+00:16:39.198 --> 00:16:43.851
+With the third speed, we go all the way to the end, and look one last time.
+
+00:16:44.551 --> 00:16:46.831
+Then we take an average of the four speeds,
+
+00:16:47.111 --> 00:16:49.351
+in which the two from the middle count double.
+
+00:16:50.147 --> 00:16:56.667
+For our example, the four speeds are one, one point five, one point seven five,
+
+00:16:56.887 --> 00:16:58.547
+and two point seven five.
+
+00:16:59.161 --> 00:17:03.421
+The average, with the middle ones counted twice, is one point seven one.
+
+00:17:04.137 --> 00:17:07.457
+We started at one, so we end at two point seven one.
+
+00:17:08.127 --> 00:17:10.290
+The true answer was two point seven two.
+
+00:17:11.122 --> 00:17:15.071
+With four looks at the speedometer, almost the whole error is gone.
+
+00:17:15.634 --> 00:17:18.574
+The method is called Runge Kutta of fourth order.
+
+00:17:19.384 --> 00:17:24.624
+The order tells you how quickly the error goes down when you make the steps smaller.
+
+00:17:25.494 --> 00:17:27.578
+Fourth order means that with half the step,
+
+00:17:27.818 --> 00:17:30.358
+the error becomes about sixteen times smaller.
+
+00:17:31.104 --> 00:17:34.484
+You pay twice the work and you get sixteen times the accuracy.
+
+00:17:35.229 --> 00:17:36.789
+That is an excellent bargain.
+
+00:17:37.387 --> 00:17:40.287
+For our attitude, we do exactly the same.
+
+00:17:40.827 --> 00:17:44.601
+The quantity is the quaternion, and its speed is our equation,
+
+00:17:44.921 --> 00:17:46.861
+one half times omega times q.
+
+00:17:47.807 --> 00:17:51.800
+In each of the four looks, you have to use the rate at that moment, at the start,
+
+00:17:52.060 --> 00:17:53.540
+in the middle and at the end.
+
+00:17:54.129 --> 00:17:56.989
+A common mistake is to use the rate from the start four times.
+
+00:17:57.537 --> 00:18:01.983
+The program runs, and nobody complains, but most of the accuracy is lost.
+
+00:18:02.547 --> 00:18:05.747
+In the lesson notebook, you will measure this yourself.
+
+00:18:06.287 --> 00:18:10.627
+You cut the step in half a few times, and you draw the error against the step,
+
+00:18:11.067 --> 00:18:13.467
+on axes that both count in powers of ten.
+
+00:18:14.277 --> 00:18:18.097
+Before you run it, write down which slope you expect for each method.
+
+00:18:18.747 --> 00:18:22.059
+It is a small thing, but it is how professionals find out whether an
+
+00:18:22.039 --> 00:18:23.679
+integrator is really correct.
+
+00:18:24.604 --> 00:18:28.384
+When the rate changes inside a step, look at it more than once.
+
+00:18:29.164 --> 00:18:32.544
+Runge Kutta looks four times, and with half the step,
+
+00:18:32.884 --> 00:18:35.444
+its error becomes about sixteen times smaller.
+
+00:18:37.453 --> 00:18:39.873
+We said that the true motion never leaves the circle.
+
+00:18:40.641 --> 00:18:42.761
+Our exact step stays on it as well.
+
+00:18:43.443 --> 00:18:46.543
+But Runge Kutta doesn't know anything about circles.
+
+00:18:47.469 --> 00:18:49.229
+It just adds four pieces together.
+
+00:18:49.913 --> 00:18:53.813
+So let's look at the length of the quaternion after many steps.
+
+00:18:54.787 --> 00:18:57.927
+Here is a spacecraft whose rate changes all the time.
+
+00:18:58.407 --> 00:19:01.986
+We integrate for one minute, with steps of half a second.
+
+00:19:02.485 --> 00:19:05.146
+At the end, the length is no longer one.
+
+00:19:05.792 --> 00:19:09.006
+It is one point zero zero zero seven.
+
+00:19:09.518 --> 00:19:11.006
+That does not look dramatic.
+
+00:19:11.685 --> 00:19:15.386
+But it grows with time, and a real mission lasts longer than a minute.
+
+00:19:15.853 --> 00:19:17.753
+What does a wrong length do?
+
+00:19:18.953 --> 00:19:23.447
+Remember that every entry of the matrix is a product of two quaternion numbers.
+
+00:19:24.206 --> 00:19:27.446
+So if the quaternion is too long by a tiny part,
+
+00:19:27.646 --> 00:19:31.106
+the matrix stretches every vector by twice that part.
+
+00:19:31.527 --> 00:19:33.176
+It is not a pure turn any more.
+
+00:19:34.096 --> 00:19:39.356
+The first test from lesson one, the matrix times its transpose, would fail.
+
+00:19:39.920 --> 00:19:41.360
+The repair takes one line.
+
+00:19:41.860 --> 00:19:44.941
+Compute the length, and divide the four numbers by it.
+
+00:19:45.545 --> 00:19:47.201
+This is called normalizing.
+
+00:19:47.725 --> 00:19:49.982
+In this course, we do it after every step.
+
+00:19:50.525 --> 00:19:54.665
+It costs almost nothing, and then you never have to think about it again.
+
+00:19:55.406 --> 00:19:57.726
+The filter in our main book does it too,
+
+00:19:58.286 --> 00:20:00.666
+right after a new measurement has been used.
+
+00:20:01.423 --> 00:20:02.363
+Now be careful.
+
+00:20:02.923 --> 00:20:06.296
+Suppose the length is perfect, exactly one after every step.
+
+00:20:06.963 --> 00:20:09.523
+Does that mean that your attitude is correct?
+
+00:20:12.520 --> 00:20:13.160
+It doesn't.
+
+00:20:13.703 --> 00:20:16.983
+Dividing by the length brings the point back onto the circle,
+
+00:20:17.363 --> 00:20:19.343
+but not to the right place on the circle.
+
+00:20:20.117 --> 00:20:23.717
+An attitude can have a perfect length, and still be ten degrees off.
+
+00:20:24.450 --> 00:20:28.283
+So a wrong length is a warning, but a good length is not a proof.
+
+00:20:28.720 --> 00:20:32.132
+To know how accurate you are, you have to compare with something better,
+
+00:20:32.372 --> 00:20:35.572
+for example with the same calculation in much smaller steps.
+
+00:20:36.227 --> 00:20:38.767
+There is a nice question at the end of the lesson.
+
+00:20:39.417 --> 00:20:44.477
+When you use the simple Euler method on a quaternion, the length always grows,
+
+00:20:44.697 --> 00:20:45.797
+and it never shrinks.
+
+00:20:46.517 --> 00:20:49.317
+You have already seen everything that you need for the answer.
+
+00:20:50.146 --> 00:20:53.746
+Draw the circle, draw the arrow, and take one step.
+
+00:20:54.670 --> 00:20:57.810
+After every step, divide the quaternion by its length.
+
+00:20:58.398 --> 00:21:00.618
+That keeps it a valid attitude.
+
+00:21:01.379 --> 00:21:04.019
+But it does not tell you whether it is the right one.
+
+00:21:06.093 --> 00:21:10.813
+We finish with something that surprises even experienced engineers.
+
+00:21:11.363 --> 00:21:12.082
+Try this with me.
+
+00:21:12.669 --> 00:21:16.189
+Let your right arm hang down, with the thumb pointing forward.
+
+00:21:16.703 --> 00:21:17.864
+Keep your wrist stiff.
+
+00:21:18.384 --> 00:21:21.124
+Now lift the arm sideways, up to the shoulder.
+
+00:21:21.767 --> 00:21:24.615
+Then swing it to the front, until it points straight ahead.
+
+00:21:25.027 --> 00:21:26.171
+And then lower it again.
+
+00:21:26.733 --> 00:21:29.713
+The arm is back where it started, but look at your thumb.
+
+00:21:30.363 --> 00:21:33.678
+It pointed forward before, and now it points towards your body.
+
+00:21:34.256 --> 00:21:37.058
+Your hand has turned by ninety degrees about the arm.
+
+00:21:37.746 --> 00:21:40.826
+And yet at no moment did you twist your arm.
+
+00:21:41.666 --> 00:21:45.846
+A gyro that measures only the twist would have shown zero the whole time.
+
+00:21:46.513 --> 00:21:47.853
+That is no magic.
+
+00:21:48.543 --> 00:21:51.903
+It is the same thing that we saw with the book.
+
+00:21:52.665 --> 00:21:55.905
+The order of turns matters, and in general they do not cancel,
+
+00:21:56.025 --> 00:21:57.745
+even if each one is undone later.
+
+00:21:58.513 --> 00:22:00.833
+When the axis of the motion keeps changing,
+
+00:22:01.433 --> 00:22:05.673
+small turns about two axes can leave behind a turn about the third.
+
+00:22:06.233 --> 00:22:09.932
+On a spacecraft or a rocket, vibration can do this.
+
+00:22:10.693 --> 00:22:14.619
+Imagine that the body swings a little about b one, and also about b two,
+
+00:22:15.059 --> 00:22:16.679
+but a quarter of a period later.
+
+00:22:17.443 --> 00:22:19.819
+Then the third axis doesn't swing back and forth.
+
+00:22:20.243 --> 00:22:22.031
+It draws a small cone in space.
+
+00:22:22.639 --> 00:22:24.472
+That is why engineers call it coning.
+
+00:22:25.050 --> 00:22:26.110
+Let's compute it.
+
+00:22:26.833 --> 00:22:29.973
+The rate arrow has a length of half a radian per second,
+
+00:22:30.393 --> 00:22:33.153
+and it turns around in the plane of b one and b two.
+
+00:22:33.873 --> 00:22:36.528
+The rate about b three is zero, all the time.
+
+00:22:37.222 --> 00:22:40.948
+Over a full cycle, the averages of the other two are zero as well.
+
+00:22:41.492 --> 00:22:43.516
+So you might expect that nothing is left.
+
+00:22:43.942 --> 00:22:48.310
+But after four cycles, the body has turned by forty four degrees,
+
+00:22:48.730 --> 00:22:50.850
+and mostly about the third axis.
+
+00:22:51.533 --> 00:22:53.833
+Now think about what a careless program does.
+
+00:22:54.603 --> 00:22:57.213
+It takes the average rate over a long step.
+
+00:22:58.036 --> 00:23:02.753
+The average is zero, so it says that the spacecraft hasn't turned.
+
+00:23:03.356 --> 00:23:07.935
+The gyros worked perfectly, and the attitude is still wrong by forty four degrees.
+
+00:23:08.586 --> 00:23:13.223
+And the length of the quaternion is exactly one, so there is no warning.
+
+00:23:13.833 --> 00:23:18.553
+In the nineteen seventies, the Draper Laboratory studied this in a program for NASA.
+
+00:23:19.233 --> 00:23:22.298
+They mounted body-fixed gyros inside a set of rings,
+
+00:23:22.578 --> 00:23:25.458
+and let the rings swing about two axes at the same time.
+
+00:23:26.198 --> 00:23:30.598
+In their main tests, a computer updated a quaternion a hundred times per second,
+
+00:23:30.898 --> 00:23:33.258
+and the program contained a correction for coning.
+
+00:23:34.030 --> 00:23:37.498
+What remained of the error became larger when the shaking was faster,
+
+00:23:37.798 --> 00:23:39.058
+and when the steps were longer.
+
+00:23:39.870 --> 00:23:43.770
+Suppose you can't change the gyros, and you can't stop the vibration.
+
+00:23:44.380 --> 00:23:46.160
+What can you do in your software?
+
+00:23:49.207 --> 00:23:54.307
+You can take shorter steps, so that the rate arrow has hardly moved within one step.
+
+00:23:54.887 --> 00:23:59.107
+Then every small turn has the right axis, and the order is correct.
+
+00:23:59.833 --> 00:24:04.093
+Or you can keep the long steps, and add a correction that knows how the axis has
+
+00:24:04.093 --> 00:24:06.873
+moved, as the people at the Draper Laboratory did.
+
+00:24:07.523 --> 00:24:10.346
+The last test of the grader is a coning motion,
+
+00:24:10.886 --> 00:24:13.446
+so your integrator will have to prove itself there.
+
+00:24:14.623 --> 00:24:19.003
+If the axis of a motion keeps changing, turns do not simply add up.
+
+00:24:19.730 --> 00:24:24.570
+An average rate of zero does not mean that the spacecraft has not turned.
+
+00:24:26.607 --> 00:24:29.347
+Let's go back to the telescope with the blind star tracker.
+
+00:24:29.907 --> 00:24:34.687
+You had the last good attitude, and the gyros told you how fast you were turning.
+
+00:24:35.269 --> 00:24:37.469
+Now you know how to get from one to the other.
+
+00:24:38.100 --> 00:24:41.480
+The rate is an arrow, along the axis of the turn.
+
+00:24:42.140 --> 00:24:47.598
+In a short time, it makes one tiny turn, and this newest turn goes on the left.
+
+00:24:48.130 --> 00:24:50.715
+From that we got the equation for the quaternion.
+
+00:24:51.340 --> 00:24:54.080
+One half, times omega, times q.
+
+00:24:54.850 --> 00:24:57.428
+It keeps the length at one, and it never locks.
+
+00:24:58.067 --> 00:25:02.307
+When the rate is constant, one single turn gives you the exact answer.
+
+00:25:03.022 --> 00:25:06.567
+When it changes, Runge Kutta looks four times per step.
+
+00:25:07.249 --> 00:25:09.689
+After each step, you divide by the length.
+
+00:25:10.574 --> 00:25:14.334
+And when the axis itself moves around quickly, you take short steps,
+
+00:25:14.654 --> 00:25:16.454
+because averages can lie.
+
+00:25:17.227 --> 00:25:19.027
+Now it's your turn.
+
+00:25:19.737 --> 00:25:23.786
+Do derivation D six on paper, and then write the four functions.
+
+00:25:24.254 --> 00:25:27.774
+In the notebook, you compare three methods on a coning motion.
+
+00:25:28.358 --> 00:25:31.398
+Write down your prediction first, and then look at the curves.
+
+00:25:31.987 --> 00:25:34.467
+With this lesson, Module one is complete.
+
+00:25:35.377 --> 00:25:40.057
+You can describe an attitude with a matrix, with angles and with a quaternion,
+
+00:25:40.477 --> 00:25:42.097
+and you can move it through time.
+
+00:25:42.807 --> 00:25:45.616
+The exam of this module will ask you about all four lessons.
+
+00:25:46.167 --> 00:25:48.687
+But one question is still open.
+
+00:25:49.287 --> 00:25:51.899
+Today we simply believed the gyros.
+
+00:25:52.437 --> 00:25:55.235
+Why does a spacecraft turn the way it does?
+
+00:25:56.090 --> 00:26:00.630
+Why can a body that nobody touches begin to wobble, all by itself?
+
+00:26:01.557 --> 00:26:05.037
+For that, we need its mass, and the way the mass is spread out.
+
+00:26:05.707 --> 00:26:06.876
+That is Module two.
+
+00:26:07.567 --> 00:26:08.067
+See you there.

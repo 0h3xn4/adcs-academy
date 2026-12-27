@@ -7,7 +7,7 @@
 # and no other GitHub Actions check on <sha> failed or is still running.
 # The merge call passes sha=<sha>, so GitHub refuses it if the head moved in between.
 set -euo pipefail
-R=0h3xn4/adcs-gnc-self-study
+R=0h3xn4/adcs-academy
 N=${1:?pr number}; SHA=${2:?expected head sha}
 read -r STATE BASE HEAD MERGEABLE < <(gh api repos/$R/pulls/$N --jq '"\(.state) \(.base.ref) \(.head.sha) \(.mergeable)"')
 [ "$STATE" = open ] || { echo "SAFEMERGE: PR $N is $STATE"; exit 1; }

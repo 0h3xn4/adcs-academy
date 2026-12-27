@@ -16,6 +16,21 @@ You need this page only for special cases. The normal installation is in
 Automatic tests install the course from zero on Linux, Windows and WSL, with
 the steps of the getting-started page.
 
+## Get the course without the videos
+
+The videos are 1.5 GB. If your disk or your internet connection is small, use
+these commands in place of `git clone`:
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/0h3xn4/adcs-academy.git
+cd adcs-academy
+git sparse-checkout set --no-cone "/*" "!/videos/*.mp4"
+git checkout main
+```
+
+The home screen (`gnclab app`) then plays the videos from the internet. To get
+all videos later, run `git sparse-checkout disable`.
+
 ## Windows: set up WSL first
 
 Native Windows works too
@@ -103,7 +118,7 @@ in `workspace/` and your notebooks stay.
 Tell git once where the course comes from:
 
 ```bash
-git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git
+git remote add upstream https://github.com/0h3xn4/adcs-academy.git
 ```
 
 Then [save your work](getting-started.md#update-the-course) and get the new

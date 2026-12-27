@@ -1,0 +1,1207 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.620
+On the first of January, eighteen hundred and one,
+
+00:00:02.920 --> 00:00:06.200
+an astronomer in Palermo found a new dot in the sky.
+
+00:00:06.920 --> 00:00:10.189
+It moved between the stars, a little bit every night.
+
+00:00:10.690 --> 00:00:12.313
+He followed it for six weeks.
+
+00:00:12.876 --> 00:00:15.896
+Then it came too close to the Sun, and it was gone.
+
+00:00:16.487 --> 00:00:20.667
+The dot was Ceres, a small planet that flies around the Sun.
+
+00:00:21.481 --> 00:00:25.961
+In these six weeks, it had flown only about nine degrees of its orbit.
+
+00:00:26.359 --> 00:00:28.742
+That's a very short piece of a full circle.
+
+00:00:29.384 --> 00:00:31.601
+And now everybody had the same question.
+
+00:00:32.094 --> 00:00:34.922
+Where do we have to look, when the Sun has moved on?
+
+00:00:35.593 --> 00:00:39.113
+The mathematician Gauss worked on it, and he named a place.
+
+00:00:39.903 --> 00:00:42.127
+In December, two astronomers looked there.
+
+00:00:42.913 --> 00:00:45.833
+And very near to this place, they found Ceres again.
+
+00:00:46.420 --> 00:00:48.860
+Today, the dot may be a satellite.
+
+00:00:49.488 --> 00:00:51.240
+But the question is still the same.
+
+00:00:51.889 --> 00:00:54.340
+You've seen it a few times, for a short moment.
+
+00:00:54.913 --> 00:00:57.300
+How do you get the whole orbit out of that?
+
+00:00:58.090 --> 00:01:01.390
+And think about what a telescope really tells you.
+
+00:01:02.138 --> 00:01:05.758
+It says, the dot is there, in this direction.
+
+00:01:06.400 --> 00:01:08.588
+It doesn't say how far away it is.
+
+00:01:09.370 --> 00:01:10.617
+Can that be enough?
+
+00:01:14.057 --> 00:01:18.537
+By the end of this lecture, you'll know why every orbit calculation needs
+
+00:01:18.537 --> 00:01:19.457
+a first orbit.
+
+00:01:20.147 --> 00:01:23.107
+You'll know two ways to get a velocity from three places.
+
+00:01:23.997 --> 00:01:27.255
+You'll know what a telescope can measure, and what it cannot.
+
+00:01:27.870 --> 00:01:30.536
+You'll know how Gauss found the missing distances.
+
+00:01:31.127 --> 00:01:33.447
+And you'll know which method to take when.
+
+00:01:35.453 --> 00:01:38.333
+In the next lecture, we'll take hundreds of measurements,
+
+00:01:38.653 --> 00:01:41.613
+and we'll calculate the orbit that fits all of them best.
+
+00:01:42.211 --> 00:01:43.391
+That's a strong method.
+
+00:01:44.183 --> 00:01:46.303
+But it has a weak point.
+
+00:01:46.943 --> 00:01:48.480
+It cannot start from nothing.
+
+00:01:49.110 --> 00:01:54.001
+It takes an orbit that you give it, and makes this orbit better, step by step.
+
+00:01:54.687 --> 00:01:56.567
+Think of a walk in thick fog.
+
+00:01:57.217 --> 00:01:58.957
+You want to get down to the deepest valley.
+
+00:01:59.507 --> 00:02:00.437
+You cannot see it.
+
+00:02:00.967 --> 00:02:02.854
+You only see the ground at your feet.
+
+00:02:03.417 --> 00:02:06.534
+So you always go downhill, one step after the other.
+
+00:02:07.457 --> 00:02:10.237
+That works fine, if you've started at the right place.
+
+00:02:10.982 --> 00:02:13.922
+But what happens if you've started on the wrong side of a hill?
+
+00:02:17.007 --> 00:02:18.887
+You walk down into the wrong valley.
+
+00:02:19.492 --> 00:02:23.427
+And your feet tell you that everything's fine, because it doesn't go down any more.
+
+00:02:24.112 --> 00:02:25.539
+With orbits, it's the same.
+
+00:02:26.072 --> 00:02:30.325
+If the first orbit is too far from the truth, the calculation can run away.
+
+00:02:31.145 --> 00:02:35.165
+Or it stops at a wrong answer, and that's worse, because it looks finished.
+
+00:02:35.753 --> 00:02:38.413
+So we need a first orbit that's good enough.
+
+00:02:39.073 --> 00:02:42.133
+The name for this job is initial orbit determination.
+
+00:02:42.992 --> 00:02:44.512
+Initial just means at the beginning.
+
+00:02:45.248 --> 00:02:48.049
+The first orbit doesn't have to be perfect.
+
+00:02:48.898 --> 00:02:52.158
+It only has to put us into the right valley.
+
+00:02:52.733 --> 00:02:54.033
+What do we have to find?
+
+00:02:54.861 --> 00:02:56.601
+An orbit is six numbers.
+
+00:02:57.483 --> 00:03:00.663
+For example, three numbers for the place, and three for the velocity.
+
+00:03:01.474 --> 00:03:05.794
+If you have these six, you can put them into the flying machine from the last
+
+00:03:05.734 --> 00:03:09.214
+lecture, and it tells you every other place on the orbit.
+
+00:03:09.970 --> 00:03:10.730
+Remember this.
+
+00:03:11.560 --> 00:03:13.860
+We're looking for six numbers.
+
+00:03:14.840 --> 00:03:19.460
+A radar measures a direction and a distance, so it gives us a place,
+
+00:03:19.740 --> 00:03:21.340
+and that's three numbers at once.
+
+00:03:22.200 --> 00:03:24.300
+A telescope only gives us a direction.
+
+00:03:24.810 --> 00:03:27.813
+We begin with the radar, because that's the easier case.
+
+00:03:28.423 --> 00:03:32.663
+And in this whole lecture, only the Earth pulls, as one single point.
+
+00:03:34.667 --> 00:03:37.927
+The radar has seen the satellite three times.
+
+00:03:38.517 --> 00:03:40.128
+So we have three places.
+
+00:03:40.677 --> 00:03:45.525
+We draw them as arrows from the centre of the Earth, r one, r two, and r three.
+
+00:03:46.227 --> 00:03:47.965
+What's missing is the velocity.
+
+00:03:48.707 --> 00:03:51.347
+We look for the one in the middle, v two.
+
+00:03:52.053 --> 00:03:52.873
+Here's an example.
+
+00:03:53.723 --> 00:03:56.663
+The three places are fifteen minutes apart.
+
+00:03:57.383 --> 00:04:00.845
+That's about forty six degrees of the orbit from one to the next.
+
+00:04:01.722 --> 00:04:05.885
+The satellite is between eight thousand one hundred and eight thousand four hundred
+
+00:04:05.865 --> 00:04:08.125
+kilometres away from the centre of the Earth.
+
+00:04:08.857 --> 00:04:11.877
+Now imagine that somebody forgot to write down the times.
+
+00:04:12.437 --> 00:04:15.751
+We only have the three places, and we know which one came first.
+
+00:04:16.327 --> 00:04:19.747
+Can we still find out how fast the satellite was?
+
+00:04:22.853 --> 00:04:23.413
+We can.
+
+00:04:24.153 --> 00:04:26.253
+A speed without a clock, that sounds crazy.
+
+00:04:27.141 --> 00:04:28.513
+But look at what we know already.
+
+00:04:29.127 --> 00:04:32.827
+The orbit is an ellipse, and the centre of the Earth is in its focus.
+
+00:04:33.431 --> 00:04:37.411
+How big is it, how long is it, and in which direction does it point?
+
+00:04:38.278 --> 00:04:39.838
+That's three unknown things.
+
+00:04:40.414 --> 00:04:41.814
+And we have three places.
+
+00:04:42.384 --> 00:04:44.724
+So only one ellipse goes through all of them.
+
+00:04:45.300 --> 00:04:49.800
+And once you have the ellipse, gravity tells you the speed at every place on it.
+
+00:04:50.390 --> 00:04:54.330
+That's the vis viva equation from the first lecture of this module.
+
+00:04:55.093 --> 00:04:57.093
+So the clock is hidden in the gravity.
+
+00:04:57.840 --> 00:05:00.400
+The only thing that we need in addition is the order,
+
+00:05:01.020 --> 00:05:03.380
+so that we know which way round the satellite flies.
+
+00:05:04.040 --> 00:05:08.280
+This method has the name of Gibbs, a pioneer of working with vectors.
+
+00:05:08.960 --> 00:05:11.974
+It builds three helper arrows out of the three places.
+
+00:05:12.863 --> 00:05:14.403
+N, D, and S.
+
+00:05:15.180 --> 00:05:18.320
+There's nothing in them but cross products and lengths.
+
+00:05:19.163 --> 00:05:20.483
+And there's no time in them at all.
+
+00:05:21.093 --> 00:05:24.093
+With these three, the velocity is one single line.
+
+00:05:24.783 --> 00:05:26.856
+You don't have to remember it, it's in the lesson.
+
+00:05:27.519 --> 00:05:30.895
+In our example, it gives seven point three five kilometres per second.
+
+00:05:31.589 --> 00:05:35.269
+That's exactly the velocity of the orbit that I made the example with.
+
+00:05:36.103 --> 00:05:37.303
+Now a small test.
+
+00:05:37.887 --> 00:05:41.383
+By mistake, you give the places to the formula in the wrong order.
+
+00:05:42.197 --> 00:05:45.857
+First the last one, then the middle one, then the first one.
+
+00:05:46.501 --> 00:05:47.481
+What comes out?
+
+00:05:50.620 --> 00:05:53.440
+You get the right speed, but exactly backwards.
+
+00:05:54.200 --> 00:05:56.900
+The formula believes the order that you give it.
+
+00:05:57.561 --> 00:06:00.481
+So it thinks that the satellite flies the other way round.
+
+00:06:00.910 --> 00:06:03.276
+It doesn't warn you, and the number looks fine.
+
+00:06:03.960 --> 00:06:06.500
+So always sort your places by time.
+
+00:06:07.127 --> 00:06:08.247
+There's one more thing.
+
+00:06:08.837 --> 00:06:10.653
+An orbit lies in a flat plane.
+
+00:06:11.160 --> 00:06:13.920
+So the three places have to lie in one plane as well.
+
+00:06:14.476 --> 00:06:19.780
+But a real radar makes small errors, and real places can be two or three degrees out
+
+00:06:19.700 --> 00:06:20.300
+of the plane.
+
+00:06:20.806 --> 00:06:22.129
+So test how flat they are.
+
+00:06:22.786 --> 00:06:26.602
+And decide how much you accept before you see the result, not after.
+
+00:06:27.770 --> 00:06:33.030
+Three places on one orbit, far apart, and in the right order, give you the velocity.
+
+00:06:33.687 --> 00:06:35.007
+No clock is needed.
+
+00:06:37.080 --> 00:06:38.440
+Now to real life.
+
+00:06:39.169 --> 00:06:42.489
+A radar station doesn't see a satellite for half of its orbit.
+
+00:06:43.033 --> 00:06:48.353
+It comes up over the horizon, it flies past, and a few minutes later, it's gone.
+
+00:06:49.194 --> 00:06:52.194
+In this time, the radar measures hundreds of places.
+
+00:06:52.820 --> 00:06:54.534
+And they're all very close together.
+
+00:06:55.133 --> 00:06:57.253
+The method of Gibbs doesn't like that.
+
+00:06:57.643 --> 00:07:02.932
+As long as there's about one degree between the places, it still works tolerably.
+
+00:07:03.773 --> 00:07:06.473
+If they're closer, it gets bad very quickly.
+
+00:07:07.213 --> 00:07:07.853
+Why's that?
+
+00:07:08.904 --> 00:07:12.144
+It's one of the questions at the end of the lesson, so I leave it to you.
+
+00:07:13.050 --> 00:07:14.830
+But now, we do have a clock.
+
+00:07:15.366 --> 00:07:18.946
+Three places, close together, and the time of each one.
+
+00:07:19.440 --> 00:07:21.944
+How would you find the speed, in the simplest way?
+
+00:07:22.840 --> 00:07:24.346
+Think of a car on a road.
+
+00:07:27.320 --> 00:07:29.680
+You take the way, and divide it by the time.
+
+00:07:30.210 --> 00:07:30.933
+Let's do that.
+
+00:07:31.490 --> 00:07:35.354
+On the same orbit, we take three places that are one minute apart.
+
+00:07:35.880 --> 00:07:37.054
+That's three degrees.
+
+00:07:37.668 --> 00:07:40.914
+From the first one to the last one, that's two minutes.
+
+00:07:41.528 --> 00:07:45.019
+The way divided by the time gives seven thousand two hundred and thirty
+
+00:07:44.999 --> 00:07:46.399
+one metres per second.
+
+00:07:47.067 --> 00:07:49.827
+The truth is seven thousand two hundred and thirty four.
+
+00:07:50.667 --> 00:07:52.887
+We're three metres per second too slow.
+
+00:07:54.057 --> 00:07:55.157
+Where do they come from?
+
+00:07:56.537 --> 00:07:58.617
+The satellite flew a curve.
+
+00:07:59.287 --> 00:08:01.909
+But we've measured the straight line between the two ends.
+
+00:08:02.796 --> 00:08:04.389
+And the straight line is a bit shorter.
+
+00:08:04.967 --> 00:08:07.067
+Can we repair that?
+
+00:08:08.137 --> 00:08:10.551
+Yes, because we know who bends the curve.
+
+00:08:11.148 --> 00:08:16.851
+It's gravity, and we know exactly how strong gravity is at each of the three places.
+
+00:08:17.558 --> 00:08:19.631
+So we put it into the formula.
+
+00:08:20.378 --> 00:08:22.798
+That's the method of Herrick and Gibbs.
+
+00:08:23.633 --> 00:08:26.213
+It looks long, but it has a simple plan.
+
+00:08:27.024 --> 00:08:30.144
+It takes the three places, and each one gets a weight.
+
+00:08:30.824 --> 00:08:32.504
+Every weight has two parts.
+
+00:08:33.293 --> 00:08:35.796
+The first part only has times in it.
+
+00:08:36.483 --> 00:08:38.377
+That's the way divided by the time.
+
+00:08:39.105 --> 00:08:41.517
+The second part has the letter mu in it.
+
+00:08:42.232 --> 00:08:45.457
+That's gravity, and it repairs the bend.
+
+00:08:45.887 --> 00:08:46.967
+And look at what it does.
+
+00:08:47.717 --> 00:08:51.517
+Without gravity, the error was three metres per second.
+
+00:08:52.204 --> 00:08:55.564
+With gravity, it's less than two millimetres per second.
+
+00:08:56.337 --> 00:08:58.897
+We've used the same three places.
+
+00:08:59.617 --> 00:09:02.027
+We've just added what we know about nature.
+
+00:09:02.783 --> 00:09:03.423
+That's wonderful.
+
+00:09:04.263 --> 00:09:09.383
+So why don't we always take this one, and forget about the method of Gibbs?
+
+00:09:12.567 --> 00:09:15.027
+Because it only knows a short piece of the curve.
+
+00:09:15.477 --> 00:09:18.740
+With three degrees between the places, the result may be good enough.
+
+00:09:19.157 --> 00:09:21.315
+With seventy degrees, it's simply wrong.
+
+00:09:21.857 --> 00:09:23.373
+And there's a price at the other end, too.
+
+00:09:24.237 --> 00:09:29.237
+The closer the places are, the more the small errors of the radar spoil the result.
+
+00:09:30.537 --> 00:09:34.297
+So the rule is, close together, take Herrick and Gibbs.
+
+00:09:35.097 --> 00:09:37.337
+Far apart, take Gibbs.
+
+00:09:38.227 --> 00:09:40.939
+The change is somewhere between one and five degrees.
+
+00:09:41.687 --> 00:09:45.047
+Where it is exactly depends on the errors of your radar.
+
+00:09:45.827 --> 00:09:47.796
+In the notebook, you'll measure it yourself.
+
+00:09:49.820 --> 00:09:51.480
+Now the hard case, the telescope.
+
+00:09:52.100 --> 00:09:53.940
+It takes a picture of the sky.
+
+00:09:54.799 --> 00:09:58.399
+In it, there are stars, and there's a short bright line, the satellite.
+
+00:09:59.000 --> 00:10:01.000
+We know where the stars are.
+
+00:10:01.950 --> 00:10:06.708
+So we compare, and we can say exactly in which direction the satellite was.
+
+00:10:07.600 --> 00:10:10.164
+But a picture doesn't tell us how far away it was.
+
+00:10:10.733 --> 00:10:13.013
+How do you write down a direction in the sky?
+
+00:10:13.973 --> 00:10:15.678
+You do it like a place on the Earth.
+
+00:10:16.101 --> 00:10:19.201
+There, you have two angles, longitude and latitude.
+
+00:10:19.823 --> 00:10:22.780
+In the sky, there are two angles as well.
+
+00:10:23.403 --> 00:10:26.719
+They only have other names, right ascension and declination.
+
+00:10:27.313 --> 00:10:30.133
+Right ascension goes around, along the equator of the sky.
+
+00:10:30.793 --> 00:10:31.854
+That's the angle alpha.
+
+00:10:32.573 --> 00:10:35.813
+Declination goes up from the equator, towards the north pole.
+
+00:10:36.563 --> 00:10:37.590
+That's the angle delta.
+
+00:10:38.247 --> 00:10:39.850
+Two angles, one direction.
+
+00:10:40.433 --> 00:10:44.193
+To calculate with it, we turn the two angles into an arrow.
+
+00:10:45.160 --> 00:10:48.580
+This arrow has the length one, because we only know where it points.
+
+00:10:49.103 --> 00:10:50.523
+We call it L hat.
+
+00:10:51.223 --> 00:10:52.645
+The hat says, length one.
+
+00:10:53.253 --> 00:10:58.533
+Now picture this arrow as a long, straight wire that goes out from the telescope.
+
+00:10:59.173 --> 00:11:01.053
+The satellite is a bead on the wire.
+
+00:11:01.767 --> 00:11:04.293
+You can push the bead out, or pull it in.
+
+00:11:04.995 --> 00:11:07.233
+For the telescope, it always looks the same.
+
+00:11:07.846 --> 00:11:10.433
+How far out it is, that's what we don't know.
+
+00:11:11.360 --> 00:11:13.173
+We call this distance rho.
+
+00:11:13.907 --> 00:11:16.727
+The telescope doesn't stand in the centre of the Earth.
+
+00:11:17.187 --> 00:11:18.567
+It stands on the ground.
+
+00:11:19.113 --> 00:11:20.293
+So we need two steps.
+
+00:11:20.877 --> 00:11:23.372
+First from the centre of the Earth to the telescope.
+
+00:11:23.947 --> 00:11:26.331
+That's the arrow capital R.
+
+00:11:27.197 --> 00:11:30.317
+And from there along the wire, by the distance rho.
+
+00:11:31.391 --> 00:11:34.011
+Together, that's the place of the satellite.
+
+00:11:34.433 --> 00:11:36.393
+And the telescope isn't standing still.
+
+00:11:36.923 --> 00:11:38.089
+It turns with the Earth.
+
+00:11:38.753 --> 00:11:42.249
+In our next example, it moves ninety one kilometres in four minutes.
+
+00:11:42.948 --> 00:11:44.748
+So every look has its own capital R.
+
+00:11:45.583 --> 00:11:47.343
+What goes wrong if you forget that?
+
+00:11:48.343 --> 00:11:50.163
+That's another question at the end of the lesson.
+
+00:11:50.857 --> 00:11:51.897
+Now let's count.
+
+00:11:52.687 --> 00:11:55.047
+We need six numbers for an orbit.
+
+00:11:56.110 --> 00:11:57.810
+One look gives us two angles.
+
+00:11:58.299 --> 00:12:00.859
+So how many looks do we need at least?
+
+00:12:03.947 --> 00:12:04.207
+Three.
+
+00:12:05.010 --> 00:12:06.310
+Three times two makes six.
+
+00:12:06.832 --> 00:12:08.352
+Three looks at three different times.
+
+00:12:09.032 --> 00:12:12.007
+And that's also what Gauss used for the orbit of Ceres.
+
+00:12:12.797 --> 00:12:15.297
+So here's the picture that you should keep.
+
+00:12:16.007 --> 00:12:19.027
+Three wires in space, and one bead on each.
+
+00:12:19.687 --> 00:12:21.220
+We know the wires exactly.
+
+00:12:21.932 --> 00:12:24.432
+We don't know where the beads are.
+
+00:12:25.232 --> 00:12:30.295
+The three unknown numbers are the distances, rho one, rho two, and rho three.
+
+00:12:32.384 --> 00:12:35.464
+You can push the three beads wherever you like.
+
+00:12:36.114 --> 00:12:40.451
+But only one position is the right one, because the three beads have to
+
+00:12:40.411 --> 00:12:41.951
+belong to one orbit.
+
+00:12:42.744 --> 00:12:46.784
+What do we know about every orbit, no matter how big or how long it is?
+
+00:12:49.867 --> 00:12:54.047
+It lies in a plane, and the centre of the Earth lies in the same plane.
+
+00:12:54.647 --> 00:13:00.627
+So the three arrows to our three places are flat, like three pencils on a table.
+
+00:13:01.234 --> 00:13:06.054
+And on a table, you can reach the middle arrow with the help of the two outer ones.
+
+00:13:06.764 --> 00:13:11.344
+You walk a bit along r one, and then a bit in the direction of r three,
+
+00:13:12.124 --> 00:13:13.924
+and you're at the tip of r two.
+
+00:13:14.764 --> 00:13:17.139
+How much of each one, that's two numbers.
+
+00:13:17.954 --> 00:13:20.374
+We call them c one and c three.
+
+00:13:21.140 --> 00:13:24.460
+In our radar example, both numbers are about zero point seven.
+
+00:13:25.230 --> 00:13:29.603
+So seventy per cent of the first arrow, plus seventy per cent of the last arrow,
+
+00:13:29.903 --> 00:13:30.783
+gives the middle one.
+
+00:13:31.340 --> 00:13:32.540
+Now we put the wires in.
+
+00:13:33.229 --> 00:13:37.189
+Every place is capital R, plus rho times L hat.
+
+00:13:37.980 --> 00:13:41.600
+So this one line now holds our three unknown distances,
+
+00:13:42.000 --> 00:13:43.560
+and nothing else that's unknown.
+
+00:13:44.195 --> 00:13:48.015
+If somebody told us c one and c three, we'd be almost done.
+
+00:13:48.817 --> 00:13:51.697
+But there are three unknowns in one line, all mixed up.
+
+00:13:52.247 --> 00:13:55.807
+How do you get rid of two of them with one single step?
+
+00:13:58.720 --> 00:14:01.380
+You need an arrow that's perpendicular to the second wire,
+
+00:14:01.660 --> 00:14:03.040
+and also to the third one.
+
+00:14:03.490 --> 00:14:05.358
+The cross product gives you exactly that.
+
+00:14:05.891 --> 00:14:09.811
+Now multiply the whole line by this arrow, with the dot product.
+
+00:14:10.177 --> 00:14:12.597
+Everything that's perpendicular to it becomes zero.
+
+00:14:13.204 --> 00:14:15.664
+Rho two is gone, rho three is gone.
+
+00:14:16.310 --> 00:14:17.990
+Only rho one is left.
+
+00:14:18.614 --> 00:14:21.694
+Then you do the same with the other two pairs of wires,
+
+00:14:22.114 --> 00:14:24.474
+and you get the other two distances.
+
+00:14:25.304 --> 00:14:27.424
+That's the heart of the whole method.
+
+00:14:28.571 --> 00:14:31.911
+In the lesson, you do it yourself, with pencil and paper.
+
+00:14:32.664 --> 00:14:34.064
+Take your time for it.
+
+00:14:34.834 --> 00:14:37.014
+And where do c one and c three come from?
+
+00:14:38.114 --> 00:14:39.154
+From old friends.
+
+00:14:39.934 --> 00:14:42.295
+Do you remember f and g from the last lecture?
+
+00:14:43.224 --> 00:14:47.039
+They tell you how to get from the place and the velocity in the middle to
+
+00:14:47.119 --> 00:14:47.979
+any other place.
+
+00:14:48.774 --> 00:14:51.834
+With f and g, both numbers are quickly calculated.
+
+00:14:52.460 --> 00:14:54.420
+But now we've got a problem.
+
+00:14:55.080 --> 00:14:58.956
+For f and g, we need the place and the velocity in the middle.
+
+00:14:59.584 --> 00:15:01.016
+That's just what we're looking for.
+
+00:15:01.654 --> 00:15:04.021
+To get the answer, we need the answer.
+
+00:15:04.693 --> 00:15:05.720
+We're running in a circle.
+
+00:15:06.850 --> 00:15:11.510
+Because every orbit is flat, the three distances are tied together by two numbers,
+
+00:15:11.910 --> 00:15:13.150
+c one and c three.
+
+00:15:14.150 --> 00:15:18.324
+But to calculate these two numbers, you must already know a bit about the orbit.
+
+00:15:20.354 --> 00:15:21.854
+How do you get out of a circle?
+
+00:15:22.714 --> 00:15:24.074
+You start with something rough.
+
+00:15:24.754 --> 00:15:28.194
+For a short time, f and g can be written as a short sum.
+
+00:15:29.011 --> 00:15:31.291
+And this short sum doesn't need the whole orbit.
+
+00:15:31.804 --> 00:15:36.114
+It only needs one number, how far the satellite is from the centre of the Earth.
+
+00:15:36.694 --> 00:15:39.613
+The sum for f is your derivation, D four.
+
+00:15:40.354 --> 00:15:44.494
+If you put these short sums into the last chapter, something nice happens.
+
+00:15:45.084 --> 00:15:47.524
+For the middle look, you get this line.
+
+00:15:48.254 --> 00:15:53.035
+Rho two is A, plus mu times B, divided by the cube of r two.
+
+00:15:53.879 --> 00:15:55.675
+A and B are just numbers.
+
+00:15:56.259 --> 00:15:58.242
+You can calculate them from your three looks.
+
+00:15:58.887 --> 00:16:03.507
+So we have one line with two unknowns, rho two and r two.
+
+00:16:04.202 --> 00:16:05.347
+We need a second line.
+
+00:16:06.022 --> 00:16:07.622
+And that's simple geometry.
+
+00:16:08.392 --> 00:16:09.792
+Look at the wire.
+
+00:16:10.577 --> 00:16:15.337
+If the bead moves out, it also gets farther away from the centre of the Earth.
+
+00:16:16.277 --> 00:16:20.777
+If you know the one distance, you can calculate the other one.
+
+00:16:21.087 --> 00:16:22.087
+So let's draw both.
+
+00:16:22.948 --> 00:16:26.607
+To the right, how far the satellite is from the centre of the Earth.
+
+00:16:27.227 --> 00:16:29.527
+Up, how far it is from the telescope.
+
+00:16:30.383 --> 00:16:33.227
+The first line, from the plane, goes down.
+
+00:16:34.143 --> 00:16:36.627
+The second one, from the wire, goes up.
+
+00:16:37.217 --> 00:16:39.972
+What does it mean, where the two curves cross?
+
+00:16:43.107 --> 00:16:44.247
+There, both are true.
+
+00:16:44.857 --> 00:16:46.856
+It fits the plane, and it fits the wire.
+
+00:16:47.557 --> 00:16:52.499
+In our example, a telescope looks at a satellite three times, two minutes apart.
+
+00:16:53.197 --> 00:16:57.197
+The curves cross at seven thousand one hundred and seventy one kilometres.
+
+00:16:57.887 --> 00:17:01.010
+The truth is seven thousand one hundred and seventy five.
+
+00:17:01.580 --> 00:17:03.000
+A computer doesn't draw curves.
+
+00:17:03.610 --> 00:17:05.837
+It puts the one line into the other one.
+
+00:17:06.577 --> 00:17:10.877
+Then you get one equation for r two alone, and it's a strange one.
+
+00:17:11.437 --> 00:17:15.497
+It's a polynomial of degree eight, but only the powers eight, six,
+
+00:17:15.437 --> 00:17:17.657
+and three are in it, and a plain number.
+
+00:17:18.340 --> 00:17:19.320
+And here's a trap.
+
+00:17:20.052 --> 00:17:23.532
+Such an equation can have more than one positive solution.
+
+00:17:23.932 --> 00:17:27.832
+Then the curves cross more than once, and only one of the crossings
+
+00:17:27.832 --> 00:17:28.732
+is your satellite.
+
+00:17:29.245 --> 00:17:31.185
+To pick the right one can be difficult.
+
+00:17:31.706 --> 00:17:32.366
+What would you do?
+
+00:17:33.532 --> 00:17:36.412
+Think about it, it's in the questions of the lesson.
+
+00:17:37.344 --> 00:17:38.884
+Now we've got r two.
+
+00:17:39.724 --> 00:17:45.064
+So we've got c one and c three, then all three distances, then the three places,
+
+00:17:45.204 --> 00:17:46.264
+and even the velocity.
+
+00:17:47.044 --> 00:17:51.440
+In our example, the middle place is wrong by four point three kilometres.
+
+00:17:52.024 --> 00:17:55.951
+And that from three pictures, without one single measured distance.
+
+00:17:58.107 --> 00:18:00.327
+Where do the four kilometres come from?
+
+00:18:01.307 --> 00:18:02.254
+From the short sums.
+
+00:18:02.900 --> 00:18:03.800
+They were only rough.
+
+00:18:04.564 --> 00:18:06.660
+But now, we're in a much better position than before.
+
+00:18:07.494 --> 00:18:09.954
+We have a place and a velocity.
+
+00:18:10.714 --> 00:18:13.074
+They aren't perfect, but we have them.
+
+00:18:13.864 --> 00:18:16.484
+So we can calculate f and g without the short sums,
+
+00:18:16.844 --> 00:18:18.804
+with the flying machine from the last lecture.
+
+00:18:19.400 --> 00:18:22.120
+Better f and g give a better c one and c three.
+
+00:18:22.952 --> 00:18:24.472
+These give better distances.
+
+00:18:25.192 --> 00:18:27.872
+These give a better place, and a better velocity.
+
+00:18:28.653 --> 00:18:31.173
+And with them, we go around once more.
+
+00:18:31.953 --> 00:18:34.212
+We stop when the distances don't change any more.
+
+00:18:35.137 --> 00:18:37.497
+Look at the middle distance in our example.
+
+00:18:38.177 --> 00:18:41.527
+First, it's eight hundred and seventy four point four kilometres.
+
+00:18:42.110 --> 00:18:44.110
+Then eight hundred and eighty point two.
+
+00:18:45.007 --> 00:18:47.047
+Then eight hundred and seventy eight point one,
+
+00:18:47.467 --> 00:18:49.767
+and then eight hundred and seventy eight point nine.
+
+00:18:50.417 --> 00:18:51.214
+What do you notice?
+
+00:18:54.340 --> 00:18:55.060
+It swings.
+
+00:18:55.542 --> 00:18:59.080
+Once it's too small, then it's too large, then it's too small again.
+
+00:18:59.652 --> 00:19:03.191
+But each time, it's only about one third as far away from the truth.
+
+00:19:03.752 --> 00:19:06.592
+After nineteen rounds, the distances stand still.
+
+00:19:07.154 --> 00:19:09.967
+And then our place is right to less than one millimetre.
+
+00:19:10.600 --> 00:19:12.240
+But be careful with that number.
+
+00:19:12.970 --> 00:19:15.988
+In my example, the telescope has no errors at all.
+
+00:19:16.595 --> 00:19:17.435
+A real one has.
+
+00:19:18.054 --> 00:19:22.334
+Going around again and again only removes the error of the short sums.
+
+00:19:23.100 --> 00:19:25.360
+It cannot remove the errors in your pictures.
+
+00:19:26.020 --> 00:19:27.200
+And there's another trap.
+
+00:19:27.628 --> 00:19:30.068
+Nobody guarantees that the numbers calm down.
+
+00:19:30.740 --> 00:19:34.080
+It can happen that they jump between two values, for ever.
+
+00:19:34.810 --> 00:19:37.363
+Then a program without a limit never comes back.
+
+00:19:37.860 --> 00:19:41.667
+So count the rounds, and stop with an error message if there are too many.
+
+00:19:42.220 --> 00:19:44.072
+Print the distances while you test.
+
+00:19:44.597 --> 00:19:47.537
+And if they don't settle, find out how to calm them down.
+
+00:19:48.020 --> 00:19:49.312
+That's a part of your notebook.
+
+00:19:49.787 --> 00:19:51.327
+When does the method work well?
+
+00:19:52.167 --> 00:19:56.007
+When there's less than about sixty degrees of the orbit between the looks.
+
+00:19:56.637 --> 00:19:59.888
+And with ten degrees or less, it works remarkably well.
+
+00:20:00.424 --> 00:20:02.504
+In our example, it's seven degrees.
+
+00:20:03.603 --> 00:20:06.663
+The method of Gauss seldom gives you an exact orbit.
+
+00:20:07.184 --> 00:20:09.404
+It gives you a good start for the next method.
+
+00:20:09.913 --> 00:20:11.202
+And that's all we wanted.
+
+00:20:12.003 --> 00:20:13.443
+We're standing in the right valley.
+
+00:20:15.973 --> 00:20:17.193
+Let's put it all together.
+
+00:20:17.453 --> 00:20:20.393
+The first question is always, what did you measure?
+
+00:20:21.483 --> 00:20:24.197
+Was it places, or only directions?
+
+00:20:25.393 --> 00:20:28.113
+With directions, you take the method of Gauss.
+
+00:20:28.873 --> 00:20:31.673
+With places, there's a second question.
+
+00:20:32.293 --> 00:20:33.743
+How far are they apart?
+
+00:20:34.523 --> 00:20:35.823
+Now it's your turn.
+
+00:20:36.503 --> 00:20:39.443
+A radar has measured three places within ten seconds.
+
+00:20:40.163 --> 00:20:43.123
+A second radar network has seen a satellite three times,
+
+00:20:43.623 --> 00:20:45.883
+and there are forty degrees between the places.
+
+00:20:46.634 --> 00:20:50.114
+And a telescope has taken three pictures, two minutes apart.
+
+00:20:50.924 --> 00:20:52.922
+Which method do you take for each one?
+
+00:20:55.973 --> 00:20:58.053
+Ten seconds is less than one degree.
+
+00:20:58.813 --> 00:21:02.433
+So that's Herrick and Gibbs, and you need the times.
+
+00:21:03.253 --> 00:21:04.979
+Forty degrees is far apart.
+
+00:21:05.503 --> 00:21:08.727
+So that's Gibbs, and you don't even need a clock.
+
+00:21:09.383 --> 00:21:12.377
+And the telescope only has directions, so that's Gauss.
+
+00:21:13.243 --> 00:21:15.403
+All three give you the same thing at the end.
+
+00:21:16.050 --> 00:21:19.350
+A place and a velocity, at the time of the middle measurement.
+
+00:21:20.113 --> 00:21:23.333
+Six numbers, and with them, a first orbit.
+
+00:21:25.393 --> 00:21:26.133
+What stays?
+
+00:21:27.153 --> 00:21:31.953
+A good orbit calculation needs a first orbit, or it can end in the wrong valley.
+
+00:21:32.513 --> 00:21:37.556
+To get this first orbit from a few measurements, that's initial orbit determination.
+
+00:21:38.187 --> 00:21:40.687
+From three places, you get a velocity.
+
+00:21:41.497 --> 00:21:44.877
+If they're far apart, take Gibbs, and gravity is your clock.
+
+00:21:45.667 --> 00:21:48.647
+If they're close, take Herrick and Gibbs.
+
+00:21:49.389 --> 00:21:53.009
+That's the way divided by the time, and gravity repairs the bend.
+
+00:21:54.123 --> 00:21:57.063
+A telescope gives you three wires, but no distances.
+
+00:21:57.733 --> 00:22:00.640
+The orbit is flat, and that ties the three beads together.
+
+00:22:01.242 --> 00:22:05.000
+You start with a rough answer, and then you go around again and again,
+
+00:22:05.180 --> 00:22:07.120
+until the distances stand still.
+
+00:22:08.040 --> 00:22:11.340
+In the notebook, you'll write all of this yourself.
+
+00:22:11.880 --> 00:22:16.180
+The arrow from the two angles, the method of Gibbs, the method of Herrick and Gibbs,
+
+00:22:16.280 --> 00:22:17.920
+and the one of Gauss.
+
+00:22:18.660 --> 00:22:23.460
+On paper, there's the short sum for f, and the trick with the perpendicular arrows.
+
+00:22:24.070 --> 00:22:26.490
+And then you have a first orbit.
+
+00:22:27.213 --> 00:22:29.853
+It's a few kilometres wrong, perhaps more.
+
+00:22:30.645 --> 00:22:31.985
+But your radar doesn't stop.
+
+00:22:32.533 --> 00:22:36.366
+It sends you hundreds of measurements, and every one is a little bit wrong as well.
+
+00:22:36.952 --> 00:22:39.846
+How do you get one very good orbit out of hundreds of bad numbers?
+
+00:22:40.819 --> 00:22:41.746
+That's the next lecture.
+
+00:22:42.519 --> 00:22:43.079
+See you there.

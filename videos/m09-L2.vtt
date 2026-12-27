@@ -1,0 +1,1459 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:02.800
+In the last lecture, two people took off from the Moon.
+
+00:00:03.457 --> 00:00:04.377
+Now we go back a day.
+
+00:00:05.090 --> 00:00:08.352
+The same two people are still in the air, on their way down.
+
+00:00:08.960 --> 00:00:10.329
+They're about two kilometres high.
+
+00:00:11.270 --> 00:00:13.879
+The landing place is still more than eight kilometres away.
+
+00:00:14.590 --> 00:00:17.381
+And every second, they sink by forty four metres.
+
+00:00:18.100 --> 00:00:19.960
+A small computer flies the ship.
+
+00:00:20.351 --> 00:00:22.811
+It knows where it is and how fast it is.
+
+00:00:23.360 --> 00:00:26.493
+And it has to answer one question, again and again.
+
+00:00:27.102 --> 00:00:31.093
+How strong should the engine push right now, and in which direction?
+
+00:00:31.870 --> 00:00:33.350
+Why is that so hard?
+
+00:00:34.180 --> 00:00:36.900
+You've done something like it a thousand times.
+
+00:00:37.521 --> 00:00:42.301
+You ride your bike to a red light, and you want to stop exactly at the line.
+
+00:00:42.989 --> 00:00:45.089
+What do you have to get right?
+
+00:00:48.220 --> 00:00:49.420
+Two things at once.
+
+00:00:50.041 --> 00:00:52.100
+The place, and the speed.
+
+00:00:52.660 --> 00:00:55.840
+If you brake too early, you stand still before the line.
+
+00:00:56.373 --> 00:00:59.928
+If you brake too late, you're at the line, but you're still moving.
+
+00:01:00.560 --> 00:01:03.587
+On the Moon, the second mistake ends the trip.
+
+00:01:04.213 --> 00:01:06.373
+And a lander has it harder than a bike.
+
+00:01:07.073 --> 00:01:10.333
+It moves in all directions, gravity pulls all the time,
+
+00:01:10.473 --> 00:01:12.013
+and there's no road that holds it.
+
+00:01:12.872 --> 00:01:16.172
+If you just switch the engine off to think about it, you fall.
+
+00:01:16.787 --> 00:01:20.307
+For the ascent, we didn't care where exactly we arrived over the ground.
+
+00:01:20.839 --> 00:01:22.339
+Now we care about everything.
+
+00:01:22.861 --> 00:01:25.039
+The place, the speed, and the time.
+
+00:01:25.636 --> 00:01:30.359
+The nice thing is that for this problem, there's an answer that fits in one line.
+
+00:01:30.907 --> 00:01:32.567
+You need only two things from before.
+
+00:01:33.367 --> 00:01:37.947
+How things fall, so half of the acceleration, times the time squared.
+
+00:01:38.637 --> 00:01:42.077
+And from Module eight, delta v, the measure for the fuel.
+
+00:01:42.887 --> 00:01:44.717
+Everything else, we build together.
+
+00:01:46.717 --> 00:01:50.577
+By the end of this lecture, you'll be able to say how much you'd miss the target
+
+00:01:50.557 --> 00:01:51.497
+without the engine.
+
+00:01:52.207 --> 00:01:55.927
+You'll know the push that corrects this miss with the least effort,
+
+00:01:56.327 --> 00:01:58.807
+and why it keeps working when something goes wrong.
+
+00:01:59.562 --> 00:02:01.142
+You'll know what Apollo changed.
+
+00:02:01.657 --> 00:02:03.793
+And you'll know how to choose the time for the landing.
+
+00:02:05.800 --> 00:02:08.220
+Let's build our world first.
+
+00:02:09.050 --> 00:02:11.730
+We only look at the last few kilometres.
+
+00:02:12.460 --> 00:02:15.359
+The landing place is the origin, so zero, zero.
+
+00:02:16.142 --> 00:02:19.262
+One axis goes to the side, and one goes up.
+
+00:02:19.686 --> 00:02:24.166
+In three dimensions, there's a third axis, but it works exactly like the first one.
+
+00:02:24.833 --> 00:02:27.693
+So close to the ground, the Moon looks flat,
+
+00:02:27.933 --> 00:02:30.313
+and gravity has the same strength everywhere.
+
+00:02:30.984 --> 00:02:32.793
+We write it as a vector, g.
+
+00:02:33.504 --> 00:02:35.105
+To the side, it's zero.
+
+00:02:35.914 --> 00:02:39.654
+Upwards, it's minus one point six two metres per second squared.
+
+00:02:40.285 --> 00:02:42.085
+Minus, because it pulls down.
+
+00:02:42.653 --> 00:02:44.333
+The second player is the engine.
+
+00:02:45.223 --> 00:02:48.523
+It gives the lander an acceleration, and we call it a.
+
+00:02:49.593 --> 00:02:51.965
+That's the thrust, divided by the mass.
+
+00:02:52.953 --> 00:02:55.817
+We can choose how strong it is, and where it points.
+
+00:02:56.603 --> 00:02:57.563
+Now a small trap.
+
+00:02:58.063 --> 00:03:01.543
+Somebody gives you a number, and calls it the acceleration of the lander.
+
+00:03:02.240 --> 00:03:05.503
+Do they mean the engine alone, or the engine and gravity together?
+
+00:03:08.586 --> 00:03:10.466
+You always have to ask.
+
+00:03:11.136 --> 00:03:14.916
+With the letter a, we only mean the push of the engine.
+
+00:03:15.626 --> 00:03:18.044
+The real change of the speed is the sum.
+
+00:03:18.674 --> 00:03:20.744
+The push, plus gravity.
+
+00:03:21.664 --> 00:03:26.882
+If the lander hangs still above the ground, this sum is zero, but the push isn't.
+
+00:03:27.453 --> 00:03:28.713
+You may miss the mass here.
+
+00:03:29.563 --> 00:03:32.184
+Doesn't a lander get lighter while it burns fuel?
+
+00:03:33.623 --> 00:03:33.903
+Yes.
+
+00:03:34.643 --> 00:03:37.288
+But we first ask which acceleration we want.
+
+00:03:38.091 --> 00:03:42.851
+Then we multiply it by the mass that we have at this moment, and that's the thrust.
+
+00:03:43.471 --> 00:03:45.451
+The mass comes in at the very end.
+
+00:03:46.093 --> 00:03:46.793
+Now the clock.
+
+00:03:47.333 --> 00:03:49.980
+We decide that the landing takes a fixed time.
+
+00:03:50.513 --> 00:03:53.705
+The time that's left until the landing has its own name.
+
+00:03:54.293 --> 00:03:54.805
+Time to go.
+
+00:03:55.710 --> 00:03:59.210
+It starts with the full time, and it counts down to zero,
+
+00:03:59.710 --> 00:04:01.670
+like the clock before a rocket launch.
+
+00:04:02.300 --> 00:04:03.773
+And here's our example.
+
+00:04:04.580 --> 00:04:07.893
+Our small lander is two kilometres to the side of the target,
+
+00:04:08.333 --> 00:04:09.893
+and one and a half kilometres high.
+
+00:04:10.630 --> 00:04:15.306
+It flies towards the target with sixty metres per second, and it sinks with forty.
+
+00:04:15.880 --> 00:04:17.311
+And we give it sixty seconds.
+
+00:04:18.143 --> 00:04:19.103
+So the task is this.
+
+00:04:19.883 --> 00:04:22.843
+In sixty seconds, be at zero, zero.
+
+00:04:23.892 --> 00:04:25.472
+And be there with a speed of zero.
+
+00:04:26.470 --> 00:04:28.952
+We know where we are, and we know how fast we are.
+
+00:04:29.673 --> 00:04:32.793
+We're looking for the push, for each of these sixty seconds.
+
+00:04:34.863 --> 00:04:37.163
+Where do you start with such a problem?
+
+00:04:37.988 --> 00:04:39.828
+With a surprising question.
+
+00:04:40.375 --> 00:04:43.355
+What happens if we do nothing at all?
+
+00:04:44.383 --> 00:04:48.734
+If we switch the engine off now, where will we be in sixty seconds?
+
+00:04:51.800 --> 00:04:54.660
+That's easy to calculate, because without the engine,
+
+00:04:54.980 --> 00:04:57.500
+the lander is just a stone that somebody has thrown.
+
+00:04:58.060 --> 00:05:00.020
+It keeps its speed, and it falls.
+
+00:05:00.708 --> 00:05:03.680
+To the side, sixty metres per second for sixty seconds,
+
+00:05:03.980 --> 00:05:05.740
+that's three thousand six hundred metres.
+
+00:05:06.389 --> 00:05:08.800
+But the target is only two thousand metres away.
+
+00:05:09.571 --> 00:05:11.531
+So we fly sixteen hundred metres too far.
+
+00:05:12.273 --> 00:05:12.893
+And the height?
+
+00:05:14.003 --> 00:05:17.683
+We sink with forty metres per second, that takes away two thousand
+
+00:05:17.643 --> 00:05:18.703
+four hundred metres.
+
+00:05:19.403 --> 00:05:20.745
+And gravity makes us faster.
+
+00:05:21.723 --> 00:05:26.383
+That's half of one point six two, times sixty, times sixty.
+
+00:05:27.103 --> 00:05:28.936
+Another two thousand nine hundred metres.
+
+00:05:29.567 --> 00:05:31.307
+We only had fifteen hundred.
+
+00:05:31.764 --> 00:05:35.844
+So in the calculation, we end more than three thousand eight hundred
+
+00:05:35.884 --> 00:05:37.204
+metres under the ground.
+
+00:05:37.867 --> 00:05:41.467
+In reality, of course, we'd hit the Moon much earlier,
+
+00:05:41.927 --> 00:05:43.867
+after about twenty five seconds.
+
+00:05:44.586 --> 00:05:47.066
+But the calculation doesn't care about the ground.
+
+00:05:47.705 --> 00:05:49.766
+It only shows how much is missing.
+
+00:05:50.400 --> 00:05:55.800
+This arrow, from the point where we'd end, to the point where we want to be,
+
+00:05:56.320 --> 00:05:56.960
+has a name.
+
+00:05:57.697 --> 00:05:59.717
+It's called the zero effort miss.
+
+00:06:00.450 --> 00:06:03.050
+Zero effort, because we didn't do anything.
+
+00:06:03.685 --> 00:06:05.345
+The short name is ZEM.
+
+00:06:05.980 --> 00:06:08.180
+Here it is as a formula.
+
+00:06:09.190 --> 00:06:12.504
+The target, minus everything that happens on its own.
+
+00:06:13.031 --> 00:06:16.611
+That's the place where we are, plus the speed times the time to go,
+
+00:06:17.251 --> 00:06:19.751
+plus half of gravity times the time to go squared.
+
+00:06:20.289 --> 00:06:22.891
+For us, that's plus sixteen hundred to the side,
+
+00:06:23.211 --> 00:06:25.691
+and plus three thousand eight hundred sixteen up.
+
+00:06:26.227 --> 00:06:27.707
+And we do the same for the speed.
+
+00:06:28.217 --> 00:06:31.139
+Without the engine, how much would be missing at the end?
+
+00:06:32.297 --> 00:06:35.537
+That's the zero effort velocity, ZEV.
+
+00:06:36.427 --> 00:06:39.211
+It's the speed that we want, minus the speed that we have,
+
+00:06:39.211 --> 00:06:41.551
+minus gravity times the time to go.
+
+00:06:42.467 --> 00:06:46.707
+For us, plus sixty to the side, and plus one hundred thirty seven up.
+
+00:06:47.443 --> 00:06:48.983
+Have a look at these two formulas.
+
+00:06:49.683 --> 00:06:53.703
+We're looking for the push of the engine, and it has to fight gravity.
+
+00:06:54.421 --> 00:06:56.881
+Do we have to add something for gravity later on?
+
+00:06:59.940 --> 00:07:01.580
+No, and that's the beauty of it.
+
+00:07:02.201 --> 00:07:03.920
+Gravity is already inside.
+
+00:07:04.469 --> 00:07:07.860
+We've asked where we'd fall, and falling is gravity.
+
+00:07:08.639 --> 00:07:15.039
+So whatever ZEM and ZEV tell us, it's the pure push of the engine.
+
+00:07:15.809 --> 00:07:18.867
+If you add gravity once more, you count it twice.
+
+00:07:19.467 --> 00:07:22.584
+You know this kind of thinking from throwing a ball for a dog.
+
+00:07:23.257 --> 00:07:24.631
+You don't look where the dog is.
+
+00:07:25.217 --> 00:07:26.301
+You look where it will be.
+
+00:07:27.357 --> 00:07:31.137
+ZEM and ZEV look ahead in the same way.
+
+00:07:31.947 --> 00:07:34.207
+They don't ask where the lander is wrong now.
+
+00:07:35.477 --> 00:07:37.276
+They ask where it will be wrong.
+
+00:07:38.283 --> 00:07:41.243
+Two arrows hold everything that the engine still has to do.
+
+00:07:42.016 --> 00:07:48.116
+ZEM is the miss in the place, ZEV is the miss in the speed, if nobody does anything.
+
+00:07:48.595 --> 00:07:50.695
+And gravity is already inside both.
+
+00:07:52.764 --> 00:07:54.904
+Now we know what has to be corrected.
+
+00:07:55.574 --> 00:07:56.030
+But how?
+
+00:07:57.294 --> 00:08:01.274
+You could push hard at the beginning, and then again at the end.
+
+00:08:02.002 --> 00:08:03.282
+Or a bit all the time.
+
+00:08:03.854 --> 00:08:07.501
+How many ways are there that bring you to the target in sixty seconds?
+
+00:08:10.880 --> 00:08:12.120
+Infinitely many.
+
+00:08:12.880 --> 00:08:15.460
+That's the same as with the bike.
+
+00:08:16.176 --> 00:08:18.876
+There are many ways to brake, and all of them end at the line.
+
+00:08:19.400 --> 00:08:21.794
+So we need a rule that says which one is the best.
+
+00:08:22.330 --> 00:08:24.432
+We've got to give each way a price.
+
+00:08:25.107 --> 00:08:26.107
+Our price is this.
+
+00:08:26.857 --> 00:08:29.817
+We take the push at each moment, we square it,
+
+00:08:30.217 --> 00:08:32.817
+and we add it up over the whole flight.
+
+00:08:33.437 --> 00:08:36.057
+That's called the control effort, or the energy.
+
+00:08:36.917 --> 00:08:38.296
+The smaller, the better.
+
+00:08:39.090 --> 00:08:40.350
+Why the square?
+
+00:08:41.558 --> 00:08:45.678
+Let's take only one direction, up, and only three moments.
+
+00:08:46.420 --> 00:08:50.780
+In the first plan, the engine pushes with one, then with five, then with three.
+
+00:08:51.843 --> 00:08:55.203
+In the second plan, with two, with three, and with four.
+
+00:08:56.102 --> 00:08:57.242
+Which one do you like better?
+
+00:09:00.380 --> 00:09:01.760
+Both have a sum of nine.
+
+00:09:02.263 --> 00:09:04.683
+So both change the speed by the same amount.
+
+00:09:05.420 --> 00:09:07.140
+But look at the squares.
+
+00:09:08.080 --> 00:09:11.260
+One, twenty five, and nine, that's thirty five.
+
+00:09:11.840 --> 00:09:14.136
+The other one gives four, nine, and sixteen.
+
+00:09:14.803 --> 00:09:15.937
+That's only twenty nine.
+
+00:09:16.593 --> 00:09:18.593
+The square doesn't like peaks.
+
+00:09:19.363 --> 00:09:20.642
+It wants a calm engine.
+
+00:09:21.200 --> 00:09:23.440
+And do both plans end at the same place?
+
+00:09:24.340 --> 00:09:26.016
+For that, we need one more idea.
+
+00:09:26.742 --> 00:09:29.476
+An early push is worth more than a late one,
+
+00:09:29.816 --> 00:09:32.656
+because the speed that it gives has more time to work.
+
+00:09:33.219 --> 00:09:34.876
+You know that from the ascent.
+
+00:09:35.487 --> 00:09:36.247
+So let's count.
+
+00:09:36.694 --> 00:09:38.254
+After the last moment, we stop.
+
+00:09:38.705 --> 00:09:40.594
+The first one still has two steps to work.
+
+00:09:41.115 --> 00:09:42.564
+The second one has one step.
+
+00:09:43.075 --> 00:09:44.099
+The third one has none.
+
+00:09:44.665 --> 00:09:45.394
+First plan.
+
+00:09:45.945 --> 00:09:47.502
+Two times one, plus five.
+
+00:09:48.073 --> 00:09:48.662
+That's seven.
+
+00:09:49.393 --> 00:09:50.233
+Second plan.
+
+00:09:50.933 --> 00:09:52.354
+Two times two, plus three.
+
+00:09:53.031 --> 00:09:53.790
+Also seven.
+
+00:09:54.603 --> 00:09:57.803
+The same speed and the same place, but calmer.
+
+00:09:58.434 --> 00:10:01.294
+How did we get from the first plan to the second one?
+
+00:10:02.162 --> 00:10:05.714
+We took two away from the middle, and we gave one to each neighbour.
+
+00:10:06.414 --> 00:10:10.254
+Such a swap never changes the place, and it never changes the speed.
+
+00:10:10.755 --> 00:10:11.174
+It's free.
+
+00:10:12.227 --> 00:10:15.387
+So we may do it wherever we like, and as often as we like.
+
+00:10:16.144 --> 00:10:17.484
+So when are we done?
+
+00:10:18.544 --> 00:10:23.062
+What does a plan look like, when no swap can make it better any more?
+
+00:10:26.307 --> 00:10:28.027
+Two, three, four.
+
+00:10:28.947 --> 00:10:32.067
+The middle one is exactly the average of its neighbours.
+
+00:10:32.800 --> 00:10:34.480
+If it's higher, you take something away.
+
+00:10:35.421 --> 00:10:37.641
+If it's lower, you add something.
+
+00:10:38.311 --> 00:10:41.071
+And if that's true for every three moments in the flight,
+
+00:10:41.391 --> 00:10:43.231
+there's only one shape left.
+
+00:10:43.987 --> 00:10:44.967
+A straight line.
+
+00:10:45.574 --> 00:10:47.914
+That's the great result of this chapter.
+
+00:10:48.644 --> 00:10:52.284
+The push with the least effort changes like a straight line in time.
+
+00:10:53.187 --> 00:10:55.607
+For each direction, there's one line.
+
+00:10:56.274 --> 00:11:00.050
+It can start high and end low, or the other way round.
+
+00:11:00.983 --> 00:11:01.990
+But it never bends.
+
+00:11:02.660 --> 00:11:04.240
+And now the name of this lecture.
+
+00:11:04.850 --> 00:11:08.141
+If the acceleration is a straight line, the speed is a parabola,
+
+00:11:08.481 --> 00:11:10.741
+and the place has the time to the power of three.
+
+00:11:11.580 --> 00:11:13.940
+That's a polynomial with four numbers.
+
+00:11:14.687 --> 00:11:15.947
+And we have four conditions.
+
+00:11:16.520 --> 00:11:20.201
+The place and the speed now, and the place and the speed at the end.
+
+00:11:20.694 --> 00:11:21.354
+Four for four.
+
+00:11:22.220 --> 00:11:24.840
+So there's exactly one solution.
+
+00:11:25.416 --> 00:11:26.457
+Here's our example.
+
+00:11:27.240 --> 00:11:30.459
+One line for the push to the side, one line for the push up,
+
+00:11:31.079 --> 00:11:32.679
+and the way that comes out of it.
+
+00:11:33.390 --> 00:11:37.170
+The lander comes down along this way, it gets slower and slower,
+
+00:11:37.310 --> 00:11:40.810
+and it arrives at zero, zero, with a speed of zero.
+
+00:11:41.857 --> 00:11:45.577
+The gentlest way to the target has a push that changes like a straight line.
+
+00:11:46.253 --> 00:11:50.697
+For each direction, two conditions now and two conditions at the end
+
+00:11:50.817 --> 00:11:51.877
+fix it completely.
+
+00:11:53.867 --> 00:11:56.167
+The computer doesn't need the whole line.
+
+00:11:56.697 --> 00:11:58.493
+It only needs the push for right now.
+
+00:11:59.357 --> 00:12:02.457
+So let's ask which push that is, for a given miss.
+
+00:12:03.330 --> 00:12:04.890
+Let's think about the time first.
+
+00:12:05.310 --> 00:12:07.126
+You miss the target by one hundred metres.
+
+00:12:07.830 --> 00:12:10.770
+Once, you have ten seconds to correct it.
+
+00:12:11.330 --> 00:12:13.253
+And once, you only have five.
+
+00:12:13.860 --> 00:12:17.320
+How much harder do you have to push in the second case?
+
+00:12:20.367 --> 00:12:21.319
+Twice as hard?
+
+00:12:22.380 --> 00:12:23.760
+No, four times.
+
+00:12:24.297 --> 00:12:27.792
+The way that you gain with a push grows with the time squared.
+
+00:12:28.297 --> 00:12:29.406
+You know that from falling.
+
+00:12:29.897 --> 00:12:32.610
+With half the time, you only get a quarter of the way.
+
+00:12:33.292 --> 00:12:37.349
+So for the miss in the place, we divide by the time to go squared.
+
+00:12:37.916 --> 00:12:40.576
+And for the miss in the speed, it's simpler.
+
+00:12:41.318 --> 00:12:43.998
+Speed grows with the time itself.
+
+00:12:44.535 --> 00:12:46.518
+Half the time, twice the push.
+
+00:12:47.275 --> 00:12:49.975
+So here, we only divide by the time to go.
+
+00:12:50.760 --> 00:12:51.780
+Now we put it together.
+
+00:12:52.350 --> 00:12:57.635
+The push is a number, k one, times ZEM, divided by the time to go squared.
+
+00:12:58.130 --> 00:13:02.722
+Plus another number, k two, times ZEV, divided by the time to go.
+
+00:13:03.380 --> 00:13:04.178
+That's the whole law.
+
+00:13:04.918 --> 00:13:06.898
+One line, for each direction.
+
+00:13:07.587 --> 00:13:09.107
+You can check it with the units.
+
+00:13:09.887 --> 00:13:13.287
+Metres, divided by seconds squared, that's an acceleration.
+
+00:13:14.057 --> 00:13:17.737
+Metres per second, divided by seconds, that's an acceleration, too.
+
+00:13:18.597 --> 00:13:21.097
+So k one and k two have no units.
+
+00:13:21.927 --> 00:13:26.027
+They're plain numbers, and they're the same for every lander and every moon.
+
+00:13:26.757 --> 00:13:28.037
+And which numbers are they?
+
+00:13:28.963 --> 00:13:29.643
+That's yours.
+
+00:13:30.297 --> 00:13:33.249
+It's derivation D three, on paper.
+
+00:13:34.084 --> 00:13:38.644
+You take the straight line, and you let it repair ZEM and ZEV.
+
+00:13:39.567 --> 00:13:42.947
+But I'll give you a test that your answer has to pass.
+
+00:13:43.877 --> 00:13:48.517
+The lander stands still, exactly on the target, and gravity is switched off.
+
+00:13:49.288 --> 00:13:50.388
+What should the law say?
+
+00:13:53.607 --> 00:13:54.007
+Nothing.
+
+00:13:54.737 --> 00:13:56.413
+The push has to be zero.
+
+00:13:57.177 --> 00:14:01.750
+And it is, because ZEM is zero, and ZEV is zero.
+
+00:14:02.555 --> 00:14:04.250
+It works the other way round, too.
+
+00:14:05.092 --> 00:14:09.972
+If the push is zero although you're not going to arrive, something is wrong.
+
+00:14:10.627 --> 00:14:12.827
+This law is called E guidance.
+
+00:14:13.367 --> 00:14:17.445
+It was published in nineteen sixty four, in the middle of the preparations
+
+00:14:17.445 --> 00:14:18.105
+for the Moon.
+
+00:14:18.668 --> 00:14:22.645
+And it's still a good first choice, because you can calculate it in no time,
+
+00:14:22.905 --> 00:14:24.725
+and you understand every piece of it.
+
+00:14:25.437 --> 00:14:27.337
+But be careful with one word.
+
+00:14:27.997 --> 00:14:29.957
+We've found the least effort.
+
+00:14:30.787 --> 00:14:32.607
+Is that the same as the least fuel?
+
+00:14:35.680 --> 00:14:35.860
+No.
+
+00:14:36.800 --> 00:14:38.500
+Think of the two plans from before.
+
+00:14:39.651 --> 00:14:43.091
+One, five, three, and two, three, four.
+
+00:14:44.010 --> 00:14:47.630
+The sum is nine both times, so they need the same delta v.
+
+00:14:48.480 --> 00:14:49.791
+For the fuel, they're equal.
+
+00:14:50.771 --> 00:14:52.351
+Only the square sees a difference.
+
+00:14:53.189 --> 00:14:55.589
+So this law isn't the best one for the fuel.
+
+00:14:56.319 --> 00:14:58.886
+But it's quite close, and that's why people like it.
+
+00:14:59.904 --> 00:15:04.404
+The push for right now is ZEM divided by the time to go squared,
+
+00:15:04.664 --> 00:15:09.564
+plus ZEV divided by the time to go, each with its own fixed number.
+
+00:15:10.334 --> 00:15:12.754
+It gives the least effort, not the least fuel.
+
+00:15:14.846 --> 00:15:16.586
+We can use this law in two ways.
+
+00:15:17.166 --> 00:15:17.802
+The first way.
+
+00:15:18.596 --> 00:15:21.896
+We calculate the whole straight line once, at the start,
+
+00:15:22.216 --> 00:15:23.496
+and then we just play it back.
+
+00:15:24.146 --> 00:15:24.905
+That's the plan.
+
+00:15:25.442 --> 00:15:26.122
+The second way.
+
+00:15:26.876 --> 00:15:30.796
+We calculate the push again at each moment, with the place and the speed
+
+00:15:30.736 --> 00:15:31.596
+that we have then.
+
+00:15:32.356 --> 00:15:34.616
+Suppose that nothing goes wrong.
+
+00:15:35.278 --> 00:15:37.638
+The lander is exactly on the plan.
+
+00:15:38.376 --> 00:15:41.796
+Now we calculate again, in the middle of the flight.
+
+00:15:42.517 --> 00:15:45.397
+Do we get the same push as in the plan, or a different one?
+
+00:15:48.493 --> 00:15:50.173
+Think of a trip by train.
+
+00:15:50.753 --> 00:15:55.332
+You've found the best way from Berlin to Rome, and it goes through Munich.
+
+00:15:56.043 --> 00:15:58.463
+Now you're in Munich, and you ask again.
+
+00:15:59.234 --> 00:16:02.354
+The best way from here is simply the rest of your old way.
+
+00:16:03.317 --> 00:16:06.674
+If there was a better one, you'd have taken it from the start.
+
+00:16:07.273 --> 00:16:09.393
+It's the same for the lander.
+
+00:16:10.403 --> 00:16:13.012
+The rest of the best way is the best way for the rest.
+
+00:16:13.453 --> 00:16:15.806
+So on the plan, both give the same push.
+
+00:16:16.433 --> 00:16:17.304
+You can see it here.
+
+00:16:18.003 --> 00:16:20.980
+The points are calculated again and again during the flight,
+
+00:16:21.360 --> 00:16:23.900
+and they lie exactly on the line.
+
+00:16:24.453 --> 00:16:27.007
+In the notebook, you'll check it with your own code.
+
+00:16:27.683 --> 00:16:30.683
+So why should we calculate again, if nothing changes?
+
+00:16:31.763 --> 00:16:34.644
+Because in reality, something always changes.
+
+00:16:35.433 --> 00:16:36.353
+Let's test it.
+
+00:16:37.083 --> 00:16:42.262
+After twenty seconds, something gives our lander five metres per second to the side.
+
+00:16:42.895 --> 00:16:44.002
+It's now a bit too slow.
+
+00:16:44.752 --> 00:16:46.102
+We just play back the plan.
+
+00:16:46.626 --> 00:16:47.301
+What happens?
+
+00:16:50.446 --> 00:16:52.106
+The plan doesn't know about it.
+
+00:16:52.756 --> 00:16:56.676
+The lander carries this error along, for the forty seconds that are left.
+
+00:16:57.266 --> 00:16:59.783
+Five times forty, that's two hundred metres.
+
+00:17:00.298 --> 00:17:02.998
+So it comes down two hundred metres before the target,
+
+00:17:03.358 --> 00:17:06.738
+and it still slides over the ground with five metres per second.
+
+00:17:07.246 --> 00:17:08.199
+It would tip over.
+
+00:17:08.920 --> 00:17:10.260
+Now the same thing with the law.
+
+00:17:10.970 --> 00:17:15.342
+It calculates again, and it sees a new ZEM and a new ZEV.
+
+00:17:16.180 --> 00:17:18.617
+It doesn't ask where the error comes from.
+
+00:17:19.320 --> 00:17:22.543
+It just makes a new best way, from here to the target.
+
+00:17:23.260 --> 00:17:26.220
+And it lands exactly at zero, zero.
+
+00:17:27.263 --> 00:17:29.083
+That's called explicit guidance.
+
+00:17:29.471 --> 00:17:32.763
+The target is in the calculation, every single time.
+
+00:17:33.466 --> 00:17:35.646
+But this strength has a price.
+
+00:17:36.650 --> 00:17:39.730
+Look at the time to go, down there in the fraction.
+
+00:17:40.506 --> 00:17:45.606
+Take the same small miss once with sixty seconds to go, and once with six.
+
+00:17:46.336 --> 00:17:48.251
+The time is ten times shorter.
+
+00:17:49.086 --> 00:17:51.646
+So the push for it is one hundred times larger.
+
+00:17:52.493 --> 00:17:54.213
+You know that from parking a car.
+
+00:17:55.013 --> 00:17:59.593
+If you see early that you're too far to the left, a small turn is enough.
+
+00:18:00.365 --> 00:18:04.285
+If you see it in the last metre, you turn the wheel like crazy.
+
+00:18:04.838 --> 00:18:09.077
+And if the sensor is wrong by a few metres, the engine jumps for nothing.
+
+00:18:09.803 --> 00:18:10.843
+And what happens at zero?
+
+00:18:11.743 --> 00:18:14.440
+We divide by zero, and the push gets infinite.
+
+00:18:15.017 --> 00:18:19.900
+So what do you do with a law that goes crazy exactly at the moment of the landing?
+
+00:18:22.940 --> 00:18:24.640
+You stop using it in time.
+
+00:18:25.306 --> 00:18:28.046
+Apollo did that when ten seconds were left.
+
+00:18:28.760 --> 00:18:30.880
+Then a simpler rule took over.
+
+00:18:31.609 --> 00:18:33.729
+It didn't care about the place any more.
+
+00:18:34.580 --> 00:18:35.798
+It only held the speed.
+
+00:18:36.382 --> 00:18:39.098
+Straight down, with three feet per second.
+
+00:18:40.012 --> 00:18:42.986
+That's about ninety centimetres, like a slow walk.
+
+00:18:44.043 --> 00:18:47.203
+On the plan, the law gives the same push as the plan.
+
+00:18:47.873 --> 00:18:50.173
+Off the plan, it finds a new way.
+
+00:18:51.083 --> 00:18:54.190
+But close to the ground, small errors make large pushes.
+
+00:18:55.142 --> 00:18:57.902
+So you hand over before the time runs out.
+
+00:18:59.940 --> 00:19:02.060
+Let's look at the end of our example once more.
+
+00:19:02.748 --> 00:19:05.520
+We arrive at the right place, with the right speed.
+
+00:19:06.428 --> 00:19:07.975
+But how does the lander stand?
+
+00:19:08.433 --> 00:19:11.573
+The engine sits at the bottom, and it pushes along the body.
+
+00:19:12.393 --> 00:19:15.313
+So the lander always points in the direction of the push.
+
+00:19:16.143 --> 00:19:18.616
+In our example, the last push isn't straight up.
+
+00:19:19.003 --> 00:19:21.048
+It leans by twenty six degrees.
+
+00:19:21.649 --> 00:19:23.509
+That isn't how you want to touch the ground.
+
+00:19:24.216 --> 00:19:26.833
+Couldn't we just ask for an upright landing?
+
+00:19:27.916 --> 00:19:30.836
+Think of the straight line, and of the four conditions.
+
+00:19:31.547 --> 00:19:34.027
+Is there something left that we can still choose?
+
+00:19:37.213 --> 00:19:37.333
+No.
+
+00:19:38.003 --> 00:19:40.328
+The place and the speed have used up everything.
+
+00:19:40.843 --> 00:19:42.698
+The last push is whatever comes out.
+
+00:19:43.383 --> 00:19:47.903
+The engineers of Apollo didn't like that, and not only because of the ground.
+
+00:19:48.493 --> 00:19:50.833
+They had a crew, and the crew had a window.
+
+00:19:51.643 --> 00:19:55.703
+In the last few kilometres, the two should see the place where they were
+
+00:19:55.723 --> 00:19:56.703
+going to land.
+
+00:19:57.293 --> 00:19:58.765
+But the window looks forward.
+
+00:19:59.283 --> 00:20:02.860
+If the lander lies on its back to brake, you see only the sky.
+
+00:20:03.593 --> 00:20:05.511
+So the ship has to stand up in time.
+
+00:20:06.073 --> 00:20:08.013
+So they added one more wish.
+
+00:20:08.690 --> 00:20:13.110
+Not only the place and the speed at the end, but also the acceleration at the end.
+
+00:20:13.628 --> 00:20:17.070
+And with the acceleration, you choose the direction of the engine,
+
+00:20:17.170 --> 00:20:18.630
+and so the attitude of the ship.
+
+00:20:19.370 --> 00:20:20.890
+Now we have five conditions.
+
+00:20:21.690 --> 00:20:23.710
+A straight line has room for four.
+
+00:20:24.540 --> 00:20:26.402
+What kind of curve do you need for the push?
+
+00:20:29.553 --> 00:20:31.073
+One that can bend once.
+
+00:20:31.753 --> 00:20:32.333
+A parabola.
+
+00:20:33.148 --> 00:20:35.968
+That's why it's called quadratic guidance.
+
+00:20:36.883 --> 00:20:39.323
+The place then has the time to the power of four,
+
+00:20:39.743 --> 00:20:41.883
+and that's five numbers for five conditions.
+
+00:20:42.408 --> 00:20:43.987
+The law still fits in one line.
+
+00:20:44.572 --> 00:20:47.452
+It's derivation D four, and it's yours again.
+
+00:20:48.000 --> 00:20:50.080
+Here's our example with this law.
+
+00:20:50.947 --> 00:20:55.527
+At the end, the push should point straight up, a little stronger than gravity.
+
+00:20:56.424 --> 00:20:58.164
+Now the lander arrives upright.
+
+00:20:58.940 --> 00:21:01.100
+And it costs almost nothing.
+
+00:21:01.810 --> 00:21:05.150
+One hundred fifty three metres per second, instead of one hundred fifty.
+
+00:21:05.700 --> 00:21:09.797
+Apollo used the same law twice, with different targets.
+
+00:21:10.530 --> 00:21:14.163
+In the first phase, the ship brakes, and it only has to save fuel.
+
+00:21:14.824 --> 00:21:18.943
+When this phase has sixty seconds left, the computer switches to the targets
+
+00:21:18.903 --> 00:21:19.943
+of the second phase.
+
+00:21:20.484 --> 00:21:22.699
+That's the approach, and now the crew can see.
+
+00:21:23.464 --> 00:21:26.364
+The third phase is the last piece, straight down.
+
+00:21:27.093 --> 00:21:30.053
+And that brings us back to our two people.
+
+00:21:30.803 --> 00:21:34.422
+The computer flew them down, but the ground ahead was rough.
+
+00:21:35.083 --> 00:21:39.923
+So at a height of about one hundred and twenty metres, the commander took over,
+
+00:21:40.103 --> 00:21:42.843
+and flew on by hand to a better spot.
+
+00:21:43.543 --> 00:21:46.477
+When they landed, there was fuel for less than a minute.
+
+00:21:47.243 --> 00:21:49.303
+A guidance law brings you to the target.
+
+00:21:50.103 --> 00:21:53.223
+Whether it's a good target, that's a different question.
+
+00:21:53.793 --> 00:21:58.007
+If you also choose the last acceleration, you choose how the ship stands,
+
+00:21:58.607 --> 00:21:59.907
+and what the crew can see.
+
+00:22:01.940 --> 00:22:03.220
+One number is still open.
+
+00:22:03.790 --> 00:22:05.568
+We've simply said sixty seconds.
+
+00:22:06.130 --> 00:22:07.409
+But nobody gave us that.
+
+00:22:07.920 --> 00:22:09.888
+Who decides how long the landing takes?
+
+00:22:10.730 --> 00:22:11.630
+Let's just try.
+
+00:22:12.640 --> 00:22:15.260
+The fuel is expensive, so maybe we should hurry.
+
+00:22:16.020 --> 00:22:18.356
+What happens if we take only thirty seconds?
+
+00:22:21.473 --> 00:22:25.293
+Then the engine has to push with thirteen metres per second squared.
+
+00:22:26.073 --> 00:22:28.628
+That's eight times as strong as gravity on the Moon.
+
+00:22:29.238 --> 00:22:30.878
+Our engine can only do five.
+
+00:22:31.388 --> 00:22:32.037
+You've seen why.
+
+00:22:32.821 --> 00:22:34.738
+Half the time means a much stronger push.
+
+00:22:35.537 --> 00:22:37.077
+So we take our time.
+
+00:22:37.607 --> 00:22:38.886
+Two minutes, or three.
+
+00:22:39.569 --> 00:22:41.809
+Nice and slow, with a weak engine.
+
+00:22:42.437 --> 00:22:43.328
+Is that a good idea?
+
+00:22:46.520 --> 00:22:50.080
+Take a heavy shopping bag, and hold it with your arm stretched out.
+
+00:22:50.800 --> 00:22:52.700
+You don't move at all.
+
+00:22:53.570 --> 00:22:55.252
+But after a minute, it hurts.
+
+00:22:56.072 --> 00:22:58.352
+A lander that hangs in the air is like that.
+
+00:22:59.160 --> 00:23:02.880
+It gets nowhere, but the engine has to carry it all the time.
+
+00:23:03.360 --> 00:23:05.400
+We measure that with delta v.
+
+00:23:06.170 --> 00:23:10.621
+You take the strength of the push at each moment, and you add it up over the time.
+
+00:23:11.321 --> 00:23:14.462
+And if you just hang there, the strength is exactly g.
+
+00:23:15.212 --> 00:23:18.581
+So each second costs you one point six metres per second.
+
+00:23:19.345 --> 00:23:19.922
+For nothing.
+
+00:23:20.487 --> 00:23:23.427
+Now let's calculate the whole landing for different times.
+
+00:23:24.257 --> 00:23:27.897
+Thirty seconds, that's one hundred sixty six metres per second.
+
+00:23:28.617 --> 00:23:31.637
+Our sixty seconds, that's one hundred fifty.
+
+00:23:32.407 --> 00:23:35.067
+And ninety seconds, one hundred ninety seven.
+
+00:23:35.857 --> 00:23:39.490
+So it's expensive on both sides, and there's a valley in between.
+
+00:23:40.067 --> 00:23:43.387
+The bottom of the valley is at about forty three seconds.
+
+00:23:44.207 --> 00:23:46.927
+There, the landing costs one hundred thirty.
+
+00:23:47.677 --> 00:23:49.417
+But we're not done.
+
+00:23:50.197 --> 00:23:54.337
+For forty three seconds, the engine would have to push with almost six.
+
+00:23:55.250 --> 00:23:56.750
+And we only have five.
+
+00:23:57.423 --> 00:23:59.403
+So what do you take now?
+
+00:24:02.633 --> 00:24:04.973
+You go to the right, until the engine can do it.
+
+00:24:05.503 --> 00:24:07.143
+That's at about forty seven seconds.
+
+00:24:07.903 --> 00:24:09.883
+It costs one hundred thirty three.
+
+00:24:10.752 --> 00:24:12.492
+Only three more than the best one.
+
+00:24:12.993 --> 00:24:15.404
+And seventeen less than our sixty seconds.
+
+00:24:15.953 --> 00:24:17.132
+We were a bit too lazy.
+
+00:24:17.733 --> 00:24:19.333
+Two tips for your own search.
+
+00:24:20.182 --> 00:24:24.173
+First, the limit has to hold for the whole flight, not only at the start.
+
+00:24:24.713 --> 00:24:29.253
+And second, when you add up the push, take its strength first, and then add.
+
+00:24:30.165 --> 00:24:33.605
+If you add up the directions, a push to the left and a push to the right
+
+00:24:33.625 --> 00:24:34.525
+cancel each other.
+
+00:24:35.146 --> 00:24:36.486
+In the tank, they don't.
+
+00:24:37.073 --> 00:24:38.293
+Others do it differently.
+
+00:24:38.863 --> 00:24:41.615
+You can solve one equation for the time at the start,
+
+00:24:41.935 --> 00:24:44.015
+and from then on you only count down.
+
+00:24:44.842 --> 00:24:47.862
+Or you try many landings in the computer before the flight,
+
+00:24:48.162 --> 00:24:50.002
+and you load the best time on board.
+
+00:24:50.777 --> 00:24:53.477
+Too short, and the engine is too weak.
+
+00:24:54.167 --> 00:24:56.467
+Too long, and you pay for hanging in the air.
+
+00:24:57.147 --> 00:25:01.500
+So calculate the cost for many times, throw out the ones that the engine cannot do,
+
+00:25:01.860 --> 00:25:03.040
+and take the cheapest.
+
+00:25:05.033 --> 00:25:05.473
+What stays?
+
+00:25:06.453 --> 00:25:08.823
+First ask what happens if you do nothing.
+
+00:25:09.410 --> 00:25:14.910
+ZEM and ZEV tell you how much you'd miss, in the place and in the speed.
+
+00:25:15.563 --> 00:25:17.783
+And gravity is already inside.
+
+00:25:18.333 --> 00:25:21.593
+The push with the least effort is a straight line in time.
+
+00:25:22.259 --> 00:25:26.199
+If it isn't straight, you can take something from the middle and give it to the
+
+00:25:26.159 --> 00:25:27.499
+neighbours, and it gets better.
+
+00:25:28.623 --> 00:25:30.883
+And the push for now is one line.
+
+00:25:31.613 --> 00:25:35.613
+ZEM over the time to go squared, ZEV over the time to go.
+
+00:25:36.493 --> 00:25:40.109
+Calculate it again and again, and errors on the way disappear.
+
+00:25:41.220 --> 00:25:46.040
+Apollo also chose the last acceleration, so that the ship stood upright and
+
+00:25:45.960 --> 00:25:46.620
+the crew could see.
+
+00:25:47.220 --> 00:25:48.713
+And the time, you search.
+
+00:25:49.336 --> 00:25:50.996
+Not too short, and not too long.
+
+00:25:51.607 --> 00:25:53.947
+In the notebook, you'll land your own ship,
+
+00:25:54.087 --> 00:25:57.527
+and you'll disturb it with an engine that isn't quite right.
+
+00:25:58.050 --> 00:25:59.570
+Watch the last seconds there.
+
+00:26:00.350 --> 00:26:03.111
+On paper, there are D three and D four.
+
+00:26:03.893 --> 00:26:05.753
+But did you notice something?
+
+00:26:06.633 --> 00:26:10.213
+We had to check the limit of the engine by hand, after the calculation.
+
+00:26:11.002 --> 00:26:13.303
+The law itself knows nothing about it.
+
+00:26:14.152 --> 00:26:17.393
+It doesn't know that an engine cannot push as weakly as you like.
+
+00:26:17.934 --> 00:26:19.494
+It doesn't know that there's a mountain.
+
+00:26:20.212 --> 00:26:21.752
+And it doesn't save fuel.
+
+00:26:22.602 --> 00:26:27.322
+Can we put all of that into the calculation, and still be sure to find the best way?
+
+00:26:28.572 --> 00:26:29.444
+That's the next lecture.
+
+00:26:30.022 --> 00:26:30.503
+See you there.

@@ -181,7 +181,8 @@ def _handlers(base_url: str):
             base = url_path_join(self.base_url, "gnclab", "lectures", "files") + "/"
             try:
                 data = await tornado.ioloop.IOLoop.current().run_in_executor(
-                    None, lectures.details, lecture_id, base)
+                    None, lectures.details, lecture_id, base,
+                    url_path_join(self.base_url, "gnclab", "static") + "/")
             except lectures.UnknownLecture as exc:
                 raise tornado.web.HTTPError(404, str(exc)) from None
             except Exception as exc:  # offline and nothing cached
@@ -208,14 +209,14 @@ def _handlers(base_url: str):
                 raise tornado.web.HTTPError(404, str(exc)) from None
 
     class LectureFiles(tornado.web.StaticFileHandler):
-        """Downloaded videos and the cached subtitles (byte ranges for seeking)."""
+        """Videos and subtitles from the clone or the offline copies (byte ranges for seeking)."""
 
         @classmethod
         def get_absolute_path(cls, root, path):
-            return super().get_absolute_path(str(lectures.folder()), path)
+            return super().get_absolute_path(str(lectures.file_folder(path)), path)
 
         def validate_absolute_path(self, root, absolute_path):
-            return super().validate_absolute_path(str(lectures.folder()), absolute_path)
+            return super().validate_absolute_path(str(Path(absolute_path).parent), absolute_path)
 
     class LessonsHandler(APIHandler):
         @tornado.web.authenticated

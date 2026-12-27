@@ -164,6 +164,14 @@ def test_crash_in_one_check_keeps_the_other_results(grader, capsys):
     assert _recorded()["passed"] == 2 and _recorded()["total"] == 4
 
 
+def test_files_next_to_the_course_folder_do_not_matter(grader, tmp_path):
+    """pytest must not look into the folders above the course: other programs
+    use them (a file that vanished from there stopped a check on Windows)."""
+    (tmp_path / "conftest.py").write_text('raise RuntimeError("not part of the course")\n')
+    grader(GOOD)
+    assert [r["ok"] for r in grading.run(LESSON)] == [True, False]
+
+
 def test_run_returns_results(grader):
     grader(GOOD)
     results = grading.run(LESSON)

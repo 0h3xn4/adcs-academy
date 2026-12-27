@@ -6,7 +6,7 @@ Choose **one** way. You can change later: the course is the same.
 | --- | --- | --- |
 | [A. Desktop app](#a-desktop-app-windows-or-linux) | you have Windows 10/11 or Linux. **Best for most people.** | 200 MB (Windows), 420 MB (Linux) |
 | [B. Phone app](#b-phone-app-android) | you have Android 7 or newer | 1.5 GB, all videos inside |
-| [C. Python and git](#c-python-and-git) | you like the terminal, or want to build the drone | about 1 GB |
+| [C. Python and git](#c-python-and-git) | you like the terminal, or want to build the drone | about 4 GB, all videos inside ([1 GB without them](setup-details.md#get-the-course-without-the-videos)) |
 | [D. Printable textbook](#d-printable-textbook) | you want to read on paper | 7 MB |
 
 There is no version for macOS or iPhone. You can still read the
@@ -19,7 +19,7 @@ There is no version for macOS or iPhone. You can still read the
 Everything is inside: Python, the notebooks, the C compiler and the course.
 You need no terminal and no git.
 
-1. Open the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest).
+1. Open the [latest release](https://github.com/0h3xn4/adcs-academy/releases/latest).
    Scroll down to **Assets** and download one file:
 
    | Your computer | File that ends in |
@@ -52,7 +52,7 @@ ADCS Academy is the whole course as an offline app: lessons, videos,
 practice, code exercises and exams. Only the drone work needs a computer.
 
 1. On the phone, open the
-   [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest).
+   [latest release](https://github.com/0h3xn4/adcs-academy/releases/latest).
    Under **Assets**, download `ADCS-Academy.apk`. It is about 1.5 GB, so use
    Wi-Fi. The phone needs free space for the file and for the installed app.
 2. Open the file. Android asks if your browser or file manager may install
@@ -105,11 +105,14 @@ About one hour from nothing to your first green check.
 ### Step 2: get the course
 
 ```bash
-git clone https://github.com/0h3xn4/adcs-gnc-self-study.git
-cd adcs-gnc-self-study
+git clone https://github.com/0h3xn4/adcs-academy.git
+cd adcs-academy
 git config --global user.name "Your Name"         # once per computer
 git config --global user.email "you@example.com"  # once per computer
 ```
+
+The clone holds all lecture videos (1.5 GB), so it takes a few minutes. You can
+also [leave the videos out](setup-details.md#get-the-course-without-the-videos).
 
 git needs a name and an e-mail to save your work. They stay in your local
 settings, and git writes them into each commit that you make.
@@ -164,7 +167,7 @@ All commands: [commands.md](commands.md).
 
 All lessons as a book, with figures, exercises and a contents list. It is
 ready to print on A4. Download it from the
-[latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest):
+[latest release](https://github.com/0h3xn4/adcs-academy/releases/latest):
 
 - `ADCS-GNC-Textbook.pdf`: the book.
 - `ADCS-GNC-Textbook-Answers.pdf`: the answers, in a separate file so that
@@ -250,5 +253,5 @@ gnclab lessons
 | `math.h: No such file or directory` in Module 10 | `sudo apt install build-essential` |
 | No browser opens (WSL, remote computer) | Copy the address that `gnclab app` prints (`http://localhost:...`) into your browser. |
 
-Something else? [Open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+Something else? [Open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose)
 and paste the message that you see.

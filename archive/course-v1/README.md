@@ -24,7 +24,7 @@ derivation, is done solo, so the skill is actually yours by the end.
 
 ## What this repo is (and isn't)
 
-| | this repo (`adcs-gnc-self-study`) | `cubesat-gnc-testbed` |
+| | this repo (`adcs-academy`) | `cubesat-gnc-testbed` |
 | --- | --- | --- |
 | Contains | assignments, progress, devlog, schedule | simulation, firmware, tests, hardware results — **the actual work** |
 | Technical code | ❌ never | ✅ this is where it all happens |

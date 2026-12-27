@@ -1,0 +1,1270 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:05.480
+Here is a small story about two satellites called Landsat four and Landsat six.
+
+00:00:06.256 --> 00:00:10.636
+Somebody computed their path around the Earth, once with a time step of one minute,
+
+00:00:10.716 --> 00:00:12.976
+and once with a time step of three minutes.
+
+00:00:13.723 --> 00:00:15.163
+The physics was the same.
+
+00:00:15.751 --> 00:00:17.283
+Only the step was different.
+
+00:00:17.807 --> 00:00:21.687
+With one minute, the result was wrong by about forty seven metres.
+
+00:00:22.547 --> 00:00:25.967
+With three minutes, it was wrong by more than nine hundred metres.
+
+00:00:26.897 --> 00:00:30.497
+A step that is three times longer made the error twenty times larger.
+
+00:00:31.387 --> 00:00:34.329
+And the program with the bad step didn't complain.
+
+00:00:34.862 --> 00:00:38.090
+It printed its numbers with just as many digits as the good one.
+
+00:00:38.823 --> 00:00:43.643
+So how do you know whether you can trust a number that comes out of your simulator?
+
+00:00:44.763 --> 00:00:48.423
+In real life, nobody gives you the correct answer to compare with.
+
+00:00:51.367 --> 00:00:53.267
+That's the first half of today's lesson.
+
+00:00:53.967 --> 00:00:57.407
+We build the complete simulator, attitude and rate together.
+
+00:00:58.297 --> 00:01:03.117
+We choose the time step, and we learn three ways to find out if the result is good.
+
+00:01:03.707 --> 00:01:05.507
+None of them needs the correct answer.
+
+00:01:06.133 --> 00:01:08.233
+The second half is about a real torque.
+
+00:01:08.862 --> 00:01:13.242
+In nineteen sixty three, a small navigation satellite, one of the Transit series,
+
+00:01:13.582 --> 00:01:15.662
+unfolded a long boom in orbit.
+
+00:01:16.203 --> 00:01:20.323
+And from then on, it kept one side towards the Earth, without any fuel.
+
+00:01:21.137 --> 00:01:25.422
+It only used gravity, and it was the first satellite that managed to do that.
+
+00:01:26.327 --> 00:01:30.439
+We'll see how it works, because the same torque acts on every satellite,
+
+00:01:30.519 --> 00:01:31.819
+whether you want it or not.
+
+00:01:33.874 --> 00:01:37.374
+From before, you need the equation for the quaternion from Module one,
+
+00:01:37.854 --> 00:01:40.934
+and Euler's equations from lesson two of this module.
+
+00:01:41.844 --> 00:01:46.077
+And you know the Runge Kutta method, which looks four times at the slope before it
+
+00:01:46.037 --> 00:01:47.117
+takes one step.
+
+00:01:49.136 --> 00:01:52.096
+By the end, you will be able to do four things.
+
+00:01:52.757 --> 00:01:55.536
+Put attitude and rate into one simulation.
+
+00:01:56.267 --> 00:01:58.936
+Choose a time step, and prove that it's small enough.
+
+00:01:59.732 --> 00:02:02.232
+Use the angular momentum as a free health check.
+
+00:02:02.794 --> 00:02:07.374
+And compute the torque of gravity, and say in which position a satellite
+
+00:02:07.334 --> 00:02:08.194
+comes to rest.
+
+00:02:10.200 --> 00:02:13.520
+In Module one, the turning rate came from outside.
+
+00:02:14.200 --> 00:02:17.520
+You had a list of rates, and you computed the attitude.
+
+00:02:18.190 --> 00:02:21.163
+In this module, we got an equation for the rate itself.
+
+00:02:21.570 --> 00:02:23.033
+So now we have two equations.
+
+00:02:23.590 --> 00:02:26.028
+One for the attitude, and one for the rate.
+
+00:02:26.770 --> 00:02:28.710
+Could we do this one after the other?
+
+00:02:29.830 --> 00:02:33.530
+First compute all the rates for the whole hour, and then the attitude?
+
+00:02:36.573 --> 00:02:37.773
+In general, no.
+
+00:02:38.763 --> 00:02:40.623
+The rate changes the attitude.
+
+00:02:41.343 --> 00:02:43.483
+But the attitude can change the torque.
+
+00:02:44.143 --> 00:02:46.423
+Think of sunlight that falls on a solar panel.
+
+00:02:47.183 --> 00:02:50.142
+How hard it pushes depends on how the satellite is turned.
+
+00:02:50.653 --> 00:02:52.305
+And the torque changes the rate.
+
+00:02:52.853 --> 00:02:54.999
+So it's a circle, and you can't cut it open.
+
+00:02:55.703 --> 00:02:58.703
+You have to go through it together, step by step.
+
+00:02:59.286 --> 00:03:02.346
+So we put everything into one list of seven numbers.
+
+00:03:03.076 --> 00:03:06.256
+Four for the quaternion, and three for the rate.
+
+00:03:06.976 --> 00:03:08.542
+This list is called the state.
+
+00:03:09.339 --> 00:03:12.079
+If you know the state now, and you know the torque,
+
+00:03:12.359 --> 00:03:14.199
+then you know everything that will happen.
+
+00:03:14.785 --> 00:03:16.879
+You don't need to know anything about the past.
+
+00:03:17.333 --> 00:03:18.933
+The next thing is one function.
+
+00:03:19.493 --> 00:03:23.535
+It takes the state, and it gives back the rate of change of every one of
+
+00:03:23.475 --> 00:03:24.475
+the seven numbers.
+
+00:03:25.083 --> 00:03:27.943
+The first four come from the equation of Module one.
+
+00:03:28.523 --> 00:03:31.201
+One half, times omega, times q.
+
+00:03:32.033 --> 00:03:34.573
+The last three come from Euler's equations.
+
+00:03:35.321 --> 00:03:40.021
+The torque, minus omega cross H, and then we solve with the inertia.
+
+00:03:40.673 --> 00:03:42.053
+Let's put in some numbers.
+
+00:03:42.796 --> 00:03:44.965
+The moments are ten, fifteen and twenty.
+
+00:03:45.656 --> 00:03:50.316
+The satellite starts lined up with the reference, and the rates are zero point four,
+
+00:03:51.256 --> 00:03:54.636
+zero point zero five, and minus zero point three.
+
+00:03:55.396 --> 00:03:59.654
+Then the first three numbers of the quaternion change with half of these rates.
+
+00:04:00.486 --> 00:04:05.806
+Zero point two, zero point zero two five, and minus zero point one five.
+
+00:04:06.406 --> 00:04:09.053
+The fourth one doesn't change at this moment.
+
+00:04:09.620 --> 00:04:10.320
+And the rates?
+
+00:04:11.530 --> 00:04:14.290
+They change as well, although there's no torque.
+
+00:04:15.010 --> 00:04:19.330
+The largest change is about axis two, with minus zero point zero eight.
+
+00:04:20.012 --> 00:04:23.852
+That's the strange part of Euler's equations, which you know from lesson two.
+
+00:04:24.646 --> 00:04:28.506
+So all in all, seven numbers go in, and seven numbers come out.
+
+00:04:29.170 --> 00:04:31.530
+That's the heart of every attitude simulator.
+
+00:04:32.836 --> 00:04:36.136
+Attitude and rate form one state with seven numbers.
+
+00:04:37.091 --> 00:04:41.231
+One function gives the change of all seven, and they must be integrated together.
+
+00:04:43.294 --> 00:04:45.974
+Now we have to move the state forward in time.
+
+00:04:46.724 --> 00:04:49.544
+We use the Runge Kutta method of order four.
+
+00:04:50.595 --> 00:04:53.295
+It looks at the slope four times in every step.
+
+00:04:53.696 --> 00:04:57.736
+Once at the beginning, twice in the middle, and once at the end.
+
+00:04:58.543 --> 00:05:01.763
+Then it takes a weighted average, and makes the step.
+
+00:05:02.254 --> 00:05:04.414
+These four looks are called stages.
+
+00:05:05.054 --> 00:05:09.054
+And at every stage, the method makes a trial step first.
+
+00:05:09.648 --> 00:05:12.708
+It says, let me assume that I'm already in the middle.
+
+00:05:13.421 --> 00:05:14.621
+What would the state be there?
+
+00:05:15.922 --> 00:05:19.742
+And what would the slope be, at that time, and with that state?
+
+00:05:20.457 --> 00:05:23.917
+Now your function calls another function, which gives the torque.
+
+00:05:24.577 --> 00:05:26.952
+The torque depends on time and on the state.
+
+00:05:27.812 --> 00:05:30.372
+Which time, and which state, do you hand over?
+
+00:05:33.234 --> 00:05:34.394
+The ones of the stage.
+
+00:05:34.954 --> 00:05:36.928
+If the method looks at the middle of the step,
+
+00:05:37.088 --> 00:05:40.348
+then the torque must also be the torque at the middle of the step.
+
+00:05:41.088 --> 00:05:42.129
+It sounds obvious.
+
+00:05:42.742 --> 00:05:46.668
+But it's a classic mistake to compute the torque once, at the beginning of the step,
+
+00:05:46.868 --> 00:05:49.069
+and to use it for all four stages.
+
+00:05:49.654 --> 00:05:51.014
+Why is that bad?
+
+00:05:52.394 --> 00:05:56.698
+In orbit, a satellite moves about seven and a half kilometres in one second.
+
+00:05:57.224 --> 00:05:59.984
+So the direction to the Earth changes all the time,
+
+00:06:00.164 --> 00:06:01.924
+and with it the torque of gravity.
+
+00:06:02.684 --> 00:06:06.372
+If you freeze the torque, you compute something that doesn't exist.
+
+00:06:06.894 --> 00:06:10.753
+You throw away the advantage of the good method, and nobody warns you.
+
+00:06:11.440 --> 00:06:14.580
+And after the full step, there's one more thing to do.
+
+00:06:15.380 --> 00:06:19.800
+You divide the quaternion by its length, so that it stays a valid attitude.
+
+00:06:20.590 --> 00:06:22.240
+You know that from Module one.
+
+00:06:22.953 --> 00:06:25.913
+You do it once per step, after the average.
+
+00:06:26.737 --> 00:06:28.237
+The rates are not touched.
+
+00:06:29.170 --> 00:06:33.330
+Every stage gets its own time and its own state, and the torque does too.
+
+00:06:34.140 --> 00:06:36.840
+After the step, the quaternion gets its length back.
+
+00:06:38.913 --> 00:06:41.273
+Short steps are accurate, but slow.
+
+00:06:42.153 --> 00:06:44.453
+Long steps are fast, but wrong.
+
+00:06:45.213 --> 00:06:47.533
+Somewhere in between is a good choice.
+
+00:06:48.723 --> 00:06:49.703
+So where do you begin?
+
+00:06:49.840 --> 00:06:52.960
+The first rule is, look for the fastest motion.
+
+00:06:53.546 --> 00:06:58.360
+Imagine that you film a dancer, but you take only one picture every two seconds.
+
+00:06:59.153 --> 00:07:01.333
+You'll miss most of the dance.
+
+00:07:02.066 --> 00:07:02.817
+It's the same here.
+
+00:07:03.666 --> 00:07:06.466
+The step has to follow the part that changes most quickly.
+
+00:07:07.246 --> 00:07:10.366
+In a spacecraft, that isn't always what you see first.
+
+00:07:10.886 --> 00:07:13.866
+The satellite may tumble slowly, once per minute.
+
+00:07:14.450 --> 00:07:18.466
+But on top of that, there may be a nutation that takes only a few seconds,
+
+00:07:18.906 --> 00:07:21.186
+or a controller that reacts even faster.
+
+00:07:22.200 --> 00:07:26.324
+The slow tumble looks harmless, but the fast part decides about the step.
+
+00:07:26.766 --> 00:07:29.586
+The second rule is about how quickly the error shrinks.
+
+00:07:30.326 --> 00:07:32.585
+The method has order four.
+
+00:07:33.456 --> 00:07:37.232
+That means, if you cut the step in half, the error doesn't get two times smaller.
+
+00:07:38.056 --> 00:07:40.316
+It gets sixteen times smaller.
+
+00:07:41.286 --> 00:07:43.105
+Two times two times two times two.
+
+00:07:43.976 --> 00:07:47.116
+So a little more computing time buys you a lot of accuracy.
+
+00:07:47.923 --> 00:07:52.943
+Suppose your error is one hundred metres, and you can only accept one tenth
+
+00:07:52.883 --> 00:07:53.463
+of a metre.
+
+00:07:54.203 --> 00:07:56.883
+By what factor do you have to shorten the step?
+
+00:07:59.840 --> 00:08:02.540
+The error has to become one thousand times smaller.
+
+00:08:03.379 --> 00:08:05.599
+With half the step, you get sixteen.
+
+00:08:06.010 --> 00:08:09.090
+With a quarter of the step, you get sixteen times sixteen,
+
+00:08:09.350 --> 00:08:11.070
+and that's two hundred and fifty six.
+
+00:08:11.770 --> 00:08:14.424
+With one eighth, it's four thousand and ninety six.
+
+00:08:15.165 --> 00:08:16.785
+So something between four and eight.
+
+00:08:17.456 --> 00:08:21.936
+The exact value is a small calculation, and you'll do it in the drill.
+
+00:08:22.466 --> 00:08:23.626
+But please be careful.
+
+00:08:24.256 --> 00:08:28.860
+This rule only holds when the step is already small enough to follow the motion.
+
+00:08:29.519 --> 00:08:31.559
+If you film the dancer once per minute,
+
+00:08:31.619 --> 00:08:34.559
+then twice per minute isn't sixteen times better.
+
+00:08:35.227 --> 00:08:36.367
+It's still useless.
+
+00:08:37.496 --> 00:08:39.496
+Let the fastest motion set the step.
+
+00:08:40.012 --> 00:08:44.412
+And once the step is small enough, half the step gives about one sixteenth
+
+00:08:44.392 --> 00:08:44.972
+of the error.
+
+00:08:46.987 --> 00:08:49.627
+What happens if you make the step much too long?
+
+00:08:50.477 --> 00:08:53.455
+You might think that the result just gets a bit worse and worse.
+
+00:08:54.146 --> 00:08:56.775
+But at some point, something very different happens.
+
+00:08:57.326 --> 00:09:00.055
+To see it, we take the simplest motion of all.
+
+00:09:00.886 --> 00:09:05.206
+A point that runs around on a circle, for ever, with a constant speed.
+
+00:09:05.793 --> 00:09:08.493
+One turn takes about six point three seconds.
+
+00:09:09.203 --> 00:09:12.583
+We give the Runge Kutta method a step of one second.
+
+00:09:13.243 --> 00:09:16.278
+That's about six steps for one turn, and that's really coarse.
+
+00:09:16.909 --> 00:09:18.458
+The points don't stay on the circle.
+
+00:09:19.009 --> 00:09:20.719
+Slowly, they spiral inwards.
+
+00:09:21.265 --> 00:09:24.725
+After sixty steps, the radius is down to zero point six nine.
+
+00:09:25.373 --> 00:09:27.633
+What does that mean for a satellite?
+
+00:09:28.453 --> 00:09:31.876
+The wobble gets smaller, although nothing is damping it.
+
+00:09:32.496 --> 00:09:34.836
+The energy goes down, all by itself.
+
+00:09:35.556 --> 00:09:39.536
+If you don't know this, you may be very happy about the good dampers of your
+
+00:09:39.556 --> 00:09:42.596
+satellite, and in truth it's only your integrator.
+
+00:09:43.220 --> 00:09:45.420
+How bad it is depends on the step.
+
+00:09:45.990 --> 00:09:50.110
+With steps of half a second, one hundred and twenty steps cover the same time.
+
+00:09:50.780 --> 00:09:53.993
+And now the radius is still zero point nine nine.
+
+00:09:54.451 --> 00:09:57.631
+So the effect is always there, but it soon becomes tiny.
+
+00:09:58.490 --> 00:10:02.010
+Now we go the other way, and take three seconds.
+
+00:10:02.560 --> 00:10:04.692
+That's only about two steps for one turn.
+
+00:10:05.242 --> 00:10:06.072
+What do you expect?
+
+00:10:06.982 --> 00:10:09.482
+Does the point spiral inwards even faster?
+
+00:10:12.880 --> 00:10:13.060
+No.
+
+00:10:13.840 --> 00:10:14.700
+It flies away.
+
+00:10:15.340 --> 00:10:17.909
+After three steps, the radius is more than three.
+
+00:10:18.755 --> 00:10:20.369
+After ten steps, it's sixty.
+
+00:10:20.965 --> 00:10:22.482
+This is called instability.
+
+00:10:23.337 --> 00:10:26.936
+In each step, the method multiplies the size by a certain factor.
+
+00:10:27.677 --> 00:10:32.116
+As long as this factor is not larger than one, nothing terrible can happen.
+
+00:10:33.074 --> 00:10:36.123
+If it's larger than one, every step makes it worse.
+
+00:10:36.787 --> 00:10:39.607
+You'll find this factor yourself in derivation D eight.
+
+00:10:40.327 --> 00:10:44.867
+It is a short polynomial, and it only depends on the step times the speed
+
+00:10:44.767 --> 00:10:45.487
+of the motion.
+
+00:10:46.157 --> 00:10:49.794
+With it, you can compute for any motion where the border is.
+
+00:10:50.453 --> 00:10:53.093
+If you know the forward Euler method from Module one,
+
+00:10:53.533 --> 00:10:57.053
+you may remember that it always spirals outwards, for every step.
+
+00:10:57.474 --> 00:10:59.814
+So the two methods lie in different directions.
+
+00:11:00.313 --> 00:11:01.808
+The simple one adds energy.
+
+00:11:02.428 --> 00:11:06.068
+Runge Kutta takes a little away, as long as the step is reasonable.
+
+00:11:07.170 --> 00:11:11.070
+With a reasonable step, Runge Kutta loses a little energy.
+
+00:11:11.772 --> 00:11:15.252
+With a step that is too long, the solution explodes.
+
+00:11:16.044 --> 00:11:17.092
+That isn't physics.
+
+00:11:17.684 --> 00:11:18.686
+It's the method.
+
+00:11:20.740 --> 00:11:22.320
+So far we have rules.
+
+00:11:23.011 --> 00:11:24.720
+But rules are no proof.
+
+00:11:25.301 --> 00:11:28.283
+Your boss asks you, how accurate is this number?
+
+00:11:29.421 --> 00:11:31.390
+And you'd like to give a number as an answer.
+
+00:11:32.113 --> 00:11:33.850
+You don't have the exact solution.
+
+00:11:34.453 --> 00:11:34.851
+What now?
+
+00:11:35.713 --> 00:11:38.333
+There's an old and very simple trick.
+
+00:11:39.043 --> 00:11:40.778
+You compute the same thing twice.
+
+00:11:41.713 --> 00:11:44.113
+Once with your step, and once with half of it.
+
+00:11:44.825 --> 00:11:46.505
+Then you compare the two results.
+
+00:11:47.092 --> 00:11:50.112
+This is called step doubling, or Richardson's method.
+
+00:11:50.736 --> 00:11:53.636
+You now have two results, and both of them are wrong.
+
+00:11:54.346 --> 00:11:56.938
+How can two wrong results tell you how wrong they are?
+
+00:12:00.020 --> 00:12:02.020
+Because we know how the error behaves.
+
+00:12:02.668 --> 00:12:05.900
+The second result is much closer to the truth than the first one,
+
+00:12:06.300 --> 00:12:08.360
+and we even know how many times closer.
+
+00:12:09.098 --> 00:12:10.698
+We can't see the truth.
+
+00:12:11.378 --> 00:12:14.238
+But we can see the distance between the two results.
+
+00:12:14.998 --> 00:12:17.413
+That's the part of the error that has disappeared.
+
+00:12:18.014 --> 00:12:22.613
+And if you know which part has disappeared, you can work out which part is left.
+
+00:12:23.206 --> 00:12:26.586
+In the lesson, you do this for a method of any order.
+
+00:12:27.366 --> 00:12:32.506
+It's a short calculation, and then you'll have a formula that gives you the error of
+
+00:12:32.446 --> 00:12:33.626
+the finer result.
+
+00:12:34.356 --> 00:12:37.456
+And if you know the error, and you know how it shrinks,
+
+00:12:37.656 --> 00:12:40.776
+then you can also compute the step you need for a given accuracy.
+
+00:12:41.562 --> 00:12:44.082
+That's better than trying one step after another.
+
+00:12:44.800 --> 00:12:47.320
+There are methods that do this all by themselves.
+
+00:12:47.844 --> 00:12:52.140
+They compute two results of different order in every step, compare them,
+
+00:12:52.520 --> 00:12:54.280
+and make the step longer or shorter.
+
+00:12:55.064 --> 00:12:59.484
+They are called embedded methods, and the best known one is Runge Kutta Fehlberg.
+
+00:13:00.173 --> 00:13:01.853
+Many programs use something like it.
+
+00:13:02.393 --> 00:13:05.293
+In this course, we stay with a fixed step.
+
+00:13:05.813 --> 00:13:10.933
+It's easier to understand, it's fast, and an on-board computer likes to do the same
+
+00:13:10.853 --> 00:13:12.393
+amount of work every time.
+
+00:13:13.000 --> 00:13:16.320
+But it means that you have to do the check yourself.
+
+00:13:17.350 --> 00:13:19.110
+Don't guess the step.
+
+00:13:19.660 --> 00:13:22.805
+Compute twice, with the full step and with half the step,
+
+00:13:23.145 --> 00:13:25.545
+and use the difference to estimate the error.
+
+00:13:27.634 --> 00:13:31.254
+There's one more check, and it costs nothing at all.
+
+00:13:32.104 --> 00:13:35.256
+In lesson two, we met two quantities that stay constant,
+
+00:13:35.236 --> 00:13:36.536
+as long as there's no torque.
+
+00:13:37.054 --> 00:13:40.987
+The energy, and the angular momentum in the inertial frame.
+
+00:13:41.634 --> 00:13:43.694
+In reality, they don't change.
+
+00:13:44.434 --> 00:13:46.954
+In your simulation, they do, a little.
+
+00:13:48.001 --> 00:13:50.261
+And everything that changes there is an error.
+
+00:13:50.687 --> 00:13:53.107
+So you let the simulator run without a torque.
+
+00:13:53.797 --> 00:13:58.977
+At every step, you compute H in the body, and take it to the inertial frame
+
+00:13:58.997 --> 00:13:59.937
+with the attitude.
+
+00:14:00.613 --> 00:14:03.773
+Then you look at how far it has moved away from the beginning.
+
+00:14:04.673 --> 00:14:06.153
+We call this the drift.
+
+00:14:06.818 --> 00:14:11.755
+You divide by the length of H, so that you get a number without a unit.
+
+00:14:12.340 --> 00:14:15.720
+I've done this with the satellite from the first chapter, for two minutes.
+
+00:14:16.450 --> 00:14:21.490
+With a step of zero point four seconds, the drift is about five parts in a million.
+
+00:14:22.160 --> 00:14:23.228
+That sounds very good.
+
+00:14:24.080 --> 00:14:26.234
+But one number alone doesn't tell you much.
+
+00:14:27.090 --> 00:14:28.670
+So we cut the step in half.
+
+00:14:29.284 --> 00:14:32.004
+What do you expect for the drift, if everything is right?
+
+00:14:35.020 --> 00:14:37.020
+About sixteen times less.
+
+00:14:37.700 --> 00:14:38.892
+And that's what comes out.
+
+00:14:39.660 --> 00:14:43.800
+From four point eight parts in a million, it falls to zero point three.
+
+00:14:44.600 --> 00:14:48.975
+We cut the step in half again, and it falls to zero point zero one nine.
+
+00:14:49.559 --> 00:14:52.939
+Both times, the factor is sixteen, almost exactly.
+
+00:14:53.951 --> 00:14:56.871
+Now you can believe that your program does what it should.
+
+00:14:57.454 --> 00:14:59.274
+Now I put a mistake into the program.
+
+00:14:59.894 --> 00:15:01.554
+A tiny torque that shouldn't be there.
+
+00:15:02.402 --> 00:15:04.742
+Half a millionth of a newton metre.
+
+00:15:05.534 --> 00:15:08.234
+In a real program, that could be a wrong sign somewhere,
+
+00:15:08.634 --> 00:15:10.974
+or an inertia matrix in the wrong frame.
+
+00:15:11.713 --> 00:15:13.433
+We do the same three runs again.
+
+00:15:13.920 --> 00:15:14.800
+Six point one.
+
+00:15:15.420 --> 00:15:16.022
+Four point four.
+
+00:15:16.970 --> 00:15:18.050
+Four point three.
+
+00:15:18.880 --> 00:15:20.776
+The first number looks quite harmless.
+
+00:15:21.395 --> 00:15:22.855
+It's almost the same as before.
+
+00:15:23.610 --> 00:15:25.481
+But then the drift stops falling.
+
+00:15:26.071 --> 00:15:29.631
+You make the steps shorter and shorter, and it doesn't help.
+
+00:15:30.130 --> 00:15:31.021
+That's the sign.
+
+00:15:31.600 --> 00:15:33.401
+The error doesn't come from the step.
+
+00:15:33.830 --> 00:15:34.939
+It comes from the model.
+
+00:15:35.620 --> 00:15:38.500
+So the size of the drift isn't the interesting part.
+
+00:15:39.000 --> 00:15:41.041
+The interesting part is how it changes.
+
+00:15:41.810 --> 00:15:46.110
+Engineers draw it in a diagram, the step to the right and the drift upwards,
+
+00:15:46.390 --> 00:15:47.870
+both on a logarithmic scale.
+
+00:15:48.540 --> 00:15:51.429
+Then order four is a straight line with a slope of four.
+
+00:15:52.110 --> 00:15:55.304
+And a mistake in the model is a line that bends and becomes flat.
+
+00:15:55.867 --> 00:15:57.187
+And remember lesson two.
+
+00:15:58.045 --> 00:16:01.045
+A wrong sign in the cross product keeps the energy constant,
+
+00:16:01.225 --> 00:16:02.425
+and the length of H too.
+
+00:16:03.227 --> 00:16:04.887
+So don't be content with the energy.
+
+00:16:05.511 --> 00:16:07.611
+Look at the whole arrow in the inertial frame.
+
+00:16:08.307 --> 00:16:13.187
+In the lesson, there's a question about what the arrow sees, and the energy doesn't.
+
+00:16:14.477 --> 00:16:18.377
+Without a torque, H has to stand still in the inertial frame.
+
+00:16:19.107 --> 00:16:22.356
+With half the step, its drift has to fall by about sixteen.
+
+00:16:23.238 --> 00:16:25.856
+If it doesn't fall, look for a mistake in the model.
+
+00:16:27.926 --> 00:16:31.206
+Now our simulator works, and we give it its first real torque.
+
+00:16:31.946 --> 00:16:33.056
+It comes from gravity.
+
+00:16:33.876 --> 00:16:35.696
+And maybe that surprises you.
+
+00:16:36.526 --> 00:16:38.386
+Satellites are in free fall.
+
+00:16:39.256 --> 00:16:40.915
+Gravity pulls on every part.
+
+00:16:41.461 --> 00:16:42.895
+So why should it turn anything?
+
+00:16:43.520 --> 00:16:46.580
+Because it doesn't pull on every part with the same strength.
+
+00:16:47.320 --> 00:16:49.000
+Gravity gets weaker with distance.
+
+00:16:49.570 --> 00:16:53.021
+The side of the satellite that's closer to the Earth is pulled a little more
+
+00:16:53.041 --> 00:16:54.481
+strongly than the far side.
+
+00:16:55.000 --> 00:16:57.149
+The difference is tiny, but it's always there.
+
+00:16:57.833 --> 00:16:58.753
+How small is it?
+
+00:16:59.578 --> 00:17:02.538
+Take a boom with a mass of five kilograms at its end,
+
+00:17:02.938 --> 00:17:05.478
+five metres below the center of the satellite,
+
+00:17:05.878 --> 00:17:08.338
+at an altitude of five hundred kilometres.
+
+00:17:09.093 --> 00:17:14.033
+The extra force on this mass is about sixty millionths of a newton.
+
+00:17:14.663 --> 00:17:16.941
+That is what six milligrams weigh on the ground.
+
+00:17:17.701 --> 00:17:18.821
+A few grains of sand.
+
+00:17:19.386 --> 00:17:22.906
+Now picture two such masses, at both ends of a long rod.
+
+00:17:23.516 --> 00:17:26.916
+If the rod points straight down, the lower mass is pulled a bit more.
+
+00:17:27.696 --> 00:17:30.824
+But the pull is along the rod, so it doesn't turn anything.
+
+00:17:31.346 --> 00:17:35.820
+If the rod is horizontal, both masses are at the same distance from the Earth.
+
+00:17:36.300 --> 00:17:37.320
+Nothing turns either.
+
+00:17:38.216 --> 00:17:41.196
+And if the rod is tilted, halfway between the two?
+
+00:17:44.333 --> 00:17:48.273
+Then the lower mass is pulled more strongly, and it wants to go down.
+
+00:17:48.986 --> 00:17:53.473
+The upper mass is pulled less, so compared with the center, it wants to go up.
+
+00:17:54.270 --> 00:17:57.773
+Together, they turn the rod until it stands upright.
+
+00:17:58.290 --> 00:18:03.039
+So gravity acts like a very weak hand that wants to put every long body on its end.
+
+00:18:03.620 --> 00:18:07.220
+For any body, you add this up over all the pieces of mass.
+
+00:18:07.630 --> 00:18:08.979
+And something nice happens.
+
+00:18:09.630 --> 00:18:13.750
+All the details of the shape disappear, and only the inertia matrix is left.
+
+00:18:14.260 --> 00:18:17.971
+The torque is three times mu, divided by the radius cubed.
+
+00:18:18.640 --> 00:18:21.940
+And that is multiplied by n cross the inertia times n.
+
+00:18:22.600 --> 00:18:23.900
+Let's go through it slowly.
+
+00:18:25.250 --> 00:18:28.310
+Mu is a constant that says how strongly the Earth pulls.
+
+00:18:29.040 --> 00:18:33.239
+The radius is the distance from the center of the Earth, not the altitude.
+
+00:18:34.060 --> 00:18:37.760
+And n is an arrow of length one, that points down to the Earth.
+
+00:18:38.690 --> 00:18:41.110
+This direction is called nadir.
+
+00:18:41.880 --> 00:18:46.060
+And please note, n has to be written in the axes of the body.
+
+00:18:46.780 --> 00:18:48.820
+This is where the attitude comes in.
+
+00:18:49.426 --> 00:18:50.866
+You've seen this pattern before.
+
+00:18:51.976 --> 00:18:55.616
+In Euler's equations, we had omega cross the inertia times omega.
+
+00:18:56.326 --> 00:18:58.986
+Here, it's n cross the inertia times n.
+
+00:18:59.566 --> 00:19:00.696
+So you can use what you know.
+
+00:19:01.442 --> 00:19:04.702
+The cross product disappears when the two arrows are parallel.
+
+00:19:05.405 --> 00:19:08.202
+And that happens when n lies along a principal axis.
+
+00:19:09.283 --> 00:19:13.123
+Gravity pulls more strongly on the near side than on the far side,
+
+00:19:13.563 --> 00:19:14.963
+and that makes a torque.
+
+00:19:15.863 --> 00:19:19.472
+It depends on the inertia matrix, on the direction to the Earth,
+
+00:19:19.612 --> 00:19:21.192
+and on the distance cubed.
+
+00:19:23.240 --> 00:19:25.220
+Now let's compute it for a real shape.
+
+00:19:25.810 --> 00:19:29.790
+The satellite has the moments one hundred and forty, one hundred and sixty,
+
+00:19:30.270 --> 00:19:30.910
+and forty.
+
+00:19:31.663 --> 00:19:34.523
+So axis three is the easy one, the long axis.
+
+00:19:35.130 --> 00:19:40.581
+It flies at five hundred kilometres, and its long axis is tilted by twenty degrees
+
+00:19:40.541 --> 00:19:42.401
+away from the direction to the Earth.
+
+00:19:42.873 --> 00:19:44.593
+First, the factor in front.
+
+00:19:45.273 --> 00:19:47.813
+For the altitude, we add the radius of the Earth,
+
+00:19:47.833 --> 00:19:51.333
+and that gives six thousand eight hundred and seventy eight kilometres.
+
+00:19:52.053 --> 00:19:56.611
+Then three mu divided by the radius cubed is three point seven millionths.
+
+00:19:57.613 --> 00:19:59.772
+The unit is one over second squared.
+
+00:20:00.353 --> 00:20:02.913
+Next, the arrow n in the body.
+
+00:20:03.893 --> 00:20:07.986
+It has minus zero point three four along axis one,
+
+00:20:08.386 --> 00:20:10.826
+and zero point nine four along axis three.
+
+00:20:11.461 --> 00:20:14.626
+We multiply by the inertia, we take the cross product,
+
+00:20:14.826 --> 00:20:16.426
+and we multiply by the factor.
+
+00:20:17.037 --> 00:20:20.166
+The result points along axis two, and only there.
+
+00:20:21.157 --> 00:20:23.697
+It's one hundred and eighteen millionths of a newton metre.
+
+00:20:24.360 --> 00:20:26.240
+And the sign tells us the direction.
+
+00:20:26.860 --> 00:20:29.300
+It turns the long axis back towards the Earth.
+
+00:20:29.870 --> 00:20:33.317
+So if the tilt gets larger, there's a torque that brings it back.
+
+00:20:34.157 --> 00:20:35.877
+That's the marble in the bowl again.
+
+00:20:36.533 --> 00:20:39.873
+And just like a marble, it doesn't simply stop at the lowest point.
+
+00:20:40.563 --> 00:20:43.698
+It swings through, to the other side, and back again.
+
+00:20:44.363 --> 00:20:46.983
+This slow swinging is called libration.
+
+00:20:47.653 --> 00:20:51.497
+For our satellite, one swing forth and back takes sixty nine minutes.
+
+00:20:52.198 --> 00:20:54.478
+That's a pendulum with a lot of patience.
+
+00:20:55.250 --> 00:20:59.050
+The torque is also zero if another principal axis points to the Earth,
+
+00:20:59.490 --> 00:21:00.910
+for example axis one.
+
+00:21:01.640 --> 00:21:03.801
+Could the satellite rest in that position, too?
+
+00:21:06.967 --> 00:21:08.047
+On paper, yes.
+
+00:21:08.757 --> 00:21:10.121
+But not in reality.
+
+00:21:10.701 --> 00:21:12.741
+That's the marble on top of the ball.
+
+00:21:13.390 --> 00:21:16.321
+The smallest tilt makes it leave this position.
+
+00:21:17.009 --> 00:21:21.621
+Gravity always wants the axis with the smallest moment to point to the Earth.
+
+00:21:22.310 --> 00:21:25.322
+That's the axis along which the body is long.
+
+00:21:25.920 --> 00:21:27.640
+Engineers use this on purpose.
+
+00:21:28.230 --> 00:21:32.056
+The satellite unfolds a long boom, with a small mass at its end.
+
+00:21:32.691 --> 00:21:36.831
+That makes two of the moments much larger, and the third one stays small.
+
+00:21:37.239 --> 00:21:40.131
+And then gravity holds the satellite upright, for free.
+
+00:21:40.759 --> 00:21:43.307
+You have to choose the right moment for unfolding the boom.
+
+00:21:43.916 --> 00:21:46.436
+Otherwise the satellite may settle upside down.
+
+00:21:47.257 --> 00:21:49.717
+There's one motion that gravity can never control.
+
+00:21:50.427 --> 00:21:50.900
+Which one?
+
+00:21:51.797 --> 00:21:55.180
+Think about the direction of the torque, compared with the arrow n.
+
+00:21:58.233 --> 00:22:02.933
+The torque is a cross product with n, so it's always at a right angle to n.
+
+00:22:03.683 --> 00:22:06.215
+It has no part along the line to the Earth.
+
+00:22:06.755 --> 00:22:10.935
+So the satellite can turn about this line as it likes, and gravity doesn't care.
+
+00:22:11.678 --> 00:22:15.695
+For this motion, you need something else, like a small wheel, or magnetic coils.
+
+00:22:16.293 --> 00:22:19.053
+And if you don't want this torque at all?
+
+00:22:19.933 --> 00:22:24.692
+Then it's a disturbance, and it's there on every orbit, day and night.
+
+00:22:25.473 --> 00:22:30.933
+For our satellite, it can be about two ten thousandths of a newton metre.
+
+00:22:31.672 --> 00:22:35.252
+If your wheels have to work against that for hours, it adds up.
+
+00:22:35.853 --> 00:22:39.753
+You'll need this in the project, and again when we choose the size of wheels
+
+00:22:39.753 --> 00:22:40.833
+in a later module.
+
+00:22:41.850 --> 00:22:45.910
+Gravity turns the axis with the smallest moment towards the Earth,
+
+00:22:46.230 --> 00:22:48.230
+and lets it swing around this direction.
+
+00:22:48.950 --> 00:22:52.650
+About the line to the Earth itself, gravity can't do anything.
+
+00:22:54.634 --> 00:22:56.913
+Let's return to the two Landsat satellites.
+
+00:22:57.624 --> 00:23:01.173
+The computer printed a wrong position, and it looked just as good as
+
+00:23:01.153 --> 00:23:01.873
+the correct one.
+
+00:23:02.364 --> 00:23:04.686
+You now know how to protect yourself against that.
+
+00:23:05.274 --> 00:23:08.614
+Attitude and rate go into one state with seven numbers.
+
+00:23:09.354 --> 00:23:13.831
+Every stage of the method gets its own time, its own state and its own torque.
+
+00:23:14.504 --> 00:23:16.323
+The fastest motion sets the step.
+
+00:23:16.907 --> 00:23:19.647
+And then you don't believe it, but you check it.
+
+00:23:20.357 --> 00:23:22.447
+You compute with half the step, and compare.
+
+00:23:23.169 --> 00:23:25.246
+You watch H in the inertial frame.
+
+00:23:25.962 --> 00:23:30.682
+Its drift should fall by about sixteen, each time you cut the step in half.
+
+00:23:31.162 --> 00:23:33.322
+If it stays, the mistake is in the model.
+
+00:23:33.960 --> 00:23:36.260
+And gravity pulls unevenly.
+
+00:23:36.980 --> 00:23:40.152
+It turns the axis with the smallest moment towards the Earth,
+
+00:23:40.512 --> 00:23:43.532
+and it makes the satellite swing like a very slow pendulum.
+
+00:23:44.160 --> 00:23:45.960
+Now it's your turn.
+
+00:23:46.670 --> 00:23:51.206
+In derivation D seven, you find the first component of the gravity torque.
+
+00:23:51.890 --> 00:23:55.550
+In D eight, you find the factor of the Runge Kutta method.
+
+00:23:56.230 --> 00:23:59.010
+Then you write the last functions of this module.
+
+00:23:59.770 --> 00:24:02.404
+And before you run the drift study in the notebook,
+
+00:24:02.984 --> 00:24:04.904
+write down the slope that you expect.
+
+00:24:05.487 --> 00:24:09.227
+With that, you have everything for the project of this module,
+
+00:24:09.227 --> 00:24:13.267
+a tumbling satellite that you simulate from start to end.
+
+00:24:14.144 --> 00:24:15.684
+After that comes the exam.
+
+00:24:16.287 --> 00:24:19.327
+In Module one, you learned to describe a motion.
+
+00:24:20.087 --> 00:24:22.687
+In Module two, you learned why it happens.
+
+00:24:23.407 --> 00:24:26.127
+But a satellite also has to be somewhere.
+
+00:24:26.967 --> 00:24:29.587
+In the next module, we leave the turning aside,
+
+00:24:29.987 --> 00:24:31.927
+and look at the path around the Earth.
+
+00:24:32.480 --> 00:24:32.920
+See you there.

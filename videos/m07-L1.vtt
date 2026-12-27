@@ -1,0 +1,1651 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:05.340
+Take a broom, turn it upside down, and put the end of the stick on your open hand.
+
+00:00:05.920 --> 00:00:07.740
+Now let go with the other hand.
+
+00:00:08.353 --> 00:00:10.520
+If you don't move, the broom falls.
+
+00:00:11.283 --> 00:00:13.723
+A moment later, it's on the floor.
+
+00:00:14.813 --> 00:00:18.320
+If you move your hand a little, all the time, it stays up.
+
+00:00:18.833 --> 00:00:20.173
+Children do this for fun.
+
+00:00:20.725 --> 00:00:22.573
+Engineers do it with rockets.
+
+00:00:23.433 --> 00:00:27.233
+A rocket has its weight high up, and it's pushed from below.
+
+00:00:27.961 --> 00:00:31.673
+So it stands on its engine like the broom stands on your hand.
+
+00:00:32.504 --> 00:00:35.144
+The engine can swivel a little to the sides.
+
+00:00:36.020 --> 00:00:37.380
+That's the hand that moves.
+
+00:00:37.967 --> 00:00:43.047
+In the last two modules, we asked where the spacecraft is, and which way it points.
+
+00:00:43.627 --> 00:00:45.289
+We measured, and we estimated.
+
+00:00:45.807 --> 00:00:47.248
+But we never touched anything.
+
+00:00:47.762 --> 00:00:49.369
+From today on, that changes.
+
+00:00:49.902 --> 00:00:50.622
+Now we push.
+
+00:00:51.242 --> 00:00:52.241
+This is called control.
+
+00:00:53.123 --> 00:00:56.343
+Before you push something, you should know what it does on its own.
+
+00:00:56.913 --> 00:00:59.162
+Does it calm down, or does it fall over?
+
+00:01:00.023 --> 00:01:00.961
+And how fast?
+
+00:01:01.773 --> 00:01:04.042
+Can you answer that without trying it out?
+
+00:01:04.873 --> 00:01:06.742
+With a rocket, you'd rather not try.
+
+00:01:10.137 --> 00:01:10.937
+Yes, you can.
+
+00:01:11.640 --> 00:01:13.900
+A few numbers tell you the whole story.
+
+00:01:14.667 --> 00:01:18.287
+They're hidden in the equations, and today we take them out.
+
+00:01:18.967 --> 00:01:23.584
+It's the same trick for a broom, a car, a rocket and a kitchen scale.
+
+00:01:25.603 --> 00:01:29.983
+After this lecture, you can replace a curved model by a straight one,
+
+00:01:30.303 --> 00:01:31.883
+and you know where you may trust it.
+
+00:01:32.422 --> 00:01:35.363
+You can tell from a few numbers if a system is stable.
+
+00:01:36.092 --> 00:01:38.025
+You know what a transfer function is.
+
+00:01:38.792 --> 00:01:40.429
+And you can read a step response.
+
+00:01:42.433 --> 00:01:44.173
+We need four words first.
+
+00:01:44.687 --> 00:01:46.087
+You know some of them already.
+
+00:01:46.721 --> 00:01:48.541
+Let's take a car on a flat road.
+
+00:01:49.099 --> 00:01:51.501
+You sit inside, and your foot is on the pedal.
+
+00:01:52.133 --> 00:01:53.533
+The first word is input.
+
+00:01:54.103 --> 00:01:55.092
+That's what you can choose.
+
+00:01:55.692 --> 00:01:56.952
+In the car, it's the pedal.
+
+00:01:57.612 --> 00:01:59.492
+In a rocket, it's the angle of the engine.
+
+00:02:00.263 --> 00:02:02.563
+In a satellite, it's the torque of the wheels.
+
+00:02:03.369 --> 00:02:04.909
+We call the input u.
+
+00:02:05.766 --> 00:02:07.266
+The second word is state.
+
+00:02:07.996 --> 00:02:11.376
+That's the list of numbers that you need to predict the future.
+
+00:02:12.496 --> 00:02:14.856
+For our car, it's the speed.
+
+00:02:15.556 --> 00:02:19.615
+For the broom, it's the angle, and also how fast the angle is changing.
+
+00:02:20.326 --> 00:02:23.286
+We call the state x, as in the last two modules.
+
+00:02:23.900 --> 00:02:25.820
+The third word is output.
+
+00:02:26.600 --> 00:02:27.880
+That's what you look at.
+
+00:02:28.670 --> 00:02:30.066
+In the car, it's the speedometer.
+
+00:02:30.670 --> 00:02:32.155
+The output is called y.
+
+00:02:32.930 --> 00:02:35.337
+Often it's a part of the state, but not always.
+
+00:02:35.953 --> 00:02:37.513
+And the fourth word is model.
+
+00:02:38.233 --> 00:02:39.353
+The model is a rule.
+
+00:02:39.939 --> 00:02:43.639
+You tell it the state and the input, and it tells you how the state
+
+00:02:43.579 --> 00:02:44.659
+is changing right now.
+
+00:02:45.328 --> 00:02:48.057
+We write x dot equals f of x and u.
+
+00:02:48.877 --> 00:02:51.477
+The dot means, how fast it changes.
+
+00:02:52.012 --> 00:02:53.165
+And f is the rule.
+
+00:02:53.733 --> 00:02:55.053
+Here's the rule for our car.
+
+00:02:56.703 --> 00:02:58.325
+The engine pushes it forward.
+
+00:02:58.868 --> 00:03:00.268
+The air pushes it back.
+
+00:03:00.683 --> 00:03:03.289
+If the engine is stronger, the car gets faster.
+
+00:03:03.853 --> 00:03:06.125
+If the air is stronger, it gets slower.
+
+00:03:06.673 --> 00:03:09.450
+And divided by the mass, you get the change of the speed.
+
+00:03:10.290 --> 00:03:12.570
+Now you drive at a constant speed.
+
+00:03:13.230 --> 00:03:14.572
+What does the model say then?
+
+00:03:17.600 --> 00:03:18.640
+It says zero.
+
+00:03:19.237 --> 00:03:23.540
+The push of the engine and the push of the air are the same, so nothing changes.
+
+00:03:24.432 --> 00:03:27.092
+A point where nothing changes has a name.
+
+00:03:27.887 --> 00:03:29.767
+It's called an equilibrium.
+
+00:03:30.427 --> 00:03:33.986
+It's a pair, a state and an input that belong together.
+
+00:03:35.096 --> 00:03:37.156
+The input is what you choose.
+
+00:03:38.026 --> 00:03:40.886
+The state is what you need to predict the future.
+
+00:03:41.626 --> 00:03:43.549
+The model tells you how the state changes.
+
+00:03:44.256 --> 00:03:46.631
+And at an equilibrium, nothing changes.
+
+00:03:48.713 --> 00:03:49.853
+Now let's look at the air.
+
+00:03:50.584 --> 00:03:53.113
+The force of the air grows with the square of the speed.
+
+00:03:53.714 --> 00:03:56.753
+For a normal car, it's about one half times the speed squared.
+
+00:03:57.264 --> 00:04:01.339
+So at twenty metres per second, that's one half times four hundred.
+
+00:04:02.154 --> 00:04:03.097
+Two hundred newtons.
+
+00:04:03.633 --> 00:04:04.453
+Here's the picture.
+
+00:04:05.033 --> 00:04:06.333
+To the right, the speed.
+
+00:04:06.963 --> 00:04:09.263
+Upwards, the force of the air.
+
+00:04:10.183 --> 00:04:13.263
+It's a curve, and it gets steeper and steeper.
+
+00:04:14.133 --> 00:04:15.325
+And curves are hard.
+
+00:04:15.835 --> 00:04:19.885
+For almost every curved model, nobody can write down a formula for
+
+00:04:19.865 --> 00:04:20.945
+what happens next.
+
+00:04:21.467 --> 00:04:22.547
+But look at the earth.
+
+00:04:23.007 --> 00:04:24.445
+It's round like a ball.
+
+00:04:25.146 --> 00:04:28.946
+Still, the map of your town is flat, and nobody complains.
+
+00:04:29.652 --> 00:04:32.392
+The town is so small that you don't see the bend.
+
+00:04:33.143 --> 00:04:35.622
+We can do the same with our curve.
+
+00:04:36.273 --> 00:04:41.664
+We go very close to one point, and there, it looks like a straight line.
+
+00:04:42.307 --> 00:04:43.947
+Which point do we take?
+
+00:04:44.987 --> 00:04:46.347
+The equilibrium.
+
+00:04:47.147 --> 00:04:49.487
+That's the place where we want to stay anyway.
+
+00:04:50.107 --> 00:04:54.224
+So we draw the line that touches the curve at twenty metres per second.
+
+00:04:54.647 --> 00:04:56.605
+This is called linearization.
+
+00:04:57.137 --> 00:04:58.918
+We replace the curve by its line.
+
+00:04:59.500 --> 00:05:00.780
+How steep is the line?
+
+00:05:01.800 --> 00:05:04.360
+The slope of one half v squared is v.
+
+00:05:05.210 --> 00:05:07.075
+So at twenty, the slope is twenty.
+
+00:05:07.667 --> 00:05:10.795
+For each metre per second more, the air pushes with twenty newtons more.
+
+00:05:11.817 --> 00:05:14.197
+That's all you have to know near this point.
+
+00:05:15.107 --> 00:05:16.087
+One single number.
+
+00:05:16.753 --> 00:05:17.673
+Let's test it.
+
+00:05:18.272 --> 00:05:21.013
+You drive at twenty one instead of twenty.
+
+00:05:21.753 --> 00:05:24.713
+The line says two hundred and twenty newtons.
+
+00:05:25.412 --> 00:05:27.793
+The curve says two hundred and twenty and a half.
+
+00:05:28.613 --> 00:05:29.713
+That's really good.
+
+00:05:30.370 --> 00:05:32.230
+And at forty metres per second?
+
+00:05:33.210 --> 00:05:35.770
+Do you think the line is still good?
+
+00:05:38.787 --> 00:05:41.687
+The line says six hundred newtons.
+
+00:05:42.477 --> 00:05:45.510
+But the real air pushes with eight hundred.
+
+00:05:46.628 --> 00:05:48.248
+A quarter of the force is missing.
+
+00:05:48.790 --> 00:05:52.127
+You left the town, but you're still using the map of the town.
+
+00:05:52.877 --> 00:05:55.537
+So the line isn't wrong, and it isn't right.
+
+00:05:56.257 --> 00:05:58.597
+It's right here, and it's wrong over there.
+
+00:05:59.467 --> 00:06:02.206
+Every linear model has a place where it lives.
+
+00:06:02.987 --> 00:06:06.167
+When somebody gives you one, always ask for the place.
+
+00:06:07.477 --> 00:06:10.977
+A linear model is the line that touches the curve at the equilibrium.
+
+00:06:11.627 --> 00:06:13.514
+Close to that point, it's very good.
+
+00:06:13.977 --> 00:06:16.137
+Far away, it can be badly wrong.
+
+00:06:18.133 --> 00:06:20.453
+Our car had only one number in its state.
+
+00:06:20.833 --> 00:06:21.953
+Real systems have more.
+
+00:06:22.776 --> 00:06:24.853
+So let's make the car a bit more honest.
+
+00:06:25.473 --> 00:06:28.493
+When you press the pedal, the engine doesn't answer immediately.
+
+00:06:29.064 --> 00:06:30.551
+It takes about half a second.
+
+00:06:31.191 --> 00:06:34.391
+So now the push of the engine is a second number in the state.
+
+00:06:34.853 --> 00:06:39.853
+We stay near our equilibrium, with twenty metres per second and two hundred newtons.
+
+00:06:40.613 --> 00:06:43.373
+And now comes a small trick with the names.
+
+00:06:44.143 --> 00:06:46.048
+We don't write down the speed itself.
+
+00:06:46.555 --> 00:06:48.728
+We only write down how far away we are.
+
+00:06:49.735 --> 00:06:52.095
+We put a small delta in front.
+
+00:06:52.815 --> 00:06:56.242
+Delta v is one, if you're one metre per second too fast.
+
+00:06:56.890 --> 00:06:58.310
+That's how people talk anyway.
+
+00:06:59.070 --> 00:07:03.749
+In a hot shower, you don't think, I need thirty eight degrees.
+
+00:07:04.180 --> 00:07:06.778
+You think, it's a bit too cold, so a bit more.
+
+00:07:07.870 --> 00:07:10.533
+Control is almost always about the difference.
+
+00:07:11.307 --> 00:07:14.747
+Now we nudge the numbers, one after the other, and we look at what happens.
+
+00:07:15.447 --> 00:07:16.367
+First, the speed.
+
+00:07:16.845 --> 00:07:20.407
+You're one metre per second too fast, and everything else is as it was.
+
+00:07:21.385 --> 00:07:23.484
+Then the air pushes with twenty newtons more.
+
+00:07:24.235 --> 00:07:26.825
+The car has one thousand kilograms.
+
+00:07:27.605 --> 00:07:31.465
+So it slows down by zero point zero two, in each second.
+
+00:07:32.037 --> 00:07:33.337
+And the engine?
+
+00:07:34.400 --> 00:07:35.812
+It doesn't care about the speed.
+
+00:07:36.300 --> 00:07:37.740
+So the second number is zero.
+
+00:07:38.380 --> 00:07:40.539
+We write the two answers below each other.
+
+00:07:41.315 --> 00:07:42.315
+That's one column.
+
+00:07:42.920 --> 00:07:43.960
+Second, the engine.
+
+00:07:44.660 --> 00:07:46.860
+It pushes with one newton too much.
+
+00:07:47.640 --> 00:07:51.120
+Then the car speeds up by zero point zero zero one.
+
+00:07:51.860 --> 00:07:55.413
+And the engine itself goes back to what the pedal says, quite quickly,
+
+00:07:55.533 --> 00:07:56.353
+with minus two.
+
+00:07:57.333 --> 00:07:58.593
+That's the second column.
+
+00:07:59.033 --> 00:08:02.453
+Put the two columns next to each other, and you have a matrix.
+
+00:08:03.163 --> 00:08:03.834
+It's called A.
+
+00:08:04.566 --> 00:08:06.586
+Each column answers one question.
+
+00:08:07.106 --> 00:08:10.586
+If I nudge this state a little, how do all the rates change?
+
+00:08:11.683 --> 00:08:14.763
+In mathematics, this is called a Jacobian matrix.
+
+00:08:15.563 --> 00:08:18.363
+You know it from the extended Kalman filter.
+
+00:08:19.007 --> 00:08:20.967
+Then we do the same with the input.
+
+00:08:21.487 --> 00:08:23.799
+We nudge the pedal, and we look at the rates.
+
+00:08:24.431 --> 00:08:26.059
+The speed doesn't change at first.
+
+00:08:26.898 --> 00:08:28.318
+The engine starts to follow.
+
+00:08:29.077 --> 00:08:30.837
+This column is the matrix B.
+
+00:08:31.573 --> 00:08:32.693
+And that's the whole model.
+
+00:08:33.668 --> 00:08:37.728
+Delta x dot equals A times delta x, plus B times delta u.
+
+00:08:38.518 --> 00:08:41.378
+A is what the system does on its own.
+
+00:08:42.058 --> 00:08:44.218
+B is what your hand can do.
+
+00:08:45.018 --> 00:08:47.818
+Every linear model in this module has this form.
+
+00:08:48.577 --> 00:08:49.597
+One more question.
+
+00:08:50.237 --> 00:08:51.917
+The broom has two equilibria.
+
+00:08:52.754 --> 00:08:54.454
+One is upright on your hand.
+
+00:08:55.023 --> 00:08:56.435
+Can you find the other one?
+
+00:08:59.433 --> 00:09:00.973
+It's when the broom hangs down.
+
+00:09:01.753 --> 00:09:03.733
+There, nothing changes either.
+
+00:09:04.493 --> 00:09:07.888
+But if you nudge it, it comes back, and the upright broom doesn't.
+
+00:09:08.593 --> 00:09:11.433
+It's the same broom, with the same equations.
+
+00:09:12.223 --> 00:09:14.846
+But at two different points, you get two different matrices.
+
+00:09:15.533 --> 00:09:18.111
+So an A without its point is worth nothing.
+
+00:09:19.197 --> 00:09:24.477
+Nudge one state, write down how all the rates change, and you have one column of A.
+
+00:09:25.407 --> 00:09:27.987
+Do the same with the input, and you have B.
+
+00:09:28.707 --> 00:09:31.958
+A is the system on its own, and B is your hand.
+
+00:09:34.027 --> 00:09:37.467
+In the notebook, you'll find A and B in two ways.
+
+00:09:38.045 --> 00:09:39.947
+The first is with paper and pencil.
+
+00:09:40.636 --> 00:09:43.447
+That's exact, and you see where each number comes from.
+
+00:09:44.395 --> 00:09:47.515
+The second is to let the computer do the nudging.
+
+00:09:47.996 --> 00:09:50.040
+That's perfect for checking the first one.
+
+00:09:50.640 --> 00:09:52.460
+The computer does exactly what we did.
+
+00:09:53.130 --> 00:09:55.730
+It calls the rule f at a point.
+
+00:09:56.280 --> 00:09:59.796
+Then it goes one small step to the side, and it calls f again.
+
+00:10:00.320 --> 00:10:03.182
+The difference, divided by the step, is the slope.
+
+00:10:03.720 --> 00:10:04.962
+The step is called h.
+
+00:10:05.857 --> 00:10:08.017
+So how large should h be?
+
+00:10:09.300 --> 00:10:11.060
+The smaller the better, right?
+
+00:10:13.920 --> 00:10:15.840
+Let's go hiking and find out.
+
+00:10:16.365 --> 00:10:20.545
+You're on a mountain path, and you want to know how steep it is, right here.
+
+00:10:21.461 --> 00:10:23.585
+You have a watch that shows the altitude.
+
+00:10:24.281 --> 00:10:25.605
+But the watch isn't perfect.
+
+00:10:26.131 --> 00:10:27.824
+It wiggles by about one metre.
+
+00:10:28.553 --> 00:10:29.253
+First try.
+
+00:10:30.103 --> 00:10:33.443
+You walk for one kilometre, and you look at the watch again.
+
+00:10:34.173 --> 00:10:37.733
+But the path went over a hill, and it's already going down again.
+
+00:10:38.603 --> 00:10:42.450
+So your answer has nothing to do with the place where you started.
+
+00:10:42.989 --> 00:10:44.290
+The step was too large.
+
+00:10:44.980 --> 00:10:45.640
+Second try.
+
+00:10:46.635 --> 00:10:48.415
+You make one single step.
+
+00:10:49.193 --> 00:10:50.993
+You're ten centimetres higher now.
+
+00:10:51.800 --> 00:10:54.020
+But the watch wiggles by a metre.
+
+00:10:54.790 --> 00:10:57.282
+It may even tell you that you went down.
+
+00:10:57.843 --> 00:10:59.183
+The step was too small.
+
+00:10:59.866 --> 00:11:02.286
+A computer has both problems.
+
+00:11:03.047 --> 00:11:06.324
+If the step is large, the curve bends away from the line.
+
+00:11:07.037 --> 00:11:09.457
+This error shrinks with h.
+
+00:11:10.347 --> 00:11:12.076
+It's called truncation error.
+
+00:11:13.047 --> 00:11:17.059
+And the computer's numbers wiggle too, in about the sixteenth digit.
+
+00:11:17.976 --> 00:11:18.819
+This is round-off.
+
+00:11:19.476 --> 00:11:23.196
+It's divided by h, so it grows when h gets small.
+
+00:11:23.773 --> 00:11:25.453
+I tried it with the sine curve.
+
+00:11:26.043 --> 00:11:28.403
+To the right, the step gets smaller.
+
+00:11:29.123 --> 00:11:30.133
+Upwards is the error.
+
+00:11:30.783 --> 00:11:33.569
+At first, it goes down, exactly as we hoped.
+
+00:11:34.209 --> 00:11:37.409
+Then, at about ten to the minus eight, it turns around.
+
+00:11:38.158 --> 00:11:42.478
+With the smallest step in the picture, the error is thirty five times larger than
+
+00:11:42.418 --> 00:11:44.838
+with a step of zero point zero zero one.
+
+00:11:45.407 --> 00:11:46.707
+There's a better way to step.
+
+00:11:47.202 --> 00:11:49.587
+You go one step ahead, and one step back,
+
+00:11:49.567 --> 00:11:51.287
+and you take the difference between these two.
+
+00:11:51.882 --> 00:11:53.271
+Then you divide by two h.
+
+00:11:54.072 --> 00:11:55.532
+This is the central difference.
+
+00:11:57.436 --> 00:12:00.316
+Its truncation error shrinks with the square of h.
+
+00:12:01.162 --> 00:12:05.162
+So a step ten times smaller makes it one hundred times smaller.
+
+00:12:05.883 --> 00:12:08.863
+It has a best step too, but it isn't the same one.
+
+00:12:09.510 --> 00:12:10.703
+I won't tell you where it is.
+
+00:12:11.300 --> 00:12:12.644
+You'll look for it in the notebook.
+
+00:12:13.263 --> 00:12:15.823
+It only takes a few minutes, and you'll never forget it.
+
+00:12:16.770 --> 00:12:18.990
+Too large, and the curve bends away.
+
+00:12:19.670 --> 00:12:21.869
+Too small, and the round-off wins.
+
+00:12:22.650 --> 00:12:26.430
+The best step is in between, where the two errors are in balance.
+
+00:12:28.473 --> 00:12:29.473
+Now we have A.
+
+00:12:30.353 --> 00:12:32.667
+And I promised you that a few numbers tell the whole story.
+
+00:12:33.763 --> 00:12:35.123
+Let's take them out.
+
+00:12:35.823 --> 00:12:37.822
+We take our hand off, so there's no input.
+
+00:12:38.450 --> 00:12:41.162
+The car is five metres per second too fast.
+
+00:12:41.590 --> 00:12:42.248
+What happens now?
+
+00:12:42.986 --> 00:12:44.226
+The air slows it down.
+
+00:12:44.802 --> 00:12:47.902
+Each second, it loses two percent of what's left.
+
+00:12:48.331 --> 00:12:51.110
+Not two percent of five, but two percent of the rest.
+
+00:12:51.551 --> 00:12:54.751
+So it's fast at the beginning, and then it gets slower and slower.
+
+00:12:55.311 --> 00:12:58.727
+After fifty seconds, about thirty seven percent are left.
+
+00:12:59.306 --> 00:13:01.486
+This curve is an exponential.
+
+00:13:02.326 --> 00:13:04.226
+We write e to the lambda t.
+
+00:13:05.037 --> 00:13:07.657
+Lambda is the number that says how fast.
+
+00:13:08.336 --> 00:13:11.097
+Here, lambda is minus zero point zero two.
+
+00:13:11.856 --> 00:13:13.206
+And there's a simple way to read it.
+
+00:13:13.856 --> 00:13:16.736
+One divided by zero point zero two is fifty.
+
+00:13:17.518 --> 00:13:18.938
+That's your fifty seconds.
+
+00:13:19.506 --> 00:13:23.586
+Our car has two numbers in its state, so it also has two lambdas.
+
+00:13:24.298 --> 00:13:25.906
+The second one is minus two.
+
+00:13:26.528 --> 00:13:27.360
+That's the engine.
+
+00:13:28.077 --> 00:13:30.957
+After half a second, most of its error is gone.
+
+00:13:31.547 --> 00:13:34.447
+So the car has a slow part and a fast part.
+
+00:13:35.067 --> 00:13:36.847
+Each part is called a mode.
+
+00:13:37.366 --> 00:13:39.835
+You know these lambdas already.
+
+00:13:40.536 --> 00:13:42.836
+They're the eigenvalues of A.
+
+00:13:43.806 --> 00:13:49.410
+For our car, you can read them directly, because one corner of the matrix is zero.
+
+00:13:50.270 --> 00:13:52.090
+Then they stand on the diagonal.
+
+00:13:52.939 --> 00:13:56.631
+For all other matrices, the computer finds them for you.
+
+00:13:57.266 --> 00:13:58.406
+How good is all this?
+
+00:13:59.546 --> 00:14:02.566
+I let the real car roll too, with the curved air.
+
+00:14:03.376 --> 00:14:07.270
+After fifty seconds, the straight model says twenty one point eight.
+
+00:14:07.775 --> 00:14:10.029
+The real one says twenty one point seven.
+
+00:14:10.845 --> 00:14:14.165
+For a model with so few numbers, I like that.
+
+00:14:14.830 --> 00:14:16.270
+Now the important question.
+
+00:14:16.790 --> 00:14:18.167
+Both lambdas were negative.
+
+00:14:18.747 --> 00:14:21.387
+What happens if one of them is positive?
+
+00:14:24.353 --> 00:14:26.153
+Then the exponential grows.
+
+00:14:26.781 --> 00:14:30.073
+It starts very small, and you don't see it at first.
+
+00:14:30.585 --> 00:14:32.393
+Then it doubles, and doubles again.
+
+00:14:32.935 --> 00:14:34.544
+That's the broom on your hand.
+
+00:14:35.077 --> 00:14:37.885
+You put it there perfectly, and it still falls.
+
+00:14:38.704 --> 00:14:42.564
+A little bit of wind is enough, and the growing mode does the rest.
+
+00:14:42.986 --> 00:14:45.486
+And sometimes, there's an imaginary part in lambda.
+
+00:14:46.206 --> 00:14:47.553
+Don't be afraid of that word.
+
+00:14:48.098 --> 00:14:50.138
+It only means that the thing swings.
+
+00:14:50.866 --> 00:14:53.566
+The imaginary part says how fast it swings.
+
+00:14:54.286 --> 00:14:57.946
+And the real part still says if the swing gets smaller or larger.
+
+00:14:58.591 --> 00:15:01.346
+Think of a child on a swing, when nobody pushes.
+
+00:15:01.973 --> 00:15:02.973
+So we can draw a map.
+
+00:15:03.723 --> 00:15:05.643
+Left and right is the real part.
+
+00:15:06.333 --> 00:15:08.363
+Up and down is the imaginary part.
+
+00:15:08.867 --> 00:15:11.127
+Each lambda is a cross on this map.
+
+00:15:11.643 --> 00:15:14.599
+If all crosses are on the left side, everything dies out.
+
+00:15:15.165 --> 00:15:17.565
+Then the system is asymptotically stable.
+
+00:15:18.461 --> 00:15:21.801
+A single cross on the right side is enough, and it falls over.
+
+00:15:22.550 --> 00:15:24.210
+And exactly on the line in the middle?
+
+00:15:25.370 --> 00:15:26.990
+The real part is zero.
+
+00:15:27.770 --> 00:15:29.920
+It doesn't grow, and it doesn't shrink.
+
+00:15:30.410 --> 00:15:31.661
+So is that good enough?
+
+00:15:34.606 --> 00:15:35.166
+Not really.
+
+00:15:35.886 --> 00:15:37.726
+At best, it swings forever.
+
+00:15:38.470 --> 00:15:39.730
+And it can be worse.
+
+00:15:40.530 --> 00:15:44.310
+Think of a satellite that turns very slowly, and nothing stops it.
+
+00:15:45.025 --> 00:15:46.702
+Both of its lambdas are zero.
+
+00:15:47.695 --> 00:15:50.907
+But the angle grows and grows, a bit more every minute.
+
+00:15:51.621 --> 00:15:54.761
+After an hour, the antenna points somewhere else.
+
+00:15:55.856 --> 00:15:58.716
+Each eigenvalue of A gives you one mode of the system.
+
+00:15:59.566 --> 00:16:02.886
+A negative real part dies out, and a positive one grows.
+
+00:16:03.666 --> 00:16:07.328
+The system is only asymptotically stable if all of them are on the left side.
+
+00:16:09.353 --> 00:16:12.513
+There's a second world, and you'll meet it very soon.
+
+00:16:13.240 --> 00:16:15.660
+A computer doesn't know time that flows.
+
+00:16:16.360 --> 00:16:17.480
+It works in steps.
+
+00:16:18.160 --> 00:16:21.880
+It reads the sensors, it calculates, it gives a command,
+
+00:16:22.320 --> 00:16:24.140
+and then it waits for the next round.
+
+00:16:24.968 --> 00:16:26.888
+Between two rounds, it's blind.
+
+00:16:27.093 --> 00:16:28.773
+Take a ball that you drop on the floor.
+
+00:16:29.455 --> 00:16:32.575
+After each bounce, it comes up to only half of the height.
+
+00:16:33.235 --> 00:16:36.935
+One metre, then fifty centimetres, then twenty five.
+
+00:16:37.607 --> 00:16:39.767
+We don't ask what happens in between.
+
+00:16:40.467 --> 00:16:41.784
+We only count the bounces.
+
+00:16:42.599 --> 00:16:45.199
+And in each round, we multiply by one half.
+
+00:16:45.666 --> 00:16:47.666
+That's a model in steps.
+
+00:16:48.406 --> 00:16:51.183
+The next state is a matrix times the state now.
+
+00:16:51.956 --> 00:16:55.602
+We call this matrix A with a small d, for discrete.
+
+00:16:56.346 --> 00:16:59.986
+After ten rounds, you've multiplied by it ten times.
+
+00:17:00.755 --> 00:17:03.095
+So here, it isn't an exponential.
+
+00:17:03.916 --> 00:17:04.527
+It's a power.
+
+00:17:05.316 --> 00:17:08.097
+For the ball, lambda is plus one half.
+
+00:17:08.596 --> 00:17:09.624
+It's a positive number.
+
+00:17:10.196 --> 00:17:11.900
+So does the ball jump higher and higher?
+
+00:17:14.966 --> 00:17:15.706
+Of course not.
+
+00:17:16.306 --> 00:17:18.026
+You've seen that it calms down.
+
+00:17:18.716 --> 00:17:21.456
+One half, a quarter, an eighth.
+
+00:17:22.026 --> 00:17:22.646
+That's the trap.
+
+00:17:23.256 --> 00:17:25.501
+The same number means two different things.
+
+00:17:26.316 --> 00:17:28.836
+In flowing time, plus one half grows.
+
+00:17:29.909 --> 00:17:31.649
+In steps, one half shrinks.
+
+00:17:32.133 --> 00:17:34.693
+So in steps, the question is a different one.
+
+00:17:35.258 --> 00:17:36.918
+Is the factor smaller than one?
+
+00:17:37.813 --> 00:17:40.542
+For a complex number, we take its distance from zero.
+
+00:17:41.166 --> 00:17:44.026
+So on the map, it's no longer the left side that's good.
+
+00:17:44.683 --> 00:17:47.962
+It's the inside of a circle, with the radius one.
+
+00:17:48.566 --> 00:17:50.775
+Can you go from one world to the other?
+
+00:17:52.046 --> 00:17:52.326
+Yes.
+
+00:17:53.086 --> 00:17:56.046
+Markley and Crassidis have a nice little example.
+
+00:17:57.231 --> 00:18:00.091
+A system has the two lambdas minus one and zero.
+
+00:18:00.682 --> 00:18:03.271
+The computer makes a step every tenth of a second.
+
+00:18:03.831 --> 00:18:08.111
+Then the two factors are zero point nine zero, and exactly one.
+
+00:18:08.733 --> 00:18:09.853
+Look at how that fits.
+
+00:18:10.488 --> 00:18:14.353
+The factor is e to the lambda, times the length of the step.
+
+00:18:14.906 --> 00:18:19.006
+Minus one is on the left side, and its factor is inside the circle.
+
+00:18:19.766 --> 00:18:24.266
+Zero is exactly on the line, and its factor is exactly on the circle.
+
+00:18:25.046 --> 00:18:26.566
+So the edge becomes the edge.
+
+00:18:27.356 --> 00:18:32.196
+If you ever see a stable system that your program calls unstable, check this first.
+
+00:18:32.776 --> 00:18:35.056
+Maybe you've taken the test from the wrong world.
+
+00:18:35.896 --> 00:18:37.656
+That's a mistake that is easy to make.
+
+00:18:38.716 --> 00:18:41.776
+In flowing time, all real parts must be negative.
+
+00:18:42.260 --> 00:18:45.816
+In steps, all distances from zero must be less than one.
+
+00:18:46.407 --> 00:18:48.336
+So first ask which world you're in.
+
+00:18:50.353 --> 00:18:52.133
+So far, we took our hand off.
+
+00:18:52.712 --> 00:18:55.072
+Now we push, and we look at the answer.
+
+00:18:55.813 --> 00:18:57.546
+For this, we go to the kitchen.
+
+00:18:58.185 --> 00:19:01.165
+On the table, there's an old scale with a pointer.
+
+00:19:01.893 --> 00:19:03.507
+You put a bag of flour on it.
+
+00:19:04.092 --> 00:19:08.426
+The pointer jumps up, it swings a few times, and then it stops.
+
+00:19:08.927 --> 00:19:11.967
+Inside, there's a spring, and a bit of friction.
+
+00:19:12.777 --> 00:19:15.277
+The push of the flour is the input.
+
+00:19:16.067 --> 00:19:17.579
+The pointer is the output.
+
+00:19:18.271 --> 00:19:19.778
+Let's take simple numbers.
+
+00:19:20.527 --> 00:19:24.939
+The mass is one, the friction is one, and the spring has four.
+
+00:19:26.070 --> 00:19:31.810
+Then the acceleration, plus the speed, plus four times the position, is the push.
+
+00:19:32.507 --> 00:19:34.927
+Now comes one of the best ideas in control.
+
+00:19:35.627 --> 00:19:39.187
+We send in a special signal, an exponential, e to the s t.
+
+00:19:39.977 --> 00:19:40.656
+Why this one?
+
+00:19:41.577 --> 00:19:44.517
+Because a linear system cannot change its shape.
+
+00:19:44.996 --> 00:19:48.876
+After the start has died out, the same exponential comes out again.
+
+00:19:49.436 --> 00:19:51.156
+It's only larger or smaller.
+
+00:19:52.110 --> 00:19:54.970
+It's a bit like a window with coloured glass.
+
+00:19:55.710 --> 00:19:58.297
+You send in red light, and red light comes out.
+
+00:19:58.800 --> 00:20:01.016
+It may be weaker, but it's still red.
+
+00:20:01.536 --> 00:20:04.376
+So for each colour, one number is enough.
+
+00:20:05.190 --> 00:20:06.551
+How much of it comes through.
+
+00:20:07.333 --> 00:20:09.973
+This number is called the transfer function.
+
+00:20:10.723 --> 00:20:12.863
+We write G of s.
+
+00:20:13.663 --> 00:20:16.177
+The s says which exponential you send in.
+
+00:20:17.233 --> 00:20:19.605
+And G says how much of it comes out.
+
+00:20:20.240 --> 00:20:23.420
+For the scale, we can find G on one line.
+
+00:20:24.039 --> 00:20:28.800
+When you take the change of an exponential, you get the same thing, times s.
+
+00:20:29.480 --> 00:20:32.060
+So the speed is s times the position.
+
+00:20:32.789 --> 00:20:35.829
+The acceleration is s times s times the position.
+
+00:20:36.459 --> 00:20:38.715
+And now it's no longer a problem with rates.
+
+00:20:39.287 --> 00:20:40.574
+It's simple school algebra.
+
+00:20:41.213 --> 00:20:46.353
+So s squared, plus s, plus four, all times the position, is the push.
+
+00:20:47.073 --> 00:20:48.296
+Divide, and you have it.
+
+00:20:49.093 --> 00:20:52.473
+G is one, divided by s squared plus s plus four.
+
+00:20:53.283 --> 00:20:55.555
+The whole scale is in this one small fraction.
+
+00:20:56.160 --> 00:21:02.940
+And if you have a model with the matrices A and B, there's a formula for it.
+
+00:21:03.720 --> 00:21:04.540
+It's on the screen.
+
+00:21:05.090 --> 00:21:06.644
+You don't have to learn it by heart.
+
+00:21:07.440 --> 00:21:10.400
+In the notebook, you'll write a function that does it.
+
+00:21:11.037 --> 00:21:12.497
+Now look below the line.
+
+00:21:13.177 --> 00:21:16.857
+What happens if s has a value that makes the bottom zero?
+
+00:21:19.993 --> 00:21:23.313
+Then you divide by zero, and G goes to infinity.
+
+00:21:23.930 --> 00:21:26.070
+Such a value is called a pole.
+
+00:21:26.753 --> 00:21:29.193
+For our scale, there are two of them.
+
+00:21:29.861 --> 00:21:34.761
+The real part is minus one half, and the imaginary parts are plus and minus one
+
+00:21:34.741 --> 00:21:35.481
+point nine four.
+
+00:21:36.415 --> 00:21:38.595
+And now calculate the eigenvalues of A.
+
+00:21:39.258 --> 00:21:40.875
+You get the same two numbers.
+
+00:21:41.540 --> 00:21:42.640
+That's no accident.
+
+00:21:43.171 --> 00:21:46.191
+At a pole, you get an answer without pushing.
+
+00:21:47.010 --> 00:21:49.230
+And that's exactly what a mode is.
+
+00:21:50.260 --> 00:21:52.720
+It's the motion that a system does on its own.
+
+00:21:53.423 --> 00:21:57.563
+So the poles tell you, this scale swings, and it calms down.
+
+00:21:58.173 --> 00:22:01.593
+And there's a second value that you can read directly.
+
+00:22:02.313 --> 00:22:03.672
+Take s equals zero.
+
+00:22:04.323 --> 00:22:06.617
+That's an exponential that never changes.
+
+00:22:07.358 --> 00:22:11.498
+So it's a constant push, like the flour that stays on the scale.
+
+00:22:12.208 --> 00:22:15.565
+Put zero into G, and only the four is left.
+
+00:22:16.088 --> 00:22:16.654
+One quarter.
+
+00:22:17.388 --> 00:22:19.468
+That's where the pointer stops.
+
+00:22:20.637 --> 00:22:24.217
+The transfer function says how much of each exponential comes out.
+
+00:22:24.927 --> 00:22:27.507
+Its poles are eigenvalues of A.
+
+00:22:28.437 --> 00:22:33.597
+And for a stable system, G at zero is the final value for a constant push of one.
+
+00:22:35.600 --> 00:22:37.620
+What we did with the flour has a name.
+
+00:22:38.280 --> 00:22:42.028
+We went from no push to a constant push, in one moment.
+
+00:22:42.807 --> 00:22:44.167
+That's called a step.
+
+00:22:44.781 --> 00:22:47.061
+And the answer is the step response.
+
+00:22:47.641 --> 00:22:50.281
+It's the most common test in all of control.
+
+00:22:51.054 --> 00:22:53.501
+You give a sudden order, and you watch.
+
+00:22:54.220 --> 00:22:55.800
+Think of a satellite with a camera.
+
+00:22:56.360 --> 00:22:58.453
+You tell it to turn to a new target, now.
+
+00:22:59.190 --> 00:23:01.712
+You cannot take the picture while it's still swinging.
+
+00:23:02.240 --> 00:23:04.901
+So the customer doesn't ask for your eigenvalues.
+
+00:23:05.440 --> 00:23:07.991
+The customer asks, how long do I have to wait?
+
+00:23:08.790 --> 00:23:10.564
+For this, we need three words.
+
+00:23:11.260 --> 00:23:12.900
+The first is rise time.
+
+00:23:13.464 --> 00:23:16.700
+How long does it take to get there for the first time?
+
+00:23:17.713 --> 00:23:20.673
+We don't start at zero, and we don't wait for the end.
+
+00:23:21.363 --> 00:23:24.484
+We measure from ten percent to ninety percent of the final value.
+
+00:23:25.263 --> 00:23:28.360
+For our scale, that's about six tenths of a second.
+
+00:23:29.130 --> 00:23:32.210
+So can you read the scale after one second?
+
+00:23:35.233 --> 00:23:35.833
+Better not.
+
+00:23:36.500 --> 00:23:40.133
+After about one second, the pointer goes past the right value.
+
+00:23:41.057 --> 00:23:42.053
+But it doesn't stop there.
+
+00:23:43.107 --> 00:23:45.906
+It goes on, and it shows you too much flour.
+
+00:23:46.805 --> 00:23:49.645
+Then it comes back, and it shows you too little.
+
+00:23:50.266 --> 00:23:53.666
+That gives us the second word, overshoot.
+
+00:23:54.226 --> 00:23:56.362
+How far does it go above the final value?
+
+00:23:57.246 --> 00:23:59.612
+We say it in percent of the final value.
+
+00:24:00.386 --> 00:24:02.526
+On a scale, it doesn't hurt anybody.
+
+00:24:03.246 --> 00:24:07.255
+But when a robot arm stops in front of a window, you really want to know it.
+
+00:24:07.800 --> 00:24:09.560
+The third word is settling time.
+
+00:24:10.050 --> 00:24:14.631
+We draw a narrow band around the final value, two percent up and two percent down.
+
+00:24:15.200 --> 00:24:18.300
+And we ask, from when on does the pointer stay inside?
+
+00:24:19.100 --> 00:24:21.051
+Our scale needs about seven seconds.
+
+00:24:21.855 --> 00:24:24.212
+That's more than ten times longer than the rise.
+
+00:24:25.030 --> 00:24:26.610
+And be careful with one word.
+
+00:24:27.140 --> 00:24:28.572
+It must stay inside.
+
+00:24:29.150 --> 00:24:32.390
+The pointer goes through the band many times before that.
+
+00:24:33.103 --> 00:24:35.943
+If your program stops at the first time, it's wrong.
+
+00:24:36.450 --> 00:24:39.117
+You'll write this program yourself, so remember the pointer.
+
+00:24:40.203 --> 00:24:42.323
+Rise time says how fast it gets there.
+
+00:24:43.053 --> 00:24:45.789
+Overshoot says how far it goes past.
+
+00:24:46.354 --> 00:24:48.710
+And settling time says when it stays.
+
+00:24:49.426 --> 00:24:52.009
+You can read all three from one curve.
+
+00:24:54.100 --> 00:24:57.140
+Our scale has a mass, a spring and some friction.
+
+00:24:57.970 --> 00:25:00.470
+A car on its springs has the same three.
+
+00:25:01.290 --> 00:25:04.130
+So does a heavy door with a door closer.
+
+00:25:04.896 --> 00:25:07.076
+They all have the same kind of equation.
+
+00:25:07.610 --> 00:25:10.536
+So it's a good idea to learn it once, and then you know all of them.
+
+00:25:11.000 --> 00:25:13.480
+Engineers write it with two numbers.
+
+00:25:14.250 --> 00:25:17.767
+The first is omega n, the natural frequency.
+
+00:25:18.350 --> 00:25:20.817
+That's how fast it would swing without any friction.
+
+00:25:21.528 --> 00:25:24.297
+The second is zeta, the damping ratio.
+
+00:25:24.898 --> 00:25:28.134
+That's how much friction there is, compared with the swinging.
+
+00:25:28.720 --> 00:25:30.940
+Let's find them for our scale.
+
+00:25:31.550 --> 00:25:34.704
+In the standard form, the last number is omega n squared.
+
+00:25:35.500 --> 00:25:38.660
+We have four there, so omega n is two.
+
+00:25:39.420 --> 00:25:43.020
+The number in the middle is two times zeta times omega n.
+
+00:25:43.780 --> 00:25:44.478
+We have one there.
+
+00:25:45.189 --> 00:25:46.638
+So zeta is one quarter.
+
+00:25:47.199 --> 00:25:48.402
+That's not much damping.
+
+00:25:49.113 --> 00:25:50.653
+Now take the door.
+
+00:25:51.533 --> 00:25:54.533
+If zeta is zero, there's no friction at all.
+
+00:25:55.203 --> 00:25:57.763
+The door swings back and forth, forever.
+
+00:25:58.483 --> 00:26:01.323
+If zeta is small, it still swings a few times.
+
+00:26:01.927 --> 00:26:04.063
+If zeta is one, it doesn't swing anymore.
+
+00:26:04.737 --> 00:26:05.771
+It simply closes.
+
+00:26:06.411 --> 00:26:10.671
+And if zeta is even larger, it creeps, and you stand there and wait.
+
+00:26:11.223 --> 00:26:14.643
+Now leave zeta alone, and make omega n twice as large.
+
+00:26:15.243 --> 00:26:17.750
+Does the pointer go further past the final value?
+
+00:26:20.947 --> 00:26:21.127
+No.
+
+00:26:22.037 --> 00:26:24.097
+The curve looks exactly the same.
+
+00:26:25.107 --> 00:26:27.907
+It only happens in half the time.
+
+00:26:28.597 --> 00:26:31.497
+It's like a film that you play at double speed.
+
+00:26:32.267 --> 00:26:33.177
+The story doesn't change.
+
+00:26:33.927 --> 00:26:37.587
+So omega n is the speed, and zeta is the shape.
+
+00:26:38.053 --> 00:26:41.093
+That means that the overshoot depends only on zeta.
+
+00:26:41.803 --> 00:26:45.083
+There's a short formula for it, and it's beautiful.
+
+00:26:45.848 --> 00:26:47.028
+But I won't show it to you.
+
+00:26:47.903 --> 00:26:50.068
+It's one of your two derivations in this lesson.
+
+00:26:50.833 --> 00:26:52.893
+You have everything that you need.
+
+00:26:53.453 --> 00:26:55.773
+You can see both dials on our map, too.
+
+00:26:56.603 --> 00:26:59.903
+The distance of the poles from the centre is omega n.
+
+00:27:00.593 --> 00:27:01.991
+And zeta is the angle.
+
+00:27:02.763 --> 00:27:06.274
+If the poles are close to the vertical line, there's little damping.
+
+00:27:06.813 --> 00:27:09.625
+If they come down to the horizontal line, there's more.
+
+00:27:10.671 --> 00:27:14.191
+So with a little practice, you look at the crosses, and you see the curve.
+
+00:27:14.653 --> 00:27:17.433
+There's also a quick rule for the settling time.
+
+00:27:17.913 --> 00:27:22.322
+It's about four, divided by zeta times omega n.
+
+00:27:23.073 --> 00:27:26.173
+For our scale, that's four divided by one half.
+
+00:27:26.724 --> 00:27:27.524
+Eight seconds.
+
+00:27:28.293 --> 00:27:30.473
+And we measured seven.
+
+00:27:31.173 --> 00:27:35.303
+So the rule is good for a first guess, and no more than that.
+
+00:27:35.917 --> 00:27:38.917
+And what about systems with more than two poles?
+
+00:27:40.030 --> 00:27:43.165
+Very often, the ones closest to the vertical line decide.
+
+00:27:43.680 --> 00:27:44.469
+Remember our car.
+
+00:27:45.170 --> 00:27:49.387
+The engine was done after a second, and after that, you only saw the slow part.
+
+00:27:49.950 --> 00:27:53.830
+Still, for a real system, don't trust the rule.
+
+00:27:54.571 --> 00:27:55.891
+Measure the curve.
+
+00:27:56.863 --> 00:28:00.763
+Zeta sets the shape, and omega n sets the speed.
+
+00:28:01.402 --> 00:28:03.503
+The overshoot depends only on zeta.
+
+00:28:04.303 --> 00:28:07.183
+Rules help you to guess, but the curve itself decides.
+
+00:28:09.247 --> 00:28:11.667
+Let's put the broom away, and look at what we have.
+
+00:28:12.089 --> 00:28:15.767
+You had a curved model, and you took the line that touches it at the equilibrium.
+
+00:28:16.309 --> 00:28:17.606
+That gave you A and B.
+
+00:28:18.266 --> 00:28:21.106
+And you know that the line only lives near its point.
+
+00:28:21.747 --> 00:28:24.027
+Then you took the eigenvalues of A.
+
+00:28:24.937 --> 00:28:27.957
+In flowing time, they must be on the left side.
+
+00:28:28.750 --> 00:28:31.270
+In steps, they must be inside the circle.
+
+00:28:31.887 --> 00:28:36.319
+And if you let the computer find A, the step must be small, but not too small.
+
+00:28:36.900 --> 00:28:37.680
+Then you pushed.
+
+00:28:38.282 --> 00:28:40.300
+The transfer function tells you what comes out.
+
+00:28:40.822 --> 00:28:42.589
+Its poles are the same numbers again.
+
+00:28:43.133 --> 00:28:48.009
+And with a step, you see how fast, how far past, and how long until it stays.
+
+00:28:48.790 --> 00:28:50.050
+Now it's your turn.
+
+00:28:50.800 --> 00:28:53.940
+In the notebook, there's a cart with a stick on top.
+
+00:28:54.717 --> 00:28:56.657
+That's your broom, on wheels.
+
+00:28:57.279 --> 00:29:02.337
+You'll find its A and its B, first on paper, and then with the computer.
+
+00:29:03.089 --> 00:29:06.889
+And then you'll see for yourself which number makes it fall.
+
+00:29:07.650 --> 00:29:09.230
+But we still haven't saved the broom.
+
+00:29:09.970 --> 00:29:12.090
+We only know that it falls.
+
+00:29:12.970 --> 00:29:15.350
+In the next lecture, we close the loop.
+
+00:29:16.030 --> 00:29:18.689
+We look at the error, and we push against it.
+
+00:29:19.390 --> 00:29:22.150
+It's a very old idea, with only three letters,
+
+00:29:22.770 --> 00:29:25.210
+and it runs in almost every machine around you.
+
+00:29:25.970 --> 00:29:26.430
+See you there.

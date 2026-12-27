@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/user/adcs-gnc-self-study")
+REPO = Path("/home/user/adcs-academy")
 sys.path.insert(0, str(REPO))
 from gnclab.lecture_anim import phonon_text  # noqa: E402
 from faster_whisper import WhisperModel  # noqa: E402

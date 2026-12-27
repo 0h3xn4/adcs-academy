@@ -1,0 +1,1795 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.140
+On the first night of eighteen hundred and one,
+
+00:00:02.600 --> 00:00:07.220
+an astronomer in Palermo saw a new point of light between the stars.
+
+00:00:07.987 --> 00:00:09.847
+He followed it for six weeks.
+
+00:00:10.420 --> 00:00:13.260
+Then the Sun came too close, and it was gone.
+
+00:00:14.067 --> 00:00:15.887
+It was a little planet, Ceres.
+
+00:00:16.430 --> 00:00:19.070
+And now nobody knew where to look for it.
+
+00:00:19.772 --> 00:00:22.292
+A young man called Gauss took these few measurements.
+
+00:00:22.942 --> 00:00:25.542
+They covered only nine degrees of the orbit.
+
+00:00:26.167 --> 00:00:30.207
+He computed the orbit from them, and he said where Ceres would come back.
+
+00:00:30.842 --> 00:00:32.805
+In December, two astronomers looked there.
+
+00:00:33.432 --> 00:00:34.259
+And there it was.
+
+00:00:34.940 --> 00:00:36.800
+Think about how strange that is.
+
+00:00:37.540 --> 00:00:40.036
+Nobody has ever seen an orbit.
+
+00:00:40.610 --> 00:00:44.256
+You see a point of light, and you write down a direction.
+
+00:00:44.906 --> 00:00:50.236
+And each of these numbers is a little bit wrong, because no measurement is perfect.
+
+00:00:51.070 --> 00:00:54.650
+So here's the question for today, and for this whole module.
+
+00:00:55.410 --> 00:00:58.412
+You have many measurements, and all of them are wrong.
+
+00:00:59.010 --> 00:01:01.356
+How do you get one good answer out of them?
+
+00:01:02.273 --> 00:01:03.373
+And how good is it?
+
+00:01:06.560 --> 00:01:10.740
+It's the same question for each satellite that you will ever work with.
+
+00:01:11.380 --> 00:01:13.900
+Where is it, and where does it point?
+
+00:01:14.830 --> 00:01:17.587
+The program that answers this is called an estimator.
+
+00:01:18.156 --> 00:01:22.076
+It takes measurements and a model, and it gives you its best guess.
+
+00:01:22.820 --> 00:01:25.879
+And a good one also tells you how much you can trust the guess.
+
+00:01:28.090 --> 00:01:32.470
+By the end of this lecture, you will be able to do three things.
+
+00:01:33.090 --> 00:01:36.110
+Find the best answer from too many wrong measurements.
+
+00:01:36.919 --> 00:01:40.570
+Describe the error of that answer with a covariance matrix.
+
+00:01:41.290 --> 00:01:44.510
+And compute all this without losing your digits on the way.
+
+00:01:46.987 --> 00:01:49.527
+Let's begin with one single measurement.
+
+00:01:50.047 --> 00:01:52.388
+There are three numbers that you have to keep apart.
+
+00:01:52.957 --> 00:01:53.800
+The true value.
+
+00:01:54.401 --> 00:01:55.620
+The value that you measured.
+
+00:01:56.141 --> 00:01:58.641
+And the value that you estimate in the end.
+
+00:01:59.300 --> 00:02:02.560
+The measured value is the true value plus an error.
+
+00:02:03.120 --> 00:02:04.461
+We call this error v.
+
+00:02:05.330 --> 00:02:08.910
+You will never know the true value, so you will never know v.
+
+00:02:09.829 --> 00:02:11.409
+Not today, and not later.
+
+00:02:12.297 --> 00:02:15.877
+But if you never know the error, what can you say about it?
+
+00:02:19.000 --> 00:02:22.220
+You can say how it behaves when you measure again and again.
+
+00:02:22.930 --> 00:02:25.149
+The values are spread around some middle.
+
+00:02:26.030 --> 00:02:27.358
+The middle is called the mean.
+
+00:02:27.870 --> 00:02:31.160
+And how wide they spread, that's the standard deviation, sigma.
+
+00:02:31.880 --> 00:02:36.900
+Very often, the spread has this shape, the bell curve, or Gaussian.
+
+00:02:37.435 --> 00:02:42.175
+Then about sixty eight out of a hundred values are within one sigma of the middle.
+
+00:02:42.800 --> 00:02:44.466
+So sigma is no limit.
+
+00:02:45.027 --> 00:02:47.047
+About every third value is outside.
+
+00:02:47.673 --> 00:02:49.613
+Often you will see sigma squared.
+
+00:02:50.123 --> 00:02:50.992
+That's the variance.
+
+00:02:51.733 --> 00:02:54.653
+It's the mean of the squared distance from the middle.
+
+00:02:55.755 --> 00:02:59.055
+It looks less friendly, but it's the one that you can compute with.
+
+00:02:59.720 --> 00:03:03.040
+There's a second kind of error, and it's more dangerous.
+
+00:03:03.800 --> 00:03:07.480
+Imagine a scale in the bathroom that always shows one kilogram too much.
+
+00:03:08.270 --> 00:03:11.923
+You can step on it a hundred times, and the mean is still wrong.
+
+00:03:12.513 --> 00:03:13.843
+This is called a bias.
+
+00:03:14.500 --> 00:03:17.820
+Today, we take the noise and leave the bias out.
+
+00:03:18.640 --> 00:03:21.580
+So we say that the mean of v is zero.
+
+00:03:22.290 --> 00:03:24.097
+Keep in mind that this is an assumption.
+
+00:03:24.920 --> 00:03:27.720
+What you learn today will not find a bias on its own.
+
+00:03:28.875 --> 00:03:31.015
+Last word before we start.
+
+00:03:31.576 --> 00:03:35.516
+When you have an estimate, you can compare it with the measurement.
+
+00:03:36.088 --> 00:03:38.028
+This difference is called the residual.
+
+00:03:38.654 --> 00:03:42.954
+It's not the error, because you compare with your guess, and not with the truth.
+
+00:03:43.410 --> 00:03:45.074
+But it's something you can compute.
+
+00:03:45.580 --> 00:03:46.700
+And it's all you've got.
+
+00:03:48.753 --> 00:03:50.073
+Let's take a simple case.
+
+00:03:50.793 --> 00:03:56.403
+A small satellite has just left its rocket, and it turns slowly around one axis.
+
+00:03:57.083 --> 00:04:00.843
+Once per second, a simple sensor tells us how far it has turned.
+
+00:04:01.428 --> 00:04:02.708
+We get seven numbers.
+
+00:04:03.400 --> 00:04:08.175
+The first number comes at second zero, and the last one at second six.
+
+00:04:09.145 --> 00:04:11.165
+And these are the angles, in degrees.
+
+00:04:12.045 --> 00:04:17.065
+Five, eleven, nineteen, twenty five, thirty three, thirty four, forty one.
+
+00:04:17.710 --> 00:04:22.270
+We want to know how fast the satellite turns, and where it'll point in a moment.
+
+00:04:22.920 --> 00:04:24.620
+Somebody says, that's easy.
+
+00:04:25.125 --> 00:04:27.665
+Let's take a curve which goes through all the points.
+
+00:04:28.285 --> 00:04:32.345
+With seven points, there is always one, a polynomial of order six.
+
+00:04:33.050 --> 00:04:35.170
+It hits every measurement exactly.
+
+00:04:35.855 --> 00:04:37.255
+All residuals are zero.
+
+00:04:38.050 --> 00:04:39.425
+That sounds perfect, doesn't it?
+
+00:04:40.395 --> 00:04:45.015
+So let's ask this curve where the satellite will point at second seven,
+
+00:04:45.055 --> 00:04:46.095
+and at second eight.
+
+00:04:46.760 --> 00:04:47.660
+What do you expect?
+
+00:04:50.767 --> 00:04:53.727
+At seven, the curve says one hundred and eighty degrees.
+
+00:04:54.357 --> 00:04:58.437
+But at eight, the curve says eight hundred and thirty seven degrees.
+
+00:04:59.102 --> 00:05:02.942
+So within one second, your satellite has turned around almost twice.
+
+00:05:03.467 --> 00:05:04.627
+And nobody has touched it.
+
+00:05:05.205 --> 00:05:06.285
+What went wrong?
+
+00:05:07.115 --> 00:05:10.115
+The curve believed every measurement, with all its errors.
+
+00:05:10.635 --> 00:05:12.375
+It learned the noise by heart.
+
+00:05:12.825 --> 00:05:17.445
+So a perfect fit doesn't mean that you know something about the satellite.
+
+00:05:17.967 --> 00:05:20.082
+The better way begins with physics.
+
+00:05:20.922 --> 00:05:25.162
+Nothing pushes this satellite, and it turns around one of its principal axes.
+
+00:05:25.802 --> 00:05:27.882
+You know from Module two what that means.
+
+00:05:28.377 --> 00:05:29.497
+Its rate stays the same.
+
+00:05:29.997 --> 00:05:31.297
+So the model is a line.
+
+00:05:31.747 --> 00:05:33.867
+The angle y is a plus b times t.
+
+00:05:34.467 --> 00:05:38.727
+The two numbers, a and b, are unknown, and we have seven measurements for them.
+
+00:05:39.440 --> 00:05:42.240
+Now, no line goes through all seven points.
+
+00:05:42.880 --> 00:05:45.080
+That's fine, we don't want that anymore.
+
+00:05:45.830 --> 00:05:47.850
+But which line is the best one?
+
+00:05:48.630 --> 00:05:52.490
+We need a number that says how bad a line is.
+
+00:05:53.287 --> 00:05:54.307
+Take any line.
+
+00:05:54.947 --> 00:05:59.102
+For each point, look at the residual, the distance between the point and the line,
+
+00:05:59.602 --> 00:06:00.722
+straight up or down.
+
+00:06:01.213 --> 00:06:03.733
+Then square each of them, and add them all up.
+
+00:06:04.136 --> 00:06:05.473
+This sum is called J.
+
+00:06:06.470 --> 00:06:07.550
+Why do we square them?
+
+00:06:08.390 --> 00:06:10.322
+Why don't we just add up the residuals?
+
+00:06:13.453 --> 00:06:15.593
+Look at this flat line at the height of twenty four.
+
+00:06:16.273 --> 00:06:20.053
+The points on the left are below it, the points on the right are above it.
+
+00:06:20.638 --> 00:06:23.758
+The residuals add up to zero, and the line is terrible.
+
+00:06:24.358 --> 00:06:25.978
+Plus and minus cancel each other.
+
+00:06:26.728 --> 00:06:28.488
+Squares never cancel.
+
+00:06:29.207 --> 00:06:31.607
+And squares do something else.
+
+00:06:32.500 --> 00:06:34.280
+A residual of two costs four.
+
+00:06:35.175 --> 00:06:37.475
+A residual of three costs nine.
+
+00:06:38.177 --> 00:06:41.188
+So one big miss hurts much more than a few small ones.
+
+00:06:41.936 --> 00:06:44.536
+We come back to this, because it has a dark side.
+
+00:06:45.193 --> 00:06:46.113
+Let's try it.
+
+00:06:46.788 --> 00:06:51.108
+The flat line at twenty four has J equal to one thousand and twenty six.
+
+00:06:51.943 --> 00:06:55.563
+A line with a slope of seven through zero has one hundred and nine.
+
+00:06:56.083 --> 00:07:00.163
+And if I begin at nine, with a slope of five, I get forty six.
+
+00:07:00.838 --> 00:07:01.778
+We're getting closer.
+
+00:07:02.547 --> 00:07:04.627
+You could go on like this all day.
+
+00:07:05.427 --> 00:07:11.147
+But draw J for all the lines that you can think of, and you see something nice.
+
+00:07:11.917 --> 00:07:12.837
+It's a bowl.
+
+00:07:13.577 --> 00:07:16.130
+It has one lowest point, and only one.
+
+00:07:17.027 --> 00:07:18.415
+And this point is the best line.
+
+00:07:19.539 --> 00:07:22.019
+This is the method of least squares.
+
+00:07:22.728 --> 00:07:24.249
+You choose the model first.
+
+00:07:24.685 --> 00:07:28.825
+And then you take the numbers that make the sum of the squared residuals as
+
+00:07:28.765 --> 00:07:29.765
+small as possible.
+
+00:07:31.867 --> 00:07:34.523
+How do you find the lowest point in a round bowl?
+
+00:07:35.557 --> 00:07:37.075
+You know this from school.
+
+00:07:37.704 --> 00:07:40.355
+At the bottom, it's flat, in each direction.
+
+00:07:40.874 --> 00:07:44.996
+So the slope along a is zero, and the slope along b is zero.
+
+00:07:45.744 --> 00:07:47.584
+That gives you two equations.
+
+00:07:48.287 --> 00:07:50.227
+And these two equations have a simple meaning.
+
+00:07:50.707 --> 00:07:53.867
+The first one says, the residuals add up to zero.
+
+00:07:54.727 --> 00:07:59.007
+The second one says, the residuals times t add up to zero too.
+
+00:07:59.627 --> 00:08:02.387
+So no shift and no tilt can make the line any better.
+
+00:08:03.010 --> 00:08:04.690
+Let's put in our seven points.
+
+00:08:05.435 --> 00:08:06.895
+How many points are there?
+
+00:08:07.885 --> 00:08:08.265
+Seven.
+
+00:08:08.940 --> 00:08:11.520
+The sum of all times is twenty one.
+
+00:08:12.150 --> 00:08:14.670
+The sum of all times squared is ninety one.
+
+00:08:15.335 --> 00:08:18.355
+The sum of all angles is one hundred and sixty eight.
+
+00:08:18.990 --> 00:08:21.610
+And the sum of time times angle is the largest number here,
+
+00:08:22.370 --> 00:08:23.470
+six hundred and seventy two.
+
+00:08:24.167 --> 00:08:26.647
+So here are the two equations.
+
+00:08:27.377 --> 00:08:31.877
+Seven times a, plus twenty one times b, is one hundred and sixty eight.
+
+00:08:32.457 --> 00:08:36.637
+And twenty one times a, plus ninety one times b, is six hundred and seventy two.
+
+00:08:37.452 --> 00:08:40.212
+Stop here for a moment, and solve them on paper.
+
+00:08:40.953 --> 00:08:43.213
+Multiply the first one by three.
+
+00:08:43.993 --> 00:08:47.253
+Then both begin with twenty one a, and you can subtract.
+
+00:08:47.853 --> 00:08:51.233
+What's left is twenty eight b equals one hundred and sixty eight.
+
+00:08:51.838 --> 00:08:52.838
+So b is six.
+
+00:08:53.388 --> 00:08:55.048
+And then the number a is six too.
+
+00:08:55.715 --> 00:08:56.655
+There's our line.
+
+00:08:57.280 --> 00:09:01.420
+It starts at six degrees, and it climbs by six degrees with each second.
+
+00:09:02.020 --> 00:09:03.780
+It doesn't hit a single point.
+
+00:09:04.480 --> 00:09:07.440
+J is eighteen, less than half of our best try before.
+
+00:09:08.075 --> 00:09:10.595
+And at second eight, it says fifty four degrees.
+
+00:09:11.315 --> 00:09:13.795
+That's where the satellite could really point.
+
+00:09:14.487 --> 00:09:18.247
+Now let's write it in a way that works for every problem.
+
+00:09:18.727 --> 00:09:22.067
+All measurements go into one long list, called y.
+
+00:09:22.772 --> 00:09:25.832
+The unknown numbers go into a short column, x.
+
+00:09:26.492 --> 00:09:30.232
+For our satellite, those are the two numbers, a and b.
+
+00:09:31.000 --> 00:09:33.540
+Between them, there's a matrix H.
+
+00:09:34.280 --> 00:09:35.620
+It answers one question.
+
+00:09:36.135 --> 00:09:37.735
+If I knew x, what would I measure?
+
+00:09:38.610 --> 00:09:40.970
+Each row belongs to one measurement.
+
+00:09:41.430 --> 00:09:44.270
+Here, the row is one, and then the time.
+
+00:09:44.905 --> 00:09:47.165
+So the line is simply H times x.
+
+00:09:47.890 --> 00:09:50.210
+And the noise v comes on top.
+
+00:09:50.840 --> 00:09:52.280
+And the two equations from before?
+
+00:09:53.351 --> 00:09:54.231
+They become this.
+
+00:09:55.040 --> 00:09:59.880
+H transpose times H, times the estimate, is H transpose times y.
+
+00:10:00.669 --> 00:10:04.269
+The estimate gets a little hat, so that you don't mistake it for the truth.
+
+00:10:05.199 --> 00:10:08.419
+These are called the normal equations, and they go back to Gauss.
+
+00:10:09.140 --> 00:10:10.260
+Look at the sizes.
+
+00:10:10.695 --> 00:10:13.815
+There are seven rows in H, or seven thousand.
+
+00:10:14.415 --> 00:10:19.735
+But H transpose times H is always just two by two, because there are two unknowns.
+
+00:10:20.375 --> 00:10:22.935
+For an orbit, it's six by six.
+
+00:10:23.620 --> 00:10:27.480
+You can measure for ten days, and the system that you solve stays small.
+
+00:10:28.250 --> 00:10:29.010
+When does this fail?
+
+00:10:30.065 --> 00:10:34.085
+Imagine that all seven measurements are taken at the same moment, at second four.
+
+00:10:34.840 --> 00:10:36.180
+Can you still find the line?
+
+00:10:39.563 --> 00:10:39.723
+No.
+
+00:10:40.396 --> 00:10:42.523
+You know very well how high the line is at four.
+
+00:10:43.280 --> 00:10:45.503
+But it can turn around this point as it likes.
+
+00:10:46.365 --> 00:10:48.545
+The measurements don't say anything about the slope,
+
+00:10:48.905 --> 00:10:50.665
+and the matrix can't be inverted.
+
+00:10:51.086 --> 00:10:53.105
+We say that the slope isn't observable.
+
+00:10:53.907 --> 00:10:56.447
+More data of the same kind doesn't help.
+
+00:10:56.953 --> 00:10:58.107
+You need different data.
+
+00:11:00.233 --> 00:11:01.248
+Back to the satellite.
+
+00:11:02.068 --> 00:11:04.008
+Now something happens at second five.
+
+00:11:04.538 --> 00:11:08.038
+The sensor says fifty four, and not thirty four.
+
+00:11:08.823 --> 00:11:11.723
+Maybe a solar panel reflected the sunlight into it.
+
+00:11:12.308 --> 00:11:14.108
+All the other points are the same as before.
+
+00:11:15.050 --> 00:11:16.220
+What will the line do?
+
+00:11:17.275 --> 00:11:20.175
+It has six good points, and one bad one.
+
+00:11:23.243 --> 00:11:25.263
+It goes up to meet the bad point.
+
+00:11:25.878 --> 00:11:28.298
+The slope grows from six to seven point four.
+
+00:11:29.013 --> 00:11:30.813
+And this is the dark side of the square.
+
+00:11:31.488 --> 00:11:35.608
+One big residual is so expensive that all the others must pay for it.
+
+00:11:36.287 --> 00:11:38.627
+You could throw the bad point away.
+
+00:11:39.557 --> 00:11:42.849
+People do that when a residual is much larger than sigma allows.
+
+00:11:43.797 --> 00:11:44.483
+But be careful.
+
+00:11:45.206 --> 00:11:48.482
+If you remove everything that you don't like, you will always be right,
+
+00:11:48.622 --> 00:11:49.822
+and you will learn nothing.
+
+00:11:50.400 --> 00:11:52.940
+There's a more honest way, if you know your sensors.
+
+00:11:53.490 --> 00:11:58.070
+Say that six of the numbers come from a good one, with a sigma of two degrees.
+
+00:11:58.590 --> 00:12:01.770
+And this one comes from a cheap one, with a sigma of eight.
+
+00:12:02.490 --> 00:12:04.030
+You knew this before you measured.
+
+00:12:04.633 --> 00:12:09.133
+Then you divide each residual by its own sigma, before you square it.
+
+00:12:09.763 --> 00:12:13.143
+So you don't ask, how far is the point from the line?
+
+00:12:13.903 --> 00:12:16.543
+You ask, how many sigmas is it away?
+
+00:12:17.498 --> 00:12:20.518
+Sixteen degrees are a catastrophe for a good sensor.
+
+00:12:21.168 --> 00:12:23.828
+For the cheap one, it's just a bad day.
+
+00:12:24.587 --> 00:12:28.327
+After the square, each residual is multiplied by one over sigma squared.
+
+00:12:29.127 --> 00:12:29.979
+That's its weight.
+
+00:12:30.580 --> 00:12:36.019
+The cheap sensor has four times the sigma, so its weight is sixteen times smaller.
+
+00:12:36.715 --> 00:12:38.395
+Now the slope is six point three.
+
+00:12:39.175 --> 00:12:41.115
+The bad point still says something.
+
+00:12:41.720 --> 00:12:43.100
+But it doesn't shout anymore.
+
+00:12:43.947 --> 00:12:45.607
+Gauss had this from the beginning.
+
+00:12:46.140 --> 00:12:49.000
+In his book, he takes the sum of the squared differences,
+
+00:12:49.100 --> 00:12:52.380
+multiplied by numbers that measure the degree of precision.
+
+00:12:52.947 --> 00:12:55.067
+And he wants this sum to be a minimum.
+
+00:12:55.600 --> 00:13:00.220
+In matrix form, the noise of all sensors goes into one matrix, R.
+
+00:13:01.104 --> 00:13:03.220
+The variances stand on its diagonal.
+
+00:13:03.914 --> 00:13:06.734
+The best weight W is the inverse of R.
+
+00:13:07.674 --> 00:13:12.032
+And in the normal equations, you just put W in the middle, on both sides.
+
+00:13:13.190 --> 00:13:14.390
+So remember this.
+
+00:13:15.000 --> 00:13:18.407
+The measurements have a vote, and the weight says how loud it is.
+
+00:13:19.210 --> 00:13:22.210
+You have to know your sensors before you know your answer.
+
+00:13:24.520 --> 00:13:25.300
+We have a line.
+
+00:13:25.750 --> 00:13:29.829
+But the measurements had errors, so our a and b have errors too.
+
+00:13:30.640 --> 00:13:31.640
+How large are they?
+
+00:13:32.780 --> 00:13:35.980
+Let's do an experiment that you can only do in a computer.
+
+00:13:36.653 --> 00:13:38.473
+We decide what the truth is.
+
+00:13:39.133 --> 00:13:41.853
+The number a is six, and b is six.
+
+00:13:42.588 --> 00:13:46.148
+Then we make seven measurements with fresh noise, and fit a line.
+
+00:13:46.773 --> 00:13:49.093
+We get one pair of numbers, a and b.
+
+00:13:49.823 --> 00:13:51.603
+That's one point in this picture.
+
+00:13:52.393 --> 00:13:54.693
+And now again, with new noise.
+
+00:13:55.555 --> 00:13:57.052
+We do this four hundred times.
+
+00:13:57.625 --> 00:13:59.232
+Before you see it, make a guess.
+
+00:13:59.899 --> 00:14:01.952
+What shape will this cloud of points have?
+
+00:14:02.912 --> 00:14:03.312
+Round?
+
+00:14:06.373 --> 00:14:08.173
+It's long, and it's tilted.
+
+00:14:08.703 --> 00:14:12.392
+If the line starts too high, its slope is almost always too small.
+
+00:14:12.883 --> 00:14:14.598
+Both errors go hand in hand.
+
+00:14:15.293 --> 00:14:16.833
+And you can see why.
+
+00:14:17.673 --> 00:14:20.513
+The line has to pass close to the middle of the points.
+
+00:14:21.243 --> 00:14:26.632
+If it starts too high on the left, it must climb less, or it would miss them.
+
+00:14:27.243 --> 00:14:28.293
+It works like a seesaw.
+
+00:14:29.107 --> 00:14:32.787
+So two sigmas are not enough to describe this cloud.
+
+00:14:33.217 --> 00:14:36.591
+We need a third number that says how much the errors go together.
+
+00:14:37.140 --> 00:14:42.060
+And all three have a place in one matrix, the covariance matrix, P.
+
+00:14:42.880 --> 00:14:44.720
+Let me show you this with something simpler.
+
+00:14:45.499 --> 00:14:47.580
+You estimate where a boat is on a map.
+
+00:14:48.282 --> 00:14:52.442
+There's an error to the east, and an error to the north.
+
+00:14:52.899 --> 00:14:55.052
+For each try, we draw one point.
+
+00:14:55.700 --> 00:14:56.900
+Here's the definition.
+
+00:14:57.390 --> 00:14:59.025
+Take the error, as a column.
+
+00:14:59.666 --> 00:15:01.766
+Multiply it by itself, as a row.
+
+00:15:02.522 --> 00:15:04.785
+That gives a little matrix, two by two.
+
+00:15:05.689 --> 00:15:08.805
+And then you take the mean of it, over all the points.
+
+00:15:09.487 --> 00:15:12.267
+On the diagonal, you find the variances.
+
+00:15:13.020 --> 00:15:16.687
+If sigma is two metres to the east, and one metre to the north,
+
+00:15:17.167 --> 00:15:19.347
+then we have a four here, and a one there.
+
+00:15:20.200 --> 00:15:22.940
+And off the diagonal, there's the covariance.
+
+00:15:23.540 --> 00:15:25.913
+It's rho times both sigmas.
+
+00:15:26.523 --> 00:15:28.123
+And rho is the correlation.
+
+00:15:28.625 --> 00:15:30.525
+It goes from minus one to plus one.
+
+00:15:31.145 --> 00:15:35.751
+Here it's zero point six, so we get one point two, in both corners.
+
+00:15:36.445 --> 00:15:37.505
+Let's play with rho.
+
+00:15:38.145 --> 00:15:43.865
+At zero, the cloud lies straight, and one error tells you nothing about the other.
+
+00:15:44.626 --> 00:15:47.506
+At zero point nine five, it's a thin cigar.
+
+00:15:48.336 --> 00:15:52.450
+If I tell you the error to the east, you almost know the one to the north.
+
+00:15:53.016 --> 00:15:55.696
+And with a minus, it leans to the other side.
+
+00:15:56.373 --> 00:15:58.253
+And our satellite?
+
+00:15:59.413 --> 00:16:02.153
+There, rho is about minus zero point eight.
+
+00:16:02.643 --> 00:16:03.923
+Real orbits have this too.
+
+00:16:04.583 --> 00:16:08.823
+Say that you estimate the size of an orbit, and also the drag of the satellite.
+
+00:16:09.403 --> 00:16:12.903
+The drag depends on the height, so these two errors are strongly linked.
+
+00:16:13.600 --> 00:16:15.040
+We draw P as an ellipse.
+
+00:16:15.630 --> 00:16:19.482
+It has its middle at the mean, and it shows you where the cloud is long
+
+00:16:19.622 --> 00:16:20.602
+and where it's thin.
+
+00:16:21.330 --> 00:16:25.205
+For a Gaussian cloud, the mean and P are all you need.
+
+00:16:25.890 --> 00:16:27.436
+They describe it completely.
+
+00:16:28.193 --> 00:16:28.893
+One warning.
+
+00:16:29.665 --> 00:16:34.013
+In one dimension, sixty eight out of a hundred points are inside one sigma.
+
+00:16:34.692 --> 00:16:36.453
+For an ellipse, this number is different.
+
+00:16:36.925 --> 00:16:38.312
+How many points are inside?
+
+00:16:39.345 --> 00:16:42.105
+There's a page in the lesson where you can count them.
+
+00:16:42.845 --> 00:16:44.225
+Make your guess first.
+
+00:16:45.427 --> 00:16:48.127
+A covariance matrix is the shape of a cloud.
+
+00:16:48.827 --> 00:16:50.664
+The diagonal tells you how wide it is.
+
+00:16:51.247 --> 00:16:55.081
+And the numbers beside it tell you how the errors go together.
+
+00:16:57.347 --> 00:16:59.607
+Now you have a P for east and north.
+
+00:17:00.347 --> 00:17:04.907
+But your colleague wants the error along the way of the boat, and across it.
+
+00:17:05.577 --> 00:17:08.655
+That's a different pair of axes, turned by thirty degrees.
+
+00:17:09.387 --> 00:17:11.187
+Do you have to measure again?
+
+00:17:11.887 --> 00:17:12.807
+Of course not.
+
+00:17:13.177 --> 00:17:14.633
+The cloud stays where it is.
+
+00:17:15.227 --> 00:17:17.249
+You only look at it with other axes.
+
+00:17:18.094 --> 00:17:19.729
+You know this from Module one.
+
+00:17:20.484 --> 00:17:23.604
+Each error vector is multiplied by an attitude matrix.
+
+00:17:24.264 --> 00:17:25.479
+Let's call the matrix A.
+
+00:17:26.353 --> 00:17:27.493
+And what happens to P?
+
+00:17:28.393 --> 00:17:29.523
+Remember the definition.
+
+00:17:30.063 --> 00:17:34.437
+It was the mean of the error times the error, as a column and a row.
+
+00:17:35.348 --> 00:17:39.517
+If the column gets an A from the left, then the row gets an A transpose
+
+00:17:39.537 --> 00:17:40.517
+from the right.
+
+00:17:41.115 --> 00:17:45.716
+And because A is the same for all points, you can take it out of the mean.
+
+00:17:46.823 --> 00:17:48.203
+So here's the rule.
+
+00:17:48.743 --> 00:17:52.359
+The new P is A, times P, times A transpose.
+
+00:17:52.998 --> 00:17:55.858
+Everything in this module is built on this one line.
+
+00:17:56.950 --> 00:17:58.910
+Before we compute it, look at the picture.
+
+00:17:59.480 --> 00:18:03.283
+Along the way, is the cloud wider or narrower than two metres?
+
+00:18:04.410 --> 00:18:07.210
+And do the two errors still lean to the same side?
+
+00:18:10.267 --> 00:18:11.427
+Here are the numbers.
+
+00:18:12.047 --> 00:18:14.796
+The variance along the way is four point two nine.
+
+00:18:15.287 --> 00:18:18.394
+So sigma is two point one metres, a bit wider.
+
+00:18:18.978 --> 00:18:20.774
+Across, it's zero point eight four.
+
+00:18:21.478 --> 00:18:24.574
+And the corner is now negative, minus zero point seven.
+
+00:18:25.078 --> 00:18:27.935
+In these axes, the cloud leans the other way.
+
+00:18:28.827 --> 00:18:32.207
+Nothing happened to the boat, and nothing happened to the cloud.
+
+00:18:32.926 --> 00:18:35.387
+But the correlation has changed its sign.
+
+00:18:35.851 --> 00:18:41.787
+So a P without the name of its frame is just as useless as a vector without one.
+
+00:18:42.348 --> 00:18:44.482
+The rule isn't only for turning.
+
+00:18:45.168 --> 00:18:49.378
+The matrix A can be any matrix that doesn't change, also one that stretches,
+
+00:18:50.158 --> 00:18:52.038
+or one that makes two numbers out of six.
+
+00:18:53.027 --> 00:18:54.787
+And what if you add a constant to everything?
+
+00:18:55.658 --> 00:18:56.619
+Then the middle moves.
+
+00:18:57.138 --> 00:19:00.517
+But the shape stays, so P doesn't change at all.
+
+00:19:01.323 --> 00:19:03.483
+And notice what we didn't need.
+
+00:19:04.493 --> 00:19:07.072
+We never said that the cloud must be Gaussian.
+
+00:19:07.939 --> 00:19:11.593
+The rule works for every cloud, as long as the map is linear.
+
+00:19:13.750 --> 00:19:16.130
+Now we can answer the question from before.
+
+00:19:17.020 --> 00:19:21.317
+How good are our a and b, without playing the game four hundred times?
+
+00:19:22.490 --> 00:19:24.170
+Look at the estimate again.
+
+00:19:24.910 --> 00:19:27.177
+It's a fixed matrix, times the measurements y.
+
+00:19:27.911 --> 00:19:29.031
+So it's a linear map.
+
+00:19:29.630 --> 00:19:33.790
+Now put in what y is, H times the true x, plus noise.
+
+00:19:34.550 --> 00:19:37.342
+The first part gives you back the true x, exactly.
+
+00:19:37.940 --> 00:19:41.998
+So the estimate is the truth, plus a fixed matrix times the noise.
+
+00:19:42.747 --> 00:19:44.587
+The noise has a mean of zero.
+
+00:19:45.427 --> 00:19:48.027
+So on average, the estimate is right.
+
+00:19:48.697 --> 00:19:50.162
+We say that it's unbiased.
+
+00:19:50.643 --> 00:19:52.823
+A single answer is still wrong, of course.
+
+00:19:53.397 --> 00:19:54.944
+But it's not wrong on purpose.
+
+00:19:55.738 --> 00:19:57.434
+And its covariance?
+
+00:19:58.568 --> 00:19:59.605
+That's our rule again.
+
+00:20:00.098 --> 00:20:03.299
+The matrix, times R, times the matrix transposed.
+
+00:20:03.839 --> 00:20:04.559
+It looks long.
+
+00:20:05.485 --> 00:20:09.237
+But if your weights are the inverse of R, almost everything cancels.
+
+00:20:10.370 --> 00:20:11.570
+What's left is short.
+
+00:20:12.070 --> 00:20:16.682
+P is the inverse of H transpose, times R inverse, times H.
+
+00:20:17.250 --> 00:20:19.287
+That's the matrix from the normal equations.
+
+00:20:19.860 --> 00:20:20.587
+You had it already.
+
+00:20:21.790 --> 00:20:24.030
+Now look closely at this formula.
+
+00:20:24.634 --> 00:20:26.194
+There's H, and there's R.
+
+00:20:26.900 --> 00:20:27.691
+What's missing?
+
+00:20:30.733 --> 00:20:31.953
+The measurements are missing.
+
+00:20:32.633 --> 00:20:33.813
+There's no y.
+
+00:20:34.753 --> 00:20:38.393
+So you know how good your answer will be before you measure anything.
+
+00:20:39.093 --> 00:20:44.393
+You can sit at your desk, years before launch, and compare two sensors,
+
+00:20:44.973 --> 00:20:46.573
+or two places for a radar.
+
+00:20:47.467 --> 00:20:49.627
+This is a gift, and it's also a trap.
+
+00:20:50.146 --> 00:20:52.546
+If one sensor is broken, P doesn't notice.
+
+00:20:53.416 --> 00:20:55.366
+It believes what you wrote into R.
+
+00:20:56.246 --> 00:20:59.506
+It's a promise about a world in which your assumptions are true.
+
+00:21:00.272 --> 00:21:02.587
+Could a smarter method do better?
+
+00:21:03.656 --> 00:21:06.276
+If the noise is Gaussian, the answer is no.
+
+00:21:07.102 --> 00:21:11.642
+There's a lower limit for every unbiased estimator, the limit of Cramer and Rao.
+
+00:21:12.482 --> 00:21:15.102
+And least squares sits exactly on it.
+
+00:21:15.733 --> 00:21:19.573
+The matrix inside, before you take the inverse, has its own name.
+
+00:21:20.133 --> 00:21:21.897
+It's called the information matrix.
+
+00:21:22.776 --> 00:21:24.476
+A lot of information means a small P.
+
+00:21:25.308 --> 00:21:27.328
+And information has one wonderful property.
+
+00:21:28.093 --> 00:21:28.859
+You can add it.
+
+00:21:29.540 --> 00:21:30.440
+Back to the boat.
+
+00:21:31.150 --> 00:21:33.082
+This radar measures only the distance.
+
+00:21:33.743 --> 00:21:35.401
+It says nothing about the side.
+
+00:21:35.936 --> 00:21:38.542
+So one measurement gives you a strip, and not a point.
+
+00:21:39.306 --> 00:21:42.116
+The boat is somewhere in this strip.
+
+00:21:42.926 --> 00:21:44.966
+The sigma is half a metre.
+
+00:21:45.920 --> 00:21:50.180
+A second radar looks from another direction, with a sigma of one metre.
+
+00:21:50.933 --> 00:21:52.013
+That's a second strip.
+
+00:21:52.430 --> 00:21:54.730
+Where they cross, there's the boat.
+
+00:21:55.630 --> 00:21:57.822
+Out of two strips, you get an ellipse.
+
+00:21:58.687 --> 00:22:00.347
+Now a third one comes along.
+
+00:22:01.047 --> 00:22:03.466
+It's bad, its sigma is two metres.
+
+00:22:04.037 --> 00:22:05.517
+You have two better ones already.
+
+00:22:06.107 --> 00:22:08.561
+Should you use it, or does it make things worse?
+
+00:22:11.800 --> 00:22:12.360
+Use it.
+
+00:22:12.800 --> 00:22:16.120
+Information is added, and what you add is never negative.
+
+00:22:16.590 --> 00:22:19.482
+The ellipse gets smaller, here by nine percent.
+
+00:22:20.088 --> 00:22:22.802
+Each honest measurement helps, even a bad one.
+
+00:22:23.602 --> 00:22:25.502
+As long as you know how bad it is.
+
+00:22:26.240 --> 00:22:28.440
+But the direction counts more than the number.
+
+00:22:29.150 --> 00:22:33.910
+Here are two good strips, both with a sigma of twenty centimetres,
+
+00:22:34.410 --> 00:22:36.070
+and they cross at a right angle.
+
+00:22:36.850 --> 00:22:40.670
+Now I turn one of them, until there are only ten degrees between them.
+
+00:22:41.295 --> 00:22:43.329
+The ellipse becomes eight times longer.
+
+00:22:44.250 --> 00:22:46.590
+You will meet this again with attitudes.
+
+00:22:47.313 --> 00:22:50.313
+If you look at two stars that are close together in the sky,
+
+00:22:50.953 --> 00:22:55.873
+you know well where you point, but badly how you're rolled around that direction.
+
+00:22:56.634 --> 00:22:57.573
+It's the same reason.
+
+00:22:58.119 --> 00:23:00.699
+The measurements all say almost the same thing.
+
+00:23:02.800 --> 00:23:05.755
+Before you trust an estimator, you test it.
+
+00:23:06.325 --> 00:23:08.745
+You did this with the turning satellite.
+
+00:23:09.360 --> 00:23:13.300
+You choose the truth, you add noise, and you look at what comes out.
+
+00:23:13.920 --> 00:23:17.880
+For this, you need noise with exactly the covariance that you want.
+
+00:23:18.620 --> 00:23:20.660
+But the computer gives you only one kind.
+
+00:23:21.184 --> 00:23:24.504
+Single numbers, with a mean of zero and a sigma of one,
+
+00:23:25.024 --> 00:23:26.784
+and they don't know anything about each other.
+
+00:23:27.377 --> 00:23:29.004
+Two of them give you a round cloud.
+
+00:23:29.507 --> 00:23:31.579
+Its covariance is the unit matrix.
+
+00:23:32.198 --> 00:23:33.619
+Let's call these numbers z.
+
+00:23:34.483 --> 00:23:37.543
+How do you make a tilted cigar out of a round cloud?
+
+00:23:40.587 --> 00:23:44.347
+You need a matrix that stretches and shears the round cloud.
+
+00:23:44.905 --> 00:23:47.267
+So you're looking for something like the square root of P.
+
+00:23:48.123 --> 00:23:49.947
+For matrices, there's a famous one.
+
+00:23:50.663 --> 00:23:53.043
+It's called the Cholesky factor, L.
+
+00:23:53.855 --> 00:23:55.375
+It has zeros above its diagonal.
+
+00:23:56.035 --> 00:23:58.075
+And L times L transpose gives you P.
+
+00:23:58.893 --> 00:24:03.373
+Now you have z, you have L, and you have the rule from chapter six.
+
+00:24:04.113 --> 00:24:09.773
+What do you do with z, so that the cloud gets the covariance P, and its middle at m?
+
+00:24:11.073 --> 00:24:11.793
+I won't tell you.
+
+00:24:12.413 --> 00:24:13.213
+Write it down now.
+
+00:24:13.962 --> 00:24:15.362
+A single line is enough.
+
+00:24:16.051 --> 00:24:18.402
+And then test it, with ten thousand points.
+
+00:24:19.200 --> 00:24:21.800
+There's one case where this breaks.
+
+00:24:22.550 --> 00:24:25.170
+Let rho go to exactly one.
+
+00:24:25.880 --> 00:24:27.035
+The cloud becomes a line.
+
+00:24:27.630 --> 00:24:29.045
+It has no width anymore.
+
+00:24:29.860 --> 00:24:35.920
+Such a P is called semi definite, and there, Cholesky stops with an error.
+
+00:24:36.727 --> 00:24:39.167
+Then you use the axes of the ellipse.
+
+00:24:39.967 --> 00:24:41.549
+They're the eigenvectors of P.
+
+00:24:42.337 --> 00:24:45.937
+And the eigenvalues tell you the variance along each of them.
+
+00:24:46.657 --> 00:24:48.557
+Here they're five and zero.
+
+00:24:49.411 --> 00:24:51.571
+A zero is no problem for this method.
+
+00:24:52.200 --> 00:24:55.081
+It just means that nothing happens in that direction.
+
+00:24:55.850 --> 00:24:58.530
+By the way, this error message is useful.
+
+00:24:59.430 --> 00:25:02.750
+If Cholesky suddenly stops in the middle of a long run,
+
+00:25:03.210 --> 00:25:05.670
+then your P isn't a real covariance anymore.
+
+00:25:06.452 --> 00:25:08.752
+No cloud in the world has a negative width.
+
+00:25:09.130 --> 00:25:12.298
+In lecture two, you will see how a filter can get there.
+
+00:25:14.567 --> 00:25:15.752
+The mathematics is done.
+
+00:25:16.367 --> 00:25:20.237
+Now we have to compute it, and here's a trap that you don't see coming.
+
+00:25:20.862 --> 00:25:23.922
+So let's go back to our satellite, one last time.
+
+00:25:24.500 --> 00:25:25.620
+The points are the same.
+
+00:25:26.105 --> 00:25:28.365
+But now we don't call the times zero to six.
+
+00:25:28.880 --> 00:25:32.320
+We read them from a clock on board that has been running for almost five years.
+
+00:25:32.985 --> 00:25:35.265
+It shows one hundred and fifty million seconds,
+
+00:25:35.765 --> 00:25:38.125
+one hundred and fifty million and one, and so on.
+
+00:25:38.917 --> 00:25:41.112
+The satellite doesn't care about our clock.
+
+00:25:41.592 --> 00:25:43.512
+So the slope must still be six.
+
+00:25:44.372 --> 00:25:44.972
+Shall we check?
+
+00:25:47.967 --> 00:25:51.402
+The program uses the normal equations, in ordinary double precision.
+
+00:25:52.012 --> 00:25:53.312
+And it says, nine point two.
+
+00:25:53.987 --> 00:25:55.207
+No error, no warning.
+
+00:25:55.787 --> 00:25:57.007
+Just a wrong number.
+
+00:25:57.633 --> 00:25:58.353
+What happened?
+
+00:25:59.098 --> 00:26:01.318
+We need the sum of all times squared.
+
+00:26:01.988 --> 00:26:04.268
+That's a number with eighteen digits.
+
+00:26:04.938 --> 00:26:09.838
+The whole turn of our satellite sits in the last two of them, the ninety one.
+
+00:26:10.398 --> 00:26:13.298
+But the computer keeps only about sixteen digits.
+
+00:26:13.878 --> 00:26:15.158
+So it stores sixty four.
+
+00:26:15.900 --> 00:26:18.845
+Twenty seven is nothing, compared to such a large number.
+
+00:26:19.340 --> 00:26:23.680
+But then you subtract two giants from each other, and only a tiny rest is left.
+
+00:26:24.285 --> 00:26:27.045
+It should be one hundred and ninety six.
+
+00:26:27.795 --> 00:26:30.475
+The computer gets one hundred and twenty eight.
+
+00:26:31.105 --> 00:26:34.125
+And if the clock shows two hundred million, it gets zero.
+
+00:26:34.870 --> 00:26:37.050
+Then there's no answer at all.
+
+00:26:37.687 --> 00:26:39.347
+There's a number that warns you before.
+
+00:26:40.446 --> 00:26:42.306
+It's called the condition number of H.
+
+00:26:42.806 --> 00:26:45.166
+If it's close to one, then all is well.
+
+00:26:45.717 --> 00:26:49.649
+If it's huge, then some direction in your problem is almost invisible,
+
+00:26:49.989 --> 00:26:52.329
+and small errors grow large.
+
+00:26:53.033 --> 00:26:54.113
+And here's the bad news.
+
+00:26:54.643 --> 00:26:58.267
+When you build H transpose times H, you square this number.
+
+00:26:58.833 --> 00:27:01.689
+So a problem that was only difficult becomes hopeless.
+
+00:27:02.123 --> 00:27:06.138
+In double precision, it's over once the condition number of H reaches
+
+00:27:06.078 --> 00:27:07.038
+about ten million.
+
+00:27:07.790 --> 00:27:10.890
+So the trouble comes from multiplying H by itself.
+
+00:27:11.500 --> 00:27:14.100
+Can we solve the problem without ever doing that?
+
+00:27:17.240 --> 00:27:17.700
+We can.
+
+00:27:18.400 --> 00:27:21.900
+Every H can be split into two matrices, Q and R one.
+
+00:27:22.604 --> 00:27:26.660
+The columns of Q are perpendicular to each other, and each has the length one.
+
+00:27:27.583 --> 00:27:30.746
+And R one is a triangle, with zeros below its diagonal.
+
+00:27:31.484 --> 00:27:33.683
+This is called the Q R decomposition.
+
+00:27:34.470 --> 00:27:36.890
+A matrix like Q is harmless.
+
+00:27:37.650 --> 00:27:41.132
+It only turns things, and that can't make any error larger.
+
+00:27:41.852 --> 00:27:46.012
+All the difficulty is now in the little triangle, and it's there only once,
+
+00:27:46.272 --> 00:27:47.172
+and not squared.
+
+00:27:47.787 --> 00:27:51.187
+Let's give our satellite to Q R, with the same clock.
+
+00:27:51.757 --> 00:27:53.617
+It says six, just as it should.
+
+00:27:54.237 --> 00:27:58.477
+The same computer, the same sixteen digits, but the right answer.
+
+00:27:59.173 --> 00:28:01.193
+What do you do with Q and R one?
+
+00:28:02.213 --> 00:28:03.913
+That's your job in the lesson.
+
+00:28:04.713 --> 00:28:08.093
+Put them into the normal equations, and see how much disappears.
+
+00:28:08.723 --> 00:28:11.363
+And then find P from R one alone.
+
+00:28:12.007 --> 00:28:14.007
+There's a second thing that helps.
+
+00:28:14.628 --> 00:28:18.967
+Count your seconds from the first measurement, and not from the beginning of time.
+
+00:28:19.855 --> 00:28:23.507
+And choose units so that your numbers have about the same size.
+
+00:28:24.167 --> 00:28:25.667
+This is called scaling.
+
+00:28:26.381 --> 00:28:29.041
+It's a good habit, but it's no cure.
+
+00:28:29.687 --> 00:28:34.187
+In nineteen seventy six, two engineers wrote a report about this for J P L.
+
+00:28:34.907 --> 00:28:37.087
+They had heard one sentence too often.
+
+00:28:37.987 --> 00:28:40.907
+We will use the better method when we see a problem.
+
+00:28:41.570 --> 00:28:45.287
+They said, that's like a smoker who promises to stop when the
+
+00:28:45.287 --> 00:28:46.507
+doctor finds something.
+
+00:28:47.087 --> 00:28:49.207
+And the people who flew to the Moon knew it too.
+
+00:28:49.877 --> 00:28:53.721
+The navigation filter of Apollo didn't work with P itself.
+
+00:28:54.347 --> 00:28:56.727
+It worked with a square root of it.
+
+00:28:57.436 --> 00:28:59.036
+More about this in the next lecture.
+
+00:29:00.137 --> 00:29:03.837
+So write the normal equations on paper, because they show you the idea.
+
+00:29:04.454 --> 00:29:06.117
+But in your program, use Q R.
+
+00:29:08.367 --> 00:29:11.462
+For the turning satellite, the model was a line,
+
+00:29:11.922 --> 00:29:14.122
+and H was a table of simple numbers.
+
+00:29:14.797 --> 00:29:17.197
+An orbit isn't a line.
+
+00:29:17.842 --> 00:29:19.442
+So does all this still help?
+
+00:29:20.522 --> 00:29:21.902
+Let's take something in between.
+
+00:29:22.587 --> 00:29:27.507
+You're on the boat yourself now, and you measure the distance to three lighthouses.
+
+00:29:28.357 --> 00:29:31.657
+Seven point three, five point six, and five point one kilometres.
+
+00:29:32.377 --> 00:29:32.958
+Where are you?
+
+00:29:33.773 --> 00:29:36.193
+A distance has a square root in it.
+
+00:29:36.898 --> 00:29:41.229
+So it's not a matrix times x, and there are no simple normal equations.
+
+00:29:41.788 --> 00:29:43.890
+We say that the problem is nonlinear.
+
+00:29:44.737 --> 00:29:49.017
+What did you do in Module one and Module three, each time when something was curved,
+
+00:29:49.277 --> 00:29:50.717
+and you wanted a straight line?
+
+00:29:53.772 --> 00:29:56.066
+You looked at it from close up.
+
+00:29:56.862 --> 00:29:58.935
+So take a guess, even a bad one, like here.
+
+00:29:59.842 --> 00:30:02.762
+Near this point, the big circles look like straight strips.
+
+00:30:03.502 --> 00:30:07.705
+And for small steps, you know how each distance changes when you move.
+
+00:30:08.432 --> 00:30:10.572
+These changes are your H.
+
+00:30:11.340 --> 00:30:14.400
+Then you compute what you would measure at your guess,
+
+00:30:15.120 --> 00:30:17.220
+and compare it with what you did measure.
+
+00:30:17.907 --> 00:30:19.387
+These are the residuals.
+
+00:30:20.160 --> 00:30:23.120
+Now least squares tells you the best step.
+
+00:30:23.850 --> 00:30:26.330
+Not the best place, just the best step.
+
+00:30:26.887 --> 00:30:29.707
+So you take this step, and you're not there yet,
+
+00:30:30.187 --> 00:30:32.127
+because the strips weren't really straight.
+
+00:30:32.687 --> 00:30:34.407
+So do it again from the new place.
+
+00:30:35.323 --> 00:30:37.263
+The first step was four kilometres.
+
+00:30:37.875 --> 00:30:39.683
+The second one is one kilometre.
+
+00:30:40.324 --> 00:30:42.063
+The third is thirty four metres.
+
+00:30:43.019 --> 00:30:45.199
+And the fourth one is less than half a metre.
+
+00:30:45.739 --> 00:30:46.299
+You're done.
+
+00:30:46.973 --> 00:30:48.013
+This has many names.
+
+00:30:48.720 --> 00:30:51.133
+The Gauss method, or differential correction.
+
+00:30:51.898 --> 00:30:54.278
+And it's how an orbit is made from measurements.
+
+00:30:54.626 --> 00:30:56.733
+The unknown x has six numbers.
+
+00:30:57.326 --> 00:30:59.295
+The model is your orbit propagator.
+
+00:30:59.846 --> 00:31:04.405
+And H says how each measurement would change if you changed one of the six a little.
+
+00:31:05.222 --> 00:31:07.055
+There's a price for this.
+
+00:31:07.832 --> 00:31:10.435
+You need a first guess, and it must be good enough.
+
+00:31:11.188 --> 00:31:13.775
+From a really bad guess, the steps can run away.
+
+00:31:14.961 --> 00:31:16.682
+A line doesn't have this problem.
+
+00:31:17.368 --> 00:31:18.284
+An orbit does.
+
+00:31:20.473 --> 00:31:21.393
+Let's put it together.
+
+00:31:22.024 --> 00:31:24.124
+Measurements are true values plus noise.
+
+00:31:24.673 --> 00:31:26.554
+You choose a model that comes from physics.
+
+00:31:27.353 --> 00:31:30.233
+Then you look for the numbers that make the squared residuals small.
+
+00:31:31.103 --> 00:31:32.227
+That's least squares.
+
+00:31:32.960 --> 00:31:35.600
+Each residual counts in units of its own sigma.
+
+00:31:36.140 --> 00:31:37.820
+So the weight is the inverse of R.
+
+00:31:38.450 --> 00:31:41.456
+And all of it fits into one line, the normal equations.
+
+00:31:42.253 --> 00:31:44.733
+A covariance is the shape of a cloud.
+
+00:31:45.300 --> 00:31:47.193
+It moves with A P A transpose.
+
+00:31:47.952 --> 00:31:51.192
+And for your estimate, it's the inverse of the information.
+
+00:31:51.960 --> 00:31:54.100
+You know it before you measure.
+
+00:31:54.840 --> 00:31:57.920
+On paper, you use H transpose H.
+
+00:31:58.690 --> 00:32:02.310
+In the computer, you use Q R, because squares eat your digits.
+
+00:32:02.998 --> 00:32:04.798
+Now it's your turn.
+
+00:32:05.528 --> 00:32:10.108
+In the lesson, you write four functions, for the covariance of samples,
+
+00:32:10.288 --> 00:32:14.628
+for the linear map, for clouds on demand, and for weighted least squares.
+
+00:32:15.188 --> 00:32:18.663
+In derivation D one, you mix two errors that hold hands.
+
+00:32:19.248 --> 00:32:22.827
+And in D two, you combine two measurements of the same number.
+
+00:32:23.525 --> 00:32:26.346
+Before you compute that one, guess where the answer must lie.
+
+00:32:27.270 --> 00:32:29.070
+And think about this until next time.
+
+00:32:29.650 --> 00:32:31.530
+Everything today happened at once.
+
+00:32:32.102 --> 00:32:35.218
+We had all the measurements on the table, and then we solved.
+
+00:32:35.797 --> 00:32:41.177
+But a satellite gets a new measurement every second, and in between, it moves.
+
+00:32:41.898 --> 00:32:43.737
+Do we start from the beginning each time?
+
+00:32:46.867 --> 00:32:47.607
+We don't have to.
+
+00:32:48.367 --> 00:32:52.907
+The information adds up, so the old answer can carry everything we knew before.
+
+00:32:53.807 --> 00:32:57.365
+You keep the last estimate and its P, you let them move,
+
+00:32:57.605 --> 00:32:59.865
+and you correct them a little with each new number.
+
+00:33:00.457 --> 00:33:04.861
+That's the Kalman filter, and it has flown since the days of Gemini and Apollo.
+
+00:33:05.637 --> 00:33:06.756
+That's lecture two.
+
+00:33:07.867 --> 00:33:08.427
+See you there.

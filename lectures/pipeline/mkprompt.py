@@ -1,6 +1,6 @@
 import os, sys, re
 from pathlib import Path
-R = Path("/home/user/adcs-gnc-self-study/lessons")
+R = Path("/home/user/adcs-academy/lessons")
 order = sorted(R.glob("m*/L*.md"))
 kind, mm, les = sys.argv[1], sys.argv[2], sys.argv[3]   # writer|verifier, "02", "2"
 f = next(p for p in order if p.parent.name == f"m{mm}" and p.name.startswith(f"L{les}_"))

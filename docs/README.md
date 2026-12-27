@@ -23,7 +23,7 @@ Other lists: [all lessons and videos](../lessons/README.md),
 
 | Page | What it is |
 | --- | --- |
-| [Contributing](https://github.com/0h3xn4/adcs-gnc-self-study/blob/main/CONTRIBUTING.md) | how to report a mistake or change something |
+| [Contributing](https://github.com/0h3xn4/adcs-academy/blob/main/CONTRIBUTING.md) | how to report a mistake or change something |
 | [Sources policy](sources-policy.md) | the rule that every statement needs a source that was read |
 | [Module template](module-template.md) | how a module is built |
 | [Engineering practice](engineering-practice.md) | a plan for later; not built yet |

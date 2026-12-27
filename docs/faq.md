@@ -3,8 +3,10 @@
 ## Before you start
 
 **Is it free?**
-Yes. The course, the apps and the videos are free, under the
-[MIT licence](../LICENSE). Only the optional drone costs money (see
+Yes. The course and the apps are free, under the [MIT licence](../LICENSE).
+The videos are free too: you may share them unchanged, with credit, but not
+for money
+([licence](https://creativecommons.org/licenses/by-nc-nd/4.0/)). Only the optional drone costs money (see
 [hardware](../hardware/README.md)).
 
 **Do I need to know anything about spacecraft?**
@@ -89,5 +91,5 @@ See [start again from zero](setup-details.md#start-again-from-zero).
 See [when something does not work](getting-started.md#when-something-does-not-work).
 
 **I found a mistake in the course.**
-Please [open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+Please [open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose)
 and name the lesson. You need a free GitHub account for that.

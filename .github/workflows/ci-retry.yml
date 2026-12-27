@@ -16,7 +16,7 @@ name: ci-retry
 # code, so the write permission below is safe.
 on:
   workflow_run:
-    workflows: [tool-tests, desktop, fresh-install, dependency-audit, release, android-app, book, videos]
+    workflows: [tool-tests, desktop, fresh-install, dependency-audit, release, android-app, book]
     types: [completed]
 
 permissions:

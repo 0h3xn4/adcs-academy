@@ -1,0 +1,1237 @@
+WEBVTT
+
+00:00:00.160 --> 00:00:01.880
+Let's go back to the broom.
+
+00:00:02.640 --> 00:00:06.260
+It stands on your open hand, and you want to keep it there.
+
+00:00:07.100 --> 00:00:08.121
+That's not so hard.
+
+00:00:08.820 --> 00:00:12.300
+You see it lean to the right, and you move your hand to the right.
+
+00:00:12.787 --> 00:00:14.587
+But now try it in a small room.
+
+00:00:15.137 --> 00:00:19.487
+You save the broom, and save it again, and suddenly there's a wall.
+
+00:00:20.090 --> 00:00:23.247
+You were so busy with the broom that you forgot your hand.
+
+00:00:23.787 --> 00:00:25.927
+So there are really two jobs.
+
+00:00:26.687 --> 00:00:30.407
+The broom must stay up, and the hand must stay near its place.
+
+00:00:31.157 --> 00:00:32.554
+And there's only one thing you can do.
+
+00:00:33.259 --> 00:00:35.954
+You can push your hand to the left, or to the right.
+
+00:00:36.717 --> 00:00:40.237
+In the last lecture, one controller looked at one number.
+
+00:00:40.837 --> 00:00:44.498
+Here we have several numbers, and only one push.
+
+00:00:45.251 --> 00:00:48.098
+Do we need several controllers that fight for the same hand?
+
+00:00:51.213 --> 00:00:52.273
+No, we don't.
+
+00:00:52.703 --> 00:00:56.277
+And that's good news, because this isn't only a game.
+
+00:00:56.978 --> 00:00:59.878
+A rocket that stands on its engine is the same problem.
+
+00:01:00.437 --> 00:01:04.857
+So is a person on one of those electric scooters with two wheels.
+
+00:01:06.870 --> 00:01:11.290
+By the end of this lecture, you'll know how one push can care for all
+
+00:01:11.270 --> 00:01:12.310
+numbers at once.
+
+00:01:12.904 --> 00:01:15.570
+You'll know how to test if that's possible at all.
+
+00:01:16.373 --> 00:01:20.613
+You'll let the computer find a good balance between speed and effort.
+
+00:01:21.304 --> 00:01:24.044
+And you'll know what to do with the numbers that you cannot measure.
+
+00:01:26.153 --> 00:01:27.993
+First, let's collect the numbers.
+
+00:01:28.783 --> 00:01:32.283
+What do you need to know about the broom to predict what happens next?
+
+00:01:33.313 --> 00:01:35.871
+The angle, and how fast the angle changes.
+
+00:01:36.550 --> 00:01:38.890
+And for the hand, its place, and its speed.
+
+00:01:39.478 --> 00:01:40.151
+Four numbers.
+
+00:01:40.848 --> 00:01:42.388
+That's our state, x.
+
+00:01:43.053 --> 00:01:43.633
+Now the idea.
+
+00:01:44.316 --> 00:01:46.513
+Give each of these four numbers its own gain.
+
+00:01:47.059 --> 00:01:49.379
+Multiply, add everything up, and that's your push.
+
+00:01:50.016 --> 00:01:53.691
+The four gains stand in one row, and we call this row K.
+
+00:01:54.406 --> 00:01:56.998
+So the push u is minus K times x.
+
+00:01:57.640 --> 00:01:59.520
+Look at it with the eyes of the last lecture.
+
+00:02:00.190 --> 00:02:01.757
+The gain on the angle is a P.
+
+00:02:02.560 --> 00:02:04.407
+The gain on the speed of the angle is a D.
+
+00:02:05.090 --> 00:02:07.088
+And the hand has a P and a D as well.
+
+00:02:07.670 --> 00:02:10.663
+So it's like two PD controllers, added together.
+
+00:02:11.290 --> 00:02:14.754
+They don't fight, because somebody chooses all four gains at once.
+
+00:02:15.590 --> 00:02:17.550
+The minus sign is only a habit.
+
+00:02:18.070 --> 00:02:21.031
+It reminds us that we push in the opposite direction.
+
+00:02:21.594 --> 00:02:25.594
+Some papers write a plus, and hide the minus in the gain.
+
+00:02:26.263 --> 00:02:30.483
+So when you copy a K from somewhere, always check the sign first.
+
+00:02:31.153 --> 00:02:32.973
+What does this do to our equation?
+
+00:02:33.783 --> 00:02:38.037
+Without control, the change of x is A times x, plus B times u.
+
+00:02:38.713 --> 00:02:39.666
+Now put in our u.
+
+00:02:40.345 --> 00:02:44.965
+Then the change of x is A, minus B times K, all of it times x.
+
+00:02:45.633 --> 00:02:48.012
+Take a second to enjoy that.
+
+00:02:48.773 --> 00:02:50.653
+We have a new matrix.
+
+00:02:51.563 --> 00:02:55.475
+The matrix A comes from nature, and B comes from the machine.
+
+00:02:56.213 --> 00:02:57.893
+But K is yours.
+
+00:02:58.643 --> 00:03:02.303
+So you can change the matrix, and with it, the eigenvalues.
+
+00:03:03.100 --> 00:03:03.820
+Let's watch it.
+
+00:03:04.500 --> 00:03:06.440
+This is the map of the broom, without your hand.
+
+00:03:07.060 --> 00:03:08.640
+One pole sits on the right side.
+
+00:03:09.173 --> 00:03:09.980
+That's the falling.
+
+00:03:10.503 --> 00:03:11.782
+Now we slowly turn up K.
+
+00:03:12.776 --> 00:03:14.222
+The bad pole moves to the left.
+
+00:03:14.801 --> 00:03:18.303
+It crosses the line, and from there on, the broom stands.
+
+00:03:18.920 --> 00:03:20.300
+How bad is the falling?
+
+00:03:21.130 --> 00:03:25.913
+For a broom of one metre, a small lean doubles about every quarter of a second.
+
+00:03:26.385 --> 00:03:27.773
+That's how much time you have.
+
+00:03:28.225 --> 00:03:31.519
+And with a good K, you can start with a lean of five degrees,
+
+00:03:31.759 --> 00:03:34.939
+and the broom is upright again in less than two seconds.
+
+00:03:36.077 --> 00:03:40.237
+State feedback takes all numbers of the state, and turns them into one push.
+
+00:03:41.087 --> 00:03:44.367
+You choose K, and K changes the eigenvalues.
+
+00:03:46.446 --> 00:03:48.326
+That sounds as if you could do anything.
+
+00:03:48.896 --> 00:03:49.755
+But let's be careful.
+
+00:03:50.316 --> 00:03:54.513
+Sometimes, your push just cannot do the job, and no K in the world will help.
+
+00:03:55.150 --> 00:03:57.950
+Take two brooms, side by side on the same tray.
+
+00:03:58.780 --> 00:04:00.600
+They're exactly equal.
+
+00:04:01.632 --> 00:04:05.352
+One of them leans a little to the left, the other one a little to the right.
+
+00:04:06.010 --> 00:04:07.670
+Can you save both of them?
+
+00:04:10.786 --> 00:04:11.666
+You cannot.
+
+00:04:12.366 --> 00:04:15.986
+Whatever you do with the tray, you do it to both of them.
+
+00:04:16.676 --> 00:04:18.546
+So you can never bring them together.
+
+00:04:19.316 --> 00:04:21.916
+The difference between the two brooms just grows,
+
+00:04:22.356 --> 00:04:24.156
+and it doesn't care about you at all.
+
+00:04:24.720 --> 00:04:27.160
+We say that this system isn't controllable.
+
+00:04:27.763 --> 00:04:30.063
+Some books say, it isn't reachable.
+
+00:04:30.690 --> 00:04:33.244
+There's a part of the state that your push never reaches.
+
+00:04:34.033 --> 00:04:36.313
+How do you see that without building it?
+
+00:04:37.353 --> 00:04:39.048
+Follow the push through the system.
+
+00:04:39.703 --> 00:04:41.819
+The push goes in through B.
+
+00:04:42.833 --> 00:04:45.653
+So B is the first direction that you can move in.
+
+00:04:46.426 --> 00:04:48.726
+A moment later, the system has carried it on.
+
+00:04:49.354 --> 00:04:50.334
+That's A times B.
+
+00:04:51.013 --> 00:04:53.528
+Then A times A times B, and so on.
+
+00:04:54.106 --> 00:04:58.226
+Write all of these directions side by side, one for each number in the state.
+
+00:04:58.799 --> 00:05:00.486
+That's the controllability matrix.
+
+00:05:01.186 --> 00:05:04.405
+If the directions are all really different, you can reach everything.
+
+00:05:04.911 --> 00:05:07.770
+Mathematicians say, the matrix has full rank.
+
+00:05:08.413 --> 00:05:12.553
+For our two equal brooms, the directions always show the same thing twice.
+
+00:05:13.283 --> 00:05:15.502
+Both brooms, together, by the same amount.
+
+00:05:16.203 --> 00:05:19.323
+The direction where only one of them moves is missing.
+
+00:05:20.093 --> 00:05:21.453
+So the rank is too small.
+
+00:05:22.256 --> 00:05:23.936
+Now make one of the brooms shorter.
+
+00:05:24.506 --> 00:05:26.953
+Can you save both of them now, with the same tray?
+
+00:05:30.153 --> 00:05:30.853
+Yes, you can.
+
+00:05:31.435 --> 00:05:33.695
+A short broom falls faster than a long one,
+
+00:05:33.975 --> 00:05:36.175
+so they answer differently to the same push.
+
+00:05:36.793 --> 00:05:37.469
+And that's enough.
+
+00:05:38.012 --> 00:05:40.972
+In our simulation, one broom is only half as long,
+
+00:05:41.252 --> 00:05:44.852
+and a small lean of one degree never grows beyond four degrees.
+
+00:05:45.636 --> 00:05:46.656
+But here's a trap.
+
+00:05:47.316 --> 00:05:49.463
+The test only says yes or no.
+
+00:05:50.196 --> 00:05:51.558
+It doesn't tell you the price.
+
+00:05:52.386 --> 00:05:56.406
+If the second broom is only ten percent shorter, the test still says yes.
+
+00:05:57.119 --> 00:06:00.879
+But the same small lean now grows to more than twenty degrees,
+
+00:06:01.259 --> 00:06:04.399
+and the tray needs a push that's more than six times as hard.
+
+00:06:05.053 --> 00:06:07.373
+And what if the test says no?
+
+00:06:08.873 --> 00:06:10.830
+Then look at the part that you cannot reach.
+
+00:06:11.498 --> 00:06:14.011
+If it dies out by itself, you can live with it.
+
+00:06:14.428 --> 00:06:15.667
+If it grows, stop.
+
+00:06:16.488 --> 00:06:18.368
+You don't need a better K.
+
+00:06:19.338 --> 00:06:20.432
+You need another motor.
+
+00:06:21.583 --> 00:06:25.263
+Controllable means that your push reaches every part of the state.
+
+00:06:25.823 --> 00:06:29.677
+If a growing part cannot be reached, no feedback will save you.
+
+00:06:31.806 --> 00:06:33.286
+Let's say the test was fine.
+
+00:06:33.986 --> 00:06:35.406
+Now we need the numbers in K.
+
+00:06:36.186 --> 00:06:37.086
+How do you find them?
+
+00:06:37.633 --> 00:06:38.693
+Here's the first way.
+
+00:06:39.313 --> 00:06:43.873
+If the system is controllable, you can put the poles wherever you like.
+
+00:06:44.373 --> 00:06:45.253
+You just say where.
+
+00:06:46.113 --> 00:06:50.693
+If a place isn't on the real axis, its mirror image has to come along.
+
+00:06:51.509 --> 00:06:53.649
+This is called pole placement.
+
+00:06:53.906 --> 00:06:57.386
+And with one input, there's exactly one K for your choice.
+
+00:06:58.106 --> 00:06:59.718
+You get it with Ackermann's formula.
+
+00:07:00.236 --> 00:07:02.876
+It looks a bit wild, but you know all the pieces.
+
+00:07:03.500 --> 00:07:07.097
+In the middle, there's the controllability matrix, turned around.
+
+00:07:07.820 --> 00:07:11.020
+So if a direction is missing, the formula breaks.
+
+00:07:11.750 --> 00:07:17.030
+On the right, there's your wish, a polynomial with its zeros at your places.
+
+00:07:17.770 --> 00:07:19.685
+And you put the matrix A into it.
+
+00:07:20.270 --> 00:07:22.374
+On the left, you take only the last row.
+
+00:07:23.283 --> 00:07:26.255
+You'll write this formula yourself in the notebook.
+
+00:07:26.933 --> 00:07:28.800
+For small systems, it works well.
+
+00:07:29.431 --> 00:07:33.871
+For large ones, the numbers get shaky, and people use better methods.
+
+00:07:34.604 --> 00:07:36.384
+They're ready in every toolbox.
+
+00:07:37.310 --> 00:07:39.750
+So now you can put the poles anywhere.
+
+00:07:40.580 --> 00:07:45.020
+Then why not put them very far to the left, and have an incredibly fast system?
+
+00:07:48.060 --> 00:07:49.980
+Because somebody has to do the work.
+
+00:07:50.719 --> 00:07:55.679
+Take a simple falling stick, and put its poles four times further out.
+
+00:07:56.312 --> 00:07:58.259
+It comes to rest four times sooner.
+
+00:07:59.102 --> 00:08:02.062
+But the largest push is more than eight times as strong.
+
+00:08:02.600 --> 00:08:06.376
+There's a nice example in the book by Åström and Murray.
+
+00:08:07.361 --> 00:08:11.481
+A person stands on a small balancing cart, and the poles look quite harmless.
+
+00:08:12.099 --> 00:08:13.421
+But then they checked the push.
+
+00:08:14.029 --> 00:08:17.038
+At its peak, it was almost three times the force of gravity.
+
+00:08:17.642 --> 00:08:21.502
+So they made the design about three times slower, and then it was fine.
+
+00:08:22.236 --> 00:08:24.776
+And that's the problem with this method.
+
+00:08:25.706 --> 00:08:27.318
+You choose places on a map.
+
+00:08:27.986 --> 00:08:31.432
+But the map doesn't show you the price, and it's hard to guess good places.
+
+00:08:32.125 --> 00:08:35.051
+With four poles, or with ten, it's nearly hopeless.
+
+00:08:36.183 --> 00:08:39.263
+Pole placement puts the poles exactly where you want them.
+
+00:08:39.923 --> 00:08:43.226
+But it doesn't tell you what a good place is, or what it costs.
+
+00:08:45.314 --> 00:08:46.694
+So let's turn it around.
+
+00:08:47.404 --> 00:08:49.704
+Don't tell the computer where the poles are.
+
+00:08:50.524 --> 00:08:54.251
+Tell it what you care about, and let it find the best K.
+
+00:08:55.087 --> 00:08:56.987
+You know this from daily life.
+
+00:08:57.587 --> 00:09:01.767
+You want to get home quickly, but you don't want to burn a full tank of fuel.
+
+00:09:02.457 --> 00:09:05.412
+Time costs you something, and fuel costs you something.
+
+00:09:06.037 --> 00:09:08.053
+So you look for the cheapest mix of both.
+
+00:09:08.554 --> 00:09:09.434
+We do the same here.
+
+00:09:10.274 --> 00:09:12.954
+We write a bill, and we call it J.
+
+00:09:13.844 --> 00:09:16.495
+In every moment, you pay for being in the wrong place.
+
+00:09:17.122 --> 00:09:19.362
+And in every moment, you pay for pushing.
+
+00:09:19.961 --> 00:09:21.541
+Add it up over all time.
+
+00:09:22.220 --> 00:09:23.560
+There are two price lists.
+
+00:09:24.360 --> 00:09:25.955
+Q is the price of the state.
+
+00:09:26.560 --> 00:09:30.569
+If you care a lot about the angle, its number in Q is large.
+
+00:09:31.610 --> 00:09:34.010
+And R is the price of the push.
+
+00:09:35.020 --> 00:09:39.500
+If pushing is expensive, because you only have a little fuel, R is large.
+
+00:09:40.160 --> 00:09:41.880
+Both of them are paid on the square.
+
+00:09:42.480 --> 00:09:45.058
+So twice the error costs four times as much.
+
+00:09:45.858 --> 00:09:49.478
+A small error is almost free, and a large one hurts.
+
+00:09:50.374 --> 00:09:51.774
+That sounds like a good deal.
+
+00:09:52.374 --> 00:09:54.474
+Now, which K gives the smallest bill?
+
+00:09:55.294 --> 00:09:56.915
+You might expect a long search.
+
+00:09:57.636 --> 00:09:59.196
+But there's an answer in one step.
+
+00:09:59.856 --> 00:10:02.307
+You solve one equation for a matrix P.
+
+00:10:03.146 --> 00:10:05.346
+It's called the Riccati equation.
+
+00:10:06.086 --> 00:10:07.784
+Then K comes straight from P.
+
+00:10:08.400 --> 00:10:10.076
+P has a nice meaning.
+
+00:10:10.850 --> 00:10:15.010
+It tells you how much you still have to pay, from wherever you are now.
+
+00:10:16.000 --> 00:10:19.520
+The Riccati equation has several solutions, but only one of them makes
+
+00:10:19.480 --> 00:10:20.240
+the loop stable.
+
+00:10:20.960 --> 00:10:23.788
+That's the one that you want, and the toolbox gives you that one.
+
+00:10:24.340 --> 00:10:27.960
+This whole method has a long name, linear quadratic regulator.
+
+00:10:28.740 --> 00:10:32.640
+Linear is the system, quadratic is the bill.
+
+00:10:33.380 --> 00:10:35.300
+Everybody just says L Q R.
+
+00:10:36.290 --> 00:10:37.750
+Let's play with the prices.
+
+00:10:38.759 --> 00:10:41.399
+A cart on rails is one metre away from its place.
+
+00:10:41.870 --> 00:10:45.390
+What happens when we make the push a hundred times cheaper?
+
+00:10:48.520 --> 00:10:49.800
+It gets faster, of course.
+
+00:10:50.380 --> 00:10:53.327
+The cart arrives in less than one second, and not in three.
+
+00:10:54.210 --> 00:10:56.590
+But the push at the start is ten times as strong.
+
+00:10:57.270 --> 00:11:00.923
+And if you make the push expensive, the cart takes it easy.
+
+00:11:01.666 --> 00:11:05.343
+So R is like the difference between a race and a Sunday drive.
+
+00:11:05.834 --> 00:11:08.094
+But what numbers do you write into Q and R?
+
+00:11:09.294 --> 00:11:12.094
+There's an old trick, called Bryson's rule.
+
+00:11:12.824 --> 00:11:16.705
+For each number, ask, what's the largest value that I can accept?
+
+00:11:17.384 --> 00:11:21.344
+Then its price is one, divided by the square of that.
+
+00:11:22.000 --> 00:11:25.240
+For our broom, let's accept ten degrees of lean,
+
+00:11:25.660 --> 00:11:27.600
+and thirty centimetres for the hand.
+
+00:11:28.480 --> 00:11:31.620
+And for the push, five metres per second squared.
+
+00:11:32.310 --> 00:11:36.484
+With these prices, each of them costs exactly one at its limit.
+
+00:11:37.300 --> 00:11:40.510
+So degrees and centimetres can finally be compared.
+
+00:11:41.217 --> 00:11:43.257
+That's a start, not the end.
+
+00:11:43.937 --> 00:11:45.817
+The bill doesn't know your limits.
+
+00:11:46.598 --> 00:11:50.258
+In our simulation, the push still goes above five for a moment.
+
+00:11:50.887 --> 00:11:54.867
+So you look at the result, you change a price, and you try again.
+
+00:11:55.937 --> 00:11:58.897
+With L Q R, you don't choose poles.
+
+00:11:59.617 --> 00:12:04.564
+You choose prices for errors and for effort, and one equation gives you the best K.
+
+00:12:06.647 --> 00:12:09.427
+Now let's have some fun with our K.
+
+00:12:10.187 --> 00:12:12.410
+The broom stands on your hand, all is quiet.
+
+00:12:12.917 --> 00:12:15.415
+And you want to go one metre to the right, with the broom.
+
+00:12:16.117 --> 00:12:18.917
+Before you listen on, think about it.
+
+00:12:19.637 --> 00:12:22.136
+In which direction do you move your hand first?
+
+00:12:25.034 --> 00:12:25.754
+To the left!
+
+00:12:26.524 --> 00:12:27.564
+Try it at home.
+
+00:12:28.264 --> 00:12:31.061
+If you start to the right, the broom falls behind you.
+
+00:12:31.821 --> 00:12:33.941
+So first, you go a little bit the wrong way.
+
+00:12:34.814 --> 00:12:37.341
+Then the broom leans to the right, and now you can follow it.
+
+00:12:37.900 --> 00:12:42.280
+In our simulation, the hand first moves fifteen centimetres to the left.
+
+00:12:42.780 --> 00:12:45.569
+The broom leans forward, by about eleven degrees.
+
+00:12:46.130 --> 00:12:47.669
+Then the hand runs after it.
+
+00:12:48.170 --> 00:12:52.448
+And near the goal, the broom has to lean back a little, so that you can stop.
+
+00:12:53.040 --> 00:12:55.560
+There's something funny in the four gains, too.
+
+00:12:56.770 --> 00:13:00.850
+Imagine that the broom is upright, but your hand is too far to the right.
+
+00:13:01.530 --> 00:13:02.339
+What does K say?
+
+00:13:03.305 --> 00:13:05.645
+It pushes the hand even further to the right!
+
+00:13:06.225 --> 00:13:07.569
+That looks like a mistake.
+
+00:13:08.115 --> 00:13:11.882
+But it tips the broom to the left, and only then can both of them go home.
+
+00:13:12.650 --> 00:13:16.130
+And the nice thing is, nobody told the computer about that.
+
+00:13:16.560 --> 00:13:19.808
+There's no line in the program that says, first go left.
+
+00:13:20.410 --> 00:13:22.830
+There are only four gains and a target.
+
+00:13:23.515 --> 00:13:24.875
+And they found it by themselves.
+
+00:13:26.024 --> 00:13:30.424
+If you see a system start in the wrong direction, don't call it a bug right away.
+
+00:13:31.224 --> 00:13:34.004
+With a broom or a rocket, that's how it has to be.
+
+00:13:36.060 --> 00:13:38.760
+In the last lecture, we worked hard for our margins.
+
+00:13:39.470 --> 00:13:42.856
+We stayed away from the point minus one, and we were happy with a distance
+
+00:13:42.836 --> 00:13:43.516
+of one half.
+
+00:13:44.160 --> 00:13:46.940
+So how far away is our L Q R loop?
+
+00:13:48.026 --> 00:13:48.846
+Let's draw it.
+
+00:13:49.806 --> 00:13:54.116
+We cut the loop open at the push, and we send in waves of all speeds.
+
+00:13:54.846 --> 00:13:56.246
+And look at this.
+
+00:13:56.996 --> 00:14:00.527
+There's a circle with a radius of one around the dangerous point.
+
+00:14:01.058 --> 00:14:04.218
+The curve goes around it, and it never gets inside.
+
+00:14:04.826 --> 00:14:05.706
+That's not luck.
+
+00:14:06.426 --> 00:14:07.561
+It's always like that.
+
+00:14:08.146 --> 00:14:10.726
+With one input, and with the whole state measured,
+
+00:14:11.306 --> 00:14:14.066
+every L Q R loop stays out of this circle.
+
+00:14:14.956 --> 00:14:16.993
+It doesn't matter which prices you choose.
+
+00:14:17.660 --> 00:14:19.480
+And that's a wonderful present.
+
+00:14:20.180 --> 00:14:22.420
+The phase margin is at least sixty degrees.
+
+00:14:23.160 --> 00:14:25.108
+You can make the gain as large as you like.
+
+00:14:25.578 --> 00:14:28.858
+And you can even cut it to one half, and the loop still holds.
+
+00:14:29.636 --> 00:14:32.536
+Do you get the same present with pole placement?
+
+00:14:35.706 --> 00:14:37.826
+No, there's no such promise.
+
+00:14:38.496 --> 00:14:39.846
+We tried it with our broom.
+
+00:14:40.636 --> 00:14:43.616
+We put the poles at slow, comfortable places.
+
+00:14:44.286 --> 00:14:49.124
+And the curve comes close to minus one, with a distance of only about one quarter.
+
+00:14:49.808 --> 00:14:51.864
+On paper, it's perfectly stable.
+
+00:14:52.434 --> 00:14:54.014
+In real life, it's nervous.
+
+00:14:54.816 --> 00:14:56.296
+But please read the small print.
+
+00:14:56.826 --> 00:15:00.629
+The promise only holds for your model, with the whole state, and with no delay.
+
+00:15:01.716 --> 00:15:05.636
+A real motor is a bit slow, and a real computer is a bit late.
+
+00:15:06.336 --> 00:15:10.049
+So take the present, and still check the margins with everything inside.
+
+00:15:11.083 --> 00:15:15.363
+With one input and the whole state, L Q R comes with good margins for free.
+
+00:15:16.113 --> 00:15:17.705
+Pole placement doesn't.
+
+00:15:19.740 --> 00:15:21.160
+Do you remember the car on the hill?
+
+00:15:22.000 --> 00:15:25.277
+With P alone, it stayed one metre per second too slow.
+
+00:15:26.097 --> 00:15:31.296
+State feedback has the same weakness, because K times x is only P and D.
+
+00:15:31.600 --> 00:15:36.192
+Take our cart on rails again, and let a steady wind blow against it.
+
+00:15:37.002 --> 00:15:40.962
+The cart moves away from its place until the push is as strong as the wind.
+
+00:15:41.497 --> 00:15:43.796
+And there it stays, half a metre off.
+
+00:15:44.464 --> 00:15:46.536
+With twice the wind, it's a full metre.
+
+00:15:47.187 --> 00:15:48.107
+You know the medicine.
+
+00:15:48.627 --> 00:15:49.506
+We need a memory.
+
+00:15:50.327 --> 00:15:53.707
+So we invent one more number, and we call it z.
+
+00:15:54.477 --> 00:15:57.873
+It adds up the difference between the output and the target.
+
+00:15:58.536 --> 00:15:59.713
+And now comes the trick.
+
+00:16:00.266 --> 00:16:03.302
+We simply say, z is part of the state.
+
+00:16:03.887 --> 00:16:06.867
+So the state just got one number longer.
+
+00:16:07.677 --> 00:16:11.877
+A and B get a bit larger, and you'll build them yourself in the notebook.
+
+00:16:12.581 --> 00:16:18.761
+Then you call L Q R again, and you get gains for everything, also for the memory.
+
+00:16:19.467 --> 00:16:20.647
+Now the same wind.
+
+00:16:21.167 --> 00:16:23.781
+The cart moves away by eighteen centimetres.
+
+00:16:24.557 --> 00:16:26.737
+Then it comes back, and after five seconds,
+
+00:16:26.737 --> 00:16:28.637
+there's almost nothing left of the error.
+
+00:16:29.363 --> 00:16:32.663
+And with twice the wind, it still comes back to zero.
+
+00:16:33.490 --> 00:16:37.950
+Why are we so sure that it's exactly zero, for any constant wind?
+
+00:16:41.100 --> 00:16:43.640
+Think of the end, when everything is at rest.
+
+00:16:44.179 --> 00:16:45.560
+Then z is at rest, too.
+
+00:16:46.395 --> 00:16:48.716
+But z only rests when the difference is zero.
+
+00:16:49.495 --> 00:16:54.639
+So if the loop is stable, and it comes to rest, then the output is on the target.
+
+00:16:55.146 --> 00:16:56.800
+We don't even need to know the wind.
+
+00:16:57.783 --> 00:17:00.983
+Add the summed error to the state, and constant pushes disappear.
+
+00:17:01.823 --> 00:17:04.275
+The only condition is that the loop is stable,
+
+00:17:04.555 --> 00:17:06.975
+and that your actuator isn't at its limit.
+
+00:17:09.007 --> 00:17:10.667
+Until now, we cheated a little.
+
+00:17:11.367 --> 00:17:14.787
+We said, multiply every number of the state with its gain.
+
+00:17:15.477 --> 00:17:16.786
+But do you have every number?
+
+00:17:17.877 --> 00:17:22.457
+Often, there's a sensor for the angle, but none for how fast it changes.
+
+00:17:23.020 --> 00:17:24.120
+You could take differences.
+
+00:17:24.720 --> 00:17:27.060
+But you know what that does to noise.
+
+00:17:27.850 --> 00:17:31.116
+There's a better way, and you know it from the last two modules.
+
+00:17:31.756 --> 00:17:33.637
+We let the computer make a good guess.
+
+00:17:34.347 --> 00:17:36.787
+Build a second broom, inside the computer.
+
+00:17:37.409 --> 00:17:40.969
+It has the same A and the same B, and it gets the same push.
+
+00:17:41.628 --> 00:17:44.328
+So it should do the same thing as the real one.
+
+00:17:44.924 --> 00:17:46.924
+This copy is called an observer.
+
+00:17:47.777 --> 00:17:50.297
+Its state is called x hat.
+
+00:17:50.977 --> 00:17:51.841
+That's our guess.
+
+00:17:52.487 --> 00:17:55.367
+Of course, the copy starts in the wrong place.
+
+00:17:56.207 --> 00:17:58.187
+So in each moment, we compare.
+
+00:17:59.047 --> 00:18:01.699
+What does the sensor say, and what would the copy say?
+
+00:18:02.628 --> 00:18:06.258
+The difference goes back into the copy, through a gain L,
+
+00:18:06.858 --> 00:18:08.478
+and pulls it towards the truth.
+
+00:18:09.037 --> 00:18:10.517
+Careful with the names.
+
+00:18:11.277 --> 00:18:13.077
+This L is a matrix of gains.
+
+00:18:13.667 --> 00:18:16.375
+It has nothing to do with the loop L from the last lecture.
+
+00:18:17.257 --> 00:18:19.297
+The books really do that to us.
+
+00:18:20.234 --> 00:18:21.369
+Is that going to work?
+
+00:18:22.404 --> 00:18:25.424
+Look at the error, the truth minus the guess.
+
+00:18:26.054 --> 00:18:27.616
+Its equation is very short.
+
+00:18:28.334 --> 00:18:33.514
+The change of the error is A, minus L times C, all of it times the error.
+
+00:18:34.282 --> 00:18:37.122
+C is the matrix that says what the sensor sees.
+
+00:18:37.720 --> 00:18:39.100
+Doesn't that look familiar?
+
+00:18:40.230 --> 00:18:42.829
+Before, we had A minus B times K.
+
+00:18:43.791 --> 00:18:46.211
+Now we have A minus L times C.
+
+00:18:46.867 --> 00:18:48.691
+It's the same problem, seen in a mirror.
+
+00:18:49.442 --> 00:18:53.522
+So if you have a program that finds K, you can use it to find L.
+
+00:18:54.267 --> 00:18:56.587
+You just turn the matrices on their side.
+
+00:18:57.248 --> 00:18:58.508
+This is called duality.
+
+00:18:59.370 --> 00:19:02.330
+And there's a mirror of our test, too.
+
+00:19:03.160 --> 00:19:06.234
+Imagine that you're in a car, with your eyes closed,
+
+00:19:06.574 --> 00:19:08.754
+and somebody only reads the speed to you.
+
+00:19:09.540 --> 00:19:11.320
+Can you find out where you are?
+
+00:19:14.660 --> 00:19:17.020
+Not if you didn't know it at the start.
+
+00:19:17.719 --> 00:19:22.819
+Two cars at two places can drive at the same speed, and you'd hear the same numbers.
+
+00:19:23.427 --> 00:19:25.919
+We say that the place isn't observable.
+
+00:19:26.631 --> 00:19:31.359
+If everything is observable, you can make the guess as fast as you like.
+
+00:19:31.934 --> 00:19:32.961
+Here's our broom.
+
+00:19:33.704 --> 00:19:37.341
+We measure the angle, and the place of the hand, but no speeds.
+
+00:19:38.124 --> 00:19:40.844
+The guess starts at zero, and the truth doesn't.
+
+00:19:41.507 --> 00:19:44.927
+After less than one second, you cannot tell the two curves apart.
+
+00:19:45.617 --> 00:19:47.557
+How fast should an observer be?
+
+00:19:48.727 --> 00:19:51.187
+If it's slow, your guess is old.
+
+00:19:52.237 --> 00:19:56.745
+If it's very fast, it believes every little noise of the sensor.
+
+00:19:57.487 --> 00:20:00.907
+The Kalman filter of module five has exactly the same form.
+
+00:20:01.567 --> 00:20:04.581
+It just finds the best L from the noise.
+
+00:20:05.736 --> 00:20:08.536
+An observer is a copy of the system in the computer.
+
+00:20:09.247 --> 00:20:13.387
+The sensor pulls it towards the truth, and it gives you the numbers that
+
+00:20:13.307 --> 00:20:14.267
+you cannot measure.
+
+00:20:16.310 --> 00:20:18.930
+Now we have a K that works with the true state,
+
+00:20:19.310 --> 00:20:21.250
+and an observer that only gives a guess.
+
+00:20:21.971 --> 00:20:24.651
+What if we just use the guess, as if it were true?
+
+00:20:25.540 --> 00:20:28.503
+Can they disturb each other, and make the loop unstable?
+
+00:20:31.653 --> 00:20:35.553
+Let's write it down with two things, the state and the error of the guess.
+
+00:20:36.353 --> 00:20:38.445
+The error only depends on itself.
+
+00:20:38.863 --> 00:20:41.295
+It dies out, whatever you do with the hand.
+
+00:20:42.073 --> 00:20:46.493
+And the state gets a small extra kick from the error, as long as there is one.
+
+00:20:47.033 --> 00:20:49.193
+So the poles of the whole thing are easy.
+
+00:20:49.743 --> 00:20:54.016
+You get all the poles of the controller, and all the poles of the observer.
+
+00:20:54.661 --> 00:20:55.901
+Nobody moves the others.
+
+00:20:56.663 --> 00:20:59.603
+So you can design K as if you knew everything.
+
+00:21:00.341 --> 00:21:03.421
+Then you design L, as if there were no control.
+
+00:21:04.334 --> 00:21:06.094
+This is the separation principle.
+
+00:21:06.760 --> 00:21:09.340
+It's one of the nicest results in control.
+
+00:21:09.860 --> 00:21:14.375
+If you take K from L Q R, and L from the Kalman filter,
+
+00:21:14.975 --> 00:21:16.815
+then the pair has its own name.
+
+00:21:17.364 --> 00:21:18.935
+It's called L Q G.
+
+00:21:19.633 --> 00:21:21.473
+But now, the small print.
+
+00:21:21.983 --> 00:21:23.245
+What happened to our present?
+
+00:21:24.380 --> 00:21:27.740
+Let's draw the curve again, with the observer inside.
+
+00:21:28.283 --> 00:21:30.783
+The phase margin was sixty one degrees.
+
+00:21:31.506 --> 00:21:32.726
+Now it's only twenty three.
+
+00:21:33.333 --> 00:21:35.145
+And the curve goes deep into the circle.
+
+00:21:35.753 --> 00:21:38.273
+It's a famous result from nineteen seventy eight.
+
+00:21:39.033 --> 00:21:42.073
+For L Q G, there are no guaranteed margins at all.
+
+00:21:43.023 --> 00:21:45.923
+Two perfect designs together can be a fragile one.
+
+00:21:46.637 --> 00:21:47.977
+So remember the difference.
+
+00:21:48.688 --> 00:21:51.868
+Separation says that the loop is stable if your model is right.
+
+00:21:52.472 --> 00:21:55.348
+It doesn't say what happens if your model is a little bit wrong.
+
+00:21:55.917 --> 00:21:56.979
+And it always is.
+
+00:21:57.605 --> 00:22:00.560
+So draw the curve, and look at the peak of S.
+
+00:22:01.783 --> 00:22:05.883
+You can design the controller and the observer separately, and the pair is stable.
+
+00:22:06.811 --> 00:22:08.603
+But you have to check the margins together.
+
+00:22:10.740 --> 00:22:12.060
+Let's look back.
+
+00:22:12.940 --> 00:22:17.380
+One hand can care for four numbers, if you give each of them its own gain.
+
+00:22:18.100 --> 00:22:19.760
+That's K times x.
+
+00:22:20.520 --> 00:22:22.181
+And K moves the eigenvalues.
+
+00:22:22.826 --> 00:22:25.426
+First you test if your push reaches everything.
+
+00:22:25.926 --> 00:22:26.815
+Then you find K.
+
+00:22:27.726 --> 00:22:31.246
+You can choose the places of the poles, or you write a bill,
+
+00:22:31.626 --> 00:22:33.946
+with prices for errors and for effort.
+
+00:22:34.646 --> 00:22:37.200
+The bill gives you good margins as a present.
+
+00:22:37.826 --> 00:22:41.146
+For a steady wind, you add a memory to the state.
+
+00:22:41.806 --> 00:22:45.585
+For the numbers that you cannot see, you run a copy in the computer.
+
+00:22:46.228 --> 00:22:50.226
+You can design the two of them separately, but you check them together.
+
+00:22:51.003 --> 00:22:51.883
+Now it's your turn.
+
+00:22:52.583 --> 00:22:55.223
+In the notebook, you'll write all of it.
+
+00:22:55.943 --> 00:23:00.803
+The test, the placement, the L Q R, the memory, and the observer.
+
+00:23:01.553 --> 00:23:05.973
+And at the end, you'll balance a stick on a cart, although you only see the cart.
+
+00:23:06.616 --> 00:23:09.076
+The broom could only fall to the left or to the right.
+
+00:23:09.650 --> 00:23:13.910
+A satellite can turn in every direction, and there, the angles play tricks on us.
+
+00:23:14.716 --> 00:23:17.136
+You know that from the first module.
+
+00:23:17.896 --> 00:23:21.346
+So in the next lecture, we take our gains to space,
+
+00:23:22.066 --> 00:23:24.386
+and we point a satellite with a quaternion.
+
+00:23:25.116 --> 00:23:25.676
+See you there.

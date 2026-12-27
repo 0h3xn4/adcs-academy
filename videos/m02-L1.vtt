@@ -1,0 +1,1783 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:04.800
+There is a famous photograph of three men who hold a rocket-shaped
+
+00:00:04.780 --> 00:00:06.600
+satellite above their heads.
+
+00:00:07.392 --> 00:00:09.692
+It is long and thin, almost like a pencil.
+
+00:00:10.440 --> 00:00:12.720
+The satellite is a model of Explorer one,
+
+00:00:13.120 --> 00:00:16.740
+the first satellite that the United States successfully launched into orbit.
+
+00:00:17.340 --> 00:00:18.380
+The plan was simple.
+
+00:00:19.120 --> 00:00:22.060
+Explorer one should spin about its long axis,
+
+00:00:22.440 --> 00:00:24.480
+like a pencil that you roll between your fingers.
+
+00:00:25.253 --> 00:00:29.293
+A spinning body keeps its direction, so the satellite should have been steady.
+
+00:00:29.860 --> 00:00:31.115
+But that is not what happened.
+
+00:00:31.540 --> 00:00:34.218
+It went into what engineers call a flat spin.
+
+00:00:34.702 --> 00:00:38.558
+It was turning end over end, about an axis across the pencil.
+
+00:00:39.423 --> 00:00:40.523
+Nobody had pushed it.
+
+00:00:40.992 --> 00:00:42.432
+No thruster had fired.
+
+00:00:43.223 --> 00:00:47.103
+So how can a satellite change its own axis of rotation?
+
+00:00:49.733 --> 00:00:51.273
+The full answer has two parts.
+
+00:00:51.813 --> 00:00:52.986
+One part is energy.
+
+00:00:53.830 --> 00:00:58.530
+Explorer one had four flexible wire antennas, and their motion slowly used up some
+
+00:00:58.430 --> 00:00:59.730
+of the energy of the spin.
+
+00:01:00.203 --> 00:01:02.663
+We'll come to that in the next lesson.
+
+00:01:03.343 --> 00:01:06.330
+The other part is the shape of the body, or more exactly,
+
+00:01:06.590 --> 00:01:08.210
+the way its mass is spread out.
+
+00:01:08.950 --> 00:01:11.710
+A pencil has one axis about which it is very easy to turn,
+
+00:01:11.950 --> 00:01:13.550
+and others about which it is hard.
+
+00:01:14.446 --> 00:01:16.630
+That is today's topic, and it is called inertia.
+
+00:01:18.734 --> 00:01:22.654
+This is the first lesson of Module two, so let me say where we are.
+
+00:01:23.532 --> 00:01:27.712
+In Module one, somebody gave us the turning rate, and we computed the attitude.
+
+00:01:28.404 --> 00:01:31.124
+We never asked where the rate came from.
+
+00:01:31.823 --> 00:01:33.363
+That part is called kinematics.
+
+00:01:33.959 --> 00:01:37.519
+Now we ask what makes a spacecraft turn faster, or slower,
+
+00:01:37.979 --> 00:01:39.299
+or about a different axis.
+
+00:01:39.921 --> 00:01:43.021
+That is dynamics, and this is where torques come in.
+
+00:01:43.587 --> 00:01:45.087
+We go step by step.
+
+00:01:45.650 --> 00:01:48.988
+Today, we find out how hard it is to turn a body.
+
+00:01:49.998 --> 00:01:53.867
+In lesson two, we add the torque, and we get the equation of motion.
+
+00:01:54.694 --> 00:01:57.427
+In lesson three, we look at spinning satellites.
+
+00:01:58.076 --> 00:02:00.736
+And in lesson four, we put everything on a computer,
+
+00:02:01.196 --> 00:02:03.216
+together with the torque that gravity makes.
+
+00:02:03.754 --> 00:02:06.334
+From Module one, you need the attitude matrix,
+
+00:02:06.674 --> 00:02:09.894
+which takes the components of an arrow from one frame to another.
+
+00:02:10.744 --> 00:02:12.794
+And you need the angular velocity omega.
+
+00:02:13.624 --> 00:02:18.204
+That's the arrow along the axis of the turn, and its length is the turning rate.
+
+00:02:18.824 --> 00:02:20.704
+Everything else we build here.
+
+00:02:22.736 --> 00:02:25.756
+By the end, you will be able to do four things.
+
+00:02:26.460 --> 00:02:29.140
+Say what each number in an inertia matrix means.
+
+00:02:30.005 --> 00:02:32.885
+Build the inertia of a spacecraft from its parts.
+
+00:02:33.386 --> 00:02:35.706
+Find the natural axes of a body.
+
+00:02:36.416 --> 00:02:39.996
+And look at a matrix that somebody sends you, and tell whether it can be true.
+
+00:02:42.120 --> 00:02:44.900
+Let's start with something you can try at home.
+
+00:02:45.574 --> 00:02:47.794
+Sit on an office chair that turns easily.
+
+00:02:48.400 --> 00:02:51.474
+Take a heavy book in each hand, stretch out your arms,
+
+00:02:51.674 --> 00:02:53.914
+and let somebody start you with a gentle push.
+
+00:02:54.550 --> 00:02:56.345
+Now pull the books in to your chest.
+
+00:02:56.860 --> 00:02:59.511
+You will spin faster, and you can feel it at once.
+
+00:03:00.200 --> 00:03:01.380
+What has changed?
+
+00:03:02.220 --> 00:03:03.427
+Your mass is the same.
+
+00:03:04.010 --> 00:03:05.039
+The books are the same.
+
+00:03:05.590 --> 00:03:07.624
+Only the place of the books has changed.
+
+00:03:08.230 --> 00:03:12.050
+So for a rotation, it is not enough to know how much mass there is.
+
+00:03:12.810 --> 00:03:14.666
+You also have to know where it is.
+
+00:03:15.214 --> 00:03:17.694
+For motion along a line, life is easy.
+
+00:03:18.474 --> 00:03:21.454
+There is the momentum, which is mass times velocity.
+
+00:03:22.347 --> 00:03:27.127
+It tells you how much motion is in a body, and how hard it is to stop.
+
+00:03:27.687 --> 00:03:29.207
+And the mass is one number.
+
+00:03:29.816 --> 00:03:31.907
+It doesn't matter in which direction you push.
+
+00:03:32.554 --> 00:03:34.474
+Rotation has a momentum too.
+
+00:03:35.314 --> 00:03:38.881
+It's called the angular momentum, and we write it as capital H.
+
+00:03:39.651 --> 00:03:43.951
+To find it for a small piece of mass, you take its ordinary momentum,
+
+00:03:44.491 --> 00:03:46.871
+and you multiply by its distance from the axis.
+
+00:03:47.688 --> 00:03:52.588
+A piece far out counts more, just like a push at the end of a long wrench turns a
+
+00:03:52.588 --> 00:03:53.628
+bolt more easily.
+
+00:03:54.254 --> 00:03:55.434
+Now follow the distance.
+
+00:03:56.394 --> 00:04:01.774
+A piece that sits farther from the axis has to go around a larger circle in the same
+
+00:04:01.814 --> 00:04:03.714
+time, so it is faster.
+
+00:04:04.444 --> 00:04:07.323
+Its speed is the turning rate times the distance.
+
+00:04:07.904 --> 00:04:11.717
+And for the angular momentum, we multiply by the distance once more.
+
+00:04:12.414 --> 00:04:14.276
+So the distance comes in twice.
+
+00:04:14.864 --> 00:04:18.517
+We get mass, times distance squared, times the turning rate.
+
+00:04:19.107 --> 00:04:21.387
+The part in front of the turning rate has a name.
+
+00:04:22.077 --> 00:04:24.957
+Mass times distance squared is the moment of inertia.
+
+00:04:25.717 --> 00:04:29.317
+For a whole body, you add it up over all the pieces.
+
+00:04:30.227 --> 00:04:33.059
+The unit is kilogram times metre squared.
+
+00:04:33.620 --> 00:04:34.800
+Let's put in numbers.
+
+00:04:35.370 --> 00:04:38.922
+Take two weights of two kilograms, one in each hand.
+
+00:04:39.430 --> 00:04:43.799
+With your arms out, each of them is zero point eight metres from the axis.
+
+00:04:44.427 --> 00:04:47.547
+Zero point eight squared is zero point six four.
+
+00:04:48.287 --> 00:04:51.106
+Times four kilograms makes two point five six.
+
+00:04:51.904 --> 00:04:55.124
+Now you pull the weights in, to zero point two metres.
+
+00:04:55.904 --> 00:04:57.576
+That is a quarter of the distance.
+
+00:04:58.152 --> 00:05:00.316
+What happens to their moment of inertia?
+
+00:05:03.367 --> 00:05:05.247
+It doesn't drop to a quarter.
+
+00:05:06.087 --> 00:05:09.347
+It drops to one sixteenth, because the distance is squared.
+
+00:05:10.157 --> 00:05:15.117
+Zero point two squared is zero point zero four, times four kilograms,
+
+00:05:15.237 --> 00:05:17.757
+and that makes only zero point one six.
+
+00:05:18.766 --> 00:05:22.106
+So the weights hardly count any more, and only your own body is left.
+
+00:05:22.694 --> 00:05:25.534
+For a spacecraft, that means something very practical.
+
+00:05:26.446 --> 00:05:31.586
+A light solar panel at the end of a long boom can matter more than a heavy battery
+
+00:05:31.586 --> 00:05:32.026
+in the middle.
+
+00:05:32.816 --> 00:05:36.736
+We will see exactly that in a few minutes, with numbers.
+
+00:05:37.844 --> 00:05:41.204
+The moment of inertia is mass times distance squared from the axis,
+
+00:05:41.544 --> 00:05:42.824
+added up over the body.
+
+00:05:43.524 --> 00:05:47.236
+How much mass there is matters, but where it sits matters more.
+
+00:05:49.333 --> 00:05:53.633
+On the chair there was only one axis, because the chair allows no other.
+
+00:05:54.573 --> 00:05:58.433
+A spacecraft floats freely, and it can turn about any axis.
+
+00:05:59.074 --> 00:06:01.893
+So we need to know the inertia about every axis.
+
+00:06:02.713 --> 00:06:06.193
+And there is a second problem, which is a real surprise when you see it
+
+00:06:06.173 --> 00:06:07.133
+for the first time.
+
+00:06:07.653 --> 00:06:10.253
+To see it, we take the simplest body that shows it.
+
+00:06:10.692 --> 00:06:14.832
+Two small weights, two kilograms each, joined by a rod without any mass.
+
+00:06:15.532 --> 00:06:15.992
+A dumbbell.
+
+00:06:16.505 --> 00:06:20.686
+The body axes are b one to the right, b two up, and b three towards you.
+
+00:06:21.265 --> 00:06:22.935
+And the rod is not lined up with them.
+
+00:06:23.665 --> 00:06:27.465
+One weight sits one metre to the right and half a metre up.
+
+00:06:28.145 --> 00:06:30.002
+The other one sits on the opposite side.
+
+00:06:30.653 --> 00:06:34.313
+Now we turn the dumbbell about b one, the axis to the right,
+
+00:06:34.473 --> 00:06:35.933
+at one radian per second.
+
+00:06:36.762 --> 00:06:37.982
+Look at the upper weight.
+
+00:06:38.311 --> 00:06:43.062
+It's half a metre away from the axis, so it moves at half a metre per second.
+
+00:06:43.967 --> 00:06:48.207
+Right now it is coming towards you, and the lower weight is going away from you.
+
+00:06:48.966 --> 00:06:50.846
+Where does the angular momentum point?
+
+00:06:52.206 --> 00:06:56.326
+For every weight, it has to be at a right angle to the motion,
+
+00:06:56.986 --> 00:07:01.526
+and also at a right angle to the line from the center to the weight.
+
+00:07:02.186 --> 00:07:03.545
+That line is the rod.
+
+00:07:04.346 --> 00:07:07.307
+So the angular momentum is perpendicular to the rod.
+
+00:07:07.987 --> 00:07:09.387
+And the rod is tilted.
+
+00:07:09.926 --> 00:07:11.726
+Now compare the two arrows.
+
+00:07:12.516 --> 00:07:15.250
+We turn about b one, so omega points to the right.
+
+00:07:15.996 --> 00:07:18.876
+But the angular momentum points to the right and down.
+
+00:07:19.586 --> 00:07:22.746
+There is an angle of sixty three degrees between them.
+
+00:07:23.436 --> 00:07:27.744
+The body turns about one axis, and its momentum points along another.
+
+00:07:28.366 --> 00:07:32.266
+Take a moment for that, because it is the reason for everything strange
+
+00:07:32.266 --> 00:07:32.886
+in this module.
+
+00:07:33.496 --> 00:07:38.064
+For motion along a line, momentum and velocity always have the same direction.
+
+00:07:38.636 --> 00:07:40.812
+For rotation, in general, they do not.
+
+00:07:41.453 --> 00:07:46.413
+So we need something that takes the arrow omega and gives back the arrow H,
+
+00:07:46.933 --> 00:07:49.433
+with a different length and a different direction.
+
+00:07:50.083 --> 00:07:52.643
+In Module one you already met a thing that can do this.
+
+00:07:53.483 --> 00:07:55.823
+It is a matrix, three by three.
+
+00:07:56.453 --> 00:08:00.693
+We write it as capital I, and the equation is H equals I times omega.
+
+00:08:01.300 --> 00:08:03.320
+How do you read such a matrix?
+
+00:08:04.200 --> 00:08:05.034
+Column by column.
+
+00:08:05.710 --> 00:08:10.070
+The first column is the angular momentum that you get when you turn about b one,
+
+00:08:10.450 --> 00:08:12.130
+at one radian per second.
+
+00:08:12.800 --> 00:08:16.800
+For our dumbbell, that is one, minus two, zero.
+
+00:08:17.460 --> 00:08:19.100
+One to the right, and two down.
+
+00:08:19.728 --> 00:08:21.560
+That's the arrow that you have just seen.
+
+00:08:22.133 --> 00:08:24.573
+The second column belongs to a turn about b two.
+
+00:08:25.268 --> 00:08:30.013
+Now the weights are one metre from the axis, and we get minus two, four, zero.
+
+00:08:30.644 --> 00:08:34.693
+The third column belongs to b three, the axis that comes out of the screen.
+
+00:08:35.364 --> 00:08:37.864
+It is zero, zero, five.
+
+00:08:38.754 --> 00:08:41.554
+Only for this axis do H and omega point the same way.
+
+00:08:42.220 --> 00:08:46.020
+On the diagonal, you find the moments of inertia that we know from the chair.
+
+00:08:46.870 --> 00:08:50.930
+One for the first axis, four for the second, five for the third.
+
+00:08:51.532 --> 00:08:55.092
+Each one is mass times the squared distance from that axis.
+
+00:08:55.720 --> 00:08:58.830
+And the other numbers tell you how much the momentum leans away.
+
+00:08:59.730 --> 00:09:02.590
+If they're all zero, nothing leans.
+
+00:09:03.410 --> 00:09:07.470
+Imagine that we turn the rod until it lies exactly along b one.
+
+00:09:08.230 --> 00:09:10.470
+What happens to the numbers beside the diagonal,
+
+00:09:10.870 --> 00:09:12.590
+and what happens to the first moment?
+
+00:09:15.640 --> 00:09:20.500
+The numbers beside the diagonal become zero, because now the weights lie on an axis,
+
+00:09:20.600 --> 00:09:21.940
+and nothing leans any more.
+
+00:09:22.740 --> 00:09:25.100
+And the first moment becomes zero as well.
+
+00:09:25.890 --> 00:09:29.590
+Both weights sit on the axis, so their distance is zero.
+
+00:09:30.420 --> 00:09:35.260
+For a real body, that can't happen, because every real body has some thickness.
+
+00:09:36.503 --> 00:09:40.063
+Angular momentum is the inertia matrix times the turning rate.
+
+00:09:40.713 --> 00:09:44.071
+And in general, the two arrows do not point in the same direction.
+
+00:09:46.127 --> 00:09:49.487
+Now we can write the definition down, and you'll recognise every piece.
+
+00:09:50.237 --> 00:09:51.921
+Cut the body into small pieces.
+
+00:09:52.547 --> 00:09:56.161
+For each one, take the arrow from the center of mass to the piece.
+
+00:09:57.011 --> 00:09:59.582
+The center of mass is the balance point of the body.
+
+00:10:00.321 --> 00:10:05.521
+From this arrow, we build a small matrix, multiply it by the mass of the piece,
+
+00:10:05.881 --> 00:10:06.841
+and add everything up.
+
+00:10:07.547 --> 00:10:09.827
+The small matrix has two parts.
+
+00:10:10.607 --> 00:10:13.027
+The first part is the length of the arrow squared,
+
+00:10:13.007 --> 00:10:14.807
+on all three places of the diagonal.
+
+00:10:15.587 --> 00:10:17.149
+The second part is subtracted.
+
+00:10:17.647 --> 00:10:19.640
+It takes away the piece along each axis,
+
+00:10:20.320 --> 00:10:22.660
+because distance along the axis doesn't count.
+
+00:10:23.300 --> 00:10:25.260
+Only the distance from the axis counts.
+
+00:10:25.940 --> 00:10:28.840
+So what is left on the diagonal is exactly what we had on the chair.
+
+00:10:29.554 --> 00:10:33.874
+And beside the diagonal, only the second part is left, with its minus sign.
+
+00:10:34.744 --> 00:10:39.243
+For row one, column two, that is minus the mass, times the first coordinate,
+
+00:10:39.263 --> 00:10:40.503
+times the second one.
+
+00:10:41.104 --> 00:10:46.084
+In our dumbbell, that was minus two, times one, times one half, for each weight.
+
+00:10:46.812 --> 00:10:48.332
+Two weights, so minus two.
+
+00:10:49.054 --> 00:10:50.514
+The matrix is symmetric.
+
+00:10:51.067 --> 00:10:54.127
+If you mirror it at the diagonal, nothing changes.
+
+00:10:54.821 --> 00:10:57.301
+So of the nine numbers, only six are different.
+
+00:10:57.804 --> 00:11:00.975
+Three moments on the diagonal, and three numbers beside it.
+
+00:11:01.474 --> 00:11:04.634
+Later, you will rarely compute these sums yourself.
+
+00:11:05.224 --> 00:11:09.365
+Somebody will send you a file, from a drawing program, with six numbers.
+
+00:11:10.105 --> 00:11:13.665
+And then there are three questions that you should ask every single time.
+
+00:11:14.247 --> 00:11:15.964
+Each one has a trap behind it.
+
+00:11:16.600 --> 00:11:17.380
+Question one.
+
+00:11:18.090 --> 00:11:19.250
+About which point?
+
+00:11:20.538 --> 00:11:23.138
+A drawing program may use the corner of the satellite,
+
+00:11:23.278 --> 00:11:25.278
+or the ring that connects it to the rocket.
+
+00:11:25.998 --> 00:11:28.538
+For the motion in orbit, we want the center of mass.
+
+00:11:29.167 --> 00:11:33.425
+The numbers can be very different, and in a minute you will see how to get from one
+
+00:11:33.405 --> 00:11:34.285
+point to another.
+
+00:11:34.900 --> 00:11:35.480
+Question two.
+
+00:11:36.283 --> 00:11:37.043
+In which frame?
+
+00:11:37.970 --> 00:11:40.610
+The six numbers belong to three axes.
+
+00:11:41.380 --> 00:11:45.460
+If the mechanical team calls the long axis x, and you call it z,
+
+00:11:45.820 --> 00:11:48.280
+then the same numbers mean a different body.
+
+00:11:48.867 --> 00:11:49.547
+Question three.
+
+00:11:50.217 --> 00:11:50.896
+Which sign?
+
+00:11:51.727 --> 00:11:55.191
+The numbers beside the diagonal are related to what people call the
+
+00:11:55.231 --> 00:11:56.391
+products of inertia.
+
+00:11:56.957 --> 00:11:59.787
+But some authors mean the matrix elements themselves,
+
+00:11:59.807 --> 00:12:01.387
+and others mean their negatives.
+
+00:12:01.937 --> 00:12:06.159
+Both conventions are in use, and our main book gives a clear warning about it.
+
+00:12:06.770 --> 00:12:10.630
+You may think that a wrong sign would be easy to notice.
+
+00:12:11.547 --> 00:12:12.807
+So let me ask you.
+
+00:12:13.500 --> 00:12:17.373
+If all three numbers beside the diagonal have the wrong sign,
+
+00:12:18.073 --> 00:12:19.873
+which moments would look strange?
+
+00:12:22.960 --> 00:12:23.300
+None.
+
+00:12:23.870 --> 00:12:26.930
+The diagonal is the same, and nothing looks suspicious.
+
+00:12:27.560 --> 00:12:29.465
+But the body leans to the wrong side.
+
+00:12:30.060 --> 00:12:32.905
+For the spacecraft that we'll build in the next chapters,
+
+00:12:33.125 --> 00:12:36.325
+its natural axis would be wrong by twenty six degrees,
+
+00:12:36.685 --> 00:12:41.245
+and even the three main numbers that we compute at the end would still be correct.
+
+00:12:41.780 --> 00:12:43.781
+That is why you ask, and don't guess.
+
+00:12:44.514 --> 00:12:46.854
+And have a quick look at the units, too.
+
+00:12:47.822 --> 00:12:50.442
+Many drawing programs work in millimetres.
+
+00:12:51.562 --> 00:12:55.042
+A millimetre is a thousandth of a metre, and it is squared here,
+
+00:12:55.722 --> 00:12:58.742
+so the numbers come out a million times too large.
+
+00:12:59.370 --> 00:13:03.370
+An inertia matrix without its point, its frame and its sign convention is
+
+00:13:03.390 --> 00:13:04.490
+only six numbers.
+
+00:13:05.300 --> 00:13:07.760
+Ask for all three, and write them down.
+
+00:13:09.806 --> 00:13:12.606
+Now we want to build a real spacecraft from parts.
+
+00:13:13.366 --> 00:13:17.364
+For each part, somebody has measured or computed the inertia about its own
+
+00:13:17.304 --> 00:13:18.104
+center of mass.
+
+00:13:18.876 --> 00:13:22.716
+But in the spacecraft, the part doesn't turn about its own center.
+
+00:13:23.486 --> 00:13:25.356
+It gets carried around, at some distance.
+
+00:13:26.066 --> 00:13:28.606
+So we have to know what the distance does.
+
+00:13:29.340 --> 00:13:31.840
+Think of a carousel with a horse on it.
+
+00:13:32.510 --> 00:13:35.844
+When the carousel turns once, the horse goes around in a large circle.
+
+00:13:36.460 --> 00:13:38.249
+But it also turns about itself.
+
+00:13:38.680 --> 00:13:42.203
+It looks to the north, then to the west, to the south, to the east,
+
+00:13:42.183 --> 00:13:43.243
+and to the north again.
+
+00:13:43.830 --> 00:13:47.169
+After one round, the horse has turned once about its own center.
+
+00:13:47.853 --> 00:13:50.913
+So there are two contributions, and they add up.
+
+00:13:51.483 --> 00:13:54.265
+The first is the horse turning about its own center.
+
+00:13:55.053 --> 00:13:57.733
+That's the inertia we already know.
+
+00:13:58.503 --> 00:14:01.400
+The second is the center going around in the circle,
+
+00:14:01.580 --> 00:14:04.840
+as if the whole mass of the horse sat in one point.
+
+00:14:05.525 --> 00:14:08.685
+And for one point, we know the rule from the chair.
+
+00:14:09.498 --> 00:14:11.198
+Mass times distance squared.
+
+00:14:11.926 --> 00:14:14.706
+That is the parallel axis theorem.
+
+00:14:15.457 --> 00:14:19.577
+The inertia about any other point is the inertia about the center of mass,
+
+00:14:20.017 --> 00:14:24.737
+plus the inertia of one single point with the full mass, sitting at the center.
+
+00:14:25.506 --> 00:14:28.846
+It is called parallel, because the axes keep their directions.
+
+00:14:29.736 --> 00:14:30.935
+Only the point moves.
+
+00:14:31.533 --> 00:14:35.093
+As a matrix, the second part looks just like the definition.
+
+00:14:35.630 --> 00:14:40.190
+Length squared on the diagonal, minus the product of the arrow with itself.
+
+00:14:40.770 --> 00:14:45.350
+That is no accident, because it is the definition, for one single piece.
+
+00:14:46.130 --> 00:14:49.450
+The proof is short, and the lesson asks you to do it yourself.
+
+00:14:50.120 --> 00:14:53.560
+It only needs the fact that the center of mass is the balance point.
+
+00:14:54.286 --> 00:14:55.766
+Let's take a solar panel.
+
+00:14:56.601 --> 00:15:01.401
+It has a mass of twenty kilograms, and its own moment about axis one is
+
+00:15:01.361 --> 00:15:02.221
+one point six.
+
+00:15:02.781 --> 00:15:04.361
+Now we mount it on a boom.
+
+00:15:04.883 --> 00:15:07.749
+Its center is two point four metres along axis two,
+
+00:15:08.089 --> 00:15:10.349
+and zero point six metres along axis three,
+
+00:15:10.729 --> 00:15:12.889
+away from the center of the satellite body.
+
+00:15:13.486 --> 00:15:15.526
+How far is it from axis one?
+
+00:15:16.376 --> 00:15:18.975
+We need the two coordinates across the axis.
+
+00:15:19.611 --> 00:15:22.495
+Two point four squared is five point seven six.
+
+00:15:23.061 --> 00:15:26.017
+Zero point six squared is zero point three six.
+
+00:15:26.653 --> 00:15:29.057
+Together, that's six point one two.
+
+00:15:29.913 --> 00:15:34.093
+Times twenty kilograms, that makes one hundred and twenty two point four.
+
+00:15:34.893 --> 00:15:39.193
+We add the panel's own one point six, and we get one hundred and twenty four.
+
+00:15:40.029 --> 00:15:41.429
+Look at how these two compare.
+
+00:15:42.173 --> 00:15:44.402
+The panel's own inertia is almost nothing.
+
+00:15:44.983 --> 00:15:46.823
+Nearly everything comes from the distance.
+
+00:15:47.473 --> 00:15:48.233
+One more thing.
+
+00:15:48.943 --> 00:15:53.143
+The part that we add on the diagonal is mass times a squared distance,
+
+00:15:53.103 --> 00:15:55.263
+so it can never be negative.
+
+00:15:56.113 --> 00:16:00.233
+That means that a shift away from the center of mass never makes a moment smaller.
+
+00:16:00.953 --> 00:16:04.667
+For any direction of the axis, the center of mass is the place where
+
+00:16:04.707 --> 00:16:05.907
+turning is easiest.
+
+00:16:06.616 --> 00:16:07.436
+Here is a trap.
+
+00:16:08.026 --> 00:16:12.166
+Suppose you know the inertia about the ring at the bottom of the satellite,
+
+00:16:12.606 --> 00:16:13.926
+and you want it about the top.
+
+00:16:14.540 --> 00:16:16.540
+The distance is three metres.
+
+00:16:17.238 --> 00:16:19.680
+Can you simply add mass times three squared?
+
+00:16:22.826 --> 00:16:22.986
+No.
+
+00:16:23.906 --> 00:16:27.266
+The rule starts at the center of mass, and only there.
+
+00:16:27.936 --> 00:16:29.913
+So you go in two steps.
+
+00:16:30.486 --> 00:16:33.341
+From the ring to the center of mass, and there you subtract.
+
+00:16:33.895 --> 00:16:36.875
+Then from the center of mass to the top, and there you add.
+
+00:16:37.648 --> 00:16:40.176
+If you go directly, the result is wrong.
+
+00:16:41.223 --> 00:16:43.943
+To move the inertia away from the center of mass,
+
+00:16:44.303 --> 00:16:46.963
+add the inertia of one point with the full mass.
+
+00:16:47.640 --> 00:16:50.723
+Every shift starts or ends at the center of mass.
+
+00:16:52.813 --> 00:16:55.753
+Now we have everything to put a spacecraft together.
+
+00:16:56.503 --> 00:17:00.119
+This is how it's done in practice, with hundreds of parts.
+
+00:17:00.733 --> 00:17:05.270
+Electronics boxes, reaction wheels, star trackers, tanks.
+
+00:17:05.879 --> 00:17:08.589
+We take only two, and the method is the same.
+
+00:17:09.186 --> 00:17:13.106
+Part one is the body of the satellite, which engineers call the bus.
+
+00:17:13.736 --> 00:17:16.832
+It has a mass of one hundred kilograms, and its moments are forty,
+
+00:17:16.952 --> 00:17:18.192
+thirty and thirty five.
+
+00:17:18.866 --> 00:17:21.926
+Part two is our solar panel with twenty kilograms.
+
+00:17:22.736 --> 00:17:26.424
+Its moments are one point six, zero point two and one point eight.
+
+00:17:27.045 --> 00:17:28.325
+All axes are parallel.
+
+00:17:29.116 --> 00:17:31.996
+Now it's tempting to use the number from the last chapter.
+
+00:17:32.786 --> 00:17:36.726
+Forty for the bus, plus one hundred and twenty four for the panel.
+
+00:17:37.535 --> 00:17:38.575
+Why would that be wrong?
+
+00:17:41.653 --> 00:17:45.253
+Because with the panel attached, the center of mass has moved.
+
+00:17:46.114 --> 00:17:48.734
+A free body doesn't turn about the center of the bus.
+
+00:17:49.414 --> 00:17:51.673
+It turns about the common center of mass.
+
+00:17:52.653 --> 00:17:54.013
+So this is the first step.
+
+00:17:54.745 --> 00:17:56.193
+Find the new balance point.
+
+00:17:56.786 --> 00:18:00.506
+You multiply every position by its mass, add everything,
+
+00:18:01.026 --> 00:18:02.666
+and divide by the total mass.
+
+00:18:03.406 --> 00:18:06.086
+The bus sits at zero, so it adds nothing.
+
+00:18:06.786 --> 00:18:11.709
+The panel has twenty of the one hundred and twenty kilograms, and that is one sixth.
+
+00:18:12.346 --> 00:18:15.186
+So the common center is one sixth of the way to the panel.
+
+00:18:15.896 --> 00:18:20.946
+That's zero point four metres along axis two, and zero point one along axis three.
+
+00:18:21.566 --> 00:18:22.046
+Step two.
+
+00:18:22.980 --> 00:18:27.006
+For each part, find the arrow from the common center to the center of the part.
+
+00:18:27.690 --> 00:18:32.950
+For the panel, it's two metres along axis two, and half a metre along axis three.
+
+00:18:33.730 --> 00:18:34.780
+And don't forget the bus.
+
+00:18:35.305 --> 00:18:36.765
+It isn't at the center any more.
+
+00:18:37.465 --> 00:18:41.057
+It sits at minus zero point four, and minus zero point one.
+
+00:18:41.686 --> 00:18:42.326
+Step three.
+
+00:18:42.966 --> 00:18:44.666
+Shift each part, and add.
+
+00:18:45.182 --> 00:18:46.555
+We do it for axis one.
+
+00:18:47.238 --> 00:18:48.255
+The panel first.
+
+00:18:48.834 --> 00:18:52.134
+Two squared plus one half squared is four point two five,
+
+00:18:52.874 --> 00:18:54.994
+times twenty kilograms is eighty five.
+
+00:18:55.814 --> 00:18:56.494
+Then the bus.
+
+00:18:57.373 --> 00:19:01.933
+Zero point four squared plus zero point one squared is zero point one seven,
+
+00:19:02.233 --> 00:19:04.533
+times one hundred kilograms is seventeen.
+
+00:19:05.140 --> 00:19:06.600
+Now collect the four numbers.
+
+00:19:07.225 --> 00:19:10.260
+Forty from the bus itself, and seventeen from its shift.
+
+00:19:10.861 --> 00:19:14.500
+One point six from the panel itself, and eighty five from its shift.
+
+00:19:15.181 --> 00:19:17.881
+Together, that's one hundred and forty three point six.
+
+00:19:18.560 --> 00:19:19.720
+Look at the shares.
+
+00:19:20.450 --> 00:19:25.510
+The panel has only one sixth of the mass, but it makes sixty percent of this moment.
+
+00:19:26.170 --> 00:19:29.417
+That's the distance squared at work, just as on the chair.
+
+00:19:30.120 --> 00:19:32.500
+The other places work the same way.
+
+00:19:33.510 --> 00:19:36.670
+On the diagonal, we get one hundred and forty three point six,
+
+00:19:37.010 --> 00:19:40.870
+then thirty six point two, and one hundred and thirty two point eight.
+
+00:19:41.570 --> 00:19:42.642
+And there is something new.
+
+00:19:43.310 --> 00:19:46.865
+In row two, column three, there is now minus twenty four.
+
+00:19:47.587 --> 00:19:49.327
+Both parts had only zeros there.
+
+00:19:50.020 --> 00:19:52.422
+The minus twenty four comes from the shift alone,
+
+00:19:52.722 --> 00:19:55.642
+because the panel sits to the side and up at the same time.
+
+00:19:56.220 --> 00:19:56.940
+Is it right?
+
+00:19:57.750 --> 00:19:59.222
+I checked it in a second way.
+
+00:19:59.993 --> 00:20:03.373
+A computer replaced both parts by many small points of mass,
+
+00:20:03.413 --> 00:20:06.893
+and added them up with the definition, without any shift.
+
+00:20:07.630 --> 00:20:09.006
+It gives the same matrix.
+
+00:20:09.666 --> 00:20:12.386
+The grader in this lesson works in the same way,
+
+00:20:12.806 --> 00:20:14.826
+so your function can't hide a mistake.
+
+00:20:15.556 --> 00:20:17.156
+Last question for this chapter.
+
+00:20:17.738 --> 00:20:22.138
+Suppose the panel is not parallel to the bus, but mounted at an angle.
+
+00:20:22.916 --> 00:20:25.816
+Its data sheet gives the moments in its own axes.
+
+00:20:26.566 --> 00:20:27.781
+Can you add it as before?
+
+00:20:31.026 --> 00:20:31.546
+Not yet.
+
+00:20:32.137 --> 00:20:35.306
+You can only add numbers that belong to the same axes.
+
+00:20:35.907 --> 00:20:40.387
+So first, you have to express the panel's inertia in the axes of the bus.
+
+00:20:41.217 --> 00:20:43.297
+And that is the next step.
+
+00:20:44.410 --> 00:20:47.010
+First bring all parts into the same axes.
+
+00:20:47.720 --> 00:20:49.629
+Then find the common center of mass.
+
+00:20:50.440 --> 00:20:52.800
+Then shift every part to it, and add.
+
+00:20:54.820 --> 00:20:57.960
+In Module one, you took an arrow from one frame to another.
+
+00:20:58.692 --> 00:21:02.832
+You multiplied its three components by the attitude matrix, and that was all.
+
+00:21:03.713 --> 00:21:05.873
+Now we have a matrix, and not an arrow.
+
+00:21:06.653 --> 00:21:07.573
+So what is the rule?
+
+00:21:08.100 --> 00:21:09.380
+We don't have to guess.
+
+00:21:10.001 --> 00:21:11.460
+We know what the inertia does.
+
+00:21:12.081 --> 00:21:14.775
+It takes omega, and gives back H.
+
+00:21:15.591 --> 00:21:17.204
+And both of these are arrows.
+
+00:21:17.844 --> 00:21:21.484
+So we can ask the old frame to do the work for us.
+
+00:21:22.346 --> 00:21:25.286
+Think of a machine that only understands the frame N,
+
+00:21:25.626 --> 00:21:27.686
+and you have an omega in the frame B.
+
+00:21:28.411 --> 00:21:29.071
+What do you do?
+
+00:21:30.046 --> 00:21:31.525
+You translate the question.
+
+00:21:32.206 --> 00:21:37.046
+You take omega from B to N, and that is the transposed attitude matrix.
+
+00:21:37.766 --> 00:21:41.666
+Then the machine does its work, and it answers with H, in N.
+
+00:21:42.381 --> 00:21:46.141
+And then you translate the answer back to B, with the attitude matrix.
+
+00:21:46.766 --> 00:21:50.626
+Three steps, and three matrices, and you read them from right to left.
+
+00:21:51.208 --> 00:21:55.306
+First A B N transposed, then the inertia in N, then A B N.
+
+00:21:56.068 --> 00:21:59.188
+Together, they are the inertia in the frame B.
+
+00:21:59.948 --> 00:22:02.320
+So the attitude matrix stands on both sides,
+
+00:22:02.640 --> 00:22:06.740
+because there is a translation on the way in, and another one on the way out.
+
+00:22:07.400 --> 00:22:08.540
+Let's try it.
+
+00:22:09.250 --> 00:22:13.797
+In the frame N, our body has the moments ten, twenty and thirty,
+
+00:22:13.937 --> 00:22:15.177
+and zeros beside them.
+
+00:22:16.024 --> 00:22:19.877
+Now we look at it from a frame that is turned by thirty degrees about axis one.
+
+00:22:20.448 --> 00:22:24.068
+Axis one is the same in both frames, so the ten stays.
+
+00:22:24.743 --> 00:22:26.054
+The other two get mixed.
+
+00:22:26.514 --> 00:22:31.334
+Twenty becomes twenty two point five, and thirty becomes twenty seven point five.
+
+00:22:31.764 --> 00:22:34.936
+And beside the diagonal, we now find four point three three.
+
+00:22:35.564 --> 00:22:37.935
+The body itself has not changed at all.
+
+00:22:38.502 --> 00:22:39.922
+Only our axes have.
+
+00:22:40.550 --> 00:22:45.110
+How can you check a result like this, without doing the calculation again?
+
+00:22:48.116 --> 00:22:49.696
+Add up the diagonal.
+
+00:22:50.620 --> 00:22:52.617
+Ten and twenty and thirty makes sixty.
+
+00:22:53.160 --> 00:22:56.721
+Ten, and twenty two point five, and twenty seven point five makes sixty again.
+
+00:22:57.230 --> 00:23:00.268
+The name of this sum is the trace, and it is the same in every frame.
+
+00:23:01.150 --> 00:23:03.385
+If your two sums differ, you've made a mistake.
+
+00:23:04.086 --> 00:23:08.346
+A very common mistake is to write the attitude matrix only on one side.
+
+00:23:08.853 --> 00:23:10.933
+Then the result is not symmetric any more.
+
+00:23:11.856 --> 00:23:15.116
+In our example, one of the two numbers would be fifteen,
+
+00:23:15.516 --> 00:23:17.556
+and its mirror image would be minus ten.
+
+00:23:18.256 --> 00:23:21.309
+So whenever you see an inertia matrix that isn't symmetric,
+
+00:23:21.609 --> 00:23:23.309
+look for a missing translation.
+
+00:23:24.370 --> 00:23:28.770
+To see the same body in new axes, put the attitude matrix on the left,
+
+00:23:29.050 --> 00:23:30.590
+and its transpose on the right.
+
+00:23:31.180 --> 00:23:33.900
+The sum of the diagonal has to stay the same.
+
+00:23:35.940 --> 00:23:40.700
+In the last example, we started with a clean matrix, with zeros beside the diagonal,
+
+00:23:41.080 --> 00:23:42.960
+and by turning the frame, we made it messy.
+
+00:23:43.680 --> 00:23:44.740
+So here's a thought.
+
+00:23:45.187 --> 00:23:48.127
+If you're given a messy one, can you turn the frame until it's clean?
+
+00:23:48.652 --> 00:23:51.552
+Let's look for the answer with our spacecraft.
+
+00:23:52.223 --> 00:23:55.583
+We put omega into the plane of axis two and axis three,
+
+00:23:56.203 --> 00:23:59.623
+always with one radian per second, and we watch where H goes.
+
+00:24:00.586 --> 00:24:01.966
+We start along axis two.
+
+00:24:02.546 --> 00:24:03.766
+H is not parallel.
+
+00:24:04.346 --> 00:24:06.706
+It points thirty four degrees to the other side.
+
+00:24:07.407 --> 00:24:10.007
+Now we slowly turn omega towards axis three.
+
+00:24:10.677 --> 00:24:13.007
+H turns as well, but much faster.
+
+00:24:13.689 --> 00:24:17.547
+When omega is at forty five degrees, H is already at eighty four.
+
+00:24:18.322 --> 00:24:21.062
+It started behind omega, and now it's ahead.
+
+00:24:21.579 --> 00:24:24.517
+So somewhere in between, it must have passed it.
+
+00:24:25.107 --> 00:24:25.967
+And there it is.
+
+00:24:26.677 --> 00:24:31.317
+At thirteen point two degrees, both arrows lie exactly on one line.
+
+00:24:32.015 --> 00:24:36.415
+If the spacecraft turns about this axis, its angular momentum points along
+
+00:24:36.375 --> 00:24:37.335
+the same axis.
+
+00:24:38.105 --> 00:24:38.925
+Nothing leans.
+
+00:24:39.640 --> 00:24:42.280
+Such a direction is called a principal axis.
+
+00:24:43.000 --> 00:24:47.373
+And the factor between the two arrows is just one number, as it was on the chair.
+
+00:24:48.040 --> 00:24:50.132
+It is called the principal moment of inertia.
+
+00:24:50.890 --> 00:24:53.030
+Here it is thirty point six.
+
+00:24:53.760 --> 00:24:56.520
+That's a small number, and you can see why.
+
+00:24:57.625 --> 00:25:01.844
+This axis runs almost along the boom, so the mass lies close to it.
+
+00:25:02.300 --> 00:25:05.940
+We can keep turning, and at one hundred and three point two degrees,
+
+00:25:06.040 --> 00:25:06.980
+it happens again.
+
+00:25:07.690 --> 00:25:09.734
+That's exactly ninety degrees further.
+
+00:25:10.530 --> 00:25:12.890
+The moment there is one hundred and thirty eight point four.
+
+00:25:13.830 --> 00:25:16.290
+And the third principal axis is axis one,
+
+00:25:16.630 --> 00:25:18.550
+with one hundred and forty three point six.
+
+00:25:19.167 --> 00:25:20.067
+This is not luck.
+
+00:25:20.550 --> 00:25:24.587
+Every inertia matrix has three such axes, and they are always at right
+
+00:25:24.567 --> 00:25:25.487
+angles to each other.
+
+00:25:26.750 --> 00:25:30.190
+That's true for a satellite, for a chair, and for a potato.
+
+00:25:30.360 --> 00:25:32.597
+So every body has its own natural frame.
+
+00:25:33.180 --> 00:25:35.378
+In this frame, the matrix is clean.
+
+00:25:35.880 --> 00:25:40.214
+It has the three principal moments on the diagonal, and zeros everywhere else.
+
+00:25:40.873 --> 00:25:43.733
+In mathematics, these directions are called eigenvectors,
+
+00:25:44.093 --> 00:25:46.173
+and the factors are called eigenvalues.
+
+00:25:46.920 --> 00:25:50.840
+An eigenvector of a matrix is a direction that the matrix does not turn.
+
+00:25:51.385 --> 00:25:53.605
+It only makes the arrow longer or shorter.
+
+00:25:54.473 --> 00:25:57.693
+So when you ask a computer for the eigenvectors of the inertia,
+
+00:25:57.793 --> 00:25:59.733
+you're asking for the natural axes.
+
+00:26:00.473 --> 00:26:04.553
+For one two by two block, you will find the larger moment yourself,
+
+00:26:04.853 --> 00:26:06.353
+in derivation D two.
+
+00:26:07.180 --> 00:26:08.260
+Why do we care so much?
+
+00:26:09.560 --> 00:26:13.460
+A spacecraft that spins about a principal axis can go on like that,
+
+00:26:13.860 --> 00:26:14.680
+without any torque.
+
+00:26:15.450 --> 00:26:18.962
+If the axis is a little off, the spacecraft starts to wobble.
+
+00:26:19.661 --> 00:26:23.461
+That is why spinning satellites are balanced before launch with small weights,
+
+00:26:24.081 --> 00:26:25.561
+very much like the wheel of a car.
+
+00:26:26.453 --> 00:26:29.153
+From now on, we'll sort the three moments.
+
+00:26:29.933 --> 00:26:34.022
+The smallest one is number one, and its axis is called the minor axis.
+
+00:26:34.750 --> 00:26:38.942
+The largest one is number three, and its axis is called the major axis.
+
+00:26:39.552 --> 00:26:42.202
+The one between them is the intermediate axis.
+
+00:26:42.818 --> 00:26:46.238
+In the next lesson you'll see that these three behave very differently.
+
+00:26:46.940 --> 00:26:51.198
+For the long pencil from the beginning, the long axis was the minor one.
+
+00:26:52.243 --> 00:26:56.463
+Every body has three principal axes, at right angles to each other.
+
+00:26:57.200 --> 00:27:01.560
+Only when a body turns about one of them do momentum and rate point along
+
+00:27:01.520 --> 00:27:02.300
+the same line.
+
+00:27:04.320 --> 00:27:07.640
+In the lesson, you will find these axes with one line of Python.
+
+00:27:08.340 --> 00:27:13.280
+That one line has a few surprises, and I'd like you to know them before they cost
+
+00:27:13.220 --> 00:27:13.900
+you an evening.
+
+00:27:14.453 --> 00:27:15.373
+Surprise number one.
+
+00:27:15.893 --> 00:27:19.404
+The function returns the axes as the columns of a matrix.
+
+00:27:20.183 --> 00:27:25.323
+But the attitude matrix, as we use it, has the new axes in its rows.
+
+00:27:26.133 --> 00:27:28.773
+You know this from lesson one of the first module.
+
+00:27:29.543 --> 00:27:33.512
+So before you use the result, you have to think about which one you've got.
+
+00:27:34.153 --> 00:27:35.133
+Surprise number two.
+
+00:27:35.893 --> 00:27:40.613
+If a direction is a principal axis, then the opposite direction is one as well.
+
+00:27:41.343 --> 00:27:42.483
+The mathematics doesn't care.
+
+00:27:43.160 --> 00:27:45.783
+So the computer picks one, and you don't know which.
+
+00:27:46.560 --> 00:27:51.760
+And with three free choices, you can end up with a left-handed frame.
+
+00:27:52.550 --> 00:27:54.943
+For our spacecraft, that is exactly what happens.
+
+00:27:55.567 --> 00:27:57.507
+You can test it with the determinant.
+
+00:27:58.207 --> 00:28:01.007
+For a proper rotation, it is plus one.
+
+00:28:01.807 --> 00:28:07.707
+For a left-handed frame, it is minus one, and then no real turn of the spacecraft
+
+00:28:07.667 --> 00:28:08.467
+can take you there.
+
+00:28:09.247 --> 00:28:11.387
+It's as if you looked at the satellite in a mirror.
+
+00:28:12.097 --> 00:28:16.177
+How do you repair it, so that all three are still principal axes?
+
+00:28:17.247 --> 00:28:21.194
+That one I leave to you, because it is an exercise in the lesson.
+
+00:28:21.793 --> 00:28:24.073
+Surprise number three comes with round bodies.
+
+00:28:24.681 --> 00:28:25.393
+Take a cylinder.
+
+00:28:26.001 --> 00:28:29.653
+Its long axis is a principal axis, as is every axis of symmetry.
+
+00:28:30.483 --> 00:28:31.623
+But what about the other two?
+
+00:28:32.283 --> 00:28:35.863
+You can turn a cylinder about its long axis, and it looks the same.
+
+00:28:36.418 --> 00:28:40.708
+So any two directions across it will do, as long as they're at right angles.
+
+00:28:41.252 --> 00:28:43.967
+There's no wrong answer, and there's no single right one.
+
+00:28:44.743 --> 00:28:49.943
+What if a body is almost round, so that two of the moments are almost equal?
+
+00:28:51.103 --> 00:28:55.643
+Say, one of them is one hundred, and the other one is one hundred and one.
+
+00:28:56.333 --> 00:28:59.795
+And the mechanical team tells you that one number beside the diagonal was
+
+00:28:59.795 --> 00:29:00.855
+wrong by one half.
+
+00:29:01.423 --> 00:29:02.143
+Does that matter?
+
+00:29:05.327 --> 00:29:06.727
+For the moments, hardly.
+
+00:29:07.457 --> 00:29:09.994
+They change by about a fifth of a unit.
+
+00:29:10.737 --> 00:29:13.657
+But the axes turn by more than twenty two degrees.
+
+00:29:14.407 --> 00:29:18.387
+For our spacecraft with its panel, where the two moments are far apart,
+
+00:29:18.707 --> 00:29:22.927
+the same small error turns the axes by only about a quarter of a degree.
+
+00:29:23.727 --> 00:29:27.487
+So if two moments are close together, don't trust the axes too much,
+
+00:29:27.867 --> 00:29:30.547
+even if the computer prints them with ten digits.
+
+00:29:31.567 --> 00:29:34.607
+A small error in the mass data can turn them a long way.
+
+00:29:35.737 --> 00:29:38.937
+Check three things when a computer gives you principal axes.
+
+00:29:39.699 --> 00:29:44.879
+Rows or columns, right-handed or left-handed, and whether two of the
+
+00:29:44.859 --> 00:29:46.399
+moments are nearly equal.
+
+00:29:48.420 --> 00:29:50.720
+We finish with a tool for your daily work.
+
+00:29:51.236 --> 00:29:55.476
+Somebody sends you the three principal moments of a small satellite.
+
+00:29:56.081 --> 00:29:57.801
+Two, three, and six.
+
+00:29:58.400 --> 00:30:01.119
+All of them are positive, and they look quite normal.
+
+00:30:01.910 --> 00:30:06.070
+But I can tell you that this satellite can't exist, whatever it's made of.
+
+00:30:06.683 --> 00:30:10.443
+How can anybody know that, without ever having seen the satellite?
+
+00:30:13.593 --> 00:30:15.453
+Remember what a moment is.
+
+00:30:16.243 --> 00:30:19.143
+It's mass times the squared distance from the axis,
+
+00:30:19.603 --> 00:30:22.263
+and that squared distance is made of two coordinates.
+
+00:30:22.993 --> 00:30:26.053
+For axis one, we use the coordinates two and three.
+
+00:30:26.893 --> 00:30:29.013
+For axis two, we use three and one.
+
+00:30:29.703 --> 00:30:32.203
+And for axis three, one and two.
+
+00:30:32.920 --> 00:30:35.020
+Now add the first two moments.
+
+00:30:35.770 --> 00:30:39.749
+You get coordinate one, coordinate two, and twice coordinate three,
+
+00:30:40.249 --> 00:30:41.169
+all of them squared.
+
+00:30:41.960 --> 00:30:44.638
+The first two together are exactly the third moment.
+
+00:30:45.080 --> 00:30:49.540
+So the sum of moment one and moment two is moment three, plus something extra.
+
+00:30:50.226 --> 00:30:53.646
+And that extra is mass times a square, so it can't be negative.
+
+00:30:54.153 --> 00:30:57.213
+So the third moment can never be larger than the other two together.
+
+00:30:57.753 --> 00:30:59.392
+The same is true for each of them.
+
+00:30:59.973 --> 00:31:03.642
+This is called the triangle inequality, because the sides of a triangle
+
+00:31:03.682 --> 00:31:04.862
+follow the same rule.
+
+00:31:05.412 --> 00:31:07.712
+No side can be longer than the other two together.
+
+00:31:08.340 --> 00:31:11.420
+Two plus three is five, and six is larger than five.
+
+00:31:11.850 --> 00:31:12.883
+So the numbers are wrong.
+
+00:31:13.384 --> 00:31:16.824
+Maybe it was a typing error, or somebody mixed up the units.
+
+00:31:17.444 --> 00:31:20.884
+You don't know what happened, but you know that you have to ask.
+
+00:31:21.486 --> 00:31:23.706
+Let's test our own spacecraft.
+
+00:31:24.366 --> 00:31:27.946
+The largest moment is one hundred and forty three point six.
+
+00:31:28.716 --> 00:31:31.299
+The other two together make one hundred and sixty nine.
+
+00:31:31.806 --> 00:31:33.796
+So the rule holds, and there's some room.
+
+00:31:34.406 --> 00:31:36.526
+And when are the two sides exactly equal?
+
+00:31:37.446 --> 00:31:39.063
+When the extra part is zero.
+
+00:31:39.919 --> 00:31:43.819
+Then no mass sits above or below the plane of the other two axes.
+
+00:31:44.408 --> 00:31:48.088
+That means the body is a flat plate, like a sheet of metal,
+
+00:31:48.628 --> 00:31:50.588
+or almost like a single solar panel.
+
+00:31:51.240 --> 00:31:54.020
+One detail in the wording is important.
+
+00:31:54.628 --> 00:31:55.920
+I said principal moments.
+
+00:31:56.803 --> 00:31:59.040
+The lesson asks you why the test uses these three,
+
+00:31:59.480 --> 00:32:02.320
+and not just the diagonal of any matrix that you're given.
+
+00:32:03.033 --> 00:32:06.693
+Think about what we did with the frames, and you'll find the answer.
+
+00:32:07.703 --> 00:32:11.263
+Each principal moment is at most the sum of the other two.
+
+00:32:11.847 --> 00:32:15.047
+If a matrix breaks this rule, no real body can have it.
+
+00:32:17.093 --> 00:32:21.353
+Let's go back to Explorer one, the pencil that didn't want to roll.
+
+00:32:21.893 --> 00:32:23.817
+You now know what was special about it.
+
+00:32:24.517 --> 00:32:26.637
+All its mass lies close to the long axis,
+
+00:32:26.657 --> 00:32:29.937
+so the moment about that axis is the smallest of the three.
+
+00:32:30.600 --> 00:32:33.240
+It was launched to spin about its minor axis.
+
+00:32:33.900 --> 00:32:35.811
+Here is the way we came.
+
+00:32:36.500 --> 00:32:39.421
+Turning is hard when the mass is far from the axis,
+
+00:32:39.901 --> 00:32:41.821
+because the distance counts twice.
+
+00:32:42.650 --> 00:32:47.170
+For a free body, one number is not enough, so we use a matrix.
+
+00:32:47.870 --> 00:32:51.258
+It takes the turning rate and gives back the angular momentum,
+
+00:32:51.618 --> 00:32:53.598
+and the two don't have to be parallel.
+
+00:32:54.246 --> 00:32:56.706
+You can build that matrix from parts.
+
+00:32:57.536 --> 00:33:01.456
+Same axes first, then the common center of mass, then shift and add.
+
+00:33:02.106 --> 00:33:06.014
+In new axes, the attitude matrix goes on both sides,
+
+00:33:06.194 --> 00:33:08.674
+and the sum of the diagonal stays the same.
+
+00:33:09.326 --> 00:33:13.146
+And every body has its three natural axes.
+
+00:33:13.709 --> 00:33:18.429
+There, the matrix is clean, and the three moments tell you most of the story.
+
+00:33:19.316 --> 00:33:22.294
+They also have to obey the rule of the triangle.
+
+00:33:22.986 --> 00:33:23.846
+Now it's your turn.
+
+00:33:24.376 --> 00:33:26.383
+Do the two derivations on paper first.
+
+00:33:26.863 --> 00:33:30.763
+Then write the functions of lesson one, and let the grader check them against a
+
+00:33:30.763 --> 00:33:32.123
+cloud of small masses.
+
+00:33:32.672 --> 00:33:35.750
+In the notebook, there's a satellite with a panel on a boom.
+
+00:33:36.612 --> 00:33:38.792
+Move the panel, and watch the axes.
+
+00:33:39.542 --> 00:33:43.182
+Look closely at the moment when two of the principal moments become equal.
+
+00:33:43.873 --> 00:33:48.213
+In the next lesson, we apply a torque, and we get the most famous equation
+
+00:33:48.133 --> 00:33:49.013
+of this field.
+
+00:33:49.443 --> 00:33:54.025
+It will also show you what happens when you throw a book into the air and spin it
+
+00:33:53.945 --> 00:33:55.325
+about its middle axis.
+
+00:33:55.891 --> 00:33:59.866
+Try it before you watch, but please use a book that you don't like too much.
+
+00:34:00.681 --> 00:34:01.241
+See you there.

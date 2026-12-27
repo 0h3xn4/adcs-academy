@@ -1,0 +1,1408 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+In January nineteen ninety five, a satellite with the name GEOS Three
+
+00:00:05.480 --> 00:00:06.620
+flies over Hawaii.
+
+00:00:07.645 --> 00:00:10.265
+A station on the ground follows it and measures.
+
+00:00:10.950 --> 00:00:14.182
+You take ten of these measurements, and you calculate the orbit.
+
+00:00:14.910 --> 00:00:18.999
+The result comes with an uncertainty, about four hundred and seventy metres.
+
+00:00:19.640 --> 00:00:22.020
+In a real experiment with the same satellite,
+
+00:00:22.280 --> 00:00:25.540
+one station took thirty to fifty measurements in every pass.
+
+00:00:26.120 --> 00:00:29.278
+The models behind the calculation were more precise as well.
+
+00:00:29.898 --> 00:00:32.198
+And the accuracy was about ten metres.
+
+00:00:33.043 --> 00:00:34.643
+Where does this come from?
+
+00:00:35.733 --> 00:00:37.713
+No single measurement got better.
+
+00:00:38.733 --> 00:00:41.853
+There were just more of them, and somebody used them well.
+
+00:00:42.596 --> 00:00:45.773
+How can you squeeze ten metres out of a pile of numbers,
+
+00:00:46.173 --> 00:00:47.793
+when every one of them is wrong?
+
+00:00:50.887 --> 00:00:52.307
+That's the big idea of today.
+
+00:00:53.087 --> 00:00:56.689
+You take all measurements together, and you ask one question.
+
+00:00:57.357 --> 00:01:00.177
+Which orbit explains all of them best?
+
+00:01:01.187 --> 00:01:02.526
+This isn't new for you.
+
+00:01:03.477 --> 00:01:06.017
+It's least squares, from Module five.
+
+00:01:06.617 --> 00:01:09.628
+Only this time, the thing that we look for is an orbit.
+
+00:01:11.717 --> 00:01:15.457
+By the end of this lecture, you'll know what a ground station measures,
+
+00:01:15.777 --> 00:01:16.997
+and how you predict it.
+
+00:01:17.537 --> 00:01:21.018
+You'll know how a small error at the start grows along the orbit.
+
+00:01:21.886 --> 00:01:24.518
+You'll know how all measurements vote on one start.
+
+00:01:25.152 --> 00:01:27.378
+You'll know why we have to do it several times.
+
+00:01:27.959 --> 00:01:29.798
+And you'll know when you can trust the result.
+
+00:01:31.820 --> 00:01:33.520
+Before we fly, we drive.
+
+00:01:34.057 --> 00:01:38.640
+Imagine a long, straight road, and a car that goes with constant speed.
+
+00:01:39.365 --> 00:01:42.805
+You stand at the side with a laser, and every five seconds,
+
+00:01:43.065 --> 00:01:45.025
+you measure how far away the car is.
+
+00:01:45.660 --> 00:01:47.205
+Your laser isn't very good.
+
+00:01:47.824 --> 00:01:50.485
+Its error is typically six metres.
+
+00:01:51.034 --> 00:01:54.481
+You don't know where the car was when you started your clock,
+
+00:01:54.941 --> 00:01:56.421
+and you don't know its speed.
+
+00:01:57.094 --> 00:01:58.776
+These are two unknown numbers.
+
+00:01:59.434 --> 00:02:01.675
+If you know them, you know everything.
+
+00:02:02.594 --> 00:02:05.434
+You can say where the car is at any time.
+
+00:02:06.184 --> 00:02:08.764
+You have thirteen measurements after one minute.
+
+00:02:09.495 --> 00:02:12.515
+Two unknown numbers, so two measurements should be enough.
+
+00:02:12.989 --> 00:02:16.495
+Why don't we just take the first two, and throw the other eleven away?
+
+00:02:19.620 --> 00:02:20.440
+Let's try it.
+
+00:02:21.060 --> 00:02:26.300
+In my example, the first two measurements give a speed of twenty six point three
+
+00:02:26.380 --> 00:02:27.680
+metres per second.
+
+00:02:28.261 --> 00:02:29.880
+The truth is twenty five.
+
+00:02:30.311 --> 00:02:31.371
+That doesn't look bad.
+
+00:02:32.091 --> 00:02:36.631
+But after one minute, the car is already seventy six metres away from the
+
+00:02:36.631 --> 00:02:38.211
+place that you've calculated.
+
+00:02:38.847 --> 00:02:43.487
+Now we take all thirteen, and we look for the one straight line that fits best.
+
+00:02:44.261 --> 00:02:47.201
+The errors go up and down, and they mostly cancel out.
+
+00:02:47.716 --> 00:02:50.836
+Now, the speed is wrong by only one tenth of a metre per second.
+
+00:02:51.387 --> 00:02:54.227
+And after one minute, we're wrong by four metres.
+
+00:02:54.927 --> 00:02:56.327
+There's one more thing to see here.
+
+00:02:57.137 --> 00:03:00.637
+Each measurement tells you something about the start, even the last one.
+
+00:03:01.279 --> 00:03:03.779
+If the car had started one metre further away,
+
+00:03:04.399 --> 00:03:06.719
+the last measurement would be one metre larger.
+
+00:03:07.447 --> 00:03:09.999
+And if the car had been one metre per second faster,
+
+00:03:10.659 --> 00:03:12.719
+the last one would be sixty metres larger.
+
+00:03:13.470 --> 00:03:14.290
+So here's a riddle.
+
+00:03:14.901 --> 00:03:19.001
+Somebody guessed, the car starts at zero, and drives with twenty metres per second.
+
+00:03:19.590 --> 00:03:23.106
+Compared to this guess, the first measurement is thirty metres too large.
+
+00:03:23.670 --> 00:03:27.289
+The last one is about three hundred and twenty metres too large.
+
+00:03:28.020 --> 00:03:31.080
+What was wrong with the guess, the place or the speed?
+
+00:03:34.160 --> 00:03:34.520
+Both.
+
+00:03:35.220 --> 00:03:39.040
+At the start, the clock shows zero, so the speed cannot be guilty yet.
+
+00:03:39.870 --> 00:03:42.030
+The thirty metres come from the place.
+
+00:03:42.885 --> 00:03:45.805
+But then the difference grows, about five metres in every second.
+
+00:03:46.585 --> 00:03:47.365
+That's the speed.
+
+00:03:48.023 --> 00:03:51.263
+So the pattern of the differences tells you how to repair the guess.
+
+00:03:52.097 --> 00:03:53.537
+Keep this picture in mind.
+
+00:03:54.047 --> 00:03:56.332
+You have a guess, you look at the differences,
+
+00:03:56.572 --> 00:03:59.652
+and you ask which small change at the start would explain them.
+
+00:04:00.167 --> 00:04:04.316
+An orbit isn't a straight line, and it has six unknown numbers, not two.
+
+00:04:05.245 --> 00:04:07.237
+But the plan is exactly the same.
+
+00:04:09.293 --> 00:04:10.453
+Now to the satellite.
+
+00:04:11.091 --> 00:04:13.893
+In our example, it flies five hundred kilometres high,
+
+00:04:14.493 --> 00:04:17.373
+and one round takes a bit less than ninety five minutes.
+
+00:04:18.361 --> 00:04:20.474
+On the ground, there's one single station.
+
+00:04:21.114 --> 00:04:24.514
+For twelve hours, it measures whenever the satellite is high enough
+
+00:04:24.494 --> 00:04:25.514
+above the horizon.
+
+00:04:26.140 --> 00:04:29.420
+What do you think, how often does it see the satellite?
+
+00:04:30.140 --> 00:04:32.784
+In twelve hours, there are six passes.
+
+00:04:33.380 --> 00:04:37.006
+The longest ones take seven minutes, and the short ones only three.
+
+00:04:37.670 --> 00:04:40.880
+So most of the time, the station sees nothing at all.
+
+00:04:41.370 --> 00:04:45.780
+We measure every thirty seconds, and at the end, we have seventy five moments.
+
+00:04:46.420 --> 00:04:49.940
+In every one of these moments, the station measures two things.
+
+00:04:50.510 --> 00:04:54.653
+The first one is the range, that's just the distance between the station
+
+00:04:54.973 --> 00:04:55.893
+and the satellite.
+
+00:04:56.590 --> 00:04:58.730
+We write it as rho.
+
+00:04:59.833 --> 00:05:01.773
+You know this letter from the last lecture.
+
+00:05:02.420 --> 00:05:03.620
+How do you calculate it?
+
+00:05:04.610 --> 00:05:08.710
+You take the arrow r, from the centre of the Earth to the satellite.
+
+00:05:09.270 --> 00:05:14.136
+And you take away the arrow capital R, from the centre of the Earth to the station.
+
+00:05:14.700 --> 00:05:17.574
+What's left is an arrow from the station to the satellite.
+
+00:05:18.080 --> 00:05:19.499
+Its length is the range.
+
+00:05:20.270 --> 00:05:22.350
+The second one is the range rate.
+
+00:05:22.930 --> 00:05:25.330
+That's how fast the distance changes.
+
+00:05:26.429 --> 00:05:29.669
+A satellite flies with more than seven kilometres per second.
+
+00:05:30.450 --> 00:05:32.430
+So is that what the station measures?
+
+00:05:35.600 --> 00:05:37.360
+No, only a part of it.
+
+00:05:37.970 --> 00:05:40.030
+Think of an ambulance that drives past you.
+
+00:05:41.150 --> 00:05:44.250
+When it comes straight towards you, the distance gets smaller quickly.
+
+00:05:44.951 --> 00:05:48.951
+In the moment when it's right next to you, it's still just as fast.
+
+00:05:49.482 --> 00:05:52.922
+But for a short moment, the distance doesn't change at all.
+
+00:05:53.486 --> 00:05:57.506
+So the range rate is only the part of the velocity that points along the
+
+00:05:57.466 --> 00:05:58.266
+line of sight.
+
+00:05:58.788 --> 00:06:01.088
+That's a dot product, divided by the range.
+
+00:06:01.676 --> 00:06:04.936
+And watch out, it's the velocity compared to the station.
+
+00:06:05.756 --> 00:06:08.956
+So you have to take away the velocity of the station first.
+
+00:06:09.453 --> 00:06:11.613
+Does the station have a velocity?
+
+00:06:12.513 --> 00:06:13.063
+It does.
+
+00:06:13.679 --> 00:06:16.759
+It's fixed to the ground, but the ground turns with the Earth.
+
+00:06:17.343 --> 00:06:19.943
+The velocity is omega cross capital R.
+
+00:06:20.763 --> 00:06:24.714
+For our station, that's more than three hundred metres per second.
+
+00:06:25.240 --> 00:06:27.754
+If you forget it, your orbit will never fit.
+
+00:06:28.340 --> 00:06:31.000
+Here's one pass from our example.
+
+00:06:31.720 --> 00:06:34.832
+The range starts at more than sixteen hundred kilometres,
+
+00:06:35.112 --> 00:06:37.732
+it goes down to about six hundred, and up again.
+
+00:06:38.250 --> 00:06:41.802
+The range rate starts at minus six and a half kilometres per second.
+
+00:06:42.310 --> 00:06:45.523
+It goes through zero, and it ends at plus six point four.
+
+00:06:46.410 --> 00:06:47.570
+Look at the two curves.
+
+00:06:48.189 --> 00:06:51.750
+In which moment does the range rate go through zero, and why just there?
+
+00:06:54.906 --> 00:06:57.286
+In the moment when the range is smallest.
+
+00:06:57.726 --> 00:07:02.055
+Before that, the satellite comes closer, so the rate is negative.
+
+00:07:02.885 --> 00:07:06.625
+After that, it flies away, and the rate is positive.
+
+00:07:07.276 --> 00:07:09.536
+In between, it has to be zero.
+
+00:07:10.593 --> 00:07:14.093
+It's a simple test for your code, and it costs you nothing.
+
+00:07:14.593 --> 00:07:16.133
+A real station has more trouble.
+
+00:07:16.972 --> 00:07:18.472
+The air slows the signal down.
+
+00:07:19.017 --> 00:07:21.912
+The device may always show a few metres too much.
+
+00:07:22.517 --> 00:07:25.514
+And perhaps nobody knows exactly where the station stands.
+
+00:07:26.172 --> 00:07:27.594
+We leave all of that out here.
+
+00:07:28.524 --> 00:07:31.424
+Our only trouble is noise, ten metres in the range,
+
+00:07:31.464 --> 00:07:34.224
+and five centimetres per second in the range rate.
+
+00:07:35.236 --> 00:07:39.276
+So, two numbers in every moment, the range and the range rate.
+
+00:07:39.856 --> 00:07:41.849
+If you have an orbit, you can predict both.
+
+00:07:42.632 --> 00:07:45.732
+And the measurement minus the prediction is what we work with.
+
+00:07:47.733 --> 00:07:52.013
+With the car, it was easy to see what a small change at the start does later.
+
+00:07:52.650 --> 00:07:53.733
+How is it with a satellite?
+
+00:07:54.525 --> 00:07:55.478
+Let's just try it.
+
+00:07:56.125 --> 00:07:58.936
+We take our orbit, and then a second one.
+
+00:07:59.665 --> 00:08:03.627
+At the start, the second satellite sits only a hundred metres further outside.
+
+00:08:04.135 --> 00:08:05.367
+The velocity is the same.
+
+00:08:06.143 --> 00:08:09.043
+Now we let both of them fly one round.
+
+00:08:09.723 --> 00:08:11.789
+How far are they apart, when they come back?
+
+00:08:12.603 --> 00:08:14.863
+Still a hundred metres, or something else?
+
+00:08:15.743 --> 00:08:16.336
+Take a guess.
+
+00:08:19.553 --> 00:08:21.953
+One thousand eight hundred and eighty eight metres.
+
+00:08:22.723 --> 00:08:27.090
+That's nearly nineteen times more, after one single round.
+
+00:08:27.729 --> 00:08:30.750
+So a small error at the start doesn't stay small.
+
+00:08:31.409 --> 00:08:34.509
+And that's bad news and good news at the same time.
+
+00:08:35.187 --> 00:08:36.807
+The bad news is clear.
+
+00:08:37.543 --> 00:08:41.603
+If your start is a little bit wrong, your prediction gets wrong very soon.
+
+00:08:42.231 --> 00:08:43.463
+But turn it around.
+
+00:08:44.294 --> 00:08:47.823
+If a tiny change at the start makes such a big difference later,
+
+00:08:48.343 --> 00:08:51.003
+then a late measurement tells you a lot about the start.
+
+00:08:51.603 --> 00:08:53.643
+Just like the last measurement of the car.
+
+00:08:54.333 --> 00:08:58.493
+We need a tool that carries small changes from the start to a later time.
+
+00:08:59.069 --> 00:09:02.229
+We call the small change at the start delta x zero.
+
+00:09:03.033 --> 00:09:07.553
+It has six numbers, three for the place, and three for the velocity.
+
+00:09:08.245 --> 00:09:12.445
+And the change at a later time is a matrix, times delta x zero.
+
+00:09:13.160 --> 00:09:17.580
+This matrix has the name state transition matrix, and we write it as a big Phi.
+
+00:09:18.470 --> 00:09:22.041
+You can read it like a table with six rows and six columns.
+
+00:09:22.656 --> 00:09:24.516
+Each entry answers one question.
+
+00:09:25.110 --> 00:09:29.065
+If I change this number at the start, how much does that number change later?
+
+00:09:29.837 --> 00:09:32.157
+But this is a straight rule for a world that's bent.
+
+00:09:32.827 --> 00:09:37.687
+If we double the change at the start, the matrix says that the gap later
+
+00:09:37.647 --> 00:09:38.587
+is doubled as well.
+
+00:09:39.337 --> 00:09:40.948
+Is that really true for an orbit?
+
+00:09:43.933 --> 00:09:44.793
+We can test it.
+
+00:09:45.350 --> 00:09:49.733
+With a hundred metres at the start, the matrix is wrong by twenty six centimetres
+
+00:09:49.753 --> 00:09:50.653
+after one round.
+
+00:09:51.259 --> 00:09:54.113
+With one kilometre, it's wrong by twenty six metres.
+
+00:09:55.019 --> 00:09:57.779
+And with ten kilometres, by two point six kilometres.
+
+00:09:58.579 --> 00:10:02.119
+So for ten times the change, you get a hundred times the error.
+
+00:10:02.920 --> 00:10:07.040
+So the matrix is excellent for small changes, and poor for large ones.
+
+00:10:07.700 --> 00:10:09.660
+Remember that, we'll need it soon.
+
+00:10:10.320 --> 00:10:12.140
+Where do we get this matrix from?
+
+00:10:13.220 --> 00:10:14.333
+At the start, it's easy.
+
+00:10:15.180 --> 00:10:18.100
+No time has passed, so nothing has changed.
+
+00:10:18.750 --> 00:10:20.099
+That's the identity matrix.
+
+00:10:20.919 --> 00:10:24.639
+And then it grows along the orbit, by its own equation of motion.
+
+00:10:25.102 --> 00:10:26.760
+Phi dot is A times Phi.
+
+00:10:27.467 --> 00:10:28.027
+And what's A?
+
+00:10:28.947 --> 00:10:33.478
+It says how the motion reacts to a small change, right now, at this place.
+
+00:10:34.087 --> 00:10:35.037
+It has four blocks.
+
+00:10:35.936 --> 00:10:38.776
+A change of the velocity changes how the place moves.
+
+00:10:39.187 --> 00:10:41.278
+That's the identity block at the top right.
+
+00:10:42.021 --> 00:10:44.241
+And a change of the place changes the gravity.
+
+00:10:45.180 --> 00:10:47.900
+That's the block with the name G, at the bottom left.
+
+00:10:48.607 --> 00:10:50.247
+G is the gravity gradient.
+
+00:10:50.917 --> 00:10:55.157
+If you move a little bit, gravity gets a little bit stronger or weaker,
+
+00:10:55.437 --> 00:10:57.097
+and its direction turns a little.
+
+00:10:57.837 --> 00:11:00.543
+You'll derive one element of it on paper.
+
+00:11:01.479 --> 00:11:03.279
+That's your derivation, D five.
+
+00:11:03.807 --> 00:11:06.227
+So now you let two things run together.
+
+00:11:07.277 --> 00:11:11.417
+The six equations of the orbit, and the thirty six numbers of the matrix.
+
+00:11:12.154 --> 00:11:15.014
+That's forty two equations, in one single run.
+
+00:11:15.960 --> 00:11:19.660
+Why you should do it together is one of the questions at the end of the lesson.
+
+00:11:20.077 --> 00:11:22.777
+Forty two equations, and one wrong sign somewhere.
+
+00:11:23.377 --> 00:11:26.326
+The result will still look like a matrix full of numbers.
+
+00:11:27.047 --> 00:11:30.223
+How would you ever find out that it's wrong?
+
+00:11:33.307 --> 00:11:35.087
+There are two good tests.
+
+00:11:35.947 --> 00:11:38.187
+The first one is what we've just done.
+
+00:11:38.917 --> 00:11:42.257
+Nudge the start a little, fly the real orbit, and compare.
+
+00:11:43.077 --> 00:11:45.040
+You do that for all six numbers.
+
+00:11:45.951 --> 00:11:47.260
+Choose the nudge with care.
+
+00:11:48.009 --> 00:11:50.340
+If it's too large, the world is bent.
+
+00:11:51.040 --> 00:11:54.901
+If it's too small, you only measure the rounding errors of the computer.
+
+00:11:55.487 --> 00:11:56.947
+The second test is beautiful.
+
+00:11:57.559 --> 00:12:00.367
+Imagine a small cloud of possible starts.
+
+00:12:01.007 --> 00:12:05.367
+While it flies, it gets longer and thinner, like dough that you roll out.
+
+00:12:06.060 --> 00:12:08.480
+But there's never more dough, and never less.
+
+00:12:09.250 --> 00:12:12.850
+In numbers, the determinant of Phi is always one.
+
+00:12:13.540 --> 00:12:16.570
+In our example, it's one to ten decimal places.
+
+00:12:17.677 --> 00:12:21.197
+Phi carries a small change at the start to any later time.
+
+00:12:22.058 --> 00:12:24.198
+It only works for small changes.
+
+00:12:24.943 --> 00:12:28.138
+Test it with a nudge, and test that the determinant is one.
+
+00:12:30.153 --> 00:12:31.233
+Now we put it together.
+
+00:12:31.943 --> 00:12:35.780
+We've got a guess for the start, for example from the methods of the last lecture.
+
+00:12:36.453 --> 00:12:39.835
+We let this guess fly, and we predict every measurement.
+
+00:12:40.635 --> 00:12:41.495
+Then we compare.
+
+00:12:42.647 --> 00:12:45.564
+The measurement minus the prediction, that's the residual.
+
+00:12:46.308 --> 00:12:47.043
+We call it y.
+
+00:12:47.840 --> 00:12:50.100
+Each residual asks the same question.
+
+00:12:50.680 --> 00:12:53.120
+Which small change at the start would explain me?
+
+00:12:54.041 --> 00:12:56.093
+To answer it, we go two steps.
+
+00:12:56.871 --> 00:12:58.571
+The first step we know already.
+
+00:12:59.303 --> 00:13:02.723
+Phi carries the change from the start to the moment of the measurement.
+
+00:13:03.200 --> 00:13:06.060
+The second step goes from the state to the measurement.
+
+00:13:06.506 --> 00:13:09.046
+If the satellite is a bit further to the left right now,
+
+00:13:09.626 --> 00:13:11.526
+how much do range and range rate change?
+
+00:13:12.394 --> 00:13:15.654
+That's another small matrix, with two rows and six columns.
+
+00:13:16.170 --> 00:13:17.836
+We call it H with a wave on top.
+
+00:13:18.590 --> 00:13:21.290
+One of its elements is your derivation, D six.
+
+00:13:22.066 --> 00:13:23.466
+Now multiply the two.
+
+00:13:24.382 --> 00:13:26.182
+H, with the wave, times Phi.
+
+00:13:26.796 --> 00:13:28.904
+The result is H, without the wave.
+
+00:13:29.656 --> 00:13:33.584
+It goes the whole way in one step, from a change at the start to a change
+
+00:13:33.544 --> 00:13:34.404
+in this measurement.
+
+00:13:35.086 --> 00:13:38.866
+For the car, that was so easy that we did it in our heads.
+
+00:13:39.568 --> 00:13:42.968
+One metre for the place, and sixty metres for the speed.
+
+00:13:43.770 --> 00:13:44.650
+Now look at this.
+
+00:13:45.180 --> 00:13:47.835
+The first residual is one metre in the range.
+
+00:13:48.410 --> 00:13:51.636
+The second one is one metre per second in the range rate.
+
+00:13:52.140 --> 00:13:53.505
+Which one should worry you more?
+
+00:13:56.720 --> 00:13:59.180
+You cannot say that before you've looked at the noise.
+
+00:13:59.750 --> 00:14:01.476
+In the range, ten metres are normal.
+
+00:14:02.096 --> 00:14:03.796
+So one metre is nothing.
+
+00:14:04.360 --> 00:14:07.436
+In the range rate, five centimetres per second are normal.
+
+00:14:08.055 --> 00:14:11.215
+So one metre per second is twenty times more than normal.
+
+00:14:11.968 --> 00:14:13.094
+That one is loud.
+
+00:14:13.686 --> 00:14:15.286
+So we never count in metres.
+
+00:14:16.057 --> 00:14:18.766
+We divide each residual by its normal noise.
+
+00:14:19.757 --> 00:14:22.797
+In the matrices, this is the weight, W,
+
+00:14:23.337 --> 00:14:26.057
+and it's the inverse of the noise covariance.
+
+00:14:26.979 --> 00:14:30.859
+A good measurement gets a loud voice, and a poor one gets a quiet voice.
+
+00:14:31.617 --> 00:14:33.576
+You know that from Module five.
+
+00:14:34.136 --> 00:14:36.056
+And what do we want?
+
+00:14:37.170 --> 00:14:39.586
+We square these numbers, and we add them all up.
+
+00:14:40.360 --> 00:14:45.040
+Then we look for the change at the start that makes this sum as small as possible.
+
+00:14:45.820 --> 00:14:47.460
+That's least squares.
+
+00:14:48.066 --> 00:14:50.026
+Here's the equation that comes out.
+
+00:14:50.766 --> 00:14:53.866
+On the right side, there's a sum over all measurements.
+
+00:14:54.617 --> 00:14:57.597
+H transposed, times W, times y.
+
+00:14:58.467 --> 00:15:00.877
+Here, every measurement gives its vote.
+
+00:15:01.465 --> 00:15:05.117
+It says in which direction we should change the start, and how much.
+
+00:15:05.866 --> 00:15:11.166
+On the left side, there's a second sum, H transposed, times W, times H.
+
+00:15:11.968 --> 00:15:14.968
+We call it capital Lambda, the information matrix.
+
+00:15:15.716 --> 00:15:17.616
+There's no residual in it.
+
+00:15:18.356 --> 00:15:22.209
+It only counts how much you've learned about each direction of the start.
+
+00:15:22.766 --> 00:15:24.126
+And look how small it stays.
+
+00:15:24.716 --> 00:15:28.703
+We have seventy five moments, and two numbers in each one.
+
+00:15:29.436 --> 00:15:31.596
+That's a hundred and fifty measurements.
+
+00:15:32.513 --> 00:15:37.713
+But Lambda has only six rows and six columns, because we look for six numbers.
+
+00:15:38.416 --> 00:15:42.332
+You go through the data once, you add everything up, and you solve six equations.
+
+00:15:43.303 --> 00:15:45.003
+A small trap with the letters.
+
+00:15:45.593 --> 00:15:49.326
+In this lesson, the capital R is the place of the station,
+
+00:15:49.586 --> 00:15:52.466
+and it's also the covariance of the noise.
+
+00:15:53.103 --> 00:15:54.726
+Both are common in the books.
+
+00:15:55.726 --> 00:15:59.126
+Look at what stands next to it, then you know which one it is.
+
+00:16:00.276 --> 00:16:05.296
+So each measurement tells, through H, which change at the start it would
+
+00:16:05.236 --> 00:16:05.936
+like to have.
+
+00:16:06.546 --> 00:16:08.786
+The weights say how loud its voice is.
+
+00:16:09.556 --> 00:16:13.868
+And one small system of equations gives you the best answer for all of them.
+
+00:16:15.984 --> 00:16:19.744
+So we solve the equations, we get the change, and we add it to our guess.
+
+00:16:20.424 --> 00:16:21.004
+Are we done now?
+
+00:16:22.224 --> 00:16:24.384
+Think of what you know about Phi.
+
+00:16:27.720 --> 00:16:31.200
+We aren't, because Phi and H only work for small changes.
+
+00:16:32.241 --> 00:16:35.641
+Our guess may be some kilometres wrong, and that isn't small.
+
+00:16:36.150 --> 00:16:38.619
+So we've got a better start, but not the best one.
+
+00:16:39.160 --> 00:16:39.702
+What do we do?
+
+00:16:40.670 --> 00:16:42.628
+We fly again with the new start.
+
+00:16:43.288 --> 00:16:47.928
+New predictions, new residuals, new matrices, and a new change.
+
+00:16:48.554 --> 00:16:50.454
+That's called differential correction.
+
+00:16:50.964 --> 00:16:54.018
+You correct the start with small differences, again and again.
+
+00:16:54.801 --> 00:16:56.941
+It's the walk in the fog from the last lecture.
+
+00:16:57.559 --> 00:17:01.377
+At every step, you feel the ground under your feet, and you go down.
+
+00:17:02.137 --> 00:17:02.977
+But when do you stop?
+
+00:17:03.797 --> 00:17:07.306
+The changes get smaller and smaller, but they never get exactly zero.
+
+00:17:08.177 --> 00:17:09.357
+What would you look at?
+
+00:17:12.367 --> 00:17:15.247
+We look at one single number for the whole fit.
+
+00:17:15.947 --> 00:17:18.987
+Take all residuals, each one divided by its noise.
+
+00:17:19.957 --> 00:17:22.837
+Square them, take the average, and then the square root.
+
+00:17:23.567 --> 00:17:26.707
+It's called the RMS, root mean square.
+
+00:17:27.527 --> 00:17:30.071
+When this number doesn't change any more, we stop.
+
+00:17:30.540 --> 00:17:32.780
+Let's watch it in our example.
+
+00:17:33.530 --> 00:17:35.950
+Our guess is two point seven kilometres wrong,
+
+00:17:36.310 --> 00:17:38.290
+and two point seven metres per second.
+
+00:17:38.740 --> 00:17:39.906
+That doesn't sound too bad.
+
+00:17:40.687 --> 00:17:44.826
+But ten hours later, the range that it predicts is up to a hundred
+
+00:17:44.786 --> 00:17:46.406
+and seventy kilometres wrong.
+
+00:17:47.367 --> 00:17:49.764
+The RMS is more than twelve thousand.
+
+00:17:50.254 --> 00:17:52.954
+After the first correction, it's two thousand four hundred.
+
+00:17:53.431 --> 00:17:54.571
+Then two thousand.
+
+00:17:54.924 --> 00:17:55.816
+Then thirty four.
+
+00:17:56.526 --> 00:17:57.006
+Then two.
+
+00:17:57.874 --> 00:18:01.254
+And after the fifth correction, it's zero point nine nine.
+
+00:18:02.011 --> 00:18:03.771
+One more correction changes nothing.
+
+00:18:04.304 --> 00:18:05.041
+We've arrived.
+
+00:18:05.574 --> 00:18:07.034
+And now something surprising.
+
+00:18:07.814 --> 00:18:11.214
+After the first correction, the RMS was much smaller.
+
+00:18:12.084 --> 00:18:15.119
+But I know the truth here, because I made the example.
+
+00:18:15.674 --> 00:18:18.381
+The start was now wrong by forty nine kilometres.
+
+00:18:18.966 --> 00:18:20.346
+That's much worse than before.
+
+00:18:21.024 --> 00:18:24.611
+The first step was far too long, because the world is bent.
+
+00:18:25.227 --> 00:18:26.907
+The next steps repaired it.
+
+00:18:27.299 --> 00:18:30.939
+At the end, our start is only four metres away from the truth.
+
+00:18:31.588 --> 00:18:35.118
+So don't believe a single step, only look at the end.
+
+00:18:35.758 --> 00:18:40.078
+Usually, six or seven rounds are enough, if the first guess is good.
+
+00:18:40.777 --> 00:18:41.897
+And if it isn't good?
+
+00:18:42.910 --> 00:18:46.290
+I've done the same thing with a guess that's five times further away.
+
+00:18:46.868 --> 00:18:48.729
+That's more than thirteen kilometres.
+
+00:18:49.508 --> 00:18:50.930
+What happens to the RMS?
+
+00:18:54.107 --> 00:18:54.947
+It explodes.
+
+00:18:55.647 --> 00:19:00.967
+Fifty seven thousand, then five hundred thousand, then thirty three million.
+
+00:19:01.614 --> 00:19:02.994
+Each step makes it worse.
+
+00:19:04.014 --> 00:19:06.594
+So now you see why we needed the last lecture.
+
+00:19:07.182 --> 00:19:10.196
+Somebody has to put us into the right valley first.
+
+00:19:11.257 --> 00:19:15.437
+Fly the guess, take the residuals, solve, correct, and fly again.
+
+00:19:16.207 --> 00:19:19.107
+Stop when the RMS doesn't change any more.
+
+00:19:19.947 --> 00:19:22.683
+And start with a good guess, or it can run away.
+
+00:19:24.666 --> 00:19:27.866
+We have an answer, and it's four metres away from the truth.
+
+00:19:28.526 --> 00:19:31.246
+But that's only known to me, because I made up the example.
+
+00:19:31.826 --> 00:19:34.089
+In real life, nobody tells you the truth.
+
+00:19:34.726 --> 00:19:38.046
+So how do you know how good your orbit is?
+
+00:19:38.653 --> 00:19:39.613
+You have it already.
+
+00:19:40.163 --> 00:19:41.312
+It's hidden in Lambda.
+
+00:19:41.894 --> 00:19:43.774
+Lambda counts how much you've learned.
+
+00:19:44.453 --> 00:19:47.588
+Turn it around, and you know how much you still don't know.
+
+00:19:48.396 --> 00:19:51.636
+So the inverse of Lambda is the covariance of your start.
+
+00:19:52.209 --> 00:19:53.276
+We call it P zero.
+
+00:19:53.906 --> 00:19:59.126
+In our example, the sigmas for the place are about four, five, and eight metres.
+
+00:19:59.860 --> 00:20:01.800
+All together, that's ten metres.
+
+00:20:02.399 --> 00:20:05.319
+So our error of four metres fits well to that.
+
+00:20:05.826 --> 00:20:10.083
+And remember, every single range measurement had a noise of ten metres,
+
+00:20:10.403 --> 00:20:12.563
+and the first guess was wrong by kilometres.
+
+00:20:13.410 --> 00:20:15.710
+Here's a question that surprises many people.
+
+00:20:16.390 --> 00:20:20.167
+In which moment can you calculate this covariance for the first time?
+
+00:20:21.218 --> 00:20:22.458
+After the last measurement?
+
+00:20:23.320 --> 00:20:24.660
+Or after the first pass?
+
+00:20:27.753 --> 00:20:29.693
+Before the satellite flies at all.
+
+00:20:30.413 --> 00:20:31.973
+Look at Lambda again.
+
+00:20:32.763 --> 00:20:35.423
+There are the matrices H, and the weights.
+
+00:20:36.203 --> 00:20:37.260
+But no measured number.
+
+00:20:37.941 --> 00:20:42.240
+It only depends on the planned orbit, on when and from where you measure,
+
+00:20:42.800 --> 00:20:44.540
+and on how good your devices are.
+
+00:20:45.401 --> 00:20:48.221
+So people use it to plan a mission.
+
+00:20:48.941 --> 00:20:50.931
+Do we need one station, or three?
+
+00:20:51.770 --> 00:20:52.610
+That's very useful.
+
+00:20:53.258 --> 00:20:54.890
+But there's a danger in it, too.
+
+00:20:55.558 --> 00:20:57.905
+If the covariance doesn't look at your data,
+
+00:20:58.385 --> 00:21:00.305
+what happens if something's wrong with your data?
+
+00:21:03.386 --> 00:21:04.306
+It doesn't notice.
+
+00:21:05.070 --> 00:21:08.350
+It still says ten metres, and it's wrong.
+
+00:21:08.979 --> 00:21:11.399
+These numbers are only true if your models are true.
+
+00:21:12.058 --> 00:21:15.538
+So you need a second look, and this one has to use the data.
+
+00:21:16.120 --> 00:21:18.700
+The first check is the RMS at the end.
+
+00:21:19.380 --> 00:21:22.400
+You've divided each residual by its normal noise.
+
+00:21:23.182 --> 00:21:25.922
+So if everything's right, a typical value is one.
+
+00:21:26.640 --> 00:21:28.954
+Our result was zero point nine nine.
+
+00:21:29.594 --> 00:21:32.354
+The orbit fits as well as it can with this noise.
+
+00:21:32.933 --> 00:21:33.933
+And now I cheat.
+
+00:21:34.638 --> 00:21:39.418
+I make the noise three times larger, and I don't tell the computer.
+
+00:21:40.138 --> 00:21:43.163
+The fit still works, and the covariance is still small.
+
+00:21:43.678 --> 00:21:45.580
+But the RMS is now three.
+
+00:21:46.458 --> 00:21:48.899
+So this number says, somebody lied to me.
+
+00:21:49.655 --> 00:21:53.775
+Either the noise is larger than you said, or your model of the motion is wrong.
+
+00:21:54.386 --> 00:21:58.686
+The second check only works in a simulation, where you know the truth.
+
+00:21:59.266 --> 00:22:03.407
+You make the whole thing a thousand times, with new noise each time.
+
+00:22:03.982 --> 00:22:07.562
+Then you measure each error with the ruler of the covariance.
+
+00:22:08.346 --> 00:22:12.926
+That's the test from Module five, with the name NEES.
+
+00:22:13.633 --> 00:22:15.173
+We estimate six numbers.
+
+00:22:15.683 --> 00:22:18.836
+So if the covariance is honest, the average should be six.
+
+00:22:19.523 --> 00:22:22.603
+In our thousand runs, it's six point zero two.
+
+00:22:23.393 --> 00:22:26.073
+So when this fit says ten metres, you can believe it.
+
+00:22:26.666 --> 00:22:28.946
+But only inside of our simple world.
+
+00:22:29.636 --> 00:22:33.316
+Imagine that your station stands five hundred metres away from the place
+
+00:22:33.256 --> 00:22:33.836
+on your map.
+
+00:22:34.476 --> 00:22:38.656
+Then your orbit is wrong by at least that much, unless you look for this error.
+
+00:22:39.476 --> 00:22:41.776
+And even a perfect start gets worse with time,
+
+00:22:41.936 --> 00:22:44.336
+because our model of the forces is never perfect.
+
+00:22:45.316 --> 00:22:49.988
+The covariance tells you how good the orbit would be, if your models are right.
+
+00:22:50.676 --> 00:22:53.232
+The RMS tells you if you may believe that.
+
+00:22:54.185 --> 00:22:55.345
+Always look at both.
+
+00:22:57.390 --> 00:22:58.470
+One last question.
+
+00:22:59.160 --> 00:23:01.900
+We've had six passes in twelve hours.
+
+00:23:02.667 --> 00:23:04.367
+What if we don't want to wait that long?
+
+00:23:05.267 --> 00:23:06.367
+Is one pass enough?
+
+00:23:09.427 --> 00:23:10.127
+Let's count.
+
+00:23:11.037 --> 00:23:12.311
+We look for six numbers.
+
+00:23:12.867 --> 00:23:16.558
+In the first pass, there are seven moments, with two numbers each.
+
+00:23:17.438 --> 00:23:20.258
+That's fourteen numbers for six unknown ones.
+
+00:23:20.819 --> 00:23:22.439
+It sounds like more than enough.
+
+00:23:22.920 --> 00:23:23.640
+But it isn't.
+
+00:23:24.350 --> 00:23:28.410
+You can move the start by a whole kilometre in one certain direction,
+
+00:23:28.770 --> 00:23:31.890
+and change the velocity a little bit, so that it fits.
+
+00:23:32.820 --> 00:23:36.040
+And then the range in this pass changes by less than one metre.
+
+00:23:36.850 --> 00:23:38.710
+The noise is ten metres.
+
+00:23:39.510 --> 00:23:42.210
+So this pass simply cannot see it.
+
+00:23:42.970 --> 00:23:45.370
+The information matrix is practically singular.
+
+00:23:46.020 --> 00:23:46.860
+How can that be?
+
+00:23:47.805 --> 00:23:49.105
+Think of the car again.
+
+00:23:49.670 --> 00:23:53.850
+Thirteen measurements within one tenth of a second tell you very well where
+
+00:23:53.910 --> 00:23:54.590
+the car is.
+
+00:23:55.124 --> 00:23:57.670
+But they tell you nearly nothing about the speed.
+
+00:23:58.364 --> 00:24:00.984
+They're many numbers, but they all say the same thing.
+
+00:24:01.644 --> 00:24:04.556
+What you need are measurements that say something different.
+
+00:24:05.160 --> 00:24:09.000
+Now we add the second pass, a bit more than one and a half hours later.
+
+00:24:09.740 --> 00:24:13.000
+And suddenly, the start is known to a hundred and eleven metres.
+
+00:24:13.757 --> 00:24:15.957
+After three passes, it's fifty seven.
+
+00:24:16.480 --> 00:24:18.015
+After four, twenty eight.
+
+00:24:18.530 --> 00:24:20.103
+After five, it's eleven.
+
+00:24:20.796 --> 00:24:23.776
+And with the sixth one, we get our ten metres.
+
+00:24:24.387 --> 00:24:26.607
+The name for this is observability.
+
+00:24:27.347 --> 00:24:31.159
+Can you see all six numbers in your data, or are some of them hidden?
+
+00:24:32.032 --> 00:24:33.512
+Lambda tells you that.
+
+00:24:33.952 --> 00:24:37.132
+And you can ask it before you buy a second station.
+
+00:24:37.853 --> 00:24:42.233
+So why don't we measure for a whole month, and get down to a few millimetres?
+
+00:24:45.267 --> 00:24:47.007
+Because our model isn't perfect.
+
+00:24:47.600 --> 00:24:52.267
+The longer you let the orbit fly, the more the small errors of the model add up.
+
+00:24:52.807 --> 00:24:55.167
+At some time, the fit gets worse, not better.
+
+00:24:55.904 --> 00:24:59.924
+So there's a good length somewhere in the middle, and it's hard to find.
+
+00:25:00.617 --> 00:25:04.614
+In the project of this module, you'll do that with your own data.
+
+00:25:05.357 --> 00:25:07.877
+The lesson asks you to predict something first.
+
+00:25:08.547 --> 00:25:12.879
+With only one station, which direction of the start will be known worst?
+
+00:25:13.713 --> 00:25:14.453
+I don't tell you.
+
+00:25:15.096 --> 00:25:18.972
+Think about it, write it down, and then let your covariance answer.
+
+00:25:21.026 --> 00:25:21.546
+What stays?
+
+00:25:22.611 --> 00:25:26.191
+A station measures the range and the range rate, and both are a little bit wrong.
+
+00:25:26.706 --> 00:25:30.013
+We look for the one start that explains all measurements best.
+
+00:25:30.506 --> 00:25:34.786
+The matrix Phi carries a small change at the start to any later time.
+
+00:25:35.503 --> 00:25:37.343
+H tells you what it does to a measurement.
+
+00:25:37.856 --> 00:25:40.823
+The residuals vote, and the weights say how loud they are.
+
+00:25:42.010 --> 00:25:44.450
+Phi is only good for small changes.
+
+00:25:45.150 --> 00:25:48.392
+So we correct the start, fly again, and correct again,
+
+00:25:48.532 --> 00:25:50.632
+until the RMS doesn't change any more.
+
+00:25:51.312 --> 00:25:52.892
+And we need a good first guess.
+
+00:25:53.940 --> 00:25:57.740
+The inverse of the information matrix tells you how good the orbit is.
+
+00:25:58.450 --> 00:26:00.307
+But only if your models are right.
+
+00:26:01.220 --> 00:26:04.252
+An RMS close to one says that it fits together.
+
+00:26:04.900 --> 00:26:07.320
+In the notebook, you'll build all of it.
+
+00:26:08.010 --> 00:26:13.190
+The gravity gradient, the forty two equations, the range and the range rate,
+
+00:26:13.710 --> 00:26:14.850
+and the loop around them.
+
+00:26:15.454 --> 00:26:19.714
+On paper, there are the two derivations, D five and D six.
+
+00:26:20.393 --> 00:26:24.413
+And now you know where a satellite is, and how well you know it.
+
+00:26:25.073 --> 00:26:28.586
+But what if there are two satellites, and one of them wants to visit the other?
+
+00:26:29.493 --> 00:26:32.428
+If you step on the gas there, you can fall behind.
+
+00:26:32.933 --> 00:26:34.564
+That's the last lecture of this module.
+
+00:26:35.233 --> 00:26:35.693
+See you there.
