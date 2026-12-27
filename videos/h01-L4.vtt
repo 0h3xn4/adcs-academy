@@ -1,0 +1,1138 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.990
+In India, a group of astronomers sends balloons into the sky.
+
+00:00:04.755 --> 00:00:08.215
+Below the balloon hangs a small box with an instrument.
+
+00:00:08.755 --> 00:00:11.515
+It looks at the stars from high above the clouds.
+
+00:00:12.045 --> 00:00:15.785
+And that's a cheap way to do it, much cheaper than a satellite.
+
+00:00:16.367 --> 00:00:18.102
+But the box swings and turns.
+
+00:00:18.757 --> 00:00:22.077
+To point the instrument, they have to know which way it looks.
+
+00:00:22.727 --> 00:00:26.147
+For that, they have a tiny motion sensor that weighs a few grams.
+
+00:00:26.627 --> 00:00:28.587
+The flight takes three to four hours.
+
+00:00:29.512 --> 00:00:33.412
+And in all that time, the sensor makes small errors, and they add up.
+
+00:00:34.132 --> 00:00:36.752
+So what would you do before such a flight?
+
+00:00:37.737 --> 00:00:39.857
+You cannot repair anything up there.
+
+00:00:43.100 --> 00:00:45.300
+They put the sensor on a heavy, quiet table.
+
+00:00:46.000 --> 00:00:48.480
+They let it do nothing, and they wrote down what it said.
+
+00:00:49.160 --> 00:00:52.740
+And then they used a method that can take the errors apart, one by one.
+
+00:00:53.350 --> 00:00:55.850
+That's exactly what you do in this lab.
+
+00:00:57.867 --> 00:01:01.042
+This is the second drone lab, and it belongs to Module four.
+
+00:01:01.877 --> 00:01:04.977
+You already have the line from the sensor to the file.
+
+00:01:05.557 --> 00:01:07.357
+Now you let it run for three hours.
+
+00:01:07.907 --> 00:01:10.407
+The board does nothing, and you do nothing.
+
+00:01:11.007 --> 00:01:14.567
+But afterwards, you know your gyro better than its maker does.
+
+00:01:15.280 --> 00:01:16.440
+Why do you need that?
+
+00:01:17.495 --> 00:01:22.115
+In Module six, you'll write a filter, and this filter will ask you two questions
+
+00:01:22.035 --> 00:01:22.955
+about your gyro.
+
+00:01:23.640 --> 00:01:24.800
+How much does it tremble?
+
+00:01:25.915 --> 00:01:28.375
+And how fast does its zero point wander?
+
+00:01:29.460 --> 00:01:31.960
+If you guess, the filter believes your guess.
+
+00:01:32.840 --> 00:01:33.980
+So it's better to measure.
+
+00:01:36.003 --> 00:01:39.323
+By the end, you'll know how to take a log that you can trust.
+
+00:01:39.963 --> 00:01:42.963
+You'll understand a curve that's called the Allan deviation,
+
+00:01:43.323 --> 00:01:44.663
+and why it looks like a valley.
+
+00:01:45.373 --> 00:01:48.073
+And you'll know what can fool you when you read it.
+
+00:01:50.066 --> 00:01:54.441
+In the last video, we saw the two errors of a gyro that lies still.
+
+00:01:55.101 --> 00:01:55.881
+It trembles.
+
+00:01:56.581 --> 00:02:00.021
+And the middle of the trembling isn't zero, and it wanders slowly.
+
+00:02:00.733 --> 00:02:03.308
+Think of a person with a dog on a long leash.
+
+00:02:03.853 --> 00:02:07.853
+The person walks slowly through a park, a bit to the left, a bit to the right.
+
+00:02:08.313 --> 00:02:10.033
+The dog runs around like crazy.
+
+00:02:10.743 --> 00:02:13.563
+And now it's night, and the dog wears a small light.
+
+00:02:14.048 --> 00:02:15.448
+You see only the light.
+
+00:02:15.908 --> 00:02:16.828
+That's your gyro.
+
+00:02:17.683 --> 00:02:19.168
+You'd like to know two things.
+
+00:02:19.828 --> 00:02:21.408
+How wild is the dog?
+
+00:02:22.433 --> 00:02:24.473
+And how fast does the person walk?
+
+00:02:25.428 --> 00:02:27.628
+But you see only one light.
+
+00:02:28.303 --> 00:02:30.343
+How can you separate the two?
+
+00:02:33.633 --> 00:02:34.588
+Here's the idea.
+
+00:02:35.343 --> 00:02:39.443
+If you look only for one second, the person has hardly moved.
+
+00:02:40.073 --> 00:02:42.693
+All that you see is the dog.
+
+00:02:43.328 --> 00:02:46.388
+If you look at the average place of the light over ten minutes,
+
+00:02:46.848 --> 00:02:51.128
+the dog has cancelled itself, because it runs in all directions.
+
+00:02:51.758 --> 00:02:53.258
+What's left is the person.
+
+00:02:53.866 --> 00:02:55.626
+So you don't look at the data once.
+
+00:02:56.206 --> 00:02:59.966
+You look at it again and again, each time through a window of a different width.
+
+00:03:00.611 --> 00:03:03.291
+Short windows show you the noise.
+
+00:03:04.041 --> 00:03:06.141
+Long windows show you the wandering.
+
+00:03:06.741 --> 00:03:09.121
+The whole method is only that, done carefully.
+
+00:03:09.916 --> 00:03:12.886
+Couldn't we simply take the standard deviation of the whole file?
+
+00:03:13.911 --> 00:03:16.651
+That's one number, and every program can do it.
+
+00:03:19.818 --> 00:03:22.918
+You could, but it tells you nothing about the time.
+
+00:03:23.578 --> 00:03:26.078
+The dog and the walker are in one pot.
+
+00:03:26.603 --> 00:03:27.883
+And there's something worse.
+
+00:03:28.838 --> 00:03:33.598
+If the person walks on and on, the number keeps growing with the length
+
+00:03:33.538 --> 00:03:34.298
+of your file.
+
+00:03:34.918 --> 00:03:39.538
+You measure for one hour, or for three, and you get two different answers
+
+00:03:39.538 --> 00:03:40.498
+for the same gyro.
+
+00:03:41.786 --> 00:03:44.646
+A gyro has a fast error and a slow error.
+
+00:03:45.406 --> 00:03:48.726
+You separate them by the time over which you take the average.
+
+00:03:49.486 --> 00:03:52.426
+One single number for the whole file cannot do that.
+
+00:03:54.434 --> 00:03:57.369
+The method has a name, the Allan variance.
+
+00:03:58.114 --> 00:04:02.574
+It's about sixty years old, and it wasn't made for gyros at all.
+
+00:04:03.194 --> 00:04:07.334
+It was made for clocks, for the very best clocks that people can build.
+
+00:04:08.114 --> 00:04:10.374
+And it was David Allan who had the idea.
+
+00:04:11.290 --> 00:04:15.690
+A clock that wanders, and a gyro that wanders, are the same problem.
+
+00:04:16.335 --> 00:04:20.475
+You cannot compare it with the truth, because nothing in your room is better.
+
+00:04:21.215 --> 00:04:24.195
+So Allan compares it with itself.
+
+00:04:24.840 --> 00:04:27.720
+How different is it from what it was a moment ago?
+
+00:04:28.467 --> 00:04:29.822
+Let's do it step by step.
+
+00:04:30.397 --> 00:04:33.117
+Choose a window, for example ten seconds.
+
+00:04:33.757 --> 00:04:35.757
+Cut the file into pieces of ten seconds.
+
+00:04:36.412 --> 00:04:38.732
+Take the average of each piece.
+
+00:04:39.542 --> 00:04:42.542
+Now you have a list of averages, one after the other.
+
+00:04:43.287 --> 00:04:45.947
+Then take each average, and the one next to it.
+
+00:04:46.642 --> 00:04:49.522
+Subtract the two, and square the result.
+
+00:04:50.167 --> 00:04:53.727
+Do that for all the neighbours, and take the mean of all these squares.
+
+00:04:54.402 --> 00:04:55.622
+And then divide it by two.
+
+00:04:56.402 --> 00:04:58.682
+That's the Allan variance for ten seconds.
+
+00:04:59.312 --> 00:05:01.312
+The root of it is the Allan deviation.
+
+00:05:02.189 --> 00:05:03.409
+Why do we divide by two?
+
+00:05:04.299 --> 00:05:05.639
+It looks a bit like magic.
+
+00:05:08.700 --> 00:05:09.340
+It isn't.
+
+00:05:10.000 --> 00:05:13.040
+When you subtract two numbers that both tremble,
+
+00:05:13.560 --> 00:05:16.040
+then the trembling of both is in the result.
+
+00:05:16.565 --> 00:05:20.765
+So the variance of the difference is twice as large as the variance of one.
+
+00:05:21.275 --> 00:05:22.595
+The two takes this back.
+
+00:05:23.045 --> 00:05:27.125
+For pure noise, you get exactly what you'd expect for one single average.
+
+00:05:27.805 --> 00:05:29.925
+And here's why neighbours are such a good idea.
+
+00:05:30.625 --> 00:05:34.405
+The person with the dog may walk right through the whole park in three hours.
+
+00:05:35.050 --> 00:05:39.610
+But from one ten second window to the next, there are only a few steps.
+
+00:05:40.295 --> 00:05:44.155
+So the difference stays small, no matter how long your file is.
+
+00:05:44.800 --> 00:05:45.755
+There's one more gift.
+
+00:05:46.230 --> 00:05:50.810
+The gyro has a fixed error that's there from the moment when you turn it on.
+
+00:05:51.410 --> 00:05:52.730
+Both neighbours have it.
+
+00:05:53.425 --> 00:05:55.625
+So when you subtract them, it's gone.
+
+00:05:56.300 --> 00:05:58.540
+The method doesn't see it at all.
+
+00:05:59.240 --> 00:06:00.800
+It only looks at what changes.
+
+00:06:01.619 --> 00:06:04.719
+So the Allan deviation asks one simple question.
+
+00:06:05.319 --> 00:06:09.519
+If I average for this long, how much do two neighbours still disagree?
+
+00:06:11.533 --> 00:06:13.073
+You've done it for ten seconds.
+
+00:06:13.748 --> 00:06:17.548
+Now you do the same for one second, for a hundred, and for a thousand.
+
+00:06:18.158 --> 00:06:20.238
+For each window, you get one number.
+
+00:06:20.813 --> 00:06:22.913
+Then you draw these numbers in a picture.
+
+00:06:23.433 --> 00:06:25.433
+To the right, the length of the window.
+
+00:06:26.088 --> 00:06:27.928
+Upwards, the disagreement.
+
+00:06:28.428 --> 00:06:31.068
+And both axes count in powers of ten.
+
+00:06:31.821 --> 00:06:33.081
+Let's make one together.
+
+00:06:33.701 --> 00:06:38.141
+The computer plays a gyro for us, with the noise from the datasheet of our sensor,
+
+00:06:38.581 --> 00:06:40.881
+and with a slow wandering that I've made up.
+
+00:06:41.291 --> 00:06:43.071
+The file is three hours long.
+
+00:06:43.733 --> 00:06:49.353
+At one second, the neighbours disagree by zero point zero zero two eight
+
+00:06:49.393 --> 00:06:50.553
+degrees per second.
+
+00:06:51.228 --> 00:06:52.928
+That's the number from the datasheet.
+
+00:06:53.568 --> 00:06:56.928
+With a window of a hundred seconds, it's about ten times less.
+
+00:06:57.883 --> 00:07:02.763
+A window that's a hundred times longer, and the error is only ten times smaller.
+
+00:07:03.398 --> 00:07:04.458
+Do you remember why?
+
+00:07:07.753 --> 00:07:13.293
+You know that from Module five, or you'll meet it there very soon.
+
+00:07:13.958 --> 00:07:18.598
+If you average pure noise, the error shrinks with the square root of the
+
+00:07:18.558 --> 00:07:19.778
+number of samples.
+
+00:07:20.498 --> 00:07:21.698
+The root of a hundred is ten.
+
+00:07:22.413 --> 00:07:26.693
+So on this kind of paper, the curve is a straight line that goes down,
+
+00:07:26.933 --> 00:07:28.873
+and its slope is minus one half.
+
+00:07:29.466 --> 00:07:31.666
+And then, the line stops falling.
+
+00:07:32.216 --> 00:07:35.076
+It bends, it gets flat, and it goes up again.
+
+00:07:35.601 --> 00:07:35.781
+Why?
+
+00:07:36.766 --> 00:07:41.026
+Because now the window is so long that the person has moved from one window
+
+00:07:41.066 --> 00:07:41.786
+to the next.
+
+00:07:42.286 --> 00:07:44.166
+More averaging doesn't help any more.
+
+00:07:44.791 --> 00:07:48.631
+It makes it worse, because the thing that you average is itself on the move.
+
+00:07:49.325 --> 00:07:53.085
+On the way up, the slope is plus one half.
+
+00:07:53.665 --> 00:07:58.885
+That's the sign of a zero point that takes a small random step again and again.
+
+00:07:59.405 --> 00:08:01.145
+So the picture looks like a valley.
+
+00:08:01.785 --> 00:08:03.605
+On the left side lives the noise.
+
+00:08:04.165 --> 00:08:06.165
+On the right side lives the wandering.
+
+00:08:06.766 --> 00:08:09.871
+And the bottom of the valley is the best that this gyro can do.
+
+00:08:10.531 --> 00:08:13.871
+If you average for a shorter time, there's too much noise.
+
+00:08:14.591 --> 00:08:17.071
+If you average longer, it wanders away.
+
+00:08:17.771 --> 00:08:19.931
+Often the bottom is wide and flat.
+
+00:08:20.591 --> 00:08:22.411
+That's called the bias instability.
+
+00:08:23.283 --> 00:08:24.648
+Here's a practical question.
+
+00:08:25.103 --> 00:08:28.543
+In our example, the bottom is at about four minutes.
+
+00:08:29.218 --> 00:08:32.838
+You want to measure the zero point of your gyro before each flight.
+
+00:08:33.453 --> 00:08:35.553
+How long do you leave the drone on the floor?
+
+00:08:38.800 --> 00:08:42.280
+About as long as the bottom of the valley says, and not longer.
+
+00:08:42.880 --> 00:08:45.880
+After ten seconds, you still have a lot of noise.
+
+00:08:46.405 --> 00:08:49.605
+But if you wait for half an hour, it doesn't get better.
+
+00:08:50.285 --> 00:08:55.335
+In real life, you'll probably take less than four minutes, because you want to fly.
+
+00:08:56.220 --> 00:08:58.680
+But now you know what this costs you.
+
+00:08:59.750 --> 00:09:02.530
+Noise goes down with a slope of minus one half.
+
+00:09:03.155 --> 00:09:05.795
+The wandering goes up with plus one half.
+
+00:09:06.520 --> 00:09:10.560
+And the flat bottom in between is the best that you can get from averaging.
+
+00:09:12.567 --> 00:09:16.162
+From this valley, you read three numbers, one for each part.
+
+00:09:16.737 --> 00:09:20.117
+The first one is called N, and it's the strength of the noise.
+
+00:09:20.827 --> 00:09:22.127
+It has a strange name, too.
+
+00:09:22.927 --> 00:09:24.587
+The angle random walk.
+
+00:09:25.267 --> 00:09:27.907
+You put a straight line on the left side of the valley,
+
+00:09:28.367 --> 00:09:31.367
+with a slope of exactly minus one half.
+
+00:09:32.042 --> 00:09:33.202
+You don't fit the slope.
+
+00:09:33.757 --> 00:09:36.897
+You only shift the line until it lies on the curve.
+
+00:09:37.552 --> 00:09:39.612
+And then you read its height at one second.
+
+00:09:40.200 --> 00:09:43.295
+The second number is K, the strength of the wandering.
+
+00:09:43.695 --> 00:09:45.535
+It's called the rate random walk.
+
+00:09:46.005 --> 00:09:49.705
+You do the same on the right side, with a slope of plus one half.
+
+00:09:50.225 --> 00:09:52.965
+But this time, you read the line at three seconds.
+
+00:09:53.799 --> 00:09:57.639
+At one second for the first one, and at three seconds for the second one.
+
+00:09:58.264 --> 00:09:59.204
+Isn't that odd?
+
+00:10:02.377 --> 00:10:06.157
+It is, and you'll have to explain it in your review.
+
+00:10:06.842 --> 00:10:09.402
+So I'll only say where the answer is hiding.
+
+00:10:09.982 --> 00:10:12.302
+Look at the two formulas in the table of the lab.
+
+00:10:13.282 --> 00:10:17.602
+Then ask for each of them, at which time does everything except
+
+00:10:17.702 --> 00:10:18.902
+the letter disappear?
+
+00:10:19.700 --> 00:10:22.375
+But there's one thing that you should notice.
+
+00:10:23.055 --> 00:10:26.735
+At three seconds, the real curve is nowhere near this line.
+
+00:10:27.475 --> 00:10:31.115
+There, the curve is still on the left side, deep in the noise.
+
+00:10:31.585 --> 00:10:33.605
+You read the line, and not the curve.
+
+00:10:34.255 --> 00:10:37.935
+You make the line longer, far beyond the place where you've found it.
+
+00:10:38.567 --> 00:10:41.442
+The third number is B, for the flat bottom.
+
+00:10:42.012 --> 00:10:46.112
+You take the lowest value, and divide it by zero point six six four.
+
+00:10:46.987 --> 00:10:49.927
+That number comes from the mathematics of this kind of noise,
+
+00:10:50.107 --> 00:10:51.967
+and you don't have to learn it by heart.
+
+00:10:52.620 --> 00:10:56.020
+Now the units, and here you have to be awake.
+
+00:10:56.610 --> 00:10:58.950
+The computer wants radians and seconds.
+
+00:10:59.550 --> 00:11:03.010
+The datasheet speaks in degrees, and sometimes in hours.
+
+00:11:03.620 --> 00:11:06.800
+For N, there's even a square root of the time in the unit.
+
+00:11:07.455 --> 00:11:10.375
+This is where most of the mistakes in this lab are made.
+
+00:11:11.020 --> 00:11:12.900
+So let's do it once.
+
+00:11:13.765 --> 00:11:19.625
+The datasheet of our gyro says, two point eight thousandths of a degree per second,
+
+00:11:19.765 --> 00:11:20.765
+per root hertz.
+
+00:11:21.435 --> 00:11:23.315
+We want degrees per root of an hour.
+
+00:11:24.055 --> 00:11:26.995
+The root of three thousand six hundred seconds is sixty.
+
+00:11:27.605 --> 00:11:31.425
+So we multiply by sixty, and we get about zero point one seven.
+
+00:11:32.170 --> 00:11:34.330
+And that's a number that you can feel.
+
+00:11:35.065 --> 00:11:37.165
+If you only add up this noise for one hour,
+
+00:11:37.585 --> 00:11:40.665
+your angle is typically wrong by zero point one seven degrees.
+
+00:11:41.340 --> 00:11:42.960
+That's surprisingly little.
+
+00:11:43.500 --> 00:11:46.780
+And that's how you find out that the noise isn't your biggest problem.
+
+00:11:47.285 --> 00:11:48.325
+The zero point is.
+
+00:11:49.504 --> 00:11:54.064
+N from the left side, K from the right side, and B from the bottom.
+
+00:11:54.644 --> 00:11:57.084
+You read the fitted line, and not the curve.
+
+00:11:57.624 --> 00:11:59.864
+And you write the unit next to each number.
+
+00:12:01.866 --> 00:12:04.526
+So you write a small function that makes this curve.
+
+00:12:05.231 --> 00:12:09.171
+And before you give it your precious data, the lab asks you for something else.
+
+00:12:09.811 --> 00:12:11.091
+Test the function first.
+
+00:12:11.816 --> 00:12:15.691
+How can you test it, if nobody knows the right answer for your gyro?
+
+00:12:18.896 --> 00:12:21.376
+You use a gyro for which you do know it.
+
+00:12:21.841 --> 00:12:23.121
+One that you've invented.
+
+00:12:23.576 --> 00:12:27.996
+You let the computer make pure noise, with a strength that you've chosen.
+
+00:12:28.521 --> 00:12:31.101
+Then your function has to give you back this strength,
+
+00:12:31.221 --> 00:12:33.221
+and a slope of minus one half.
+
+00:12:33.861 --> 00:12:36.081
+Then you do it with a pure random walk.
+
+00:12:36.561 --> 00:12:40.261
+The slope has to be plus one half, and K has to come back.
+
+00:12:40.800 --> 00:12:42.255
+It's like a kitchen scale.
+
+00:12:42.895 --> 00:12:46.255
+Before you weigh the flour, you put a bag of sugar on it,
+
+00:12:46.835 --> 00:12:48.495
+and you know that it's one kilo.
+
+00:12:49.295 --> 00:12:52.615
+If the scale says one kilo and three hundred grams,
+
+00:12:53.155 --> 00:12:55.335
+you're glad that you've checked it before the cake.
+
+00:12:55.966 --> 00:12:58.846
+The lab allows an error of five percent.
+
+00:12:59.501 --> 00:13:03.121
+And use the same length and the same rate as in your real file.
+
+00:13:03.776 --> 00:13:07.916
+Then you see at the same time how well the method can work in the best case.
+
+00:13:08.561 --> 00:13:12.421
+If K comes out badly even here, your file is too short.
+
+00:13:13.026 --> 00:13:14.606
+And it isn't the fault of your gyro.
+
+00:13:15.300 --> 00:13:19.460
+There are finished libraries that can do all of this in one line.
+
+00:13:19.920 --> 00:13:22.980
+You may use one, but only at the end, to compare.
+
+00:13:23.855 --> 00:13:27.135
+If you take it from the start, you'll have a curve,
+
+00:13:27.695 --> 00:13:29.535
+and you won't know what it means.
+
+00:13:30.190 --> 00:13:32.050
+The curve isn't what you're here for.
+
+00:13:32.820 --> 00:13:34.860
+And there's one refinement.
+
+00:13:35.455 --> 00:13:38.935
+We've cut the file into pieces, one next to the other.
+
+00:13:39.445 --> 00:13:42.585
+But you can also start a new piece at every single sample.
+
+00:13:43.165 --> 00:13:45.905
+Then the pieces overlap, like tiles on a roof.
+
+00:13:46.560 --> 00:13:50.240
+You use the same data more often, and the curve gets calmer,
+
+00:13:50.720 --> 00:13:52.580
+above all for the long windows.
+
+00:13:53.350 --> 00:13:55.050
+The lab asks for this version.
+
+00:13:55.555 --> 00:13:58.275
+What exactly you gain is a question for your review.
+
+00:13:59.450 --> 00:14:02.320
+Test the ruler with something that you know.
+
+00:14:03.170 --> 00:14:06.270
+First pure noise, then a pure random walk.
+
+00:14:06.775 --> 00:14:08.515
+And only then your own gyro.
+
+00:14:10.540 --> 00:14:11.660
+Now to the real log.
+
+00:14:12.450 --> 00:14:13.890
+Three hours of nothing.
+
+00:14:14.345 --> 00:14:17.705
+That's harder than it sounds, because your home isn't quiet.
+
+00:14:18.245 --> 00:14:19.845
+The washing machine starts.
+
+00:14:20.600 --> 00:14:21.980
+Somebody closes a door.
+
+00:14:22.845 --> 00:14:23.605
+A truck goes by.
+
+00:14:24.670 --> 00:14:26.290
+The gyro feels it all.
+
+00:14:26.938 --> 00:14:31.218
+So put the board on something heavy, on the floor, or on a stone plate.
+
+00:14:31.763 --> 00:14:34.023
+Not next to a fan, and not in the sun.
+
+00:14:34.528 --> 00:14:35.788
+The night is a good time.
+
+00:14:36.483 --> 00:14:39.223
+And because nobody watches it, there's no battery.
+
+00:14:39.953 --> 00:14:42.793
+Only the cable, and nothing near it that can burn.
+
+00:14:43.467 --> 00:14:44.227
+And then you wait.
+
+00:14:44.732 --> 00:14:47.132
+For fifteen minutes, you don't record anything.
+
+00:14:47.652 --> 00:14:48.952
+You let the board warm up.
+
+00:14:49.685 --> 00:14:51.205
+Why is that necessary?
+
+00:14:51.995 --> 00:14:53.335
+The board doesn't get hot.
+
+00:14:53.825 --> 00:14:54.945
+You can hardly feel it.
+
+00:14:58.000 --> 00:14:59.655
+But the gyro feels it.
+
+00:15:00.330 --> 00:15:03.070
+Its zero point moves with the temperature.
+
+00:15:03.735 --> 00:15:08.655
+For our sensor, the maker names about five thousandths of a degree per second,
+
+00:15:08.935 --> 00:15:10.495
+for each degree of temperature.
+
+00:15:11.210 --> 00:15:16.550
+If the chip warms up by ten degrees, the zero point moves by zero point zero five.
+
+00:15:17.177 --> 00:15:17.777
+Is that much?
+
+00:15:18.887 --> 00:15:23.447
+The bottom of our valley was at about zero point zero zero zero three.
+
+00:15:24.067 --> 00:15:28.247
+So these ten degrees move the zero point by more than a hundred times the thing that
+
+00:15:28.147 --> 00:15:28.867
+you want to measure.
+
+00:15:29.712 --> 00:15:31.892
+You wouldn't see your gyro.
+
+00:15:32.612 --> 00:15:33.612
+You'd see your heating.
+
+00:15:34.300 --> 00:15:36.835
+That's why you also write down the temperature.
+
+00:15:37.575 --> 00:15:41.415
+The sensor has a small thermometer inside, so it costs you nothing.
+
+00:15:42.295 --> 00:15:45.275
+When the line of the temperature is flat, you can begin.
+
+00:15:45.955 --> 00:15:48.755
+And afterwards, you can look if it really stayed flat.
+
+00:15:49.300 --> 00:15:52.555
+Then you start the log, and you leave the room.
+
+00:15:53.140 --> 00:15:57.740
+Three hours at one thousand per second, that's almost eleven million samples.
+
+00:15:58.380 --> 00:16:02.340
+And when you come back, the first thing that you look at isn't the beautiful curve.
+
+00:16:02.820 --> 00:16:03.620
+It's the counter.
+
+00:16:04.200 --> 00:16:05.460
+Were any samples lost?
+
+00:16:06.270 --> 00:16:07.410
+When, and how many?
+
+00:16:08.642 --> 00:16:11.862
+A heavy place, no sun, no fan, no battery.
+
+00:16:12.517 --> 00:16:13.937
+Fifteen minutes to warm up.
+
+00:16:14.437 --> 00:16:15.497
+Write down the temperature.
+
+00:16:16.017 --> 00:16:18.897
+And check the counter before you calculate anything.
+
+00:16:20.955 --> 00:16:24.355
+The engineers who work with atomic clocks at NASA have used this method for
+
+00:16:24.355 --> 00:16:25.015
+a long time.
+
+00:16:25.645 --> 00:16:29.265
+One of them has written down how you can be fooled by it.
+
+00:16:29.890 --> 00:16:32.730
+And two of his warnings fit our gyro perfectly.
+
+00:16:33.410 --> 00:16:34.350
+Here's the first one.
+
+00:16:34.950 --> 00:16:37.470
+In your three hours, there's one single jump.
+
+00:16:37.985 --> 00:16:39.765
+Somebody has bumped into the table.
+
+00:16:40.405 --> 00:16:44.825
+Or some samples were lost, and you've added up the rest as if nothing had happened.
+
+00:16:45.535 --> 00:16:48.095
+One jump in millions of samples.
+
+00:16:48.800 --> 00:16:51.700
+In the curve, this one jump doesn't look like a jump.
+
+00:16:52.160 --> 00:16:55.580
+It makes a clean line with a slope of minus one half.
+
+00:16:56.325 --> 00:16:57.925
+Exactly like noise.
+
+00:16:58.605 --> 00:17:02.025
+So you'd write down a wonderful number for the noise,
+
+00:17:02.225 --> 00:17:05.225
+and it would be the number of one kick against the table.
+
+00:17:06.085 --> 00:17:07.865
+How do you protect yourself?
+
+00:17:10.943 --> 00:17:12.003
+You look at the data.
+
+00:17:12.723 --> 00:17:15.723
+Not at the curve, but at the plain line over the time.
+
+00:17:16.593 --> 00:17:19.213
+Your eye finds such a jump in one second.
+
+00:17:19.953 --> 00:17:23.153
+The engineer says it in his paper almost in the same way.
+
+00:17:23.938 --> 00:17:27.518
+Look at the raw data first, or you cannot trust the conclusion.
+
+00:17:28.133 --> 00:17:31.433
+The second warning is about a slow and steady drift.
+
+00:17:31.873 --> 00:17:34.653
+For example, the room gets warmer all night long.
+
+00:17:35.373 --> 00:17:38.713
+Then the zero point moves in one direction, like on a rail.
+
+00:17:39.388 --> 00:17:45.468
+In the curve, that gives a line that goes up, but steeper, with a slope of plus one.
+
+00:17:46.135 --> 00:17:49.075
+So there are two reasons to go up on the right side.
+
+00:17:49.500 --> 00:17:51.760
+Plus one half is a real random walk.
+
+00:17:52.370 --> 00:17:56.050
+Plus one is a ramp, and very often, it's only your heating.
+
+00:17:56.605 --> 00:17:58.945
+If you mix them up, your K is much too large.
+
+00:17:59.653 --> 00:18:02.613
+And at the far left, there may be a surprise, too.
+
+00:18:03.323 --> 00:18:06.283
+The curve might not follow the line at very short times.
+
+00:18:06.943 --> 00:18:10.083
+Remember that you've told the sensor to smooth its signal.
+
+00:18:10.818 --> 00:18:15.078
+If you ask for the noise within a time that's shorter than this smoothing,
+
+00:18:15.378 --> 00:18:18.198
+you get an answer from the filter, and not from the gyro.
+
+00:18:19.051 --> 00:18:22.251
+So the curve is a witness, and a good one.
+
+00:18:22.971 --> 00:18:24.811
+But it only answers what you ask.
+
+00:18:25.331 --> 00:18:30.011
+You still have to look at the raw data, at the temperature, and at the settings.
+
+00:18:32.030 --> 00:18:33.230
+One last thing.
+
+00:18:33.935 --> 00:18:35.835
+Look at the far right end of the curve.
+
+00:18:36.470 --> 00:18:38.030
+It usually looks wild.
+
+00:18:38.695 --> 00:18:41.295
+It goes up, and down, and up again.
+
+00:18:41.920 --> 00:18:44.420
+What does your gyro want to tell you there?
+
+00:18:45.502 --> 00:18:46.402
+Mostly nothing.
+
+00:18:47.162 --> 00:18:47.902
+Why is that so?
+
+00:18:48.752 --> 00:18:50.692
+Count how many windows you have there.
+
+00:18:53.933 --> 00:18:58.588
+In three hours, you have more than ten thousand windows of one second.
+
+00:18:59.028 --> 00:19:01.988
+So the average over all the neighbours is very solid.
+
+00:19:02.553 --> 00:19:05.933
+But how many windows of eighteen minutes do you have?
+
+00:19:06.823 --> 00:19:07.143
+Ten.
+
+00:19:09.003 --> 00:19:11.423
+And from ten windows, you get nine differences.
+
+00:19:11.888 --> 00:19:14.608
+That's like judging a football team after nine matches.
+
+00:19:15.267 --> 00:19:18.777
+There's a simple formula for the error bar, and it stands in the lab.
+
+00:19:19.597 --> 00:19:22.797
+For ten windows, it gives you about twenty four percent.
+
+00:19:23.317 --> 00:19:25.177
+For three windows, fifty percent.
+
+00:19:25.817 --> 00:19:28.037
+And the author himself calls it naive.
+
+00:19:28.717 --> 00:19:31.097
+Don't use it with fewer than four, he writes.
+
+00:19:32.022 --> 00:19:34.182
+And even then, don't take it seriously.
+
+00:19:34.833 --> 00:19:37.598
+That's why the lab stops at one tenth of the file.
+
+00:19:38.023 --> 00:19:40.923
+With three hours, the longest window is eighteen minutes.
+
+00:19:41.543 --> 00:19:44.463
+The astronomers with the balloon took the same limit.
+
+00:19:45.108 --> 00:19:47.568
+And it's the reason why you need such a long file.
+
+00:19:48.288 --> 00:19:49.368
+Not because of the noise.
+
+00:19:49.898 --> 00:19:51.438
+You'd see the noise after a minute.
+
+00:19:51.913 --> 00:19:53.233
+You need it for the right side.
+
+00:19:53.853 --> 00:19:57.353
+And if the curve doesn't go up at all, even at eighteen minutes?
+
+00:19:58.373 --> 00:20:00.613
+Then you cannot measure K with this file.
+
+00:20:01.048 --> 00:20:02.048
+And that's a result, too.
+
+00:20:02.643 --> 00:20:05.503
+You write down, it's smaller than this.
+
+00:20:06.143 --> 00:20:09.283
+An honest limit is worth more than an invented number.
+
+00:20:10.417 --> 00:20:12.992
+The right side stands on only a few windows.
+
+00:20:13.677 --> 00:20:18.097
+So draw the error bars, stop at one tenth of the file,
+
+00:20:18.257 --> 00:20:20.417
+and if you cannot see the slope, say so.
+
+00:20:22.653 --> 00:20:27.193
+A gyro that lies still has two errors, the dog and the walker.
+
+00:20:27.898 --> 00:20:30.378
+You separate them with windows of different lengths.
+
+00:20:31.118 --> 00:20:33.838
+For each window, you ask how much two neighbours disagree.
+
+00:20:34.567 --> 00:20:35.467
+That gives you a valley.
+
+00:20:36.092 --> 00:20:38.732
+On the left, the noise, going down.
+
+00:20:39.322 --> 00:20:41.162
+On the right, the wandering, going up.
+
+00:20:41.732 --> 00:20:44.452
+And at the bottom, the best that averaging can do.
+
+00:20:45.200 --> 00:20:49.285
+Before you believe it, you test your function with an invented gyro.
+
+00:20:49.905 --> 00:20:51.285
+You let the board warm up.
+
+00:20:51.905 --> 00:20:56.045
+You check the counter, and you look at the raw data with your own eyes.
+
+00:20:56.760 --> 00:20:59.240
+And you don't trust the last few points too much.
+
+00:21:00.185 --> 00:21:01.145
+Now it's your turn.
+
+00:21:01.925 --> 00:21:03.805
+Write the function, and test it.
+
+00:21:04.315 --> 00:21:05.815
+Then find a quiet night.
+
+00:21:06.295 --> 00:21:10.415
+The work itself takes you five to eight hours, and for a large part of that,
+
+00:21:10.635 --> 00:21:12.355
+the board works, and you don't.
+
+00:21:13.150 --> 00:21:15.665
+In the next video, you become a forger.
+
+00:21:16.285 --> 00:21:19.745
+You'll take your three numbers, and build an artificial gyro from them.
+
+00:21:20.180 --> 00:21:23.900
+And if you've done it well, nobody will be able to tell it from the real one.
+
+00:21:24.565 --> 00:21:25.065
+See you there.

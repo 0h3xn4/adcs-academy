@@ -1,0 +1,1189 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.400
+Above the Moon, a lander comes down with two people inside.
+
+00:00:03.975 --> 00:00:06.755
+For a long time, the computer has followed a clever law,
+
+00:00:07.275 --> 00:00:10.055
+and has calculated its push again and again.
+
+00:00:10.690 --> 00:00:14.870
+And then, ten seconds before the end of the plan, it throws the clever law away.
+
+00:00:15.567 --> 00:00:18.402
+From now on, there's only one simple order.
+
+00:00:19.067 --> 00:00:21.467
+Go straight down, with three feet per second.
+
+00:00:21.947 --> 00:00:25.467
+That's not quite one metre, so about the speed of a slow walk.
+
+00:00:26.137 --> 00:00:28.377
+No curve, no plan any more.
+
+00:00:29.172 --> 00:00:31.832
+Just down, until the feet touch the ground.
+
+00:00:32.550 --> 00:00:35.105
+You know the clever law from Module nine.
+
+00:00:35.840 --> 00:00:37.240
+You've written it yourself.
+
+00:00:37.935 --> 00:00:42.235
+Why does it need a stupid helper, exactly at the moment that matters most?
+
+00:00:45.267 --> 00:00:48.387
+Today, you'll feel the answer in your own hands.
+
+00:00:49.122 --> 00:00:52.322
+This is the sixth drone lab, and it belongs to Module nine.
+
+00:00:52.917 --> 00:00:56.437
+Your drone will stand in the air, at a height that you've chosen.
+
+00:00:57.252 --> 00:00:59.872
+Then your own guidance law will bring it down,
+
+00:01:00.112 --> 00:01:02.412
+and a simple helper will put it on the floor.
+
+00:01:04.430 --> 00:01:05.850
+Only the height is guided today.
+
+00:01:06.610 --> 00:01:09.470
+Your controller from the last lab keeps the drone level.
+
+00:01:10.190 --> 00:01:12.710
+And the string makes sure that it doesn't slide away too far.
+
+00:01:13.505 --> 00:01:18.605
+So we take one single direction, up and down, and we do that one properly.
+
+00:01:20.616 --> 00:01:23.761
+By the end, you'll know how the drone measures its height,
+
+00:01:24.241 --> 00:01:26.201
+and why it needs two sensors for that.
+
+00:01:26.851 --> 00:01:31.591
+You'll know how to hold a height, and how to fly down on a calculated path.
+
+00:01:32.216 --> 00:01:35.356
+And you'll know how to land when the eye goes blind.
+
+00:01:37.382 --> 00:01:40.702
+On the belly of your drone, there's now a small board.
+
+00:01:41.207 --> 00:01:43.947
+It weighs two grams, and it has two eyes.
+
+00:01:44.642 --> 00:01:49.202
+One of them is a camera for movement, and we leave that one for the next video.
+
+00:01:49.832 --> 00:01:51.452
+The other one measures distance.
+
+00:01:51.992 --> 00:01:53.112
+It looks straight down.
+
+00:01:53.767 --> 00:01:54.802
+How does it do that?
+
+00:01:55.737 --> 00:01:59.197
+It sends out a flash of infrared light, which you cannot see.
+
+00:01:59.962 --> 00:02:02.582
+The light hits the floor, and it comes back.
+
+00:02:03.102 --> 00:02:05.322
+And the chip measures how long that took.
+
+00:02:05.772 --> 00:02:07.392
+It's called time of flight.
+
+00:02:07.852 --> 00:02:11.612
+The same idea as with an echo in the mountains, only with light.
+
+00:02:12.383 --> 00:02:17.598
+From a height of one metre, the light has to go down and up again, so two metres.
+
+00:02:18.288 --> 00:02:22.188
+Light flies three hundred thousand kilometres in one second.
+
+00:02:22.748 --> 00:02:25.068
+How much time does the chip have to measure that?
+
+00:02:28.158 --> 00:02:30.098
+Less than seven nanoseconds.
+
+00:02:30.763 --> 00:02:32.843
+That's seven, divided by a billion.
+
+00:02:33.283 --> 00:02:36.543
+And if you want to know the height to one centimetre,
+
+00:02:36.903 --> 00:02:40.203
+you'd have to see a difference that's another hundred times smaller.
+
+00:02:40.698 --> 00:02:42.458
+That's why one flash isn't enough.
+
+00:02:42.958 --> 00:02:46.718
+The chip sends very many of them, and collects what comes back.
+
+00:02:47.300 --> 00:02:48.635
+And that has a consequence.
+
+00:02:49.295 --> 00:02:51.675
+The more light comes back, the better it works.
+
+00:02:52.455 --> 00:02:57.655
+On a white surface, indoors, the maker promises at least one metre and twenty.
+
+00:02:58.475 --> 00:03:01.515
+On a dark grey one, it's only seventy centimetres.
+
+00:03:02.235 --> 00:03:04.415
+The same sensor, only with a different floor.
+
+00:03:05.383 --> 00:03:07.343
+Now think of your lab.
+
+00:03:08.008 --> 00:03:12.008
+You want to hover at eighty centimetres, and later start your landing at
+
+00:03:11.988 --> 00:03:12.968
+one metre twenty.
+
+00:03:13.593 --> 00:03:16.133
+And you've put a soft, dark blanket on the floor.
+
+00:03:16.833 --> 00:03:17.613
+What will happen?
+
+00:03:20.733 --> 00:03:23.118
+You've heard it in the second video.
+
+00:03:23.773 --> 00:03:27.353
+The drone climbs, and suddenly its eye doesn't see the floor any more.
+
+00:03:27.988 --> 00:03:29.748
+Not because something's broken.
+
+00:03:30.268 --> 00:03:31.968
+The blanket swallows the light.
+
+00:03:32.488 --> 00:03:34.768
+So you take something soft, but bright.
+
+00:03:35.363 --> 00:03:37.503
+A white sheet over the blanket, for example.
+
+00:03:38.163 --> 00:03:41.803
+And you test it before the flight, by hand, at the full height.
+
+00:03:42.493 --> 00:03:44.933
+There's a limit at the other end, too.
+
+00:03:45.668 --> 00:03:50.628
+Below about eight centimetres, the sensor gives you nothing that you may trust.
+
+00:03:51.228 --> 00:03:52.528
+Please remember this number.
+
+00:03:53.008 --> 00:03:53.928
+It sounds harmless.
+
+00:03:54.608 --> 00:03:58.868
+But it means that your drone will be blind in the last moment before the ground.
+
+00:03:59.433 --> 00:04:01.178
+First, you only listen.
+
+00:04:01.633 --> 00:04:02.973
+The propellers are off.
+
+00:04:03.493 --> 00:04:06.293
+You put the drone at a fixed height, for one minute,
+
+00:04:06.533 --> 00:04:08.313
+and you write down what the eye says.
+
+00:04:08.833 --> 00:04:10.393
+The numbers will dance a bit.
+
+00:04:10.988 --> 00:04:14.368
+How much they dance, that's the first result of this lab.
+
+00:04:15.113 --> 00:04:17.333
+You'll need it three more times today.
+
+00:04:18.583 --> 00:04:21.948
+The sensor measures how long light needs to the floor and back.
+
+00:04:22.688 --> 00:04:26.488
+It likes bright floors, and it's blind very close to the ground.
+
+00:04:27.088 --> 00:04:30.408
+So check your own floor, at your own height, before you fly.
+
+00:04:32.400 --> 00:04:33.990
+The eye is fixed to the drone.
+
+00:04:34.480 --> 00:04:35.620
+So it doesn't look down.
+
+00:04:36.320 --> 00:04:38.220
+It looks where the belly points.
+
+00:04:38.915 --> 00:04:41.615
+As long as the drone is level, that's the same thing.
+
+00:04:42.575 --> 00:04:44.095
+But a drone is never quite level.
+
+00:04:44.950 --> 00:04:48.605
+Take a torch in your hand, and shine it straight down at the floor.
+
+00:04:49.305 --> 00:04:50.725
+Now tilt your hand a bit.
+
+00:04:51.530 --> 00:04:53.570
+Does the beam get longer or shorter?
+
+00:04:56.760 --> 00:04:57.160
+Longer.
+
+00:04:57.800 --> 00:05:01.560
+It now goes down at an angle, and the way to the floor is longer.
+
+00:05:02.310 --> 00:05:05.710
+So your drone thinks, oh, I'm higher than I should be.
+
+00:05:06.430 --> 00:05:07.630
+And it goes down.
+
+00:05:08.150 --> 00:05:09.710
+But it hasn't climbed at all.
+
+00:05:10.250 --> 00:05:11.490
+It has only leaned.
+
+00:05:12.100 --> 00:05:13.035
+How bad is it?
+
+00:05:13.855 --> 00:05:18.835
+With ten degrees at a height of one metre, it's one and a half centimetres.
+
+00:05:19.340 --> 00:05:20.420
+You could live with that.
+
+00:05:21.140 --> 00:05:24.640
+But with twenty degrees, it's six centimetres already.
+
+00:05:25.315 --> 00:05:27.835
+And your lab allows you five on average.
+
+00:05:28.540 --> 00:05:30.840
+Luckily, you know how far it leans.
+
+00:05:31.420 --> 00:05:33.360
+Your own attitude filter tells you.
+
+00:05:34.395 --> 00:05:39.295
+So you take the measured distance, and multiply it by the cosine of the roll,
+
+00:05:39.675 --> 00:05:41.215
+and by the cosine of the pitch.
+
+00:05:42.180 --> 00:05:43.920
+This product isn't new, by the way.
+
+00:05:44.550 --> 00:05:48.250
+It's one single element of the attitude matrix from Module two.
+
+00:05:49.237 --> 00:05:52.157
+And how do you check that you haven't made a mistake?
+
+00:05:52.942 --> 00:05:56.482
+You need a test where you know the answer before you start.
+
+00:05:59.543 --> 00:06:03.643
+You hold the drone over the floor, and you tilt it by twenty degrees,
+
+00:06:04.083 --> 00:06:05.503
+without changing its height.
+
+00:06:06.043 --> 00:06:07.503
+The raw distance goes up.
+
+00:06:08.058 --> 00:06:10.518
+The corrected height should stay where it was.
+
+00:06:11.238 --> 00:06:14.178
+If it moves in the wrong direction, or twice as far,
+
+00:06:14.638 --> 00:06:16.218
+then something is wrong with your angle.
+
+00:06:16.968 --> 00:06:18.388
+You'll see that at once.
+
+00:06:19.100 --> 00:06:21.580
+And here's something that the simple rule doesn't tell you.
+
+00:06:22.080 --> 00:06:25.760
+The light of this sensor isn't a thin beam, like a laser pointer.
+
+00:06:26.290 --> 00:06:29.090
+It's a cone, about twenty five degrees wide.
+
+00:06:29.585 --> 00:06:34.325
+So even when the drone leans, one edge of the cone still looks almost straight down.
+
+00:06:35.083 --> 00:06:38.003
+So what do you expect now, from the raw distance?
+
+00:06:39.068 --> 00:06:42.428
+Will it grow as much as the cosine says, or less?
+
+00:06:43.288 --> 00:06:47.508
+Write down your guess, and then measure it, at ten degrees, and at twenty.
+
+00:06:48.203 --> 00:06:51.883
+If your corrected height goes down when you tilt, you've found the reason.
+
+00:06:52.533 --> 00:06:55.093
+And then you trust the measurement, and not the rule.
+
+00:06:58.673 --> 00:07:01.653
+A sensor that's fixed to the body measures along the body.
+
+00:07:02.353 --> 00:07:05.673
+With the attitude, you turn the distance into a height.
+
+00:07:06.243 --> 00:07:11.773
+And you test it with a tilt, because the real sensor sees a cone, and not a line.
+
+00:07:13.777 --> 00:07:15.237
+Now you have a height.
+
+00:07:15.817 --> 00:07:18.537
+But to land softly, you need something else as well.
+
+00:07:19.157 --> 00:07:22.137
+You need to know how fast you're going down.
+
+00:07:22.807 --> 00:07:25.467
+And no sensor on this drone measures that.
+
+00:07:26.350 --> 00:07:27.335
+You could calculate it.
+
+00:07:27.800 --> 00:07:29.980
+Take the height now, and the height a moment ago.
+
+00:07:30.520 --> 00:07:33.660
+The difference, divided by the time, that's the speed.
+
+00:07:34.220 --> 00:07:34.880
+What's wrong with that?
+
+00:07:37.967 --> 00:07:38.677
+The dancing.
+
+00:07:39.362 --> 00:07:43.862
+Say that each height is wrong by three centimetres, once up, once down.
+
+00:07:44.512 --> 00:07:47.032
+And you measure thirty times per second.
+
+00:07:47.612 --> 00:07:50.752
+Then you divide this small error by a very short time.
+
+00:07:51.197 --> 00:07:54.417
+And your speed is wrong by more than one metre per second.
+
+00:07:55.002 --> 00:07:57.522
+You wanted to land with less than a third of that.
+
+00:07:58.133 --> 00:08:00.568
+There's a second sensor that knows something about it.
+
+00:08:01.193 --> 00:08:02.433
+The accelerometer.
+
+00:08:03.133 --> 00:08:05.293
+It feels each push, without any delay.
+
+00:08:05.953 --> 00:08:10.533
+If you add up its pushes, you get a speed, and it's wonderfully smooth.
+
+00:08:11.167 --> 00:08:13.672
+But you know this friend from the fourth video.
+
+00:08:14.312 --> 00:08:16.752
+It has a small, constant error.
+
+00:08:17.332 --> 00:08:19.092
+Say, one percent of gravity.
+
+00:08:19.592 --> 00:08:24.452
+You add it up twice, and after ten seconds, your height is wrong by five metres.
+
+00:08:25.012 --> 00:08:29.072
+Your drone thinks that it's flying under the roof, and it's lying on the floor.
+
+00:08:30.057 --> 00:08:33.837
+So one of them is right in the long run, but it's nervous.
+
+00:08:34.542 --> 00:08:37.222
+The other one is calm, but it drifts away.
+
+00:08:38.007 --> 00:08:39.427
+Does that remind you of something?
+
+00:08:42.510 --> 00:08:44.990
+Of the gyro, and the star tracker.
+
+00:08:45.700 --> 00:08:48.400
+It's the same story, for the third time in this course.
+
+00:08:48.905 --> 00:08:52.985
+The fast sensor carries the estimate forward, and the slow one corrects it,
+
+00:08:52.985 --> 00:08:54.125
+a little bit at a time.
+
+00:08:54.725 --> 00:08:57.085
+And the tool for that is your Kalman filter.
+
+00:08:57.785 --> 00:09:00.745
+This time, it's a really small one, with only two numbers.
+
+00:09:01.345 --> 00:09:03.005
+The height, and the speed.
+
+00:09:03.650 --> 00:09:06.450
+And you already have the most important setting.
+
+00:09:06.855 --> 00:09:08.815
+How much does the eye dance?
+
+00:09:09.660 --> 00:09:12.760
+You've measured that at the beginning, in one quiet minute.
+
+00:09:13.220 --> 00:09:16.280
+So you don't have to guess how much the filter should trust it.
+
+00:09:17.037 --> 00:09:17.877
+Now the test.
+
+00:09:18.422 --> 00:09:22.182
+Take the drone in your hand, and move it up and down for one minute.
+
+00:09:22.872 --> 00:09:25.112
+Then look at the speed from the filter.
+
+00:09:25.807 --> 00:09:26.787
+What must it not do?
+
+00:09:29.967 --> 00:09:31.267
+It must not come too late.
+
+00:09:31.902 --> 00:09:36.502
+Compare it with the speed that you calculate from the height, that nervous line.
+
+00:09:37.102 --> 00:09:39.382
+Your smooth line should run through the middle of it.
+
+00:09:39.907 --> 00:09:42.247
+If it runs behind, your filter is asleep.
+
+00:09:42.842 --> 00:09:47.362
+And a drone that learns too late that it's falling, lands hard.
+
+00:09:48.450 --> 00:09:50.725
+The eye knows the height, but it's nervous.
+
+00:09:51.230 --> 00:09:53.630
+The accelerometer is calm, but it drifts.
+
+00:09:54.385 --> 00:09:58.965
+A small Kalman filter makes one good height and one good speed out of both.
+
+00:09:59.640 --> 00:10:01.040
+And it must not be late.
+
+00:10:03.038 --> 00:10:06.098
+Before the drone flies, it flies at your desk.
+
+00:10:06.638 --> 00:10:08.538
+You write a very small world.
+
+00:10:08.998 --> 00:10:10.738
+It only has up and down.
+
+00:10:11.278 --> 00:10:17.578
+Thrust pushes up, gravity pulls down, and the motor reacts a bit too slowly,
+
+00:10:17.958 --> 00:10:19.638
+as you've measured it on the hinge.
+
+00:10:20.373 --> 00:10:23.113
+And you don't make this world too friendly.
+
+00:10:23.743 --> 00:10:26.583
+The eye dances, just as much as the real one.
+
+00:10:27.168 --> 00:10:29.768
+And the thrust is wrong by up to five percent.
+
+00:10:30.343 --> 00:10:33.903
+Because the battery gets weaker, or because your model isn't quite right.
+
+00:10:34.583 --> 00:10:37.143
+Five percent, that doesn't sound like much.
+
+00:10:37.728 --> 00:10:40.768
+Let's say that your drone wants to stand in the air,
+
+00:10:41.388 --> 00:10:43.728
+and it gets five percent too little.
+
+00:10:44.533 --> 00:10:45.973
+Nobody corrects it.
+
+00:10:46.613 --> 00:10:47.293
+What happens?
+
+00:10:50.420 --> 00:10:51.060
+It sinks.
+
+00:10:51.725 --> 00:10:54.365
+Slowly at first, then faster and faster.
+
+00:10:55.005 --> 00:10:59.085
+From one metre and twenty, it's on the floor after a bit more than two seconds.
+
+00:10:59.745 --> 00:11:02.065
+So thrust alone cannot hold a height.
+
+00:11:02.545 --> 00:11:03.945
+Not even a very good guess.
+
+00:11:04.633 --> 00:11:06.093
+Then you let the computer land.
+
+00:11:06.548 --> 00:11:08.608
+Not once, but a hundred times.
+
+00:11:09.273 --> 00:11:12.633
+Each time with a different error, thrown with the dice.
+
+00:11:13.333 --> 00:11:14.373
+And the rule is hard.
+
+00:11:14.878 --> 00:11:19.898
+All hundred of them have to touch down with less than thirty centimetres per second.
+
+00:11:20.568 --> 00:11:21.808
+Not ninety nine.
+
+00:11:22.627 --> 00:11:26.227
+Suppose that ninety eight are good, and two are too fast.
+
+00:11:26.827 --> 00:11:29.567
+Would you say, bad luck, and go and fly?
+
+00:11:32.867 --> 00:11:35.287
+Those two are the most valuable ones that you have.
+
+00:11:35.852 --> 00:11:39.852
+You know their dice, so you can play them again, as often as you like.
+
+00:11:40.472 --> 00:11:42.252
+You look at what was special about them.
+
+00:11:43.057 --> 00:11:46.057
+At the desk, that costs you an evening.
+
+00:11:46.707 --> 00:11:49.747
+In the air, it costs you a propeller, and you wouldn't even know why.
+
+00:11:50.750 --> 00:11:51.970
+And here's one good habit.
+
+00:11:52.530 --> 00:11:56.990
+The code that flies at the desk should be the same code that flies in the drone.
+
+00:11:57.570 --> 00:11:58.410
+Not a similar one.
+
+00:11:59.010 --> 00:12:00.290
+The same file, if you can.
+
+00:12:01.055 --> 00:12:03.355
+Otherwise, you've only tested its cousin.
+
+00:12:04.568 --> 00:12:07.008
+A small world with one direction is enough.
+
+00:12:07.678 --> 00:12:11.338
+Make it as unfriendly as the real one, and land a hundred times.
+
+00:12:11.978 --> 00:12:14.438
+When all hundred are soft, you may go outside.
+
+00:12:14.868 --> 00:12:16.168
+So, to the string.
+
+00:12:18.186 --> 00:12:19.666
+Now the propellers go on.
+
+00:12:20.266 --> 00:12:23.326
+The drone hangs on its string, over something soft and bright.
+
+00:12:23.911 --> 00:12:27.011
+Around it, there are three metres of free space in each direction,
+
+00:12:27.111 --> 00:12:28.431
+and nobody is inside.
+
+00:12:28.856 --> 00:12:30.236
+You've tested the kill switch.
+
+00:12:30.821 --> 00:12:34.521
+And before that, without propellers, you've tested three more things.
+
+00:12:35.166 --> 00:12:36.721
+The first one is the ceiling.
+
+00:12:37.321 --> 00:12:42.161
+If the drone climbs above one metre and fifty, it stops all its plans,
+
+00:12:42.161 --> 00:12:43.261
+and comes down gently.
+
+00:12:43.996 --> 00:12:45.456
+The second one is for the eye.
+
+00:12:46.176 --> 00:12:49.876
+If it's silent for a tenth of a second, the drone does the same.
+
+00:12:50.376 --> 00:12:52.456
+You've tested that by covering the sensor.
+
+00:12:53.250 --> 00:12:57.210
+The third one is a limit for sinking, and you know it from the second video.
+
+00:12:57.890 --> 00:12:59.790
+The drone comes down too fast.
+
+00:13:00.370 --> 00:13:04.070
+Something in you calls, danger, turn it off!
+
+00:13:04.910 --> 00:13:05.790
+Is that a good idea?
+
+00:13:09.088 --> 00:13:09.248
+No.
+
+00:13:09.968 --> 00:13:13.228
+If it's falling too fast, it needs more thrust, and not less.
+
+00:13:13.758 --> 00:13:18.238
+Turning off is right when somebody is in danger, or when the drone has lost control.
+
+00:13:18.778 --> 00:13:22.658
+But a drone that just sinks too quickly doesn't get better without motors.
+
+00:13:23.178 --> 00:13:27.138
+From eighty centimetres, it would hit the floor with four metres per second.
+
+00:13:27.793 --> 00:13:29.333
+Now comes the loop itself.
+
+00:13:29.858 --> 00:13:32.858
+You already know what thrust it needs to float, roughly.
+
+00:13:33.593 --> 00:13:34.793
+That's your starting value.
+
+00:13:35.473 --> 00:13:39.513
+And on top of it, there's a controller, which looks at the height and at the speed.
+
+00:13:40.213 --> 00:13:42.353
+A bit too low, a bit more thrust.
+
+00:13:42.993 --> 00:13:45.033
+Already on the way up, a bit less.
+
+00:13:45.786 --> 00:13:48.126
+And the integral part is important here.
+
+00:13:48.841 --> 00:13:53.181
+During the flight, the battery gets empty, and the same command gives less thrust.
+
+00:13:53.636 --> 00:13:56.956
+So the right starting value moves away under your feet.
+
+00:13:57.566 --> 00:14:00.386
+The integral part follows it, quietly.
+
+00:14:01.116 --> 00:14:03.391
+Before you start, the drone sits on the floor,
+
+00:14:03.831 --> 00:14:06.431
+and the target is eighty centimetres above it.
+
+00:14:06.946 --> 00:14:08.326
+The motors are still slow.
+
+00:14:08.986 --> 00:14:12.026
+What does the integral part do during this time?
+
+00:14:15.066 --> 00:14:15.846
+It adds up.
+
+00:14:16.356 --> 00:14:17.096
+More and more.
+
+00:14:17.686 --> 00:14:20.546
+And when the drone finally takes off, it shoots up,
+
+00:14:20.906 --> 00:14:22.906
+because all of that has to come out again.
+
+00:14:23.386 --> 00:14:24.566
+You know this from the lecture.
+
+00:14:25.056 --> 00:14:26.176
+It's called windup.
+
+00:14:26.616 --> 00:14:29.376
+So you only let it add up when the drone is really in the air.
+
+00:14:30.241 --> 00:14:31.941
+Or you limit it.
+
+00:14:32.620 --> 00:14:33.960
+And then it stands.
+
+00:14:34.655 --> 00:14:38.395
+Eighty centimetres above the floor, for half a minute.
+
+00:14:39.115 --> 00:14:43.095
+On average, it should be less than five centimetres away from its height.
+
+00:14:43.745 --> 00:14:47.725
+And if you order one metre, it should be there in less than three seconds.
+
+00:14:48.395 --> 00:14:51.315
+It's a strange feeling, when you see that for the first time.
+
+00:14:52.010 --> 00:14:53.190
+Nobody is holding it.
+
+00:14:54.216 --> 00:14:57.091
+Hover thrust as a start, and a controller on top of it.
+
+00:14:57.546 --> 00:15:01.866
+The integral part follows the empty battery, but it must not add up on the floor.
+
+00:15:02.631 --> 00:15:06.271
+And if it sinks too fast, it needs more thrust, and never less.
+
+00:15:08.267 --> 00:15:10.267
+And now, your law from the lecture.
+
+00:15:10.987 --> 00:15:12.987
+The drone stands at one metre and twenty.
+
+00:15:13.487 --> 00:15:16.507
+The target is five centimetres above the floor, and there,
+
+00:15:16.687 --> 00:15:19.627
+it should still sink with ten centimetres per second.
+
+00:15:20.267 --> 00:15:21.927
+And you give it six seconds for that.
+
+00:15:22.534 --> 00:15:24.549
+You remember how the law thinks.
+
+00:15:25.059 --> 00:15:28.719
+It asks, where would I end up if I did nothing from now on?
+
+00:15:29.494 --> 00:15:31.814
+How far away is that from the target?
+
+00:15:32.569 --> 00:15:33.989
+And how wrong would my speed be?
+
+00:15:34.929 --> 00:15:37.869
+Out of these two misses, it calculates the push.
+
+00:15:38.749 --> 00:15:41.689
+And it asks again, fifty times per second.
+
+00:15:42.450 --> 00:15:44.745
+Here's a trap that sounds very small.
+
+00:15:45.435 --> 00:15:47.475
+Your law gives you an acceleration.
+
+00:15:48.075 --> 00:15:52.035
+And your controller for hovering already has a thrust that balances gravity.
+
+00:15:52.695 --> 00:15:53.475
+Do you add the two?
+
+00:15:56.700 --> 00:15:58.435
+It depends on what's inside.
+
+00:15:58.885 --> 00:16:02.965
+If your law already knows about gravity, then its answer is the whole push,
+
+00:16:03.245 --> 00:16:04.265
+with the gravity in it.
+
+00:16:04.885 --> 00:16:07.645
+If you add the gravity again, you give twice as much.
+
+00:16:08.390 --> 00:16:11.430
+Then your drone doesn't land, it takes off like a rocket.
+
+00:16:12.040 --> 00:16:15.200
+So ask yourself before each flight, who pays for gravity?
+
+00:16:16.255 --> 00:16:17.435
+Exactly one of them.
+
+00:16:18.217 --> 00:16:21.247
+How strong is this push, compared with hovering?
+
+00:16:22.307 --> 00:16:24.627
+Six seconds for a bit more than one metre.
+
+00:16:25.287 --> 00:16:25.967
+Take a guess.
+
+00:16:29.100 --> 00:16:30.450
+You'd hardly notice it.
+
+00:16:31.080 --> 00:16:35.060
+At the beginning, the thrust is less than two percent below hovering.
+
+00:16:35.720 --> 00:16:38.420
+At the end, it's one percent above.
+
+00:16:39.240 --> 00:16:43.580
+The drone never sinks faster than twenty seven centimetres per second.
+
+00:16:44.140 --> 00:16:45.980
+That's a landing for a sleeping cat.
+
+00:16:46.615 --> 00:16:49.135
+If you only give it two seconds, it has to work.
+
+00:16:49.595 --> 00:16:54.135
+Then the thrust begins at eighty three percent, and it sinks three times as fast.
+
+00:16:54.790 --> 00:16:57.070
+So the time is your knob.
+
+00:16:57.740 --> 00:17:01.400
+A short time is bold, and a long time is gentle.
+
+00:17:02.217 --> 00:17:04.752
+But now think of the five percent from before.
+
+00:17:05.327 --> 00:17:09.427
+The law wants to take away two percent, and your motors are wrong by five.
+
+00:17:09.892 --> 00:17:11.952
+What does that do to our gentle landing?
+
+00:17:15.020 --> 00:17:18.460
+I've calculated it, with a drone that uses only the law.
+
+00:17:19.180 --> 00:17:22.800
+With five percent too little, it's on the floor after less than three seconds,
+
+00:17:22.880 --> 00:17:23.720
+not after six.
+
+00:17:24.410 --> 00:17:27.290
+And it hits it with more than half a metre per second.
+
+00:17:27.880 --> 00:17:30.440
+The law does calculate again and again.
+
+00:17:31.050 --> 00:17:33.890
+But as long as there's a lot of time left, it's patient,
+
+00:17:33.910 --> 00:17:35.230
+and it corrects only a little.
+
+00:17:35.882 --> 00:17:38.602
+So the lab lets both of them work together.
+
+00:17:39.197 --> 00:17:42.817
+The law draws the path, and says how much push it should need.
+
+00:17:43.432 --> 00:17:45.732
+And your controller for the height stays switched on,
+
+00:17:46.052 --> 00:17:47.732
+and holds the drone on this path.
+
+00:17:48.327 --> 00:17:49.347
+One makes the plan.
+
+00:17:49.897 --> 00:17:52.137
+The other one takes care that it comes true.
+
+00:17:52.834 --> 00:17:55.849
+And when half a second is left, you stop asking the law.
+
+00:17:56.549 --> 00:18:00.849
+You remember, there's the time to go in the fraction, and it's getting tiny.
+
+00:18:01.509 --> 00:18:05.349
+Now each dance of the eye would become a kick for the motors.
+
+00:18:05.889 --> 00:18:10.529
+So you hold the last answer, and you hand over to the simple helper.
+
+00:18:11.309 --> 00:18:14.069
+Slowly down, always with the same speed.
+
+00:18:14.934 --> 00:18:15.894
+Just like on the Moon.
+
+00:18:16.950 --> 00:18:21.010
+The law draws the path, and the controller holds the drone on it.
+
+00:18:21.605 --> 00:18:23.405
+Count gravity exactly once.
+
+00:18:23.985 --> 00:18:27.785
+And half a second before the end, a simple, slow descent takes over.
+
+00:18:29.860 --> 00:18:31.800
+Now the drone is almost down.
+
+00:18:32.405 --> 00:18:35.085
+Eight centimetres, seven, six.
+
+00:18:35.800 --> 00:18:38.120
+And exactly now, its eye goes blind.
+
+00:18:38.950 --> 00:18:41.130
+That's the number that I asked you to remember.
+
+00:18:41.916 --> 00:18:44.316
+And you've built in a safety rule.
+
+00:18:45.006 --> 00:18:47.886
+No measurement for a tenth of a second, that's a fault.
+
+00:18:48.451 --> 00:18:51.351
+What's your drone going to do, in the middle of a perfect landing?
+
+00:18:54.425 --> 00:18:56.245
+It'll report a fault.
+
+00:18:56.920 --> 00:18:59.340
+So your code has to know the difference.
+
+00:19:00.195 --> 00:19:02.635
+A blind eye at one metre is a problem.
+
+00:19:03.305 --> 00:19:06.985
+A blind eye just above the floor, during the landing, that's expected.
+
+00:19:07.590 --> 00:19:12.070
+You should plan this before the flight, and not find it out during the flight.
+
+00:19:12.600 --> 00:19:16.020
+And how does it know its height during these last centimetres?
+
+00:19:17.030 --> 00:19:20.370
+Your filter can go on for a moment with the accelerometer alone.
+
+00:19:20.995 --> 00:19:22.795
+That's good enough for a short time.
+
+00:19:23.440 --> 00:19:26.120
+And your slow descent doesn't even need to know the height.
+
+00:19:26.770 --> 00:19:29.910
+It only goes down, until something says, I'm here.
+
+00:19:30.650 --> 00:19:32.390
+But what says, I'm here?
+
+00:19:33.175 --> 00:19:35.755
+How does a drone notice that it's standing on the floor?
+
+00:19:36.705 --> 00:19:39.385
+Think about what changes, and what it can feel.
+
+00:19:42.466 --> 00:19:45.496
+You give the order to sink, and it doesn't sink any more.
+
+00:19:46.216 --> 00:19:48.756
+The thrust is low, and the speed is zero.
+
+00:19:49.516 --> 00:19:51.696
+Or you see the small bump in the accelerometer.
+
+00:19:52.351 --> 00:19:56.171
+The software P X four does it in several steps.
+
+00:19:56.816 --> 00:19:59.496
+First, it says, there's ground contact.
+
+00:20:00.041 --> 00:20:01.381
+Then, maybe landed.
+
+00:20:01.981 --> 00:20:03.461
+And only then, landed.
+
+00:20:03.961 --> 00:20:05.861
+Each step has to hold for a moment.
+
+00:20:06.680 --> 00:20:07.620
+Why so careful?
+
+00:20:08.770 --> 00:20:11.150
+What's the worst thing that could happen here?
+
+00:20:14.333 --> 00:20:17.398
+That it believes it has landed, and it's still in the air.
+
+00:20:18.098 --> 00:20:19.758
+Then it turns off the motors.
+
+00:20:20.423 --> 00:20:23.463
+The guide of P X four warns about exactly that.
+
+00:20:24.063 --> 00:20:26.083
+If the value for the hover thrust is wrong,
+
+00:20:26.503 --> 00:20:30.523
+the drone can believe in the middle of the air that it's on the ground.
+
+00:20:31.071 --> 00:20:32.671
+And the other way round is bad, too.
+
+00:20:33.431 --> 00:20:38.771
+If it notices the floor too late, it stands there with running propellers, it hops,
+
+00:20:39.111 --> 00:20:39.971
+and it tips over.
+
+00:20:40.511 --> 00:20:43.951
+So one mistake costs you a fall, and the other one a propeller.
+
+00:20:44.651 --> 00:20:48.311
+You have to look for a good place in between, with your own logs.
+
+00:20:49.000 --> 00:20:50.375
+And how soft is soft?
+
+00:20:51.140 --> 00:20:53.500
+Your limit is thirty centimetres per second.
+
+00:20:54.055 --> 00:20:56.855
+Do you want to know what that feels like?
+
+00:20:57.780 --> 00:21:00.820
+Lift your drone by half a centimetre, and let it fall.
+
+00:21:01.410 --> 00:21:01.990
+That's all.
+
+00:21:02.425 --> 00:21:04.085
+That's how gently it should land.
+
+00:21:04.550 --> 00:21:08.810
+Five times in a row, without a hop, and with the motors off within one second.
+
+00:21:09.816 --> 00:21:13.386
+The last centimetres are blind, and that belongs to the plan.
+
+00:21:14.041 --> 00:21:18.801
+The floor is found by several signs, and each one has to hold for a moment.
+
+00:21:19.456 --> 00:21:22.616
+Too early means a fall, and too late means a hop.
+
+00:21:24.600 --> 00:21:28.120
+Let's go back up once more, and look at the whole way.
+
+00:21:28.900 --> 00:21:32.260
+There's an eye that looks down, and it likes bright floors.
+
+00:21:32.945 --> 00:21:36.325
+There's the attitude, which turns a distance into a height.
+
+00:21:36.945 --> 00:21:40.545
+And there's a small filter, which makes a calm speed out of two sensors.
+
+00:21:41.220 --> 00:21:43.440
+At the desk, you've landed a hundred times.
+
+00:21:44.140 --> 00:21:47.080
+Then the drone stood in the air, on its string.
+
+00:21:47.715 --> 00:21:51.315
+And then your law drew a path, and your controller held it there.
+
+00:21:51.980 --> 00:21:54.320
+Gravity was counted once, and not twice.
+
+00:21:55.020 --> 00:21:59.200
+And now you know why the lander on the Moon let go of its clever law.
+
+00:21:59.920 --> 00:22:02.780
+Close to the ground, there's too little time left to be clever.
+
+00:22:03.460 --> 00:22:06.680
+You need something simple there, that cannot get nervous.
+
+00:22:07.523 --> 00:22:08.903
+Now it's your turn.
+
+00:22:09.533 --> 00:22:13.193
+The lab needs three to four sessions, of two to three hours each.
+
+00:22:13.788 --> 00:22:15.628
+Change only one thing per flight.
+
+00:22:16.148 --> 00:22:20.468
+And at the end, put the landing from your desk next to the one from the drone,
+
+00:22:21.008 --> 00:22:23.448
+and ask yourself what the model has missed.
+
+00:22:24.303 --> 00:22:26.783
+The next video is the last one of this series.
+
+00:22:27.333 --> 00:22:29.453
+Then the drone does everything by itself.
+
+00:22:30.088 --> 00:22:35.048
+It takes off, it hovers, and it lands, and you only keep your finger on the switch.
+
+00:22:35.643 --> 00:22:36.823
+I'm looking forward to it.
+
+00:22:37.528 --> 00:22:38.028
+See you there.

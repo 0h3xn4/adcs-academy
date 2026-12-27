@@ -1,0 +1,1288 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.350
+Three researchers put a phone on a table.
+
+00:00:02.950 --> 00:00:03.990
+It just lies there.
+
+00:00:04.640 --> 00:00:05.740
+Nobody touches it.
+
+00:00:06.305 --> 00:00:10.785
+Inside the phone, there's a motion sensor, like the one on our drone.
+
+00:00:11.410 --> 00:00:13.770
+And they ask a computer a simple question.
+
+00:00:14.410 --> 00:00:17.870
+Listen to this sensor, and tell me where the phone is.
+
+00:00:18.587 --> 00:00:20.927
+After ten seconds, the computer has its answer.
+
+00:00:21.552 --> 00:00:23.632
+The phone has turned by a few degrees.
+
+00:00:24.287 --> 00:00:26.227
+And it has moved by several metres.
+
+00:00:27.067 --> 00:00:29.087
+In truth, it's still lying on the table.
+
+00:00:29.788 --> 00:00:30.948
+Nothing was broken there.
+
+00:00:31.548 --> 00:00:36.748
+That's just what happens when you add up small errors, a hundred times per second,
+
+00:00:37.088 --> 00:00:38.348
+or a thousand times.
+
+00:00:38.903 --> 00:00:42.683
+So if you want to use such a sensor, you have to know it very well.
+
+00:00:43.203 --> 00:00:46.503
+And the first thing that you have to know is, when did it say that?
+
+00:00:47.043 --> 00:00:48.643
+This is the first drone lab.
+
+00:00:49.363 --> 00:00:50.803
+It belongs to Module three.
+
+00:00:51.618 --> 00:00:55.058
+In this lab, nothing flies, and nothing even turns.
+
+00:00:55.738 --> 00:00:57.758
+You build one single line.
+
+00:00:58.238 --> 00:01:01.998
+From the sensor, through your own code, through a cable,
+
+00:01:02.478 --> 00:01:04.058
+into a file on your computer.
+
+00:01:04.718 --> 00:01:08.198
+And you'll use this line until the very end of the course.
+
+00:01:10.220 --> 00:01:12.380
+It's also the safest lab of all.
+
+00:01:12.830 --> 00:01:16.110
+You need the small board, and a U S B cable.
+
+00:01:16.680 --> 00:01:19.580
+No battery, no motor, no propeller.
+
+00:01:20.150 --> 00:01:25.050
+So you can sit down with a cup of tea, and make as many mistakes as you like.
+
+00:01:25.666 --> 00:01:28.196
+You write the code yourself, in the language C.
+
+00:01:28.946 --> 00:01:31.466
+I won't show you any code in this video,
+
+00:01:31.966 --> 00:01:34.166
+and I won't tell you which register to write.
+
+00:01:34.811 --> 00:01:37.451
+That's your work, and the datasheet will tell you.
+
+00:01:38.371 --> 00:01:40.211
+What I'll do is show you the map.
+
+00:01:40.951 --> 00:01:44.911
+What comes first, why it's there, and where people fall into a hole.
+
+00:01:46.917 --> 00:01:49.912
+By the end, you'll know the whole path of one measurement.
+
+00:01:50.497 --> 00:01:54.177
+You'll know what an interrupt is, and why every number needs a time.
+
+00:01:54.792 --> 00:01:57.732
+You'll know how a file can prove that nothing was lost.
+
+00:01:58.382 --> 00:02:01.682
+And you'll know how to find out which way your sensor is mounted.
+
+00:02:03.672 --> 00:02:07.532
+Let's begin with the clock, because everything in this lab turns around it.
+
+00:02:08.167 --> 00:02:11.347
+Imagine that you sit in a car, and you cannot see out.
+
+00:02:11.977 --> 00:02:13.377
+You can only see the speed.
+
+00:02:13.877 --> 00:02:16.597
+Every now and then, somebody calls out a number.
+
+00:02:17.317 --> 00:02:17.717
+Fifty.
+
+00:02:18.307 --> 00:02:18.747
+Fifty.
+
+00:02:19.247 --> 00:02:19.547
+Eighty.
+
+00:02:20.350 --> 00:02:22.505
+How far have you travelled?
+
+00:02:25.600 --> 00:02:26.310
+You cannot say.
+
+00:02:26.930 --> 00:02:29.950
+You know how fast you were, but nobody told you how long.
+
+00:02:30.520 --> 00:02:33.540
+Fifty for one minute is something else than fifty for one hour.
+
+00:02:34.180 --> 00:02:36.220
+A speed without a time is worth nothing.
+
+00:02:36.833 --> 00:02:37.948
+It's the same with a gyro.
+
+00:02:38.448 --> 00:02:40.588
+It gives you a rate, so a turning speed.
+
+00:02:41.088 --> 00:02:42.328
+What you want is an angle.
+
+00:02:42.853 --> 00:02:45.973
+So you multiply the rate by the time between two samples,
+
+00:02:46.473 --> 00:02:48.393
+and you add up all the small pieces.
+
+00:02:48.973 --> 00:02:51.393
+If the time is wrong, the angle is wrong.
+
+00:02:52.030 --> 00:02:53.350
+Let's put numbers on it.
+
+00:02:53.820 --> 00:02:56.600
+The drone turns with three hundred degrees per second.
+
+00:02:57.235 --> 00:03:00.375
+That's a quick move, but it's normal for a drone.
+
+00:03:01.025 --> 00:03:03.665
+Your code believes that one millisecond has gone by.
+
+00:03:04.385 --> 00:03:05.785
+But in truth, it was two.
+
+00:03:06.585 --> 00:03:09.385
+Then you've just lost zero point three degrees.
+
+00:03:10.255 --> 00:03:11.835
+Zero point three degrees.
+
+00:03:12.505 --> 00:03:13.505
+That doesn't sound bad.
+
+00:03:14.000 --> 00:03:14.840
+Why should you care?
+
+00:03:17.900 --> 00:03:20.505
+Because it happens again, and again.
+
+00:03:21.125 --> 00:03:24.665
+If one sample in ten gets lost, and nobody notices it,
+
+00:03:24.925 --> 00:03:28.005
+then every turn is measured ten percent too small.
+
+00:03:28.650 --> 00:03:32.170
+You turn by ninety degrees, and your drone believes in eighty one.
+
+00:03:32.820 --> 00:03:36.680
+And no filter in the world can guess that this was a mistake of the clock.
+
+00:03:37.700 --> 00:03:38.840
+A gyro gives you a speed.
+
+00:03:39.400 --> 00:03:42.100
+Only together with a good time does it become an angle.
+
+00:03:42.655 --> 00:03:47.675
+So every sample needs its own time, and no sample may get lost without a trace.
+
+00:03:49.696 --> 00:03:50.956
+Now let's walk through the lab.
+
+00:03:51.641 --> 00:03:54.681
+The first step has nothing to do with the sensor.
+
+00:03:55.436 --> 00:03:58.556
+You make a small light blink, once per second.
+
+00:03:59.350 --> 00:04:00.140
+Is that a joke?
+
+00:04:01.135 --> 00:04:04.615
+You want to land a drone, and you begin with a blinking light?
+
+00:04:07.766 --> 00:04:08.736
+It isn't a joke.
+
+00:04:09.281 --> 00:04:12.281
+Think about what has to work before this light can blink.
+
+00:04:12.791 --> 00:04:15.071
+The compiler makes code for this chip.
+
+00:04:15.531 --> 00:04:17.411
+The code finds its way through the cable.
+
+00:04:17.941 --> 00:04:20.421
+The chip starts, and it sets up its own clock.
+
+00:04:21.106 --> 00:04:23.026
+And you've found the right pin.
+
+00:04:23.756 --> 00:04:26.136
+If one of these is missing, it stays dark.
+
+00:04:26.743 --> 00:04:29.763
+So the light is a test of the whole workshop.
+
+00:04:30.403 --> 00:04:32.283
+And there's one condition.
+
+00:04:33.008 --> 00:04:35.868
+The blinking has to come from a timer in the hardware,
+
+00:04:36.088 --> 00:04:38.708
+and not from a loop that counts to a big number.
+
+00:04:39.318 --> 00:04:42.638
+The timer is a small clock on the chip that runs by itself.
+
+00:04:43.243 --> 00:04:45.663
+You'll need exactly this clock in a few minutes.
+
+00:04:46.366 --> 00:04:48.701
+How does the code get onto the chip?
+
+00:04:49.491 --> 00:04:52.871
+The chip has a small program inside that the factory put there.
+
+00:04:53.501 --> 00:04:55.901
+It can receive new code over U S B.
+
+00:04:56.906 --> 00:05:00.906
+To wake it up, you hold down a button on the board while you plug in the cable.
+
+00:05:01.486 --> 00:05:05.986
+So even if your own code is completely broken, you can always get back in.
+
+00:05:06.600 --> 00:05:07.995
+That should make you relaxed.
+
+00:05:08.635 --> 00:05:10.315
+But one thing comes before it.
+
+00:05:10.920 --> 00:05:14.020
+When you buy the board, there's already some software on it.
+
+00:05:14.660 --> 00:05:18.560
+Save it, or write down which version it is, before you load your own.
+
+00:05:19.165 --> 00:05:21.165
+Then you can always go back to the first day.
+
+00:05:22.016 --> 00:05:24.436
+The first blink is a big moment.
+
+00:05:25.021 --> 00:05:25.721
+Enjoy it.
+
+00:05:26.266 --> 00:05:28.286
+From now on, this chip does what you say.
+
+00:05:30.300 --> 00:05:31.605
+Now we talk to the sensor.
+
+00:05:32.100 --> 00:05:36.200
+The brain and the sensor sit on the same board, a few millimetres apart.
+
+00:05:36.635 --> 00:05:39.015
+Between them, there are four thin lines of copper.
+
+00:05:39.530 --> 00:05:41.370
+This connection is called S P I.
+
+00:05:42.167 --> 00:05:45.697
+You can imagine it like two people at a table with a metronome.
+
+00:05:46.327 --> 00:05:47.747
+The brain beats the time.
+
+00:05:48.527 --> 00:05:51.907
+With each beat, it pushes one bit over to the sensor.
+
+00:05:52.687 --> 00:05:56.487
+And with the same beat, the sensor pushes one bit back.
+
+00:05:57.147 --> 00:06:02.427
+Nobody can talk too fast, because there's only one beat, and both hear it.
+
+00:06:03.267 --> 00:06:06.507
+The fourth line is there to say, now I mean you.
+
+00:06:07.267 --> 00:06:13.187
+Inside the sensor, there's a long list of small boxes, and each box has a number.
+
+00:06:13.807 --> 00:06:15.067
+They're called registers.
+
+00:06:15.647 --> 00:06:17.927
+In some, you write what the sensor should do.
+
+00:06:18.547 --> 00:06:21.047
+In others, you read what it has measured.
+
+00:06:21.627 --> 00:06:24.427
+The datasheet is the list of all these boxes.
+
+00:06:25.275 --> 00:06:28.275
+What's the first thing that you say to somebody you've never met?
+
+00:06:31.405 --> 00:06:33.065
+You ask for the name.
+
+00:06:33.725 --> 00:06:34.665
+And that's possible here.
+
+00:06:35.230 --> 00:06:37.490
+There's one box that always holds the same number.
+
+00:06:38.025 --> 00:06:39.545
+It's called, who am I.
+
+00:06:40.255 --> 00:06:42.455
+No joke, that's its name in the datasheet.
+
+00:06:42.945 --> 00:06:46.245
+You read this box, and you compare it with the number that should be in there.
+
+00:06:47.035 --> 00:06:49.355
+This small question is worth more than it looks.
+
+00:06:49.880 --> 00:06:53.940
+If the right number comes back, then the wires are right, the beat is right,
+
+00:06:54.300 --> 00:06:55.780
+and you're talking to the right chip.
+
+00:06:56.400 --> 00:07:03.300
+If you get only zeros, or only ones, then usually nobody has answered at all.
+
+00:07:03.900 --> 00:07:06.800
+And what does your code do if the name is wrong?
+
+00:07:07.600 --> 00:07:08.260
+It stops.
+
+00:07:08.840 --> 00:07:11.860
+It doesn't try to go on, and it doesn't hope.
+
+00:07:12.540 --> 00:07:16.980
+It shows an error with the light, a pattern that you can see from the other
+
+00:07:16.980 --> 00:07:17.900
+side of the room.
+
+00:07:18.680 --> 00:07:22.860
+A drone that isn't sure about its own sensor must never start.
+
+00:07:23.500 --> 00:07:25.140
+Then comes one more test.
+
+00:07:25.600 --> 00:07:29.120
+You write a number into one of the boxes, and you read it back.
+
+00:07:29.960 --> 00:07:30.720
+Is it still there?
+
+00:07:31.760 --> 00:07:32.100
+Good.
+
+00:07:32.840 --> 00:07:35.500
+Now you know that the sensor doesn't only talk.
+
+00:07:36.010 --> 00:07:37.170
+It also listens.
+
+00:07:38.250 --> 00:07:39.845
+First ask for the name.
+
+00:07:40.310 --> 00:07:42.750
+If the answer is wrong, stop, and show it.
+
+00:07:43.235 --> 00:07:45.415
+Then write something, and read it back.
+
+00:07:47.400 --> 00:07:50.105
+The sensor is awake, but it doesn't know what you want.
+
+00:07:50.735 --> 00:07:52.795
+So now you tell it three things.
+
+00:07:53.500 --> 00:07:54.700
+How often should it measure?
+
+00:07:55.555 --> 00:07:56.955
+How wide should its scale be?
+
+00:07:58.030 --> 00:07:59.770
+And how much should it smooth?
+
+00:08:00.433 --> 00:08:01.868
+The first one is easy.
+
+00:08:02.563 --> 00:08:05.283
+We want one thousand measurements per second.
+
+00:08:05.938 --> 00:08:09.718
+This sensor can do it, for the gyro, and for the accelerometer.
+
+00:08:10.367 --> 00:08:12.122
+The second one is more interesting.
+
+00:08:12.722 --> 00:08:15.022
+The gyro can work with different scales.
+
+00:08:15.522 --> 00:08:20.222
+With the smallest one, it measures only up to about sixteen degrees per second.
+
+00:08:20.942 --> 00:08:23.482
+With the largest one, it goes up to two thousand.
+
+00:08:24.250 --> 00:08:26.665
+So why don't we always take the largest one?
+
+00:08:27.655 --> 00:08:29.295
+Then we're always safe.
+
+00:08:32.433 --> 00:08:36.408
+Because the number that comes out always has the same number of steps.
+
+00:08:37.088 --> 00:08:40.068
+Think of a ruler with one hundred lines on it.
+
+00:08:40.733 --> 00:08:44.593
+If the ruler is ten centimetres long, you can read a millimetre.
+
+00:08:45.283 --> 00:08:48.303
+If the same hundred lines are spread over ten metres,
+
+00:08:48.563 --> 00:08:50.863
+you can only read ten centimetres.
+
+00:08:51.583 --> 00:08:53.503
+A wide scale is a coarse scale.
+
+00:08:54.115 --> 00:08:55.555
+And if you take it too small?
+
+00:08:56.405 --> 00:09:00.745
+Then the drone makes a quick move, and the sensor hits the end of its scale.
+
+00:09:01.245 --> 00:09:06.965
+It says sixteen, sixteen, sixteen, and the drone is turning with three hundred.
+
+00:09:07.410 --> 00:09:10.550
+That's worse than coarse, because it looks like a real measurement.
+
+00:09:11.030 --> 00:09:13.990
+So you ask, how fast can my drone ever turn?
+
+00:09:14.755 --> 00:09:16.035
+And then you add some room.
+
+00:09:16.633 --> 00:09:19.253
+The third one is the filter inside the sensor.
+
+00:09:19.793 --> 00:09:24.693
+It smooths the signal, and that's nice, because the motors will shake the board.
+
+00:09:25.273 --> 00:09:27.593
+But every kind of smoothing takes time.
+
+00:09:28.233 --> 00:09:30.733
+A smooth signal is always a bit late.
+
+00:09:31.373 --> 00:09:35.733
+And you remember from the lectures on control what a delay does to a loop.
+
+00:09:36.383 --> 00:09:37.728
+So there isn't one right answer.
+
+00:09:38.228 --> 00:09:40.008
+There's a choice, and there's a reason.
+
+00:09:40.668 --> 00:09:42.568
+And that's exactly what the lab wants from you.
+
+00:09:43.128 --> 00:09:47.488
+Write down which setting you took, why, and where in the datasheet you found it.
+
+00:09:48.173 --> 00:09:50.913
+In three months, you'll be very glad that you did.
+
+00:09:52.017 --> 00:09:54.292
+How often, how wide, how smooth.
+
+00:09:54.862 --> 00:09:57.762
+A wide scale is coarse, a narrow scale can hit the wall,
+
+00:09:57.762 --> 00:09:59.362
+and a smooth signal comes late.
+
+00:10:01.376 --> 00:10:05.736
+So now the sensor has a new number for us, every millisecond.
+
+00:10:06.316 --> 00:10:08.136
+How do we get it at the right moment?
+
+00:10:08.700 --> 00:10:10.780
+Imagine that you're waiting for a parcel.
+
+00:10:11.355 --> 00:10:14.995
+You could go to the door every ten seconds, open it, and look.
+
+00:10:15.430 --> 00:10:18.970
+Then you'd get nothing else done, and you'd still be up to ten seconds late.
+
+00:10:19.485 --> 00:10:21.305
+Or you sit down and read a book.
+
+00:10:21.820 --> 00:10:23.940
+And when the parcel comes, the bell rings.
+
+00:10:24.615 --> 00:10:26.175
+Our chip has such a bell.
+
+00:10:26.695 --> 00:10:28.255
+It's called an interrupt.
+
+00:10:28.730 --> 00:10:32.490
+The sensor has one extra line, and when a new measurement is ready,
+
+00:10:32.850 --> 00:10:34.150
+it pulls on this line.
+
+00:10:34.600 --> 00:10:36.940
+The chip drops whatever it's doing.
+
+00:10:37.415 --> 00:10:39.235
+It runs a small piece of your code.
+
+00:10:39.875 --> 00:10:43.995
+And then it goes back to its book, exactly to the word where it stopped.
+
+00:10:44.566 --> 00:10:46.786
+But the bell isn't the same as opening the door.
+
+00:10:47.606 --> 00:10:49.886
+You have to stand up, and walk there.
+
+00:10:50.676 --> 00:10:53.696
+The chip needs a moment, too, before your code really begins.
+
+00:10:54.181 --> 00:10:55.681
+That's called the latency.
+
+00:10:56.421 --> 00:10:59.661
+And if it was just busy with something that cannot be interrupted,
+
+00:10:59.941 --> 00:11:01.041
+it takes a little longer.
+
+00:11:01.768 --> 00:11:04.248
+What do you do when you're at the door?
+
+00:11:05.413 --> 00:11:06.653
+There are two things to do.
+
+00:11:07.293 --> 00:11:10.263
+You look at the clock, and you write down the time.
+
+00:11:10.843 --> 00:11:15.923
+And you take the parcel, so you read all the values of the sensor, in one go.
+
+00:11:16.543 --> 00:11:19.163
+The lab tells you exactly in which order.
+
+00:11:20.043 --> 00:11:21.303
+The clock comes first.
+
+00:11:22.083 --> 00:11:24.678
+Why does it matter which one is first?
+
+00:11:27.753 --> 00:11:31.213
+I'll leave this one with you, because it's a question that you have to
+
+00:11:31.213 --> 00:11:32.353
+answer in your report.
+
+00:11:32.903 --> 00:11:36.083
+But the story with the parcel is good enough to find it.
+
+00:11:36.923 --> 00:11:41.403
+Play it through in both orders, and look at what's written on your piece of paper.
+
+00:11:42.066 --> 00:11:45.141
+For the clock, you take one of the timers of the chip.
+
+00:11:45.806 --> 00:11:49.146
+It counts one million steps per second, and it never stops.
+
+00:11:49.776 --> 00:11:54.276
+With a counter of thirty two bits, it runs for more than an hour before it starts
+
+00:11:54.236 --> 00:11:55.156
+again at zero.
+
+00:11:55.996 --> 00:11:59.776
+With sixteen bits, it would start again after sixty five milliseconds.
+
+00:12:00.416 --> 00:12:02.496
+That's why the lab asks for the long one.
+
+00:12:03.583 --> 00:12:05.593
+The sensor rings, and the chip comes.
+
+00:12:06.173 --> 00:12:09.153
+First you look at the clock, then you read all the values at once.
+
+00:12:09.813 --> 00:12:11.673
+And you keep the work at the door short.
+
+00:12:13.696 --> 00:12:18.196
+Now there's a measurement, with a time, in the memory of the chip.
+
+00:12:18.736 --> 00:12:21.136
+It has to go through the cable to your computer.
+
+00:12:21.671 --> 00:12:22.531
+That sounds simple.
+
+00:12:23.456 --> 00:12:26.296
+But let's ask what could go wrong on the way.
+
+00:12:27.000 --> 00:12:30.555
+You turn on the computer in the middle of the stream.
+
+00:12:31.275 --> 00:12:33.895
+Where does a measurement begin, and where does it end?
+
+00:12:34.850 --> 00:12:37.230
+It's only a river of bytes.
+
+00:12:37.995 --> 00:12:40.035
+Or one byte gets damaged.
+
+00:12:40.670 --> 00:12:42.490
+Or a whole measurement gets lost.
+
+00:12:42.950 --> 00:12:44.350
+You wouldn't see any of these.
+
+00:12:44.795 --> 00:12:46.695
+The numbers would just look a bit strange.
+
+00:12:47.366 --> 00:12:49.266
+So we don't just send the numbers.
+
+00:12:49.966 --> 00:12:52.026
+We put them into an envelope.
+
+00:12:52.721 --> 00:12:56.021
+In front, there are always the same few bytes, and they mean,
+
+00:12:56.601 --> 00:12:57.781
+here begins a new letter.
+
+00:12:58.641 --> 00:13:02.001
+Then comes a counter, that goes up by one with each letter.
+
+00:13:02.681 --> 00:13:03.481
+Then the time.
+
+00:13:04.081 --> 00:13:05.081
+Then the measurements.
+
+00:13:05.626 --> 00:13:07.506
+And at the end, there's a checksum.
+
+00:13:08.133 --> 00:13:09.953
+The checksum is an old trick.
+
+00:13:10.563 --> 00:13:14.803
+Take all the bytes of the letter, and calculate one number from them,
+
+00:13:15.203 --> 00:13:16.263
+by a fixed rule.
+
+00:13:16.913 --> 00:13:17.933
+Write it at the bottom.
+
+00:13:18.518 --> 00:13:20.978
+The receiver does the same calculation.
+
+00:13:21.608 --> 00:13:24.348
+If the two results are different, something changed on the way,
+
+00:13:24.868 --> 00:13:26.168
+and the letter goes into the bin.
+
+00:13:27.023 --> 00:13:29.563
+And what's the counter good for?
+
+00:13:30.698 --> 00:13:33.218
+Think of a book where one page is missing.
+
+00:13:36.310 --> 00:13:38.050
+You notice it by the page numbers.
+
+00:13:38.590 --> 00:13:40.930
+After page forty one comes page forty three.
+
+00:13:41.475 --> 00:13:43.615
+So the counter doesn't bring the lost letter back.
+
+00:13:44.265 --> 00:13:46.985
+But it tells you that there was one.
+
+00:13:47.710 --> 00:13:50.390
+And that's the difference between a file that you hope is good,
+
+00:13:50.770 --> 00:13:52.210
+and a file that can prove it.
+
+00:13:52.866 --> 00:13:53.941
+There's one more part.
+
+00:13:54.401 --> 00:13:57.941
+The bell rings every millisecond, but the cable is sometimes busy.
+
+00:13:58.486 --> 00:14:00.546
+So the letters go into a waiting line.
+
+00:14:01.101 --> 00:14:04.701
+New ones come in at the back, and the cable takes them from the front.
+
+00:14:05.196 --> 00:14:08.856
+When the end of the memory is reached, the line goes on at the beginning.
+
+00:14:09.356 --> 00:14:10.996
+So it's called a ring buffer.
+
+00:14:11.725 --> 00:14:14.445
+If the cable is busy for too long, the ring is full.
+
+00:14:15.185 --> 00:14:16.785
+And then something has to be thrown away.
+
+00:14:17.340 --> 00:14:18.880
+You cannot always prevent it.
+
+00:14:19.345 --> 00:14:20.485
+But you must count it.
+
+00:14:20.960 --> 00:14:25.660
+Once per second, the board sends a small report, so many letters were lost.
+
+00:14:26.110 --> 00:14:27.690
+The best number is zero.
+
+00:14:28.380 --> 00:14:31.120
+But an honest three is better than a silent zero.
+
+00:14:31.838 --> 00:14:34.838
+On the other side, there's a small program in Python.
+
+00:14:35.398 --> 00:14:39.178
+It finds the beginning of each letter, it checks the counter and the checksum,
+
+00:14:39.598 --> 00:14:42.518
+and it writes everything to a file, just as it came.
+
+00:14:43.118 --> 00:14:47.958
+Only later, in a second step, does it turn the raw numbers into radians per second.
+
+00:14:48.698 --> 00:14:52.998
+Then you can fix a mistake in the second step, and you don't have to measure again.
+
+00:14:54.070 --> 00:14:58.790
+Each letter has a beginning, a counter, a time, the data, and a checksum.
+
+00:14:59.375 --> 00:15:00.555
+You keep the raw file.
+
+00:15:01.255 --> 00:15:03.455
+And everything that gets lost is counted.
+
+00:15:05.467 --> 00:15:08.067
+The numbers arrive, and they look good.
+
+00:15:08.747 --> 00:15:11.127
+Now comes a question that sounds silly.
+
+00:15:11.882 --> 00:15:13.002
+Which way is forward?
+
+00:15:13.600 --> 00:15:16.275
+The sensor has its own three axes.
+
+00:15:16.940 --> 00:15:18.700
+They're drawn in the datasheet.
+
+00:15:19.365 --> 00:15:23.285
+But somebody has soldered the sensor onto the board in some direction,
+
+00:15:23.825 --> 00:15:25.565
+because it was practical for the wires.
+
+00:15:26.225 --> 00:15:28.185
+Then you've put the board into the drone.
+
+00:15:28.860 --> 00:15:33.060
+So the x of the sensor might point to the left, or to the back.
+
+00:15:33.700 --> 00:15:37.580
+So first, you decide how you name the directions of the drone.
+
+00:15:38.020 --> 00:15:40.820
+The course uses forward, right, and down.
+
+00:15:41.300 --> 00:15:43.400
+Then you find out how the sensor sits.
+
+00:15:44.090 --> 00:15:48.500
+And then you write it down as a matrix, the one that you know from Module one.
+
+00:15:49.175 --> 00:15:53.715
+It takes numbers from the axes of the sensor to the axes of the body.
+
+00:15:54.589 --> 00:15:57.709
+You've looked at the drawing, and you've made your matrix.
+
+00:15:58.419 --> 00:15:59.599
+Are you sure that it's right?
+
+00:16:02.667 --> 00:16:03.242
+You shouldn't be.
+
+00:16:03.987 --> 00:16:09.127
+It's very easy to get one sign wrong, and a wrong sign looks just as neat as
+
+00:16:09.127 --> 00:16:09.747
+a right one.
+
+00:16:10.417 --> 00:16:11.577
+So we ask nature.
+
+00:16:12.122 --> 00:16:16.262
+The board lies still on the table, and there's one thing that we know for sure.
+
+00:16:16.902 --> 00:16:18.402
+We know where up is.
+
+00:16:19.100 --> 00:16:19.890
+But be careful.
+
+00:16:20.470 --> 00:16:23.270
+What does an accelerometer feel, when it lies still?
+
+00:16:24.100 --> 00:16:26.800
+You'd think, nothing, because nothing moves.
+
+00:16:27.380 --> 00:16:29.680
+But it feels the push of the table, from below.
+
+00:16:30.640 --> 00:16:34.100
+It measures everything that acts on it, except gravity itself.
+
+00:16:34.515 --> 00:16:39.675
+So at rest, the arrow points up, and its length is about nine point eight.
+
+00:16:40.367 --> 00:16:41.407
+And now the test.
+
+00:16:41.902 --> 00:16:43.622
+You hold the board with the nose down.
+
+00:16:44.192 --> 00:16:45.892
+You hold it with the right side down.
+
+00:16:46.412 --> 00:16:47.912
+You turn it upside down.
+
+00:16:48.357 --> 00:16:53.277
+Before each one, you write on paper what you expect, which axis, and which sign.
+
+00:16:53.782 --> 00:16:54.942
+And only then do you look.
+
+00:16:55.670 --> 00:16:57.710
+It's important that you write it down first.
+
+00:16:58.350 --> 00:17:01.770
+If you look first, your head will quickly find a reason why this number is right.
+
+00:17:02.225 --> 00:17:03.525
+Everybody's head does that.
+
+00:17:04.584 --> 00:17:08.294
+The sensor has its own axes, and the drone has others.
+
+00:17:09.094 --> 00:17:10.474
+A matrix connects them.
+
+00:17:11.074 --> 00:17:15.094
+Test it with three tilts, and write down what you expect before you look.
+
+00:17:17.110 --> 00:17:18.930
+Now everything is ready for the exam.
+
+00:17:19.530 --> 00:17:23.490
+The board lies on the desk, and for ten minutes, nobody touches it.
+
+00:17:24.130 --> 00:17:27.890
+At one thousand per second, that's six hundred thousand measurements.
+
+00:17:28.566 --> 00:17:30.411
+First, look at the counter.
+
+00:17:31.041 --> 00:17:32.021
+How many are missing?
+
+00:17:33.041 --> 00:17:35.061
+The lab wants a clear answer.
+
+00:17:35.741 --> 00:17:36.121
+Zero.
+
+00:17:36.856 --> 00:17:37.436
+Not a few.
+
+00:17:38.476 --> 00:17:41.436
+And the ring was never full, not even once.
+
+00:17:42.188 --> 00:17:44.728
+Then, look at the time between two samples.
+
+00:17:45.408 --> 00:17:48.188
+It should be one thousand microseconds, each time.
+
+00:17:48.818 --> 00:17:50.158
+But it won't be exactly that.
+
+00:17:50.693 --> 00:17:54.413
+Sometimes it's nine hundred and ninety eight, sometimes one thousand and three.
+
+00:17:55.133 --> 00:17:56.833
+This trembling is called jitter.
+
+00:17:57.433 --> 00:18:00.053
+The lab allows a spread of five microseconds.
+
+00:18:00.895 --> 00:18:03.295
+Why do we make a picture of all these intervals?
+
+00:18:04.125 --> 00:18:05.265
+Isn't the average enough?
+
+00:18:08.473 --> 00:18:08.653
+No.
+
+00:18:09.448 --> 00:18:11.668
+Imagine that nearly all of them are perfect,
+
+00:18:11.868 --> 00:18:14.468
+but every hundredth one is three times too long.
+
+00:18:15.058 --> 00:18:17.058
+The average looks almost right.
+
+00:18:17.738 --> 00:18:22.198
+But in the picture, you see a second small hill, far away from the first one.
+
+00:18:22.698 --> 00:18:24.738
+And this hill tells you a story.
+
+00:18:25.338 --> 00:18:28.558
+Something blocks your chip, again and again.
+
+00:18:29.088 --> 00:18:30.368
+The average hides it.
+
+00:18:31.015 --> 00:18:33.795
+And then something strange will probably happen.
+
+00:18:34.360 --> 00:18:36.940
+You measure the rate, and you don't get one thousand.
+
+00:18:37.570 --> 00:18:40.410
+You get, let's say, one thousand and six.
+
+00:18:41.120 --> 00:18:42.060
+Did you make a mistake?
+
+00:18:42.875 --> 00:18:43.035
+No.
+
+00:18:43.565 --> 00:18:46.645
+The sensor has a clock of its own, and the chip has another one.
+
+00:18:47.200 --> 00:18:51.160
+The maker of the sensor says that its clock can be off by about one percent.
+
+00:18:51.771 --> 00:18:54.151
+One percent of ten minutes is six seconds.
+
+00:18:54.791 --> 00:18:58.791
+So the two clocks could disagree by six seconds after such a short time.
+
+00:18:59.266 --> 00:19:00.786
+Both are sure of themselves.
+
+00:19:01.656 --> 00:19:03.456
+And which one is right?
+
+00:19:06.553 --> 00:19:10.433
+That's one of the questions in your report, so I won't answer it.
+
+00:19:10.893 --> 00:19:12.833
+But the way to the answer is a nice one.
+
+00:19:13.348 --> 00:19:15.048
+What are the two clocks made of?
+
+00:19:15.908 --> 00:19:19.508
+And do you have a third one somewhere, that you trust more than both?
+
+00:19:20.583 --> 00:19:24.378
+Ten minutes, no lost sample, and a spread below five microseconds.
+
+00:19:25.048 --> 00:19:28.588
+Look at the picture of the intervals, and not only at the average.
+
+00:19:29.168 --> 00:19:31.288
+And expect that two clocks never agree.
+
+00:19:33.300 --> 00:19:35.900
+The same file has one more gift for you.
+
+00:19:36.545 --> 00:19:38.085
+The board didn't move.
+
+00:19:38.755 --> 00:19:40.195
+So we know the truth.
+
+00:19:40.855 --> 00:19:45.535
+Whatever the sensor says beyond that is an error, and we can look at it.
+
+00:19:46.167 --> 00:19:47.517
+The gyro should say zero.
+
+00:19:48.397 --> 00:19:48.997
+It doesn't.
+
+00:19:49.637 --> 00:19:53.447
+It trembles, and the middle of the trembling isn't zero either.
+
+00:19:54.147 --> 00:19:56.467
+The same thing happened with the phone at the beginning.
+
+00:19:57.047 --> 00:19:58.507
+The trembling is the noise.
+
+00:19:59.107 --> 00:20:00.947
+And the wrong middle is the bias.
+
+00:20:01.667 --> 00:20:03.047
+How large may this bias be?
+
+00:20:03.907 --> 00:20:07.427
+For our sensor, the maker allows about half a degree per second.
+
+00:20:07.852 --> 00:20:08.692
+That sounds small.
+
+00:20:09.202 --> 00:20:10.722
+Let's see what it does in one minute.
+
+00:20:11.367 --> 00:20:13.207
+Half a degree, times sixty.
+
+00:20:13.662 --> 00:20:15.002
+That's thirty degrees.
+
+00:20:15.702 --> 00:20:20.662
+After one minute on the table, your drone would believe that it's leaning by thirty
+
+00:20:20.622 --> 00:20:23.262
+degrees, and it hasn't moved at all.
+
+00:20:23.902 --> 00:20:25.382
+And that explains the phone, too.
+
+00:20:26.100 --> 00:20:28.675
+Then you look at the accelerometer.
+
+00:20:29.440 --> 00:20:33.360
+Take the average of all three axes, and calculate the length of this arrow.
+
+00:20:34.070 --> 00:20:37.030
+It should be close to nine point eight one.
+
+00:20:37.655 --> 00:20:41.795
+If one of the flat axes isn't zero, there are two possible reasons.
+
+00:20:42.430 --> 00:20:45.650
+The sensor has a bias, or your desk isn't level.
+
+00:20:46.405 --> 00:20:48.325
+From this one test, you cannot tell which.
+
+00:20:49.034 --> 00:20:50.799
+The lab allows two percent.
+
+00:20:51.299 --> 00:20:53.119
+You could ask, why not less?
+
+00:20:54.064 --> 00:20:55.924
+One reason is the Earth itself.
+
+00:20:56.414 --> 00:20:59.314
+It pulls with nine point seven eight at the equator,
+
+00:20:59.814 --> 00:21:02.254
+and with nine point eight three at the poles.
+
+00:21:02.779 --> 00:21:05.459
+So nine point eight one isn't a law of nature.
+
+00:21:06.229 --> 00:21:08.249
+It's a good number for the middle.
+
+00:21:09.160 --> 00:21:10.420
+Now you know the bias.
+
+00:21:11.140 --> 00:21:16.040
+So why don't you just subtract it, once and for all, and never think about it again?
+
+00:21:19.167 --> 00:21:20.027
+Because it changes.
+
+00:21:20.457 --> 00:21:22.777
+The researchers with the phone looked at that as well.
+
+00:21:23.512 --> 00:21:26.892
+They compared the first minute with the last minute of an hour,
+
+00:21:27.492 --> 00:21:28.892
+and the bias had moved.
+
+00:21:29.482 --> 00:21:30.122
+Not by much.
+
+00:21:31.047 --> 00:21:33.547
+But it had moved, with nobody touching anything.
+
+00:21:34.127 --> 00:21:37.087
+How it wanders is the subject of the next lab.
+
+00:21:38.117 --> 00:21:40.372
+When nothing moves, you see the errors.
+
+00:21:41.002 --> 00:21:44.862
+The gyro has noise and a bias, and the bias wanders.
+
+00:21:45.507 --> 00:21:50.447
+The accelerometer feels the push of the table, so about nine point eight, upwards.
+
+00:21:52.448 --> 00:21:55.308
+Let's follow one measurement from its birth to the file.
+
+00:21:56.048 --> 00:21:58.308
+The sensor finishes it, and rings the bell.
+
+00:21:58.948 --> 00:22:01.288
+The chip looks at the clock, and takes the numbers.
+
+00:22:01.928 --> 00:22:04.988
+They go into a letter, with a counter and a checksum.
+
+00:22:05.568 --> 00:22:08.028
+The letter waits in the ring, goes through the cable,
+
+00:22:08.168 --> 00:22:09.548
+and is checked on the other side.
+
+00:22:10.207 --> 00:22:12.647
+At each station, there was the same idea.
+
+00:22:13.347 --> 00:22:15.207
+Don't hope that it works.
+
+00:22:15.962 --> 00:22:18.622
+Build it so that you can see it when it doesn't.
+
+00:22:19.182 --> 00:22:20.042
+The name of the chip.
+
+00:22:20.822 --> 00:22:21.382
+The counter.
+
+00:22:22.042 --> 00:22:22.702
+The checksum.
+
+00:22:23.462 --> 00:22:24.382
+The three tilts.
+
+00:22:25.087 --> 00:22:27.047
+And you've learned that time is a measurement, too.
+
+00:22:27.827 --> 00:22:31.427
+It has noise, and it has errors, just like all the others.
+
+00:22:32.270 --> 00:22:33.290
+Now it's your turn.
+
+00:22:33.950 --> 00:22:38.110
+Open the lab for Module three, and read the list at the end first.
+
+00:22:38.715 --> 00:22:40.275
+That's what you want to reach.
+
+00:22:40.965 --> 00:22:42.225
+Then start with the light.
+
+00:22:42.945 --> 00:22:46.005
+Give yourself six to ten hours, in small pieces,
+
+00:22:46.325 --> 00:22:49.625
+and write down which page of the datasheet you've used.
+
+00:22:50.423 --> 00:22:53.323
+In the next video, the board does what it likes best.
+
+00:22:53.903 --> 00:22:57.423
+It lies on the table, and does nothing, for three hours.
+
+00:22:58.123 --> 00:23:01.463
+And from these three hours, we'll read the character of your gyro.
+
+00:23:02.313 --> 00:23:02.813
+See you there.

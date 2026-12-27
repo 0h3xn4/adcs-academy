@@ -1,0 +1,1027 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.405
+You have a letter in German, and it's important.
+
+00:00:02.845 --> 00:00:05.885
+So you give it to somebody who translates it into Japanese.
+
+00:00:06.565 --> 00:00:10.405
+Now you hold the translation in your hand, and you cannot read a word of it.
+
+00:00:10.875 --> 00:00:12.435
+How do you find out if it's right?
+
+00:00:13.183 --> 00:00:14.863
+You could ask the translator.
+
+00:00:15.703 --> 00:00:17.183
+But what will the translator say?
+
+00:00:20.333 --> 00:00:21.228
+Of course it's right.
+
+00:00:21.668 --> 00:00:22.908
+So you do something smarter.
+
+00:00:23.403 --> 00:00:27.203
+You take ten sentences, and you ask questions about them, in both languages.
+
+00:00:27.653 --> 00:00:28.373
+Who's coming?
+
+00:00:29.473 --> 00:00:29.873
+When?
+
+00:00:30.978 --> 00:00:32.478
+With how many people?
+
+00:00:33.608 --> 00:00:37.968
+If the answers are the same in German and in Japanese, sentence after sentence,
+
+00:00:38.188 --> 00:00:39.528
+then the translation is good.
+
+00:00:39.988 --> 00:00:41.908
+You never had to learn Japanese for that.
+
+00:00:42.500 --> 00:00:44.395
+That's the fourth drone lab.
+
+00:00:45.025 --> 00:00:46.785
+It belongs to Module six.
+
+00:00:47.490 --> 00:00:50.970
+You've written your attitude filter in Python, and it works.
+
+00:00:51.840 --> 00:00:55.220
+Now it has to run on the small chip, and the chip speaks C.
+
+00:00:55.770 --> 00:00:56.790
+So you translate it.
+
+00:00:57.280 --> 00:00:59.580
+And then you prove that nothing has got lost.
+
+00:01:01.567 --> 00:01:06.642
+The drone stays on the desk, and the propellers stay in the box, for the whole lab.
+
+00:01:07.342 --> 00:01:09.662
+But for the first time, it'll know something.
+
+00:01:10.142 --> 00:01:13.242
+You take it in your hand, you turn it, and on the screen,
+
+00:01:13.242 --> 00:01:15.322
+a picture of it turns in the same way.
+
+00:01:16.022 --> 00:01:18.762
+That's a moment that you won't forget.
+
+00:01:20.750 --> 00:01:25.205
+By the end, you'll know how to move a filter onto a small computer, step by step.
+
+00:01:25.610 --> 00:01:28.070
+You'll know how three twins can check each other.
+
+00:01:28.590 --> 00:01:31.350
+You'll know what your chip can manage in one millisecond.
+
+00:01:31.820 --> 00:01:34.100
+And you'll know why the compass is the difficult one.
+
+00:01:36.115 --> 00:01:37.755
+Let's begin with the new part.
+
+00:01:38.215 --> 00:01:42.735
+In the first video, we talked about the compass, the small magnetometer.
+
+00:01:43.450 --> 00:01:45.150
+Now you connect it.
+
+00:01:45.795 --> 00:01:49.055
+And this sensor needs more attention than all the others.
+
+00:01:49.767 --> 00:01:52.342
+First, why do you need it at all?
+
+00:01:53.352 --> 00:01:56.972
+The gyro carries the attitude from one moment to the next.
+
+00:01:57.532 --> 00:01:59.992
+The accelerometer says where down is.
+
+00:02:00.727 --> 00:02:04.467
+With down, you can correct two angles, roll and pitch.
+
+00:02:05.047 --> 00:02:07.847
+But if you turn on the spot, down stays down.
+
+00:02:08.432 --> 00:02:11.572
+For the third angle, you need a second direction.
+
+00:02:12.227 --> 00:02:13.067
+And that's north.
+
+00:02:13.915 --> 00:02:17.195
+Now let's see what this poor sensor has to live with.
+
+00:02:17.755 --> 00:02:21.215
+There's a wire to the battery, two centimetres away from it.
+
+00:02:21.755 --> 00:02:23.875
+Say that five amperes flow through it.
+
+00:02:24.735 --> 00:02:29.095
+How strong is the field of this wire, compared to the field of the Earth?
+
+00:02:32.277 --> 00:02:33.797
+We can calculate that.
+
+00:02:34.487 --> 00:02:37.067
+The wire makes about fifty microtesla.
+
+00:02:37.722 --> 00:02:41.962
+And the Earth, if we treat it as a simple magnet, makes between thirty and sixty,
+
+00:02:42.122 --> 00:02:43.322
+depending on where you live.
+
+00:02:43.962 --> 00:02:46.782
+So one single wire is as strong as the whole planet.
+
+00:02:47.367 --> 00:02:49.117
+In reality, it's a bit kinder.
+
+00:02:49.737 --> 00:02:52.677
+The current also has to flow back, through a second wire.
+
+00:02:53.437 --> 00:02:57.497
+And if the two wires lie close together, their fields nearly cancel each other.
+
+00:02:58.037 --> 00:03:00.237
+So twist them, or tape them together.
+
+00:03:00.882 --> 00:03:04.062
+That costs nothing, and it may help more than a better sensor.
+
+00:03:04.767 --> 00:03:05.962
+And then, distance.
+
+00:03:06.502 --> 00:03:08.462
+You put the compass on the top of the drone,
+
+00:03:08.642 --> 00:03:11.762
+as far away from the battery wire and the motors as you can.
+
+00:03:12.327 --> 00:03:13.447
+Then you calibrate it there.
+
+00:03:14.247 --> 00:03:17.287
+Not on the desk next to the drone, but in its final place,
+
+00:03:17.767 --> 00:03:19.087
+and with the battery fitted.
+
+00:03:19.607 --> 00:03:22.387
+Because the battery and the screws are part of what it feels.
+
+00:03:23.067 --> 00:03:25.497
+You know from the lecture about sensors how that works.
+
+00:03:26.132 --> 00:03:29.932
+You turn the drone in all directions, and the points should lie around zero.
+
+00:03:30.607 --> 00:03:35.327
+If they're all shifted to one side, that's the iron on board, and you subtract it.
+
+00:03:35.927 --> 00:03:39.447
+And you should know that inside a house, with steel in the walls,
+
+00:03:39.527 --> 00:03:40.927
+north isn't always north.
+
+00:03:41.684 --> 00:03:44.434
+What if you don't want to do all of that?
+
+00:03:45.454 --> 00:03:47.894
+Is there a way without a compass?
+
+00:03:51.100 --> 00:03:52.725
+There is, and the lab allows it.
+
+00:03:53.155 --> 00:03:53.875
+You leave it out.
+
+00:03:54.490 --> 00:03:58.930
+Then roll and pitch are still good, but nobody corrects the heading any more.
+
+00:03:59.700 --> 00:04:02.220
+It slowly runs away, with the gyro.
+
+00:04:03.060 --> 00:04:04.700
+And a good filter knows that.
+
+00:04:05.160 --> 00:04:07.800
+Its uncertainty about the heading grows and grows.
+
+00:04:08.440 --> 00:04:11.100
+You should be able to see exactly that in your log.
+
+00:04:11.754 --> 00:04:15.914
+And if you do connect it, begin as you did with the motion sensor.
+
+00:04:16.469 --> 00:04:17.589
+Ask for its name.
+
+00:04:18.104 --> 00:04:22.024
+Remember that there are two different chips on boards that look the same.
+
+00:04:22.624 --> 00:04:27.624
+If you talk to one of them in the language of the other, you don't get an error.
+
+00:04:28.334 --> 00:04:30.634
+You get numbers, and they're nonsense.
+
+00:04:31.354 --> 00:04:32.034
+That's worse.
+
+00:04:33.229 --> 00:04:36.069
+Mount the compass far away from the power wires,
+
+00:04:36.389 --> 00:04:38.509
+and calibrate it in its final place.
+
+00:04:39.189 --> 00:04:42.469
+Or leave it out, and accept that nobody watches the heading.
+
+00:04:43.269 --> 00:04:45.009
+Write down which way you took.
+
+00:04:47.010 --> 00:04:48.010
+Now the translation.
+
+00:04:48.910 --> 00:04:52.110
+And the lab starts in a place that surprises many people.
+
+00:04:52.735 --> 00:04:55.195
+Not at the keyboard, but on a sheet of paper.
+
+00:04:55.735 --> 00:04:59.275
+There are three questions that you should answer before you write one line.
+
+00:04:59.838 --> 00:05:03.338
+The first one is, with how many digits do you calculate?
+
+00:05:04.073 --> 00:05:07.013
+Python takes about sixteen, and it never asks you.
+
+00:05:07.793 --> 00:05:11.863
+On a small chip, there's also a smaller size, with only about seven.
+
+00:05:12.466 --> 00:05:14.586
+And here, the chip has an opinion.
+
+00:05:15.231 --> 00:05:19.451
+The part of our chip that's made for such calculations handles the small size
+
+00:05:19.391 --> 00:05:20.931
+directly, in the hardware.
+
+00:05:21.621 --> 00:05:23.401
+The large size isn't built in.
+
+00:05:23.921 --> 00:05:27.661
+It has to be put together from many small steps, and that takes much longer.
+
+00:05:28.470 --> 00:05:32.490
+Are seven digits enough for a filter that carries the attitude of a drone?
+
+00:05:35.566 --> 00:05:36.306
+Let's try it.
+
+00:05:36.886 --> 00:05:39.846
+We take a drone that swings and turns for two minutes.
+
+00:05:40.526 --> 00:05:45.146
+We add up the turns one thousand times per second, once with sixteen digits,
+
+00:05:45.606 --> 00:05:46.686
+and once with seven.
+
+00:05:47.526 --> 00:05:51.946
+After one hundred and twenty thousand steps, the two attitudes differ by about zero
+
+00:05:51.946 --> 00:05:53.426
+point zero one degrees.
+
+00:05:54.286 --> 00:05:55.266
+That's fine for us.
+
+00:05:55.933 --> 00:05:58.518
+But that was only one part of the filter.
+
+00:05:59.143 --> 00:06:01.923
+There are places where seven digits can hurt you.
+
+00:06:02.693 --> 00:06:05.033
+When you subtract two numbers that are almost the same.
+
+00:06:05.618 --> 00:06:08.058
+When something tiny is added to something large.
+
+00:06:08.633 --> 00:06:11.613
+And when a matrix has to stay symmetric, step after step.
+
+00:06:12.158 --> 00:06:16.318
+The lab asks you to find these places in your own filter, and to write them down.
+
+00:06:16.933 --> 00:06:19.688
+The second question is, how large is everything?
+
+00:06:20.688 --> 00:06:24.268
+On the chip, you don't ask for memory while the filter runs.
+
+00:06:24.898 --> 00:06:28.518
+You say at the beginning, this matrix has six rows and six columns,
+
+00:06:28.798 --> 00:06:30.258
+and it stays like that for ever.
+
+00:06:30.858 --> 00:06:33.278
+Then nothing can run out in the middle of the flight.
+
+00:06:33.940 --> 00:06:36.900
+And the third question is, who works when?
+
+00:06:37.655 --> 00:06:40.855
+Carrying the attitude with the gyro has to happen with every sample.
+
+00:06:41.555 --> 00:06:43.935
+But gravity and north don't change so quickly.
+
+00:06:44.485 --> 00:06:47.325
+So the accelerometer and the compass may come less often,
+
+00:06:47.565 --> 00:06:49.845
+perhaps fifty or a hundred times per second.
+
+00:06:50.883 --> 00:06:53.818
+How many digits, how large, and how often.
+
+00:06:54.298 --> 00:06:56.098
+You answer these three on paper.
+
+00:06:56.938 --> 00:06:59.058
+Then the typing is the easy part.
+
+00:07:01.067 --> 00:07:02.107
+Then you translate.
+
+00:07:02.577 --> 00:07:05.377
+And there's a mistake that nearly everybody makes the first time.
+
+00:07:05.802 --> 00:07:09.282
+They translate the whole filter in one weekend, they load it onto the chip,
+
+00:07:09.462 --> 00:07:10.302
+and it doesn't work.
+
+00:07:10.782 --> 00:07:11.082
+And now?
+
+00:07:11.987 --> 00:07:14.247
+Now the mistake can be anywhere.
+
+00:07:15.022 --> 00:07:20.342
+In the mathematics, in the language, in the sensor, in the cable, in the clock.
+
+00:07:21.057 --> 00:07:25.297
+It's like a house where the light is out, and you don't know if it's the bulb,
+
+00:07:25.497 --> 00:07:27.457
+the switch, or the power station.
+
+00:07:28.077 --> 00:07:30.057
+So the lab goes another way.
+
+00:07:30.887 --> 00:07:33.687
+Your C code doesn't go onto the chip first.
+
+00:07:34.327 --> 00:07:36.127
+It stays on your computer.
+
+00:07:36.817 --> 00:07:41.017
+You write it in files of its own, that know nothing about sensors, or cables,
+
+00:07:41.037 --> 00:07:41.537
+or chips.
+
+00:07:42.497 --> 00:07:44.497
+Only numbers in, and numbers out.
+
+00:07:45.197 --> 00:07:47.437
+Then the same files can run in both worlds.
+
+00:07:48.250 --> 00:07:51.385
+What do you gain, if the code runs on the wrong computer?
+
+00:07:54.467 --> 00:07:56.852
+You've changed only one thing, the language.
+
+00:07:57.402 --> 00:07:59.822
+All the rest is still your comfortable desk.
+
+00:08:00.542 --> 00:08:03.422
+If something is different now, it's the translation.
+
+00:08:03.917 --> 00:08:05.837
+And you can test it as you've learned it.
+
+00:08:06.287 --> 00:08:10.487
+You call the C function from Python, you give the same numbers to both,
+
+00:08:10.887 --> 00:08:12.967
+and you compare what comes out.
+
+00:08:13.612 --> 00:08:16.072
+And you do it in small pieces.
+
+00:08:16.822 --> 00:08:18.662
+First only one step of the gyro.
+
+00:08:19.582 --> 00:08:21.182
+Then only one correction.
+
+00:08:21.682 --> 00:08:24.182
+With random inputs, a few thousand of them.
+
+00:08:24.927 --> 00:08:28.507
+When a small piece is right, you put it on the shelf,
+
+00:08:28.887 --> 00:08:30.587
+and you don't touch it any more.
+
+00:08:31.347 --> 00:08:32.267
+Then the next one.
+
+00:08:32.934 --> 00:08:36.149
+By the way, take random numbers that are ugly, too.
+
+00:08:36.934 --> 00:08:41.484
+Large angles, a zero point that's much too big, a drone that's upside down.
+
+00:08:42.264 --> 00:08:46.224
+If you test only with the drone standing level, then half of your matrix is zero.
+
+00:08:47.164 --> 00:08:49.764
+And a wrong sign in front of a zero is invisible.
+
+00:08:50.884 --> 00:08:53.504
+Change only one thing at a time.
+
+00:08:54.159 --> 00:09:00.859
+First the language, on your own computer, in small pieces, with ugly random inputs.
+
+00:09:01.639 --> 00:09:02.639
+The chip comes later.
+
+00:09:04.643 --> 00:09:06.323
+Now comes the heart of this lab.
+
+00:09:06.823 --> 00:09:11.003
+You take the drone in your hand, with the cable, and you record a file.
+
+00:09:11.888 --> 00:09:13.028
+Two to five minutes.
+
+00:09:13.733 --> 00:09:17.833
+You turn it slowly, you turn it fast, around all three axes.
+
+00:09:18.528 --> 00:09:22.628
+The board writes down the raw numbers of the sensors, with their times.
+
+00:09:23.325 --> 00:09:26.365
+And then this one file goes through three filters.
+
+00:09:27.020 --> 00:09:29.820
+The first one is your old filter, in Python.
+
+00:09:30.415 --> 00:09:32.935
+The second one is the C code on your computer.
+
+00:09:33.595 --> 00:09:36.715
+And the third one is the same C code, but on the chip.
+
+00:09:37.295 --> 00:09:39.675
+You send the file through the cable to the board,
+
+00:09:40.115 --> 00:09:43.015
+and the board pretends that all of this is happening right now.
+
+00:09:43.810 --> 00:09:45.530
+All three get the same input.
+
+00:09:46.065 --> 00:09:47.985
+All three start with the same values.
+
+00:09:48.465 --> 00:09:51.745
+So all three have to say the same thing, for each sample.
+
+00:09:52.255 --> 00:09:56.155
+And if they don't, look at how nicely this is built.
+
+00:09:56.927 --> 00:10:00.287
+Suppose that the first two agree, but the third one is different.
+
+00:10:00.787 --> 00:10:01.787
+Where's the mistake?
+
+00:10:04.853 --> 00:10:09.213
+Not in the translation, because the second one has the same code as the third one.
+
+00:10:09.683 --> 00:10:10.963
+So it's something on the chip.
+
+00:10:11.593 --> 00:10:15.213
+Maybe the compiler, maybe a number that got damaged in the cable,
+
+00:10:15.693 --> 00:10:18.533
+maybe a piece of memory that somebody else has used.
+
+00:10:19.153 --> 00:10:21.373
+You've cut the house in half, with a single question.
+
+00:10:22.160 --> 00:10:24.220
+And if it's the other way round?
+
+00:10:24.990 --> 00:10:28.930
+The second and the third one agree, but the first one doesn't.
+
+00:10:32.108 --> 00:10:33.328
+Then the chip is innocent.
+
+00:10:33.813 --> 00:10:37.233
+The two languages say something different, so it's the translation,
+
+00:10:37.473 --> 00:10:38.553
+or the number of digits.
+
+00:10:39.118 --> 00:10:43.298
+And you can look for it on your own computer, with all your tools, without a cable.
+
+00:10:43.898 --> 00:10:45.758
+That's why there are three, and not two.
+
+00:10:46.533 --> 00:10:48.028
+How close do they have to be?
+
+00:10:48.878 --> 00:10:53.578
+Between Python and C, the lab allows five times ten to the minus four radians.
+
+00:10:54.323 --> 00:10:57.383
+That's about zero point zero three degrees.
+
+00:10:58.053 --> 00:11:00.853
+That's the price for seven digits instead of sixteen.
+
+00:11:01.468 --> 00:11:06.528
+Between the two C versions, it's five times stricter, because there,
+
+00:11:07.188 --> 00:11:09.988
+only the compiler and the hardware are different.
+
+00:11:10.600 --> 00:11:13.955
+In our small test from before, with two minutes of turning,
+
+00:11:14.335 --> 00:11:17.515
+the seven digits cost less than half of what the lab allows.
+
+00:11:18.025 --> 00:11:19.045
+So the limit is fair.
+
+00:11:19.790 --> 00:11:22.150
+If you're far above it, that isn't rounding.
+
+00:11:22.970 --> 00:11:25.230
+Then you have a mistake, and you should look for it,
+
+00:11:25.410 --> 00:11:27.430
+even if the picture on the screen looks good.
+
+00:11:28.483 --> 00:11:30.243
+One file, three filters.
+
+00:11:30.923 --> 00:11:34.263
+Python, C on your computer, and C on the chip.
+
+00:11:34.798 --> 00:11:36.918
+Whoever disagrees tells you where to look.
+
+00:11:38.963 --> 00:11:41.963
+Up to now, the chip has only listened to old stories.
+
+00:11:42.688 --> 00:11:45.108
+Now it gets the real sensors.
+
+00:11:45.803 --> 00:11:50.143
+A new sample comes, the bell rings, and the filter takes one step.
+
+00:11:50.883 --> 00:11:53.423
+And in the next millisecond, again.
+
+00:11:54.133 --> 00:11:56.613
+The board sends its answer to your computer.
+
+00:11:57.283 --> 00:12:00.083
+The attitude, the zero point, and how sure it is.
+
+00:12:00.743 --> 00:12:02.783
+But not a thousand times per second.
+
+00:12:03.268 --> 00:12:06.828
+Fifty times is enough for your eyes, and it leaves the cable free.
+
+00:12:07.468 --> 00:12:11.048
+The raw sensor data goes into the log as well, at the full speed.
+
+00:12:11.783 --> 00:12:13.488
+Why should you still save the raw data?
+
+00:12:14.273 --> 00:12:15.213
+The filter works now.
+
+00:12:18.500 --> 00:12:21.365
+Because one day, it'll do something strange.
+
+00:12:22.085 --> 00:12:24.545
+And then you want to play the same moment again.
+
+00:12:25.025 --> 00:12:28.285
+You take the raw data from exactly this minute,
+
+00:12:28.345 --> 00:12:30.405
+and you send it through your filter in Python.
+
+00:12:30.905 --> 00:12:33.725
+You can stop it, look inside, and go back.
+
+00:12:34.565 --> 00:12:37.805
+A strange moment that you cannot repeat is only a story.
+
+00:12:38.665 --> 00:12:41.685
+A strange moment in a file is a piece of work.
+
+00:12:42.300 --> 00:12:43.140
+And then play with it.
+
+00:12:43.840 --> 00:12:47.040
+Lay the drone on the table, and watch the uncertainty shrink.
+
+00:12:47.570 --> 00:12:49.970
+Move it quickly to the side, without turning it.
+
+00:12:50.565 --> 00:12:54.105
+The accelerometer now lies, because it feels your hand.
+
+00:12:54.760 --> 00:12:59.800
+If your filter has the small guard from the lecture, the horizon stays where it is.
+
+00:13:00.433 --> 00:13:02.498
+But a good feeling isn't a proof.
+
+00:13:03.173 --> 00:13:06.133
+So you test it as you've learned it, with the surprises.
+
+00:13:06.773 --> 00:13:10.613
+For each measurement, there's a difference between what the filter expected
+
+00:13:10.633 --> 00:13:11.433
+and what came.
+
+00:13:12.113 --> 00:13:16.733
+You replay the flight in Python, and you check if these surprises are as large as
+
+00:13:16.673 --> 00:13:17.573
+the filter says.
+
+00:13:18.253 --> 00:13:21.213
+And if they aren't, you write down where, and why.
+
+00:13:22.138 --> 00:13:25.238
+And you watch two small signs of health on the board itself.
+
+00:13:25.928 --> 00:13:28.788
+The length of the quaternion has to stay at one.
+
+00:13:29.428 --> 00:13:33.348
+And the smallest eigenvalue of the uncertainty matrix has to stay above zero.
+
+00:13:34.238 --> 00:13:38.278
+If one of them begins to creep away, the filter will soon tell you nonsense.
+
+00:13:39.243 --> 00:13:41.183
+It's like the temperature of a patient.
+
+00:13:42.260 --> 00:13:45.140
+Send a little to the screen, but save everything that's raw.
+
+00:13:45.860 --> 00:13:48.380
+Then you can play every strange moment again.
+
+00:13:49.000 --> 00:13:52.860
+And watch the length of the quaternion, and the health of the matrix.
+
+00:13:54.867 --> 00:13:58.607
+There's one question left, and in Python, you never had to ask it.
+
+00:13:59.207 --> 00:14:00.367
+Is it fast enough?
+
+00:14:01.087 --> 00:14:04.927
+Our chip makes one hundred and sixty eight million steps per second.
+
+00:14:05.477 --> 00:14:08.237
+The gyro gives one thousand samples per second.
+
+00:14:08.847 --> 00:14:12.527
+So for each sample, there are one hundred and sixty eight thousand steps.
+
+00:14:13.022 --> 00:14:14.062
+That sounds like a lot.
+
+00:14:14.642 --> 00:14:18.182
+But a matrix with six rows and six columns eats many of them.
+
+00:14:18.738 --> 00:14:20.918
+And the lab doesn't give you all of them.
+
+00:14:21.508 --> 00:14:24.388
+The filter may use only thirty percent of the time.
+
+00:14:24.943 --> 00:14:27.343
+That's about fifty thousand steps.
+
+00:14:28.160 --> 00:14:29.020
+Only thirty?
+
+00:14:29.930 --> 00:14:31.550
+What do you do with the other seventy?
+
+00:14:34.633 --> 00:14:35.333
+You'll need them.
+
+00:14:35.813 --> 00:14:39.713
+The controllers will come in Module seven, and they want their share.
+
+00:14:40.478 --> 00:14:44.058
+The radio wants to be heard, the diary wants to be written,
+
+00:14:44.418 --> 00:14:46.278
+and the laser sends its height.
+
+00:14:47.103 --> 00:14:49.063
+And some of the time has to stay free.
+
+00:14:49.743 --> 00:14:54.143
+Somebody who plans one hundred percent of the day is late every evening.
+
+00:14:54.748 --> 00:14:55.428
+So you measure.
+
+00:14:56.068 --> 00:14:58.968
+The chip has a small counter that counts its own steps.
+
+00:14:59.468 --> 00:15:02.008
+You read it before the filter, and after it.
+
+00:15:02.483 --> 00:15:04.663
+And you do that at least ten thousand times.
+
+00:15:05.475 --> 00:15:06.615
+Why so many times?
+
+00:15:07.465 --> 00:15:09.565
+One measurement would tell you how long it takes.
+
+00:15:12.700 --> 00:15:14.695
+Because it doesn't always take the same time.
+
+00:15:15.350 --> 00:15:18.470
+Sometimes there's only the gyro step.
+
+00:15:19.040 --> 00:15:22.800
+Sometimes the gyro, the accelerometer, and the compass all come together.
+
+00:15:23.330 --> 00:15:25.530
+And sometimes a bell rings right in the middle.
+
+00:15:26.005 --> 00:15:27.345
+The average is nice to know.
+
+00:15:27.895 --> 00:15:30.695
+But the drone doesn't fall down because of the average.
+
+00:15:31.205 --> 00:15:33.045
+It falls because of the worst case.
+
+00:15:33.738 --> 00:15:34.818
+And then the long test.
+
+00:15:35.438 --> 00:15:39.838
+Let the filter run for ten minutes, and count if it has missed a sample.
+
+00:15:40.478 --> 00:15:42.838
+Ten minutes are six hundred thousand steps.
+
+00:15:43.713 --> 00:15:45.473
+The number that you want to see is zero.
+
+00:15:46.317 --> 00:15:48.597
+What if your filter is too slow?
+
+00:15:49.692 --> 00:15:51.012
+Do you need a faster chip?
+
+00:15:54.143 --> 00:15:54.923
+Usually not.
+
+00:15:55.418 --> 00:15:58.998
+First you look at your table, and you find the step that eats the most.
+
+00:15:59.468 --> 00:16:04.188
+Often, half of the numbers in a matrix are zero, and you calculate with them anyway.
+
+00:16:04.918 --> 00:16:08.838
+Or something works with sixteen digits, because you've forgotten one small
+
+00:16:08.858 --> 00:16:09.798
+letter in the code.
+
+00:16:10.393 --> 00:16:13.533
+And if that isn't enough, the corrections can come less often.
+
+00:16:14.048 --> 00:16:15.188
+But you measure first.
+
+00:16:15.818 --> 00:16:18.538
+If you guess, you'll make the wrong part faster.
+
+00:16:19.670 --> 00:16:22.270
+Every sample has a budget of one millisecond,
+
+00:16:22.690 --> 00:16:24.550
+and the filter gets thirty percent of it.
+
+00:16:25.170 --> 00:16:27.850
+Measure the worst case, and not only the average.
+
+00:16:29.859 --> 00:16:32.739
+Let's stop for a moment, and look at what you have now.
+
+00:16:33.394 --> 00:16:34.194
+The twins agree.
+
+00:16:34.809 --> 00:16:36.249
+The chip is fast enough.
+
+00:16:36.709 --> 00:16:37.829
+Is the filter right?
+
+00:16:38.650 --> 00:16:40.745
+Think about the letter from the beginning.
+
+00:16:41.325 --> 00:16:45.105
+If the German letter has a mistake, what's in the Japanese one?
+
+00:16:48.167 --> 00:16:50.492
+The same mistake, in perfect Japanese.
+
+00:16:50.977 --> 00:16:54.337
+The twin test only says that both do the same thing.
+
+00:16:55.097 --> 00:16:57.057
+It doesn't say that the thing is good.
+
+00:16:57.702 --> 00:17:00.622
+You've tested the filter itself before, in the project,
+
+00:17:00.902 --> 00:17:02.802
+with a hundred simulated flights.
+
+00:17:03.467 --> 00:17:07.307
+The two tests answer two different questions, and you need both.
+
+00:17:07.944 --> 00:17:11.004
+And now there's a third one, that you can only do with the real thing.
+
+00:17:11.489 --> 00:17:15.949
+Put the drone on a table, and turn it by ninety degrees against the edge of a book.
+
+00:17:16.489 --> 00:17:17.529
+What does the filter say?
+
+00:17:18.419 --> 00:17:19.359
+Turn it back.
+
+00:17:20.299 --> 00:17:21.579
+Does it come back to zero?
+
+00:17:22.719 --> 00:17:26.319
+It's simple, and it finds mistakes that no simulation knows.
+
+00:17:27.084 --> 00:17:29.984
+A sensor that's mounted the wrong way round, for example.
+
+00:17:30.717 --> 00:17:33.157
+Why do we take this so seriously?
+
+00:17:33.917 --> 00:17:35.297
+Because of what comes next.
+
+00:17:35.912 --> 00:17:38.912
+In the next lab, the drone gets its propellers.
+
+00:17:39.607 --> 00:17:42.687
+And then this filter decides how hard the motors push.
+
+00:17:43.367 --> 00:17:48.087
+If it's wrong by ten degrees, the drone will do its best to stand at an angle
+
+00:17:48.127 --> 00:17:49.007
+of ten degrees.
+
+00:17:49.712 --> 00:17:50.912
+With full conviction.
+
+00:17:52.017 --> 00:17:54.472
+The twins prove that the translation is right.
+
+00:17:55.062 --> 00:17:57.702
+The simulation proves that the filter is good.
+
+00:17:58.362 --> 00:18:01.562
+And the book on the table proves that it fits to this drone.
+
+00:18:02.262 --> 00:18:05.302
+Before a propeller goes on, you want all three.
+
+00:18:07.300 --> 00:18:10.050
+You've moved a filter from one world into another.
+
+00:18:10.760 --> 00:18:13.920
+And the trick was never to change two things at once.
+
+00:18:14.425 --> 00:18:18.065
+First the language, then the chip, then the real sensors.
+
+00:18:18.700 --> 00:18:21.680
+At each step, there was a twin that you could ask.
+
+00:18:22.300 --> 00:18:25.495
+You've seen that a wire can be as strong as the Earth.
+
+00:18:26.165 --> 00:18:29.285
+That seven digits are enough, if you know where they aren't.
+
+00:18:29.905 --> 00:18:32.185
+And that a chip has a budget, just like you.
+
+00:18:32.900 --> 00:18:35.375
+And you save the raw data, always.
+
+00:18:36.060 --> 00:18:37.960
+It's your time machine.
+
+00:18:38.783 --> 00:18:39.738
+Now it's your turn.
+
+00:18:40.378 --> 00:18:43.258
+This lab is larger than the ones before.
+
+00:18:44.018 --> 00:18:47.158
+Plan eight to twelve hours, over one or two weeks.
+
+00:18:47.978 --> 00:18:49.278
+Start with the sheet of paper.
+
+00:18:49.998 --> 00:18:54.018
+And enjoy the moment when the picture on the screen turns for the first time.
+
+00:18:54.850 --> 00:18:57.000
+In the next video, it gets loud.
+
+00:18:57.620 --> 00:18:58.960
+The propellers go on.
+
+00:18:59.780 --> 00:19:01.220
+But the drone won't fly yet.
+
+00:19:01.900 --> 00:19:06.620
+It'll hang on a hinge, like a door, and you'll teach it to hold still.
+
+00:19:07.235 --> 00:19:08.275
+Bring your glasses.
+
+00:19:09.040 --> 00:19:09.540
+See you there.

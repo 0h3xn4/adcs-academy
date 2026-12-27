@@ -1,0 +1,1024 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.320
+Imagine a forger.
+
+00:00:01.950 --> 00:00:05.770
+This person wants to paint a picture that looks like an old master.
+
+00:00:06.470 --> 00:00:10.030
+Copying one picture, line by line, isn't the hard part.
+
+00:00:10.730 --> 00:00:11.830
+A machine can do that.
+
+00:00:12.325 --> 00:00:16.505
+The hard part is to paint a new picture, one that never existed,
+
+00:00:16.465 --> 00:00:18.365
+and that every expert believes.
+
+00:00:19.183 --> 00:00:21.478
+What does the forger have to know for that?
+
+00:00:24.698 --> 00:00:25.478
+Not the picture.
+
+00:00:26.223 --> 00:00:26.903
+The painter.
+
+00:00:27.473 --> 00:00:28.693
+How thick is the brush?
+
+00:00:29.548 --> 00:00:30.968
+How fast is the hand?
+
+00:00:31.738 --> 00:00:34.618
+Which mistakes does the master make again and again?
+
+00:00:35.408 --> 00:00:39.008
+If you know that, you can paint as many new pictures as you like.
+
+00:00:39.633 --> 00:00:43.478
+Today, you're the forger, and your old master is a gyro.
+
+00:00:44.263 --> 00:00:46.043
+This is the third drone lab.
+
+00:00:46.673 --> 00:00:48.673
+It belongs to Module five.
+
+00:00:49.268 --> 00:00:52.108
+You'll build an artificial gyro on your computer,
+
+00:00:52.548 --> 00:00:55.368
+and it should make the same kind of errors as the real one.
+
+00:00:56.053 --> 00:00:57.753
+Not the same errors.
+
+00:00:58.423 --> 00:00:59.403
+The same kind.
+
+00:01:01.400 --> 00:01:04.040
+You don't need any new hardware for this lab.
+
+00:01:04.575 --> 00:01:07.215
+You have the long, quiet file from the last one,
+
+00:01:07.495 --> 00:01:09.175
+and the function that makes the valley.
+
+00:01:09.705 --> 00:01:12.505
+So this time, you work only at the computer.
+
+00:01:13.185 --> 00:01:15.125
+The drone may sleep in its box.
+
+00:01:15.854 --> 00:01:17.074
+And what's it good for?
+
+00:01:18.139 --> 00:01:21.019
+In the next lab, your filter comes onto the drone.
+
+00:01:21.659 --> 00:01:24.739
+The filter carries a small picture of the gyro inside it.
+
+00:01:25.309 --> 00:01:28.429
+If this picture is wrong, the filter is wrong, and it won't tell you.
+
+00:01:29.009 --> 00:01:31.489
+So we test the picture before we hang it on the wall.
+
+00:01:33.483 --> 00:01:36.458
+By the end, you'll know the few bricks that make a gyro model.
+
+00:01:37.058 --> 00:01:41.278
+You'll know how to check a model against real data, in a way that's fair.
+
+00:01:41.928 --> 00:01:44.288
+You'll know what it means when the check fails.
+
+00:01:44.978 --> 00:01:48.218
+And you'll know what your filter takes from all of this.
+
+00:01:50.256 --> 00:01:51.736
+Let's begin with an objection.
+
+00:01:52.181 --> 00:01:54.661
+We have three hours of real data.
+
+00:01:55.176 --> 00:01:56.756
+Why don't we just use them?
+
+00:01:57.621 --> 00:01:59.361
+Why do we need a model at all?
+
+00:02:02.433 --> 00:02:04.433
+Because the file is only one afternoon.
+
+00:02:04.928 --> 00:02:07.028
+If you test your filter with it a hundred times,
+
+00:02:07.368 --> 00:02:09.908
+you test it a hundred times against the same afternoon.
+
+00:02:10.408 --> 00:02:13.488
+The filter may be good on this one, and bad on the next one.
+
+00:02:14.248 --> 00:02:16.228
+You remember the weather from Module five.
+
+00:02:16.633 --> 00:02:19.313
+One day tells you nothing about a forecast.
+
+00:02:19.948 --> 00:02:22.928
+With a model, you can have a thousand afternoons.
+
+00:02:23.643 --> 00:02:26.543
+Each one is different, and each one could have happened.
+
+00:02:27.243 --> 00:02:30.723
+And you can do things that you cannot do with the real gyro.
+
+00:02:31.448 --> 00:02:35.108
+You can make it twice as bad, and see what your filter does then.
+
+00:02:35.773 --> 00:02:39.493
+And there's a second reason, and it's the more important one.
+
+00:02:40.308 --> 00:02:43.068
+A Kalman filter doesn't want a file.
+
+00:02:43.648 --> 00:02:49.448
+It wants to know, how strong is the noise, and how fast does the zero point wander.
+
+00:02:50.108 --> 00:02:52.328
+It wants two numbers for each axis.
+
+00:02:52.993 --> 00:02:56.593
+A model is just these numbers, and a rule for how to use them.
+
+00:02:57.293 --> 00:02:59.233
+What happens if the numbers are wrong?
+
+00:03:00.013 --> 00:03:03.013
+You know both cases from the lecture on honest filters.
+
+00:03:03.498 --> 00:03:06.558
+If you tell the filter that the gyro is better than it is,
+
+00:03:06.978 --> 00:03:08.598
+it gets too sure of itself.
+
+00:03:09.088 --> 00:03:12.608
+If you tell it that the gyro is worse, it gets too scared.
+
+00:03:13.098 --> 00:03:15.418
+And the filter cannot notice it on its own.
+
+00:03:16.696 --> 00:03:18.216
+A file is one afternoon.
+
+00:03:18.961 --> 00:03:21.521
+A model is the character behind it.
+
+00:03:22.051 --> 00:03:25.091
+The filter needs the character, and not the afternoon.
+
+00:03:27.120 --> 00:03:30.440
+So how do you build a gyro out of nothing?
+
+00:03:31.360 --> 00:03:32.540
+You take very few bricks.
+
+00:03:33.420 --> 00:03:35.180
+The art isn't to use many of them.
+
+00:03:35.820 --> 00:03:38.360
+The art is to stop at the right moment.
+
+00:03:38.967 --> 00:03:40.677
+The first line of the model is easy.
+
+00:03:41.237 --> 00:03:45.777
+What the gyro says is the truth, plus the zero point error, plus some noise.
+
+00:03:46.277 --> 00:03:48.737
+The drone lies still, so the truth is zero.
+
+00:03:49.517 --> 00:03:52.197
+What's left are the two errors, added together.
+
+00:03:52.834 --> 00:03:54.419
+The first brick is the noise.
+
+00:03:55.039 --> 00:03:56.979
+For each sample, you throw dice.
+
+00:03:57.559 --> 00:04:01.819
+The result has nothing to do with the one before, and nothing with the one after.
+
+00:04:02.419 --> 00:04:07.679
+How strong the dice are, that's your number N, from the left side of the valley.
+
+00:04:08.359 --> 00:04:10.439
+The second brick is the zero point.
+
+00:04:10.939 --> 00:04:13.379
+It also uses dice, but in another way.
+
+00:04:14.089 --> 00:04:16.609
+Here, you don't forget the last value.
+
+00:04:17.399 --> 00:04:20.039
+You take it, and you add a tiny random step.
+
+00:04:20.679 --> 00:04:22.139
+And then another one.
+
+00:04:22.759 --> 00:04:24.559
+So the value goes for a walk.
+
+00:04:25.079 --> 00:04:29.479
+How large the steps are, that's your number K, from the right side.
+
+00:04:30.250 --> 00:04:31.735
+Two bricks, two numbers.
+
+00:04:32.275 --> 00:04:34.695
+But last time, we read three numbers from the valley.
+
+00:04:35.170 --> 00:04:37.190
+What about B, the flat bottom?
+
+00:04:40.267 --> 00:04:42.562
+That's where it gets interesting.
+
+00:04:43.117 --> 00:04:46.857
+Two bricks alone make a valley with a rather narrow bottom.
+
+00:04:47.387 --> 00:04:49.807
+The line comes down, and it goes up again.
+
+00:04:50.417 --> 00:04:54.297
+If your real valley has a long, flat floor, then something is missing.
+
+00:04:54.892 --> 00:04:56.812
+For that, there's a third brick.
+
+00:04:57.412 --> 00:04:58.932
+The lab calls it optional.
+
+00:04:59.600 --> 00:05:02.310
+It's the random walk again, but with a rubber band.
+
+00:05:02.890 --> 00:05:05.710
+The value takes its random steps, and at the same time,
+
+00:05:05.990 --> 00:05:07.890
+something pulls it gently back to zero.
+
+00:05:08.510 --> 00:05:10.490
+It wanders, but it never goes far.
+
+00:05:11.410 --> 00:05:13.290
+You know this brick from Module five.
+
+00:05:14.030 --> 00:05:15.790
+It's called the Gauss Markov process.
+
+00:05:16.650 --> 00:05:18.185
+Then why not take ten bricks?
+
+00:05:19.005 --> 00:05:22.445
+With enough of them, you could follow every little bump in the curve.
+
+00:05:25.572 --> 00:05:27.792
+You could, and it would be a mistake.
+
+00:05:28.512 --> 00:05:30.552
+Many of these bumps are only chance.
+
+00:05:31.077 --> 00:05:32.797
+They belong to this one afternoon.
+
+00:05:33.397 --> 00:05:36.517
+With ten bricks, you'd copy the picture, and not the painter.
+
+00:05:37.077 --> 00:05:40.497
+And each brick has its own numbers, that somebody has to measure,
+
+00:05:41.037 --> 00:05:42.097
+and that can be wrong.
+
+00:05:43.257 --> 00:05:47.717
+Noise without memory, and a zero point that goes for a walk.
+
+00:05:48.342 --> 00:05:53.442
+If the valley has a long flat floor, add a third brick, a walk on a rubber band.
+
+00:05:54.002 --> 00:05:54.842
+And then stop.
+
+00:05:56.878 --> 00:06:00.938
+Now you sit in front of your computer, and you want to throw the first dice.
+
+00:06:01.703 --> 00:06:04.363
+And here comes the place where most forgers get caught.
+
+00:06:05.073 --> 00:06:07.493
+Your number N belongs to the gyro.
+
+00:06:08.293 --> 00:06:09.733
+It doesn't belong to your program.
+
+00:06:10.298 --> 00:06:13.478
+But your program makes a certain number of samples per second.
+
+00:06:14.133 --> 00:06:16.613
+Maybe one thousand, maybe one hundred.
+
+00:06:17.278 --> 00:06:18.858
+So how strong is one single throw?
+
+00:06:19.723 --> 00:06:23.863
+Suppose that you use the same strength in both cases.
+
+00:06:24.523 --> 00:06:29.903
+The same dice, once a thousand times per second, and once a hundred times.
+
+00:06:30.483 --> 00:06:31.663
+Is that the same gyro?
+
+00:06:34.945 --> 00:06:36.325
+No, and you can see why.
+
+00:06:36.925 --> 00:06:40.305
+In one second, the fast one gives you a thousand throws,
+
+00:06:40.765 --> 00:06:42.525
+and the slow one only a hundred.
+
+00:06:43.030 --> 00:06:47.810
+If you average over a second, a thousand throws cancel much better than a hundred.
+
+00:06:48.280 --> 00:06:49.820
+So the slow one looks worse.
+
+00:06:50.505 --> 00:06:53.525
+In our test, by a factor of three point two.
+
+00:06:54.272 --> 00:06:55.932
+The gyro hasn't changed.
+
+00:06:56.372 --> 00:06:58.032
+You've only asked it less often.
+
+00:06:58.592 --> 00:07:02.532
+So a good forger changes the strength of the dice when the rate changes.
+
+00:07:03.062 --> 00:07:06.482
+And for the steps of the zero point, there's a rule as well.
+
+00:07:07.062 --> 00:07:08.662
+But it goes the other way round.
+
+00:07:09.233 --> 00:07:11.973
+Which one gets larger, and which one gets smaller?
+
+00:07:12.818 --> 00:07:14.898
+Both rules are in the text of the lab,
+
+00:07:15.158 --> 00:07:18.238
+and you've met the reason in the lecture about discretization.
+
+00:07:18.918 --> 00:07:20.058
+Don't just copy them.
+
+00:07:20.578 --> 00:07:24.358
+Take a sheet of paper, and explain to yourself why they have to be like that.
+
+00:07:25.038 --> 00:07:27.758
+The picture with the bucket in the rain, in Module six,
+
+00:07:28.058 --> 00:07:30.038
+will come back to exactly this point.
+
+00:07:30.677 --> 00:07:32.597
+And then the units, once again.
+
+00:07:33.047 --> 00:07:35.467
+Your numbers have a square root of seconds in them,
+
+00:07:35.667 --> 00:07:38.407
+and the simulation wants plain radians per second.
+
+00:07:38.847 --> 00:07:40.427
+The lab says it very clearly.
+
+00:07:40.972 --> 00:07:43.772
+Most of the mistakes in this lab are mistakes with units.
+
+00:07:44.232 --> 00:07:45.592
+Degrees and radians.
+
+00:07:46.122 --> 00:07:47.322
+Hours and seconds.
+
+00:07:47.997 --> 00:07:49.957
+And the root of an hour.
+
+00:07:50.667 --> 00:07:52.642
+Here's a quick test for that.
+
+00:07:53.242 --> 00:07:55.922
+Simulate one minute, only with the first brick.
+
+00:07:56.622 --> 00:07:59.962
+Add up the angle, and do it a few hundred times.
+
+00:08:00.657 --> 00:08:05.317
+With the number from our datasheet, the angles should be spread by about zero point
+
+00:08:05.357 --> 00:08:06.557
+zero two degrees.
+
+00:08:07.257 --> 00:08:11.757
+If you get one degree, or almost nothing at all, you've lost a unit somewhere.
+
+00:08:12.917 --> 00:08:15.972
+The numbers N and K belong to the gyro.
+
+00:08:16.622 --> 00:08:21.442
+The strength of each throw depends on them, and also on your time step.
+
+00:08:22.002 --> 00:08:25.702
+If you change the rate and nothing else, you've built another gyro.
+
+00:08:27.700 --> 00:08:28.955
+The dice are ready.
+
+00:08:29.455 --> 00:08:32.695
+You make one artificial file, three hours long.
+
+00:08:33.395 --> 00:08:37.395
+You calculate its valley, and you put it on top of the real one.
+
+00:08:38.025 --> 00:08:38.725
+They don't match.
+
+00:08:39.295 --> 00:08:42.795
+The left side is fine, but on the right, there's a clear gap.
+
+00:08:43.570 --> 00:08:45.210
+Is your model bad?
+
+00:08:48.281 --> 00:08:49.761
+You cannot know that yet.
+
+00:08:50.361 --> 00:08:53.181
+Remember the right side, with only a few windows.
+
+00:08:54.136 --> 00:08:55.776
+There, the curve is wild.
+
+00:08:56.476 --> 00:09:01.256
+If you measured the real gyro again tomorrow, you'd get a different right side, too.
+
+00:09:02.176 --> 00:09:04.836
+So you're comparing one throw of the dice with another one.
+
+00:09:05.481 --> 00:09:08.421
+So the lab asks you to do it twenty times.
+
+00:09:09.056 --> 00:09:14.256
+Twenty artificial files, with the same numbers, but each time with new dice.
+
+00:09:14.856 --> 00:09:16.096
+Each one gives a valley.
+
+00:09:16.636 --> 00:09:18.816
+And now you have a bundle of twenty curves.
+
+00:09:19.356 --> 00:09:21.556
+On the left, they lie on top of each other.
+
+00:09:22.081 --> 00:09:24.541
+On the right, they spread out like a broom.
+
+00:09:25.166 --> 00:09:28.586
+In our example, look at the noise side, at one second.
+
+00:09:29.266 --> 00:09:34.686
+All twenty curves lie between zero point zero zero two seven seven and zero point
+
+00:09:34.666 --> 00:09:36.286
+zero zero two eight four.
+
+00:09:36.926 --> 00:09:39.066
+They differ by less than three percent.
+
+00:09:39.541 --> 00:09:44.041
+At eighteen minutes, the highest one is more than twice as high as the lowest one.
+
+00:09:44.521 --> 00:09:46.821
+It's the same gyro, with the same numbers.
+
+00:09:47.466 --> 00:09:49.621
+From this bundle, you make a band.
+
+00:09:50.131 --> 00:09:53.511
+At each window length, you leave out the most extreme values,
+
+00:09:53.751 --> 00:09:55.631
+and you keep the middle ninety percent.
+
+00:09:56.241 --> 00:09:58.921
+Then you draw the real curve on top of it.
+
+00:09:59.551 --> 00:10:01.331
+And now the question is a fair one.
+
+00:10:01.971 --> 00:10:04.211
+Could this curve have come out of my model?
+
+00:10:04.963 --> 00:10:06.763
+One more thing makes it fair.
+
+00:10:07.398 --> 00:10:12.138
+You use exactly the same function for the real file and for the artificial ones.
+
+00:10:12.638 --> 00:10:15.838
+The same length, the same rate, the same windows.
+
+00:10:16.343 --> 00:10:20.263
+If your function has some small weakness, then it has it on both sides,
+
+00:10:20.483 --> 00:10:21.363
+and it cancels.
+
+00:10:22.083 --> 00:10:24.318
+That's how an expert would do it with paintings, too.
+
+00:10:25.073 --> 00:10:28.053
+You don't compare the new picture with one original.
+
+00:10:28.703 --> 00:10:31.803
+You compare it with everything that the master could have painted.
+
+00:10:33.005 --> 00:10:37.125
+Make twenty artificial files, and draw a band around their valleys.
+
+00:10:37.815 --> 00:10:40.975
+Then ask if the real curve lies inside the band.
+
+00:10:41.560 --> 00:10:42.980
+It doesn't have to lie in the middle.
+
+00:10:44.966 --> 00:10:47.921
+You look at your picture, and now it can go in different ways.
+
+00:10:48.481 --> 00:10:51.401
+Let's play the detective, and look at four cases.
+
+00:10:52.066 --> 00:10:55.886
+In the first case, the real curve stays inside the band nearly everywhere.
+
+00:10:56.616 --> 00:10:58.996
+At one or two points, it just touches the edge.
+
+00:10:59.731 --> 00:11:00.551
+Is that all right?
+
+00:11:01.566 --> 00:11:01.866
+Yes.
+
+00:11:02.641 --> 00:11:05.301
+The band holds only ninety percent.
+
+00:11:05.921 --> 00:11:10.161
+So a few small excursions are normal, even for a perfect model.
+
+00:11:10.983 --> 00:11:14.978
+In the second case, the real curve follows the band on the left.
+
+00:11:15.458 --> 00:11:20.638
+But on the right, the real one goes up, and all the artificial ones keep falling.
+
+00:11:21.298 --> 00:11:22.698
+What did the forger forget?
+
+00:11:25.766 --> 00:11:27.681
+The walk of the zero point.
+
+00:11:28.266 --> 00:11:30.226
+K is too small, or it's missing.
+
+00:11:30.871 --> 00:11:31.671
+We've tried it.
+
+00:11:32.326 --> 00:11:36.406
+Without K, the artificial gyros at eighteen minutes are at least twice as good as
+
+00:11:36.346 --> 00:11:36.946
+the real one.
+
+00:11:37.666 --> 00:11:40.026
+On paper, that would be a wonderful gyro.
+
+00:11:40.726 --> 00:11:42.286
+But it isn't the one in your hand.
+
+00:11:42.900 --> 00:11:47.800
+In the third case, the real curve lies below the band, on the whole left side.
+
+00:11:48.415 --> 00:11:51.195
+It has the same shape, but it's shifted.
+
+00:11:51.695 --> 00:11:53.055
+Then N is too large.
+
+00:11:53.725 --> 00:11:55.565
+If N is wrong by a factor of two,
+
+00:11:56.045 --> 00:11:58.845
+almost ninety percent of the points are outside the band.
+
+00:11:59.455 --> 00:12:02.115
+So this test finds a wrong N at once.
+
+00:12:02.833 --> 00:12:06.913
+And in the fourth case, the curve leaves the band only at the very left,
+
+00:12:07.293 --> 00:12:08.473
+at the shortest times.
+
+00:12:08.973 --> 00:12:10.213
+You've met this one already.
+
+00:12:11.113 --> 00:12:13.933
+It's something that you've told the sensor yourself, months ago.
+
+00:12:14.673 --> 00:12:17.273
+Look at your notes from the lab in Module three.
+
+00:12:18.078 --> 00:12:19.438
+The rest is for your report.
+
+00:12:20.175 --> 00:12:21.115
+Now a harder one.
+
+00:12:21.575 --> 00:12:25.195
+The curve leaves the band somewhere on the right side, and you don't know why.
+
+00:12:25.890 --> 00:12:28.550
+May you just turn the numbers, until it fits?
+
+00:12:31.700 --> 00:12:32.760
+You can turn them.
+
+00:12:33.240 --> 00:12:35.060
+But then you have to say what you did.
+
+00:12:35.580 --> 00:12:37.940
+The lab gives you a choice for each excursion.
+
+00:12:38.470 --> 00:12:41.410
+Either the curve is inside, or you name the reason.
+
+00:12:42.350 --> 00:12:45.360
+A ramp of the temperature, a step, a door.
+
+00:12:46.360 --> 00:12:50.340
+If you turn a number only to make the picture nice, you've hidden a question.
+
+00:12:51.160 --> 00:12:52.320
+You haven't answered it.
+
+00:12:52.966 --> 00:12:55.696
+And a good reason is one that you can test.
+
+00:12:56.496 --> 00:13:00.686
+If you believe that it was the heating, look at the temperature in the file.
+
+00:13:01.366 --> 00:13:04.106
+Or measure again, in a night without heating.
+
+00:13:04.741 --> 00:13:07.101
+If the bump is gone, you were right.
+
+00:13:07.601 --> 00:13:10.701
+If it's still there, you've learned something about your gyro.
+
+00:13:11.866 --> 00:13:15.666
+On the right and too low, the walk is missing.
+
+00:13:16.201 --> 00:13:19.001
+Shifted on the left, the noise is wrong.
+
+00:13:19.821 --> 00:13:24.361
+And for every excursion that's left, you need a reason that you can test.
+
+00:13:26.377 --> 00:13:29.837
+Your forgery is good now, and the real curve lies in the band.
+
+00:13:30.397 --> 00:13:32.717
+But a good forger knows what's not in the picture.
+
+00:13:33.597 --> 00:13:36.477
+So let's ask, what have we left out?
+
+00:13:37.105 --> 00:13:38.845
+The gyro was lying on a table.
+
+00:13:39.505 --> 00:13:42.985
+It didn't turn, it didn't shake, and it didn't get warm.
+
+00:13:43.745 --> 00:13:46.045
+On the drone, all three will happen.
+
+00:13:46.585 --> 00:13:48.965
+When the motors run, they shake the board.
+
+00:13:49.525 --> 00:13:52.825
+And when the drone turns quickly, other errors show up.
+
+00:13:53.505 --> 00:13:58.345
+A small error in the scale, for example, that you can only see when something turns.
+
+00:13:59.213 --> 00:14:01.233
+So was all the work for nothing?
+
+00:14:04.420 --> 00:14:05.180
+Not at all.
+
+00:14:05.865 --> 00:14:07.385
+You have a floor now.
+
+00:14:08.260 --> 00:14:12.200
+In flight, the gyro will never be better than on the table.
+
+00:14:12.955 --> 00:14:16.815
+If you see more noise there, you can say how much more,
+
+00:14:17.555 --> 00:14:19.795
+and you know that it comes from the flight.
+
+00:14:20.420 --> 00:14:22.900
+Without the quiet night, you couldn't separate the two.
+
+00:14:23.733 --> 00:14:30.033
+And one error was in your file from the start, and the method didn't show it to you.
+
+00:14:30.723 --> 00:14:33.523
+The fixed zero point, when you turn on the gyro.
+
+00:14:34.353 --> 00:14:36.973
+It cancels when you compare neighbours.
+
+00:14:37.693 --> 00:14:39.473
+But it's real, and it's large.
+
+00:14:40.153 --> 00:14:44.413
+For the filter, this means that it cannot begin with, the zero point is zero,
+
+00:14:44.713 --> 00:14:45.313
+and I'm sure.
+
+00:14:46.033 --> 00:14:49.443
+It has to begin with, I don't know it yet.
+
+00:14:50.250 --> 00:14:52.965
+There's one more comparison that the lab asks for.
+
+00:14:53.720 --> 00:14:57.500
+You put your three numbers next to the numbers of the datasheet.
+
+00:14:58.025 --> 00:14:59.265
+What if they don't agree?
+
+00:15:02.467 --> 00:15:05.922
+First you check the units, because that's nearly always the reason.
+
+00:15:06.422 --> 00:15:10.322
+If the units are right, then remember what a datasheet is.
+
+00:15:10.942 --> 00:15:14.422
+It describes a typical sensor, in the laboratory of the maker.
+
+00:15:15.082 --> 00:15:19.262
+Yours sits on another board, with other neighbours, and in your flat.
+
+00:15:19.992 --> 00:15:21.392
+A small difference is normal.
+
+00:15:22.012 --> 00:15:24.692
+A large one is a clue, so go and look for it.
+
+00:15:25.127 --> 00:15:27.547
+But for the filter, you take your own number.
+
+00:15:28.262 --> 00:15:30.602
+It's your gyro that will fly.
+
+00:15:31.583 --> 00:15:34.183
+So your numbers describe a gyro that lies still.
+
+00:15:34.608 --> 00:15:37.648
+That's an honest sentence, and it belongs in your report.
+
+00:15:38.248 --> 00:15:42.168
+A model with a known edge is worth more than a model that claims to know everything.
+
+00:15:44.187 --> 00:15:46.287
+Now we come to the reason for all of this.
+
+00:15:47.047 --> 00:15:48.627
+Your filter in Module six.
+
+00:15:49.367 --> 00:15:50.367
+What does it want to know?
+
+00:15:51.200 --> 00:15:54.395
+For each axis, it carries two things.
+
+00:15:54.925 --> 00:15:57.825
+An angle, and the zero point of the gyro.
+
+00:15:58.385 --> 00:16:01.705
+From one step to the next, both get a bit more unsure.
+
+00:16:02.645 --> 00:16:05.165
+The angle, because the noise walks into it.
+
+00:16:05.645 --> 00:16:08.985
+And the zero point, because it takes its small random steps.
+
+00:16:09.817 --> 00:16:12.877
+And there's a third effect, one that connects the two.
+
+00:16:13.582 --> 00:16:14.382
+Can you see it?
+
+00:16:17.472 --> 00:16:23.052
+If the zero point is wrong, then the angle gets more and more wrong, step by step.
+
+00:16:23.637 --> 00:16:26.717
+So the error of the zero point leaks into the angle.
+
+00:16:27.422 --> 00:16:29.622
+The two errors don't live apart.
+
+00:16:30.247 --> 00:16:33.627
+They belong together, and the filter has to know that.
+
+00:16:34.232 --> 00:16:36.392
+That's why this uncertainty isn't two numbers.
+
+00:16:37.107 --> 00:16:39.447
+It's a small matrix, two by two.
+
+00:16:40.234 --> 00:16:41.879
+You know this matrix.
+
+00:16:42.544 --> 00:16:47.644
+In the lecture, it was called Q d, the process noise for one step.
+
+00:16:48.219 --> 00:16:52.079
+And you've written a function that calculates it from the continuous noise.
+
+00:16:53.029 --> 00:16:58.549
+In the lab, you put in N and K, and your time step, and you get the matrix.
+
+00:16:59.149 --> 00:17:04.189
+The numbers from a quiet night turn into something that your filter can use.
+
+00:17:04.867 --> 00:17:10.037
+And then the lab asks you to do it once by hand, too, with pencil and paper.
+
+00:17:10.857 --> 00:17:14.457
+The two results have to agree in the first twelve digits.
+
+00:17:15.412 --> 00:17:16.772
+That sounds pedantic.
+
+00:17:17.647 --> 00:17:18.647
+But there's a reason.
+
+00:17:19.399 --> 00:17:22.739
+Why should you calculate something by hand, if you already have a
+
+00:17:22.739 --> 00:17:23.839
+function that works?
+
+00:17:26.934 --> 00:17:28.924
+Because the two ways are independent.
+
+00:17:29.389 --> 00:17:32.929
+If your function has a mistake, your pencil doesn't make the same one.
+
+00:17:33.449 --> 00:17:37.189
+When two independent ways lead to the same number, you can believe it.
+
+00:17:37.809 --> 00:17:39.189
+You've seen this idea before.
+
+00:17:40.029 --> 00:17:42.509
+In safety, we called it two walls.
+
+00:17:43.220 --> 00:17:46.220
+At the end, you write the numbers into a small file.
+
+00:17:46.655 --> 00:17:50.635
+For each axis, the noise and the walk, with the units next to them.
+
+00:17:51.115 --> 00:17:51.735
+Nothing else.
+
+00:17:52.280 --> 00:17:54.900
+Your filter on the drone will read this file.
+
+00:17:55.400 --> 00:17:59.180
+And if you buy a new board one day, you do the quiet night again,
+
+00:17:59.480 --> 00:18:01.140
+and you only change this file.
+
+00:18:02.227 --> 00:18:06.807
+N and K go through your function, and they become the process noise of the filter.
+
+00:18:07.482 --> 00:18:08.702
+You check it by hand.
+
+00:18:09.312 --> 00:18:12.772
+And you put the numbers into one small file, with their units.
+
+00:18:14.937 --> 00:18:17.997
+A forger who copies one picture has learned nothing.
+
+00:18:18.632 --> 00:18:21.652
+A forger who knows the painter can paint a thousand new ones.
+
+00:18:22.137 --> 00:18:24.537
+That's the difference between a file and a model.
+
+00:18:25.253 --> 00:18:26.413
+You need two bricks.
+
+00:18:27.058 --> 00:18:30.978
+Noise without a memory, and a zero point that goes for a walk.
+
+00:18:31.538 --> 00:18:33.138
+Sometimes there's a third one.
+
+00:18:33.698 --> 00:18:36.318
+The strength of the dice depends on your time step,
+
+00:18:36.778 --> 00:18:38.598
+and that's where most mistakes happen.
+
+00:18:39.220 --> 00:18:41.680
+You don't compare one curve with one curve.
+
+00:18:42.150 --> 00:18:44.270
+You make twenty, and you draw a band.
+
+00:18:44.725 --> 00:18:47.885
+If the real curve leaves the band, that isn't a failure.
+
+00:18:48.610 --> 00:18:51.210
+It's a question, and you look for the answer.
+
+00:18:52.123 --> 00:18:53.503
+Now it's your turn.
+
+00:18:54.123 --> 00:18:57.543
+Take your long file, and give yourself four to six hours.
+
+00:18:58.043 --> 00:19:00.563
+Begin with the units, and write them down in a table.
+
+00:19:01.243 --> 00:19:04.103
+And save the small file with the numbers in a safe place.
+
+00:19:04.653 --> 00:19:05.833
+You'll need it very soon.
+
+00:19:06.690 --> 00:19:09.010
+In the next video, we go back to the board.
+
+00:19:09.620 --> 00:19:12.240
+Your filter leaves the comfortable world of Python,
+
+00:19:12.540 --> 00:19:15.120
+and moves to a chip that's as big as a fingernail.
+
+00:19:15.685 --> 00:19:17.765
+Will it still give the same answers there?
+
+00:19:18.745 --> 00:19:21.265
+We'll let two twins compete against each other.
+
+00:19:22.000 --> 00:19:22.500
+See you there.

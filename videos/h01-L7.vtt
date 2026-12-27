@@ -1,0 +1,1087 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.230
+In California, there's a steel chamber, twenty five feet wide.
+
+00:00:04.695 --> 00:00:09.155
+Engineers pumped almost all the air out of it, to make it feel like Mars.
+
+00:00:09.685 --> 00:00:14.045
+And inside, they tested a small helicopter that should fly on another
+
+00:00:14.065 --> 00:00:14.965
+planet one day.
+
+00:00:15.667 --> 00:00:18.107
+But before they let it fly, they didn't let it fly.
+
+00:00:18.987 --> 00:00:21.707
+They bolted it onto a sensor that measures forces.
+
+00:00:22.287 --> 00:00:27.007
+Then they put it on a joint, so that it could roll and pitch, but nothing else.
+
+00:00:27.767 --> 00:00:30.867
+And they shook it with small commands, and wrote down how it answered.
+
+00:00:31.617 --> 00:00:34.192
+They had a mathematical model of the helicopter.
+
+00:00:34.892 --> 00:00:36.632
+They had calculated everything.
+
+00:00:37.472 --> 00:00:39.252
+So why did they need all of that?
+
+00:00:42.367 --> 00:00:44.112
+Because the machine doesn't read the paper.
+
+00:00:44.787 --> 00:00:49.867
+In these tests, one effect of the wind was about two and a half times stronger than
+
+00:00:49.807 --> 00:00:50.707
+the model had said.
+
+00:00:51.277 --> 00:00:54.397
+With the hardware in front of you, you can measure such a thing,
+
+00:00:54.617 --> 00:00:55.537
+and repair the model.
+
+00:00:56.457 --> 00:00:58.737
+And you find it on the stand, and not in the air.
+
+00:00:59.500 --> 00:01:01.195
+Today, we do the same.
+
+00:01:01.830 --> 00:01:05.530
+This is the fifth drone lab, and it belongs to Module seven.
+
+00:01:06.155 --> 00:01:09.775
+For the first time, your own controller moves something real.
+
+00:01:10.295 --> 00:01:13.155
+First on a hinge, where the drone can only roll.
+
+00:01:13.780 --> 00:01:17.000
+And then on a small ball, where it can turn in all directions.
+
+00:01:19.010 --> 00:01:22.230
+And for the first time, there are propellers on it.
+
+00:01:22.930 --> 00:01:27.770
+So if you haven't seen the second video, the one about safety, please stop here,
+
+00:01:27.770 --> 00:01:28.750
+and watch it first.
+
+00:01:29.305 --> 00:01:30.005
+I mean it.
+
+00:01:30.555 --> 00:01:33.515
+This lab begins with the rules, and not with the fun.
+
+00:01:35.517 --> 00:01:38.452
+By the end, you'll know how to wake up the motors safely,
+
+00:01:38.932 --> 00:01:40.772
+and how to check every sign.
+
+00:01:41.492 --> 00:01:45.372
+You'll know how to tune two loops on a stand, step by step.
+
+00:01:45.932 --> 00:01:49.812
+And you'll know what to do when the real drone doesn't agree with your simulation.
+
+00:01:51.800 --> 00:01:54.955
+Until now, the drone has lived on a U S B cable.
+
+00:01:55.655 --> 00:01:56.775
+That's a thin straw.
+
+00:01:57.465 --> 00:02:00.345
+Now it gets a battery, and that's a fire hose.
+
+00:02:00.865 --> 00:02:04.925
+If two contacts touch by mistake, the cable just switches off.
+
+00:02:05.430 --> 00:02:06.490
+The battery doesn't.
+
+00:02:07.200 --> 00:02:11.155
+So before you plug in a battery for the very first time, you take the multimeter.
+
+00:02:11.830 --> 00:02:14.970
+You measure between the two contacts where the battery will go.
+
+00:02:15.810 --> 00:02:18.310
+Is there a connection between them that shouldn't be there?
+
+00:02:19.340 --> 00:02:20.880
+A tiny drop of solder is enough.
+
+00:02:21.420 --> 00:02:22.900
+This test takes ten seconds.
+
+00:02:23.567 --> 00:02:25.387
+The propellers are off, of course.
+
+00:02:26.042 --> 00:02:28.662
+And in your code, there's a limit for the motors.
+
+00:02:29.332 --> 00:02:32.072
+For example, thirty percent, and not more.
+
+00:02:32.717 --> 00:02:36.537
+Whatever your controller wants, it doesn't get more than that.
+
+00:02:37.127 --> 00:02:40.347
+A new controller has the manners of a young dog.
+
+00:02:41.067 --> 00:02:43.647
+You don't take it off the leash on the first day.
+
+00:02:44.473 --> 00:02:46.433
+Then comes the ritual that you know.
+
+00:02:47.133 --> 00:02:51.753
+You arm, the motors turn, you flip the kill switch, and all four stop.
+
+00:02:52.573 --> 00:02:54.533
+And today, there's more to test.
+
+00:02:55.203 --> 00:02:57.203
+Turn off the remote control.
+
+00:02:57.788 --> 00:02:58.888
+Do the motors stop?
+
+00:02:59.868 --> 00:03:03.468
+Tilt the drone in your hand, beyond the limit that you've chosen.
+
+00:03:04.113 --> 00:03:04.933
+Do they stop?
+
+00:03:05.617 --> 00:03:06.757
+Here's a small trap.
+
+00:03:07.357 --> 00:03:11.117
+For this last test, you need a number that says, now it's too much.
+
+00:03:11.817 --> 00:03:14.497
+Would you take the attitude error?
+
+00:03:15.632 --> 00:03:19.552
+So the difference between where the drone is, and where it should be?
+
+00:03:22.733 --> 00:03:23.368
+Better not.
+
+00:03:24.063 --> 00:03:27.203
+Imagine that you tell the drone to look in the opposite direction.
+
+00:03:27.778 --> 00:03:30.638
+The error is one hundred and eighty degrees, and nothing is wrong.
+
+00:03:31.218 --> 00:03:34.578
+The drone is level, it's calm, and it only has to turn.
+
+00:03:35.218 --> 00:03:39.118
+So you use the tilt, the angle between the drone and the vertical.
+
+00:03:39.858 --> 00:03:41.458
+That's what decides if it falls.
+
+00:03:42.627 --> 00:03:46.027
+Multimeter, propellers off, a limit for the motors.
+
+00:03:46.692 --> 00:03:49.872
+Then the kill switch, the lost radio, and the tilt.
+
+00:03:50.492 --> 00:03:53.412
+And you do that at every session, not only at the first one.
+
+00:03:55.440 --> 00:03:57.960
+Now the motors turn, without propellers.
+
+00:03:58.645 --> 00:04:03.165
+And it's time for the most boring and most important part of this lab.
+
+00:04:03.820 --> 00:04:04.400
+The signs.
+
+00:04:05.038 --> 00:04:06.558
+Your code thinks in numbers.
+
+00:04:07.203 --> 00:04:10.423
+Motor one, motor two, motor three, motor four.
+
+00:04:11.138 --> 00:04:12.398
+But the drone has corners.
+
+00:04:12.953 --> 00:04:14.293
+Front right, back left.
+
+00:04:14.958 --> 00:04:18.198
+Somewhere between the code and the corner, there's a wire.
+
+00:04:18.913 --> 00:04:22.573
+And nobody guarantees that wire number one goes to corner number one.
+
+00:04:23.186 --> 00:04:26.366
+So you start them one after the other, very slowly.
+
+00:04:26.996 --> 00:04:30.156
+You say, one, and you look which one turns.
+
+00:04:30.941 --> 00:04:32.601
+Then you look at the direction.
+
+00:04:33.286 --> 00:04:38.306
+In our course, motor one is at the front right, and it turns counter clockwise.
+
+00:04:38.846 --> 00:04:41.346
+You check all four, and you write it down.
+
+00:04:41.966 --> 00:04:45.006
+How do you see the direction of something so fast?
+
+00:04:45.911 --> 00:04:49.071
+You stick a small piece of tape on it, like a flag.
+
+00:04:49.571 --> 00:04:53.511
+Or you hold a strip of paper against it, very lightly,
+
+00:04:53.971 --> 00:04:56.191
+and you see to which side it's pulled.
+
+00:04:56.800 --> 00:04:59.820
+Then comes the mixer, the matrix from the lecture.
+
+00:05:00.500 --> 00:05:04.260
+You take the drone in your hand, and you tell it, stay level.
+
+00:05:05.120 --> 00:05:07.720
+Then you tilt it to the right with your hand.
+
+00:05:08.440 --> 00:05:12.700
+The right side is now too low, so which motors have to speed up?
+
+00:05:13.266 --> 00:05:15.691
+The ones on the side that should go up.
+
+00:05:16.261 --> 00:05:18.801
+You can hear it, and you can see it in the log.
+
+00:05:19.436 --> 00:05:23.436
+And then you do the same for the other directions, and for the yaw.
+
+00:05:24.176 --> 00:05:27.756
+Each time, you ask yourself first, what do I expect?
+
+00:05:28.746 --> 00:05:30.546
+And only then do you tilt it.
+
+00:05:31.250 --> 00:05:36.210
+What would happen, if one of these signs were wrong, and you hadn't noticed it?
+
+00:05:39.300 --> 00:05:42.830
+You know the story of the rocket whose sensors were mounted upside down.
+
+00:05:43.390 --> 00:05:47.710
+The drone tilts a bit to the right, and the controller pushes it even more
+
+00:05:47.890 --> 00:05:48.530
+to the right.
+
+00:05:49.030 --> 00:05:51.010
+The more it tilts, the harder it pushes.
+
+00:05:51.515 --> 00:05:53.815
+On the stand, it slams against the stop.
+
+00:05:54.460 --> 00:05:57.200
+In the air, you'd have half a second.
+
+00:05:57.843 --> 00:06:00.123
+And one mistake is still invisible.
+
+00:06:00.853 --> 00:06:04.633
+All the motors turn in the right direction, and all the signs are right.
+
+00:06:05.203 --> 00:06:07.263
+But you've put the wrong propeller on one of them.
+
+00:06:07.913 --> 00:06:10.273
+Then it blows in the wrong direction.
+
+00:06:10.978 --> 00:06:13.318
+No test without propellers can show you that.
+
+00:06:13.978 --> 00:06:16.458
+So before the first run, you look at each one,
+
+00:06:16.658 --> 00:06:18.398
+and you compare its shape with the direction.
+
+00:06:19.508 --> 00:06:22.848
+Number, direction, and mixer, all without propellers.
+
+00:06:23.538 --> 00:06:26.078
+Say what you expect, and then look.
+
+00:06:26.753 --> 00:06:30.373
+And at the end, the shape of each propeller, with your eyes.
+
+00:06:32.442 --> 00:06:33.282
+Now the stand.
+
+00:06:33.822 --> 00:06:38.002
+You need a small wooden block, two tiny ball bearings, and a thin steel rod.
+
+00:06:38.522 --> 00:06:41.422
+The rod goes through the drone, from the front to the back.
+
+00:06:41.937 --> 00:06:44.357
+So the drone can roll to the left and to the right.
+
+00:06:44.892 --> 00:06:45.492
+Nothing else.
+
+00:06:46.077 --> 00:06:47.697
+Like a door that lies on its side.
+
+00:06:48.300 --> 00:06:51.240
+The block is screwed or clamped to something heavy.
+
+00:06:51.965 --> 00:06:53.705
+Really fixed, not just held.
+
+00:06:54.305 --> 00:06:55.685
+And now the propellers go on.
+
+00:06:56.245 --> 00:06:57.205
+The glasses go on.
+
+00:06:58.015 --> 00:07:01.195
+Nobody is near the propellers, not even your hand.
+
+00:07:01.950 --> 00:07:05.025
+Before you control anything, you want to know what you have there.
+
+00:07:05.705 --> 00:07:10.405
+How could you weigh the inertia of a drone, so the thing that resists the turning?
+
+00:07:13.500 --> 00:07:16.120
+You push it, and you see how quickly it reacts.
+
+00:07:16.770 --> 00:07:18.570
+You remember it from Module two.
+
+00:07:19.375 --> 00:07:22.335
+A given torque gives a fast turn to something light,
+
+00:07:22.635 --> 00:07:24.475
+and a slow one to something heavy.
+
+00:07:25.215 --> 00:07:28.335
+You know the torque, because your code has ordered it.
+
+00:07:28.930 --> 00:07:31.830
+You see the reaction, because the gyro measures it.
+
+00:07:32.465 --> 00:07:34.745
+So you can calculate what's in between.
+
+00:07:35.367 --> 00:07:37.482
+And in the same picture, you see something else.
+
+00:07:38.207 --> 00:07:39.887
+The reaction doesn't come at once.
+
+00:07:40.712 --> 00:07:43.092
+The motor needs a moment before it's faster.
+
+00:07:43.737 --> 00:07:46.717
+This moment is called the time constant of the motor,
+
+00:07:47.097 --> 00:07:48.757
+and you read it from the same curve.
+
+00:07:49.222 --> 00:07:53.382
+You know from the lecture that it decides how fast your innermost loop can be.
+
+00:07:54.170 --> 00:07:55.870
+There's a practical problem.
+
+00:07:56.515 --> 00:08:00.095
+If you give it a push, the drone turns, and it hits the stop.
+
+00:08:00.665 --> 00:08:02.325
+So you give it a double push.
+
+00:08:03.050 --> 00:08:06.470
+A short one to the right, and at once the same one to the left.
+
+00:08:07.065 --> 00:08:09.705
+The engineers call that a doublet.
+
+00:08:10.380 --> 00:08:14.800
+At the end, the drone has moved a bit, but it's standing still again.
+
+00:08:15.515 --> 00:08:18.035
+And you do that with a very soft controller running,
+
+00:08:18.355 --> 00:08:20.715
+so that it cannot run away between two pushes.
+
+00:08:21.580 --> 00:08:23.560
+But without the part that adds up errors.
+
+00:08:24.360 --> 00:08:28.680
+That part would work against you, because it tries to remove exactly what
+
+00:08:28.640 --> 00:08:29.280
+you want to see.
+
+00:08:30.503 --> 00:08:33.043
+On the hinge, there's only one axis.
+
+00:08:33.908 --> 00:08:39.248
+A double push shows you two things at once, the inertia, and the delay of the motor.
+
+00:08:39.868 --> 00:08:41.788
+Now your model has real numbers.
+
+00:08:43.845 --> 00:08:44.825
+Now the control.
+
+00:08:45.490 --> 00:08:48.230
+In the lecture, there was a captain and a helmsman.
+
+00:08:48.845 --> 00:08:51.885
+The helmsman is the inner loop.
+
+00:08:52.540 --> 00:08:55.280
+It gets an order, turn with this rate.
+
+00:08:55.935 --> 00:08:58.655
+And it's always the first one that you tune.
+
+00:08:59.320 --> 00:09:01.400
+You have your numbers from the simulation.
+
+00:09:01.990 --> 00:09:03.010
+Take half of them.
+
+00:09:03.635 --> 00:09:04.455
+That's the beginning.
+
+00:09:05.030 --> 00:09:07.230
+And then you go up, in small steps.
+
+00:09:07.750 --> 00:09:10.550
+The manual of P X four says it in the same way.
+
+00:09:11.325 --> 00:09:16.825
+Start low, go up by twenty or thirty percent, and near the end only by five or ten.
+
+00:09:17.593 --> 00:09:19.573
+Why don't you start with the full numbers?
+
+00:09:20.693 --> 00:09:22.713
+You've calculated them, after all.
+
+00:09:25.767 --> 00:09:28.087
+Because the two mistakes aren't equally bad.
+
+00:09:28.667 --> 00:09:31.447
+If the gain is too low, the drone is lazy.
+
+00:09:32.067 --> 00:09:33.807
+That's boring, but harmless.
+
+00:09:34.427 --> 00:09:38.507
+If it's too high, it begins to swing, quickly, and more and more.
+
+00:09:39.207 --> 00:09:41.427
+So you come from the harmless side.
+
+00:09:42.067 --> 00:09:44.317
+At each step, you give it a short order.
+
+00:09:44.992 --> 00:09:47.872
+Turn to the right with one hundred degrees per second,
+
+00:09:48.152 --> 00:09:50.272
+for a bit more than a tenth of a second.
+
+00:09:50.912 --> 00:09:52.192
+Then the same to the left.
+
+00:09:52.812 --> 00:09:54.892
+That's fifteen degrees in each direction.
+
+00:09:55.792 --> 00:09:58.892
+Before you do that, you check that the stand has enough room for it,
+
+00:09:59.502 --> 00:10:01.262
+and that your tilt limit doesn't cut it off.
+
+00:10:01.920 --> 00:10:02.900
+Then you look at the curve.
+
+00:10:03.440 --> 00:10:04.640
+How quickly does it get there?
+
+00:10:05.540 --> 00:10:06.980
+How far does it go beyond?
+
+00:10:07.985 --> 00:10:10.385
+And now you do what makes this lab special.
+
+00:10:11.075 --> 00:10:14.915
+You put the curve from your simulation on top of it, with the same gains,
+
+00:10:15.075 --> 00:10:15.975
+and the same order.
+
+00:10:16.675 --> 00:10:17.975
+Two lines in one picture.
+
+00:10:18.883 --> 00:10:22.363
+You raise the gain once more, and suddenly the motors sound different.
+
+00:10:23.003 --> 00:10:25.663
+Rough, like a cat that doesn't want to be touched.
+
+00:10:26.363 --> 00:10:26.883
+What do you do?
+
+00:10:30.167 --> 00:10:33.502
+You flip the switch, and you go back by one step.
+
+00:10:34.057 --> 00:10:36.277
+Your ears are a good instrument here.
+
+00:10:37.282 --> 00:10:40.502
+A fast swing that you cannot see yet, you can already hear.
+
+00:10:41.147 --> 00:10:43.107
+And feel the motors afterwards.
+
+00:10:43.777 --> 00:10:47.417
+If they're hot after a short run, they've worked against themselves the whole time.
+
+00:10:48.483 --> 00:10:52.368
+Begin with half of your gains, and go up in small steps.
+
+00:10:53.298 --> 00:10:55.238
+Compare each step with the simulation.
+
+00:10:55.958 --> 00:10:57.758
+And when it sounds rough, go back.
+
+00:10:59.767 --> 00:11:01.162
+The helmsman is good.
+
+00:11:01.882 --> 00:11:04.542
+Now you add the captain, the outer loop.
+
+00:11:05.072 --> 00:11:08.352
+From now on, you don't order a rate any more, but an angle.
+
+00:11:09.182 --> 00:11:11.762
+Lean ten degrees to the right, and stay there.
+
+00:11:12.447 --> 00:11:13.087
+Then twenty.
+
+00:11:14.087 --> 00:11:15.127
+Then back to zero.
+
+00:11:15.834 --> 00:11:17.209
+And then you disturb it.
+
+00:11:17.689 --> 00:11:21.169
+Take a wooden stick, and push gently against an arm of the drone.
+
+00:11:21.804 --> 00:11:25.744
+It should push back, and when you let go, it comes back to its place.
+
+00:11:26.409 --> 00:11:28.489
+You use a stick, and never your finger.
+
+00:11:29.034 --> 00:11:32.234
+It has to come from outside, far away from the propellers.
+
+00:11:32.915 --> 00:11:35.615
+There's one more test, and it's the nicest one.
+
+00:11:36.025 --> 00:11:39.505
+Turn off the motors, and clamp a small weight to one arm.
+
+00:11:40.545 --> 00:11:42.385
+A coin, or a screw.
+
+00:11:43.115 --> 00:11:44.275
+Now one side is heavier.
+
+00:11:44.855 --> 00:11:47.495
+Then you start again, and you order zero degrees.
+
+00:11:48.332 --> 00:11:52.172
+What will the drone do, if your controller only looks at the present error?
+
+00:11:55.367 --> 00:11:58.082
+It'll hang a bit lower on the side of the coin.
+
+00:11:58.692 --> 00:12:01.432
+To hold the coin, it needs a torque.
+
+00:12:02.037 --> 00:12:03.997
+And it gets a torque only from an error.
+
+00:12:04.527 --> 00:12:07.247
+So a small error has to remain, for ever.
+
+00:12:07.752 --> 00:12:09.432
+You know the cure from the lecture.
+
+00:12:10.197 --> 00:12:11.877
+The integral part.
+
+00:12:12.512 --> 00:12:15.832
+It adds up the small error, until the error is gone.
+
+00:12:16.487 --> 00:12:18.507
+And that's what you want to see in the log.
+
+00:12:19.252 --> 00:12:24.312
+It dips for a moment, then it slowly comes up, and at the end it stands at zero,
+
+00:12:24.472 --> 00:12:25.172
+with the coin.
+
+00:12:25.832 --> 00:12:29.972
+If it doesn't, your integral part doesn't work, or it hits its limit.
+
+00:12:30.647 --> 00:12:33.047
+In the air, there won't be a coin.
+
+00:12:33.707 --> 00:12:36.747
+But there'll be a battery that sits a little bit off the middle,
+
+00:12:36.907 --> 00:12:38.187
+and that's the same thing.
+
+00:12:39.334 --> 00:12:43.814
+Order angles, disturb it with a stick, and hang a small weight on one side.
+
+00:12:44.489 --> 00:12:48.249
+A good controller gives you exactly zero, and with the weight, too.
+
+00:12:50.233 --> 00:12:51.433
+Now the second stand.
+
+00:12:52.153 --> 00:12:57.373
+A post, and on top of it, a small ball with a socket, five millimetres wide.
+
+00:12:57.933 --> 00:13:01.913
+The drone sits on it, and it can roll, pitch, and turn.
+
+00:13:02.483 --> 00:13:04.123
+All three at the same time.
+
+00:13:04.653 --> 00:13:05.953
+It just cannot fly away.
+
+00:13:06.733 --> 00:13:09.253
+You do the same steps again, for each axis.
+
+00:13:09.773 --> 00:13:11.173
+And you'll probably notice something.
+
+00:13:11.723 --> 00:13:15.543
+The drone that was so good on the hinge now behaves a bit differently.
+
+00:13:16.493 --> 00:13:20.313
+It leans, and it seems as if somebody was pulling at it, or pushing.
+
+00:13:21.083 --> 00:13:24.343
+Think of a pencil that you try to balance on your fingertip.
+
+00:13:24.913 --> 00:13:27.313
+And then think of a lamp that hangs from the ceiling.
+
+00:13:28.093 --> 00:13:29.013
+What's the difference?
+
+00:13:32.133 --> 00:13:36.993
+The pencil has its weight above the point where it's held, so gravity tips it over.
+
+00:13:37.633 --> 00:13:40.673
+The lamp has its weight below, so gravity brings it back.
+
+00:13:41.553 --> 00:13:44.513
+Your ball isn't exactly in the centre of mass of the drone.
+
+00:13:45.438 --> 00:13:47.658
+So gravity plays along, a little bit.
+
+00:13:48.278 --> 00:13:50.438
+In free flight, it cannot do that.
+
+00:13:51.133 --> 00:13:51.968
+How much is it?
+
+00:13:52.833 --> 00:13:55.993
+Say that the ball is five millimetres below the centre of mass,
+
+00:13:56.313 --> 00:13:58.393
+and the drone leans by twenty degrees.
+
+00:13:59.093 --> 00:14:03.333
+Then gravity turns it with less than zero point zero zero one newton metres.
+
+00:14:03.948 --> 00:14:04.648
+That's tiny.
+
+00:14:05.128 --> 00:14:06.448
+But our drone is tiny, too.
+
+00:14:07.078 --> 00:14:09.698
+So you measure it, and you put it into your simulation.
+
+00:14:10.363 --> 00:14:14.403
+If you don't, you'll tune your controller for the stand, and not for the air.
+
+00:14:15.000 --> 00:14:17.750
+And now a test that was impossible on the hinge.
+
+00:14:18.310 --> 00:14:22.090
+You order a large tilt, and a turn, at the same moment.
+
+00:14:22.790 --> 00:14:24.530
+That's more than the motors can do.
+
+00:14:25.100 --> 00:14:28.400
+In the lecture, you've decided what to give up in this case.
+
+00:14:29.090 --> 00:14:30.770
+The yaw goes first.
+
+00:14:31.415 --> 00:14:32.495
+Now look at the log.
+
+00:14:33.215 --> 00:14:34.675
+Did it really happen like that?
+
+00:14:35.485 --> 00:14:38.585
+And did no motor get an order beyond its limit?
+
+00:14:39.248 --> 00:14:43.668
+If your stand can turn all the way around, there's one last test.
+
+00:14:44.308 --> 00:14:47.028
+Tell the drone to look almost exactly backwards.
+
+00:14:47.718 --> 00:14:50.918
+There are two ways to get there, and one of them is a bit shorter.
+
+00:14:51.498 --> 00:14:54.758
+It should take the short one, and it shouldn't change its mind on the way.
+
+00:14:56.036 --> 00:14:58.136
+On the ball, all three axes are free.
+
+00:14:58.841 --> 00:15:02.121
+The stand itself adds a bit of gravity, so measure it.
+
+00:15:02.821 --> 00:15:05.801
+And test the moment when the motors cannot do everything.
+
+00:15:07.800 --> 00:15:10.015
+You now have many pictures with two lines.
+
+00:15:10.855 --> 00:15:13.295
+One from the drone, and one from the simulation.
+
+00:15:13.735 --> 00:15:15.255
+And they won't lie on top of each other.
+
+00:15:15.930 --> 00:15:18.450
+Everybody is a bit disappointed at this point.
+
+00:15:19.050 --> 00:15:19.610
+Don't be.
+
+00:15:20.400 --> 00:15:22.740
+This is the place where you learn the most.
+
+00:15:23.334 --> 00:15:25.334
+The lab gives you a clear rule.
+
+00:15:26.004 --> 00:15:31.094
+For each step, you compare how quickly it goes up, how far it goes beyond,
+
+00:15:31.454 --> 00:15:33.354
+and how long it takes to calm down.
+
+00:15:33.994 --> 00:15:37.694
+If the difference is larger than twenty percent, you have to explain it.
+
+00:15:38.404 --> 00:15:39.284
+Let's try one.
+
+00:15:39.924 --> 00:15:43.544
+The real drone always gets there later than the simulated one.
+
+00:15:43.954 --> 00:15:46.634
+But at the end, both are at the same place.
+
+00:15:47.494 --> 00:15:48.614
+Whom do you suspect?
+
+00:15:51.702 --> 00:15:53.642
+Something that costs time.
+
+00:15:54.272 --> 00:15:56.152
+The motor might be slower than you thought.
+
+00:15:56.782 --> 00:16:00.792
+Or there's a delay in the loop, from the filter in the sensor,
+
+00:16:00.952 --> 00:16:02.292
+or from the calculation.
+
+00:16:02.957 --> 00:16:04.837
+Or the inertia is larger.
+
+00:16:05.532 --> 00:16:09.692
+Each of these leaves a slightly different trace, and you can test them one by
+
+00:16:09.732 --> 00:16:10.812
+one in the simulation.
+
+00:16:11.449 --> 00:16:13.269
+And here's one that likes to hide.
+
+00:16:13.719 --> 00:16:17.859
+In the morning, everything was fine, and after three minutes, the drone is lazy.
+
+00:16:18.639 --> 00:16:19.479
+Look at the battery.
+
+00:16:20.094 --> 00:16:23.694
+When its voltage goes down, the same command gives you less thrust.
+
+00:16:24.239 --> 00:16:27.439
+That's why you write the voltage into the log as well.
+
+00:16:28.144 --> 00:16:30.964
+Without it, you'd search for a mistake that doesn't exist.
+
+00:16:31.572 --> 00:16:34.832
+When you've found the reason, you change the model, and not the gains.
+
+00:16:35.327 --> 00:16:39.227
+You put in the real inertia, the real motor, the real delay.
+
+00:16:40.067 --> 00:16:41.607
+Then you run the simulation again.
+
+00:16:42.157 --> 00:16:46.177
+And if the two lines now lie close together, you've got something precious.
+
+00:16:46.797 --> 00:16:50.197
+A simulation that you may believe, because it has met reality.
+
+00:16:50.984 --> 00:16:53.359
+There's a temptation here, and you should know it.
+
+00:16:53.979 --> 00:16:58.159
+It's easy to turn some number until the lines fit, without knowing why.
+
+00:16:59.079 --> 00:17:01.439
+But then the model is only painted to look right.
+
+00:17:02.199 --> 00:17:04.499
+With the next manoeuvre, the paint comes off.
+
+00:17:05.712 --> 00:17:06.992
+A difference isn't a failure.
+
+00:17:07.522 --> 00:17:10.482
+Find the reason, put it into the model, and compare again.
+
+00:17:11.157 --> 00:17:13.857
+Then you've earned the right to trust your simulation.
+
+00:17:15.867 --> 00:17:20.542
+Between this lab and the next one, there's a small step that's easy to overlook.
+
+00:17:21.207 --> 00:17:23.007
+The first hover, on a string.
+
+00:17:23.482 --> 00:17:26.742
+The drone leaves the stand, and it holds itself level.
+
+00:17:27.252 --> 00:17:29.772
+You give the thrust with the stick, by hand.
+
+00:17:30.372 --> 00:17:32.552
+The next lab expects that you've done this.
+
+00:17:33.234 --> 00:17:36.014
+There's something that no stand could show you.
+
+00:17:36.654 --> 00:17:39.194
+Close to the floor, the air has nowhere to go.
+
+00:17:39.974 --> 00:17:43.974
+It pushes back, it swirls, and the drone gets more lift than usual.
+
+00:17:44.679 --> 00:17:48.839
+Researchers write that this can help or disturb, and that it's hard to calculate,
+
+00:17:48.919 --> 00:17:50.799
+above all with several rotors.
+
+00:17:51.444 --> 00:17:53.904
+The Mars helicopter had a simple answer to that.
+
+00:17:54.549 --> 00:17:55.609
+It didn't stay there.
+
+00:17:56.304 --> 00:18:00.804
+It gave a strong push, to climb quickly over the first few centimetres.
+
+00:18:01.334 --> 00:18:05.874
+And during that time, it only watched its turning, and tried nothing clever.
+
+00:18:06.734 --> 00:18:07.434
+Do the same.
+
+00:18:08.059 --> 00:18:09.639
+Don't creep off the floor.
+
+00:18:10.499 --> 00:18:13.379
+Go up to half a metre, with a clear movement.
+
+00:18:14.180 --> 00:18:16.820
+Now it's hovering, perfectly level.
+
+00:18:17.555 --> 00:18:20.295
+And it slides slowly towards the wall.
+
+00:18:20.900 --> 00:18:21.980
+Is your controller bad?
+
+00:18:25.129 --> 00:18:25.289
+No.
+
+00:18:26.099 --> 00:18:28.899
+Your controller holds the attitude, and nothing else.
+
+00:18:29.649 --> 00:18:31.849
+Nobody on board knows where the drone is.
+
+00:18:32.419 --> 00:18:36.619
+If it leans by only one degree, then after three seconds it has moved
+
+00:18:36.579 --> 00:18:38.239
+by almost eighty centimetres.
+
+00:18:38.709 --> 00:18:40.109
+You cannot see one degree.
+
+00:18:40.729 --> 00:18:43.669
+So for now, you're the one who holds the position,
+
+00:18:44.049 --> 00:18:45.649
+with your thumbs and with the string.
+
+00:18:46.300 --> 00:18:47.735
+Keep these flights short.
+
+00:18:48.380 --> 00:18:49.940
+Ten seconds are enough.
+
+00:18:50.590 --> 00:18:53.410
+Then you land, you turn it off, and you read the diary.
+
+00:18:53.965 --> 00:18:57.485
+If it was calm, and the angles stayed close to what you ordered,
+
+00:18:57.645 --> 00:18:59.345
+the stand has done its job.
+
+00:19:00.317 --> 00:19:03.317
+Leave the floor quickly, hover for ten seconds, and land.
+
+00:19:03.942 --> 00:19:08.422
+It will drift, and that's normal, because it doesn't know yet where it is.
+
+00:19:10.448 --> 00:19:11.368
+Let's look back.
+
+00:19:11.928 --> 00:19:17.048
+You've woken up the motors, with a multimeter, a limit, and no propellers.
+
+00:19:17.583 --> 00:19:20.283
+You've checked every number, and every sign.
+
+00:19:20.768 --> 00:19:24.248
+And you've looked at each propeller with your own eyes.
+
+00:19:24.953 --> 00:19:27.933
+On the hinge, you've measured the inertia and the motor.
+
+00:19:28.628 --> 00:19:31.368
+You've tuned the inner loop from the harmless side.
+
+00:19:32.048 --> 00:19:35.048
+Then came the outer loop, the stick, and the coin.
+
+00:19:35.683 --> 00:19:38.683
+And on the ball, all three axes together.
+
+00:19:39.300 --> 00:19:44.065
+And at the end, you've compared the two lines, and you've repaired the model.
+
+00:19:44.850 --> 00:19:47.350
+Remember the engineers with their helicopter.
+
+00:19:48.110 --> 00:19:50.870
+They did the same, and their machine flew on Mars.
+
+00:19:51.756 --> 00:19:53.136
+Now it's your turn.
+
+00:19:53.751 --> 00:19:56.931
+Plan three to five sessions, of two to three hours each.
+
+00:19:57.646 --> 00:20:00.706
+Don't do it late at night, and don't do it alone, if you can.
+
+00:20:01.446 --> 00:20:04.966
+At the end, write a short report, with a list of what's still open.
+
+00:20:05.586 --> 00:20:08.526
+That's your ticket for the first hover on the string.
+
+00:20:09.316 --> 00:20:12.506
+In the next video, the drone gets an eye for the height.
+
+00:20:13.176 --> 00:20:17.396
+It'll leave the ground, stand in the air, and come down on a path that
+
+00:20:17.316 --> 00:20:18.876
+it has calculated itself.
+
+00:20:19.321 --> 00:20:20.681
+Almost like a lander.
+
+00:20:21.426 --> 00:20:21.926
+See you there.
