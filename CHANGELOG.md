@@ -4,6 +4,46 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0] - 2026-12-27
+
+The lecture videos are files of the repository, so every clone has them
+(owner, 2026-12-27).
+
+### Added
+
+- **Folder `videos/`**: the 42 lectures and the nine drone videos with
+  subtitles. `videos/README.md` has the credits and a disclaimer,
+  `videos/SOURCES.md` the full list of sources with
+  authors, title, year and link.
+- **Licence of the videos: CC BY-NC-ND 4.0** (`videos/LICENSE.md`). The code
+  stays under the MIT licence.
+- The desktop app plays the videos of a clone from the disk, without internet.
+- `docs/setup-details.md` shows how to clone the course without the videos.
+- `lectures/pipeline/add_video.py` puts a finished video into the repository.
+
+### Changed
+
+- **The course repository is now called `adcs-academy`.** The links in the
+  guides, the desktop app and on the textbook cover use the new name. Old links
+  still work.
+- The desktop app streams the videos from the repository, in the version that
+  belongs to the program. Chapters, sources and pictures come with the program.
+- A full clone now downloads about 1.7 GB. The installers and the desktop
+  app do not grow with the videos.
+
+### Fixed
+
+- A check no longer stops with "could not be loaded" when another program
+  removes a file in a folder above the course.
+
+### Removed
+
+- The release "Lecture videos" (tag `videos`) and the workflow that filled it.
+  Version 0.27.0 streams from that release: update to 0.28.0 to watch
+  the lectures. The release goes away when 0.28.0 is out.
+- The `.json` files with the full text of a video's narration are no longer
+  published.
+
 ## [0.27.0] - 2026-12-27
 
 The lecture videos are now part of this repository (owner, 2026-12-27).
