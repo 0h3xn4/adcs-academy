@@ -39,6 +39,10 @@ name: release
 # booklet from the release tag and attaches both PDFs (.github/workflows/
 # book.yml).
 #
+# Names: a release is called "ADCS Academy X.Y.Z", its files start with
+# ADCS-Academy (.github/scripts/release_names.py also renames the ones that
+# were made before 0.29.1). The program inside keeps its name, gnclab.
+#
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:
   push:
@@ -81,6 +85,14 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: python3 .github/scripts/release_tags.py $DRY_RUN
+      # Before the jobs that attach files: they use the new names, and an old
+      # file must have its new name by then, so that they replace it.
+      - name: Titles and file names of older releases
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 .github/scripts/release_names.py $DRY_RUN
 
   desktop-version:
     needs: release

@@ -175,6 +175,7 @@ def test_tags_and_releases_every_release_commit(world):
     made = world.created()
     assert [m["tag_name"] for m in made] == ["v0.2.0", "v0.3.0"]
     assert [m["make_latest"] for m in made] == ["false", "true"]
+    assert [m["name"] for m in made] == ["ADCS Academy 0.2.0", "ADCS Academy 0.3.0"]
     # Release text = the version's CHANGELOG section on HEAD.
     assert made[1]["body"].strip() == "### Fixed\n\n- Entry for 0.3.0."
 

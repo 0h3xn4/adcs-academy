@@ -3,7 +3,7 @@
 Builds these PDFs from the course sources, so the book never drifts from the
 course:
 
-* ``ADCS-GNC-Textbook.pdf``: one chapter per module. A chapter starts with
+* ``ADCS-Academy-Textbook.pdf``: one chapter per module. A chapter starts with
   an optional entry test. Each lesson becomes a section: goals (with the
   items that practise each), recall-first problems, the text with a quick
   check after each part, worked examples with fading rounds, the explorer
@@ -11,13 +11,13 @@ course:
   derivations and the review questions. Each chapter ends with numbered
   exercises, a mixed review of this and earlier chapters and a chapter
   project (homework). A learning record closes the book. No answers.
-* ``ADCS-GNC-Textbook-Answers.pdf``: the answers to every numbered problem,
+* ``ADCS-Academy-Textbook-Answers.pdf``: the answers to every numbered problem,
   with the same "why" line that ``gnclab drill`` prints after an attempt and
   a next step (where to re-read). Nothing else: derivation targets, grader
   checks, interview key points and reference code are never printed (the
   course checks those with ``gnclab derive``, ``gnclab check`` and
   ``gnclab exam``).
-* ``ADCS-GNC-Textbook-Cover-KDP.pdf`` and ``-Cover-Lulu.pdf``: the soft cover
+* ``ADCS-Academy-Textbook-Cover-KDP.pdf`` and ``-Cover-Lulu.pdf``: the soft cover
   of the textbook (back, spine, front), see ``gnclab/book/cover.py``.
 
 All problems are drill problems with fixed seeds (``gnclab/book/practice.py``
@@ -56,7 +56,7 @@ from gnclab.book import practice
 from gnclab.model import Module, Problem
 
 HERE = Path(__file__).resolve().parent
-BOOK_NAME = "ADCS-GNC-Textbook"
+BOOK_NAME = "ADCS-Academy-Textbook"
 TITLE = "Spacecraft GNC and Flight Dynamics"
 SUBTITLE = "A course textbook with exercises"
 ANSWERS_SUBTITLE = "Answers to the numeric exercises"

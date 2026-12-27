@@ -1,8 +1,8 @@
 name: book
 # Builds the printable textbook from the course sources (python -m gnclab.book):
-#   ADCS-GNC-Textbook.pdf          chapters, figures, exercises, chapter projects
-#   ADCS-GNC-Textbook-Answers.pdf  answers to the numbered numeric exercises
-#   ADCS-GNC-Textbook-Cover-*.pdf  soft cover (back, spine, front), one per printer
+#   ADCS-Academy-Textbook.pdf          chapters, figures, exercises, chapter projects
+#   ADCS-Academy-Textbook-Answers.pdf  answers to the numbered numeric exercises
+#   ADCS-Academy-Textbook-Cover-*.pdf  soft cover (back, spine, front), one per printer
 # The first two are print-ready DIN A4 books (print on demand); the build fails if a
 # page has another size or a font is not embedded (gnclab.book.check_pdf).
 #
@@ -121,6 +121,10 @@ jobs:
         run: |
           # The covers are missing when the tag is older than gnclab/book/cover.py.
           shopt -s nullglob
-          gh release upload "$TAG" build/book/ADCS-GNC-Textbook.pdf \
-            build/book/ADCS-GNC-Textbook-Answers.pdf \
-            build/book/ADCS-GNC-Textbook-Cover-{KDP,Lulu}*.pdf --repo "$GITHUB_REPOSITORY" --clobber
+          # A tag before 0.29.1 builds the files with their old names.
+          for f in build/book/ADCS-GNC-Textbook*.pdf; do
+            mv "$f" "build/book/ADCS-Academy-Textbook${f#build/book/ADCS-GNC-Textbook}"
+          done
+          gh release upload "$TAG" build/book/ADCS-Academy-Textbook.pdf \
+            build/book/ADCS-Academy-Textbook-Answers.pdf \
+            build/book/ADCS-Academy-Textbook-Cover-{KDP,Lulu}*.pdf --repo "$GITHUB_REPOSITORY" --clobber

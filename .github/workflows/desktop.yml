@@ -152,5 +152,10 @@ jobs:
           TAG: ${{ inputs.release_tag }}
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir installers
+          # Tauri names the files after the program (gnclab_X.Y.Z_...); on the
+          # releases page all files have the name of the repository.
+          find installers -type f -name 'gnclab_*' | while read -r f; do
+            mv "$f" "$(dirname "$f")/ADCS-Academy_$(basename "$f" | cut -d_ -f2-)"
+          done
           find installers -type f -exec ls -la {} \;
           find installers -type f -print0 | xargs -0 gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY"

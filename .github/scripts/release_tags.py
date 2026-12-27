@@ -61,6 +61,11 @@ def gh(*args: str) -> str:
     return r.stdout
 
 
+def title(version: str) -> str:
+    """What the releases page shows as the name of a release."""
+    return f"ADCS Academy {version}"
+
+
 def file_at(sha: str, path: str) -> str | None:
     try:
         return git("show", f"{sha}:{path}")
@@ -219,7 +224,7 @@ def publish(repo: str, version: str, sha: str, tag: str, tags: dict[str, str],
         try:
             gh("api", f"repos/{repo}/releases", "-X", "POST",
                "-f", f"tag_name={tag}", "-f", f"target_commitish={sha}",
-               "-f", f"name={tag}", "-F", f"body=@{f.name}",
+               "-f", f"name={title(version)}", "-F", f"body=@{f.name}",
                "-f", f"make_latest={'true' if version == latest else 'false'}")
         finally:
             os.unlink(f.name)

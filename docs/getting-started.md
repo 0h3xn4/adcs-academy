@@ -31,10 +31,11 @@ You need no terminal and no git.
 2. Install it.
    - **Windows:** run the file. Windows says "Windows protected your PC",
      because the app is not signed. Click **More info**, then **Run anyway**.
-   - **.deb:** `sudo apt install ./gnclab_<version>_amd64.deb`
+   - **.deb:** `sudo apt install ./ADCS-Academy_<version>_amd64.deb`
    - **AppImage:** make the file executable, then start it.
-3. Start **gnclab**. The first start takes up to a minute. The app makes your
-   course folder `Documents/gnclab` and opens the home screen.
+3. Start **gnclab**: that is the name of the program inside. The first start
+   takes up to a minute. The app makes your course folder `Documents/gnclab`
+   and opens the home screen.
 
 ![The home screen of the desktop app](img/screenshots/desktop-home.png)
 
@@ -169,10 +170,10 @@ All lessons as a book, with figures, exercises and a contents list. It is
 ready to print on A4. Download it from the
 [latest release](https://github.com/0h3xn4/adcs-academy/releases/latest):
 
-- `ADCS-GNC-Textbook.pdf`: the book.
-- `ADCS-GNC-Textbook-Answers.pdf`: the answers, in a separate file so that
+- `ADCS-Academy-Textbook.pdf`: the book.
+- `ADCS-Academy-Textbook-Answers.pdf`: the answers, in a separate file so that
   you do not see them by accident.
-- `ADCS-GNC-Textbook-Cover-KDP.pdf` or `ADCS-GNC-Textbook-Cover-Lulu.pdf`:
+- `ADCS-Academy-Textbook-Cover-KDP.pdf` or `ADCS-Academy-Textbook-Cover-Lulu.pdf`:
   the cover (front, spine and back), if you order a soft cover book from
   Amazon KDP or Lulu.
 
