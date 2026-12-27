@@ -1,0 +1,1282 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.259
+Two early spacecraft that flew to Jupiter were called Pioneer ten
+
+00:00:04.319 --> 00:00:05.539
+and Pioneer eleven.
+
+00:00:06.205 --> 00:00:08.465
+Each of them carried a special instrument.
+
+00:00:08.982 --> 00:00:12.042
+It could only look at one small spot at a time,
+
+00:00:12.262 --> 00:00:15.602
+and measure how strong the sunlight was that came back from there.
+
+00:00:16.557 --> 00:00:20.637
+So how do you take a picture of a whole planet with an instrument that sees
+
+00:00:20.677 --> 00:00:21.677
+only one spot?
+
+00:00:24.687 --> 00:00:26.647
+You let the spacecraft do the work.
+
+00:00:27.147 --> 00:00:29.238
+The Pioneers were spinning all the time.
+
+00:00:29.757 --> 00:00:34.349
+With every turn, the instrument swept once around, spot after spot,
+
+00:00:34.549 --> 00:00:36.089
+and drew one line of the picture.
+
+00:00:36.919 --> 00:00:41.519
+Then its telescope moved by a tiny step, and the next turn gave the next line.
+
+00:00:41.878 --> 00:00:44.818
+The motion of the spacecraft was part of the camera.
+
+00:00:45.480 --> 00:00:49.780
+But the spin had a second purpose, and it was even more important.
+
+00:00:50.520 --> 00:00:53.300
+A spinning body holds its direction in space.
+
+00:00:53.895 --> 00:00:56.632
+It needs no wheels for that, and no propellant.
+
+00:00:57.135 --> 00:01:02.359
+This is called spin stabilization, and it's the simplest way to control the attitude
+
+00:01:02.339 --> 00:01:03.379
+of a spacecraft.
+
+00:01:03.953 --> 00:01:05.613
+Two questions come up at once.
+
+00:01:06.383 --> 00:01:09.837
+If the spin isn't perfect, how does the spacecraft wobble?
+
+00:01:11.200 --> 00:01:13.400
+In the last lesson, we saw the general map.
+
+00:01:14.063 --> 00:01:17.807
+Today we take the special case that matters most in practice,
+
+00:01:17.807 --> 00:01:21.027
+a body that's round about its spin axis.
+
+00:01:21.713 --> 00:01:24.357
+For this case, we can write down the motion exactly.
+
+00:01:24.993 --> 00:01:29.293
+And the second question is, what happens when somebody pushes a spinning body?
+
+00:01:30.343 --> 00:01:33.903
+The answer is really strange when you feel it for the first time,
+
+00:01:34.443 --> 00:01:37.043
+and that's the reason why spinning things are so steady.
+
+00:01:39.053 --> 00:01:41.613
+From the last two lessons, you need three things.
+
+00:01:42.239 --> 00:01:45.433
+Angular momentum is the inertia matrix times the rate.
+
+00:01:45.956 --> 00:01:49.353
+Without a torque, the arrow H stands still in space.
+
+00:01:50.013 --> 00:01:53.893
+And Euler's equations tell you how omega changes in the body.
+
+00:01:55.983 --> 00:01:58.863
+By the end, you will be able to do four things.
+
+00:01:59.453 --> 00:02:04.165
+Describe the wobble of a round body, seen from the body and seen from space.
+
+00:02:04.963 --> 00:02:08.103
+Say which angle engineers mean by the nutation angle.
+
+00:02:08.875 --> 00:02:12.935
+Name the pieces of the exact solution that you'll use to test your simulator.
+
+00:02:13.711 --> 00:02:17.551
+And say how a spinning body reacts to a push, and what that costs.
+
+00:02:19.626 --> 00:02:22.006
+Every body has three principal moments.
+
+00:02:22.616 --> 00:02:26.452
+In general, all of them are different, and then the motion is complicated.
+
+00:02:26.902 --> 00:02:30.022
+But many things in engineering are round about one axis.
+
+00:02:30.697 --> 00:02:33.697
+A rocket stage, a drum, a spinning top.
+
+00:02:34.359 --> 00:02:37.317
+For these, the two moments across the axis are equal.
+
+00:02:37.986 --> 00:02:40.246
+Such a body is called axisymmetric.
+
+00:02:40.756 --> 00:02:43.312
+We put b three along the axis of symmetry.
+
+00:02:43.876 --> 00:02:47.841
+The moment about it is the axial moment, and we write it as I a.
+
+00:02:48.556 --> 00:02:52.783
+The other two are equal, and we call them the transverse moment, I t.
+
+00:02:53.406 --> 00:02:54.998
+Transverse simply means across.
+
+00:02:55.750 --> 00:02:59.095
+Does the body have to be perfectly round for that?
+
+00:02:59.990 --> 00:03:02.956
+What about a satellite in the shape of a square box?
+
+00:03:06.053 --> 00:03:07.193
+It doesn't have to be round.
+
+00:03:07.693 --> 00:03:11.825
+If a square box is evenly filled, the two moments across are equal as well.
+
+00:03:12.510 --> 00:03:14.865
+The equations of motion know nothing about corners.
+
+00:03:15.410 --> 00:03:16.989
+They only see the three moments.
+
+00:03:17.790 --> 00:03:22.170
+So for our purposes, a square tower and a round tower are the same thing.
+
+00:03:22.753 --> 00:03:23.893
+There are two families.
+
+00:03:24.443 --> 00:03:28.995
+If the axial moment is the larger one, the body is flat, like a coin.
+
+00:03:29.523 --> 00:03:31.075
+The word for it is oblate.
+
+00:03:31.818 --> 00:03:36.575
+If the axial moment is the smaller one, the body is long, like a pencil.
+
+00:03:37.388 --> 00:03:39.228
+That's called prolate.
+
+00:03:39.766 --> 00:03:41.926
+You already know why this difference matters.
+
+00:03:42.642 --> 00:03:46.406
+When energy gets lost, only the spin about the axis with the
+
+00:03:46.366 --> 00:03:47.746
+largest moment survives.
+
+00:03:48.432 --> 00:03:51.312
+For the coin, that's the axis of symmetry.
+
+00:03:52.022 --> 00:03:53.637
+For the pencil, it isn't.
+
+00:03:54.236 --> 00:03:57.757
+That's why many spinning satellites look more like a drum than like a pencil.
+
+00:03:58.446 --> 00:04:01.066
+And there's another round body that you know.
+
+00:04:01.857 --> 00:04:03.077
+Every reaction wheel.
+
+00:04:03.737 --> 00:04:06.857
+So what we learn today is not only about old satellites.
+
+00:04:07.575 --> 00:04:10.555
+It's also about the small disks inside the modern ones.
+
+00:04:11.470 --> 00:04:15.190
+An axisymmetric body has two equal moments across its axis.
+
+00:04:16.046 --> 00:04:20.246
+A coin has the larger moment about its axis, and a pencil has the smaller one.
+
+00:04:22.233 --> 00:04:23.507
+We begin on board.
+
+00:04:24.173 --> 00:04:27.563
+Imagine that you sit on the satellite, on the axis b three,
+
+00:04:27.943 --> 00:04:29.443
+and you have three gyros.
+
+00:04:30.047 --> 00:04:32.467
+They show you the three components of omega.
+
+00:04:33.133 --> 00:04:36.647
+The satellite spins about b three, but not perfectly.
+
+00:04:37.253 --> 00:04:39.610
+There's a small rate across the axis as well.
+
+00:04:40.203 --> 00:04:42.142
+What do the gyros show over time?
+
+00:04:42.820 --> 00:04:44.900
+Let's start with the third gyro.
+
+00:04:45.646 --> 00:04:49.766
+In Euler's equations, the change of the third rate contains the difference between
+
+00:04:49.706 --> 00:04:50.906
+the first two moments.
+
+00:04:51.617 --> 00:04:54.166
+But these are equal, so the difference is zero.
+
+00:04:54.794 --> 00:04:57.527
+The spin rate about the axis doesn't change at all.
+
+00:04:58.211 --> 00:05:00.291
+It isn't nearly constant.
+
+00:05:00.974 --> 00:05:02.314
+It is exactly constant.
+
+00:05:02.813 --> 00:05:03.753
+Now the other two.
+
+00:05:04.718 --> 00:05:09.600
+Think of the map from the last lesson, with the sphere and the ellipsoid.
+
+00:05:10.102 --> 00:05:14.842
+If two moments are equal, then the ellipsoid is round about b three.
+
+00:05:15.752 --> 00:05:20.252
+And if you cut a sphere with a body that's round about the same axis,
+
+00:05:20.792 --> 00:05:21.852
+you get circles.
+
+00:05:22.403 --> 00:05:26.412
+So the tip of H moves on a circle around b three.
+
+00:05:27.144 --> 00:05:28.884
+And omega does the same.
+
+00:05:29.513 --> 00:05:31.873
+We split omega into two parts.
+
+00:05:32.603 --> 00:05:35.066
+One part along the axis, which is constant.
+
+00:05:35.574 --> 00:05:38.634
+And one part across, which we call the transverse rate.
+
+00:05:39.213 --> 00:05:43.655
+The transverse part keeps its length, and it turns around the axis like the hand of
+
+00:05:43.655 --> 00:05:45.315
+a clock, with a constant speed.
+
+00:05:45.907 --> 00:05:48.507
+So the first two gyros show two waves.
+
+00:05:49.087 --> 00:05:52.250
+When one is at its peak, the other one goes through zero.
+
+00:05:52.877 --> 00:05:55.337
+Both have the same height, and the same period.
+
+00:05:55.769 --> 00:05:58.709
+If you ever see such a pair of waves in the data of a satellite,
+
+00:05:58.769 --> 00:06:02.289
+together with a steady third rate, you know what you're looking at.
+
+00:06:02.853 --> 00:06:05.213
+This wobble is called nutation.
+
+00:06:06.083 --> 00:06:09.046
+And the speed of the clock hand is the body nutation rate.
+
+00:06:09.582 --> 00:06:11.486
+We write it as lambda.
+
+00:06:12.323 --> 00:06:15.926
+It depends on the two moments and on the spin rate, and on nothing else.
+
+00:06:16.802 --> 00:06:18.406
+The size of the wobble doesn't matter.
+
+00:06:19.262 --> 00:06:22.782
+You'll find the formula yourself, in derivation D five.
+
+00:06:23.392 --> 00:06:24.851
+It takes only a few lines.
+
+00:06:25.617 --> 00:06:27.712
+Here is something to think about first.
+
+00:06:28.327 --> 00:06:30.216
+What if all three moments are equal?
+
+00:06:31.507 --> 00:06:33.327
+A perfect ball is like that.
+
+00:06:33.977 --> 00:06:35.472
+What does the clock hand do then?
+
+00:06:38.553 --> 00:06:39.473
+It stands still.
+
+00:06:40.333 --> 00:06:43.533
+In a ball, every axis is a principal axis.
+
+00:06:44.253 --> 00:06:48.067
+H and omega are always parallel, whichever way it turns,
+
+00:06:48.167 --> 00:06:49.687
+so there's nothing that could wobble.
+
+00:06:50.473 --> 00:06:54.353
+When you have your formula for lambda, try it with equal moments.
+
+00:06:55.133 --> 00:06:58.033
+If the result isn't zero, look for the mistake.
+
+00:06:58.740 --> 00:06:59.720
+Now the direction.
+
+00:07:00.440 --> 00:07:04.040
+For a coin, the clock hand turns in the same sense as the spin.
+
+00:07:04.870 --> 00:07:07.610
+For a pencil, it turns in the opposite sense.
+
+00:07:08.360 --> 00:07:12.671
+In this course, lambda is positive when the hand turns to the right about
+
+00:07:12.651 --> 00:07:13.351
+plus b three.
+
+00:07:14.025 --> 00:07:18.405
+That means, the way your fingers curl when the thumb of your right hand
+
+00:07:18.385 --> 00:07:19.605
+points along b three.
+
+00:07:20.360 --> 00:07:22.880
+And a warning about signs, once again.
+
+00:07:23.610 --> 00:07:26.330
+Our main book defines this rate with the opposite sign.
+
+00:07:27.300 --> 00:07:30.820
+Both are fine, as long as you know which one you're using.
+
+00:07:31.540 --> 00:07:35.580
+When you compare your result with somebody else's, compare the definitions first.
+
+00:07:36.643 --> 00:07:39.663
+Seen from the body, the spin rate is constant.
+
+00:07:40.163 --> 00:07:44.232
+The transverse rate keeps its size, and it runs around the axis with
+
+00:07:44.232 --> 00:07:45.092
+a constant speed.
+
+00:07:47.220 --> 00:07:50.420
+Now we leave the satellite, and watch it from outside.
+
+00:07:51.239 --> 00:07:53.580
+That is what the people on the ground care about.
+
+00:07:54.309 --> 00:07:57.249
+Where does the axis point, and where does the antenna point?
+
+00:07:57.767 --> 00:08:00.967
+We begin with the one thing that doesn't move, and that's H.
+
+00:08:01.737 --> 00:08:05.457
+There's no torque, so the arrow H stands still in space.
+
+00:08:06.187 --> 00:08:07.332
+We draw it straight up.
+
+00:08:07.871 --> 00:08:10.711
+It's the pole around which everything else will happen.
+
+00:08:11.420 --> 00:08:12.700
+There are three arrows now.
+
+00:08:13.421 --> 00:08:16.221
+H, omega, and the axis b three.
+
+00:08:16.780 --> 00:08:20.434
+And for a round body, these three always lie in one plane.
+
+00:08:20.960 --> 00:08:24.731
+You could lay a sheet of cardboard through all of them, at any moment.
+
+00:08:25.250 --> 00:08:28.190
+Why that has to be so is a question in the lesson.
+
+00:08:28.858 --> 00:08:32.290
+Write H and omega in components, and you'll see it.
+
+00:08:32.887 --> 00:08:36.487
+The angle between H and the axis b three has a name.
+
+00:08:37.293 --> 00:08:40.353
+It is the nutation angle, and we write it as theta.
+
+00:08:41.067 --> 00:08:44.624
+It tells you how far the axis is away from the place where it should be.
+
+00:08:45.485 --> 00:08:48.365
+And without a torque, this angle stays constant.
+
+00:08:48.920 --> 00:08:53.600
+So the axis keeps a constant distance from H, but it doesn't stand still.
+
+00:08:54.120 --> 00:08:57.517
+The whole sheet of cardboard turns around H, with a constant rate.
+
+00:08:58.041 --> 00:09:01.681
+The axis b three goes with it, and it draws a cone in space.
+
+00:09:02.440 --> 00:09:06.280
+Like a spinning top that leans over a bit, and slowly goes around.
+
+00:09:06.800 --> 00:09:09.680
+We call this rate the inertial precession rate.
+
+00:09:10.390 --> 00:09:13.950
+Our main book calls the same thing the inertial nutation rate,
+
+00:09:14.150 --> 00:09:15.590
+so please don't get confused.
+
+00:09:16.260 --> 00:09:18.169
+You'll find it in derivation D six.
+
+00:09:18.749 --> 00:09:19.809
+The idea is simple.
+
+00:09:20.599 --> 00:09:23.279
+You split omega into two arrows.
+
+00:09:24.179 --> 00:09:26.719
+One along H, and one along b three.
+
+00:09:27.259 --> 00:09:29.756
+They aren't at right angles, but that doesn't matter.
+
+00:09:30.447 --> 00:09:32.007
+What do these two parts mean?
+
+00:09:32.867 --> 00:09:36.099
+The part along H carries the whole body around H.
+
+00:09:36.788 --> 00:09:41.459
+The part along b three turns the body about its own axis at the same time.
+
+00:09:42.099 --> 00:09:42.999
+Think of the Earth.
+
+00:09:43.474 --> 00:09:46.433
+It goes around the Sun, and it turns about itself.
+
+00:09:47.254 --> 00:09:51.913
+Two simple motions with constant rates, and together they look complicated.
+
+00:09:52.433 --> 00:09:54.912
+How do you compute the angle theta?
+
+00:09:55.963 --> 00:09:58.741
+You know the component of H along the axis.
+
+00:09:59.416 --> 00:10:02.336
+It's the axial moment times the spin rate.
+
+00:10:03.071 --> 00:10:06.951
+Divide it by the length of H, and you have the cosine of theta.
+
+00:10:07.553 --> 00:10:12.893
+Let's take a coin, with a transverse moment of ten, and an axial moment of eighteen.
+
+00:10:13.613 --> 00:10:18.353
+It spins with zero point five, and the transverse rate is zero point six.
+
+00:10:19.275 --> 00:10:22.235
+Then H has nine along the axis, and six across.
+
+00:10:22.833 --> 00:10:24.427
+Its length is ten point eight.
+
+00:10:25.103 --> 00:10:28.803
+Nine divided by ten point eight is zero point eight three.
+
+00:10:29.613 --> 00:10:31.853
+So theta is thirty four degrees.
+
+00:10:32.592 --> 00:10:34.372
+And now, be careful.
+
+00:10:35.133 --> 00:10:39.784
+The gyros give you omega, and omega also makes an angle with the axis.
+
+00:10:40.353 --> 00:10:42.645
+Can you take that angle for the nutation angle?
+
+00:10:45.887 --> 00:10:46.047
+No.
+
+00:10:46.847 --> 00:10:47.966
+It's a different angle.
+
+00:10:48.557 --> 00:10:49.269
+Here's a pencil.
+
+00:10:50.090 --> 00:10:52.269
+Transverse moment ten, axial moment four.
+
+00:10:53.130 --> 00:10:57.205
+The spin is zero point five, and the transverse rate is zero point four.
+
+00:10:58.102 --> 00:11:00.882
+Omega is thirty nine degrees away from the axis.
+
+00:11:01.651 --> 00:11:05.842
+But the angular momentum has two along the axis and four across,
+
+00:11:06.442 --> 00:11:08.242
+and that makes sixty three degrees.
+
+00:11:08.827 --> 00:11:13.507
+So if you take the wrong angle, you'd think that the satellite is off by thirty nine
+
+00:11:13.427 --> 00:11:17.847
+degrees, while in reality its axis draws a cone with sixty three.
+
+00:11:18.637 --> 00:11:21.109
+The nutation angle always belongs to H.
+
+00:11:21.917 --> 00:11:25.337
+For the coin, think about which of the two is larger.
+
+00:11:26.037 --> 00:11:28.146
+That's one of the questions at the end of the lesson.
+
+00:11:28.753 --> 00:11:30.653
+And one detail for your program.
+
+00:11:31.183 --> 00:11:35.500
+If the body spins the other way around, its spin rate is negative.
+
+00:11:36.046 --> 00:11:41.800
+Then the axis b three points away from H, and theta is larger than ninety degrees.
+
+00:11:42.398 --> 00:11:45.058
+Use a function that can return such an angle.
+
+00:11:46.210 --> 00:11:48.950
+Seen from space, H stands still.
+
+00:11:49.630 --> 00:11:52.286
+The axis of the body goes around it on a cone,
+
+00:11:52.366 --> 00:11:54.646
+with a constant angle and a constant rate.
+
+00:11:56.653 --> 00:11:58.713
+We've described the same motion twice.
+
+00:11:59.403 --> 00:12:02.463
+From the body, omega goes around the axis b three.
+
+00:12:03.203 --> 00:12:06.056
+From space, omega and b three go around H.
+
+00:12:06.913 --> 00:12:10.113
+There's a picture that joins both, and once you have seen it,
+
+00:12:10.313 --> 00:12:12.853
+you'll always be able to imagine this motion.
+
+00:12:13.440 --> 00:12:15.800
+We begin with the view from the body.
+
+00:12:16.690 --> 00:12:19.490
+Omega goes around b three with a constant angle.
+
+00:12:20.210 --> 00:12:23.584
+So it draws a cone, and this cone is fixed to the body.
+
+00:12:24.110 --> 00:12:25.233
+We call it the body cone.
+
+00:12:25.979 --> 00:12:28.839
+You could make it out of paper, and glue it to the satellite.
+
+00:12:29.100 --> 00:12:31.280
+Now the view from space.
+
+00:12:32.070 --> 00:12:35.710
+There, omega goes around H, again with a constant angle.
+
+00:12:36.420 --> 00:12:38.090
+So it draws a second cone.
+
+00:12:38.678 --> 00:12:42.078
+This one stands still in space, and we call it the space cone.
+
+00:12:42.890 --> 00:12:47.830
+Omega lies on the first cone, and it lies on the second cone, at the same time.
+
+00:12:48.770 --> 00:12:51.232
+So how do the two cones sit next to each other?
+
+00:12:54.373 --> 00:12:58.273
+They touch each other along one line, and that line is omega.
+
+00:12:58.843 --> 00:13:01.036
+And what do we know about the line of omega?
+
+00:13:01.988 --> 00:13:05.968
+It's the axis about which the body turns at this very moment.
+
+00:13:06.643 --> 00:13:09.563
+The points of the body on this line have no speed.
+
+00:13:10.213 --> 00:13:12.175
+So the paper cone doesn't slip there.
+
+00:13:12.960 --> 00:13:13.680
+It rolls.
+
+00:13:14.300 --> 00:13:15.940
+That's the whole picture.
+
+00:13:16.740 --> 00:13:20.189
+The body cone rolls on the space cone, without slipping.
+
+00:13:20.849 --> 00:13:23.249
+Like an ice cream cone that you put on its side,
+
+00:13:23.669 --> 00:13:26.769
+and that rolls around another cone standing upright.
+
+00:13:27.449 --> 00:13:29.849
+And the satellite is glued to the rolling one.
+
+00:13:30.527 --> 00:13:33.327
+For the pencil, the two cones sit side by side.
+
+00:13:33.977 --> 00:13:37.055
+The body cone rolls on the outside of the space cone.
+
+00:13:37.757 --> 00:13:41.697
+For the coin, the picture looks different, and I won't show it to you yet.
+
+00:13:42.407 --> 00:13:45.044
+In the notebook you can switch between the two shapes.
+
+00:13:45.920 --> 00:13:48.184
+Try to predict the picture before you look at it.
+
+00:13:48.837 --> 00:13:52.557
+What happens to the two cones, if the satellite spins perfectly,
+
+00:13:52.857 --> 00:13:54.197
+exactly about its axis?
+
+00:13:57.367 --> 00:14:01.347
+Then omega, H and b three are all on the same line.
+
+00:14:02.166 --> 00:14:05.606
+Both cones close up, and only that line is left.
+
+00:14:05.966 --> 00:14:08.346
+Nothing rolls, and nothing wobbles.
+
+00:14:09.066 --> 00:14:10.666
+This is what the engineers want.
+
+00:14:11.476 --> 00:14:16.436
+And a damper that takes energy out of the wobble brings a satellite of the coin type
+
+00:14:16.436 --> 00:14:18.336
+closer and closer to this state.
+
+00:14:19.323 --> 00:14:22.123
+The body cone rolls without slipping on the space cone.
+
+00:14:22.625 --> 00:14:26.343
+They touch along omega, the axis about which the body turns at that moment.
+
+00:14:28.333 --> 00:14:31.653
+In the last lesson, we built an equation for the simulator.
+
+00:14:32.254 --> 00:14:36.533
+The computer solves it in small steps, and every step has a small error.
+
+00:14:37.394 --> 00:14:40.314
+So how do you find out if your program is right?
+
+00:14:41.214 --> 00:14:43.475
+You need a case where you know the exact answer.
+
+00:14:44.064 --> 00:14:45.280
+And we have just found one.
+
+00:14:45.833 --> 00:14:48.673
+The motion of a round body consists of two turns,
+
+00:14:49.153 --> 00:14:51.133
+and each of them has a constant rate.
+
+00:14:51.785 --> 00:14:56.053
+The first is about the angular momentum, and this axis is fixed in space.
+
+00:14:56.732 --> 00:15:00.594
+The second is about b three, and this axis is fixed in the body.
+
+00:15:01.285 --> 00:15:04.933
+If a rate is constant, then the angle is rate times time.
+
+00:15:05.725 --> 00:15:07.745
+There's nothing left to integrate.
+
+00:15:08.320 --> 00:15:12.160
+So you can write down the attitude for any time, in one line.
+
+00:15:13.250 --> 00:15:15.610
+It's a product of three matrices.
+
+00:15:16.370 --> 00:15:18.150
+One for the attitude at the beginning.
+
+00:15:18.970 --> 00:15:21.030
+One for the turn about H.
+
+00:15:21.960 --> 00:15:23.698
+And one for the turn about b three.
+
+00:15:24.310 --> 00:15:27.301
+If you'd like to know where the satellite points after one hour,
+
+00:15:27.681 --> 00:15:28.721
+you put in one hour.
+
+00:15:29.303 --> 00:15:31.563
+No steps, and no errors that add up.
+
+00:15:32.303 --> 00:15:34.123
+A product of three matrices.
+
+00:15:34.931 --> 00:15:37.123
+By now, you should hear an alarm bell.
+
+00:15:37.910 --> 00:15:40.043
+What is the question that you have to ask?
+
+00:15:43.073 --> 00:15:43.613
+The order.
+
+00:15:44.472 --> 00:15:47.232
+We've seen it with the book in the first lesson of the course.
+
+00:15:47.559 --> 00:15:51.893
+If you turn things about different axes, the order decides about the result.
+
+00:15:52.576 --> 00:15:56.496
+I won't tell you the right order here, because finding it is the main task
+
+00:15:56.416 --> 00:15:57.176
+of this lesson.
+
+00:15:57.733 --> 00:15:59.453
+But I can tell you how to think about it.
+
+00:16:00.233 --> 00:16:03.813
+Ask for each turn, in which frame does its axis stand still?
+
+00:16:04.703 --> 00:16:08.601
+One axis belongs to the outside world, and the other one belongs to the body.
+
+00:16:09.323 --> 00:16:13.263
+And remember where the newest turn goes when you use body axes.
+
+00:16:14.013 --> 00:16:14.994
+Then test your idea.
+
+00:16:15.893 --> 00:16:18.993
+Take the derivative, and see if you get omega back.
+
+00:16:19.487 --> 00:16:21.367
+And then you have a very sharp tool.
+
+00:16:22.145 --> 00:16:24.567
+You let your simulator run with a round body,
+
+00:16:24.887 --> 00:16:27.127
+and you compare it with the exact solution.
+
+00:16:27.995 --> 00:16:31.255
+If the two come apart slowly, your steps are too long.
+
+00:16:32.380 --> 00:16:36.140
+If they come apart at once, there's a mistake in the equations,
+
+00:16:36.600 --> 00:16:38.360
+or in the order of the matrices.
+
+00:16:38.687 --> 00:16:41.527
+Of course your real satellite isn't perfectly round.
+
+00:16:42.187 --> 00:16:42.876
+That doesn't matter.
+
+00:16:43.487 --> 00:16:47.116
+You test the program with the round body, and then you change three numbers.
+
+00:16:47.693 --> 00:16:48.693
+The code is the same.
+
+00:16:49.232 --> 00:16:51.457
+In the next lesson, we'll do exactly that.
+
+00:16:52.490 --> 00:16:57.450
+For a round body without torque, the attitude is a product of three rotations,
+
+00:16:57.610 --> 00:16:59.910
+with angles that grow evenly in time.
+
+00:17:00.610 --> 00:17:03.190
+That gives you an exact test for your simulator.
+
+00:17:05.200 --> 00:17:08.116
+Until now, nobody has touched the satellite.
+
+00:17:08.900 --> 00:17:09.700
+Now we push.
+
+00:17:10.340 --> 00:17:13.793
+And for that, I'd like you to imagine the front wheel of a bicycle,
+
+00:17:14.293 --> 00:17:15.773
+taken out of the fork.
+
+00:17:16.351 --> 00:17:21.053
+You hold it by its axle, with one hand on the left and one on the right.
+
+00:17:21.633 --> 00:17:24.693
+Somebody gives it a good spin, so that it runs forward,
+
+00:17:24.993 --> 00:17:26.993
+as if it wanted to roll away from you.
+
+00:17:27.790 --> 00:17:29.210
+Now you try to tilt the wheel.
+
+00:17:29.850 --> 00:17:32.902
+You push your right hand up, and your left hand down.
+
+00:17:33.550 --> 00:17:34.488
+What will the wheel do?
+
+00:17:37.620 --> 00:17:40.440
+If it isn't spinning, it does what you want.
+
+00:17:41.140 --> 00:17:41.695
+It tilts.
+
+00:17:42.575 --> 00:17:45.194
+But when it's spinning, something else happens.
+
+00:17:45.860 --> 00:17:50.755
+The left end of the axle comes towards you, and the right end moves away.
+
+00:17:51.663 --> 00:17:56.054
+The wheel turns to the left, as if you were steering a bicycle around a corner.
+
+00:17:56.663 --> 00:18:00.614
+You push up and down, and it moves forward and back.
+
+00:18:01.074 --> 00:18:01.714
+Let's see why.
+
+00:18:02.577 --> 00:18:03.734
+We draw the arrows.
+
+00:18:04.497 --> 00:18:08.729
+The wheel spins forward, so with the right-hand rule, H points to the left,
+
+00:18:08.849 --> 00:18:09.629
+along the axle.
+
+00:18:10.383 --> 00:18:11.343
+Now the torque.
+
+00:18:11.967 --> 00:18:15.142
+The right hand pushes up, the left hand pushes down.
+
+00:18:15.677 --> 00:18:20.206
+Curl the fingers of your right hand that way, and your thumb points towards you.
+
+00:18:21.077 --> 00:18:23.557
+So the torque arrow points towards you.
+
+00:18:24.294 --> 00:18:26.854
+And now the rule from the last lesson.
+
+00:18:27.580 --> 00:18:29.700
+The torque tells you how H changes.
+
+00:18:30.214 --> 00:18:33.107
+So in a short time, H gets a small piece added,
+
+00:18:33.367 --> 00:18:35.107
+and this piece points along the torque.
+
+00:18:35.834 --> 00:18:36.694
+Towards you.
+
+00:18:37.484 --> 00:18:41.246
+An arrow that points to the left, plus a small arrow that points towards you.
+
+00:18:41.994 --> 00:18:46.954
+The sum still points mostly to the left, but it has turned a little towards you.
+
+00:18:47.734 --> 00:18:49.214
+And the axle goes with it.
+
+00:18:49.754 --> 00:18:53.574
+So H follows the torque arrow, and not the force.
+
+00:18:54.324 --> 00:18:57.564
+The torque arrow is always at a right angle to the force.
+
+00:18:58.334 --> 00:19:01.817
+And that is why the motion seems to come out at the wrong side.
+
+00:19:02.585 --> 00:19:04.757
+There is nothing mysterious in the wheel.
+
+00:19:05.464 --> 00:19:08.137
+It's the same law as for everything else that turns.
+
+00:19:08.994 --> 00:19:12.394
+We are just not used to a body that already has so much H.
+
+00:19:12.920 --> 00:19:13.760
+Some numbers.
+
+00:19:14.480 --> 00:19:16.760
+The wheel has a moment of zero point one,
+
+00:19:17.000 --> 00:19:19.300
+and it turns with twenty radians per second.
+
+00:19:19.933 --> 00:19:21.873
+That's about three turns per second.
+
+00:19:22.436 --> 00:19:23.513
+So H is two.
+
+00:19:24.366 --> 00:19:27.006
+Your hands make a torque of two newton metres.
+
+00:19:27.816 --> 00:19:30.976
+In every second, H changes by two, sideways.
+
+00:19:31.846 --> 00:19:35.346
+So it turns by about one radian per second.
+
+00:19:35.996 --> 00:19:37.481
+You can feel that very clearly.
+
+00:19:38.107 --> 00:19:41.607
+From this, we get a simple rule for any spinning body.
+
+00:19:42.347 --> 00:19:47.667
+If the torque is at a right angle to H, then H turns, and its length stays the same.
+
+00:19:48.387 --> 00:19:51.291
+And the rate of this turn is the torque, divided by H.
+
+00:19:52.031 --> 00:19:53.371
+A large H turns slowly.
+
+00:19:54.387 --> 00:19:56.127
+A small H turns quickly.
+
+00:19:57.237 --> 00:20:00.757
+A thruster on a spinning rocket stage fires for two seconds.
+
+00:20:01.482 --> 00:20:03.342
+In which direction does the axis move?
+
+00:20:04.237 --> 00:20:05.568
+You have everything you need now.
+
+00:20:06.335 --> 00:20:09.055
+Draw the force, then the torque, and then H.
+
+00:20:09.837 --> 00:20:12.197
+You'll find this question at the end of the lesson,
+
+00:20:12.737 --> 00:20:15.117
+and you should answer it before you read on there.
+
+00:20:18.667 --> 00:20:23.227
+H moves in the direction of the torque arrow, and not in the direction of the force.
+
+00:20:24.000 --> 00:20:27.454
+It turns with the rate torque divided by H.
+
+00:20:29.527 --> 00:20:32.127
+Now we use this for a satellite.
+
+00:20:32.777 --> 00:20:37.468
+In orbit, there are always small torques, from the thin air, from sunlight,
+
+00:20:37.668 --> 00:20:38.408
+from gravity.
+
+00:20:39.117 --> 00:20:41.937
+Say zero point zero one newton metres.
+
+00:20:42.717 --> 00:20:44.237
+That's very small.
+
+00:20:44.917 --> 00:20:47.757
+It acts for one hundred seconds, across the axis.
+
+00:20:48.467 --> 00:20:50.307
+First, a satellite that doesn't spin.
+
+00:20:50.856 --> 00:20:51.956
+Its moment is ten.
+
+00:20:52.547 --> 00:20:56.766
+The torque makes it turn faster and faster, and after one hundred seconds,
+
+00:20:57.066 --> 00:20:58.286
+that's five radians.
+
+00:20:58.867 --> 00:21:00.504
+That's almost three hundred degrees.
+
+00:21:01.377 --> 00:21:05.337
+It has nearly turned over completely, from a torque that you wouldn't even
+
+00:21:05.377 --> 00:21:06.557
+feel with your hand.
+
+00:21:06.820 --> 00:21:11.140
+Now the same satellite, but it spins, and its angular momentum is five.
+
+00:21:11.737 --> 00:21:13.380
+Torque times time is one.
+
+00:21:14.167 --> 00:21:17.307
+One divided by five is zero point two radians.
+
+00:21:18.027 --> 00:21:20.727
+So the arrow H has turned by eleven degrees.
+
+00:21:21.420 --> 00:21:24.940
+And with an angular momentum of fifty, it's one single degree.
+
+00:21:25.587 --> 00:21:27.267
+Look at the difference in time, too.
+
+00:21:28.157 --> 00:21:31.097
+Without the spin, the angle grows with the square of the time.
+
+00:21:31.777 --> 00:21:35.171
+If you wait ten times longer, it gets a hundred times larger.
+
+00:21:36.033 --> 00:21:38.731
+With the spin, the angle only grows evenly.
+
+00:21:39.353 --> 00:21:42.158
+And when the torque stops, the turning stops as well.
+
+00:21:42.903 --> 00:21:45.563
+The other satellite would go on turning.
+
+00:21:46.140 --> 00:21:48.980
+This is called gyroscopic stiffness.
+
+00:21:49.910 --> 00:21:52.001
+The spin doesn't make the satellite immune.
+
+00:21:52.510 --> 00:21:56.580
+It drifts, but slowly, and you know in advance where it goes.
+
+00:21:57.320 --> 00:22:01.500
+For a small satellite, or for a rocket stage that has to keep its direction for a
+
+00:22:01.500 --> 00:22:04.060
+while, that can be all the control you need.
+
+00:22:04.520 --> 00:22:06.660
+And you don't have to spin the whole satellite.
+
+00:22:07.000 --> 00:22:09.200
+It's enough if something inside spins.
+
+00:22:09.849 --> 00:22:13.329
+A single wheel that always keeps running gives you a constant H.
+
+00:22:14.140 --> 00:22:16.300
+That's called a momentum bias.
+
+00:22:17.150 --> 00:22:22.370
+In a satellite that looks at the Earth, a large enough momentum bias holds the axes
+
+00:22:22.350 --> 00:22:26.610
+for roll and yaw, while the satellite itself still turns slowly and keeps
+
+00:22:26.630 --> 00:22:27.630
+facing the ground.
+
+00:22:28.450 --> 00:22:30.990
+It sounds as if you get stability for free.
+
+00:22:31.880 --> 00:22:33.620
+What do you think is the price?
+
+00:22:36.827 --> 00:22:39.727
+The stiffness doesn't ask who is pushing.
+
+00:22:40.417 --> 00:22:42.537
+If you want to point the axis somewhere else,
+
+00:22:42.857 --> 00:22:45.257
+you are pushing against your own angular momentum.
+
+00:22:45.967 --> 00:22:49.842
+Take the satellite with fifty, and turn its axis by ninety degrees,
+
+00:22:50.062 --> 00:22:51.782
+with a torque of zero point one.
+
+00:22:52.517 --> 00:22:56.184
+It takes about thirteen minutes, and the thrusters have to push in the right
+
+00:22:56.104 --> 00:22:57.384
+direction all the time.
+
+00:22:57.933 --> 00:22:59.692
+And there's a second price.
+
+00:23:00.486 --> 00:23:05.026
+A spinning satellite can't keep a telescope on one star, or an antenna on one city,
+
+00:23:05.246 --> 00:23:06.666
+unless they look along the axis.
+
+00:23:07.433 --> 00:23:11.973
+So spin is a good choice, if you want to hold one direction for a long time,
+
+00:23:12.593 --> 00:23:13.953
+or if you want to scan the sky.
+
+00:23:14.790 --> 00:23:17.870
+It's a bad choice, if you need to look here now, and there in five minutes.
+
+00:23:19.056 --> 00:23:22.796
+A large angular momentum makes the axis stiff against small torques.
+
+00:23:23.487 --> 00:23:26.726
+But the same stiffness works against you when you want to move it.
+
+00:23:28.774 --> 00:23:32.394
+Think of Pioneer once more, on its long way to Jupiter.
+
+00:23:32.991 --> 00:23:37.491
+It spins quietly, and its H points to the same place, day after day.
+
+00:23:38.369 --> 00:23:41.489
+If the spin is perfect, the axis lies on H.
+
+00:23:42.124 --> 00:23:45.504
+If it isn't, the axis goes around H on a small cone.
+
+00:23:46.140 --> 00:23:48.520
+For a round body, this motion is regular.
+
+00:23:49.262 --> 00:23:54.142
+On board, the spin rate is constant, and the transverse part runs around like the
+
+00:23:54.102 --> 00:23:55.042
+hand of a clock.
+
+00:23:55.689 --> 00:23:58.842
+From outside, the axis draws a cone around H,
+
+00:23:59.182 --> 00:24:01.422
+and the angle to H is the nutation angle.
+
+00:24:02.125 --> 00:24:05.962
+And both views are joined by the picture of the two rolling cones.
+
+00:24:06.627 --> 00:24:09.707
+If you push, H follows the torque, not the force.
+
+00:24:10.507 --> 00:24:13.347
+The larger your H, the more slowly it turns.
+
+00:24:13.977 --> 00:24:15.972
+That's the whole secret of the gyroscope.
+
+00:24:16.494 --> 00:24:18.294
+Now it's your turn.
+
+00:24:19.004 --> 00:24:22.243
+In derivation D five you find the speed of the clock hand,
+
+00:24:22.483 --> 00:24:25.123
+and in D six how fast the cone goes around.
+
+00:24:25.706 --> 00:24:27.764
+Then you write the exact solution.
+
+00:24:28.361 --> 00:24:30.644
+Take your time with the order of the matrices,
+
+00:24:30.944 --> 00:24:33.164
+because the rest of the module needs it.
+
+00:24:33.867 --> 00:24:36.327
+In the next lesson, we let the computer do the work.
+
+00:24:37.057 --> 00:24:39.577
+We'll ask how small the time steps must be,
+
+00:24:40.117 --> 00:24:43.637
+and how you can trust a result when there's no exact solution.
+
+00:24:44.337 --> 00:24:47.359
+And we'll meet the one torque that no satellite can escape,
+
+00:24:47.719 --> 00:24:49.259
+the torque that gravity makes.
+
+00:24:50.057 --> 00:24:50.617
+See you there.

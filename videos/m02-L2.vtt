@@ -1,0 +1,1543 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:05.420
+In nineteen eighty five, the cosmonaut Vladimir Dzhanibekov did a small experiment
+
+00:00:05.340 --> 00:00:07.660
+in space, with a wing nut.
+
+00:00:08.040 --> 00:00:12.217
+That is a nut with two small wings, so that you can turn it by hand.
+
+00:00:12.720 --> 00:00:17.194
+He let it spin quickly about its middle, and because there is no weight up there,
+
+00:00:17.734 --> 00:00:19.214
+it just floated freely.
+
+00:00:19.907 --> 00:00:22.887
+For many turns, nothing special happened.
+
+00:00:23.440 --> 00:00:24.467
+It kept spinning.
+
+00:00:25.232 --> 00:00:28.587
+And then, suddenly, it turned over by half a turn,
+
+00:00:28.947 --> 00:00:31.427
+and spun on with its other side in front.
+
+00:00:32.027 --> 00:00:33.387
+Nothing had touched it.
+
+00:00:33.987 --> 00:00:35.907
+You can see the same thing with a book.
+
+00:00:36.577 --> 00:00:39.497
+Put a rubber band around it, so that it stays closed.
+
+00:00:40.077 --> 00:00:44.577
+Hold it in front of you, with the title towards you, and throw it up,
+
+00:00:44.877 --> 00:00:49.617
+so that it makes one full turn, with the top edge going over backwards.
+
+00:00:50.521 --> 00:00:51.861
+Then catch it.
+
+00:00:52.476 --> 00:00:54.202
+You'd expect to see the title again.
+
+00:00:54.685 --> 00:00:56.777
+But very often, you'll be looking at the back.
+
+00:00:57.537 --> 00:00:58.657
+So what is going on here?
+
+00:00:59.683 --> 00:01:00.763
+Is there a hidden force?
+
+00:01:01.667 --> 00:01:04.440
+Or have we forgotten something about the way things turn?
+
+00:01:07.453 --> 00:01:09.253
+There is no hidden force.
+
+00:01:09.963 --> 00:01:13.803
+It follows from one single equation, and that's the equation we are going
+
+00:01:13.763 --> 00:01:14.443
+to build today.
+
+00:01:15.473 --> 00:01:18.373
+The same equation runs in every attitude simulator,
+
+00:01:18.593 --> 00:01:20.653
+and in the design of every controller.
+
+00:01:21.485 --> 00:01:24.193
+And it also explains what happened to Explorer one,
+
+00:01:24.853 --> 00:01:28.413
+the satellite from the last lesson that ended in a flat spin.
+
+00:01:30.500 --> 00:01:32.800
+Two things from last time will be important.
+
+00:01:33.490 --> 00:01:37.639
+First, angular momentum is the inertia matrix times the turning rate.
+
+00:01:38.320 --> 00:01:42.520
+And second, in general, these two arrows do not point in the same direction.
+
+00:01:43.183 --> 00:01:45.923
+Only on the three principal axes do they line up.
+
+00:01:46.467 --> 00:01:50.562
+If you keep that second sentence in mind, most of today will feel natural.
+
+00:01:52.570 --> 00:01:55.250
+By the end, you will be able to do four things.
+
+00:01:56.000 --> 00:01:59.980
+Write down Euler's equations, and say where each part comes from.
+
+00:02:00.730 --> 00:02:02.310
+Add reaction wheels to them.
+
+00:02:03.000 --> 00:02:06.718
+Use two quantities that stay constant to check a simulation.
+
+00:02:07.430 --> 00:02:11.961
+And say about which axis a spacecraft can spin safely, and why.
+
+00:02:13.966 --> 00:02:16.486
+Let's begin with what you know from school.
+
+00:02:17.166 --> 00:02:19.295
+You push a cart with a constant force.
+
+00:02:20.145 --> 00:02:23.025
+Its momentum grows, a little more every second.
+
+00:02:23.705 --> 00:02:25.785
+A force is the rate of change of momentum.
+
+00:02:26.536 --> 00:02:29.176
+If there's no force, the momentum stays as it is.
+
+00:02:29.800 --> 00:02:32.420
+For rotation, the rule looks just the same.
+
+00:02:33.060 --> 00:02:35.700
+The torque is the rate of change of the angular momentum.
+
+00:02:36.390 --> 00:02:38.435
+We write the torque as the Greek letter tau.
+
+00:02:39.330 --> 00:02:43.950
+If there's no torque from outside, the angular momentum H stays as it is.
+
+00:02:44.820 --> 00:02:46.213
+And that means the whole arrow.
+
+00:02:46.960 --> 00:02:50.531
+Its length stays the same, and its direction stays the same.
+
+00:02:51.180 --> 00:02:52.980
+Numbers make this easier to grasp.
+
+00:02:53.770 --> 00:02:57.430
+A small thruster makes a torque of zero point one newton metres,
+
+00:02:57.950 --> 00:02:59.590
+and it fires for ten seconds.
+
+00:03:00.540 --> 00:03:03.280
+Then the angular momentum has changed by one.
+
+00:03:04.090 --> 00:03:05.757
+The unit is newton metre second.
+
+00:03:06.260 --> 00:03:09.831
+It doesn't matter how the spacecraft is built, or how it's turning at the moment.
+
+00:03:10.330 --> 00:03:11.657
+The change is always one.
+
+00:03:12.240 --> 00:03:14.820
+And please notice the words from outside.
+
+00:03:15.737 --> 00:03:21.118
+Inside a spacecraft, there may be motors, pumps, or an astronaut who moves around.
+
+00:03:21.639 --> 00:03:24.397
+They push on the structure, and the structure pushes back.
+
+00:03:25.156 --> 00:03:26.596
+These pairs cancel out.
+
+00:03:27.209 --> 00:03:31.609
+So nothing that happens inside can change the total angular momentum.
+
+00:03:32.186 --> 00:03:35.506
+We always count the angular momentum about the center of mass.
+
+00:03:36.106 --> 00:03:37.318
+That has a great advantage.
+
+00:03:37.960 --> 00:03:41.878
+The rule holds even while the center of mass itself is being accelerated,
+
+00:03:42.238 --> 00:03:44.818
+for example by the Earth's gravity along the orbit.
+
+00:03:45.780 --> 00:03:49.722
+So we can treat the turning on its own, and leave the orbit to somebody else.
+
+00:03:50.173 --> 00:03:55.073
+But there is one condition, and it is the reason why this lesson isn't finished yet.
+
+00:03:55.954 --> 00:03:58.713
+The rule only holds for somebody who doesn't turn.
+
+00:03:59.244 --> 00:04:03.620
+You have to look at the arrow H from a frame that is fixed among the stars.
+
+00:04:04.429 --> 00:04:06.089
+And we don't really want to work there.
+
+00:04:06.816 --> 00:04:07.396
+Why not?
+
+00:04:08.226 --> 00:04:12.639
+What would be so bad about doing the whole calculation in the frame that's fixed
+
+00:04:12.619 --> 00:04:13.559
+among the stars?
+
+00:04:16.633 --> 00:04:18.113
+Think of the inertia matrix.
+
+00:04:18.717 --> 00:04:20.133
+It says where the mass is.
+
+00:04:20.907 --> 00:04:27.067
+If the body turns, and the axes don't, then the mass is somewhere else every moment,
+
+00:04:27.327 --> 00:04:30.847
+and all the numbers in the matrix change all the time.
+
+00:04:31.557 --> 00:04:33.560
+In the body frame, everything sits still.
+
+00:04:34.522 --> 00:04:38.102
+You compute the matrix once, before launch, and that's it.
+
+00:04:38.716 --> 00:04:40.775
+So we are torn between two frames.
+
+00:04:41.439 --> 00:04:44.215
+The rule for the torque is simple in the inertial frame.
+
+00:04:44.719 --> 00:04:47.041
+The inertia is simple in the body frame.
+
+00:04:49.033 --> 00:04:51.953
+To get out of this, we need a translation.
+
+00:04:52.493 --> 00:04:55.463
+How does an arrow change for somebody who's turning,
+
+00:04:55.883 --> 00:04:58.963
+if we know how it changes for somebody who's standing still?
+
+00:05:00.243 --> 00:05:01.703
+Let's go to a playground.
+
+00:05:02.433 --> 00:05:05.088
+There is a carousel, and next to it there's a tree.
+
+00:05:05.786 --> 00:05:10.086
+You stand on the grass, and I sit on the carousel, and we both look at the tree.
+
+00:05:10.761 --> 00:05:12.766
+For you, the tree doesn't move.
+
+00:05:13.421 --> 00:05:16.821
+For me, it goes around me, in circles.
+
+00:05:17.731 --> 00:05:21.741
+And it goes around in the opposite direction, because I'm the one who's turning.
+
+00:05:22.339 --> 00:05:25.581
+We both describe the same tree, and we are both right.
+
+00:05:26.153 --> 00:05:27.313
+Now turn it around.
+
+00:05:27.813 --> 00:05:31.502
+In my hand, there is a stick, and I keep it pointing at the front of
+
+00:05:31.462 --> 00:05:32.362
+my wooden horse.
+
+00:05:33.009 --> 00:05:35.782
+For me, the stick doesn't move at all.
+
+00:05:36.430 --> 00:05:39.962
+But you, on the grass, see it sweep around with the carousel.
+
+00:05:40.723 --> 00:05:44.283
+Suppose I hold the stick still, and it's one metre long.
+
+00:05:45.083 --> 00:05:48.003
+The carousel turns with half a radian per second.
+
+00:05:48.663 --> 00:05:53.318
+How fast does the tip of the stick move for you, if we both measure from my hand?
+
+00:05:56.320 --> 00:05:57.700
+Half a metre per second.
+
+00:05:58.330 --> 00:06:01.630
+Rate times length, just as with the weights in the last lesson.
+
+00:06:02.325 --> 00:06:04.665
+And it moves at a right angle to the stick.
+
+00:06:05.410 --> 00:06:08.490
+In the language of arrows, that is a cross product.
+
+00:06:09.160 --> 00:06:11.013
+Omega cross the stick.
+
+00:06:11.620 --> 00:06:14.360
+It gives an arrow that is perpendicular to both,
+
+00:06:14.720 --> 00:06:16.960
+and its length is the speed of the tip.
+
+00:06:17.486 --> 00:06:20.846
+And if I also move the stick, then you see both.
+
+00:06:21.366 --> 00:06:23.906
+My own movement, plus the sweep of the carousel.
+
+00:06:24.471 --> 00:06:25.570
+That is the whole rule.
+
+00:06:26.286 --> 00:06:29.510
+What the person at rest sees is what the turning person sees,
+
+00:06:29.870 --> 00:06:31.330
+plus omega cross the arrow.
+
+00:06:32.066 --> 00:06:34.826
+It has a name, the transport theorem.
+
+00:06:35.726 --> 00:06:38.906
+Let's test it on the tree, because there we know the answer.
+
+00:06:39.626 --> 00:06:42.562
+For you on the grass, the change is zero.
+
+00:06:43.177 --> 00:06:47.862
+So what I see, plus omega cross the arrow, has to be zero.
+
+00:06:48.427 --> 00:06:50.911
+So I must see minus omega cross the arrow.
+
+00:06:51.600 --> 00:06:54.951
+And that's an arrow which turns backwards, with the same rate.
+
+00:06:55.470 --> 00:06:56.042
+It fits.
+
+00:06:56.786 --> 00:06:58.446
+One small remark.
+
+00:06:59.246 --> 00:07:01.986
+The theorem doesn't care which kind of arrow it is.
+
+00:07:02.766 --> 00:07:06.806
+It works for a stick, for a velocity, for the direction to a star,
+
+00:07:07.326 --> 00:07:08.946
+and also for the angular momentum.
+
+00:07:09.606 --> 00:07:10.769
+And that's the one we need now.
+
+00:07:11.903 --> 00:07:16.643
+The change that you see from outside is the change that is seen inside the turning
+
+00:07:16.623 --> 00:07:18.823
+frame, plus omega cross the arrow.
+
+00:07:20.913 --> 00:07:23.193
+Now we put the two halves together.
+
+00:07:23.953 --> 00:07:26.493
+From outside, the change of H is the torque.
+
+00:07:27.293 --> 00:07:32.213
+And with the transport theorem, the change from outside is the change inside,
+
+00:07:32.353 --> 00:07:33.773
+plus omega cross H.
+
+00:07:34.563 --> 00:07:39.123
+So the torque is the change of H in the body, plus omega cross H.
+
+00:07:39.787 --> 00:07:44.347
+In the body, H is the inertia times omega, and the inertia is constant.
+
+00:07:45.007 --> 00:07:47.910
+So H can only change there if omega changes.
+
+00:07:48.347 --> 00:07:51.931
+The change of H in the body is the inertia times omega dot.
+
+00:07:52.626 --> 00:07:56.686
+The dot means the rate of change, so omega dot is the angular acceleration.
+
+00:07:57.300 --> 00:08:00.680
+Now bring the cross product to the other side, and there it is.
+
+00:08:01.520 --> 00:08:06.700
+Inertia times omega dot equals minus omega cross the inertia times omega,
+
+00:08:07.240 --> 00:08:07.860
+plus the torque.
+
+00:08:08.700 --> 00:08:10.720
+These are Euler's equations.
+
+00:08:11.396 --> 00:08:15.836
+They're one line of arrows, or three lines of numbers, one for each axis.
+
+00:08:16.507 --> 00:08:17.967
+Look at the two parts on the right.
+
+00:08:18.647 --> 00:08:20.407
+The torque is the easy one.
+
+00:08:21.107 --> 00:08:24.553
+It's what the thrusters do, or the wind of the thin atmosphere.
+
+00:08:25.302 --> 00:08:26.822
+The other part is the strange one.
+
+00:08:27.367 --> 00:08:30.067
+It's there even if there's no torque at all.
+
+00:08:31.117 --> 00:08:33.597
+So omega can change, although nobody pushes.
+
+00:08:34.350 --> 00:08:35.130
+How can that be?
+
+00:08:36.080 --> 00:08:39.106
+If nobody pushes, shouldn't everything stay as it is?
+
+00:08:42.173 --> 00:08:45.073
+Something does stay as it is, but it's not omega.
+
+00:08:45.700 --> 00:08:47.713
+It is H, seen from outside.
+
+00:08:48.228 --> 00:08:51.668
+H stands still in space, like an arrow that points to a star.
+
+00:08:52.519 --> 00:08:54.599
+And the body turns underneath it.
+
+00:08:55.291 --> 00:08:58.232
+So for somebody on the body, H wanders around.
+
+00:08:58.741 --> 00:09:03.607
+But if H changes in the body, and the inertia doesn't, then omega has no choice.
+
+00:09:04.200 --> 00:09:05.243
+It has to change too.
+
+00:09:05.920 --> 00:09:07.460
+Let's compute one case.
+
+00:09:08.151 --> 00:09:10.280
+The principal moments are one, two and three.
+
+00:09:11.051 --> 00:09:13.911
+The body turns with zero point three about axis one,
+
+00:09:14.471 --> 00:09:16.491
+and with zero point four about axis three.
+
+00:09:17.291 --> 00:09:20.031
+About axis two, there's nothing yet.
+
+00:09:20.726 --> 00:09:22.166
+And there's no torque.
+
+00:09:22.787 --> 00:09:23.887
+Let's start with H.
+
+00:09:24.697 --> 00:09:27.237
+We multiply each rate by its moment.
+
+00:09:28.077 --> 00:09:30.077
+Zero point three times one is zero point three,
+
+00:09:30.517 --> 00:09:32.757
+and zero point four times three is one point two.
+
+00:09:33.479 --> 00:09:37.059
+So H is zero point three, zero, one point two.
+
+00:09:37.837 --> 00:09:42.017
+You see that it leans much more towards axis three than omega does.
+
+00:09:42.713 --> 00:09:44.393
+Next, omega cross H.
+
+00:09:45.073 --> 00:09:48.253
+Both arrows lie in the plane of axes one and three,
+
+00:09:48.633 --> 00:09:51.473
+so their cross product must stand on this plane.
+
+00:09:52.163 --> 00:09:55.003
+It points along axis two, and nowhere else.
+
+00:09:55.913 --> 00:09:58.253
+The number is minus zero point two four.
+
+00:09:59.283 --> 00:10:03.133
+With the minus sign from the equation, it becomes plus zero point two four.
+
+00:10:03.900 --> 00:10:04.700
+Last step.
+
+00:10:05.200 --> 00:10:08.247
+Divide by the moment of axis two, and that is two.
+
+00:10:09.080 --> 00:10:13.280
+So omega dot is zero, zero point one two, zero.
+
+00:10:14.172 --> 00:10:18.733
+Within one second, the body picks up about seven degrees per second about axis two.
+
+00:10:19.570 --> 00:10:24.210
+A moment ago there was no rate about this axis, and no torque acts on it.
+
+00:10:24.883 --> 00:10:27.683
+Is there a motion where this strange part disappears?
+
+00:10:28.760 --> 00:10:31.440
+When does a body without torque keep a constant rate?
+
+00:10:34.453 --> 00:10:38.433
+When omega and H are parallel, because then their cross product is zero.
+
+00:10:39.193 --> 00:10:41.648
+And from the last lesson, you know when that is.
+
+00:10:42.243 --> 00:10:45.248
+When the body turns about one of its principal axes.
+
+00:10:46.003 --> 00:10:50.363
+So these three axes are the only ones about which a free body can spin steadily.
+
+00:10:51.457 --> 00:10:55.617
+Inertia times omega dot equals the torque, minus omega cross H.
+
+00:10:56.367 --> 00:11:00.927
+Even without a torque, the rate changes, unless the body spins about
+
+00:11:00.927 --> 00:11:02.027
+a principal axis.
+
+00:11:04.113 --> 00:11:07.113
+Soon, you'll write this equation as a function.
+
+00:11:07.813 --> 00:11:12.003
+It is only a few lines long, but there are two errors that people make
+
+00:11:11.983 --> 00:11:12.983
+again and again.
+
+00:11:13.702 --> 00:11:18.142
+Both of them are nasty, because the program runs without complaining.
+
+00:11:18.707 --> 00:11:21.807
+The first one is about the inertia on the left side.
+
+00:11:22.467 --> 00:11:26.226
+In our example, we divided by the moments, one after the other.
+
+00:11:26.877 --> 00:11:29.786
+That was allowed, because we were in the principal axes.
+
+00:11:30.392 --> 00:11:33.172
+But your spacecraft usually comes with a full matrix.
+
+00:11:33.737 --> 00:11:36.790
+You could turn everything into principal axes first.
+
+00:11:37.227 --> 00:11:37.898
+You don't need to.
+
+00:11:38.571 --> 00:11:40.951
+A computer has no trouble with the full matrix.
+
+00:11:41.647 --> 00:11:45.167
+What you can't do is divide by the diagonal, and forget the rest.
+
+00:11:45.767 --> 00:11:47.477
+The three axes are coupled now.
+
+00:11:48.067 --> 00:11:52.199
+You have three equations for three unknowns, and you must solve them together.
+
+00:11:52.927 --> 00:11:55.330
+In Python, there's a function for that.
+
+00:11:55.933 --> 00:11:57.133
+How big is the damage?
+
+00:11:58.293 --> 00:12:02.113
+We take the same body and the same rates, and put a small zero point six
+
+00:12:02.093 --> 00:12:03.273
+beside the diagonal.
+
+00:12:03.983 --> 00:12:08.543
+If you solve it properly, the acceleration about axis three is minus zero
+
+00:12:08.523 --> 00:12:09.503
+point zero five.
+
+00:12:10.123 --> 00:12:13.463
+If you only divide, you get minus zero point zero two.
+
+00:12:14.283 --> 00:12:16.863
+That is less than half of the correct value.
+
+00:12:17.633 --> 00:12:19.393
+The second trap is the sign.
+
+00:12:20.097 --> 00:12:22.297
+If you mix up the order in the cross product,
+
+00:12:22.777 --> 00:12:26.217
+you get omega cross H with a plus instead of a minus.
+
+00:12:26.885 --> 00:12:28.117
+It looks like a small thing.
+
+00:12:28.635 --> 00:12:30.054
+And now you test your program.
+
+00:12:30.575 --> 00:12:34.157
+You let the body tumble without any torque, for twenty seconds.
+
+00:12:34.767 --> 00:12:35.967
+What should stay constant?
+
+00:12:37.067 --> 00:12:39.047
+The length of the vector H.
+
+00:12:39.847 --> 00:12:44.143
+And also the energy of the rotation, because nobody does any work on the body.
+
+00:12:44.717 --> 00:12:45.688
+So you print both.
+
+00:12:46.558 --> 00:12:51.438
+With the correct sign, the length is one point three, from the beginning to the end.
+
+00:12:52.138 --> 00:12:53.818
+And the energy doesn't change either.
+
+00:12:54.677 --> 00:12:58.377
+Now you print the same two numbers for the version with the wrong sign.
+
+00:12:59.070 --> 00:12:59.890
+What do you think?
+
+00:13:00.930 --> 00:13:03.790
+Which one of the two will give the mistake away?
+
+00:13:07.007 --> 00:13:07.367
+Neither.
+
+00:13:08.046 --> 00:13:10.167
+Both stay perfectly constant.
+
+00:13:10.610 --> 00:13:15.407
+The motion is completely wrong, and the two most popular checks tell you that
+
+00:13:15.427 --> 00:13:16.407
+everything is fine.
+
+00:13:17.080 --> 00:13:20.380
+Why that is so is one of the questions at the end of the lesson,
+
+00:13:20.800 --> 00:13:22.140
+and it's worth the time.
+
+00:13:22.773 --> 00:13:23.533
+So what helps?
+
+00:13:24.413 --> 00:13:26.087
+Remember what the law really says.
+
+00:13:26.883 --> 00:13:32.723
+Not only the length of H stays the same, but also its direction, seen from outside.
+
+00:13:33.393 --> 00:13:36.253
+So you take H from the body into the inertial frame,
+
+00:13:36.653 --> 00:13:41.473
+with the attitude matrix from Module one, and you look at all three components.
+
+00:13:42.140 --> 00:13:45.640
+With the correct sign, they stay at zero point three, zero point four,
+
+00:13:45.960 --> 00:13:46.640
+one point two.
+
+00:13:47.450 --> 00:13:53.070
+With the wrong sign, after twenty seconds, they have become one point zero six,
+
+00:13:53.170 --> 00:13:56.670
+minus zero point five one, zero point five five.
+
+00:13:57.277 --> 00:13:58.117
+Now it's obvious.
+
+00:13:58.760 --> 00:14:01.100
+And your grader will use exactly this check.
+
+00:14:02.177 --> 00:14:04.637
+Solve for omega dot with the full matrix.
+
+00:14:05.337 --> 00:14:10.057
+And test your simulator with the whole arrow H in the inertial frame,
+
+00:14:10.377 --> 00:14:12.497
+not only with its length and the energy.
+
+00:14:14.580 --> 00:14:19.500
+Most satellites don't use thrusters to turn, because every push costs propellant.
+
+00:14:20.300 --> 00:14:21.820
+They have reaction wheels.
+
+00:14:22.720 --> 00:14:26.700
+A reaction wheel is a heavy disk with an electric motor, bolted to the structure.
+
+00:14:27.420 --> 00:14:30.219
+To see how it works, we use the rule from the beginning.
+
+00:14:30.960 --> 00:14:33.540
+Nothing inside can change the total H.
+
+00:14:34.167 --> 00:14:37.907
+The spacecraft is at rest, and the wheel stands still.
+
+00:14:38.588 --> 00:14:40.368
+So the total is zero.
+
+00:14:41.128 --> 00:14:44.348
+Now the motor starts, and the wheel turns to the left.
+
+00:14:44.877 --> 00:14:46.797
+It has angular momentum now.
+
+00:14:47.687 --> 00:14:49.779
+But the total must still be zero.
+
+00:14:50.417 --> 00:14:53.349
+So the rest of the spacecraft has to turn to the right.
+
+00:14:53.954 --> 00:14:57.314
+We write the angular momentum of the wheels as a small h.
+
+00:14:58.524 --> 00:15:01.784
+It's what the wheels have because they spin relative to the spacecraft.
+
+00:15:02.434 --> 00:15:06.794
+The total is then the inertia times omega, plus small h.
+
+00:15:07.604 --> 00:15:11.024
+And here the inertia is the one for the complete spacecraft,
+
+00:15:11.324 --> 00:15:13.544
+with the wheels on board, but not spinning.
+
+00:15:14.100 --> 00:15:17.240
+Let's say that the moment about axis three is three,
+
+00:15:17.740 --> 00:15:20.080
+and we bring the wheel up to zero point six.
+
+00:15:20.830 --> 00:15:24.065
+The body has to make up for it with minus zero point six.
+
+00:15:24.800 --> 00:15:28.480
+Divided by three, that is minus zero point two radians per second,
+
+00:15:28.700 --> 00:15:30.620
+or about eleven degrees per second.
+
+00:15:31.290 --> 00:15:34.950
+If you want to stop the turn, you just stop the wheel.
+
+00:15:35.534 --> 00:15:38.274
+How does that look in Euler's equations?
+
+00:15:39.354 --> 00:15:40.525
+We don't need a new idea.
+
+00:15:41.264 --> 00:15:44.420
+We take the same steps as before, only with the new total.
+
+00:15:45.041 --> 00:15:49.641
+Wherever H appeared, we now write inertia times omega plus small h.
+
+00:15:50.268 --> 00:15:51.998
+That gives us two new parts.
+
+00:15:52.847 --> 00:15:54.487
+The first is minus h dot.
+
+00:15:55.139 --> 00:15:56.907
+That's the change of the wheel momentum.
+
+00:15:57.446 --> 00:15:59.406
+It is the handle that the controller pulls.
+
+00:16:00.227 --> 00:16:03.507
+Speed the wheel up in one direction, and the body feels a push in
+
+00:16:03.427 --> 00:16:04.347
+the other direction.
+
+00:16:04.900 --> 00:16:07.560
+The second is minus omega cross small h.
+
+00:16:08.160 --> 00:16:09.592
+This one is easy to forget.
+
+00:16:10.100 --> 00:16:12.554
+It doesn't need a change of the wheel speed at all.
+
+00:16:13.060 --> 00:16:16.454
+It's there as soon as the wheel has momentum, and the body turns.
+
+00:16:17.237 --> 00:16:20.797
+Imagine a wheel that spins with a constant speed about axis three.
+
+00:16:21.406 --> 00:16:23.917
+Now the spacecraft turns slowly about axis one.
+
+00:16:24.737 --> 00:16:26.157
+What does the spacecraft feel?
+
+00:16:28.980 --> 00:16:33.940
+Take a rate of zero point one about axis one, and the wheel with zero point six.
+
+00:16:34.670 --> 00:16:38.357
+The cross product stands on both of them, so it lies along axis two.
+
+00:16:39.270 --> 00:16:44.330
+The result is plus zero point zero six newton metres about axis two.
+
+00:16:45.140 --> 00:16:49.520
+You wanted to turn about axis one, and you get pushed about axis two.
+
+00:16:50.348 --> 00:16:54.008
+A controller that doesn't know this will make a pointing error in every turn.
+
+00:16:54.760 --> 00:16:57.060
+A word of warning, if you open our main book.
+
+00:16:57.591 --> 00:17:01.231
+In the main text, it splits the momentum in a slightly different way.
+
+00:17:02.260 --> 00:17:06.000
+A part that we count for the body is counted for the wheel there.
+
+00:17:06.721 --> 00:17:08.501
+Both ways describe the same motion.
+
+00:17:09.020 --> 00:17:12.629
+But if you take the inertia from one and the wheel momentum from the other,
+
+00:17:13.169 --> 00:17:14.109
+your result is wrong.
+
+00:17:14.707 --> 00:17:18.167
+And now something nice from the Hubble Space Telescope.
+
+00:17:18.737 --> 00:17:22.728
+Its computer adds up the momentum of the body, from the gyros,
+
+00:17:22.948 --> 00:17:25.888
+and the momentum of the wheels, from their speed sensors.
+
+00:17:26.637 --> 00:17:29.457
+When the telescope turns, both change quickly.
+
+00:17:30.157 --> 00:17:35.490
+But their sum can only change slowly, because only small torques act from outside.
+
+00:17:36.007 --> 00:17:40.567
+So if the sum suddenly seems to jump, it isn't the telescope that has changed.
+
+00:17:41.033 --> 00:17:42.713
+One of the sensors must be lying.
+
+00:17:43.257 --> 00:17:46.826
+This check of a law of physics sent Hubble into a safe mode three times,
+
+00:17:47.246 --> 00:17:49.306
+around the turn of the year two thousand and three.
+
+00:17:50.457 --> 00:17:52.857
+Wheels can't change the total momentum.
+
+00:17:53.517 --> 00:17:54.946
+They exchange it with the body.
+
+00:17:55.578 --> 00:17:59.638
+They act when their speed changes, and also at constant speed,
+
+00:17:59.818 --> 00:18:01.278
+as soon as the body turns.
+
+00:18:03.306 --> 00:18:07.366
+Let's go back to a free body, without wheels and without a torque.
+
+00:18:08.231 --> 00:18:09.891
+We'd like to know how it moves.
+
+00:18:10.726 --> 00:18:13.126
+You could solve the equations with a computer.
+
+00:18:13.896 --> 00:18:17.457
+But there's a beautiful picture that shows you all possible motions at once,
+
+00:18:17.717 --> 00:18:20.777
+and it only needs the two things that stay constant.
+
+00:18:21.333 --> 00:18:26.073
+We sit on the body, in its principal axes, and we watch the arrow H.
+
+00:18:26.944 --> 00:18:28.284
+We know that it wanders.
+
+00:18:28.963 --> 00:18:30.743
+But its length never changes.
+
+00:18:31.424 --> 00:18:33.464
+So where can the tip of the arrow be?
+
+00:18:34.452 --> 00:18:36.812
+Always at the same distance from the center.
+
+00:18:37.451 --> 00:18:38.111
+That's a sphere.
+
+00:18:38.872 --> 00:18:42.752
+H can move wherever it likes, as long as it stays on this sphere.
+
+00:18:43.473 --> 00:18:46.153
+The second thing that stays constant is the energy.
+
+00:18:46.933 --> 00:18:51.693
+For a rotation, the energy is one half times the moment times the rate squared.
+
+00:18:52.483 --> 00:18:57.023
+We can write it with H instead of omega, because H is moment times rate.
+
+00:18:57.933 --> 00:19:02.893
+Then you get H squared, divided by the moment, one such part for each axis,
+
+00:19:03.053 --> 00:19:04.333
+and one half in front.
+
+00:19:04.746 --> 00:19:06.046
+What shape is that?
+
+00:19:06.894 --> 00:19:10.094
+If the three moments were equal, it'd be a sphere again.
+
+00:19:10.743 --> 00:19:12.814
+But they are different, so it's stretched.
+
+00:19:13.413 --> 00:19:16.393
+It's longest along the axis with the largest moment,
+
+00:19:16.893 --> 00:19:19.673
+and shortest along the axis with the smallest.
+
+00:19:20.250 --> 00:19:24.074
+It looks a bit like a squashed egg, and it's called an ellipsoid.
+
+00:19:24.640 --> 00:19:28.120
+The tip of H has to be on the sphere, because of the length.
+
+00:19:28.890 --> 00:19:32.470
+And it has to be on the ellipsoid, because of the energy.
+
+00:19:33.240 --> 00:19:36.401
+So it can only be where the two surfaces cross each other.
+
+00:19:37.223 --> 00:19:38.543
+And that is a curve.
+
+00:19:39.220 --> 00:19:41.780
+H runs along this curve, again and again.
+
+00:19:42.346 --> 00:19:46.026
+For a different energy, you get another ellipsoid and another curve.
+
+00:19:46.696 --> 00:19:51.036
+If we draw many of them, the sphere looks like a map with contour lines.
+
+00:19:51.742 --> 00:19:53.662
+Every line is one possible motion.
+
+00:19:54.406 --> 00:19:55.606
+Now look at the pattern.
+
+00:19:56.691 --> 00:19:59.691
+Around the minor axis, the lines form closed loops.
+
+00:20:00.551 --> 00:20:02.651
+Around the major axis, they do the same.
+
+00:20:03.233 --> 00:20:06.200
+But around the intermediate axis, there are no loops.
+
+00:20:06.933 --> 00:20:09.800
+The lines come in, bend, and go away again.
+
+00:20:10.680 --> 00:20:14.080
+On a hiking map, the first two would be a peak and a valley.
+
+00:20:14.728 --> 00:20:16.721
+And the third one is a mountain pass.
+
+00:20:17.420 --> 00:20:19.840
+Two special lines run right through this pass.
+
+00:20:20.540 --> 00:20:23.800
+They separate the loops around one axis from the loops around the other.
+
+00:20:24.810 --> 00:20:26.910
+So they're called separatrices.
+
+00:20:27.630 --> 00:20:32.239
+Remember them, because crossing one of these lines is what turned Explorer one over.
+
+00:20:32.893 --> 00:20:35.773
+You'll often hear the word polhode in this context.
+
+00:20:36.463 --> 00:20:39.892
+The curve that we've drawn is the path of the angular momentum.
+
+00:20:40.603 --> 00:20:46.563
+If you draw the path of omega instead, on its own ellipsoid, that's the polhode.
+
+00:20:47.511 --> 00:20:51.551
+Both show the same motion, and you can compute one from the other.
+
+00:20:52.166 --> 00:20:53.586
+And here's a practical trick.
+
+00:20:54.126 --> 00:20:57.389
+Take H squared, and divide it by twice the energy.
+
+00:20:58.265 --> 00:21:00.928
+The result has the unit of a moment of inertia,
+
+00:21:01.408 --> 00:21:05.129
+and it always lies between the smallest and the largest moment.
+
+00:21:05.712 --> 00:21:09.348
+This one number tells you which kind of loop your spacecraft is on.
+
+00:21:10.040 --> 00:21:13.329
+What you have to compare it with is a question in the lesson.
+
+00:21:13.910 --> 00:21:14.952
+The map will help you.
+
+00:21:16.156 --> 00:21:19.896
+Seen from the body, H moves where a sphere and an ellipsoid meet.
+
+00:21:20.416 --> 00:21:24.488
+The curves are loops around the major axis or around the minor axis,
+
+00:21:24.808 --> 00:21:26.528
+and never around the intermediate one.
+
+00:21:28.613 --> 00:21:31.313
+Now we can explain the wing nut and the book.
+
+00:21:32.220 --> 00:21:36.060
+A spin about a principal axis can go on for ever, at least on paper.
+
+00:21:36.843 --> 00:21:40.703
+That was the case where the strange part of the equation is zero.
+
+00:21:41.443 --> 00:21:43.810
+But in real life, no throw is perfect.
+
+00:21:44.523 --> 00:21:45.963
+There's always a small error.
+
+00:21:46.731 --> 00:21:49.251
+So the question is what happens to a small error.
+
+00:21:49.873 --> 00:21:50.953
+Think of a marble.
+
+00:21:51.833 --> 00:21:56.373
+In a bowl, you push it a little, and it rolls back and forth around the bottom.
+
+00:21:57.103 --> 00:22:00.163
+On top of a ball, you push it a little, and it's gone.
+
+00:22:00.933 --> 00:22:03.213
+Both places are points of rest.
+
+00:22:03.793 --> 00:22:05.385
+But only one of them is stable.
+
+00:22:06.020 --> 00:22:08.260
+On our map, that's easy to see.
+
+00:22:09.080 --> 00:22:12.659
+Suppose you spin the body almost exactly about the minor axis.
+
+00:22:13.282 --> 00:22:17.999
+Then H starts on a small loop around this axis, and it stays on this loop.
+
+00:22:18.763 --> 00:22:19.699
+The error doesn't grow.
+
+00:22:20.383 --> 00:22:21.740
+It just goes round and round.
+
+00:22:22.443 --> 00:22:25.063
+It's the same with the major axis.
+
+00:22:25.673 --> 00:22:29.053
+Now start close to the intermediate axis, close to the pass.
+
+00:22:29.793 --> 00:22:31.176
+There are no small loops here.
+
+00:22:31.883 --> 00:22:35.505
+The line leads you away, all around the sphere to the opposite side,
+
+00:22:35.725 --> 00:22:37.605
+close to the other end of the axis.
+
+00:22:38.183 --> 00:22:39.900
+And from there, it comes back again.
+
+00:22:40.676 --> 00:22:44.856
+H stands still in space, and now it has moved to the opposite end of the axis,
+
+00:22:44.836 --> 00:22:45.916
+seen from the body.
+
+00:22:46.516 --> 00:22:47.677
+So what has the body done?
+
+00:22:50.786 --> 00:22:51.946
+It has turned over.
+
+00:22:52.706 --> 00:22:57.083
+H is still where it was, and the body is now upside down under it.
+
+00:22:57.916 --> 00:22:59.407
+That's the flip of the wing nut.
+
+00:23:00.075 --> 00:23:02.886
+The spin in space has kept its direction all the time.
+
+00:23:03.467 --> 00:23:05.227
+Only the body has changed sides.
+
+00:23:05.886 --> 00:23:10.606
+I've computed this for three flat boxes with the moments one, two and three.
+
+00:23:11.450 --> 00:23:15.150
+Each one spins with one radian per second, and each one gets an error
+
+00:23:15.190 --> 00:23:16.050
+of one percent.
+
+00:23:16.470 --> 00:23:19.370
+After half a minute, two of them still stand upright.
+
+00:23:19.786 --> 00:23:22.537
+The third one, which spins about the intermediate axis,
+
+00:23:22.817 --> 00:23:25.017
+has turned over after eleven seconds.
+
+00:23:25.856 --> 00:23:29.476
+What if I'm more careful, and I make the error ten times smaller?
+
+00:23:30.586 --> 00:23:31.751
+Will it stay upright then?
+
+00:23:34.800 --> 00:23:38.340
+It turns over a little later, about four seconds.
+
+00:23:39.060 --> 00:23:39.760
+That's all.
+
+00:23:40.480 --> 00:23:44.680
+Close to the axis, the error grows like money with compound interest.
+
+00:23:45.350 --> 00:23:47.975
+It takes the same time for every factor of ten.
+
+00:23:48.580 --> 00:23:52.243
+So a smaller error buys you a little time, but it doesn't save you.
+
+00:23:52.833 --> 00:23:56.213
+And afterwards, it turns back again, and then over again.
+
+00:23:56.903 --> 00:24:02.023
+In the computed motion, the box flips at eleven seconds, at thirty, and at fifty.
+
+00:24:02.743 --> 00:24:05.249
+Between the flips, it looks completely calm.
+
+00:24:05.875 --> 00:24:08.029
+That's why it surprises people so much.
+
+00:24:08.720 --> 00:24:09.640
+Now look at your book.
+
+00:24:10.684 --> 00:24:13.404
+The easiest axis runs along the long side.
+
+00:24:13.770 --> 00:24:17.674
+The hardest one goes straight through the cover, from front to back.
+
+00:24:18.350 --> 00:24:20.765
+And the one in the middle runs along the short side.
+
+00:24:21.526 --> 00:24:24.085
+When you threw the book with the top going over backwards,
+
+00:24:24.405 --> 00:24:26.605
+you turned it about exactly this axis.
+
+00:24:27.273 --> 00:24:30.573
+You can also see it in the equations, without a picture.
+
+00:24:31.173 --> 00:24:33.413
+Assume that the two other rates are tiny,
+
+00:24:33.773 --> 00:24:36.833
+and drop everything where two tiny numbers are multiplied.
+
+00:24:37.350 --> 00:24:38.968
+What's left is very simple.
+
+00:24:39.585 --> 00:24:43.128
+The acceleration of the error is a constant times the error.
+
+00:24:43.825 --> 00:24:48.545
+If this constant pulls back, the error swings, like a marble in a bowl.
+
+00:24:49.241 --> 00:24:51.741
+If it pushes away, the error grows.
+
+00:24:52.635 --> 00:24:55.366
+The sign of this constant is derivation D three.
+
+00:24:56.556 --> 00:25:00.736
+A rigid body can spin safely about its major axis and about its minor axis.
+
+00:25:01.488 --> 00:25:05.196
+The intermediate axis is unstable, however careful you are.
+
+00:25:07.220 --> 00:25:09.620
+There is one thing that doesn't fit yet.
+
+00:25:10.286 --> 00:25:13.266
+Explorer one was spinning about its long axis.
+
+00:25:13.870 --> 00:25:17.814
+That's the minor axis, and we've just said that the minor axis is safe.
+
+00:25:18.304 --> 00:25:20.294
+So why did it end up in a flat spin?
+
+00:25:20.960 --> 00:25:23.240
+For a rigid body, that is safe.
+
+00:25:23.870 --> 00:25:26.371
+But no real spacecraft is perfectly rigid.
+
+00:25:27.040 --> 00:25:30.260
+Antennas bend, and fuel sloshes in the tanks.
+
+00:25:30.990 --> 00:25:34.913
+Whenever something bends back and forth, a bit of energy turns into heat.
+
+00:25:35.580 --> 00:25:38.734
+So the energy of the rotation goes down, very slowly.
+
+00:25:39.544 --> 00:25:41.204
+And the angular momentum?
+
+00:25:42.504 --> 00:25:44.144
+Does that go down as well?
+
+00:25:47.207 --> 00:25:49.507
+No, because the bending happens inside.
+
+00:25:50.070 --> 00:25:54.350
+Nothing pushes from outside, so H stays exactly what it was.
+
+00:25:55.044 --> 00:25:57.804
+On our map, that means we stay on the same sphere.
+
+00:25:58.630 --> 00:26:03.004
+But the energy is falling, so we slowly move from one contour line to the next.
+
+00:26:03.567 --> 00:26:04.727
+Where does that lead?
+
+00:26:05.787 --> 00:26:10.174
+The energy of a clean spin is H squared, divided by twice the moment.
+
+00:26:10.734 --> 00:26:11.574
+H is fixed.
+
+00:26:12.106 --> 00:26:16.426
+So a small moment means a lot of energy, and a large moment means little energy.
+
+00:26:17.154 --> 00:26:20.634
+For our body with one, two and three, and with H equal to one,
+
+00:26:20.814 --> 00:26:23.634
+that's zero point five zero about the minor axis,
+
+00:26:23.954 --> 00:26:26.234
+zero point two five about the intermediate one,
+
+00:26:26.474 --> 00:26:29.014
+and zero point one seven about the major axis.
+
+00:26:29.654 --> 00:26:33.434
+So the minor axis is a peak, and the major axis is the bottom of the valley.
+
+00:26:33.974 --> 00:26:36.316
+If you lose energy, you go downhill.
+
+00:26:36.864 --> 00:26:39.516
+And a spin about the minor axis can only go down.
+
+00:26:40.064 --> 00:26:42.069
+The small loop gets larger and larger.
+
+00:26:42.964 --> 00:26:45.144
+The satellite wobbles more and more.
+
+00:26:45.884 --> 00:26:48.864
+At some point, it reaches the separatrix and crosses it.
+
+00:26:49.657 --> 00:26:51.837
+Now it's on a loop around the major axis.
+
+00:26:52.537 --> 00:26:54.796
+And from here on, losing energy helps.
+
+00:26:55.377 --> 00:26:59.739
+The loops get smaller, until the body spins quietly about its major axis.
+
+00:27:00.287 --> 00:27:02.581
+For a pencil, that's end over end.
+
+00:27:03.223 --> 00:27:03.923
+A flat spin.
+
+00:27:04.627 --> 00:27:06.587
+That is what happened to Explorer one.
+
+00:27:07.287 --> 00:27:10.787
+The loss of energy is put down to its four wire antennas.
+
+00:27:11.657 --> 00:27:14.337
+They were flexible, they moved, and that was enough.
+
+00:27:14.820 --> 00:27:16.920
+How fast does it turn at the end?
+
+00:27:17.741 --> 00:27:21.601
+H is the same, and the moment is larger, so the rate is smaller.
+
+00:27:22.261 --> 00:27:26.401
+If the moment is three times as large, the body turns three times more slowly,
+
+00:27:26.901 --> 00:27:29.281
+so only one third of its energy is left.
+
+00:27:30.161 --> 00:27:31.561
+The rest has become heat.
+
+00:27:31.870 --> 00:27:35.530
+If you had to design a satellite that is stabilised by its spin,
+
+00:27:36.050 --> 00:27:37.110
+which shape would you give it?
+
+00:27:40.169 --> 00:27:42.769
+More like a disk, and less like a pencil.
+
+00:27:43.652 --> 00:27:48.012
+A disk that spins about its symmetry axis spins about the major axis.
+
+00:27:48.767 --> 00:27:51.207
+It is already at the bottom of the valley.
+
+00:27:51.946 --> 00:27:54.426
+Then losing energy isn't a danger any more.
+
+00:27:55.081 --> 00:27:55.761
+It's a help.
+
+00:27:56.221 --> 00:28:00.481
+Engineers even put special dampers on board, which use up the energy of a
+
+00:28:00.481 --> 00:28:01.521
+wobble on purpose.
+
+00:28:02.134 --> 00:28:04.154
+There's one more detail.
+
+00:28:04.804 --> 00:28:09.360
+When a body comes down from the pass, it can fall to either end of the major axis.
+
+00:28:10.070 --> 00:28:13.190
+Seen from the ground, it may end up pointing in one direction,
+
+00:28:13.530 --> 00:28:14.590
+or in the opposite one.
+
+00:28:15.164 --> 00:28:18.481
+Which of the two it will be depends on the exact moment when it crosses.
+
+00:28:19.264 --> 00:28:23.744
+If only one of them is useful, you have to control the damping carefully.
+
+00:28:25.004 --> 00:28:28.804
+A real spacecraft loses energy, but it keeps its angular momentum.
+
+00:28:29.364 --> 00:28:33.030
+So in the long run, only the spin about the major axis is stable.
+
+00:28:35.193 --> 00:28:37.273
+Let's look back at the wing nut once more.
+
+00:28:37.976 --> 00:28:39.616
+No hidden force was needed.
+
+00:28:40.068 --> 00:28:43.228
+The angular momentum stood still in space the whole time,
+
+00:28:43.508 --> 00:28:45.588
+and the nut turned over underneath it,
+
+00:28:45.948 --> 00:28:48.768
+because it was spinning about its intermediate axis.
+
+00:28:49.367 --> 00:28:50.507
+Here's the way we came.
+
+00:28:51.227 --> 00:28:54.867
+A torque changes the angular momentum, seen from outside.
+
+00:28:55.664 --> 00:28:59.467
+For somebody on the turning body, we have to add omega cross the arrow.
+
+00:29:00.224 --> 00:29:02.884
+Together, that gives Euler's equations.
+
+00:29:03.694 --> 00:29:07.714
+Inertia times omega dot is the torque, minus omega cross H.
+
+00:29:08.467 --> 00:29:14.507
+With wheels on board, H has two parts, and the wheels act through their change and
+
+00:29:14.467 --> 00:29:15.887
+through the cross product.
+
+00:29:16.617 --> 00:29:19.317
+And in the simulator, you solve with the full matrix,
+
+00:29:19.797 --> 00:29:22.677
+and you check the whole arrow H in the inertial frame.
+
+00:29:23.427 --> 00:29:28.007
+A free body moves on a map, where the sphere of constant momentum meets the
+
+00:29:27.927 --> 00:29:29.827
+ellipsoid of constant energy.
+
+00:29:30.717 --> 00:29:33.826
+Peak and valley are stable, and the pass is not.
+
+00:29:34.637 --> 00:29:38.878
+And if energy is lost, every path leads down to the major axis.
+
+00:29:39.593 --> 00:29:41.393
+Now it's your turn.
+
+00:29:42.103 --> 00:29:45.578
+The two derivations are the constant that decides about stability,
+
+00:29:46.098 --> 00:29:48.878
+and the first line of Euler's equations with wheels.
+
+00:29:49.713 --> 00:29:54.533
+Then you write the functions, and in the notebook you can let the box flip yourself.
+
+00:29:55.173 --> 00:29:58.413
+Change the size of the error, and before you start it,
+
+00:29:58.453 --> 00:30:00.293
+write down when you expect the flip.
+
+00:30:00.853 --> 00:30:04.193
+In the next lesson, we take a body with two equal moments,
+
+00:30:04.413 --> 00:30:07.013
+like a spinning top or a round satellite.
+
+00:30:07.943 --> 00:30:11.363
+Then the motion gets much simpler, and we can write it down exactly.
+
+00:30:12.233 --> 00:30:15.593
+And you'll see why a spinning satellite, when you push it,
+
+00:30:15.993 --> 00:30:18.593
+moves in a direction that nobody expects.
+
+00:30:19.393 --> 00:30:19.953
+See you there.
