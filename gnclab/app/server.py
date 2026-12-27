@@ -285,9 +285,29 @@ def _load_jupyter_server_extension(serverapp):
     web_app = serverapp.web_app
     web_app.add_handlers(".*$", _handlers(web_app.settings["base_url"]))
     serverapp.log.info("gnclab home screen at %sgnclab", web_app.settings["base_url"])
+    if _print_address:
+        # Once the server runs: only then is the port known.
+        serverapp.io_loop.add_callback(lambda: print(address_text(serverapp.connection_url,
+                                                                  serverapp.identity_provider.token),
+                                                     flush=True))
 
 
 # ---- gnclab app -------------------------------------------------------------
+
+# True when a person started `gnclab app` in a terminal. The desktop app passes its own
+# token and opens the page itself; its log must not hold the token.
+_print_address = False
+
+
+def address_text(base: str, token: str) -> str:
+    """The address of the home screen, for a system without a browser (WSL, SSH).
+
+    JupyterLab hides the token in its own messages, so that address does not open.
+    """
+    base = base.replace("//127.0.0.1:", "//localhost:")     # Windows reaches WSL through this name
+    return ("\nThe gnclab home screen is open at this address. If no browser opened, copy it into "
+            f"your browser:\n\n    {base.rstrip('/')}/gnclab?token={token}\n\n"
+            "Keep this terminal open while you work. Press Ctrl+C twice to stop.\n")
 
 def _path_with_this_python() -> str:
     """PATH with this Python's script folder first, so terminals find `gnclab`."""
@@ -355,6 +375,8 @@ def launch(argv: list[str] | None = None) -> int:
         from gnclab.notebooks import build
         print("\n".join(build(False, None).lines(None)), flush=True)
     os.environ["PATH"] = _path_with_this_python()
+    global _print_address
+    _print_address = args.token is None
     from jupyterlab.labapp import LabApp
     LabApp.launch_instance(argv=jupyter_argv(args, args.token or secrets.token_urlsafe(24)))
     return 0

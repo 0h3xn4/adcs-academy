@@ -1,14 +1,20 @@
 # Roadmap
 
-Target: flight-dynamics / GNC roles, including launcher and lander GNC.
-Pace: 5–10 h per week. Total: about 8 months of modules plus slack, inside
-the 6–12 month window.
+This page shows the plan of the whole course and the reasons for its order.
+You do not need it to begin: `gnclab next` always tells you the next step.
+The lessons themselves are in the [list of all lessons](../lessons/README.md),
+and abbreviations are in the [glossary](glossary.md).
 
-Each module has the same parts: 3–5 lessons (10-minute read, graded code,
-sympy-checked derivations, drills), one portfolio project, timed interview
-questions, and an offline module exam (`gnclab exam`). All 10 modules
-exist. Optional: after each module exam, ask Claude Code to adjust the
-next module to your weak points (tool work, see `CLAUDE.md`).
+**Goal:** a job in flight dynamics or GNC, including launchers and landers.
+**Pace:** 5–10 h per week. **Total:** about 8 months of modules plus some
+reserve, so 6 to 12 months.
+
+Each module has 3–5 lessons (a video, a 10-minute text, code that is checked,
+derivations and drills), one portfolio project, interview questions, and an
+offline exam.
+
+"Drone track" is optional. "Reference check" is the independent tool that you
+compare your own code with.
 
 | # | Module | Weeks | Main skills | Drone track | Reference check |
 | --- | --- | --- | --- | --- | --- |

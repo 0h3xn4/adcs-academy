@@ -1,5 +1,7 @@
 # Graders
 
+The automatic checks behind `gnclab check`.
+
 **Spoiler warning.** These pytest files check your `workspace/` code. Some
 checks compare against `scipy.spatial.transform`, which is an independent
 reference. Reading the graders before you pass a lesson spoils the exercise.
