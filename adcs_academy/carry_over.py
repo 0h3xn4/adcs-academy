@@ -82,7 +82,7 @@ def notebook(text: str, lesson: str | None = None) -> str:
     return json.dumps(nb, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
 
 
-def _move_hidden_folder(root: Path) -> None:
+def move_hidden_folder(root: Path) -> None:
     old, new = root / OLD_HIDDEN, root / HIDDEN
     if not old.is_dir():
         return
@@ -118,9 +118,11 @@ def _learner_files(root: Path) -> list[Path]:
 
 
 def carry_over(root: Path, now: dt.datetime | None = None) -> list[str]:
-    """Bring the course folder ``root`` to the new name. Returns the changed files."""
+    """Bring the course folder ``root`` to the new name. Returns the changed files.
+
+    Needs the lessons of today in ``root/lessons`` to tell which notebooks are current."""
     root = Path(root)
-    _move_hidden_folder(root)
+    move_hidden_folder(root)
     stamp = (now or dt.datetime.now()).strftime("%Y-%m-%d_%H%M%S")
     backup = root / "backup" / f"{stamp}_old-name"
     changed = []

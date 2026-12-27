@@ -190,9 +190,9 @@ def sync(payload: Path, dest: Path, now: dt.datetime | None = None) -> SyncRepor
     """Install or update the course in ``dest`` from ``payload``. See the module docstring."""
     payload, dest = Path(payload), Path(dest)
     version = payload_version(payload)
-    renamed = carry_over.carry_over(dest, now)
+    carry_over.move_hidden_folder(dest)     # the manifest is in it
     old = _read_manifest(dest)
-    report = SyncReport(version=version, previous=old["version"], renamed=renamed)
+    report = SyncReport(version=version, previous=old["version"])
     stamp = (now or dt.datetime.now()).strftime("%Y-%m-%d_%H%M%S")
     backup = dest / "backup" / stamp
 
@@ -247,6 +247,7 @@ def sync(payload: Path, dest: Path, now: dt.datetime | None = None) -> SyncRepor
     for d in LEARNER_DIRS:
         (dest / d).mkdir(parents=True, exist_ok=True)
 
+    report.renamed = carry_over.carry_over(dest, now)   # after the lessons: it compares with them
     _write_manifest(dest, version, new_files)
     return report
 

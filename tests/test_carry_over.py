@@ -97,7 +97,7 @@ def test_a_notebook_of_a_changed_lesson_stays_stale(old_course, monkeypatch):
     assert notebooks.notebook_state(old_course / LESSON) == "stale"
 
 
-def test_course_update_from_the_old_name(old_course, tmp_path):
+def test_course_update_from_the_old_name(old_course, tmp_path, monkeypatch):
     payload = tmp_path / "payload"
     course.pack(ROOT, payload)
     report = course.sync(payload, old_course, NOW)
@@ -109,6 +109,9 @@ def test_course_update_from_the_old_name(old_course, tmp_path):
     assert not (hidden / "bin" / OLD).exists()
     assert '"grader_done": "2026-12-01"' in (old_course / "progress/state.json").read_text(encoding="utf-8")
     assert any("3 of your files use the program's new name" in line for line in report.lines())
+    # The update brings the lesson text with the new name: the notebook is still built from it.
+    monkeypatch.setenv("ADCS_ACADEMY_ROOT", str(old_course))
+    assert notebooks.notebook_state(old_course / LESSON) == "current"
     again = course.sync(payload, old_course, NOW)
     assert not again.changed and not again.renamed
 
