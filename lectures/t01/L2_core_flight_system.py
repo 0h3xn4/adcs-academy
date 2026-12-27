@@ -204,7 +204,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         m = self.craft((-5.2, -1.0), 20)
         self.show([FadeIn(self.moon((4.9, 1.2), 1.3)), FadeIn(m)], rt=.2)
         t.at("leaves the Earth", self.moving(m, (-5.2, -1.0), (-1.5, .1), lambda p: self.craft(p, 20)), FadeIn(T("September 2013", -4.1, 2.45, 42, GREY_A)), rt=2.2)
-        t.at("called Ladee", FadeIn(T("Ladee", -4.0, .1, 48, CTRL)))
+        t.at("called Ladee", FadeIn(T("LADEE", -4.0, .1, 48, CTRL)))
         t.at("switches off all", self.go(m, lambda s: self.craft((-1.5, .1), 20, on=False)), FadeIn(T("wheels off", 3.6, -1.7, 54, BAD)), rt=.6)
 
     def p_open_2(self, t):
@@ -486,7 +486,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         self.show([FadeIn(self.craft((-3.8, .3), 0, 1.6))], rt=.2)
         t.at("One axis", FadeIn(T("one axis", 2.8, 1.9, 48)))
         t.at("twelve kilogram square", FadeIn(tex(r"J = 12\ \mathrm{kg\,m^2}", size=60, color=CTRL).move_to([2.8, .8, 0])))
-        t.at("one hundredth of", FadeIn(tex(r"0.01\ \mathrm{N\,m}", size=60, color=BAD).move_to([2.8, -.4, 0])), FadeIn(ok(CurvedArrow([-2.2, 1.1, 0], [-5.4, 1.1, 0], angle=1.6, color=BAD, stroke_width=8))))
+        t.at("zero point zero one", FadeIn(tex(r"0.01\ \mathrm{N\,m}", size=60, color=BAD).move_to([2.8, -.4, 0])), FadeIn(ok(CurvedArrow([-2.2, 1.1, 0], [-5.4, 1.1, 0], angle=1.6, color=BAD, stroke_width=8))))
         t.at("on purpose", FadeIn(T("larger than real, on purpose", 0, -2.4, 44, WATCH)))
 
     def p_bus_11(self, t):
@@ -990,7 +990,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         t.at("one time", FadeIn(T("one time, not forever", 0, -2.3, 48, WATCH)))
 
     def p_guard_10(self, t):
-        self.show([FadeIn(self.craft((-4.8, .6), 20, 1.5)), FadeIn(T("Ladee", -4.8, -1.9, 44, CTRL))], rt=.2)
+        self.show([FadeIn(self.craft((-4.8, .6), 20, 1.5)), FadeIn(T("LADEE", -4.8, -1.9, 44, CTRL))], rt=.2)
         t.at("A rule in a table", FadeIn(self.app("rule in a table", (2.0, 1.5), SENS, 6.4, 1.1, 46)))
         t.at("The rule was wrong", FadeIn(T("the rule: wrong", 2.0, .2, 46, BAD)), FadeIn(T("the machine: fine", 2.0, -.7, 46, GOOD)))
         t.at("changed in flight", FadeIn(T("changed in flight", 2.0, -2.0, 52, GOOD)))
@@ -1028,9 +1028,9 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
     def p_limits_4(self, t):
         self.show([], rt=.1)
         g = VGroup(*[Square(.26, stroke_width=0, fill_color=GOOD if i < 197 else BAD, fill_opacity=.95).move_to([-5.9 + .33 * (i % 22), 1.7 - .33 * (i // 22), 0]) for i in range(198)])
-        t.at("One hundred and ninety", FadeIn(ok(g)), FadeIn(T("198 programs", 4.3, 1.5, 40)))
-        t.at("of them passed", FadeIn(T("197 passed", 4.3, .5, 46, GOOD)))
-        t.at("The last one needs", FadeIn(T("1: no such", 4.3, -.4, 40, BAD)), FadeIn(T("network here", 4.3, -.95, 40, BAD)))
+        t.at("almost two hundred", FadeIn(ok(g)), FadeIn(T("198 programs", 4.3, 1.5, 40)))
+        t.at("all of them passed", FadeIn(T("197 passed", 4.3, .5, 46, GOOD)))
+        t.at("That one needs", FadeIn(T("1: no such", 4.3, -.4, 40, BAD)), FadeIn(T("network here", 4.3, -.95, 40, BAD)))
         t.at("doesn't tell you", FadeIn(T("the parts work here. Your satellite?", 0, -2.2, 50, CTRL)))
 
     def p_limits_5(self, t):

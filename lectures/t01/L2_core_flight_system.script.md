@@ -64,7 +64,7 @@ Don't copy a program and change it. Find the part that never changes, and leave 
 ## layers | Four layers
 
 [layers.1 | normal | -]
-Think of a house. There's the ground. There's a foundation that fits this ground. There's the frame, with water and power. And there are the rooms, where people live. If you move the house to another place, you need a new foundation. But you don't redesign the kitchen.
+Think of a house. There's the ground. There's a foundation that fits this ground. There's the frame, with water and power. On top are the rooms, where people live. If you move the house to another place, you need a new foundation. But you don't redesign the kitchen.
 
 [layers.2 | normal | McComas et al. 2016, p. 2]
 C F S is built like that. At the bottom is the ground. That's the computer board, and its operating system.
@@ -123,7 +123,7 @@ None. And none in the controller. The logger subscribes, and from then on, it ge
 You can use that on the ground, too. Take away the app that reads the real gyro. Put a simulator there, that sends the same message. Your controller doesn't notice, and nobody had to change it. That's what we do now.
 
 [bus.10 | normal | t01.L2 verification]
-Here's our small satellite. One axis. It weighs in with an inertia of twelve kilogram square metres. A steady torque of one hundredth of a newton metre pushes it. That's more than on a real satellite of this size, and it's on purpose, so you can see the effects.
+Here's our small satellite. One axis. It weighs in with an inertia of twelve kilogram square metres. We push it with a steady torque, zero point zero one newton metres. That's more than on a real satellite of this size, and it's on purpose, so you can see the effects.
 
 [bus.11 | normal | t01.L2 verification]
 One app plays the satellite. Ten times in a second, it publishes the angle, the rate, and the momentum of the wheel. The controller answers with a torque. We measured the time from the measurement to the answer. In the middle, it was about one ten thousandth of a second. On our Linux computer, as I said.
@@ -146,7 +146,7 @@ Let's try it. We start a new app, while everything is running. It's a logger, an
 What do you expect? Does the logger slow down the gyro? Does it slow down the controller?
 
 [full.5 | normal | t01.L2 verification]
-We let it run for about half a minute. The satellite sent two hundred and seventy seven messages to it. The logger read sixty. The other two hundred and seventeen were lost. And the controller? It got every single one, on time. It didn't notice anything.
+We let it run for about half a minute. The satellite sent two hundred and seventy seven messages to it. The logger read sixty. The other ones, more than two hundred, were lost. And the controller? It got every single one, on time. It didn't notice anything.
 
 [full.6 | normal | cFE Developer's Guide, §6.1.2.1; cFE User's Guide, Software Bus]
 That's by design. The sender never waits for a receiver. When a pipe is full, the message for this pipe is dropped. The bus reports it as an error. And then it goes on.
@@ -330,7 +330,7 @@ The package on the internet is an example. The project says so itself. It hasn't
 Some of the apps in it are only for the lab. The one that receives commands, for example, takes them from a computer network. There's no radio in it, and no protection. You have to write that part yourself, for your radio.
 
 [limits.4 | normal | t01.L2 verification]
-It does come with tests. We ran them. One hundred and ninety eight programs, and one hundred and ninety seven of them passed. The last one needs a kind of network that our computer doesn't have. That tells you that the parts work on this computer. It doesn't tell you that your satellite works.
+It does come with tests. We ran them. There are almost two hundred programs, and all of them passed, except one. That one needs a kind of network that our computer doesn't have. That tells you that the parts work on this computer. It doesn't tell you that your satellite works.
 
 [limits.5 | question | -]
 And what does it say about your control law? Is it stable? Does it point well enough?
