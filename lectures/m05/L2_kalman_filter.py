@@ -873,8 +873,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("You brake a little harder", FadeOut(ghost), self.turn(sat, 14), FadeIn(VGroup(T("brake harder:", 3.4, -1.1, 40, GREEN), T("it stops at the star", 3.4, -1.75, 40, GREEN))), rt=1.6)
 
     def p_slew_11(self, t):
-        self.show([], rt=.2)
-        t.at("all the values of P", FadeIn(VGroup(*[tex(rf"\mathbf P^+_{k}", size=88, color=EST).move_to([-3 + 3 * (k - 1), .9, 0]) for k in range(1, 4)])))
+        self.show([FadeIn(VGroup(*[tex(rf"\mathbf P^+_{k}", size=88, color=EST).move_to([-3 + 3 * (k - 1), .9, 0]) for k in range(1, 4)]))], rt=.5)
         t.at("before it has even begun", FadeIn(T("before the turn begins?", 0, -.9, 52, RED)))
 
     def p_slew_12(self, t):
