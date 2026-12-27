@@ -166,4 +166,7 @@ the name of this repository.
 
 ## License
 
-[MIT](LICENSE): you may use, copy and change everything here.
+[MIT](LICENSE): you may use, copy and change everything here, except the
+videos. The files in `videos/` are under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/): share
+them unchanged, with credit to ADCS Academy, and not for money.

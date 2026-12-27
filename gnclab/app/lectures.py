@@ -10,7 +10,7 @@ each drone lab, after two that prepare them.
   the learner downloaded for offline use. Downloads and subtitles are kept in
   ``<course folder>/.gnclab/lectures/``.
 
-Chapter times, lengths and posters are part of the program (``chapters.txt``,
+Chapter times, sources, lengths and posters are part of the program (``videos.txt``,
 ``static/posters/``); ``lectures/pipeline/add_video.py`` writes them together
 with the video. Subtitles must come from the same server as the page
 (browsers block cross-site subtitle files), so the server fetches them.
@@ -31,7 +31,7 @@ from gnclab.app.updates import REPO
 from gnclab.paths import repo_root
 
 MEDIA = f"https://github.com/{REPO}/raw/v{__version__}/videos"
-CHAPTERS = Path(__file__).with_name("chapters.txt")
+TABLE = Path(__file__).with_name("videos.txt")
 POSTERS = Path(__file__).with_name("static") / "posters"
 META_MAX_AGE = 7 * 24 * 3600   # re-read subtitles after a week (a new version of the app)
 TIMEOUT = 20.0
@@ -86,19 +86,22 @@ def drone_videos(module_id: str) -> list[dict]:
     return [{"id": f"{HARDWARE}.L{n}", "title": HARDWARE_VIDEOS[n]} for n in _LABS.get(module_id, ())]
 
 
-# ---- chapters.txt ------------------------------------------------------------
+# ---- videos.txt ------------------------------------------------------------
 
 @dataclass(frozen=True)
 class Video:
     duration: float       # seconds
     size_bytes: int
     blob: str             # git's name of the file content; tests compare it with videos/
+    script: str           # hash of the lecture's script files at the render (gnclab-lectures, plan_renders.py)
     chapters: list[dict]  # {"title", "start"}
+    sources: list[dict]   # {"cite", "time"}, each source once
 
 
 _HEAD = """\
-# Length (seconds), size (bytes) and git blob of each video in videos/, then its
-# chapters with their start times. Written by lectures/pipeline/add_video.py.
+# The videos in videos/. For each one: length (seconds), size (bytes), git blob of
+# the video and hash of the script that it was made from; then its chapters and its
+# sources with their times. Written by lectures/pipeline/add_video.py.
 """
 
 
@@ -106,23 +109,27 @@ def format_table(table: dict[str, Video]) -> str:
     out = [_HEAD]
     for lid in sorted(table):
         v = table[lid]
-        out.append(f"\n{lid} {v.duration} {v.size_bytes} {v.blob}\n")
-        out += [f"  {c['start']} {c['title']}\n" for c in v.chapters]
+        out.append(f"\n{lid} {v.duration} {v.size_bytes} {v.blob} {v.script}\n")
+        out += [f"  chapter {c['start']} {c['title']}\n" for c in v.chapters]
+        out += [f"  source {c['time']} {c['cite']}\n" for c in v.sources]
     return "".join(out)
 
 
 @lru_cache(maxsize=1)
 def video_table() -> dict[str, Video]:
     table: dict[str, Video] = {}
-    for line in CHAPTERS.read_text(encoding="utf-8").splitlines():
+    for line in TABLE.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         if line.startswith("  "):
-            start, title = line.strip().split(" ", 1)
-            table[lid].chapters.append({"title": title, "start": float(start)})
+            kind, time_, text = line.strip().split(" ", 2)
+            if kind == "chapter":
+                table[lid].chapters.append({"title": text, "start": float(time_)})
+            else:
+                table[lid].sources.append({"cite": text, "time": float(time_)})
         else:
-            lid, duration, size, blob = line.split()
-            table[lid] = Video(float(duration), int(size), blob, [])
+            lid, duration, size, blob, script = line.split()
+            table[lid] = Video(float(duration), int(size), blob, script, [], [])
     return table
 
 

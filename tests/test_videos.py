@@ -37,7 +37,7 @@ def test_every_video_is_in_the_repository_with_its_chapters():
     table = lectures.video_table()
     want = {f"videos/{lectures.stem(lid)}.{ext}" for lid in table for ext in ("mp4", "vtt")}
     extra = {f for f in files if not f.endswith(".md")} - want
-    assert want <= set(files) and not extra, "videos/ and gnclab/app/chapters.txt do not match"
+    assert want <= set(files) and not extra, "videos/ and gnclab/app/videos.txt do not match"
     for lid, v in table.items():
         assert files[f"videos/{lectures.stem(lid)}.mp4"] == v.blob, f"{lid}: chapters of another version of the video"
 
@@ -62,7 +62,8 @@ def _render(folder: Path, size=None) -> Path:
     (folder / "m01-L1.jpg").write_bytes(b"\xff\xd8")
     (folder / "m01-L1.json").write_text(json.dumps({
         "duration": 99.5, "size_bytes": size or 4, "chapters": [{"title": "One: two", "start": 0.0}],
-        "narration": [{"text": "SECRET"}]}))
+        "source_blob": "abc", "narration": [{"text": "SECRET"}],
+        "citations": [{"time": 3.0, "cite": "M&C §4", "text": "SECRET"}, {"time": 9.0, "cite": "M&C §4", "text": "SECRET"}]}))
     return folder
 
 
@@ -70,7 +71,7 @@ def _render(folder: Path, size=None) -> Path:
 def target(tmp_path, monkeypatch):
     monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
     monkeypatch.setattr(lectures, "POSTERS", tmp_path / "posters")
-    monkeypatch.setattr(lectures, "CHAPTERS", tmp_path / "chapters.txt")
+    monkeypatch.setattr(lectures, "TABLE", tmp_path / "videos.txt")
     lectures.video_table.cache_clear()
     yield tmp_path
     lectures.video_table.cache_clear()
@@ -80,9 +81,10 @@ def test_add_a_video(target):
     assert av.main([str(_render(target / "out")), "m01.L1"]) == 0
     v = lectures.video_table()["m01.L1"]
     assert (v.duration, v.size_bytes, v.chapters) == (99.5, 4, [{"title": "One: two", "start": 0.0}])
+    assert v.sources == [{"cite": "M&C §4", "time": 3.0}] and v.script == "abc"
     assert v.blob == "39d367e63c54ec1096fc48243bca5a579f989426"          # git hash-object
     made = [p for p in target.rglob("*") if p.is_file() and "out" not in p.parts]
-    assert sorted(p.name for p in made) == ["chapters.txt", "m01-L1.jpg", "m01-L1.mp4", "m01-L1.vtt"]
+    assert sorted(p.name for p in made) == ["videos.txt", "m01-L1.jpg", "m01-L1.mp4", "m01-L1.vtt"]
     assert not any(b"SECRET" in p.read_bytes() for p in made)
 
 

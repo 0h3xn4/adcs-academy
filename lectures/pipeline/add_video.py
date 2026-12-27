@@ -8,8 +8,8 @@ or the same files as mNN/LN.mp4 and so on. For each lecture this script
 
 - copies the video and its subtitles to ``videos/``,
 - copies the poster to ``gnclab/app/static/posters/``,
-- writes the chapter times, the length and the size to
-  ``gnclab/app/chapters.txt`` (the home screen shows them).
+- writes the length, the size, the chapters and the sources to
+  ``gnclab/app/videos.txt`` (for the desktop app and the phone app).
 
 The .json file itself never goes into the repository or onto a public page
 (owner, 2026-12-27): it holds the whole narration and check results.
@@ -62,19 +62,24 @@ def add(folder: Path, lecture_id: str, table: dict) -> None:
     shutil.copyfile(find(folder, lid, "vtt"), videos / f"{stem}.vtt")
     lectures.POSTERS.mkdir(exist_ok=True)
     shutil.copyfile(find(folder, lid, "jpg"), lectures.POSTERS / f"{stem}.jpg")
-    table[lid] = lectures.Video(duration=float(meta["duration"]), size_bytes=len(data), blob=git_blob(data),
-                                chapters=[{"title": c["title"], "start": float(c["start"])} for c in meta["chapters"]])
+    sources: dict[str, float] = {}
+    for c in meta["citations"]:
+        sources.setdefault(c["cite"], float(c["time"]))
+    table[lid] = lectures.Video(
+        duration=float(meta["duration"]), size_bytes=len(data), blob=git_blob(data), script=meta["source_blob"],
+        chapters=[{"title": c["title"], "start": float(c["start"])} for c in meta["chapters"]],
+        sources=[{"cite": cite, "time": t} for cite, t in sources.items()])
 
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
         return 2
-    table = dict(lectures.video_table()) if lectures.CHAPTERS.is_file() else {}
+    table = dict(lectures.video_table()) if lectures.TABLE.is_file() else {}
     for lid in argv[1:]:
         add(Path(argv[0]), lid, table)
         print(f"{lid}: added")
-    lectures.CHAPTERS.write_text(lectures.format_table(table), encoding="utf-8", newline="\n")
+    lectures.TABLE.write_text(lectures.format_table(table), encoding="utf-8", newline="\n")
     return 0
 
 

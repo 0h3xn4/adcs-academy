@@ -3,8 +3,10 @@
 ## Before you start
 
 **Is it free?**
-Yes. The course, the apps and the videos are free, under the
-[MIT licence](../LICENSE). Only the optional drone costs money (see
+Yes. The course and the apps are free, under the [MIT licence](../LICENSE).
+The videos are free too: you may share them unchanged, with credit, but not
+for money
+([licence](https://creativecommons.org/licenses/by-nc-nd/4.0/)). Only the optional drone costs money (see
 [hardware](../hardware/README.md)).
 
 **Do I need to know anything about spacecraft?**

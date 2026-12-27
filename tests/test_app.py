@@ -450,9 +450,10 @@ def test_chapters_and_posters_are_complete():
     assert list(table) == sorted([l.id for l in content.all_lessons()] + list(lectures.HARDWARE_TITLES))
     for lid, v in table.items():
         starts = [c["start"] for c in v.chapters]
+        assert v.sources and all(0 <= c["time"] < v.duration for c in v.sources), lid
         assert len(starts) > 3 and starts[0] == 0 and starts == sorted(set(starts)) and starts[-1] < v.duration, lid
         assert (lectures.POSTERS / f"{lectures.stem(lid)}.jpg").read_bytes()[:2] == b"\xff\xd8", lid
-    assert lectures.format_table(table) == lectures.CHAPTERS.read_text(encoding="utf-8")
+    assert lectures.format_table(table) == lectures.TABLE.read_text(encoding="utf-8")
 
 
 class FakeResponse:

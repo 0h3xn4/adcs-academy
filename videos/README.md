@@ -14,3 +14,9 @@ and the [labs page](../labs/README.md) has the drone videos.
 For people who work on the course: add a video with
 `lectures/pipeline/add_video.py`, and only when it is final. Git keeps every
 version for good.
+
+## License
+
+The videos and subtitles in this folder have their own licence,
+[CC BY-NC-ND 4.0](LICENSE.md): share them unchanged, with credit, not for
+money. The rest of the repository is under the MIT License.
