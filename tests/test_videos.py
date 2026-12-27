@@ -78,7 +78,10 @@ def target(tmp_path, monkeypatch):
 
 
 def test_add_a_video(target):
-    assert av.main([str(_render(target / "out")), "m01.L1"]) == 0
+    out = str(_render(target / "out"))
+    assert av.main(["--record", out, "m01.L1"]) == 0
+    assert "SECRET" not in (target / "out" / "m01-L1.video.txt").read_text(encoding="utf-8")
+    assert av.main([out, "m01.L1"]) == 0
     v = lectures.video_table()["m01.L1"]
     assert (v.duration, v.size_bytes, v.chapters) == (99.5, 4, [{"title": "One: two", "start": 0.0}])
     assert v.sources == [{"cite": "M&C §4", "time": 3.0}] and v.script == "abc"
@@ -90,5 +93,13 @@ def test_add_a_video(target):
 
 def test_a_json_of_another_version_is_refused(target):
     with pytest.raises(SystemExit, match="another version"):
-        av.main([str(_render(target / "out", size=5)), "m01.L1"])
+        av.main(["--record", str(_render(target / "out", size=5)), "m01.L1"])
+
+
+def test_a_record_of_another_version_is_refused(target):
+    out = _render(target / "out")
+    av.main(["--record", str(out), "m01.L1"])
+    (out / "m01-L1.mp4").write_bytes(b"new film")
+    with pytest.raises(SystemExit, match="another version"):
+        av.main([str(out), "m01.L1"])
     assert not (target / "videos").exists()

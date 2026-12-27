@@ -117,8 +117,12 @@ def format_table(table: dict[str, Video]) -> str:
 
 @lru_cache(maxsize=1)
 def video_table() -> dict[str, Video]:
+    return parse_table(TABLE.read_text(encoding="utf-8"))
+
+
+def parse_table(text: str) -> dict[str, Video]:
     table: dict[str, Video] = {}
-    for line in TABLE.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if not line or line.startswith("#"):
             continue
         if line.startswith("  "):

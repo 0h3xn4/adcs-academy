@@ -27,7 +27,8 @@ finished render into the course:
 python lectures/pipeline/add_video.py <render folder> m05.L1
 ```
 
-It copies the video and the subtitles, and writes the chapters and sources for
+The render folder holds the files that the render workflow stores in its `media`
+release. The script copies the video and the subtitles, and writes the chapters and sources for
 the apps (`gnclab/app/videos.txt`). Two rules:
 
 - **Final versions only.** Git keeps every version of a file for good, so each
