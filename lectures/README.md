@@ -17,7 +17,7 @@ uses `gnclab/lecture_anim.py`. Next to each scene:
 - `LN_<slug>.verification.md`: the independent check of those claims.
 
 The finished videos are files of the release
-[`videos`](https://github.com/0h3xn4/adcs-gnc-self-study/releases/tag/videos)
+[`videos`](https://github.com/0h3xn4/adcs-academy/releases/tag/videos)
 of this repository. They are not part of its git history, so a clone stays
 small. The Android app ADCS Academy has them inside.
 

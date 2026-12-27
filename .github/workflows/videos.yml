@@ -10,7 +10,7 @@ name: videos
 # the workflow token.
 #
 # - workflow_dispatch: Actions > videos > "Run workflow" (branch main), or
-#   gh api repos/0h3xn4/adcs-gnc-self-study/actions/workflows/videos.yml/dispatches -f ref=main
+#   gh api repos/0h3xn4/adcs-academy/actions/workflows/videos.yml/dispatches -f ref=main
 #   Run it after a render, so that learners get the new video at once.
 # - schedule (hourly, GitHub often skips hours): takes what nobody started by hand.
 #

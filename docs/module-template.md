@@ -1,7 +1,7 @@
 # Module template (for building new modules)
 
 For people who build the course, not for learners. How to start:
-[CONTRIBUTING.md](https://github.com/0h3xn4/adcs-gnc-self-study/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/0h3xn4/adcs-academy/blob/main/CONTRIBUTING.md).
 
 Every module has the same parts. Copy the structure of Module 1.
 

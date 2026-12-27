@@ -2,7 +2,7 @@
 Runs the scene with animations skipped (end states only), prints the visual audit findings."""
 import importlib.util, json, sys, shutil
 from pathlib import Path
-sys.path.insert(0, "/home/user/adcs-gnc-self-study")
+sys.path.insert(0, "/home/user/adcs-academy")
 from manim import config
 from gnclab.lecture_anim import BG
 src, out = Path(sys.argv[1]), Path(sys.argv[2])

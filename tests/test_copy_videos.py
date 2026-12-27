@@ -174,7 +174,7 @@ def test_a_video_that_is_gone_from_the_source_stays(github):
 
 
 def test_the_desktop_app_reads_the_release_that_the_script_fills():
-    assert lectures.MEDIA.endswith(f"/adcs-gnc-self-study/releases/download/{cv.TAG}")
+    assert lectures.MEDIA.endswith(f"/adcs-academy/releases/download/{cv.TAG}")
 
 
 def test_workflow_is_pinned_and_least_privilege():

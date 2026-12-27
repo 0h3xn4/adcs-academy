@@ -44,12 +44,12 @@ jobs:
           gcc --version | head -1
       - name: Step 2, clone
         run: |
-          git clone "https://github.com/${{ github.repository }}.git" "$HOME/adcs-gnc-self-study"
-          git -C "$HOME/adcs-gnc-self-study" checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+          git clone "https://github.com/${{ github.repository }}.git" "$HOME/adcs-academy"
+          git -C "$HOME/adcs-academy" checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Steps 3 and 4, install and first lesson
         env:
           MPLBACKEND: Agg
-        run: cd "$HOME/adcs-gnc-self-study" && bash .github/scripts/fresh_install.sh
+        run: cd "$HOME/adcs-academy" && bash .github/scripts/fresh_install.sh
 
   # Native Windows, PowerShell, and no gcc: a colleague's Windows computer
   # has none. The runner image has MinGW gcc on PATH, so the job hides it;
@@ -70,15 +70,15 @@ jobs:
       - name: Step 2, clone
         shell: pwsh
         run: |
-          git clone "https://github.com/${{ github.repository }}.git" "$HOME\adcs-gnc-self-study"
-          git -C "$HOME\adcs-gnc-self-study" checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+          git clone "https://github.com/${{ github.repository }}.git" "$HOME\adcs-academy"
+          git -C "$HOME\adcs-academy" checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Steps 3 and 4, install and first lesson (gcc hidden)
         shell: pwsh
         env:
           MPLBACKEND: Agg
         run: |
           $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'gcc.exe')) }) -join ';'
-          Set-Location "$HOME\adcs-gnc-self-study"
+          Set-Location "$HOME\adcs-academy"
           ./.github/scripts/fresh_install.ps1
 
   # Real WSL 2 on a Windows runner, set up as in docs/setup-details.md,
@@ -116,8 +116,8 @@ jobs:
         shell: wsl-bash {0}
         run: |
           cd ~
-          git clone "https://github.com/${{ github.repository }}.git" adcs-gnc-self-study
-          git -C adcs-gnc-self-study checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+          git clone "https://github.com/${{ github.repository }}.git" adcs-academy
+          git -C adcs-academy checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: WSL step 5, steps 3 and 4 of the getting-started page
         shell: wsl-bash {0}
-        run: cd ~/adcs-gnc-self-study && MPLBACKEND=Agg bash .github/scripts/fresh_install.sh
+        run: cd ~/adcs-academy && MPLBACKEND=Agg bash .github/scripts/fresh_install.sh

@@ -23,9 +23,9 @@ import urllib.request
 from pathlib import Path
 
 from gnclab import __version__, content
+from gnclab.app.updates import REPO
 from gnclab.paths import repo_root
 
-REPO = "0h3xn4/adcs-gnc-self-study"
 MEDIA = f"https://github.com/{REPO}/releases/download/videos"
 META_MAX_AGE = 7 * 24 * 3600   # re-read details and subtitles after a week (new renders)
 TIMEOUT = 20.0

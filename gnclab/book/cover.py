@@ -262,7 +262,7 @@ ABOUT_THE_COVER = (
     "On the cover: the angular momentum of a body that tumbles freely in space. Each line is "
     "a path that the momentum vector can take, seen from the body. The dots mark one tumble "
     "at equal time steps.")
-URL = "github.com/0h3xn4/adcs-gnc-self-study"
+URL = "github.com/0h3xn4/adcs-academy"
 
 
 @dataclass(frozen=True)

@@ -103,7 +103,7 @@ in `workspace/` and your notebooks stay.
 Tell git once where the course comes from:
 
 ```bash
-git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git
+git remote add upstream https://github.com/0h3xn4/adcs-academy.git
 ```
 
 Then [save your work](getting-started.md#update-the-course) and get the new
