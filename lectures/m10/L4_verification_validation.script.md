@@ -17,7 +17,7 @@ You'd think that this was a box that nobody had tested. But it came from the roc
 [open.5 | normal | Ariane 501 report, §§2.1, 2.3]
 Because the new rocket flies another path. It gets fast to the side much earlier than the old one. And that was written nowhere. The list of what the box must be able to do didn't contain the new path. So each test on the list was passed. The list was wrong.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 Now think of our drone. At the end of the last lecture, I asked you what a hundred good flights in the simulator are worth. You see now that there are two questions in there. Were a hundred flights enough? And were they flights in the right world?
 
 [open.7 | key | -]

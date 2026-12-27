@@ -11,10 +11,10 @@ And they did it. The engine burned for seven minutes and a quarter. At the end, 
 [open.3 | question | -]
 Now imagine that you have to program this flight. The engine has no throttle, it's just on. The only thing that you can choose is the direction, for every single second. Where do you point the rocket?
 
-[open.4 | normal | -]
+[open.4 | normal | - | pause]
 That's a new kind of question. Until now, we've asked where we are. That was navigation. And we've asked how to hold a direction. That was control. Now we ask which way we should take. That's guidance, and it's the topic of this module.
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 You need three things from before. From Module eight, the exhaust velocity, and that a rocket gets lighter while it burns. From Module three, Newton's method. And from school, the sine, the cosine, and the tangent of an angle. I'll remind you when we get there.
 
 [open.6 | key | -]

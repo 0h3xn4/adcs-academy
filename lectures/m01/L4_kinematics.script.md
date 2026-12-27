@@ -11,10 +11,10 @@ What do you still have? You have the last good attitude, and you have the gyros.
 [open.3 | normal | -]
 You know this problem from a car in a long tunnel. The navigation system loses the satellites, but it knows where you entered, and it knows your speed. So it keeps moving the little arrow along the road. That works well for a while, and then the errors add up. For attitude it is the same, only that turns are more complicated than kilometres.
 
-[open.4 | normal | M&C §6.2.2, p. 251]
+[open.4 | normal | M&C §6.2.2, p. 251 | pause]
 An attitude filter does this all the time, whether the star tracker is blind or not. In between two measurements, it moves the attitude forward with the gyros. So what you learn today is not an emergency plan. It is one half of the filter that you will build in Module six.
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 Let me pick up what we need. In lesson one we built the attitude matrix, and found out that every attitude is one turn about one axis. In lesson three we packed that turn into a quaternion, with the sine and the cosine of half the angle. And we combined two turns with the quaternion product, the first one on the right and the new one on the left. Today that last rule does most of the work.
 
 [open.6 | key | -]

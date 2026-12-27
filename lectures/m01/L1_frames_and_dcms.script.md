@@ -11,7 +11,7 @@ Now you look the same star up in the star catalog. The catalog also gives you a 
 [open.3 | normal | M&C Ch. 5, p. 184]
 So why do they disagree? Because the camera is bolted to the spacecraft, and it measures along the spacecraft's own axes. The catalog uses axes that are fixed among the stars. If you can work out what connects the two sets of numbers, you know how the spacecraft is oriented in space. That orientation is called the attitude.
 
-[open.4 | normal | M&C §2.8, p. 40]
+[open.4 | normal | M&C §2.8, p. 40 | pause]
 And what connects them is a single matrix with nine numbers in it. Finding that matrix is what the whole field of attitude determination is about. In this lecture we build it from nothing, one step at a time, until you could write it down yourself.
 
 [open.5 | normal | M&C Ch. 1, pp. 1, 3 and 6]
@@ -23,7 +23,7 @@ You can't hold a direction that well unless you can describe it exactly. So befo
 [open.7 | normal | -]
 Let me show you where this sits in the course. This is lesson one of Module one. Next come Euler angles and quaternions, which are two shorter ways to write the same information. In Module six you will build a filter that estimates the attitude from noisy sensors. All of it rests on the matrix we build today.
 
-[open.8 | normal | -]
+[open.8 | normal | - | pause]
 You need three things from school or university. You should know what a vector is, how to take a dot product, and how to multiply a matrix by a vector. If the dot product is a bit rusty, don't worry. We will go through it again when we need it.
 
 [open.9 | key | -]

@@ -21,6 +21,9 @@ Read the script of L1 in full before you write.
 1. **Opening** (2 to 3 minutes): a concrete situation from a real mission, the question it
    raises, why it matters, where the lesson sits in the course, what the viewer needs to know,
    and the goals as the last passage (`key`). No formula before the question is clear.
+   The passage that says what the lecture is about ends with a longer pause: write
+   `[open.4 | normal | source | pause]`. So does the passage before the goals. The pause is
+   2 seconds (`NEW_THOUGHT` in `gnclab/narration.py`), and every new chapter gets it without a mark.
 2. **Chapters.** Every new idea goes through these steps, in this order:
    the question it answers → a picture or an experience from daily life → the name → how it is
    built, step by step → an example with real numbers → a check that it is right → what it

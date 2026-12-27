@@ -14,7 +14,7 @@ But every gyro is a little bit wrong. And if you add up something that's a littl
 [open.4 | normal | Wheeler et al. 2022, §I, p. 1]
 On many routes over the ocean, the rule is ten nautical miles. After a ten hour flight, the plane has to be inside this distance, with ninety five percent certainty. That's one nautical mile per hour. So how good does the gyro have to be?
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 In the last lecture, we just said, sigma is five metres, and nobody asked why. Today we ask. Because your filter believes every number that you give it. If you tell it a fairy tale about the sensor, it'll be wrong, and it'll be proud of it.
 
 [open.6 | question | -]

@@ -11,7 +11,7 @@ The designers knew that three rings have a weak spot. In certain positions the r
 [open.3 | normal | -]
 You might think this is a mechanical problem from the nineteen sixties, and that modern software has nothing to do with it. But the same thing is hidden in the mathematics. As soon as you describe an attitude with three angles, you have built those three rings out of numbers. And your software can run into the same lock.
 
-[open.4 | normal | -]
+[open.4 | normal | - | pause]
 In this lecture we first learn to use the three angles, because you will meet them everywhere. Then we go looking for the lock. We will see where it comes from, what it does to your numbers, and why no clever trick makes it go away.
 
 [open.5 | normal | -]
@@ -20,7 +20,7 @@ You are in Module one, lesson two. Let me quickly remind you of what we built la
 [open.6 | normal | M&C §2.4, pp. 26–27; §2.9.6, p. 55]
 We also built three simple rotations, R one, R two and R three. Each one turns the frame about a single axis. And we learned how to combine turns. You multiply the matrices, the first turn stands on the right, and each new turn goes on the left. That is everything you need for today.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 We ended with a complaint. The matrix has nine numbers, but an attitude has only three degrees of freedom. Nobody wants to read nine numbers on a screen, or type them into a command. So let's see if three will do.
 
 [open.8 | key | -]

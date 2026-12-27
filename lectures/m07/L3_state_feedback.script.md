@@ -14,7 +14,7 @@ So there are really two jobs. The broom must stay up, and the hand must stay nea
 [open.4 | question | -]
 In the last lecture, one controller looked at one number. Here we have several numbers, and only one push. Do we need several controllers that fight for the same hand?
 
-[open.5 | normal | FBS §3.2, Example 3.2, p. 3-12]
+[open.5 | normal | FBS §3.2, Example 3.2, p. 3-12 | pause]
 No, we don't. And that's good news, because this isn't only a game. A rocket that stands on its engine is the same problem. So is a person on one of those electric scooters with two wheels.
 
 [open.6 | key | -]

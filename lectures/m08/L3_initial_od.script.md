@@ -14,7 +14,7 @@ The mathematician Gauss worked on it, and he named a place. In December, two ast
 [open.4 | normal | -]
 Today, the dot may be a satellite. But the question is still the same. You've seen it a few times, for a short moment. How do you get the whole orbit out of that?
 
-[open.5 | question | -]
+[open.5 | question | - | pause]
 And think about what a telescope really tells you. It says, the dot is there, in this direction. It doesn't say how far away it is. Can that be enough?
 
 [open.6 | key | -]

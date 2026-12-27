@@ -17,7 +17,7 @@ You know people like that. But how do you notice it, when it's a filter? It does
 [open.5 | normal | -]
 In the last lecture, we built a clean Q from the wind. But the strength of the wind was a number that somebody has chosen. Maybe it's right. Maybe it's ten times too small. The filter runs in both cases.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 So today we ask only one question. Is this filter honest? If it says, I'm wrong by about two metres, is it then really wrong by about two metres?
 
 [open.7 | key | -]

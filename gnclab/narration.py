@@ -39,6 +39,7 @@ DRAFT_WPM = 150
 
 # Silence before and after a passage, in seconds. A question leaves time to think.
 PAUSES = {"normal": (0.0, 0.55), "plain": (0.15, 0.6), "key": (0.45, 0.9), "question": (0.15, 3.0)}
+NEW_THOUGHT = 2.0       # s, at least, from the last word to the next one: after the introduction and before a new chapter
 
 
 def voice_dir() -> Path:
@@ -185,6 +186,10 @@ class Narration:
     def passage(self, block_id: str) -> Passage:
         b = self.script[block_id]
         lead, tail = PAUSES[b.tone]
+        if b.pause:
+            blocks = self.script.blocks
+            after = blocks[blocks.index(b) + 1:]
+            tail = max(tail, NEW_THOUGHT - (PAUSES[after[0].tone][0] if after else 0.0))
         if self.draft and (block_id not in self.pack or self.pack[block_id]["sha"] != text_sha(b.text)):
             words, seconds = draft_words(b.text)
             pcm, said, src = np.zeros(int(seconds * SR), np.int16), b.text, "draft"

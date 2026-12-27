@@ -9,6 +9,10 @@ animation code. The same file feeds the video renderer, the recording page
     [chapter-id.1 | tone | source location, or "-"]
     The text of one passage, as it is spoken.
 
+A fourth field, ``[open.4 | normal | source | pause]``, says that a new thought
+begins after this passage: the narrator stops longer there. The last passage of
+a chapter always has this pause.
+
 Tones are those of ``gnclab.lecture_anim.TONES`` (normal, key, plain, question).
 """
 
@@ -27,6 +31,7 @@ class Block:
     tone: str
     cite: str | None
     text: str
+    pause: bool = False              # a longer pause follows
 
 
 @dataclass
@@ -77,16 +82,16 @@ def load_script(path) -> Script:
             chapters.append(Chapter(*parts))
             current = None
         elif line.startswith("["):
-            m = re.fullmatch(r"\[([\w.]+) \| (\w+) \| (.+)\]", line)
+            m = re.fullmatch(r"\[([\w.]+) \| (\w+) \| ([^|]+?)( \| pause)?\]", line)
             if not m or not chapters:
-                raise bad("block needs '[id | tone | source]' inside a chapter")
-            bid, tone, cite = m.groups()
+                raise bad("block needs '[id | tone | source]' or '[id | tone | source | pause]' inside a chapter")
+            bid, tone, cite, pause = m.groups()
             if tone not in TONES:
                 raise bad(f"unknown tone {tone}")
             if bid in ids or not bid.startswith(chapters[-1].id + "."):
                 raise bad("duplicate id, or id of another chapter")
             ids.add(bid)
-            current = Block(bid, tone, None if cite == "-" else cite, "")
+            current = Block(bid, tone, None if cite == "-" else cite, "", bool(pause))
             chapters[-1].blocks.append(current)
         elif line:
             if current is None:
@@ -97,4 +102,7 @@ def load_script(path) -> Script:
     empty = [b.id for c in chapters for b in c.blocks if not b.text]
     if empty:
         raise ValueError(f"{path}: blocks without text: {empty}")
+    for c in chapters:
+        if c.blocks:
+            c.blocks[-1].pause = True
     return Script(head[0], head[1], chapters)

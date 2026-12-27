@@ -20,7 +20,7 @@ So the helicopter looked at an old picture, and it corrected an error that wasn'
 [open.6 | normal | NASA, H. Grip, 27 May 2021]
 It landed safely, about five metres from its place. We'll come back to why it survived. But keep this picture in your head. A controller never sees the world. It only sees what its sensors tell it.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 In the last lecture, we built a drone that obeys physics, and nothing else. It leaned by one degree, and it slid away. Today, we give it a pilot. A chain of controllers, two bad sensors, and a program that makes something good out of them.
 
 [open.8 | key | -]

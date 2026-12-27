@@ -11,13 +11,13 @@ But the box swings and turns. To point the instrument, they have to know which w
 [open.3 | question | -]
 So what would you do before such a flight? You cannot repair anything up there.
 
-[open.4 | normal | Nirmal et al. 2016, §§3.2 and 3.4, pp. 3–5]
+[open.4 | normal | Nirmal et al. 2016, §§3.2 and 3.4, pp. 3–5 | pause]
 They put the sensor on a heavy, quiet table. They let it do nothing, and they wrote down what it said. And then they used a method that can take the errors apart, one by one. That's exactly what you do in this lab.
 
 [open.5 | normal | labs, Module 4, "Why this lab"]
 This is the second drone lab, and it belongs to Module four. You already have the line from the sensor to the file. Now you let it run for three hours. The board does nothing, and you do nothing. But afterwards, you know your gyro better than its maker does.
 
-[open.6 | normal | labs, Module 4, "Why this lab"]
+[open.6 | normal | labs, Module 4, "Why this lab" | pause]
 Why do you need that? In Module six, you'll write a filter, and this filter will ask you two questions about your gyro. How much does it tremble? And how fast does its zero point wander? If you guess, the filter believes your guess. So it's better to measure.
 
 [open.7 | key | labs, Module 4, "Acceptance criteria"]

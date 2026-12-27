@@ -14,10 +14,10 @@ You can see the same thing with a book. Put a rubber band around it, so that it 
 [open.4 | question | -]
 So what is going on here? Is there a hidden force? Or have we forgotten something about the way things turn?
 
-[open.5 | normal | -]
+[open.5 | normal | - | pause]
 There is no hidden force. It follows from one single equation, and that's the equation we are going to build today. The same equation runs in every attitude simulator, and in the design of every controller. And it also explains what happened to Explorer one, the satellite from the last lesson that ended in a flat spin.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 Two things from last time will be important. First, angular momentum is the inertia matrix times the turning rate. And second, in general, these two arrows do not point in the same direction. Only on the three principal axes do they line up. If you keep that second sentence in mind, most of today will feel natural.
 
 [open.7 | key | -]

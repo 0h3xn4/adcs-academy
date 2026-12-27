@@ -17,7 +17,7 @@ For this kind of question, there's a method that never waits. It keeps one good 
 [open.5 | normal | Vallado §10.1, p. 732]
 Rudolf Kalman published it in nineteen sixty. Two years before, Peter Swerling had written down almost the same equations, to find orbits. He wrote to a journal and complained. But the name stayed. The book by Vallado says, it's really a variation on what Gauss and Legendre did.
 
-[open.6 | normal | NFBP p. v; NFBP §7.1, p. 63]
+[open.6 | normal | NFBP p. v; NFBP §7.1, p. 63 | pause]
 And then it flew to the Moon. It was in the computers on board of Apollo, in the capsule and in the lander. Later, it flew on more than a hundred missions of the Space Shuttle. And in all these years, N A S A writes, no failure was ever blamed on this filter.
 
 [open.7 | key | -]

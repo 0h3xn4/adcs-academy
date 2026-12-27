@@ -17,10 +17,10 @@ What could you say about an orbit that stays true, although the satellite never 
 [open.5 | normal | Vallado §1.3, pp. 23–30]
 You already know a part of the answer. In the last lecture, we found three things that never change. The vector h, which gives the plane. The eccentricity vector, which points to the lowest point. And the energy, which gives the size.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 In this lecture, we turn these constants into five simple numbers that describe the orbit, and a sixth one that says where the satellite is. They're called the classical orbital elements. Everybody who works with orbits uses them, and you'll see them again in every module from now on.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 You need three things from before. The two vectors h and e from the last lecture. The dot product, which gives you the angle between two vectors. And from Module one, the elementary rotations, one turn about one axis.
 
 [open.8 | key | -]

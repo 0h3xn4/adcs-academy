@@ -11,10 +11,10 @@ And nobody sees it. On Earth, people are sitting in front of their screens, and 
 [open.3 | question | JPL news, 19 April 2021]
 Nobody could have helped. No joystick reaches as far as Mars. So whatever could go wrong had to be solved before the flight, by the machine itself. How do you get so far that you dare to let go?
 
-[open.4 | normal | labs, Module 10, "Stage 4"]
+[open.4 | normal | labs, Module 10, "Stage 4" | pause]
 Today, you do the same, at home, on a string. Your drone will take off, hover for thirty seconds, and land. All by itself, with your filter, and your controller, and your code. The same thirty seconds as on Mars. Only eighty centimetres high, and not three metres. And you may watch.
 
-[open.5 | normal | labs, Module 10, "Prerequisite"]
+[open.5 | normal | labs, Module 10, "Prerequisite" | pause]
 This is the last drone lab, and it belongs to Module ten. Everything that you've built comes together here. That also means that every old mistake comes back, if you've left one behind. So we don't rush. We let go of one thing at a time.
 
 [open.6 | key | labs, Module 10, "Stages"]

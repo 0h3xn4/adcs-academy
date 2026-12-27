@@ -14,10 +14,10 @@ You can't ask them. A broken piece doesn't answer. For most of these objects, th
 [open.4 | normal | Levit & Marshall 2010, §2, p. 3]
 The European Space Agency did exactly this for two of its satellites, E R S two and Envisat. They used these two lines for a first look at everything that came near.
 
-[open.5 | question | -]
+[open.5 | question | - | pause]
 So today, we open such a pair of lines. What's written in them? How do you turn them into a place in space? And how far can you trust that place?
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 You need three things from before. The six orbital elements, and the angle of the Earth, theta. Both come from Module three. And from this module, the two forces that slowly change an orbit, the belt of the Earth and the air.
 
 [open.7 | key | -]

@@ -11,10 +11,10 @@ You could ask the translator. But what will the translator say?
 [open.3 | normal | -]
 Of course it's right. So you do something smarter. You take ten sentences, and you ask questions about them, in both languages. Who's coming? When? With how many people? If the answers are the same in German and in Japanese, sentence after sentence, then the translation is good. You never had to learn Japanese for that.
 
-[open.4 | normal | labs, Module 6, "Goal"]
+[open.4 | normal | labs, Module 6, "Goal" | pause]
 That's the fourth drone lab. It belongs to Module six. You've written your attitude filter in Python, and it works. Now it has to run on the small chip, and the chip speaks C. So you translate it. And then you prove that nothing has got lost.
 
-[open.5 | normal | labs, Module 6, "Safety and setup"]
+[open.5 | normal | labs, Module 6, "Safety and setup" | pause]
 The drone stays on the desk, and the propellers stay in the box, for the whole lab. But for the first time, it'll know something. You take it in your hand, you turn it, and on the screen, a picture of it turns in the same way. That's a moment that you won't forget.
 
 [open.6 | key | labs, Module 6, "Acceptance criteria"]

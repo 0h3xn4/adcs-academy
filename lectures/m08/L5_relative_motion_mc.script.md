@@ -11,7 +11,7 @@ So the commander turns the spacecraft, aims at the rocket stage, and thrusts tow
 [open.3 | normal | NASA SP-4203, p. 248]
 They gave up, with nearly half of their propellant gone. Later, an engineer said that nobody there had really understood the orbital mechanics behind it. But they learned from it. And a few years later, Apollo needed exactly this, on the way home from the Moon.
 
-[open.4 | question | -]
+[open.4 | question | - | pause]
 What went wrong? Everybody knows how to catch something. You point at it, and you go there. Why does this simple rule fail in an orbit?
 
 [open.5 | key | -]

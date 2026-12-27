@@ -23,7 +23,7 @@ You already have the pieces. In Module two, you had things that turn. In Module 
 [open.7 | normal | -]
 Our vehicle is a quadrotor, so a small drone with four propellers. It's cheap, it's simple, and it cannot hide anything. If your signs are wrong, it's on the ground in one second.
 
-[open.8 | normal | -]
+[open.8 | normal | - | pause]
 This lecture builds the model. In the next one, we put a controller around it, and let it fly. Then we write the controller again, for a small chip. And at the end, we prove that the whole thing works.
 
 [open.9 | key | -]

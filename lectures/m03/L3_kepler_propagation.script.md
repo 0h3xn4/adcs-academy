@@ -17,10 +17,10 @@ The satellite isn't at ninety degrees. It's at one hundred and fifty four degree
 [open.5 | normal | Vallado §2.1, pp. 41–42]
 More than four hundred years ago, Johannes Kepler had the same problem with the planet Mars. He had found out that the orbit is an ellipse. But he also wanted to know where Mars is on this ellipse on a certain day. And that turned out to be a question of its own.
 
-[open.6 | normal | -]
+[open.6 | normal | - | pause]
 In this lecture, we answer it. You give me a time, and I tell you the place. And at the end, you can take any position and velocity, and compute where the satellite will be in one hour, in one week, or where it was yesterday. This is called propagation. It's a tool that almost every space program in the world has inside.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 You need three things from before. The law of equal areas from lecture one. The true anomaly, nu, which is the angle from the lowest point to the satellite. And the period, which depends only on the semi major axis.
 
 [open.8 | key | -]

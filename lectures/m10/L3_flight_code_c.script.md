@@ -20,7 +20,7 @@ The clock. The computer counted the time in tenths of a second. And one tenth ca
 [open.6 | normal | GAO/IMTEC-92-26, pp. 9, 15]
 A third of a second sounds harmless. But at the speed of that missile, it's almost seven hundred metres. The corrected program arrived one day later.
 
-[open.7 | normal | -]
+[open.7 | normal | - | pause]
 I don't tell you this to frighten you. I tell you because in the last lecture, we let a drone fly on a large computer, and everything was beautiful. Today, we move to the real chip. And there, a program can be right on paper, and still be wrong in the air.
 
 [open.8 | key | -]

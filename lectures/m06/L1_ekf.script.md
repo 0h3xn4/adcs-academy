@@ -20,7 +20,7 @@ Now try to write a distance as a matrix times the position. Can you do it?
 [open.6 | normal | -]
 You can't. A distance has squares in it, and a square root. An angle is even worse. And it's not only radar. Gravity gets weaker with the square of the distance. A turning satellite has a sine and a cosine in it. Almost nothing in navigation is straight.
 
-[open.7 | normal | NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467]
+[open.7 | normal | NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467 | pause]
 The way out was found in the nineteen sixties, at the time of Apollo. It's called the extended Kalman filter, or E K F. It isn't perfect. But it navigated the Space Shuttle on more than one hundred flights, and it's still the workhorse today.
 
 [open.8 | key | -]

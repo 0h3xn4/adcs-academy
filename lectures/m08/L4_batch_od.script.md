@@ -11,7 +11,7 @@ In a real experiment with the same satellite, one station took thirty to fifty m
 [open.3 | question | -]
 Where does this come from? No single measurement got better. There were just more of them, and somebody used them well. How can you squeeze ten metres out of a pile of numbers, when every one of them is wrong?
 
-[open.4 | normal | -]
+[open.4 | normal | - | pause]
 That's the big idea of today. You take all measurements together, and you ask one question. Which orbit explains all of them best? This isn't new for you. It's least squares, from Module five. Only this time, the thing that we look for is an orbit.
 
 [open.5 | key | -]
