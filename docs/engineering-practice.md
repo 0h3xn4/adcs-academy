@@ -1,5 +1,7 @@
 # Engineering practice track (specification)
 
+> A plan for later. If you are learning, you can skip this page.
+
 **Status:** agreed with the learner; not built yet. Every statement in the
 built material will follow [sources-policy.md](sources-policy.md), using the
 official, openly available documents listed below.

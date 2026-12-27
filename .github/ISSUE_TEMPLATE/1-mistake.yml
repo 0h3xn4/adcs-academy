@@ -1,0 +1,24 @@
+name: Mistake in the course
+description: Something in a lesson, video, check, exam or guide is wrong or hard to understand.
+labels: ["bug"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The lesson, check, video or page.
+      placeholder: "for example m03.L2, or the video h01.L4 at 5:30"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or not clear?
+      description: This page is public. Please do not post your solution to an exercise.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: What should it be?
+      description: If you know it. A book page or a link helps.

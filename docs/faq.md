@@ -1,0 +1,93 @@
+# Common questions
+
+## Before you start
+
+**Is it free?**
+Yes. The course, the apps and the videos are free, under the
+[MIT licence](../LICENSE). Only the optional drone costs money (see
+[hardware](../hardware/README.md)).
+
+**Do I need to know anything about spacecraft?**
+No. You need basic Python (functions, numpy arrays) and some maths
+(vectors, matrices, derivatives, what a differential equation is). C comes
+only in Module 10 and in the drone labs.
+
+**How long does it take?**
+About 34 weeks at 5 to 10 hours per week. A lesson needs 1 to 4 hours. The
+[list of lessons](../lessons/README.md) gives the time for each one.
+
+**Do I need to buy the textbooks?**
+No. The lessons explain what you need and name the page in the book. The
+two main books are useful if you want to go deeper (see
+[reference literature](glossary.md#reference-literature)).
+
+**Do I need the drone?**
+No. The drone labs are an extra. All lessons and exams work without it.
+One project (Module 6) also uses a recording from a real motion sensor. The
+drone's flight controller on your desk is enough for that; nothing has to
+fly.
+
+**Do I need an AI assistant or Claude?**
+No. Nothing in the course needs one, and the exams run without a network.
+See [optional extras](how-it-works.md#optional-extras-with-claude-code).
+
+**Does it work on a Mac or an iPhone?**
+There is no app for them. On an iPhone you can watch the
+[videos](../lessons/README.md) and read the lessons here on GitHub. macOS is
+not supported or tested.
+
+## While you learn
+
+**What do I do next?**
+Look at the home screen of the app, or run `gnclab next`.
+
+**All checks are red. Is something broken?**
+No. At first, every function in `workspace/` is empty, and the check says
+"not implemented yet". Each check turns green when your function is right.
+
+**I am stuck. Where are the solutions?**
+The course does not show them, on purpose: you learn by finding them. The
+check names what is wrong. Read that section of the lesson again, watch the
+video, then try again. The textbook has a separate
+[answer booklet](getting-started.md#d-printable-textbook) for its printed
+exercises.
+
+**Why should I not open `graders/`, `gnclab/`, `tests/` and `sources/`?**
+They contain answers.
+
+**I know this lesson already. Can I skip it?**
+You can take its entry test, for example `gnclab entry m01.L2`. A full pass
+does the practice step of the lesson for you.
+
+**I failed an exam. What now?**
+Nothing is lost. The report names the lessons to read again. You can take
+the exam again; the numbers are new each time.
+
+**What does a name like `m01.L2` mean?**
+Module 1, lesson 2. `m01.D3` is derivation 3 of Module 1. `h01.L4` is
+video 4 of the drone series.
+
+## Your data
+
+**Where is my progress?**
+On your computer, in the folder `progress/`. In the phone app, it is on
+the phone. Your results are not sent anywhere.
+
+**Do the phone and the computer share my progress?**
+No. Each one keeps its own.
+
+**How do I make a backup?**
+Copy the folders `workspace/`, `notebooks/`, `projects/` and `progress/`.
+In the phone app, use Progress, "Save progress to a file".
+
+**How do I start again from zero?**
+See [start again from zero](setup-details.md#start-again-from-zero).
+
+## Something is wrong
+
+**The installation does not work.**
+See [when something does not work](getting-started.md#when-something-does-not-work).
+
+**I found a mistake in the course.**
+Please [open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+and name the lesson. You need a free GitHub account for that.

@@ -1,0 +1,28 @@
+name: The app or the installation does not work
+description: An installation problem, an error message, or an app that behaves in a wrong way.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: way
+    attributes:
+      label: What do you use?
+      options:
+        - Desktop app on Windows
+        - Desktop app on Linux
+        - ADCS Academy (Android)
+        - Python and git on Windows
+        - Python and git on Linux or WSL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the top of the home screen, or from `gnclab --version`. Leave it empty if you do not know.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what did you see?
+      description: Paste the whole message if there is one. This page is public, so remove private data such as your name in a folder path.
+    validations:
+      required: true
