@@ -90,7 +90,7 @@ You need C only for Module 10 and the drone labs.
 - Practice problems for 123 concepts, with new numbers each time
 - 10 portfolio projects and 10 offline exams
 - 119 interview questions, for a job in the field
-- 7 drone labs with 9 videos
+- 8 drone labs with 9 videos, one of them on NASA's flight software cFS
 - A [printable textbook](docs/getting-started.md#d-printable-textbook) (PDF)
 
 Every technical statement cites a published source that was read for it.

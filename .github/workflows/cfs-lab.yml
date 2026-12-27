@@ -1,0 +1,43 @@
+name: cfs-lab
+# The cFS drone lab on the real cFS: download, build with the start files of
+# the lab, and run stage 1 with the simulated drone. It runs when the lab
+# changes, and once a month to see that the download and the build still work.
+on:
+  push:
+    branches: [main]
+    paths: ["labs/cfs/**", ".github/workflows/cfs-lab.yml"]
+  pull_request:
+    paths: ["labs/cfs/**", ".github/workflows/cfs-lab.yml"]
+  schedule:
+    - cron: "17 4 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  cfs-lab:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Everything except the videos (1.5 GB).
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
+      - run: python3 labs/cfs/lab.py setup
+      - run: python3 labs/cfs/lab.py build
+      - run: python3 labs/cfs/lab.py check --stage 1
+      # The start files are no solution: stage 2 must fail, with a clear line.
+      - run: |
+          if python3 labs/cfs/lab.py check --stage 2 > out.txt; then exit 1; fi
+          cat out.txt
+          grep -q "FAIL  DRONE_ATT answers a no-op command" out.txt
+      - if: failure()
+        run: tail -n 60 ~/cfs-lab/build.log ~/cfs-lab/check.log

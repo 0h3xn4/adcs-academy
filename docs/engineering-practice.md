@@ -2,7 +2,8 @@
 
 > A plan for later. If you are learning, you can skip this page.
 
-**Status:** agreed with the learner; not built yet. Every statement in the
+**Status:** agreed with the learner; built so far: only the cFS part, as a
+[drone lab](../labs/m10_cfs_flight_computer.md). Every statement in the
 built material will follow [sources-policy.md](sources-policy.md), using the
 official, openly available documents listed below.
 
@@ -42,8 +43,8 @@ official, openly available documents listed below.
 | M06 | Embedded C: CMake + GCC ARM, NASA/JPL coding rules, static analysis, Unity tests, FreeRTOS tasks |
 | M07 | Real-time: scheduling, priorities, timing on target, float vs double |
 | M08 | ECSS software process: requirements, traceability, reviews; code-review drills |
-| M09 | NASA cFS: own app on Linux |
-| M10 | C++ (Core Guidelines), F´/PX4 structure, Zephyr comparison, V&V to ECSS, SIL/HIL in CI |
+| M09 | — |
+| M10 | NASA cFS: own app on Linux (**built:** [drone lab](../labs/m10_cfs_flight_computer.md)); C++ (Core Guidelines), F´/PX4 structure, Zephyr comparison, V&V to ECSS, SIL/HIL in CI |
 
 ## Sources (open, official)
 

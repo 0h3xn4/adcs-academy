@@ -140,4 +140,5 @@ and, if you build the drone, the [lab](../labs/m09_guided_landing.md).
 | [4. Verification and validation](m10/L4_verification_validation.md) | 2–3 h | [video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m10-L4.mp4) |
 
 After the lessons: the [project](../projects/m10_sil_verification_campaign.md), the exam (`adcs-academy exam m10`)
-and, if you build the drone, the [lab](../labs/m10_autonomous_hover.md).
+and two labs: [your C filter on NASA's flight software cFS](../labs/m10_cfs_flight_computer.md)
+(works without a drone) and, if you build the drone, [autonomous hover](../labs/m10_autonomous_hover.md).

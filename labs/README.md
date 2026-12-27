@@ -2,7 +2,8 @@
 
 Your own code flies a small drone that weighs about 50 g. You write the
 software that reads its sensors, works out its attitude and controls it. The
-lessons and exams of the course do not need the drone. Only the Module 6
+lessons and exams of the course do not need the drone, and one lab
+([cFS](m10_cfs_flight_computer.md)) works with a simulated one. Only the Module 6
 project uses a recording from its motion sensor.
 
 > **Safety first.** Read the safety section of a lab before you power
@@ -23,7 +24,9 @@ project uses a recording from its motion sensor.
 
 ## The labs
 
-Do each lab after the lessons of its module. They build on each other.
+Do each lab after the lessons of its module. They build on each other. Only
+the cFS lab stands alone: it needs your C code of Module 10, and a drone only
+for its last stage.
 
 | Lab | What you do | Time | Video |
 | --- | --- | --- | --- |
@@ -33,6 +36,7 @@ Do each lab after the lessons of its module. They build on each other.
 | [Module 6: MEKF on the drone](m06_mekf_on_drone.md) | run your attitude filter on the drone | 8–12 h | [video 6](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L6.mp4) |
 | [Module 7: attitude test stand](m07_attitude_test_stand.md) | hold the attitude on a test stand | 3–5 sessions | [video 7](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L7.mp4) |
 | [Module 9: guided landing](m09_guided_landing.md) | hold the height and land | 3–4 sessions | [video 8](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L8.mp4) |
+| [Module 10: NASA's flight software cFS](m10_cfs_flight_computer.md) | run your C filter as an app on real flight software. **Works without the drone** | 10–14 h | |
 | [Module 10: autonomous hover](m10_autonomous_hover.md) | take off, hover and land without a pilot | 4–6 sessions | [video 9](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L9.mp4) |
 
 A session is 2 to 3 hours. In Module 2 you order and assemble the parts.

@@ -9,6 +9,10 @@ the drone takes off, hovers and lands by itself with **your** estimator
 and **your** controller, and you can show how well your simulator
 predicted it
 
+No drone yet? The other lab of this module,
+[your filter on NASA's flight software cFS](m10_cfs_flight_computer.md), works
+with a simulated one.
+
 ## Goal
 
 Move the flight code of Lesson 3 and your cascade of Lesson 2 onto the
