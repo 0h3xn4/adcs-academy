@@ -1,5 +1,9 @@
 # Lectures (video)
 
+**Do you want to watch the lectures?** The videos are in the
+[list of all lessons](../lessons/README.md) and in the apps. This folder is
+for people who make them.
+
 One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene.
 `lectures/h01/` is the hardware series, one video per drone lab. The
 standard for content, length and style is `pipeline/LECTURE_BRIEF.md`.

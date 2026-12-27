@@ -7,7 +7,7 @@ def test_why_text_is_in_the_cli_and_the_docs(capsys):
     cli.main(["why"])
     out = capsys.readouterr().out
     assert why.TITLE in out and "Cepeda" in out and "References:" in out
-    doc = (repo_root() / "docs" / "getting-started.md").read_text(encoding="utf-8")
+    doc = (repo_root() / "docs" / "how-it-works.md").read_text(encoding="utf-8")
     for p in why.POINTS:
         assert p in doc
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fresh install, the way a new colleague does it: docs/getting-started.md
-# steps 3 and 4 (the same commands as the README "Start" section).
+# Fresh install, the way a new colleague does it: docs/getting-started.md,
+# part C, steps 3 and 4.
 #
 # Run it from the root of a fresh clone. PYTHON selects the interpreter
 # (default: python3). If you change the install steps in the docs, change

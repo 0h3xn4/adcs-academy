@@ -1,7 +1,7 @@
 """Why spaced, mixed and difficult practice helps (DID-18): ``gnclab why``.
 
 REVIEW (DID-18): text draft of 2026-12-18; check the claims against the cited
-papers before release. The same text is in docs/getting-started.md and in the
+papers before release. The same text is in docs/how-it-works.md and in the
 phone app (gnclab-lectures site/js/practice.js).
 """
 

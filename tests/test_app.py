@@ -139,6 +139,30 @@ def test_jupyter_options():
     assert "--LabApp.expose_app_in_browser=True" in argv  # UX-03/04: save and open from the home page
 
 
+def test_app_prints_an_address_that_opens(monkeypatch, capsys):
+    """On WSL no browser opens, and Jupyter prints `token=...` instead of the token."""
+    from types import SimpleNamespace
+    callbacks = []
+    fake = SimpleNamespace(
+        web_app=SimpleNamespace(settings={"base_url": "/"}, add_handlers=lambda *a: None),
+        log=SimpleNamespace(info=lambda *a: None),
+        io_loop=SimpleNamespace(add_callback=callbacks.append),
+        connection_url="http://127.0.0.1:4321/", identity_provider=SimpleNamespace(token="tok"))
+
+    def start(argv):
+        monkeypatch.setattr("jupyterlab.labapp.LabApp.launch_instance",
+                            lambda **kw: server._load_jupyter_server_extension(fake))
+        monkeypatch.setenv("PATH", os.environ["PATH"])
+        server.launch(["--no-build", *argv])
+        while callbacks:
+            callbacks.pop()()
+        return capsys.readouterr().out
+
+    monkeypatch.setattr(server, "_print_address", False)
+    assert "    http://localhost:4321/gnclab?token=tok\n" in start([])
+    assert "tok" not in start(["--token", "tok"])      # the desktop app: not in its log file
+
+
 def test_extra_options_replace_the_defaults():
     args = server.parse_args(["--ServerApp.port_retries=0"])
     argv = server.jupyter_argv(args, "tok")

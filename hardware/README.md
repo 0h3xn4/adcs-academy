@@ -1,0 +1,10 @@
+# Drone hardware
+
+Only for the optional [drone labs](../labs/README.md).
+
+| Page | What it answers |
+| --- | --- |
+| [drone.md](drone.md) | Which parts, why these parts, when you need each one, the test stands, and the safety rules |
+| [sourcing-germany.md](sourcing-germany.md) | Where to buy each part in Germany, and the German flying rules |
+
+Read `drone.md` first. Prices and shops change: check them before you order.

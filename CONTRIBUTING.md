@@ -1,0 +1,58 @@
+# Contributing
+
+Thank you for your help. Small reports are welcome too.
+
+## Report a mistake or ask something
+
+[Open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+and choose a form. Name the lesson or the check, for example `m03.L2`. You do
+not need to know git for this.
+
+Issues are public. **Do not post solutions** to the exercises, and no
+private data.
+
+## Change a text
+
+1. Open the file on GitHub and tap the pencil. GitHub makes a copy for you.
+2. Change the text and send it as a pull request.
+
+- Every technical statement needs a source that you have read:
+  [sources policy](docs/sources-policy.md).
+- Write short sentences in plain English. Many readers are beginners, and
+  many do not speak English as their first language.
+- Lesson texts are in `lessons/`. If you add a lesson, add it to the
+  [list of lessons](lessons/README.md) too. A test compares them.
+
+## Change the program
+
+```bash
+pip install -e ".[test]" -c constraints.txt
+GNCLAB_PROGRESS_DIR=/tmp/prog python -m pytest tests -q
+```
+
+The variable keeps the tests away from your own `progress/` folder.
+
+| Where | What it is |
+| --- | --- |
+| `gnclab/` | the program: commands, exam, reviews, home screen ([map](gnclab/README.md)) |
+| `gnclab/content/` | the exercises and answers of each module |
+| `graders/` | the automatic checks of the learner's code |
+| `desktop/` | the desktop app ([README](desktop/README.md)) |
+| `lectures/` | scripts and pictures of the videos ([README](lectures/README.md)) |
+| `tests/` | tests of the program |
+
+The phone app and the finished videos are in another repository:
+[gnclab-lectures](https://github.com/0h3xn4/gnclab-lectures).
+
+Rules:
+
+- **Never commit a solution** to an exercise, not even in a test.
+- A new module follows the [module template](docs/module-template.md).
+- Commit messages start with `feat:`, `fix:`, `docs:`, `test:`, `ci:` or
+  `chore:`.
+
+## Releases
+
+A merged pull request with the title `chore(release): X.Y.Z` makes the tag,
+the GitHub release and the installers. [CHANGELOG.md](CHANGELOG.md) has the
+changes of each version.

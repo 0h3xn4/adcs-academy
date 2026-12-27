@@ -6,7 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.25.0] - 2026-12-27
 
-The textbook has a printable cover (owner, 2026-12-27).
+The textbook has a printable cover, and the repository is easier to
+understand for beginners (owner, 2026-12-27).
 
 ### Added
 
@@ -21,6 +22,28 @@ The textbook has a printable cover (owner, 2026-12-27).
   angular momentum of a freely tumbling body can take, seen from the body.
 - For another printer: `python -m gnclab.book.cover --pages <n> --spine <mm>
   --bleed <mm>` builds the cover with the numbers of its cover calculator.
+- `tests/test_docs.py`: a dead link in the guides, or a list that does not
+  match the course, now fails the tests.
+
+### Changed
+
+- **New front page and guides.** The README is now short: what the course is,
+  four ways to start, how a lesson works, what to know before, and where to
+  find each thing. The details have pages of their own in `docs/`: getting
+  started (with a first lesson step by step), how the course works, commands,
+  common questions and setup details. `docs/README.md` is the index.
+- **A list of all lessons** (`lessons/README.md`) with the text, the work time
+  and the video of each one. The folders `projects/`, `labs/`, `hardware/`,
+  `sources/`, `gnclab/` and `archive/` say what they are and if they hold
+  answers.
+- `CONTRIBUTING.md`, and forms to report a mistake, report a problem or ask a
+  question.
+- New screenshots. The size of the phone app is now correct (1.5 GB).
+
+### Fixed
+
+- **`gnclab app` prints an address that opens** when no browser starts, for
+  example in WSL. Before, the address had `token=...` instead of the token.
 
 ## [0.24.1] - 2026-12-27
 

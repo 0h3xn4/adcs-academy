@@ -1,6 +1,6 @@
 name: fresh-install
 # Installs the course the way a new colleague does: a fresh clone, then the
-# steps of docs/getting-started.md (.github/scripts/fresh_install.sh), on
+# steps of docs/getting-started.md, part C (.github/scripts/fresh_install.sh), on
 # the supported platforms: Linux, native Windows, and Windows through WSL 2.
 # tool-tests.yml tests the tool itself; this workflow tests the install.
 on:
@@ -9,6 +9,7 @@ on:
     paths:
       - README.md
       - docs/getting-started.md
+      - docs/setup-details.md
       - pyproject.toml
       - constraints.txt
       - .github/workflows/fresh-install.yml
@@ -80,7 +81,7 @@ jobs:
           Set-Location "$HOME\adcs-gnc-self-study"
           ./.github/scripts/fresh_install.ps1
 
-  # Real WSL 2 on a Windows runner, set up as in the README section
+  # Real WSL 2 on a Windows runner, set up as in docs/setup-details.md,
   # "Windows: set up WSL first", with a normal (not root) Linux user.
   wsl:
     timeout-minutes: 45
@@ -98,12 +99,12 @@ jobs:
       - name: WSL version (must say 2)
         shell: pwsh
         run: wsl --list --verbose
-      - name: README WSL step 2, a Linux user
+      - name: WSL step 2, a Linux user
         shell: wsl-bash -u root {0}
         run: |
           id colleague || useradd -m -s /bin/bash colleague
           echo "colleague ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/colleague
-      - name: README WSL step 3, install the tools
+      - name: WSL step 3, install the tools
         shell: wsl-bash {0}
         run: |
           uname -r
@@ -111,12 +112,12 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git python3-venv python3-pip build-essential
           python3 --version
-      - name: README WSL step 4, clone into the Linux home folder
+      - name: WSL step 4, clone into the Linux home folder
         shell: wsl-bash {0}
         run: |
           cd ~
           git clone "https://github.com/${{ github.repository }}.git" adcs-gnc-self-study
           git -C adcs-gnc-self-study checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
-      - name: README WSL step 5, steps 3 and 4 of the getting-started page
+      - name: WSL step 5, steps 3 and 4 of the getting-started page
         shell: wsl-bash {0}
         run: cd ~/adcs-gnc-self-study && MPLBACKEND=Agg bash .github/scripts/fresh_install.sh

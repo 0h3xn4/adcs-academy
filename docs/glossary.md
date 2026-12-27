@@ -5,9 +5,6 @@ project briefs. It gives no derivations, formulas or solution paths: how a
 method works is in its lesson and in the cited source. For sign and frame
 conventions, see [conventions.md](conventions.md).
 
-The glossary of the retired 27-week course is in
-[archive/course-v1/glossary.md](../archive/course-v1/glossary.md).
-
 ## Reference literature
 
 | Key | Work |

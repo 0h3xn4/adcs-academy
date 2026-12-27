@@ -1,0 +1,11 @@
+name: Question or idea
+description: Ask something about the course, or suggest an improvement.
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question or idea
+      description: There are no beginner questions that are too simple. Hints and solutions to exercises are not given here.
+    validations:
+      required: true
