@@ -42,6 +42,22 @@ def test_every_video_is_in_the_repository_with_its_chapters():
         assert files[f"videos/{lectures.stem(lid)}.mp4"] == v.blob, f"{lid}: chapters of another version of the video"
 
 
+def test_every_cited_source_has_its_full_reference():
+    """Owner, 2026-12-27: always credit all sources, clearly and in detail."""
+    page = (ROOT / "videos" / "SOURCES.md").read_text(encoding="utf-8")
+    names = [n for line in page.splitlines() if line.startswith("- **")
+             for n in re.findall(r"\*\*(.+?)\*\*", line.split("**: ")[0] + "**")]
+    assert len(names) == len(set(names)) > 90
+    known = re.compile("(" + "|".join(map(re.escape, names)) + r")(?!\w)")
+    # the course's own pages, and "p. 4": goes on with the source before
+    other = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mh]\d\d\.[LD]\d)\b"
+                       r"|(§ ?[\dA-Z]|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")
+    cited = {part.strip() for v in lectures.video_table().values() for s in v.sources
+             for part in s["cite"].split(";") if part.strip()}
+    bad = {c for c in cited if not known.match(c) and not other.match(c)}
+    assert not bad, f"add the full reference to videos/SOURCES.md: {bad}"
+
+
 def test_no_render_data_in_the_repository():
     """Owner, 2026-12-27: the .json files of the videos are never shared."""
     bad = [f for f in index() if re.search(r"(^|/)([mh]\d\d-)?L\d+\.json$", f)]
