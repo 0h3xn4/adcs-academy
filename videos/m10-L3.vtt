@@ -1,0 +1,1468 @@
+WEBVTT
+
+00:00:00.040 --> 00:00:02.160
+It's February, nineteen ninety one.
+
+00:00:02.880 --> 00:00:04.900
+There's a war in the Persian Gulf.
+
+00:00:05.590 --> 00:00:09.550
+Near the city of Dhahran stands a battery of air defence missiles.
+
+00:00:10.577 --> 00:00:13.257
+It's there to stop other missiles before they hit.
+
+00:00:13.620 --> 00:00:17.000
+It has been switched on for more than one hundred hours, without a break.
+
+00:00:17.677 --> 00:00:19.917
+A missile appears on the radar.
+
+00:00:20.830 --> 00:00:23.770
+Now the computer has to work out where to look next.
+
+00:00:24.340 --> 00:00:25.955
+For that, it needs two things.
+
+00:00:26.560 --> 00:00:29.598
+How fast the missile is, and how much time has passed.
+
+00:00:30.350 --> 00:00:31.795
+That's a simple piece of physics.
+
+00:00:32.445 --> 00:00:34.745
+Speed, times time.
+
+00:00:35.267 --> 00:00:37.027
+It looks at the wrong place in the sky.
+
+00:00:37.677 --> 00:00:38.409
+There's nothing there.
+
+00:00:39.078 --> 00:00:40.298
+So it does nothing.
+
+00:00:40.817 --> 00:00:42.996
+The missile hits a building where soldiers live.
+
+00:00:43.867 --> 00:00:44.934
+Twenty eight of them die.
+
+00:00:45.790 --> 00:00:47.450
+The radar worked.
+
+00:00:48.050 --> 00:00:49.550
+The formula was right.
+
+00:00:50.254 --> 00:00:51.174
+So what was wrong?
+
+00:00:54.200 --> 00:00:54.700
+The clock.
+
+00:00:55.279 --> 00:00:58.180
+The computer counted the time in tenths of a second.
+
+00:00:58.969 --> 00:01:01.949
+And one tenth cannot be written exactly in a computer.
+
+00:01:02.759 --> 00:01:06.799
+A tiny rest is cut off, at the seventh place behind the point.
+
+00:01:07.393 --> 00:01:11.513
+After one hundred hours, these tiny rests had grown to a third of a second.
+
+00:01:12.227 --> 00:01:14.007
+A third of a second sounds harmless.
+
+00:01:14.767 --> 00:01:18.107
+But at the speed of that missile, it's almost seven hundred metres.
+
+00:01:18.937 --> 00:01:21.437
+The corrected program arrived one day later.
+
+00:01:22.093 --> 00:01:24.693
+I don't tell you this to frighten you.
+
+00:01:25.423 --> 00:01:30.614
+I tell you because in the last lecture, we let a drone fly on a large computer,
+
+00:01:30.754 --> 00:01:32.154
+and everything was beautiful.
+
+00:01:32.806 --> 00:01:35.075
+Today, we move to the real chip.
+
+00:01:35.639 --> 00:01:40.614
+And there, a program can be right on paper, and still be wrong in the air.
+
+00:01:42.697 --> 00:01:46.737
+By the end of this lecture, you'll know the rules that keep flight code boring,
+
+00:01:47.037 --> 00:01:48.677
+and why boring is good.
+
+00:01:49.427 --> 00:01:51.718
+You'll know what to do with a sensor that sends nonsense.
+
+00:01:52.457 --> 00:01:54.737
+You'll know when a number stops counting.
+
+00:01:55.477 --> 00:01:59.617
+And you'll know how to prove that your C code does the same as your Python model.
+
+00:02:01.673 --> 00:02:02.873
+Let's look at what we have.
+
+00:02:03.493 --> 00:02:05.693
+Our pilot is written in Python.
+
+00:02:06.383 --> 00:02:10.338
+It's easy to read, easy to change, and you can plot everything.
+
+00:02:10.940 --> 00:02:12.399
+That's called the design model.
+
+00:02:13.013 --> 00:02:14.153
+It says what we want.
+
+00:02:14.812 --> 00:02:15.572
+But it won't fly.
+
+00:02:16.437 --> 00:02:17.017
+Why not?
+
+00:02:18.077 --> 00:02:20.637
+The computer in the drone is a computer, too.
+
+00:02:21.447 --> 00:02:23.030
+Why don't we just put Python on it?
+
+00:02:26.033 --> 00:02:28.893
+Because the innermost loop has to run on time.
+
+00:02:29.763 --> 00:02:32.596
+Hundreds of times in a second, and never late.
+
+00:02:33.217 --> 00:02:36.497
+A language like Python does a lot of work behind your back.
+
+00:02:37.142 --> 00:02:40.977
+It looks for memory, it cleans up, and you don't know when.
+
+00:02:41.832 --> 00:02:43.429
+For a plot, that doesn't matter.
+
+00:02:44.162 --> 00:02:46.142
+For a falling drone, it does.
+
+00:02:46.780 --> 00:02:49.160
+So flight code is often written in C.
+
+00:02:49.957 --> 00:02:52.717
+That's an old language, and it's a very plain one.
+
+00:02:53.457 --> 00:02:56.037
+It does what you write, and nearly nothing else.
+
+00:02:56.779 --> 00:03:01.999
+At NASA's laboratory for planetary missions, critical code is written in C, too.
+
+00:03:03.054 --> 00:03:04.554
+One reason is its age.
+
+00:03:05.297 --> 00:03:08.217
+There are many good tools that can check it.
+
+00:03:08.820 --> 00:03:10.860
+There are two ways to get there.
+
+00:03:11.520 --> 00:03:15.900
+The team of the small moon probe Ladee drew its controllers as models,
+
+00:03:16.460 --> 00:03:19.040
+and a program wrote the C code from them.
+
+00:03:19.710 --> 00:03:20.709
+We take the other way.
+
+00:03:21.520 --> 00:03:25.820
+You write the C code by hand, because you should have done that once in your life.
+
+00:03:26.367 --> 00:03:28.127
+You move three pieces.
+
+00:03:28.887 --> 00:03:32.214
+The multiplication of quaternions, with the normalisation.
+
+00:03:32.967 --> 00:03:35.307
+One step of the complementary filter.
+
+00:03:36.221 --> 00:03:37.981
+And one step of the rate controller.
+
+00:03:38.600 --> 00:03:42.060
+That's a small part, but it's the part that runs the fastest.
+
+00:03:42.533 --> 00:03:44.713
+And there's a second file, a very short one.
+
+00:03:45.313 --> 00:03:46.305
+It's called a header.
+
+00:03:46.996 --> 00:03:50.096
+It lists the functions, what goes in, what comes out,
+
+00:03:50.236 --> 00:03:51.936
+and what happens when something is wrong.
+
+00:03:52.790 --> 00:03:54.230
+Think of it as a contract.
+
+00:03:54.631 --> 00:03:57.329
+You sign it, and the rest of the drone relies on it.
+
+00:03:58.070 --> 00:04:00.770
+So now there are two programs that should do the same thing.
+
+00:04:01.470 --> 00:04:04.050
+The Python model and the C code.
+
+00:04:04.960 --> 00:04:06.613
+What's the most important question?
+
+00:04:09.660 --> 00:04:11.840
+Do they really do the same thing?
+
+00:04:13.050 --> 00:04:15.150
+Not, does the C code look good.
+
+00:04:15.800 --> 00:04:16.855
+Not, does it run.
+
+00:04:17.700 --> 00:04:20.340
+We've tested the model for a whole lecture.
+
+00:04:21.190 --> 00:04:25.530
+If the C code is its twin, then all of these tests count for the C code, too.
+
+00:04:26.356 --> 00:04:28.796
+If it isn't, we've tested the wrong program.
+
+00:04:29.403 --> 00:04:31.003
+So that's the plan.
+
+00:04:31.673 --> 00:04:37.133
+We write a twin of the model, by simple rules, and then we prove that it's a twin.
+
+00:04:39.213 --> 00:04:41.733
+How do you write code that you can trust?
+
+00:04:42.843 --> 00:04:45.523
+Most rule books have more than a hundred rules.
+
+00:04:46.393 --> 00:04:51.813
+Gerard Holzmann, from that same laboratory, thought that a set of rules has to be
+
+00:04:51.793 --> 00:04:54.433
+small, or nobody remembers it.
+
+00:04:55.166 --> 00:04:56.806
+So he wrote down ten.
+
+00:04:57.418 --> 00:04:59.706
+They're strict, and he said so himself.
+
+00:05:00.186 --> 00:05:02.106
+We'll look at the ones that matter for us.
+
+00:05:02.716 --> 00:05:04.341
+The first one is about memory.
+
+00:05:04.940 --> 00:05:07.480
+A program can ask for memory while it's running.
+
+00:05:08.216 --> 00:05:10.312
+In C, that's called malloc.
+
+00:05:11.026 --> 00:05:13.326
+It's like the cloakroom of a theatre.
+
+00:05:14.016 --> 00:05:16.924
+You ask for a hook, and later, you give it back.
+
+00:05:17.670 --> 00:05:20.270
+What could go wrong in such a cloakroom?
+
+00:05:23.446 --> 00:05:23.806
+A lot.
+
+00:05:24.316 --> 00:05:28.549
+You may forget to give it back, and one day, all the hooks are taken.
+
+00:05:29.286 --> 00:05:33.346
+Or there are enough hooks, but only single ones between the coats,
+
+00:05:33.746 --> 00:05:35.546
+and you need five next to each other.
+
+00:05:36.286 --> 00:05:38.005
+That's called fragmentation.
+
+00:05:38.526 --> 00:05:42.295
+And how long you wait depends on the others, so you never know the time.
+
+00:05:42.893 --> 00:05:46.293
+So the rule says, no new memory after the start.
+
+00:05:46.803 --> 00:05:49.098
+You take all that you need before the flight.
+
+00:05:49.813 --> 00:05:53.573
+Each array has a fixed size, and it's written in the code.
+
+00:05:54.337 --> 00:05:56.317
+A quaternion has four numbers.
+
+00:05:57.076 --> 00:05:59.216
+It'll have four numbers tomorrow, too.
+
+00:05:59.953 --> 00:06:00.733
+The second rule.
+
+00:06:01.549 --> 00:06:03.229
+A function doesn't call itself.
+
+00:06:03.747 --> 00:06:06.609
+That's called recursion, and it can be very elegant.
+
+00:06:07.314 --> 00:06:12.310
+But each call puts something on a pile, and that pile is called the stack.
+
+00:06:12.804 --> 00:06:13.728
+How high does it get?
+
+00:06:14.824 --> 00:06:17.064
+With recursion, that's hard to say.
+
+00:06:17.948 --> 00:06:20.988
+And if the pile gets too high, it falls onto something else.
+
+00:06:21.620 --> 00:06:22.700
+The third rule.
+
+00:06:23.530 --> 00:06:25.485
+Each loop has a fixed upper limit.
+
+00:06:26.245 --> 00:06:28.225
+Not, repeat until it's good enough.
+
+00:06:28.701 --> 00:06:31.261
+But, repeat at most ten times.
+
+00:06:31.877 --> 00:06:36.357
+Then you know, before the flight, that the program always comes to an end.
+
+00:06:37.070 --> 00:06:39.130
+What do these three rules have in common?
+
+00:06:42.100 --> 00:06:44.640
+You can answer three questions at your desk.
+
+00:06:45.140 --> 00:06:46.877
+How much memory does it need?
+
+00:06:47.670 --> 00:06:48.805
+How long does it take?
+
+00:06:49.616 --> 00:06:50.756
+Does it always finish?
+
+00:06:51.650 --> 00:06:52.689
+You don't have to hope.
+
+00:06:53.369 --> 00:06:54.949
+That's what I mean by boring.
+
+00:06:55.560 --> 00:06:58.600
+Nothing surprises you, not even on a bad day.
+
+00:06:59.300 --> 00:07:01.960
+The fourth rule is from our own contract.
+
+00:07:02.620 --> 00:07:05.641
+A function has no secret memory.
+
+00:07:06.488 --> 00:07:12.000
+In C, you can keep a value inside a function, from one call to the next.
+
+00:07:12.637 --> 00:07:14.597
+That's called a static variable.
+
+00:07:15.378 --> 00:07:17.152
+It's handy, and it's a trap.
+
+00:07:17.566 --> 00:07:19.126
+Look at this small function.
+
+00:07:19.838 --> 00:07:22.598
+It adds a number to a sum, and it gives you the sum.
+
+00:07:23.016 --> 00:07:25.476
+You call it with one, and you get one.
+
+00:07:26.179 --> 00:07:28.339
+You call it with one again, and you get two.
+
+00:07:28.966 --> 00:07:30.774
+The same question, and another answer.
+
+00:07:31.426 --> 00:07:32.833
+How do you want to test that?
+
+00:07:33.346 --> 00:07:35.686
+But our controller needs a memory.
+
+00:07:36.416 --> 00:07:38.956
+The integrator has to remember its sum.
+
+00:07:39.647 --> 00:07:42.507
+So we take the memory out, and put it on the table.
+
+00:07:43.344 --> 00:07:45.307
+It's a small box, called the state.
+
+00:07:46.184 --> 00:07:49.404
+The caller owns the box, and gives it to the function each time.
+
+00:07:50.074 --> 00:07:51.351
+Now everything is visible.
+
+00:07:52.024 --> 00:07:55.034
+The same input, and the same box, give the same answer.
+
+00:07:55.720 --> 00:07:56.500
+The last one.
+
+00:07:57.010 --> 00:07:58.748
+Each function gives back a status.
+
+00:07:59.570 --> 00:08:01.370
+Zero means, all good.
+
+00:08:02.146 --> 00:08:06.486
+A negative number means, I couldn't do it, so be careful with my result.
+
+00:08:07.000 --> 00:08:08.874
+And the one who calls has to look at it.
+
+00:08:09.504 --> 00:08:12.204
+A warning that nobody reads is worth nothing.
+
+00:08:13.316 --> 00:08:18.716
+No new memory in flight, no function that calls itself, no loop without an end,
+
+00:08:19.156 --> 00:08:21.556
+no secrets, and always a status.
+
+00:08:22.376 --> 00:08:24.716
+Boring code is code that you can check.
+
+00:08:26.820 --> 00:08:29.940
+In the last lecture, our sensors had noise.
+
+00:08:30.660 --> 00:08:32.110
+But they always sent a number.
+
+00:08:32.985 --> 00:08:35.471
+In real life, a cable gets loose.
+
+00:08:36.290 --> 00:08:38.390
+A chip restarts in the middle of the flight.
+
+00:08:39.145 --> 00:08:42.510
+And then something arrives that isn't a number at all.
+
+00:08:43.146 --> 00:08:44.626
+There's even a name for that.
+
+00:08:45.316 --> 00:08:47.277
+Not a number, or short, nan.
+
+00:08:47.925 --> 00:08:50.665
+A computer writes it when a calculation makes no sense.
+
+00:08:51.318 --> 00:08:53.238
+Zero divided by zero, for example.
+
+00:08:54.061 --> 00:08:56.221
+And nan has a nasty habit.
+
+00:08:57.001 --> 00:08:57.841
+It's contagious.
+
+00:08:58.580 --> 00:08:59.500
+Watch what happens.
+
+00:09:00.201 --> 00:09:02.021
+We add up some numbers from a gyro.
+
+00:09:02.640 --> 00:09:04.051
+One of them is not a number.
+
+00:09:04.680 --> 00:09:07.830
+From this moment on, the sum is nan, too.
+
+00:09:08.510 --> 00:09:11.578
+The next sample is fine again, but the sum doesn't recover.
+
+00:09:12.140 --> 00:09:15.835
+One bad sample, and the integrator is dead for the rest of the flight.
+
+00:09:16.610 --> 00:09:20.830
+All right, you think, but my controller has a limiter at the end.
+
+00:09:21.360 --> 00:09:24.917
+If the output is larger than the limit, take the limit.
+
+00:09:25.530 --> 00:09:28.784
+If it's smaller than the negative limit, take that.
+
+00:09:29.441 --> 00:09:31.024
+Does the limiter stop the nan?
+
+00:09:34.113 --> 00:09:34.293
+No.
+
+00:09:35.323 --> 00:09:37.843
+Ask the computer, is nan larger than one?
+
+00:09:38.883 --> 00:09:39.581
+It says no.
+
+00:09:40.385 --> 00:09:42.281
+And is it smaller than minus one?
+
+00:09:43.085 --> 00:09:43.722
+It says no.
+
+00:09:44.602 --> 00:09:46.042
+All comparisons say no.
+
+00:09:46.932 --> 00:09:51.252
+So the limiter thinks, everything is fine, and it lets the nan through
+
+00:09:51.292 --> 00:09:51.952
+to the motors.
+
+00:09:52.692 --> 00:09:56.077
+It walks past the guard, because it isn't on any list.
+
+00:09:56.693 --> 00:10:00.753
+So you have to ask a better question, and you ask it at the door.
+
+00:10:01.564 --> 00:10:02.973
+Is this a finite number?
+
+00:10:04.114 --> 00:10:06.834
+In C, there's a tool for exactly that.
+
+00:10:07.821 --> 00:10:10.901
+It says yes to all normal numbers and to zero.
+
+00:10:11.404 --> 00:10:14.404
+It says no to infinity, and to nan.
+
+00:10:15.166 --> 00:10:17.186
+And there's more that can go wrong at the door.
+
+00:10:17.848 --> 00:10:21.286
+The time step can be zero, because a timer had a hiccup.
+
+00:10:21.968 --> 00:10:25.668
+Then you divide by zero, when you calculate the speed of a change.
+
+00:10:26.528 --> 00:10:30.208
+Or a quaternion comes in with only zeros.
+
+00:10:30.898 --> 00:10:34.067
+You cannot give that a length of one, however hard you try.
+
+00:10:34.976 --> 00:10:36.796
+So you've found nonsense at the door.
+
+00:10:37.616 --> 00:10:38.743
+What should the function do?
+
+00:10:39.763 --> 00:10:40.783
+Stop the program?
+
+00:10:43.686 --> 00:10:45.466
+In the air, you cannot stop.
+
+00:10:46.246 --> 00:10:48.966
+There's no blue screen for a drone, only the ground.
+
+00:10:49.636 --> 00:10:53.086
+So the contract says what to do instead, for each case.
+
+00:10:53.935 --> 00:10:57.255
+The normalisation gives back the attitude that doesn't turn anything,
+
+00:10:57.455 --> 00:10:58.756
+and an error status.
+
+00:10:59.526 --> 00:11:03.072
+The rate controller gives zero torque and an error status.
+
+00:11:03.726 --> 00:11:04.666
+And the filter?
+
+00:11:05.720 --> 00:11:09.800
+If the accelerometer sends nonsense, that isn't even an error.
+
+00:11:10.402 --> 00:11:11.782
+You remember the doorkeeper.
+
+00:11:12.376 --> 00:11:16.319
+The filter just doesn't use it, and believes the gyro for this one step.
+
+00:11:16.800 --> 00:11:19.640
+There's one line in the contract that I'd like you to think about.
+
+00:11:20.130 --> 00:11:24.505
+When something bad comes in, the rate controller leaves its state as it was.
+
+00:11:25.150 --> 00:11:26.362
+It doesn't set it to zero.
+
+00:11:26.990 --> 00:11:27.764
+Why is that better?
+
+00:11:28.633 --> 00:11:29.313
+I won't tell you.
+
+00:11:30.040 --> 00:11:32.660
+But it's a good question for a walk.
+
+00:11:33.240 --> 00:11:37.140
+And one more trap, and it has nothing to do with sensors.
+
+00:11:37.700 --> 00:11:39.951
+You want to turn a small arrow by ninety degrees,
+
+00:11:40.091 --> 00:11:42.191
+and write the result into the same place.
+
+00:11:42.790 --> 00:11:45.528
+The new first number comes from the old second one.
+
+00:11:46.030 --> 00:11:46.992
+So you write it down.
+
+00:11:47.547 --> 00:11:50.927
+Then you calculate the new second number from the old first one.
+
+00:11:51.560 --> 00:11:53.079
+But that one is gone.
+
+00:11:53.860 --> 00:11:55.189
+You've just written over it.
+
+00:11:55.753 --> 00:11:57.713
+The arrow should point up.
+
+00:11:58.333 --> 00:11:59.933
+Instead, it disappears.
+
+00:12:00.733 --> 00:12:04.893
+That's called aliasing, because one place in the memory has two names.
+
+00:12:05.613 --> 00:12:06.620
+The cure is simple.
+
+00:12:07.286 --> 00:12:10.839
+First calculate everything into your own small variables.
+
+00:12:11.806 --> 00:12:14.125
+And only at the end, copy the result.
+
+00:12:15.056 --> 00:12:15.796
+Check at the door.
+
+00:12:16.706 --> 00:12:21.646
+Is it finite, is the time step positive, has the quaternion a length?
+
+00:12:22.748 --> 00:12:26.068
+If not, give a safe answer, and say that something was wrong.
+
+00:12:28.067 --> 00:12:29.187
+Now the heart of it.
+
+00:12:29.797 --> 00:12:30.917
+The rate controller.
+
+00:12:31.657 --> 00:12:36.757
+It's a PID, one for each axis, and you know it from Module seven.
+
+00:12:37.781 --> 00:12:40.461
+But in a drone, two things are different from the paper.
+
+00:12:41.140 --> 00:12:43.841
+The commands jump, and the motors have limits.
+
+00:12:44.637 --> 00:12:46.397
+Start with the jump.
+
+00:12:47.227 --> 00:12:51.647
+The pilot pushes the stick, and the wanted rate jumps from one moment to the next.
+
+00:12:52.247 --> 00:12:54.771
+The D part looks at how fast the error changes.
+
+00:12:55.327 --> 00:12:55.900
+What does it do?
+
+00:12:59.067 --> 00:12:59.947
+It explodes.
+
+00:13:00.517 --> 00:13:05.298
+The error has jumped, so its rate of change is huge, for one single step.
+
+00:13:06.056 --> 00:13:07.396
+The motors get a kick.
+
+00:13:08.197 --> 00:13:10.297
+The book shows such a peak.
+
+00:13:11.087 --> 00:13:12.847
+And the cure is lovely.
+
+00:13:13.747 --> 00:13:16.167
+You don't look at how fast the error changes.
+
+00:13:16.927 --> 00:13:20.067
+You look at how fast the measured rate changes.
+
+00:13:20.787 --> 00:13:23.561
+The drone cannot jump, so there's no kick.
+
+00:13:24.087 --> 00:13:25.107
+Do you lose anything?
+
+00:13:25.987 --> 00:13:29.356
+As long as the command stays the same, both ways are equal.
+
+00:13:29.957 --> 00:13:31.207
+So the brake still brakes.
+
+00:13:31.747 --> 00:13:34.954
+It just doesn't get excited any more when the pilot moves the stick.
+
+00:13:35.533 --> 00:13:36.453
+And now the limits.
+
+00:13:37.173 --> 00:13:39.133
+A motor cannot push more than full power.
+
+00:13:39.788 --> 00:13:41.760
+You ask for more, and nothing more happens.
+
+00:13:42.758 --> 00:13:44.889
+From this moment on, the loop is open.
+
+00:13:45.440 --> 00:13:47.569
+The controller talks, and nobody listens.
+
+00:13:48.450 --> 00:13:49.710
+The P part doesn't care.
+
+00:13:50.546 --> 00:13:53.130
+But think of the patient accountant, the I part.
+
+00:13:53.836 --> 00:13:55.656
+The error is still there.
+
+00:13:56.486 --> 00:13:57.937
+What does it do in the meantime?
+
+00:14:01.007 --> 00:14:03.367
+It adds, and adds, and adds.
+
+00:14:03.937 --> 00:14:06.452
+It doesn't know that the motor is at its limit.
+
+00:14:07.157 --> 00:14:10.457
+It only sees an error that doesn't go away.
+
+00:14:11.237 --> 00:14:14.976
+When the drone finally reaches its rate, the account is overflowing.
+
+00:14:15.580 --> 00:14:17.360
+And now it has to be emptied again.
+
+00:14:18.637 --> 00:14:21.517
+That's only possible with an error in the other direction.
+
+00:14:22.517 --> 00:14:24.637
+So the drone shoots over its target.
+
+00:14:24.920 --> 00:14:28.880
+It's called integrator windup, like a spring that you wind up more and more.
+
+00:14:29.590 --> 00:14:31.035
+Here's a small simulation.
+
+00:14:31.729 --> 00:14:34.769
+The command jumps, and the motor is at its limit.
+
+00:14:35.199 --> 00:14:36.749
+The rate reaches the target.
+
+00:14:37.189 --> 00:14:39.433
+But the motor still pushes with full power,
+
+00:14:39.713 --> 00:14:42.393
+although the error has long changed its sign.
+
+00:14:42.909 --> 00:14:45.088
+It shoots over by twenty five percent.
+
+00:14:45.653 --> 00:14:47.473
+There are many cures for that.
+
+00:14:48.163 --> 00:14:49.321
+We take the simplest one.
+
+00:14:50.093 --> 00:14:53.441
+When the output is at its limit, the accountant stops counting.
+
+00:14:53.981 --> 00:14:55.942
+It's called conditional integration.
+
+00:14:56.542 --> 00:15:01.921
+The same command, the same motor, and now it shoots over by only two percent.
+
+00:15:02.440 --> 00:15:04.280
+Our contract is a bit more careful.
+
+00:15:05.030 --> 00:15:06.429
+It asks two questions.
+
+00:15:07.193 --> 00:15:08.849
+Would the output be over the limit?
+
+00:15:09.603 --> 00:15:12.719
+And does the error push further in the same direction?
+
+00:15:13.565 --> 00:15:15.999
+Only if both are true, the accountant stops.
+
+00:15:17.006 --> 00:15:20.038
+If the error already pulls back, counting is welcome,
+
+00:15:20.478 --> 00:15:22.498
+because it helps to get out of the limit.
+
+00:15:23.067 --> 00:15:24.983
+And the order matters, too.
+
+00:15:25.797 --> 00:15:28.727
+First update the integrator, and then use it.
+
+00:15:29.267 --> 00:15:30.607
+Or the other way round?
+
+00:15:31.689 --> 00:15:34.749
+Both are possible, both work, and they're not the same.
+
+00:15:35.257 --> 00:15:37.826
+The contract says which one, line by line.
+
+00:15:38.448 --> 00:15:39.949
+A twin has the same habits.
+
+00:15:40.669 --> 00:15:44.528
+What the order does to the mathematics, that's derivation D six.
+
+00:15:45.133 --> 00:15:47.233
+You may ask why the contract is so fussy.
+
+00:15:47.963 --> 00:15:50.943
+Why not just write, a good rate controller, please?
+
+00:15:52.063 --> 00:15:54.463
+Because then there are a hundred correct answers,
+
+00:15:55.083 --> 00:15:57.403
+and you cannot compare any of them with the model.
+
+00:15:58.137 --> 00:16:02.277
+So the D part looks at the measurement, the I part stops at the limit,
+
+00:16:02.657 --> 00:16:04.277
+and the order is written down.
+
+00:16:06.287 --> 00:16:07.887
+Back to the clock in the desert.
+
+00:16:08.611 --> 00:16:11.868
+For that, we have to look at how a computer writes a number.
+
+00:16:12.451 --> 00:16:14.601
+You have a ruler, but a strange one.
+
+00:16:15.140 --> 00:16:16.980
+It has a fixed number of marks.
+
+00:16:17.644 --> 00:16:20.224
+Near zero, the marks are close together.
+
+00:16:20.927 --> 00:16:23.564
+The further you go, the wider the gaps get.
+
+00:16:24.206 --> 00:16:26.246
+There are two common rulers.
+
+00:16:27.020 --> 00:16:28.620
+The large one is called double.
+
+00:16:29.277 --> 00:16:32.485
+It has fifty three bits, and that's about sixteen digits.
+
+00:16:33.077 --> 00:16:34.433
+Python always uses it.
+
+00:16:34.847 --> 00:16:36.388
+The small one is called float.
+
+00:16:36.887 --> 00:16:40.012
+It has twenty four bits, and that's about seven digits.
+
+00:16:40.843 --> 00:16:41.523
+Seven digits.
+
+00:16:42.333 --> 00:16:44.213
+That sounds like a lot.
+
+00:16:44.883 --> 00:16:46.656
+No sensor in the drone is that good.
+
+00:16:47.393 --> 00:16:49.153
+So where's the problem?
+
+00:16:52.253 --> 00:16:57.233
+Small chips are often fast only with the small ruler, so people use it,
+
+00:16:57.273 --> 00:16:59.053
+and most of the time, it's fine.
+
+00:16:59.622 --> 00:17:01.033
+The problem isn't one number.
+
+00:17:01.672 --> 00:17:05.606
+The problem is when you add something tiny to something large.
+
+00:17:06.327 --> 00:17:09.087
+A thousand times in a second, for hours.
+
+00:17:09.807 --> 00:17:10.747
+Let's build a clock.
+
+00:17:11.257 --> 00:17:15.725
+It starts at zero, and in each step, it adds one millisecond.
+
+00:17:16.506 --> 00:17:18.006
+We write the time as a float.
+
+00:17:18.566 --> 00:17:22.386
+That's a clock that a beginner would write, and it's two lines of code.
+
+00:17:22.898 --> 00:17:23.655
+We let it run.
+
+00:17:24.187 --> 00:17:26.687
+After one hour, it's more than a minute slow.
+
+00:17:27.396 --> 00:17:28.656
+Nothing is broken.
+
+00:17:29.364 --> 00:17:32.596
+In each step, the new time falls between two marks,
+
+00:17:32.536 --> 00:17:34.777
+so it's rounded to the next mark.
+
+00:17:35.284 --> 00:17:37.558
+And it's always rounded in the same direction.
+
+00:17:38.351 --> 00:17:42.611
+A small error that always has the same sign is the worst kind of error.
+
+00:17:43.273 --> 00:17:45.693
+After five hours, it's suddenly fast.
+
+00:17:46.203 --> 00:17:49.040
+The gaps have become wider, and now it's rounded up.
+
+00:17:49.463 --> 00:17:52.761
+And after about seven hours, the most beautiful thing happens.
+
+00:17:53.343 --> 00:17:53.934
+It stops.
+
+00:17:54.703 --> 00:17:55.723
+Why does it stop?
+
+00:17:56.533 --> 00:18:01.605
+The program still runs, and it still adds one millisecond, each time.
+
+00:18:02.183 --> 00:18:05.948
+How can a clock stand still while you're adding time to it?
+
+00:18:08.933 --> 00:18:11.873
+Because the gap to the next mark is now four milliseconds.
+
+00:18:12.443 --> 00:18:15.488
+You add one, and the nearest mark is the old one.
+
+00:18:15.943 --> 00:18:17.761
+So the result is the same as before.
+
+00:18:18.420 --> 00:18:19.321
+And the next time, too.
+
+00:18:19.950 --> 00:18:20.378
+For ever.
+
+00:18:20.950 --> 00:18:21.970
+It has a nice name.
+
+00:18:22.510 --> 00:18:23.945
+It's called absorption.
+
+00:18:24.428 --> 00:18:26.665
+The large number swallows the small one.
+
+00:18:27.200 --> 00:18:29.480
+Imagine your controller uses this clock.
+
+00:18:30.140 --> 00:18:34.319
+It takes the time now, minus the time before, and gets the time step.
+
+00:18:34.878 --> 00:18:36.660
+For seven hours, everything works.
+
+00:18:37.247 --> 00:18:38.526
+Then the time step is zero.
+
+00:18:39.207 --> 00:18:40.447
+And you divide by it.
+
+00:18:40.992 --> 00:18:42.827
+You see why we check the time step at the door.
+
+00:18:43.587 --> 00:18:45.227
+So how do you build a clock?
+
+00:18:46.037 --> 00:18:46.676
+You count.
+
+00:18:47.117 --> 00:18:49.536
+Use a whole number, and add one in each step.
+
+00:18:49.947 --> 00:18:51.774
+Whole numbers have no gaps.
+
+00:18:52.311 --> 00:18:54.631
+They're exact, up to the last one that fits.
+
+00:18:55.311 --> 00:18:56.651
+One, two, three.
+
+00:18:57.559 --> 00:19:02.099
+After a day, that's eighty six million, and the next step still counts.
+
+00:19:02.903 --> 00:19:03.403
+But wait.
+
+00:19:03.973 --> 00:19:06.762
+The system in the desert did count in whole numbers.
+
+00:19:07.374 --> 00:19:09.414
+It counted tenths of a second.
+
+00:19:09.933 --> 00:19:11.031
+So why did it go wrong?
+
+00:19:14.160 --> 00:19:16.320
+Because at the end, somebody needs seconds.
+
+00:19:16.956 --> 00:19:19.756
+So the count was multiplied by zero point one.
+
+00:19:20.476 --> 00:19:24.076
+And one tenth is, for a computer, what one third is for us.
+
+00:19:24.932 --> 00:19:28.612
+Zero point three, three, three, and it never ends.
+
+00:19:29.362 --> 00:19:31.382
+It was cut off after twenty four bits.
+
+00:19:31.981 --> 00:19:34.742
+The count was right, and the translation was wrong.
+
+00:19:35.333 --> 00:19:38.193
+And the larger the count, the larger the error.
+
+00:19:38.979 --> 00:19:40.799
+In a short test, you don't see it.
+
+00:19:41.423 --> 00:19:44.823
+After eight hours, the window in the sky had moved by a fifth.
+
+00:19:45.437 --> 00:19:47.577
+After one hundred hours, it was deadly.
+
+00:19:48.198 --> 00:19:50.438
+It would have helped to switch it off and on again.
+
+00:19:50.994 --> 00:19:53.878
+But the warning only said, very long run times.
+
+00:19:54.784 --> 00:19:56.704
+It didn't say how long.
+
+00:19:57.373 --> 00:19:59.173
+So take two lessons from that.
+
+00:19:59.563 --> 00:20:00.942
+Count in whole numbers.
+
+00:20:01.648 --> 00:20:04.782
+And when you need a time step, subtract the two counts first,
+
+00:20:05.022 --> 00:20:07.362
+and translate only the small difference.
+
+00:20:08.108 --> 00:20:12.107
+Then the error stays small as well, however long you've been flying.
+
+00:20:12.720 --> 00:20:15.080
+Small numbers have another side, too.
+
+00:20:15.930 --> 00:20:20.050
+In a drone, the quaternion is multiplied a thousand times in a second,
+
+00:20:20.390 --> 00:20:23.410
+and each time, its length changes by a tiny bit.
+
+00:20:24.112 --> 00:20:25.272
+So you normalise it.
+
+00:20:26.080 --> 00:20:29.420
+That needs a square root, and on some chips, that's slow.
+
+00:20:30.627 --> 00:20:32.607
+There's a pretty trick without a root.
+
+00:20:33.150 --> 00:20:35.231
+You'll find it in derivation D five.
+
+00:20:36.221 --> 00:20:38.261
+A float has about seven digits.
+
+00:20:39.214 --> 00:20:42.674
+If you add something tiny to something large, it can disappear.
+
+00:20:43.521 --> 00:20:47.721
+So count time in whole numbers, and test as long as you want to fly.
+
+00:20:49.754 --> 00:20:50.954
+Now you've written it.
+
+00:20:51.614 --> 00:20:53.538
+It compiles, and it runs.
+
+00:20:54.304 --> 00:20:57.111
+How do you find out if it does the same as the model?
+
+00:20:57.974 --> 00:20:59.989
+You could read the code very carefully.
+
+00:21:00.724 --> 00:21:03.489
+But the one who wrote the mistake usually reads over it.
+
+00:21:04.174 --> 00:21:06.054
+So we let them run side by side.
+
+00:21:06.494 --> 00:21:10.203
+We take thousands of inputs, and we give the same ones to both.
+
+00:21:10.654 --> 00:21:12.428
+To the model, and to the C code.
+
+00:21:13.114 --> 00:21:15.694
+And then we compare each number that comes out.
+
+00:21:16.394 --> 00:21:18.001
+That's called back to back testing.
+
+00:21:18.897 --> 00:21:20.357
+Which inputs would you take?
+
+00:21:21.647 --> 00:21:24.587
+Beautiful, normal ones, from a calm flight?
+
+00:21:27.620 --> 00:21:28.160
+Those too.
+
+00:21:29.120 --> 00:21:31.460
+But mistakes live at the edges.
+
+00:21:32.370 --> 00:21:36.506
+So you take a long flight, in which the motor goes into its limit and out again.
+
+00:21:37.040 --> 00:21:40.180
+You take accelerometer readings that the doorkeeper refuses.
+
+00:21:40.845 --> 00:21:42.521
+And then the whole box of nonsense.
+
+00:21:43.086 --> 00:21:47.606
+Nan, infinity, a time step of zero, a quaternion without a length.
+
+00:21:48.310 --> 00:21:49.730
+You run it, and you compare.
+
+00:21:50.590 --> 00:21:52.930
+In the fifteenth digit, they're different.
+
+00:21:53.660 --> 00:21:54.472
+Is that a mistake?
+
+00:21:57.574 --> 00:21:58.514
+Not necessarily.
+
+00:21:59.324 --> 00:22:00.944
+You've learned it at school.
+
+00:22:01.664 --> 00:22:04.983
+It doesn't matter in which order you multiply three numbers.
+
+00:22:05.754 --> 00:22:09.934
+For a computer, it does matter, because it rounds after each step.
+
+00:22:10.474 --> 00:22:13.869
+The translator of your program may also change the order.
+
+00:22:14.614 --> 00:22:18.174
+And two libraries may calculate a sine in different ways.
+
+00:22:18.807 --> 00:22:20.747
+So you need a tolerance.
+
+00:22:21.787 --> 00:22:24.507
+A line, and what's below it, is rounding.
+
+00:22:25.003 --> 00:22:26.511
+What's above it, is a mistake.
+
+00:22:27.253 --> 00:22:29.153
+And where do you draw this line?
+
+00:22:30.123 --> 00:22:31.483
+That's not a matter of taste.
+
+00:22:32.003 --> 00:22:35.650
+We've tried it out with a small controller and two thousand inputs.
+
+00:22:36.287 --> 00:22:40.067
+First, we changed only the order of one multiplication.
+
+00:22:40.607 --> 00:22:44.851
+The difference is a one, at the sixteenth place behind the point.
+
+00:22:45.581 --> 00:22:46.851
+That's harmless rounding.
+
+00:22:47.621 --> 00:22:50.281
+Then we calculated the whole thing in float.
+
+00:22:50.991 --> 00:22:52.964
+The difference is at the seventh place.
+
+00:22:53.635 --> 00:22:57.504
+Between these two worlds lies a factor of more than a billion.
+
+00:22:58.324 --> 00:23:00.144
+Where do you put the line?
+
+00:23:03.207 --> 00:23:05.427
+In the empty space between them.
+
+00:23:06.137 --> 00:23:08.505
+Our grader takes the ninth place.
+
+00:23:09.546 --> 00:23:14.226
+If you put the line too low, you chase ghosts, each time you use another computer.
+
+00:23:14.726 --> 00:23:19.566
+If you put it too high, a real mistake walks through, and all your lights are green.
+
+00:23:20.154 --> 00:23:23.174
+But there's one case in which you accept nothing.
+
+00:23:23.723 --> 00:23:27.774
+The same C code, the same input, on the same computer, twice.
+
+00:23:28.583 --> 00:23:31.783
+That must be equal, to the last bit.
+
+00:23:32.428 --> 00:23:34.163
+If it isn't, there's a secret in there.
+
+00:23:34.964 --> 00:23:39.484
+A static variable, or some memory that nobody has filled.
+
+00:23:40.194 --> 00:23:42.794
+A word about the translator, the compiler.
+
+00:23:43.384 --> 00:23:45.277
+It wants to make your program fast.
+
+00:23:46.044 --> 00:23:48.124
+There's a switch that's called fast math.
+
+00:23:48.724 --> 00:23:49.880
+It sounds tempting.
+
+00:23:50.429 --> 00:23:54.996
+But one of the things that it says is, I may assume that there is no nan.
+
+00:23:55.779 --> 00:23:58.519
+So the compiler may throw away your guard at the door.
+
+00:23:59.379 --> 00:24:00.214
+We've tried it.
+
+00:24:00.909 --> 00:24:06.229
+With this switch, the guard looks at a nan, and says, that's a fine number, come in.
+
+00:24:06.900 --> 00:24:08.840
+And there's a much better switch.
+
+00:24:09.608 --> 00:24:11.208
+Show me all warnings.
+
+00:24:12.009 --> 00:24:17.029
+The tenth rule of Holzmann says, from the first day on, with all warnings,
+
+00:24:17.069 --> 00:24:19.189
+and not a single one may be left.
+
+00:24:19.872 --> 00:24:21.332
+Our grader does the same.
+
+00:24:22.135 --> 00:24:23.955
+A warning counts as a mistake.
+
+00:24:24.574 --> 00:24:27.254
+What do you do with these tests when they're all green?
+
+00:24:28.144 --> 00:24:29.513
+You keep them, for ever.
+
+00:24:30.154 --> 00:24:34.674
+At Ladee, all the small tests stayed, and they ran again after each change.
+
+00:24:35.334 --> 00:24:38.474
+Then the code went onto a processor like the one in the probe,
+
+00:24:38.674 --> 00:24:40.994
+and later onto the real flight electronics.
+
+00:24:41.576 --> 00:24:43.816
+Each time, they found other things.
+
+00:24:44.750 --> 00:24:48.030
+The same inputs for both, also the ugly ones.
+
+00:24:48.683 --> 00:24:50.743
+A tolerance between rounding and mistakes.
+
+00:24:51.280 --> 00:24:53.471
+And no difference at all, if you run it twice.
+
+00:24:55.607 --> 00:24:56.927
+Let's look back.
+
+00:24:57.647 --> 00:25:00.407
+The Python model says what we want.
+
+00:25:01.077 --> 00:25:03.308
+The C code is its twin that can fly.
+
+00:25:03.957 --> 00:25:08.243
+And the contract between them says each detail, also what happens on a bad day.
+
+00:25:08.912 --> 00:25:10.332
+Flight code is boring.
+
+00:25:11.353 --> 00:25:13.313
+All memory is there before the start.
+
+00:25:13.877 --> 00:25:17.217
+Nothing calls itself, each loop ends, nothing is secret,
+
+00:25:17.537 --> 00:25:19.337
+and everybody says if it worked.
+
+00:25:20.033 --> 00:25:23.433
+Nonsense is stopped at the door, because a limiter doesn't stop it.
+
+00:25:24.005 --> 00:25:25.953
+The D part looks at the measurement.
+
+00:25:26.413 --> 00:25:29.313
+The I part stops when the motor is at its limit.
+
+00:25:29.773 --> 00:25:31.933
+Numbers have gaps, and the gaps grow.
+
+00:25:32.573 --> 00:25:34.117
+Count time in whole numbers.
+
+00:25:34.703 --> 00:25:38.034
+And compare the twins, with a line between rounding and mistakes.
+
+00:25:38.747 --> 00:25:39.867
+Now it's your turn.
+
+00:25:40.647 --> 00:25:43.807
+Read the contract first, slowly, like a contract.
+
+00:25:44.499 --> 00:25:47.639
+Then write the functions, one after the other.
+
+00:25:48.427 --> 00:25:52.167
+And on paper, there are the derivations D five and D six.
+
+00:25:52.820 --> 00:25:55.640
+One question is left, and it's the largest one.
+
+00:25:56.295 --> 00:25:58.860
+You've tested the model, and you've tested the twin.
+
+00:25:59.640 --> 00:26:02.520
+A hundred flights in the simulator, and not one crash.
+
+00:26:03.179 --> 00:26:05.220
+Can you now promise that the drone is safe?
+
+00:26:06.209 --> 00:26:09.029
+How sure can you be after a hundred good flights?
+
+00:26:10.119 --> 00:26:13.813
+The answer is a bit of a shock, and it's the last lecture of this course.
