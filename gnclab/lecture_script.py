@@ -73,7 +73,7 @@ def load_script(path) -> Script:
 
         def bad(why):
             return ValueError(f"{path}:{no}: {why}: {line[:60]!r}")
-        if m := re.fullmatch(r"# ([mh]\d\d\.L\d) (.+)", line):
+        if m := re.fullmatch(r"# ([mht]\d\d\.L\d) (.+)", line):
             head = m.groups()
         elif line.startswith("## "):
             parts = [p.strip() for p in line[3:].split("|", 1)]

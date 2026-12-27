@@ -60,7 +60,7 @@ def test_a_passage_is_cut_in_the_pauses():
 def test_no_symbol_is_left_to_the_dictionary():
     """In every script, single letters go through the letter table (except the words "a" and "I")."""
     import re
-    for f in sorted((repo_root() / "lectures").glob("[mh][0-9][0-9]/*.script.md")):
+    for f in sorted((repo_root() / "lectures").glob("[mht][0-9][0-9]/*.script.md")):
         for b in narrate.load_script(f).blocks:
             left = re.findall(r"(?<![\w'])[b-hj-zB-HJ-Z](?![\w'])", narrate.spoken_text(b.text))
             assert not left, (f.name, b.id, left)
