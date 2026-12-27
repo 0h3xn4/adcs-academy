@@ -4,7 +4,7 @@ Usage: python clipchk.py mNN/LN@<seconds> [...]
 Cuts the say block nearest to <seconds> from <SC>/lectures_v4/mNN/LN.mp4,
 transcribes it with faster-whisper small.en and prints the written text, the
 text as sent to the voice (respellings applied) and what was heard.
-<SC> is $GNCLAB_SC, or the folder above this script's folder.
+<SC> is $ADCS_ACADEMY_SC, or the folder above this script's folder.
 """
 import json
 import os
@@ -14,10 +14,10 @@ from pathlib import Path
 
 REPO = Path("/home/user/adcs-academy")
 sys.path.insert(0, str(REPO))
-from gnclab.lecture_anim import phonon_text  # noqa: E402
+from adcs_academy.lecture_anim import phonon_text  # noqa: E402
 from faster_whisper import WhisperModel  # noqa: E402
 
-SC = Path(os.environ.get("GNCLAB_SC", Path(__file__).resolve().parent.parent))
+SC = Path(os.environ.get("ADCS_ACADEMY_SC", Path(__file__).resolve().parent.parent))
 V = SC / "lectures_v4"
 WAV = SC / "resp" / "c.wav"
 m = WhisperModel("small.en", device="cpu", compute_type="int8", download_root=str(REPO / "lectures/build/whisper"))

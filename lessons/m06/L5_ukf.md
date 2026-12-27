@@ -1,6 +1,6 @@
 # M06 · L5 — Unscented Kalman filter
 
-**Read:** ~10 min · **Work:** 2 h · **Grader:** `gnclab check m06.L5`
+**Read:** ~10 min · **Work:** 2 h · **Grader:** `adcs-academy check m06.L5`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m06.L5")   # recall first: the answer and the reason come after
 ```
 
@@ -63,7 +63,7 @@ Cholesky factor and the order above, so the grader can compare your points
 one by one.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.ut-weights")   # quick check: the answer and the reason come after
 ```
 
@@ -90,7 +90,7 @@ Test your UT on cases with an exact answer:
   choices. For a scalar $x$ and $y = x^2$, D8 tells you which.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m06.ut-moments")   # quick check: the answer and the reason come after
 ```
 
@@ -136,7 +136,7 @@ Implement the **Lesson 5** functions: `sigma_points`,
 `unscented_transform`, `ukf_update`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m06.L5")
 ```
 
@@ -148,7 +148,7 @@ L1 and L5 functions do the work.
 ```python
 %matplotlib inline
 import numpy as np
-from gnclab.viz_m06 import plot_nees
+from adcs_academy.viz_m06 import plot_nees
 from workspace import m06_nav as nav
 
 rng = np.random.default_rng(5)
@@ -188,7 +188,7 @@ $y$ as a function of `s`, `alpha`, `beta`, `kappa`. Compare it with the
 exact value $2s^4$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m06.D8", "...")   # symbols: s, alpha, beta, kappa
 ```
 
@@ -196,14 +196,14 @@ derive("m06.D8", "...")   # symbols: s, alpha, beta, kappa
 
 ## Drill it
 
-`gnclab drill m06.L5` in a terminal. Then the module is ready for
-`gnclab next`, which leads you to the project, the drone lab and the exam.
+`adcs-academy drill m06.L5` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project, the drone lab and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m06.L5`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m06.L5`.
 
 1. Why is the UT mean of $\mathbf x^TM\mathbf x$ exact, and the EKF
    prediction not?
@@ -211,7 +211,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L5`.
 3. Give one situation where you would still choose the EKF.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m06.L5`. It comes back at your next review.
+Write it down with `adcs-academy reflect m06.L5`. It comes back at your next review.
 
 ## Go deeper (optional)
 

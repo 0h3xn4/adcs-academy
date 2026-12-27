@@ -20,7 +20,7 @@ if ! command -v dvisvgm >/dev/null || ! command -v pdftoppm >/dev/null; then
 fi
 
 echo "== 2. Python environment for rendering (pinned to the versions of the first renders)"
-V=/home/user/.venv-gnclab
+V=/home/user/.venv-adcs-academy
 [ -x $V/bin/python ] || python3 -m venv $V
 $V/bin/pip install -q -c "$P/constraints-lectures.txt" -e "$REPO[lectures]"
 $V/bin/pip install -q -c "$P/constraints-lectures.txt" --only-binary=:all: "av>=15,<19"
@@ -72,5 +72,5 @@ cp "$P/clipchk.py" "$P/respell_test.py" "$SC/resp/"
 
 echo "== 7. Smoke test"
 cd "$REPO"
-GNCLAB_PROGRESS_DIR=$SC/prog_agents $V/bin/python -c "import manim, faster_whisper, gnclab.lecture_anim as la; print('manim', manim.__version__, '| phonon_text:', la.phonon_text('The cosine of A B N.'))"
-echo "setup done. GNCLAB_SC=$SC"
+ADCS_ACADEMY_PROGRESS_DIR=$SC/prog_agents $V/bin/python -c "import manim, faster_whisper, adcs_academy.lecture_anim as la; print('manim', manim.__version__, '| phonon_text:', la.phonon_text('The cosine of A B N.'))"
+echo "setup done. ADCS_ACADEMY_SC=$SC"

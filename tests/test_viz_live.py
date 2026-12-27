@@ -23,9 +23,9 @@ matplotlib.use("Agg")
 import ipywidgets  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
-from gnclab import viz, viz_m02, viz_m05, viz_m06  # noqa: E402
+from adcs_academy import viz, viz_m02, viz_m05, viz_m06  # noqa: E402
 
-VIZ_MODULES = ["gnclab.viz"] + [f"gnclab.viz_m{k:02d}" for k in range(2, 11)]
+VIZ_MODULES = ["adcs_academy.viz"] + [f"adcs_academy.viz_m{k:02d}" for k in range(2, 11)]
 REDRAW_BUDGET_S = 1.5
 
 

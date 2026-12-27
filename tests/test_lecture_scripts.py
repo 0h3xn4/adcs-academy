@@ -8,9 +8,9 @@ import subprocess
 
 import pytest
 
-from gnclab import narration
-from gnclab.lecture_script import Block, load_script
-from gnclab.paths import repo_root
+from adcs_academy import narration
+from adcs_academy.lecture_script import Block, load_script
+from adcs_academy.paths import repo_root
 
 SCRIPTS = sorted((repo_root() / "lectures").glob("[mh][0-9][0-9]/L*.script.md"))
 ids = [f"{p.parent.name}.{p.name.split('_')[0]}" for p in SCRIPTS]
@@ -214,7 +214,7 @@ def test_changed_text_needs_new_audio(tmp_path, monkeypatch):
     e = {"file": "a.1.ogg", "source": "copy", "said": "x", "words": [[0, 1], [1, 2]], "seconds": 2}
     (d / "narration.json").write_text(json.dumps({"blocks": {
         "a.1": {**e, "sha": narration.text_sha("first  text")}, "a.2": {**e, "sha": narration.text_sha("old text")}}}))
-    monkeypatch.setenv("GNCLAB_VOICE_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_VOICE_DIR", str(tmp_path))
     n = narration.Narration(load_script(f), draft=False)
     assert n.missing() == ["a.2"]
     with pytest.raises(RuntimeError, match="no audio for this text"):

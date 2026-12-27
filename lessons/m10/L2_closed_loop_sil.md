@@ -1,6 +1,6 @@
 # M10 · L2 — Closed-loop software-in-the-loop
 
-**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `gnclab check m10.L2`
+**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `adcs-academy check m10.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m10.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -88,7 +88,7 @@ attitude controller gives yaw less priority than roll and pitch
 (`MC_YAW_WEIGHT`) (PX4 Parameter Reference).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.cascade")   # quick check: the answer and the reason come after
 ```
 
@@ -119,7 +119,7 @@ alternatives are a model with rotor drag (Martin & Sarras 2016) or a
 Kalman filter (Module 6).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.specific-force")   # quick check: the answer and the reason come after
 ```
 
@@ -148,7 +148,7 @@ That is acceptable for a short hover, not for a long flight
 function with it to 1e-9.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.cf")   # quick check: the answer and the reason come after
 ```
 
@@ -184,7 +184,7 @@ $k = 0.05$:
 
 ```python
 %matplotlib inline
-from gnclab.viz_m10 import complementary_filter_bode
+from adcs_academy.viz_m10 import complementary_filter_bode
 complementary_filter_bode(k=0.003, rate=250)
 ```
 
@@ -198,7 +198,7 @@ Implement the **Lesson 2** functions: `allocate`, `position_controller`,
 tune your gains inside `run_sil`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m10.L2")
 ```
 
@@ -244,7 +244,7 @@ gain $k$ per step, step $\Delta t$. Give the steady-state tilt error
 (small angles, right after the correction).
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m10.D3", "...")   # symbols: g, delta, kp
 derive("m10.D4", "...")   # symbols: k, b, dt
 ```
@@ -253,13 +253,13 @@ derive("m10.D4", "...")   # symbols: k, b, dt
 
 ## Drill it
 
-`gnclab drill m10.L2` in a terminal.
+`adcs-academy drill m10.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m10.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m10.L2`.
 
 1. Your SIL passes, but the controller reads `scenario["plant"]["m"]`.
    What is wrong?
@@ -268,7 +268,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L2`.
 3. You double the filter gain $k$. Which error grows, and which shrinks?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m10.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m10.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -5,7 +5,7 @@ import json
 
 
 def _log(tmp_path, *events):
-    from gnclab import state
+    from adcs_academy import state
     state._log_path().parent.mkdir(parents=True, exist_ok=True)
     with state._log_path().open("a") as fh:
         for e in events:
@@ -13,8 +13,8 @@ def _log(tmp_path, *events):
 
 
 def test_minutes_count_drills_and_exams_from_monday(monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import goal
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import goal
     day = dt.date(2026, 12, 17)                       # a Thursday
     t = lambda d: f"{d.isoformat()}T10:00:00+01:00"   # noqa: E731
     _log(tmp_path,
@@ -28,8 +28,8 @@ def test_minutes_count_drills_and_exams_from_monday(monkeypatch, tmp_path):
 
 
 def test_set_show_and_remove_the_goal(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import cli, goal, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import cli, goal, state
     assert "Set a weekly goal" in goal.text()
     assert cli.main(["goal", "90"]) == 0
     assert state.load()["goal"]["minutes_per_week"] == 90
@@ -40,8 +40,8 @@ def test_set_show_and_remove_the_goal(monkeypatch, tmp_path, capsys):
 
 
 def test_status_shows_the_goal_line_within_80_columns(monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import goal, progress
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import goal, progress
     goal.set_goal(150)
     text = progress.status_text(columns=80)
     line = next(ln for ln in text.splitlines() if ln.startswith("This week:"))

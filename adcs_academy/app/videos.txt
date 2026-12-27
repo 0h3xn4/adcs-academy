@@ -1,0 +1,2309 @@
+# The videos in videos/. For each one: length (seconds), size (bytes), git blob of
+# the video and hash of the script that it was made from; then its chapters and its
+# sources with their times. Written by lectures/pipeline/add_video.py.
+
+h01.L1 1489.6 28237028 70e9bce1bf81344926638de1f9f339a168dcafcd fea76226af9dad913ffb430750ab17baef141194
+  chapter 0.0 Half a bar of chocolate
+  chapter 116.367 Why such a small one?
+  chapter 272.767 One long line
+  chapter 389.5 One board, five jobs
+  chapter 588.1 Four muscles and some blood
+  chapter 781.633 Three more senses
+  chapter 986.433 The wire to your hand
+  chapter 1099.2 Before you press buy
+  chapter 1309.967 From the desk to the air
+  chapter 1415.5 What stays
+  source 0.0 hardware guide, "Why a small whoop"
+  source 42.7 hardware guide, "Principle: you write the flight code, not the motor code"
+  source 59.1 hardware guide, "Status"
+  source 165.367 Grip et al. 2018, p. 4; JPL news, 19 April 2021
+  source 201.067 hardware guide, "Why a small whoop"; BetaFPV, Meteor75 Pro product page
+  source 216.767 hardware guide, "Bill of materials"
+  source 335.467 labs, Module 3, task 3
+  source 402.4 hardware guide, "Bill of materials"; ArduPilot docs, "GOKU F405 HD 1-2S 12A ELRS AIO V2"
+  source 420.1 STM32F405 datasheet, DS8626, §2 and §3.1
+  source 442.7 ICM-42688-P datasheet, DS-000347, highlights and §4.7
+  source 495.9 PX4 Guide, "Basic Concepts", ESCs & Motors
+  source 535.4 Betaflight docs, "DShot"; ArduPilot docs, "DShot ESCs"
+  source 557.1 Betaflight docs, "DShot"
+  source 588.1 GetFPV, "All About Multirotor Drone FPV Motors"
+  source 657.2 hardware guide, "Bill of materials"; BetaFPV, Meteor75 Pro product page
+  source 698.3 m07.L5; hardware guide, "Test stands before free flight"
+  source 795.033 M&C §5.1, p. 184; hardware guide, "Bill of materials"
+  source 817.133 M&C §4.5, p. 136
+  source 846.433 labs, Module 6, "Magnetometer"; M&C §4.5, p. 136
+  source 865.633 hardware guide, "Bill of materials"; ST VL53L0X datasheet, DS11555, p. 1
+  source 906.633 PX4 Guide, "Optical Flow"
+  source 953.233 Matek 3901-L0X product page
+  source 999.433 hardware guide, "Bill of materials"; labs, Module 7, "Safety rules"
+  source 1044.533 ExpressLRS docs, "Binding" and "Firmware Options"
+  source 1063.633 hardware guide, "Rules in Germany"; ExpressLRS docs, "Firmware Options"
+  source 1115.6 buying guide, "How reliable is this?"
+  source 1141.6 buying guide, "Before you order", point 1
+  source 1169.0 buying guide, "Before you order", point 3; hardware guide, "Bill of materials"
+  source 1184.3 buying guide, "Before you order", point 2; Matek 3901-L0X product page
+  source 1203.1 buying guide, "Before you order", points 4 and 8
+  source 1228.1 hardware guide, "When each part is needed"; buying guide, "Before you order", point 6
+  source 1246.4 hardware guide, "When each part is needed"
+  source 1252.7 hardware guide, "When each part is needed"; buying guide, "Before you order", point 9; Matek 3901-L0X product page
+  source 1309.967 hardware guide, "Test stands before free flight"
+  source 1359.767 Grip et al. 2018, §VIII, p. 14
+
+h01.L2 1364.233 25971236 1bcba49bdbf3594c2bd78b58fe547e53a49bb859 aeb2bcdc8a9ca5b9493b29db7cff734678615d00
+  chapter 0.0 One moment
+  chapter 119.667 Three walls
+  chapter 213.833 The strongest part of the drone
+  chapter 409.167 When do the propellers come off?
+  chapter 568.733 The switch, and what it cannot do
+  chapter 721.433 When nobody has time to react
+  chapter 894.2 A room, a string, and a blanket
+  chapter 1034.967 What does the law say?
+  chapter 1178.2 One page
+  chapter 1294.633 What stays
+  source 0.0 Crahay et al. 2021, BMJ Case Reports 14(3), e238316
+  source 63.7 hardware guide, "Why a small whoop"
+  source 185.667 labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"
+  source 242.733 MIT EHS, "Lithium Battery Safety Guidance", pp. 8–9
+  source 272.033 MIT EHS, "Lithium Battery Safety Guidance", pp. 5, 6, 8
+  source 291.033 MIT EHS, "Lithium Battery Safety Guidance", p. 5
+  source 307.633 MIT EHS, "Lithium Battery Safety Guidance", p. 6; labs, Module 7, "Safety rules"
+  source 329.233 buying guide, "Before you order", point 8; MIT EHS, "Lithium Battery Safety Guidance", p. 6
+  source 359.533 MIT EHS, "Lithium Battery Safety Guidance", p. 7
+  source 379.133 MIT EHS, "Lithium Battery Safety Guidance", p. 11
+  source 393.533 MIT EHS, "Lithium Battery Safety Guidance", pp. 5–7
+  source 441.167 University of Florida IFAS, AE560
+  source 485.167 hardware guide, "Test stands before free flight"; Betaflight docs, "Motors Tab"
+  source 523.367 hardware guide, "Test stands before free flight"; labs, Module 7, "Safety rules"
+  source 534.067 hardware guide, "Rules and safety"; Crahay et al. 2021, BMJ Case Reports 14(3), e238316
+  source 591.633 PX4 Guide, "Safety Configuration", Kill Switch
+  source 629.833 labs, Module 7, "Safety rules"
+  source 678.833 labs, Module 7, "Safety rules"; hardware guide, "Rules and safety"
+  source 692.433 labs, Module 10, "Safety rules"
+  source 739.033 PX4 Guide, "Safety Configuration", Failsafes
+  source 821.233 labs, Module 9, "Safety rules"; labs, Module 10, "Safety rules"
+  source 842.433 labs, Module 9, "Safety rules"
+  source 909.4 hardware guide, "Test stands before free flight"
+  source 953.0 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 1034.967 hardware guide, "Rules and safety"
+  source 1048.767 LBA, "UAS-Betreiberregistrierung"
+  source 1076.067 buying guide, "Rules in Germany"; LBA, "UAS-Betreiberregistrierung"
+  source 1093.867 § 43 (2) LuftVG; buying guide, "Rules in Germany"
+  source 1114.867 EASA FAQ, "I build my own drones"
+  source 1131.967 Transpordiamet (Estonian Transport Administration), drone FAQ; buying guide, "Rules in Germany"
+  source 1217.4 labs, Module 7, "Stage 0"
+
+h01.L3 1383.7 24978479 aa4a335e24c50906816103912171303e1beb0d5b 11a69d8153e725884c882e2e02da9277ccd92178
+  chapter 0.0 A phone on the table
+  chapter 123.7 Why the time matters
+  chapter 229.633 Is anybody there?
+  chapter 330.267 Asking for a name
+  chapter 467.4 How would you like it?
+  chapter 601.333 The bell at the door
+  chapter 733.633 A letter that cannot lie
+  chapter 905.467 Which way is forward?
+  chapter 1037.133 Ten quiet minutes
+  chapter 1173.267 What a sensor says when nothing happens
+  chapter 1312.4 What stays
+  source 0.0 Kok et al. 2017, §1.2, pp. 6–7, Fig. 1.6
+  source 47.0 labs, Module 3, "Why this lab"
+  source 70.233 labs, Module 3, "Safety"
+  source 85.633 labs, Module 3, "Rules"
+  source 106.5 labs, Module 3, "Acceptance criteria"
+  source 156.8 Kok et al. 2017, §3.5, p. 26, Eq. (3.57)
+  source 229.633 labs, Module 3, task 1
+  source 286.333 STM32F405 datasheet, DS8626, §3.13; ArduPilot docs, "GOKU F405 HD 1-2S 12A ELRS AIO V2"
+  source 330.267 labs, Module 3, task 2
+  source 391.367 labs, Module 3, task 2; ICM-42688-P datasheet, DS-000347, §14
+  source 467.4 labs, Module 3, task 3
+  source 480.4 ICM-42688-P datasheet, DS-000347, §5.6
+  source 490.4 ICM-42688-P datasheet, DS-000347, highlights
+  source 624.633 labs, Module 3, tasks 3 and 4
+  source 661.733 labs, Module 3, task 4
+  source 702.033 labs, Module 3, task 4; STM32F405 datasheet, DS8626, §2
+  source 767.333 labs, Module 3, task 5
+  source 871.833 labs, Module 3, task 6
+  source 905.467 labs, Module 3, task 7
+  source 913.567 ICM-42688-P datasheet, DS-000347, pinout and axes drawing; labs, Module 3, task 7
+  source 979.067 Kok et al. 2017, §2.3, p. 10, Eq. (2.3)
+  source 1037.133 labs, Module 3, task 8
+  source 1048.533 labs, Module 3, task 8 and "Acceptance criteria"
+  source 1111.033 labs, Module 3, task 8; ICM-42688-P datasheet, DS-000347, §4.10
+  source 1173.267 labs, Module 3, task 9
+  source 1186.167 Kok et al. 2017, §2.4, p. 12, Example 2.3
+  source 1201.667 ICM-42688-P datasheet, DS-000347, §3.1, Table 1
+  source 1249.067 labs, Module 3, "Acceptance criteria"; Vallado, 4th ed., p. 141, Eq. (3-12)
+
+h01.L4 1286.0 23689255 4fb0a8c52f444f31ed4cadb7cc7d5e1ff750e97b 36ccb2d1793f79fa0c34569396af1a0cf41ec229
+  chapter 0.0 A balloon with a telescope
+  chapter 110.033 Two errors in one line
+  chapter 234.467 Ask the neighbour
+  chapter 371.533 Down the hill, and up again
+  chapter 552.567 Three numbers from one curve
+  chapter 721.833 Test the ruler first
+  chapter 850.5 How to do nothing properly
+  chapter 980.933 How the curve can fool you
+  chapter 1112.0 How sure is the right side?
+  chapter 1222.4 What stays
+  source 0.0 Nirmal et al. 2016, §1, p. 1
+  source 43.1 Nirmal et al. 2016, §§3.2 and 3.4, pp. 3–5
+  source 57.867 labs, Module 4, "Why this lab"
+  source 95.533 labs, Module 4, "Acceptance criteria"
+  source 234.467 Malkin 2016, abstract and §1, pp. 1–2
+  source 268.467 labs, Module 4, "Background"; Malkin 2016, Eq. (6)
+  source 344.767 labs, Module 5, "Model"
+  source 403.733 ICM-42688-P datasheet, DS-000347, §3.1, Table 1
+  source 449.433 Wheeler et al. 2022, §II, pp. 3–4, Fig. 3
+  source 486.733 labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16)
+  source 539.333 labs, Module 4, "Background"
+  source 565.267 labs, Module 4, "Background" and task 7
+  source 593.667 labs, Module 4, "Review"
+  source 602.367 labs, Module 4, "Background" and "Review"
+  source 652.567 labs, Module 4, "Rules" and "Background"
+  source 721.833 labs, Module 4, task 1
+  source 795.333 labs, Module 4, "Rules"
+  source 812.833 labs, Module 4, "Background"; Wheeler et al. 2022, §II, Eq. (4)
+  source 850.5 labs, Module 4, task 2
+  source 866.9 labs, Module 4, task 2 and "Safety"
+  source 883.5 labs, Module 4, task 3
+  source 898.0 ICM-42688-P datasheet, DS-000347, comparison table
+  source 934.3 labs, Module 4, tasks 2 and 3; ICM-42688-P datasheet, DS-000347, §3.3.2, Table 4
+  source 949.3 labs, Module 4, tasks 4 and 5
+  source 968.1 labs, Module 4, tasks 2 to 5
+  source 980.933 Greenhall 1987, §II.B, p. 203
+  source 993.433 Greenhall 1987, §II.B, p. 203, item (iv)
+  source 1030.933 Greenhall 1987, §II.C, p. 203
+  source 1048.133 labs, Module 4, task 5; Greenhall 1987, §II.B, p. 203, item (ii)
+  source 1112.0 labs, Module 4, task 6
+  source 1155.3 labs, Module 4, task 6; Greenhall 1987, §II.A, p. 202, Eq. (5)
+  source 1174.8 labs, Module 4, task 6; Nirmal et al. 2016, §3.2, p. 4
+  source 1193.8 labs, Module 4, task 7
+  source 1210.0 labs, Module 4, tasks 6 and 7
+  source 1260.0 labs, Module 4
+
+h01.L5 1163.4 21860465 f590c8304b78b5ab11ba68ab319b6d0221dd8405 226c84bf65e0db0e8aed6c9bb04bf190fac21470
+  chapter 0.0 A painting that nobody can tell apart
+  chapter 110.033 A model isn't a copy
+  chapter 207.067 Two bricks, and maybe a third
+  chapter 356.8 How strong are the dice?
+  chapter 507.733 Twenty forgeries
+  chapter 644.933 The judge has a question
+  chapter 806.4 What the forgery doesn't show
+  chapter 944.167 What the filter takes from it
+  chapter 1094.8 What stays
+  source 39.6 labs, Module 5, "Why this lab"
+  source 61.367 labs, Module 5, "Safety" and "Data"
+  source 93.0 labs, Module 5, "Acceptance criteria"
+  source 177.233 Chen et al. 2018, §II.B, p. 3
+  source 218.967 M&C §4.7.1, p. 143, Eq. (4.31a)
+  source 232.867 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)
+  source 248.367 M&C §4.7.1, p. 143, Eq. (4.31b)
+  source 280.267 labs, Module 5, "Model"; Hu et al. 2026, §3, pp. 5–6, Eqs. (16)–(17)
+  source 299.567 Hu et al. 2026, §3, pp. 5–6, Eqs. (17)–(20)
+  source 342.767 labs, Module 5, "Model"
+  source 429.2 labs, Module 5, task 5
+  source 450.7 labs, Module 5, "Rules"
+  source 492.5 labs, Module 5, "Rules" and task 5
+  source 545.433 labs, Module 5, tasks 5 and 6
+  source 587.433 labs, Module 5, task 6
+  source 722.833 labs, Module 5, task 4
+  source 890.1 labs, Module 5, task 3
+  source 951.167 M&C §6.3, pp. 263–264; labs, Module 5, task 7
+  source 1000.267 labs, Module 5, task 7
+  source 1024.867 labs, Module 5, task 7 and "Acceptance criteria"
+  source 1131.9 labs, Module 5
+
+h01.L6 1150.5 21748916 4e301b26a66028c49a7fb6769e377a095f20ad9a 8986c8a7d8465a20bacb37e345f2829d8fc0e48d
+  chapter 0.0 The same letter, twice
+  chapter 96.067 The witness with a bad reputation
+  chapter 287.033 Think before you type
+  chapter 421.067 One room at a time
+  chapter 544.6 Three twins
+  chapter 698.9 The first time it's alive
+  chapter 834.9 One millisecond is a budget
+  chapter 989.867 When is it good enough?
+  chapter 1087.3 What stays
+  source 42.5 labs, Module 6, "Goal"
+  source 61.567 labs, Module 6, "Safety and setup"
+  source 80.333 labs, Module 6, "Acceptance criteria"
+  source 109.767 M&C §5.1, p. 184
+  source 152.267 M&C §11.1, p. 405
+  source 184.767 labs, Module 6, "Magnetometer"; M&C §4.5, p. 136
+  source 203.067 m06.L2; De Silva & Mann 2016, §2.1, p. 3
+  source 221.567 labs, Module 6, "Magnetometer"
+  source 251.767 buying guide, "Before you order", point 6
+  source 287.033 labs, Module 6, "Stage 1"
+  source 312.433 STM32F405 datasheet, DS8626, §2
+  source 448.067 labs, Module 6, "Stage 2"
+  source 544.6 labs, Module 6, "Stage 3"
+  source 698.9 labs, Module 6, "Stage 4"
+  source 762.3 m06.L4
+  source 894.7 labs, Module 6, "Stage 5"
+  source 954.1 labs, Module 6, "Stage 1" and "Stage 5"
+  source 1050.667 labs, Module 6, "Review"
+  source 1118.6 labs, Module 6
+
+h01.L7 1222.833 23341685 6ea4163dda36e94cedfbb5bfdad3b707d3c34fd0 e890defe331737ad606be1ef37a9e36991656524
+  chapter 0.0 A helicopter that couldn't fly away
+  chapter 111.8 The first time with a battery
+  chapter 235.433 Which one is number one?
+  chapter 392.4 A drone like a door
+  chapter 523.8 The inner loop first
+  chapter 659.767 Hold still
+  chapter 770.233 On the ball
+  chapter 907.767 When the two lines don't agree
+  chapter 1035.867 The first few seconds in the air
+  chapter 1150.433 What stays
+  source 0.0 Grip et al. 2018, p. 1 and §VIII, p. 14
+  source 15.7 Grip et al. 2018, §VIII, p. 14
+  source 42.4 Grip et al. 2017, §8.1.2
+  source 59.5 labs, Module 7, "Goal"
+  source 78.967 hardware guide, "Rules and safety"
+  source 95.067 labs, Module 7, "Acceptance criteria"
+  source 127.2 labs, Module 7, "Safety rules"
+  source 143.6 labs, Module 7, "Safety rules"; Betaflight docs, "Motors Tab"
+  source 235.433 labs, Module 7, "Stage 0"
+  source 392.4 hardware guide, "Test stands before free flight"
+  source 433.5 labs, Module 7, "Stage 1"
+  source 523.8 m07.L5
+  source 539.3 labs, Module 7, "Stage 1"; PX4 Guide, "Multicopter PID Tuning Guide"
+  source 565.8 PX4 Guide, "Multicopter PID Tuning Guide"
+  source 601.9 labs, Module 7, "Stage 1" and "Data analysis"
+  source 715.367 m07.L2
+  source 736.467 labs, Module 7, "Stage 1" and "Acceptance criteria"
+  source 786.733 labs, Module 7, "Stage 2"
+  source 855.033 labs, Module 7, "Stage 2"; m07.L5
+  source 907.767 labs, Module 7, "Data analysis"
+  source 971.467 labs, Module 7, "Data analysis" and "Safety rules"; PX4 Guide, "Multicopter PID Tuning Guide"
+  source 1035.867 hardware guide, "Test stands before free flight"; labs, Module 9, "Prerequisite"
+  source 1053.267 Shi et al. 2019, §I, p. 1
+  source 1071.467 Grip et al. 2018, §III, pp. 5–6
+  source 1105.067 m10.L1
+  source 1191.533 labs, Module 7
+
+h01.L8 1358.933 25743955 b3775ee374c9d31796c78dabe7a2fc040d316cd9 28ebd3bb12ff1172cad8e8c0a6a5c4fb21e02faf
+  chapter 0.0 Three feet per second
+  chapter 97.4 An eye that looks down
+  chapter 272.4 When the drone leans
+  chapter 433.8 Two liars, one truth
+  chapter 603.0 A hundred landings at the desk
+  chapter 738.133 Stand still in the air
+  chapter 908.267 Down on a calculated path
+  chapter 1109.833 The blind centimetres
+  chapter 1284.633 What stays
+  source 0.0 Kraft et al. 1970, pp. 2–3
+  source 45.3 labs, Module 9, "Goal"
+  source 80.133 labs, Module 9, "Stages"
+  source 97.4 labs, Module 9, "Stage 1"; Matek 3901-L0X product page
+  source 113.8 ST VL53L0X datasheet, DS11555, p. 1
+  source 167.3 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 185.2 labs, Module 9, "Stage 3" and "Stage 4"
+  source 222.4 Matek 3901-L0X product page; labs, Module 9, "Stage 1"
+  source 239.4 labs, Module 9, "Stage 1"
+  source 258.1 labs, Module 9, "Stage 1"; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 328.5 labs, Module 9, "Stage 1"; M&C §2.9.6, p. 55
+  source 458.0 ST VL53L0X datasheet, DS11555, §6.3.1, Table 13, p. 23
+  source 522.5 labs, Module 9, "Stage 1"; m06.L2
+  source 603.0 labs, Module 9, "Stage 2"
+  source 738.133 labs, Module 9, "Safety rules"
+  source 807.733 labs, Module 9, "Stage 3"
+  source 825.733 labs, Module 9, "Stage 3"; PX4 Guide, "Multicopter PID Tuning Guide"
+  source 855.033 m07.L2
+  source 893.733 labs, Module 9, "Stage 3" and "Safety rules"
+  source 908.267 labs, Module 9, "Stage 4"
+  source 1134.433 labs, Module 9, "Stage 1" and "Safety rules"
+  source 1152.633 labs, Module 9, "Stage 4" and "Stage 5"
+  source 1182.433 labs, Module 9, "Stage 5"; PX4 Guide, "Land Detector"
+  source 1214.333 PX4 Guide, "Land Detector"
+  source 1249.033 labs, Module 9, "Stage 5"
+  source 1327.333 labs, Module 9
+
+h01.L9 1303.5 25223819 f8521cab18cfa275a3b90508a202ca1cc3283b7d 9e055a213f4431f06084fcb5ff12254733dfcdbe
+  chapter 0.0 Three hours of waiting
+  chapter 107.5 Moving in
+  chapter 241.933 The drone dreams
+  chapter 435.767 The kitchen scale
+  chapter 582.267 How it knows where it is
+  chapter 764.0 Who's allowed to switch off?
+  chapter 920.967 Let go
+  chapter 1076.467 Did your simulation tell the truth?
+  chapter 1211.8 What stays
+  source 0.0 JPL news, 19 April 2021
+  source 52.4 labs, Module 10, "Stage 4"
+  source 74.4 labs, Module 10, "Prerequisite"
+  source 91.5 labs, Module 10, "Stages"
+  source 107.5 labs, Module 10, "Stage 1"
+  source 190.9 STM32F405 datasheet, DS8626, §2
+  source 241.933 labs, Module 10, "Stage 2"; PX4 Guide, "Hardware in the Loop Simulation (HITL)"
+  source 260.833 labs, Module 10, "Stage 2"
+  source 435.767 labs, Module 10, "Stage 3"
+  source 452.467 labs, Module 10, "Stage 3" and "Safety rules"
+  source 498.567 labs, Module 10, "Stage 3"; m10.L1
+  source 525.767 PX4 Guide, "Multicopter PID Tuning Guide"
+  source 598.867 PX4 Guide, "Optical Flow"
+  source 685.667 Matek 3901-L0X product page
+  source 764.0 labs, Module 10, "Safety rules"
+  source 829.0 labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"
+  source 920.967 labs, Module 10, "Safety rules" and "Stage 4"
+  source 933.667 Shi et al. 2019, §I, p. 1; Matek 3901-L0X product page
+  source 957.767 Grip et al. 2018, §III, pp. 5–6
+  source 1023.267 labs, Module 10, "Stage 5"; m10.L4
+  source 1044.567 labs, Module 10, "Stage 5"
+  source 1061.467 labs, Module 10, "Stage 4" and "Stage 5"
+  source 1076.467 labs, Module 10, "Stage 6"
+  source 1238.7 labs, Module 10
+
+m01.L1 1934.1 37970460 4c12ae895c0ba616f0d37ea6b055c58124e3b01a 88f2613d131e2baa50526e653416dbf73acca966
+  chapter 0.0 Frames and direction cosine matrices
+  chapter 175.067 1 · What is a reference frame?
+  chapter 310.667 2 · One arrow, two sets of numbers
+  chapter 493.8 3 · Building the attitude matrix
+  chapter 717.6 4 · Reading the matrix like a map
+  chapter 836.467 5 · Which matrices are real attitudes?
+  chapter 1006.067 6 · Building rotations yourself
+  chapter 1217.833 7 · Combining turns
+  chapter 1415.4 8 · Every attitude is one single turn
+  chapter 1641.7 9 · Getting the angle back
+  chapter 1850.5 Recap
+  source 0.0 M&C §4.2.1, p. 125
+  source 16.2 M&C Ch. 5, p. 184
+  source 54.9 M&C §2.8, p. 40
+  source 72.033 M&C Ch. 1, pp. 1, 3 and 6
+  source 188.167 M&C §2.4, p. 24
+  source 206.167 M&C §2.5, pp. 30–31
+  source 225.367 M&C §2.6, p. 31
+  source 242.267 M&C §2.6.1, p. 31
+  source 266.267 M&C §2.6.2, p. 32
+  source 310.667 M&C §2.4, p. 25
+  source 338.567 M&C §2.4, p. 25, Eq. (2.41)
+  source 363.767 M&C §2.4, pp. 25–26
+  source 383.467 M&C §2.4, p. 26
+  source 430.967 M&C §2.4, pp. 27–28, Eq. (2.50)
+  source 540.9 M&C §2.4, p. 24, Eq. (2.38b)
+  source 607.8 M&C §2.4, pp. 24–25, Eqs. (2.42)–(2.43)
+  source 628.5 M&C §2.8, p. 40, Eq. (2.99)
+  source 644.9 M&C §2.4, pp. 25–26, Eq. (2.43)
+  source 732.2 M&C §2.4, pp. 26–27, Eq. (2.45)
+  source 858.667 M&C §2.4, p. 27
+  source 885.167 M&C §2.4, p. 27, Eq. (2.48)
+  source 901.767 M&C §2.4, pp. 26–27, Eqs. (2.44) and (2.48)
+  source 926.367 M&C §2.9.1, p. 42
+  source 972.867 M&C §2.5, p. 31, and §2.4, p. 28
+  source 1049.967 M&C §2.4, p. 25, Eq. (2.43b)
+  source 1099.067 M&C §2.9.6, p. 55, Eq. (2.164)
+  source 1174.467 M&C §2.4, p. 26, with footnote 1
+  source 1245.333 M&C §2.4, p. 27, Eqs. (2.46)–(2.47)
+  source 1271.633 M&C §2.4, p. 27, Eq. (2.47)
+  source 1440.9 M&C §2.8, p. 40, with footnote 6; Ch. 1, p. 2
+  source 1464.0 M&C §2.8, pp. 40–41, Eqs. (2.99)–(2.100)
+  source 1520.7 M&C §2.9.1, pp. 41–42, Eqs. (2.105)–(2.106)
+  source 1538.5 M&C §2.9.1, p. 42, Eq. (2.107)
+  source 1580.4 M&C §2.9.1, p. 42, Eq. (2.108)
+  source 1662.2 M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)
+  source 1772.9 M&C §2.9.1, p. 43, Eq. (2.114)
+  source 1817.3 M&C §2.9.1, p. 43, Eqs. (2.114)–(2.115)
+  source 1864.9 M&C §2.4, pp. 24–27; §2.8, p. 40
+  source 1881.1 M&C §2.4, p. 27, Eq. (2.47); §2.8, p. 40
+
+m01.L2 1377.233 26968276 c1f7fcae58fd01b21d298543a55c600a7f8396f1 090343ef176675201493c597315c2a777929c5ce
+  chapter 0.0 Euler angles and gimbal lock
+  chapter 164.067 1 · Three turns in a row
+  chapter 369.367 2 · Which three angles do you mean?
+  chapter 513.667 3 · From the matrix back to the angles
+  chapter 713.267 4 · How fast do the angles change?
+  chapter 903.933 5 · Gimbal lock
+  chapter 1167.833 6 · Can we avoid it?
+  chapter 1282.833 Recap
+  source 0.0 NASA TN D-8227, p. 5
+  source 104.133 M&C §2.4, pp. 26–27; §2.9.6, p. 55
+  source 181.567 M&C §2.9.6, p. 55
+  source 223.867 M&C §2.9.6, p. 52, Eq. (2.152)
+  source 286.167 M&C §2.9.6, p. 55, Eq. (2.164)
+  source 408.067 M&C §2.9.6, p. 54
+  source 435.467 M&C §2.9.6, pp. 54–55; Vallado §2.6, p. 119
+  source 546.367 M&C §2.9.6, p. 57, Eqs. (2.171)–(2.172)
+  source 622.267 M&C §2.9.6, p. 56
+  source 676.467 M&C §2.9.6, p. 57
+  source 713.267 M&C §4.7, p. 140; §3.2.6, p. 77
+  source 769.667 M&C §3.2.5, p. 74, Eq. (3.34)
+  source 791.867 M&C §3.2.5, pp. 74–75, Eqs. (3.34) and (3.43)
+  source 863.867 M&C §3.2.5, p. 74, Eqs. (3.35) and (3.38)
+  source 951.133 M&C §2.9.6, pp. 57–58, Eq. (2.173)
+  source 996.833 M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37)
+  source 1063.133 M&C §3.2.5, p. 75
+  source 1126.033 M&C §3.2.5, p. 75; NASA TN D-8227, p. 5
+  source 1179.933 M&C §2.9.6, pp. 56–57
+  source 1201.933 M&C §2.9.2, p. 45
+  source 1222.833 M&C §7.6, p. 313
+  source 1247.133 M&C §2.9.6, p. 55; p. 56
+  source 1298.133 M&C §2.9.6, pp. 55–57
+  source 1317.533 M&C §2.9.6, pp. 57–58; §3.2.5, pp. 74–75
+
+m01.L3 1646.233 30575664 893921a3c76ecbf1da81333866c646b2cf9786dc 52a1cb524a0c1afc279ffc515fa4eb47fae70117
+  chapter 0.0 Quaternions
+  chapter 133.467 1 · One turn, four numbers
+  chapter 279.4 2 · How to read a quaternion
+  chapter 476.967 3 · From the quaternion to the matrix
+  chapter 654.7 4 · Two quaternions for one attitude
+  chapter 826.467 5 · From the matrix to the quaternion
+  chapter 989.7 6 · Combining turns, and the big trap
+  chapter 1200.067 7 · How far off is the spacecraft?
+  chapter 1366.333 8 · The long way round
+  chapter 1540.633 Recap
+  source 0.0 M&C Ch. 1, p. 2
+  source 73.233 M&C §2.8, p. 40; §2.9.2, p. 45
+  source 167.367 M&C §2.9.3, p. 45, Eq. (2.124)
+  source 218.867 M&C §2.7, p. 37, Eq. (2.81)
+  source 242.567 M&C §2.9.3, p. 46
+  source 287.3 M&C §2.7, p. 39, Eq. (2.90)
+  source 364.9 M&C §2.9.3, pp. 45–46
+  source 404.9 M&C §2.9.3, p. 46; §2.9.1, p. 42
+  source 492.567 M&C §2.9.1, p. 42, Eq. (2.108)
+  source 533.867 M&C §2.9.3, p. 45, Eq. (2.125)
+  source 670.4 M&C §2.9.3, p. 47
+  source 783.6 M&C §2.9.3, pp. 47–48
+  source 840.967 M&C §2.9.3, p. 48, Eq. (2.135)
+  source 935.967 M&C §2.9.3, p. 48
+  source 1008.4 M&C §2.7, p. 37, Eq. (2.82a); §2.9.3, p. 47, Eq. (2.133)
+  source 1074.1 M&C §2.7, pp. 37–38
+  source 1097.8 M&C §2.7, p. 37, Eq. (2.83); §2.9.3, p. 47
+  source 1120.7 M&C §2.7, p. 38
+  source 1238.267 M&C §2.7, p. 39, Eqs. (2.91) and (2.95); §2.9.3, p. 46
+  source 1259.367 M&C §7.2, p. 289, Eq. (7.2)
+  source 1309.767 M&C §2.10, p. 59, Eq. (2.184)
+  source 1333.867 M&C §7.2, p. 290, Eq. (7.7)
+  source 1422.133 M&C §7.2, pp. 290–291
+  source 1450.133 M&C §7.6, p. 313
+  source 1462.733 M&C §7.2, p. 291, Eq. (7.12)
+  source 1484.833 M&C §2.9.3, pp. 45 and 47
+  source 1555.533 M&C §2.9.3, pp. 45–48
+  source 1570.833 M&C §2.9.3, p. 47; §7.2, pp. 289–291
+  source 1587.533 M&C §2.7, p. 38; §2.9.3, p. 46
+
+m01.L4 1568.767 28530421 6799a11b09dee969622b19842ea2cc0570f6ab13 18a209d70f271bfc18435e4371d09c4e375e848f
+  chapter 0.0 Attitude kinematics and integration
+  chapter 131.467 1 · What a gyro really tells you
+  chapter 299.9 2 · One very small turn
+  chapter 455.167 3 · The quaternion equation
+  chapter 640.567 4 · A picture of the motion
+  chapter 737.233 5 · When the rate is constant
+  chapter 904.067 6 · When the rate changes
+  chapter 1117.4 7 · Staying on the circle
+  chapter 1266.0 8 · The motion that fools the gyros
+  chapter 1466.567 Recap
+  source 19.5 M&C §4.7, p. 140
+  source 61.6 M&C §6.2.2, p. 251
+  source 150.667 M&C §3.1.1, pp. 68–69, Eq. (3.4)
+  source 172.167 M&C §3.1.1, pp. 68–69; §3.2, p. 71
+  source 268.067 M&C Ch. 3, p. 67
+  source 316.1 M&C §3.1.1, p. 68, Eq. (3.2)
+  source 357.2 M&C §3.1.1, p. 68, Eqs. (3.1)–(3.2)
+  source 378.8 M&C §2.10, p. 59, Eq. (2.180); §3.1.1, p. 68, Eq. (3.2)
+  source 404.7 M&C §3.1.1, p. 68, Eqs. (3.1)–(3.3)
+  source 440.6 M&C §3.1.1, p. 69
+  source 470.667 M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eq. (3.17)
+  source 516.767 M&C §3.2.1, p. 71, Eq. (3.17)
+  source 535.867 M&C §3.2.1, p. 71, Eq. (3.18)
+  source 576.867 M&C §3.2.1, p. 71, Eq. (3.18); §3.2.5, p. 75
+  source 600.067 M&C §3.2.1, p. 71, Eq. (3.20)
+  source 656.367 M&C §2.9.3, p. 45, Eq. (2.124); §3.2.1, p. 71, Eq. (3.18)
+  source 682.867 M&C §3.2.1, p. 71, Eq. (3.19)
+  source 749.333 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
+  source 816.633 Solà 2017, §4.6.2, p. 52
+  source 848.033 M&C §2.7, p. 39, Eq. (2.90)
+  source 873.033 M&C §6.2.2, p. 251, Eq. (6.60)
+  source 921.267 Vallado §8.5, p. 528, Eq. (8-5)
+  source 963.567 Vallado §8.5, pp. 528–529, Eq. (8-6)
+  source 982.267 Vallado §8.5, p. 529, Eq. (8-6)
+  source 1035.667 Vallado §8.5, p. 529
+  source 1179.9 Solà 2017, §4.6.2, p. 52; M&C §6.2.2, Table 6.1, p. 250
+  source 1306.4 M&C §2.1, p. 18; §2.7, p. 38
+  source 1326.2 Blaha & Gilmore 1973, §4.3.5.c, p. 4-20
+  source 1393.8 Blaha & Gilmore 1973, §3.2.3, p. 3-11; §5.2.2.a, pp. 5-15 and 5-21
+  source 1478.067 M&C §3.1.1, p. 68; §3.2.1, p. 71
+  source 1498.067 M&C §6.2.2, p. 251; Vallado §8.5, p. 529
+
+m02.L1 2041.833 37389716 fdd2441ffc1e804b4591f87b4a2b7c1c68aa9ffa 95c850503e132ce7921e918104293eb21f93d53b
+  chapter 0.0 Inertia
+  chapter 161.967 1 · Mass, and where it sits
+  chapter 349.233 2 · Why one number is not enough
+  chapter 586.067 3 · The definition, and three questions to ask
+  chapter 789.733 4 · Moving to another point
+  chapter 1012.733 5 · A spacecraft from its parts
+  chapter 1254.833 6 · The same body in other axes
+  chapter 1415.9 7 · The natural axes of a body
+  chapter 1624.3 8 · What the computer gives you
+  chapter 1788.433 9 · Can this matrix be true?
+  chapter 1937.033 Recap
+  source 0.0 M&C §3.3.3.2, p. 88 and Fig. 3.3
+  source 17.3 M&C §3.3.3.2, p. 88
+  source 78.667 M&C Ch. 3, p. 67
+  source 212.567 M&C Ch. 3, p. 67; §3.3.1, p. 77, Eq. (3.51)
+  source 234.267 M&C §3.3.2, p. 80, Eqs. (3.62) and (3.63)
+  source 259.067 M&C §3.3.2, p. 81, Eq. (3.69a)
+  source 408.833 M&C §3.3.1, p. 77, Eq. (3.51)
+  source 429.833 M&C Ch. 3, p. 67; §3.3.2, p. 83
+  source 461.433 M&C §3.3.2, p. 81, Eq. (3.66)
+  source 522.233 M&C §3.3.2, p. 81, Eqs. (3.69a) to (3.69d)
+  source 555.633 M&C §3.3.2, p. 81, Eq. (3.69); p. 82
+  source 586.067 M&C §3.3.2, p. 80, Eq. (3.64)
+  source 607.467 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.69)
+  source 629.567 M&C §3.3.2, p. 81, Eq. (3.69d)
+  source 676.467 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.67)
+  source 694.867 M&C §3.3.2, p. 80
+  source 708.867 M&C §3.3.2, p. 82 and footnote 6
+  source 778.867 M&C §3.3.2, pp. 80–82
+  source 827.833 M&C §3.3.1, p. 79, Eq. (3.56); §3.3.2, p. 81, Eq. (3.67)
+  source 851.733 M&C §3.3.2, p. 81, Eq. (3.67)
+  source 1012.733 M&C §3.3.2, p. 81, Eq. (3.68)
+  source 1061.633 M&C §3.3.1, p. 78, Eq. (3.54)
+  source 1243.933 M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68)
+  source 1306.733 M&C §3.3.2, p. 81, Eq. (3.66); p. 80, footnote 5
+  source 1368.133 M&C §2.1, pp. 19–20, Eqs. (2.10) and (2.11c)
+  source 1479.5 M&C §3.3.2, p. 82, Eq. (3.70)
+  source 1519.2 M&C §3.3.2, p. 82, Eqs. (3.70) and (3.71)
+  source 1567.0 M&C §3.3.3.1, pp. 84–85
+  source 1611.7 M&C §3.3.2, pp. 82–83
+  source 1634.4 M&C §3.3.2, p. 82, Eq. (3.71)
+  source 1654.1 M&C §2.8, p. 40; §2.4, p. 28
+  source 1675.6 M&C §2.4, p. 28
+  source 1701.7 M&C §3.3.2, p. 82; §3.3.3.1, p. 87
+  source 1775.3 M&C §2.4, p. 28; §2.8, p. 40
+  source 1813.433 M&C §3.3.2, p. 82, Eqs. (3.72a) to (3.72c)
+  source 1854.133 M&C §3.3.2, p. 82, Eq. (3.73)
+  source 1953.933 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.66)
+  source 1974.133 M&C §3.3.2, p. 81, Eqs. (3.66) to (3.68)
+  source 1989.233 M&C §3.3.2, p. 82, Eqs. (3.70) to (3.73)
+
+m02.L2 1820.6 34750961 b157ee2e0f0b06cef7af9cf57fb07f814fd69b16 97d3dd0cd7a76c6c4b0bdb2beade892911cc7021
+  chapter 0.0 Why does the wing nut flip?
+  chapter 133.933 1 · What a torque does
+  chapter 289.033 2 · Two people watch one arrow
+  chapter 440.8 3 · Euler's equations
+  chapter 664.0 4 · Two traps in the simulator
+  chapter 854.467 5 · Reaction wheels
+  chapter 1083.233 6 · A map of all motions
+  chapter 1288.533 7 · Which spin is stable?
+  chapter 1507.167 8 · Why Explorer turned over
+  chapter 1715.0 Recap
+  source 0.0 Mardešić et al. 2020, p. 1
+  source 34.0 Mardešić et al. 2020, pp. 1 and 9
+  source 133.933 M&C Ch. 3, p. 67
+  source 149.833 M&C §3.3.1, pp. 78–79, Eqs. (3.53) and (3.58)
+  source 192.233 M&C §3.3.1, p. 78, Eq. (3.53)
+  source 212.133 M&C §3.3.1, p. 79
+  source 256.633 M&C §3.3.2, p. 80
+  source 278.233 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 80
+  source 305.733 M&C §3.1.3, p. 70, Eq. (3.14)
+  source 416.733 M&C §3.1.3, p. 70
+  source 440.8 M&C §3.3.2, p. 84, Eq. (3.80)
+  source 459.8 M&C §3.3.2, p. 81, Eq. (3.66); p. 84, Eq. (3.81)
+  source 477.3 M&C §3.3.2, p. 84, Eqs. (3.80) and (3.81)
+  source 522.1 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, pp. 83–84
+  source 624.7 M&C §3.3.3.1, p. 85
+  source 634.4 M&C §3.3.2, p. 83; §3.3.3.1, p. 85
+  source 678.7 M&C §3.3.2, p. 84
+  source 701.6 M&C §3.3.2, p. 84, Eq. (3.81)
+  source 754.8 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)
+  source 802.7 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.79b)
+  source 874.167 M&C §3.3.1, p. 78, Eq. (3.53); §3.3.7, p. 111
+  source 893.967 M&C Problem 3.8, p. 120
+  source 1014.567 M&C Problem 3.8, p. 120; §3.3.5.1, pp. 100–102, Eqs. (3.139) to (3.147)
+  source 1034.667 M&C §3.3.7, pp. 111–112, Eq. (3.173)
+  source 1055.967 M&C §3.3.7, p. 112
+  source 1123.433 M&C §3.3.2, p. 83, Eq. (3.75); §3.3.3.1, p. 86, Eq. (3.85)
+  source 1144.633 M&C §3.3.3.1, p. 86, Eq. (3.85)
+  source 1164.633 M&C §3.3.3.1, p. 87
+  source 1182.233 M&C §3.3.3.1, pp. 86–87 and Fig. 3.2
+  source 1217.433 M&C §3.3.3.1, p. 87, Eq. (3.89)
+  source 1232.833 M&C §3.3.3.3, p. 89
+  source 1252.133 M&C §3.3.3.1, p. 87, Eq. (3.86)
+  source 1275.633 M&C §3.3.3.1, pp. 85–87
+  source 1309.833 M&C §3.3.3.1, pp. 85–86
+  source 1326.033 M&C §3.3.3.1, pp. 86–87
+  source 1414.833 M&C §3.3.3.1, p. 86
+  source 1432.833 M&C §3.3.4.2, pp. 95–96, Eq. (3.126)
+  source 1448.733 Mardešić et al. 2020, p. 9
+  source 1507.167 M&C §3.3.3.2, p. 88
+  source 1520.867 M&C §3.3.5, p. 99; §3.3.5.2, p. 102; §3.3.3.2, p. 88
+  source 1563.567 M&C §3.3.3.1, pp. 86–87, Eqs. (3.85) and (3.86)
+  source 1729.4 M&C §3.3.1, p. 79, Eq. (3.58); §3.1.3, p. 70, Eq. (3.14); §3.3.2, p. 84, Eq. (3.81)
+  source 1763.3 M&C §3.3.3.1, pp. 85–87; §3.3.3.2, p. 88
+
+m02.L3 1491.267 31831155 c3416d7674f5578811b7ba9e45697efdac753bb2 597525938545cf11d435f5ce08d43db0dba46a38
+  chapter 0.0 The spinning satellite
+  chapter 139.533 1 · Coins and pencils
+  chapter 262.2 2 · The wobble, seen from the body
+  chapter 467.1 3 · The wobble, seen from space
+  chapter 716.6 4 · Two cones that roll
+  chapter 868.3 5 · An exact solution, and what it is good for
+  chapter 1025.167 6 · What happens when you push
+  chapter 1229.5 7 · What the spin buys, and what it costs
+  chapter 1408.767 Recap
+  source 0.0 M&C Ch. 1, pp. 6–7 and Fig. 1.3
+  source 24.7 M&C Ch. 1, pp. 6–7
+  source 45.4 M&C Ch. 1, p. 6; §3.3.3.1, p. 84
+  source 139.533 M&C §3.3.3.1, p. 87
+  source 157.933 M&C §3.3.3.1, p. 87; §3.3.4.1, p. 90
+  source 202.733 M&C §3.3.4.1, p. 94, Fig. 3.4
+  source 219.733 M&C §3.3.3.2, p. 88
+  source 238.333 M&C §3.3.5.1, p. 100
+  source 251.033 M&C §3.3.4.1, pp. 90 and 94
+  source 282.7 M&C §3.3.4.1, p. 90, Eq. (3.94c)
+  source 302.7 M&C §3.3.3.1, p. 87; §3.3.4.1, pp. 90–91
+  source 329.4 M&C §3.3.4.1, pp. 90–91, Eqs. (3.97) and (3.100)
+  source 362.8 M&C §3.3.4.1, p. 91; §3.3.3.1, p. 85 and footnote 7
+  source 385.5 M&C §3.3.4.1, p. 91
+  source 440.3 M&C §3.3.4.1, pp. 90–91
+  source 477.8 M&C §3.3.1, p. 79, Eq. (3.58)
+  source 491.3 M&C §3.3.4.1, p. 91, Eq. (3.101)
+  source 512.9 M&C §3.3.4.1, p. 92, Eq. (3.106)
+  source 528.9 M&C §3.3.4.1, pp. 92–93
+  source 546.8 M&C §3.3.4.1, pp. 92–93, Eq. (3.111)
+  source 645.8 M&C §3.3.4.1, pp. 92–93, Eqs. (3.106) and (3.114)
+  source 705.7 M&C §3.3.4.1, pp. 91–93
+  source 733.4 M&C §3.3.4.1, p. 93
+  source 810.5 M&C §3.3.4.1, p. 94 and Fig. 3.4
+  source 837.3 M&C §3.3.4.1, pp. 92–94, Eqs. (3.107) and (3.114); §3.3.3.1, p. 85
+  source 885.8 M&C §3.3.4.1, pp. 91–92, Eqs. (3.108) and (3.110)
+  source 908.3 M&C §3.3.4.1, pp. 91–92
+  source 1178.067 M&C §3.3.3.1, p. 85, Eq. (3.82)
+  source 1218.167 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82)
+  source 1306.1 M&C §3.3.3.1, pp. 84–85
+  source 1324.5 M&C §3.3.8, p. 116
+  source 1377.9 M&C Ch. 1, p. 7
+  source 1398.5 M&C §3.3.3.1, pp. 84–85, Eq. (3.82)
+  source 1426.067 M&C §3.3.4.1, pp. 90–93
+
+m02.L4 1473.667 28296841 cf83a39d1ca39934a59de0646b667b945d1bdad4 3025d9fecad6e61f01df55da203b4864973b844a
+  chapter 0.0 Can you trust the computer?
+  chapter 130.233 1 · Seven numbers that belong together
+  chapter 283.267 2 · Four looks per step
+  chapter 398.833 3 · How long may a step be?
+  chapter 527.0 4 · When a step is too long
+  chapter 680.733 5 · Measure the error without the answer
+  chapter 807.567 6 · A free health check
+  chapter 987.833 7 · Gravity pulls unevenly
+  chapter 1163.2 8 · Where the satellite comes to rest
+  chapter 1374.667 Recap
+  source 0.0 Vallado §8.5.1, p. 536
+  source 66.1 eoPortal, Transit (TRAAC, Transit-5A-3)
+  source 156.533 M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81); §3.3.6.1, p. 104, Eq. (3.155)
+  source 179.133 M&C §3.3.2, p. 84
+  source 197.333 M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)
+  source 283.267 Vallado §8.5, p. 529, Eq. (8-6)
+  source 349.667 M&C §3.3.6.1, p. 104, Eq. (3.155)
+  source 446.733 Vallado §8.5, p. 529
+  source 516.933 Vallado §8.5, p. 529; §8.5.1, p. 536
+  source 612.8 Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)
+  source 695.633 Fehlberg 1969, p. 16
+  source 764.733 Vallado §8.5, pp. 530–531
+  source 807.567 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)
+  source 830.567 M&C §3.3.2, p. 83, Eq. (3.79b)
+  source 973.967 M&C §3.3.1, p. 79, Eq. (3.58); Vallado §8.5, p. 529
+  source 1003.533 M&C §3.3.6.1, pp. 103–104, Eq. (3.153)
+  source 1064.333 M&C §3.3.6.1, pp. 103–105
+  source 1102.633 M&C §3.3.6.1, p. 104, Eq. (3.155); Vallado §1.3.5, p. 31
+  source 1148.833 M&C §3.3.6.1, pp. 103–104, Eq. (3.155)
+  source 1182.8 Vallado §1.3.5, p. 31
+  source 1236.4 M&C §3.3.8, p. 115, Eqs. (3.183) and (3.184)
+  source 1267.0 M&C §3.3.6.1, p. 105
+  source 1285.9 M&C §3.3.6.1, p. 105; Ch. 1, p. 8
+  source 1307.0 M&C §3.3.6.1, p. 104
+  source 1318.2 M&C §3.3.6.1, pp. 104–105
+  source 1385.267 M&C §3.3.2, p. 84; Vallado §8.5, p. 529
+  source 1396.867 Vallado §8.5, p. 529; M&C §3.3.1, p. 79, Eq. (3.58)
+
+m03.L1 1868.933 34532839 74bf3538f5a80c941f89fac1ea3f94e15452920f fb13bc7866327e29d8604ac4f9c5e616d59c05b1
+  chapter 0.0 Why doesn't the station fall?
+  chapter 135.867 1 · Falling around the Earth
+  chapter 316.633 2 · One equation for all orbits
+  chapter 545.667 3 · The first constant, a flat path
+  chapter 748.933 4 · What an ellipse is
+  chapter 925.1 5 · The second constant, an arrow to the lowest point
+  chapter 1168.833 6 · The third constant, the energy
+  chapter 1414.033 7 · How long is one round?
+  chapter 1570.433 8 · Traps, and a free health check
+  chapter 1776.333 The whole story in two minutes
+  source 0.0 Vallado §9.10, p. 726, Table 9-4
+  source 57.4 Vallado §9.10, p. 726, Table 9-4 and p. 725, Fig. 9-28
+  source 253.567 Vallado §1.3, pp. 21–23, Eqs. (1-12) and (1-14)
+  source 316.633 Vallado §1.3, p. 22, Fig. 1-12 and §1.3.1, p. 23
+  source 339.033 Vallado §1.3, p. 22, Fig. 1-12
+  source 358.133 Vallado §1.3, pp. 21–23, Eqs. (1-12)–(1-14)
+  source 371.833 Vallado §1.3, p. 23, Eq. (1-14)
+  source 406.233 Vallado §1.3, p. 23, Eqs. (1-13) and (1-14)
+  source 424.333 Vallado §1.3, p. 23, Eq. (1-13); §1.3.5, p. 31, Eq. (1-28) and Example 1-1
+  source 472.733 Vallado §8.4, p. 526
+  source 510.733 Vallado §1.3.1, p. 23; §8.4, p. 525, Eq. (8-3)
+  source 564.467 Vallado §1.3.2, p. 24, Eq. (1-15)
+  source 581.967 Vallado §1.3.2, pp. 23–24
+  source 617.067 Vallado §1.3.2, p. 24
+  source 634.567 Vallado §1.3.2, p. 24, Eq. (1-17)
+  source 711.467 Vallado §1.3.5, pp. 29–30
+  source 733.767 Vallado §1.3.2, p. 24, Eqs. (1-15) and (1-17)
+  source 748.933 Vallado §1.2.1, p. 14, Fig. 1-4 and Eq. (1-1)
+  source 771.433 Vallado §1.2.1, pp. 13–14, Fig. 1-4
+  source 786.433 Vallado §1.2.1, pp. 17–19, Fig. 1-9
+  source 806.233 Vallado §1.2.1, p. 13
+  source 840.533 Vallado §1.2.1, pp. 14–15, Eq. (1-2) and Fig. 1-5
+  source 855.033 Vallado §1.2.1, pp. 14–16, Fig. 1-6
+  source 883.733 Vallado §1.2.1, p. 15, Eq. (1-4)
+  source 908.033 Vallado §1.2.1, pp. 13–17
+  source 925.1 Vallado §1.3.4, p. 27
+  source 938.4 Vallado §2.4.1, p. 97; §1.3.4, p. 28, Eq. (1-23)
+  source 956.3 Vallado §2.4.1, pp. 97–98
+  source 1039.0 Vallado §2.4.1, p. 98
+  source 1054.4 Vallado §1.2.1, pp. 18–19, Fig. 1-9
+  source 1073.8 Vallado §1.3.4, pp. 28–29, Eq. (1-24); §1.3.2, p. 25, Eq. (1-19)
+  source 1090.8 Vallado §1.2.1, p. 17
+  source 1128.4 Vallado §1.2, pp. 12–14; Table 1-1, p. 20; §1.3.4, p. 29
+  source 1156.0 Vallado §2.4.1, p. 98; §1.3.4, p. 29, Eq. (1-24)
+  source 1186.833 Vallado §1.3.3, p. 26, Eq. (1-20)
+  source 1277.333 Vallado §1.3.3, p. 27, Eq. (1-21)
+  source 1314.133 Vallado §1.3.3, pp. 25–27, Eqs. (1-20)–(1-22)
+  source 1333.833 Vallado §1.3.6, p. 33, Eqs. (1-33) and (1-34)
+  source 1375.033 Vallado §1.2.1, p. 13 and p. 20, Table 1-1; §1.3.3, p. 27, Eq. (1-21); §1.3.6, p. 33
+  source 1398.633 Vallado §1.3.3, pp. 26–27, Eqs. (1-20) and (1-21)
+  source 1414.033 Vallado §1.3.5, p. 30, Eq. (1-26)
+  source 1429.833 Vallado §1.3.5, p. 30
+  source 1508.433 Vallado §1.3.5, pp. 30–31, Example 1-1
+  source 1581.633 Vallado §1.2.1, p. 18
+  source 1666.633 Vallado §8.2, p. 520; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98
+  source 1704.933 Vallado §1.3.3, p. 27, Eq. (1-21); §1.3.5, p. 30, Eq. (1-26)
+  source 1743.033 Vallado §9.6.1, p. 660
+  source 1800.533 Vallado §1.3.2, p. 24; §2.4.1, p. 98; §1.3.3, pp. 26–27
+
+m03.L2 1548.767 31554432 92d082cf46ed836d1c69ba3794cf9b5f9d2e0416 b3a1b2d86e53db8972dc7f6fb2cc0aca2863ba7f
+  chapter 0.0 Where exactly is it?
+  chapter 134.867 1 · Two ways to describe the same orbit
+  chapter 259.5 2 · Where do we start to measure?
+  chapter 380.133 3 · Two angles for the plane
+  chapter 555.7 4 · Two angles inside the plane
+  chapter 705.7 5 · From the state to the elements
+  chapter 855.767 6 · The trap in the arc cosine
+  chapter 1045.667 7 · From the elements to the state
+  chapter 1243.433 8 · When an angle doesn't exist
+  chapter 1441.567 The whole story in two minutes
+  source 31.8 Vallado §2.4.2, pp. 105–107
+  source 59.9 Vallado §1.3, pp. 23–30
+  source 134.867 Vallado §2.4, p. 95
+  source 174.767 Vallado §2.5, p. 112
+  source 203.167 Vallado §2.4.1, pp. 95–100, Fig. 2-16
+  source 215.367 Vallado §2.3.1, p. 80
+  source 245.867 Vallado §2.4, p. 95; §2.3.1, p. 80
+  source 259.5 Vallado §1.2.1, pp. 13–14
+  source 284.1 Vallado §3.3.2, p. 151
+  source 314.4 Vallado §3.2.1, pp. 146–147, Fig. 3-7; §3.3.2, p. 151
+  source 394.033 Vallado §2.4.1, p. 99
+  source 505.733 Vallado §2.4.1, p. 99, Eq. (2-83)
+  source 525.233 Vallado §2.4.1, p. 99, Eqs. (2-82) and (2-84)
+  source 572.9 Vallado §2.4.1, p. 100
+  source 584.9 Vallado §2.4.1, p. 100, Eq. (2-85)
+  source 628.7 Vallado §2.4.1, p. 100, Eq. (2-86)
+  source 668.7 Vallado §2.3.1, p. 80; §9.2, p. 615
+  source 691.0 Vallado §2.4.1, pp. 95–100; §2.3.1, p. 80
+  source 723.6 Vallado §2.5, pp. 112–113
+  source 753.5 Vallado §2.5, p. 114, Algorithm 9
+  source 839.3 Vallado §2.5, pp. 112–114
+  source 914.267 Vallado §2.4.1, pp. 99–100
+  source 936.867 Vallado §2.4.1, pp. 99–100; §2.5, p. 114
+  source 1013.967 Vallado §2.4.1, p. 101
+  source 1045.667 Vallado §2.6, p. 116
+  source 1067.267 Vallado §3.3.3, p. 155
+  source 1091.067 Vallado §2.6, p. 116, Eq. (2-104)
+  source 1110.467 Vallado §2.6, p. 117, Eq. (2-106)
+  source 1158.067 Vallado §2.6, pp. 118–119; §3.4.1, p. 162, Eq. (3-15)
+  source 1182.267 Vallado §2.6, pp. 118–119
+  source 1214.667 Vallado §2.6, p. 118
+  source 1229.167 Vallado §2.6, pp. 116–119
+  source 1254.633 Vallado §2.4.1, p. 100 and p. 102, Eqs. (2-89) and (2-90)
+  source 1283.733 Vallado §2.4.1, p. 99 and p. 101, Eq. (2-87)
+  source 1308.133 Vallado §2.4.1, p. 103, Eq. (2-92)
+  source 1322.533 Vallado §2.6, pp. 117–118, Eqs. (2-105) and (2-107)
+  source 1347.733 Vallado §2.4.1, p. 98, footnote
+  source 1388.833 Vallado §2.4.1, p. 102, Eq. (2-90)
+  source 1406.833 Vallado §2.4.1, p. 98, footnote; §2.4.3, p. 108
+  source 1425.933 Vallado §2.4.1, pp. 98–103
+  source 1454.467 Vallado §2.4.1, pp. 95–100
+
+m03.L3 1571.333 29061370 843d9c1759960ff9d9440b70b43c7e4e7c21d0ea 29c78eb4c85fb6c4dc5650d021f12627291e9166
+  chapter 0.0 Where will it be in three hours?
+  chapter 136.733 1 · Why the obvious way fails
+  chapter 251.8 2 · An even clock
+  chapter 385.967 3 · The trick with the circle
+  chapter 532.067 4 · Kepler's equation
+  chapter 711.1 5 · The wrong way around
+  chapter 869.867 6 · When Newton jumps too far
+  chapter 1033.533 7 · Orbits that never come back
+  chapter 1173.0 8 · Carrying a state forward
+  chapter 1350.633 9 · Your own propagator
+  chapter 1476.133 The whole story in two minutes
+  source 0.0 Vallado §9.9.2, p. 714; Table 9-4, p. 726
+  source 57.7 Vallado §2.1, pp. 41–42
+  source 136.733 Vallado §2.2, p. 43, Eq. (2-2)
+  source 200.133 Vallado §1.3.3, p. 24, Eq. (1-18)
+  source 219.233 Vallado §2.2, p. 43
+  source 251.8 Vallado §2.2, pp. 45–46, Eqs. (2-5) and (2-6)
+  source 269.1 Vallado §2.2, pp. 45–46, Eqs. (2-4) and (2-6)
+  source 290.5 Vallado §2.2, p. 45, Eq. (2-5)
+  source 309.4 Vallado §2.2, p. 46, Eq. (2-6)
+  source 331.4 Vallado §2.2, p. 46
+  source 385.967 Vallado §2.2, p. 44, Fig. 2-2
+  source 403.167 Vallado §2.2, p. 44, Fig. 2-2; §1.2.1, Eq. (1-5)
+  source 450.367 Vallado §2.2, pp. 47–48, Eqs. (2-8) and (2-11)
+  source 473.067 Vallado §2.2, p. 48, Eq. (2-11)
+  source 494.267 Vallado §2.2, pp. 47–48
+  source 517.767 Vallado §2.2, p. 44, Fig. 2-2; pp. 47–48
+  source 545.767 Vallado §2.2, pp. 44–45
+  source 571.867 Vallado §2.2, pp. 44–45, Eq. (2-3)
+  source 589.567 Vallado §2.2, p. 45
+  source 601.867 Vallado §2.2, p. 45, Eqs. (2-2) and (2-4)
+  source 642.467 Vallado §2.3.1, p. 81
+  source 681.167 Vallado §2.2.5, p. 66
+  source 711.1 Vallado §2.2.5, p. 63
+  source 728.3 Vallado §2.2.5, p. 63; §2.3, p. 79
+  source 772.2 Vallado §2.2.5, pp. 64–65, Eq. (2-51)
+  source 793.9 Vallado §2.2.5, p. 65
+  source 858.8 Vallado §2.2.5, pp. 63–65
+  source 869.867 Vallado §2.2.5, p. 74, Fig. 2-10
+  source 976.067 Vallado §2.2.5, p. 65; §2.2, p. 46, Eq. (2-7)
+  source 1016.967 Vallado §2.2.5, p. 65; p. 74, Fig. 2-10
+  source 1033.533 Vallado §2.2.3, p. 53
+  source 1047.633 Vallado §2.2.3, p. 54
+  source 1063.233 Vallado §2.2.3, p. 54, Fig. 2-4
+  source 1077.233 Vallado §2.2.3, p. 57, Eqs. (2-38) and (2-39); p. 55, Eq. (2-33)
+  source 1099.933 Vallado §2.2.3, p. 57, Eq. (2-39)
+  source 1134.833 Vallado §2.2.5, p. 71 and p. 74
+  source 1158.533 Vallado §2.2.3, pp. 54–57
+  source 1173.0 Vallado §2.3, p. 79
+  source 1191.2 Vallado §2.3.1, pp. 80–81, Algorithm 7
+  source 1215.0 Vallado §2.3.1, pp. 82–83, Eq. (2-58)
+  source 1233.0 Vallado §2.3.1, p. 83, Eq. (2-58)
+  source 1290.0 Vallado §2.3.1, p. 84, Eq. (2-64)
+  source 1306.0 Vallado §2.3.1, p. 85, Eq. (2-65)
+  source 1321.3 Vallado §2.3.1, pp. 83–84, Eq. (2-63)
+  source 1338.4 Vallado §2.3.1, pp. 83–84, Eqs. (2-58) and (2-63)
+  source 1350.633 Vallado §2.3.1, p. 81, Algorithm 7; p. 85, Eq. (2-65)
+  source 1376.233 Vallado §2.3.1, p. 81 and p. 85, Eq. (2-65)
+  source 1460.633 Vallado §2.3.1, pp. 81–85
+  source 1489.733 Vallado §2.2, pp. 43–46
+  source 1521.833 Vallado §2.3.1, pp. 83–84
+
+m03.L4 1857.633 36680032 b552b402917bbd6adaf44368ba7a9aab07e04f85 64e235fd70b658dabbdc659338b148ec5e520a67
+  chapter 0.0 Is it above me now?
+  chapter 127.567 1 · Which clock turns the Earth?
+  chapter 320.4 2 · One number for a date
+  chapter 541.2 3 · A day is not one turn
+  chapter 686.433 4 · The angle of the Earth
+  chapter 895.1 5 · From the stars to the ground
+  chapter 1051.8 6 · The velocity from the ground
+  chapter 1166.233 7 · What we've left out
+  chapter 1310.5 8 · The Earth is not a ball
+  chapter 1540.267 9 · Axes that fly along
+  chapter 1756.233 The whole story in two minutes
+  source 57.3 Vallado §3.5, p. 174
+  source 140.567 Vallado §3.5, p. 175 and p. 177
+  source 152.867 Vallado §3.5, p. 177; §3.5.3, p. 190
+  source 169.367 Vallado §3.5, p. 177
+  source 183.267 Vallado §3.5.1, pp. 179–180
+  source 198.467 Vallado §3.5.1, p. 180
+  source 215.467 Vallado §3.5.1, p. 180; §3.5.4, p. 191, Table 3-4
+  source 239.167 Vallado §3.2, p. 132
+  source 260.667 Vallado §3.5.4, p. 190, Eq. (3-49)
+  source 283.967 Vallado §3.5.1, p. 181; §3.5.4, pp. 190–191, Table 3-4
+  source 335.2 Vallado §3.5.1, p. 182
+  source 401.3 Vallado §3.5.1, p. 183
+  source 415.1 Vallado §3.5.1, p. 183, Algorithm 14
+  source 445.4 Vallado §3.5.1, pp. 182–183, Algorithm 14
+  source 477.7 Vallado §3.5.1, p. 184
+  source 491.9 Vallado §3.5.1, pp. 183–184, Eq. (3-42)
+  source 530.0 Vallado §3.5.1, pp. 182–184
+  source 552.3 Vallado §3.5, p. 176; §3.5.1, p. 180
+  source 561.9 Vallado §3.5, p. 176, Fig. 3-21
+  source 588.9 Vallado §3.5, p. 176
+  source 686.433 Vallado §3.5.2, p. 185, Fig. 3-23; M&C §2.6.3, p. 32
+  source 701.233 Vallado §3.5.2, pp. 184–185; M&C §2.6.3, p. 32
+  source 723.433 Vallado §3.5, p. 175, Eq. (3-37)
+  source 736.633 M&C §2.6.3, p. 34
+  source 750.633 Vallado §3.5.2, p. 188, Eq. (3-47)
+  source 835.633 Vallado §3.2.1, pp. 146–147, Fig. 3-7
+  source 856.333 Vallado §3.5.1, pp. 177–178
+  source 881.233 Vallado §3.5.2, p. 188, Eq. (3-47); M&C §2.6.3, p. 34
+  source 895.1 Vallado §3.3.2, pp. 151–153; M&C §2.6.3, p. 32
+  source 912.2 M&C §2.6.3, p. 32
+  source 942.1 M&C §2.6.3, p. 32, Eq. (2.67)
+  source 1104.3 Vallado §3.4.2, p. 167, Eq. (3-25)
+  source 1119.4 Vallado §3.2, p. 132; §3.4.2, p. 167, Eq. (3-25)
+  source 1174.233 Vallado §3.7, p. 206, Fig. 3-25
+  source 1191.833 Vallado §3.7, p. 206
+  source 1208.733 Vallado §3.7, pp. 206–207
+  source 1224.133 Vallado §3.7, pp. 207–209, Table 3-5
+  source 1241.633 Vallado §3.7, p. 204, Eq. (3-57); p. 208, Fig. 3-26
+  source 1286.233 Vallado §3.7, p. 205
+  source 1297.733 Vallado §3.7, p. 204, Eq. (3-57), and p. 206
+  source 1329.7 Vallado §3.2.2, pp. 134–135, Fig. 3-2; M&C §2.6.3, p. 34
+  source 1350.1 Vallado §3.2.2, p. 134; M&C §2.6.3, p. 34
+  source 1364.1 Vallado §3.2.2, p. 134, Fig. 3-3
+  source 1401.7 Vallado §3.2.2, p. 134
+  source 1413.4 M&C §2.6.3, p. 35; Vallado §3.4.4, p. 170
+  source 1430.7 M&C §2.6.3, p. 35, Eq. (2.73)
+  source 1457.4 M&C §2.6.3, p. 35, Eqs. (2.74a) and (2.74b)
+  source 1490.3 Vallado §3.4.4, pp. 170–172, Algorithm 12; M&C §2.6.3, p. 35, Eq. (2.77)
+  source 1512.4 Vallado §3.4.4, pp. 171–172, Algorithm 12
+  source 1555.767 Vallado §3.3.3, pp. 155–156
+  source 1569.267 Vallado §3.3.3, p. 156
+  source 1597.867 Vallado §3.3.3, pp. 156–157, Fig. 3-15
+  source 1664.067 M&C §2.6.4, p. 36, Eq. (2.78)
+  source 1685.067 Vallado §3.3.3, pp. 156–157
+  source 1708.667 M&C §2.6.4, p. 36, Eq. (2.79)
+  source 1726.167 Vallado §3.3.3, p. 156; M&C §2.6.4, p. 36
+  source 1741.967 Vallado §3.3.3, pp. 156–157; M&C §2.6.4, p. 36
+  source 1756.233 Vallado §3.5.1, pp. 180–184
+  source 1771.933 Vallado §3.5.2, pp. 185–188
+  source 1800.933 M&C §2.6.3, pp. 34–35
+
+m04.L1 1857.167 36184438 d0aedae467aeb2d66af4cfa29d32ad6cce18455d 6a094b0a540e3b0be7c39372c6f5abcbdc0281b7
+  chapter 0.0 Eleven hundred kilometres off
+  chapter 122.133 1 · What the point leaves out
+  chapter 269.7 2 · One equation for everything
+  chapter 434.633 3 · How a computer walks
+  chapter 627.767 4 · Small steps where it's fast
+  chapter 815.1 5 · A pull is a slope
+  chapter 978.033 6 · What the belt does
+  chapter 1144.1 7 · Reading the formula
+  chapter 1321.933 8 · Why the spin doesn't matter
+  chapter 1446.033 9 · What still stays constant
+  chapter 1636.067 10 · Can I trust my own program?
+  chapter 1761.267 The whole story in two minutes
+  source 56.1 Vallado §8.2, p. 519
+  source 163.733 Vallado §8.6.2, p. 551
+  source 183.633 Vallado §3.2.2, p. 135, Fig. 3-2
+  source 257.833 Vallado §8.2, p. 519; §8.6.2, p. 551
+  source 281.2 Vallado §8.4, p. 525, Eq. (8-3)
+  source 299.2 Vallado §8.1, p. 518; §8.4, p. 526
+  source 317.6 Vallado §8.4, p. 526
+  source 347.9 Vallado §8.6.1, p. 549
+  source 380.1 Vallado §8.1, p. 518; §8.3, p. 523
+  source 403.0 Vallado §8.2, pp. 519–520
+  source 447.133 Vallado §8.2, pp. 520–521, Examples 8-1 and 8-2
+  source 466.533 Vallado §8.2, p. 521, Example 8-2
+  source 506.633 Vallado §8.2, pp. 520–521
+  source 524.633 Vallado §8.5, pp. 528–529, Eq. (8-6), Fig. 8-2
+  source 541.633 Vallado §8.5, p. 536
+  source 594.033 Vallado §8.5, p. 527 and p. 536
+  source 640.467 Vallado §8.5, p. 530
+  source 675.867 SciPy 1.18 documentation, solve_ivp
+  source 802.767 Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp
+  source 831.0 Vallado §8.2, p. 522
+  source 863.3 Vallado §8.2, pp. 522–523
+  source 951.2 Vallado §8.6.1, p. 538
+  source 965.3 Vallado §8.2, pp. 522–523, Eqs. (8-1) and (8-2)
+  source 1061.233 Vallado §8.6.1, p. 545, Eq. (8-21); p. 540
+  source 1144.1 Vallado §8.6.1, p. 545, Eq. (8-21)
+  source 1164.9 Vallado §8.6.1, pp. 545–547, Eqs. (8-20) and (8-23); constants table
+  source 1196.5 Vallado §8.6.1, p. 540 and p. 545
+  source 1213.5 Vallado §8.6.1, p. 540, Eq. (8-11)
+  source 1240.4 Vallado §8.6.1, p. 545 and p. 547
+  source 1259.1 Vallado, constants table, inside back cover
+  source 1341.933 Vallado §8.6.1, p. 547
+  source 1374.533 Vallado §3.7, pp. 206–207
+  source 1405.533 Vallado §8.6.1, pp. 548–549
+  source 1485.633 Vallado §8.2, pp. 521–522
+  source 1575.533 Vallado §8.6.1, p. 550, Eq. (8-25)
+  source 1606.033 Vallado §8.2, pp. 521–522; §8.6.2, p. 551
+
+m04.L2 1695.833 33012774 fbbfcb4c4ba7fbcdc63a7ece37014860c1a37509 c0d9c3ccb2cd4bdc69a6169a5fc2c1b21b919f95
+  chapter 0.0 Always at half past ten
+  chapter 120.033 1 · An orbit that changes all the time
+  chapter 241.733 2 · Wobble and drift
+  chapter 385.667 3 · Why the plane turns
+  chapter 547.367 4 · How fast it turns
+  chapter 732.067 5 · What the Sun needs
+  chapter 876.733 6 · Choosing the orbit
+  chapter 1037.9 7 · Keeping the appointment
+  chapter 1164.7 8 · The lowest point walks too
+  chapter 1327.733 9 · A frozen orbit
+  chapter 1478.3 10 · Finding the drift in the data
+  chapter 1610.133 The whole story in two minutes
+  source 16.0 Vallado §11.4.1, p. 862
+  source 65.1 Vallado §11.4.1, p. 863
+  source 135.533 Vallado §9.2, p. 616
+  source 211.733 Vallado §9.2, p. 615
+  source 256.533 Vallado §9.2, pp. 614–615, Fig. 9-1
+  source 283.933 Vallado §9.2, pp. 614–615
+  source 320.433 Vallado §9.2, p. 616; §9.9, p. 708
+  source 338.033 Vallado §9.9, p. 708
+  source 374.733 Vallado §9.2, pp. 614–616
+  source 400.167 Vallado §9.6.1, pp. 658–659, Fig. 9-3
+  source 430.067 Vallado §9.6.1, p. 659
+  source 516.367 Vallado §9.6.1, p. 656 and p. 660
+  source 531.567 Vallado §9.6.1, pp. 658–660
+  source 566.067 Vallado §9.6.1, pp. 647–649
+  source 579.467 Vallado §9.6.1, p. 649, Eq. (9-36)
+  source 600.867 Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, p. 656
+  source 617.867 Vallado §9.6.1, p. 656
+  source 630.367 Vallado §9.6.1, p. 649
+  source 649.867 Vallado §9.6.1, p. 660, Fig. 9-4
+  source 718.767 Vallado §9.6.1, p. 649 and p. 656
+  source 778.567 Vallado §11.4.1, p. 864, Fig. 11-11
+  source 836.567 Vallado §11.4.1, pp. 862–863
+  source 847.967 Vallado §11.4.1, p. 862; p. 864
+  source 890.433 Vallado §11.4.1, p. 863; §9.6.1, p. 660, Fig. 9-4
+  source 959.833 Vallado §11.4.1, pp. 864–865, Example 11-2
+  source 994.633 Vallado §11.4.1, p. 864
+  source 1022.533 Vallado §11.4.1, p. 863; §9.6.1, Fig. 9-4
+  source 1049.2 Vallado §11.4.1, pp. 865–866, Eq. (11-17)
+  source 1066.1 Vallado §11.4.1, p. 866
+  source 1119.3 Vallado §11.4.1, pp. 866–867
+  source 1137.2 Vallado §11.4.1, pp. 867–868, Fig. 11-13
+  source 1152.9 Vallado §11.4.1, pp. 865–867
+  source 1164.7 Vallado §9.6.1, p. 647
+  source 1178.1 Vallado §9.6.1, pp. 651–652, Eq. (9-39)
+  source 1225.8 Vallado §9.6.1, p. 660
+  source 1250.5 Vallado §9.9.2, pp. 714–715
+  source 1285.1 Vallado §9.9.2, pp. 714–715; §9.6.1, p. 660
+  source 1298.8 Vallado §9.6.1, pp. 651–652
+  source 1314.0 Vallado §9.6.1, p. 647 and p. 660
+  source 1372.933 Vallado §8.6.1, p. 548, Fig. 8-4; §11.4.4, p. 886
+  source 1389.933 Vallado §11.4.4, p. 886
+  source 1406.733 Vallado §11.4.4, pp. 886–887
+  source 1545.7 Vallado §9.2, p. 614; §9.6.1, p. 660
+  source 1623.633 Vallado §9.6.1, pp. 656–660
+  source 1649.433 Vallado §9.6.1, p. 660; §11.4.4, p. 886
+
+m04.L3 1594.767 31428748 5a253a24b1e5928e244f907d45ca5b9b0763bf73 2b92b094ceac002c4c4777ac7ecc528c1e0042c1
+  chapter 0.0 The falling station
+  chapter 107.033 1 · Wind in space
+  chapter 298.233 2 · The air turns too
+  chapter 434.733 3 · How thin is the air?
+  chapter 636.7 4 · The air breathes
+  chapter 763.467 5 · Where the energy goes
+  chapter 879.633 6 · Braked, and yet faster
+  chapter 1060.633 7 · The long ellipse gets round
+  chapter 1157.0 8 · How long does it stay up?
+  chapter 1353.867 9 · An honest answer
+  chapter 1514.167 The whole story in two minutes
+  source 0.0 Vallado §10.10.2, p. 833
+  source 14.4 Vallado §9.6.2, p. 678
+  source 107.033 Vallado §9.6.2, p. 675
+  source 118.833 Vallado §8.6.2, p. 551
+  source 153.633 Vallado §8.6.2, p. 551, Eq. (8-28)
+  source 163.033 Vallado §8.6.2, pp. 551–552, Eq. (8-28)
+  source 218.533 Vallado §8.6.2, p. 552
+  source 232.833 Vallado §8.6.2, pp. 551–552
+  source 423.433 Vallado §8.6.2, p. 552; §9.6.2, p. 675
+  source 463.133 Vallado §8.6.2, p. 565, Eq. (8-33)
+  source 490.533 Vallado §8.6.2, pp. 565–566, Eq. (8-33)
+  source 530.733 Vallado §8.6.2, p. 567, Table 8-4
+  source 546.833 Vallado §8.6.2, pp. 566–567, Table 8-4
+  source 610.533 Vallado §8.6.2, pp. 565–567, Table 8-4
+  source 648.2 Vallado §8.6.2, p. 553
+  source 662.6 Vallado §8.6.2, p. 554
+  source 692.4 Vallado §8.6.2, p. 553 and p. 555
+  source 708.0 Vallado §8.6.2, pp. 553–556
+  source 722.1 Vallado §8.6.2, pp. 565–566, Fig. 8-16
+  source 750.7 Vallado §8.6.2, pp. 553–555
+  source 776.967 Vallado §9.6.2, p. 676, Eq. (9-51)
+  source 821.567 Vallado §9.6.2, p. 676
+  source 933.633 Vallado §9.6.2, pp. 676–677, Table 9-3
+  source 944.933 Vallado §9.6.2, p. 676, Eq. (9-52)
+  source 1001.433 Vallado §9.6.2, p. 677
+  source 1104.633 Vallado §9.6.2, pp. 676–677, Fig. 9-10
+  source 1147.133 Vallado §9.6.2, pp. 676–677
+  source 1398.067 Vallado §9.6.2, pp. 678–679
+  source 1410.367 Vallado §9.6.2, p. 679
+  source 1424.067 Vallado §8.6.2, p. 552; §9.6.2, p. 678
+  source 1440.567 Shukla & Sawant 2024, abstract, p. 1
+  source 1527.267 Vallado §8.6.2, pp. 553–565
+
+m04.L4 1870.4 39022363 4e9ccd39228af36de019fe602b6f8f769afe93ea e35612f7d3c8e46ac21c47f9cdd39aa1dec388ac
+  chapter 0.0 Two satellites meet
+  chapter 107.667 1 · A message from the age of punch cards
+  chapter 270.933 2 · The orbit in line two
+  chapter 436.533 3 · A time, a drag and a check
+  chapter 646.733 4 · The numbers are not what they seem
+  chapter 825.767 5 · What SGP4 does
+  chapter 1036.767 6 · Which frame is it in?
+  chapter 1193.267 7 · The line on the map
+  chapter 1427.867 8 · How high in your sky?
+  chapter 1551.733 9 · Eleven minutes over your antenna
+  chapter 1751.4 The whole story in two minutes
+  source 0.0 Levit & Marshall 2010, §1, p. 2
+  source 45.1 Levit & Marshall 2010, §2, p. 3
+  source 107.667 sgp4 2.27 documentation, Usage
+  source 118.067 Vallado §2.4.2, p. 105
+  source 132.467 Acciarini et al. 2024, §1, p. 2
+  source 152.067 sgp4 2.27 documentation, Double-checking your TLE lines
+  source 178.567 sgp4/io.py, twoline2rv
+  source 215.467 Vallado §2.4.2, p. 107, Fig. 2-19
+  source 242.767 sgp4 2.27 documentation, Using OMM elements instead of TLE
+  source 279.133 Vallado §2.4.2, pp. 106–107, Fig. 2-19
+  source 360.933 Vallado §2.4.2, p. 106, Eq. (2-97)
+  source 424.133 Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19
+  source 450.933 Vallado §2.4.2, p. 106
+  source 576.033 Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2
+  source 595.933 sgp4/io.py, compute_checksum
+  source 631.033 Vallado §2.4.2, pp. 106–107; sgp4/io.py, compute_checksum
+  source 721.433 Vallado §9.7.2, pp. 692–693
+  source 781.733 Vallado §9.7.4, p. 698
+  source 811.633 Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 106
+  source 825.767 Vallado §9.7.4, p. 696
+  source 849.367 Vallado §9.7.2, pp. 692–693; Acciarini et al. 2024, §1, p. 2
+  source 898.167 sgp4 2.27 documentation, introduction; Acciarini et al. 2024, §1, p. 2
+  source 912.867 sgp4 2.27 documentation, Gravity
+  source 951.467 Vallado §9.7.2, p. 692
+  source 956.667 sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5
+  source 1020.567 Vallado §9.7.2, p. 692; sgp4 2.27 documentation, introduction
+  source 1048.167 Vallado §3.7.4, p. 231; sgp4 2.27 documentation, introduction
+  source 1062.267 Vallado §3.7.4, p. 231
+  source 1094.267 Vallado §3.7.4, pp. 231–233
+  source 1111.267 Vallado §3.7.4, p. 233, Eq. (3-90)
+  source 1138.467 Vallado §3.7.4, p. 232, Table 3-6
+  source 1168.067 Vallado §3.7.4, p. 233
+  source 1177.867 Vallado §3.7.4, pp. 231–233, Eq. (3-90)
+  source 1193.267 Vallado §2.7, p. 120
+  source 1207.767 Vallado §2.7, pp. 120–121
+  source 1252.067 Vallado §2.7, p. 123
+  source 1295.667 Vallado §2.7, pp. 121–122
+  source 1309.867 Vallado §2.7, p. 122
+  source 1340.767 Vallado §9.6.1, p. 659
+  source 1379.367 Vallado §2.7, p. 121, footnote
+  source 1411.567 Vallado §2.7, pp. 121–123
+  source 1440.367 Vallado §4.4.3, pp. 262–263
+  source 1454.967 Vallado §4.4.3, p. 262, Eq. (4-6)
+  source 1481.467 Vallado §3.2.2, pp. 134–136, Fig. 3-3
+  source 1499.067 Vallado §3.4.4, p. 170
+  source 1630.633 Vallado §4.2.1, p. 247
+  source 1739.233 Vallado §4.2.1, p. 247; §4.4.3, pp. 262–263
+  source 1779.2 Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)
+  source 1794.8 Vallado §2.7, pp. 121–123; §4.4.3, pp. 262–263
+  source 1846.8 Levit & Marshall 2010, §2, p. 3; Acciarini et al. 2024, §1, p. 2
+
+m05.L1 1990.5 36806984 23776b9b24dd6fe9382b096feef013458ab0776e 04efbecd38274a8e311982c19759311e4a750568
+  chapter 0.0 The planet that was lost
+  chapter 106.8 1 · What's wrong with a measurement?
+  chapter 228.7 2 · A satellite that turns
+  chapter 451.9 3 · Down to the bottom of the bowl
+  chapter 660.2 4 · Not every measurement is equal
+  chapter 804.5 5 · Two errors that hold hands
+  chapter 1017.3 6 · The cloud moves with you
+  chapter 1153.7 7 · How good is the answer?
+  chapter 1382.8 8 · Clouds on demand
+  chapter 1514.6 9 · The computer forgets
+  chapter 1748.4 10 · Back to the orbit
+  chapter 1880.4 What stays
+  source 0.0 Vallado §7.1, p. 425
+  source 19.7 Vallado §7.1, p. 425; §10.1, p. 731
+  source 34.9 M&C §12.3.1, p. 451
+  source 66.5 M&C §12.3.1, p. 450
+  source 138.9 Vallado §10.2.1, p. 740; p. 743
+  source 151.8 Vallado §10.2.1, p. 744, Fig. 10-3
+  source 167.6 Vallado §10.2.1, p. 743
+  source 179.7 Vallado §10.2.1, p. 740; p. 741, Fig. 10-2
+  source 194.5 Vallado §10.2.1, p. 740
+  source 262.9 Vallado §10.2, p. 734
+  source 305.2 Vallado §10.2, p. 734; p. 750
+  source 318.0 M&C §3.3.3.1, pp. 84–85; Vallado §10.2, pp. 734–735
+  source 339.4 Vallado §10.2, p. 735
+  source 353.3 Vallado §10.2, p. 735, Eq. (10-1)
+  source 422.5 Vallado §10.2, p. 736
+  source 439.0 M&C §12.3.2, p. 452; Vallado §10.2, p. 735
+  source 468.3 Vallado §10.2, pp. 736–737
+  source 483.0 Vallado §10.2, p. 737
+  source 554.5 Vallado §10.2, pp. 737–738; M&C §12.3.2, p. 451, Eq. (12.78)
+  source 571.0 M&C §12.3.2, pp. 451–452, Eq. (12.78)
+  source 590.8 Vallado §10.2, p. 738
+  source 639.3 Vallado §10.2, p. 738; M&C §12.3.2, p. 452
+  source 683.2 Vallado §10.2.1, p. 748
+  source 696.3 Vallado §10.2.1, pp. 748–750
+  source 710.4 Vallado §10.2.2, p. 750
+  source 744.6 Vallado §10.2.2, p. 751; M&C §12.3.2, p. 452, Eq. (12.80)
+  source 763.9 Vallado §10.1, p. 732
+  source 775.6 M&C §12.3.2, p. 452, Eqs. (12.79)–(12.81); Vallado §10.3, p. 752, Eq. (10-9)
+  source 846.3 Vallado §10.3, p. 752
+  source 869.1 Vallado §10.2.1, p. 747; M&C §12.3.4, p. 456
+  source 895.7 NFBP App. A, p. 105; M&C §12.3.2, p. 452
+  source 909.5 NFBP App. A, p. 105; Vallado §10.2.1, p. 747
+  source 920.2 NFBP §2.1.1, p. 11, Eq. (2.5); Vallado §10.2.1, p. 747
+  source 956.3 Vallado §10.2.1, p. 747
+  source 973.5 Vallado §10.2.1, p. 747; NFBP App. A, p. 105
+  source 1004.9 NFBP App. A, p. 105
+  source 1046.2 Vallado §10.2.1, p. 746, Eq. (10-8); M&C Example 12.4, p. 460
+  source 1122.3 Vallado §10.2.1, pp. 745–746; M&C §12.3.2, p. 452
+  source 1141.1 M&C Example 12.4, p. 460
+  source 1153.7 M&C §12.3.2, p. 452, Eq. (12.81)
+  source 1169.6 M&C §12.3.2, p. 452, Eq. (12.83)
+  source 1182.7 M&C §12.3.2, p. 452
+  source 1195.7 M&C §12.3.4, p. 456, Eqs. (12.101)–(12.102)
+  source 1209.9 M&C §12.3.4, p. 456, Eq. (12.102)
+  source 1221.6 M&C §12.3.4, p. 456
+  source 1260.3 M&C §12.3.4, pp. 454–456, Eqs. (12.98)–(12.102)
+  source 1275.7 M&C §12.3.4, p. 456, Eq. (12.100)
+  source 1331.7 M&C §12.3.3, p. 453, Eq. (12.86)
+  source 1346.2 M&C Example 12.4, p. 461
+  source 1364.0 M&C Example 12.4, pp. 459–461
+  source 1382.8 NFBP App. A, p. 105, Eq. (A.3)
+  source 1398.5 NFBP App. A, pp. 105–106, Eq. (A.5)
+  source 1420.6 NFBP App. A, p. 105, Eq. (A.4); M&C §12.3.6, p. 462
+  source 1459.1 NFBP App. A, p. 106, Eq. (A.7)
+  source 1476.6 NFBP App. A, p. 106, Eqs. (A.7)–(A.8); Vallado §10.2.1, p. 747
+  source 1597.7 Ipsen 2025, §1.3, p. 4
+  source 1613.0 Ipsen 2025, §1, p. 1
+  source 1637.2 Ipsen 2025, §1, p. 1; §4, p. 11
+  source 1692.0 NFBP §7.1, p. 64
+  source 1709.7 NFBP §7.1, pp. 63–64
+  source 1727.1 NFBP §7.1, p. 63
+  source 1739.7 Ipsen 2025, §1, p. 1; NFBP §7.1, p. 64
+  source 1762.6 M&C §12.3.5, p. 456, Eq. (12.103)
+  source 1773.6 M&C §12.3.5, p. 456
+  source 1793.8 M&C §12.3.5, p. 457, Eqs. (12.105)–(12.107)
+  source 1811.3 M&C §12.3.5, p. 457, Eqs. (12.109)–(12.111)
+  source 1826.9 M&C §12.3.5, p. 458, Fig. 12.8
+  source 1846.9 M&C §12.3.5, p. 459; Vallado §10.2, p. 734
+  source 1865.1 M&C §12.3.5, p. 459; Example 12.4, p. 461
+  source 1880.4 M&C §12.3.1, p. 451; Vallado §10.2, p. 735
+  source 1902.1 Vallado §10.2.1, p. 746, Eq. (10-8); M&C §12.3.4, p. 456, Eq. (12.102)
+  source 1966.9 M&C §12.3.3, p. 453; NFBP p. v
+
+m05.L2 1806.5 33106156 b7eaee7a7dce0dee012be66b7f7feb9c69aae9a4 7ba391997b11e3c19dc0f81fcd36a1c106abe157
+  chapter 0.0 The satellite that has to stop
+  chapter 118.7 1 · The old answer is a measurement too
+  chapter 299.1 2 · What moves, and what shakes
+  chapter 483.4 3 · First beat, you close your eyes
+  chapter 655.2 4 · Second beat, you look
+  chapter 782.3 5 · How much do you believe?
+  chapter 992.1 6 · Back to the satellite
+  chapter 1193.5 7 · When P goes bad
+  chapter 1408.4 8 · Is it really the same as least squares?
+  chapter 1544.5 9 · Listen to the surprises
+  chapter 1694.6 What stays
+  source 45.2 Vallado §10.1, p. 732; M&C §12.3.7, pp. 462–463
+  source 59.2 Vallado §10.1, p. 732
+  source 80.3 NFBP p. v; NFBP §7.1, p. 63
+  source 118.7 M&C §12.3.6, p. 462
+  source 158.0 M&C §12.3.3, p. 453
+  source 190.1 M&C §12.3.3, p. 453, Eq. (12.86)
+  source 205.5 M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)
+  source 232.1 M&C §12.3.3, p. 453; §12.3.7.1, p. 464
+  source 257.3 M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90)
+  source 299.1 M&C §12.3.7, p. 462
+  source 332.8 NFBP §1.1.2, p. 2
+  source 345.3 M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13)
+  source 361.9 M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.1, p. 1
+  source 379.3 NFBP §1.1.1, p. 1; Vallado §10.1, p. 733
+  source 391.4 M&C §12.3.7.1, p. 464, Eq. (12.121)
+  source 406.8 NFBP §1.1, pp. 2–3, Eqs. (1.8), (1.9), (1.16)
+  source 436.0 M&C Table 12.2, p. 467
+  source 451.2 M&C §12.3.7.1, p. 464, Eq. (12.122)
+  source 469.9 M&C §12.3.7.1, pp. 464–466
+  source 526.3 M&C §12.3.7.1, p. 465, Eq. (12.129)
+  source 561.1 M&C Example 12.4, p. 460; §12.3.7.1, p. 466, Eq. (12.131)
+  source 588.2 M&C §12.3.7.1, p. 466, Eq. (12.131)
+  source 605.6 M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131)
+  source 679.7 NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122)
+  source 715.9 Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13); M&C §12.3.7.1, p. 464, Eq. (12.126)
+  source 770.1 Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13)
+  source 827.0 M&C §12.3.3, pp. 453–454
+  source 939.3 M&C §12.3.7, p. 463; §12.3.7.1, p. 464, Eq. (12.125)
+  source 955.9 M&C §12.3.7.1, p. 464, Eqs. (12.125)–(12.126)
+  source 978.8 M&C §12.3.7.1, p. 464, Eqs. (12.122), (12.125)
+  source 1149.9 NFBP §1.1.3, pp. 3–4
+  source 1179.3 NFBP §1.1.3, p. 3
+  source 1193.5 M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6
+  source 1210.3 NFBP §1.1.5, p. 6; M&C §12.3.7.1, pp. 464–465
+  source 1224.1 NFBP §1.1.5, p. 6
+  source 1265.7 M&C §12.3.7.1, p. 464, Eq. (12.124); NFBP §1.1.5, p. 6, Eq. (1.41)
+  source 1342.2 M&C §12.3.7.4, p. 468; NFBP §7.1, p. 63
+  source 1357.8 NFBP §1.1.5, p. 6; M&C §12.3.3, p. 453
+  source 1372.9 NFBP §7.1, p. 63; M&C §12.3.7.4, p. 469
+  source 1392.9 NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464
+  source 1488.4 M&C §12.3.7.1, p. 464; §12.3.3, p. 453
+  source 1504.7 Vallado §10.6, p. 778, Fig. 10-7
+  source 1518.7 M&C §12.3.7.3, p. 468
+  source 1529.4 M&C §12.3.7.1, p. 464
+  source 1573.4 FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15)
+  source 1604.1 FBS §8.4, p. 8-18
+  source 1649.0 NFBP §3.1, p. 29
+
+m05.L3 1986.8 35838987 6c0c7f36ce70e30f4994f4a295d7ef0d28debc7c ddca1224627528b69ea59209b74b1e7a0eb04132
+  chapter 0.0 Three times worse, and nobody touched the wind
+  chapter 108.467 1 · The world and the film
+  chapter 266.133 2 · One step, all by itself
+  chapter 476.133 3 · The shortcut that leaves the orbit
+  chapter 613.533 4 · What your command does
+  chapter 820.733 5 · A trap, and a very nice trick
+  chapter 951.1 6 · How strong is the wind?
+  chapter 1192.667 7 · What the wind leaves behind
+  chapter 1405.267 8 · One exponential for everything
+  chapter 1553.833 9 · Three programs, one wind
+  chapter 1670.233 10 · Errors that walk
+  chapter 1871.8 What stays
+  source 49.3 NFBP §2.2.3, p. 17
+  source 125.767 M&C §12.1.3, p. 434
+  source 175.367 NFBP §5.1.2, p. 42, Eqs. (5.4)–(5.5)
+  source 192.467 M&C §12.1.3, p. 435, Eq. (12.44)
+  source 209.767 NFBP §5.2.2, p. 44, Eqs. (5.17)–(5.18)
+  source 353.433 M&C §12.1.3, p. 435, Eqs. (12.46), (12.47a)
+  source 387.433 M&C §12.1.3, p. 436, Eq. (12.50)
+  source 423.633 NFBP §5.1.2, p. 42, Eq. (5.9)
+  source 459.133 M&C §12.1.3, p. 435, Eq. (12.47a)
+  source 476.133 M&C §6.2.2, p. 251, Eq. (6.59a)
+  source 565.733 NFBP §2.2.2, p. 16, Table 1
+  source 597.133 NFBP §2.2.2, p. 16
+  source 613.533 M&C §12.1.3, pp. 434–435, Fig. 12.2
+  source 629.633 M&C §12.1.3, p. 435
+  source 740.433 M&C §12.1.3, p. 435, Eqs. (12.44)–(12.47b)
+  source 756.833 M&C §12.1.3, p. 435, Eq. (12.47b)
+  source 772.833 M&C §12.1.3, pp. 435–436, Eqs. (12.46), (12.49a)
+  source 786.133 M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46)
+  source 809.233 M&C §12.1.3, pp. 435–436, Eqs. (12.47b), (12.49a)
+  source 1039.2 NFBP §1.1.1, p. 2, Eq. (1.5); §2.2.3.1, p. 18
+  source 1087.2 NFBP §2.2.3.1, p. 18
+  source 1105.2 NFBP §1.1.1, p. 2, Eq. (1.5); §5.2.1, p. 43
+  source 1122.0 NFBP §5.2.1, p. 43; §5.2.4, p. 45
+  source 1135.0 M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.50)
+  source 1155.0 M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.48), (4.50)
+  source 1173.4 NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 146, Eq. (4.50)
+  source 1220.467 NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44)
+  source 1298.967 M&C §6.2.2, p. 251, Eq. (6.59b)
+  source 1391.467 NFBP §1.1.5, p. 6, Eq. (1.42)
+  source 1405.267 M&C §6.2.2, p. 251; p. 285, ref. 40
+  source 1418.067 M&C §6.2.2, p. 251, Eq. (6.56)
+  source 1440.667 M&C §6.2.2, p. 251, Eq. (6.57)
+  source 1494.367 M&C §6.2.2, p. 251
+  source 1539.067 M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58)
+  source 1553.833 NFBP §2.2.3, p. 17; §2.2.3.1, pp. 17–18
+  source 1586.333 NFBP §2.2.3, p. 17, Eq. (2.46)
+  source 1670.233 M&C §4.7.1, p. 144, Eq. (4.31)
+  source 1684.833 M&C §4.7.1, pp. 144–146, Eqs. (4.32a), (4.50)
+  source 1694.233 M&C §4.7.1, pp. 144–145, Eqs. (4.32b), (4.39)
+  source 1708.133 NFBP §5.2.1, p. 43, Eqs. (5.12)–(5.15); M&C §4.7.1, p. 145, Eqs. (4.39)–(4.40)
+  source 1734.633 NFBP §5.2.1, pp. 43–44
+  source 1748.033 NFBP §5.2.1, p. 44
+  source 1762.833 NFBP §5.2.4, p. 45, Eq. (5.25)
+  source 1781.533 NFBP §5.2.4, p. 45
+  source 1840.933 NFBP §5.2, pp. 43–45, Eqs. (5.12), (5.18), (5.25); M&C §6.2.2, p. 251
+  source 1902.8 NFBP §1.1.1, p. 2, Eq. (1.5); §1.1.5, p. 6, Eq. (1.42)
+
+m05.L4 1625.167 29719944 3ffdfcd277bafa1037b98a4f81cb7c29d80bde22 fff8eacfb905960dd3b899bcb52d7903a896dfb7
+  chapter 0.0 The filter that stopped listening
+  chapter 101.033 1 · What does honest mean?
+  chapter 202.133 2 · A ruler for errors
+  chapter 369.2 3 · A hundred flights
+  chapter 528.233 4 · Too sure, or too scared
+  chapter 656.2 5 · In flight, nobody knows the truth
+  chapter 860.4 6 · How a filter gets lost
+  chapter 1009.8 7 · What you can never see
+  chapter 1190.5 8 · When the filter settles down
+  chapter 1286.033 9 · Going back
+  chapter 1504.167 What stays
+  source 0.0 NFBP §4.1, pp. 33–34
+  source 30.7 NFBP §4.1, p. 34
+  source 131.433 Chen et al. 2018, §II.A–B, p. 2, Eqs. (11)–(12)
+  source 148.733 Chen et al. 2018, §II.A–B, p. 2
+  source 273.333 Chen et al. 2023, §III.A, p. 6, Eqs. (9)–(10)
+  source 289.833 Chen et al. 2023, §III.A, p. 6, Eqs. (7)–(10)
+  source 303.733 Chen et al. 2023, §III.A, p. 6, Eq. (7)
+  source 334.933 Chen et al. 2023, §III.A, p. 6, Eqs. (10)–(11)
+  source 351.033 Chen et al. 2023, §III.A, p. 6, Eqs. (7), (11)
+  source 425.6 Chen et al. 2023, §III.B, p. 7, Eq. (12); Chen et al. 2018, §II.B, p. 2
+  source 461.3 Chen et al. 2018, §II.B, p. 3; Chen et al. 2023, §III.B, p. 7, Eq. (14)
+  source 505.2 Chen et al. 2023, §III.B, p. 7
+  source 516.9 Chen et al. 2023, §III.B, pp. 6–7
+  source 546.433 Chen et al. 2023, §III.B, p. 7; Chen et al. 2018, §II.B, p. 3
+  source 563.333 Chen et al. 2023, §III.B, p. 7; NFBP §2.3.2, p. 27
+  source 628.833 Chen et al. 2018, §II.B, p. 2
+  source 656.2 Chen et al. 2023, §III.A, p. 6
+  source 679.9 NFBP §9.1, p. 93, Eqs. (9.1)–(9.2); Chen et al. 2023, §III.A, p. 6, Eq. (8)
+  source 699.3 Chen et al. 2023, §III.A, p. 6, Eqs. (8), (11)
+  source 715.0 Chen et al. 2018, §II.B, p. 2, footnote 1
+  source 771.8 Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15)
+  source 807.3 NFBP §9.1, p. 93, Eq. (9.2)
+  source 848.0 Chen et al. 2023, §III.A, p. 6; Chen et al. 2018, §II.A–B, p. 2
+  source 882.1 M&C §12.3.3, p. 454
+  source 926.1 M&C §12.3.1, p. 450; M&C §12.3.3, p. 454
+  source 938.2 M&C §12.3.7, p. 463
+  source 999.1 NFBP §2.3.2, p. 27; M&C §12.3.3, p. 454
+  source 1035.5 M&C §5.6.1, p. 213, Eq. (5.140)
+  source 1078.8 NFBP §5.1.1, pp. 41–42; NFBP §5.2.1, pp. 43–44
+  source 1107.2 FBS §8.1, p. 8-3; NFBP §1.1.3, p. 4, Eq. (1.25)
+  source 1127.5 NFBP §1.1.3, p. 4, Eq. (1.25)
+  source 1139.7 FBS §8.1, p. 8-3, Theorem 8.1; NFBP §1.1.3, p. 4, Eq. (1.25)
+  source 1166.3 M&C §5.6.1, p. 213, Eq. (5.141)
+  source 1181.2 NFBP §1.1.3, p. 4, Eq. (1.25); FBS §8.1, p. 8-3
+  source 1190.5 M&C §12.3.7.1, p. 466
+  source 1243.8 M&C §12.3.7.1, p. 466; NFBP §1.1.3, p. 4
+  source 1273.5 NFBP §1.1.3, p. 4
+  source 1353.533 M&C §12.3.7.3, p. 468; NFBP Ch. 10, p. 95
+  source 1369.333 M&C §12.3.7.3, p. 468, Eq. (12.138)
+  source 1386.933 M&C §12.3.7.3, p. 468, Eq. (12.139)
+  source 1456.133 M&C §12.3.7.3, p. 468; NFBP Ch. 10, p. 95; M&C §6.2.2, p. 246
+  source 1477.533 NFBP Ch. 10, p. 95
+  source 1493.533 M&C §12.3.7.3, p. 468
+  source 1504.167 Chen et al. 2018, §II.A–B, p. 2, Eqs. (11)–(15)
+  source 1518.367 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14)
+  source 1533.667 M&C §12.3.3, p. 454; M&C §12.3.7, p. 463
+  source 1542.767 NFBP §1.1.3, p. 4, Eq. (1.25); M&C §12.3.7.3, p. 468
+
+m06.L1 1673.7 29082704 66141ccda404fe1281972795c6047fe41a78de2a 61ee068a6c5856e0aa1c46ebd5e16fa48107a92b
+  chapter 0.0 A ship in the fog
+  chapter 128.033 What a curve does to a bell
+  chapter 270.633 Pretend that it's straight
+  chapter 409.167 Two roads through the filter
+  chapter 578.567 Our ship, in numbers
+  chapter 735.3 The matrix of slopes
+  chapter 932.133 Two minutes to midnight
+  chapter 1094.067 Let it run
+  chapter 1228.367 The banana
+  chapter 1377.2 A good sensor makes it worse
+  chapter 1572.3 What stays
+  source 49.4 M&C §12.3.7, p. 463; M&C §12.3.7.2, pp. 466–467
+  source 92.3 NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467
+  source 141.633 ADAC, Bremsweg berechnen
+  source 205.833 M&C §12.3.7.2, p. 467
+  source 234.533 M&C §12.3.7.2, pp. 466–467
+  source 429.067 M&C §12.3.7.2, p. 467, Table 12.3
+  source 495.367 M&C §12.3.7.2, p. 467, Table 12.3; M&C §12.3.7.1, p. 466, Eq. (12.131)
+  source 527.867 M&C §12.3.7.1, p. 464, Eq. (12.126); M&C §12.3.7.2, p. 467, Table 12.3
+  source 552.767 M&C §12.3.7.1, p. 465, Table 12.1; M&C §12.3.7.2, p. 467
+  source 633.667 NumPy arctan2
+  source 700.967 M&C §6.2.4, p. 258, Eq. (6.84)
+  source 839.5 Vallado §10.4.1, pp. 763–764, Eq. (10-17)
+  source 858.6 Vallado §10.4.1, p. 764, Eq. (10-17)
+  source 1150.967 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14)
+  source 1170.667 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (11)–(14)
+  source 1310.967 Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)
+  source 1330.167 Chen et al. 2023, §III.B, p. 7
+  source 1359.967 M&C §12.3.7.4, p. 469
+  source 1439.9 NFBP §4.1, pp. 33–34
+  source 1464.0 NFBP §4.3.3, p. 39, Eq. (4.36)
+  source 1498.7 M&C §12.3.7.1, pp. 464–465, Eqs. (12.124) and (12.127); M&C §12.3.7.4, p. 468
+  source 1518.3 M&C Ch. 1, p. 2
+  source 1538.4 NFBP, Editor's Preface, p. v
+
+m06.L2 1554.6 27819777 5d58ef492469bd99142e040e4340d3dfd8444369 3566358d5a1236beb912da295702c49a6a24ee64
+  chapter 0.0 Ten hours in the dark
+  chapter 107.267 A gyro on the table
+  chapter 252.2 Small errors add up
+  chapter 418.6 How to read a datasheet
+  chapter 549.233 From a river to a bucket
+  chapter 685.1 Cut it into blocks
+  chapter 859.933 A curve with a valley
+  chapter 1045.667 The sensor that feels the floor
+  chapter 1223.233 The compass and its own iron
+  chapter 1328.767 A camera for the stars
+  chapter 1464.1 What stays
+  source 0.0 Wheeler et al. 2022, §I, p. 1
+  source 15.8 Wheeler et al. 2022, §I, pp. 1–2
+  source 154.467 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)
+  source 168.467 M&C §4.7.1, p. 143, Eq. (4.31a)
+  source 186.767 M&C §4.7.1, p. 143, Eq. (4.31b)
+  source 205.667 M&C §4.7, p. 141
+  source 216.867 M&C §4.7, p. 141; M&C §4.6, p. 139
+  source 304.3 Wheeler et al. 2022, §III.A, p. 4, Eq. (7)
+  source 321.0 Wheeler et al. 2022, §II, p. 4; M&C Example 6.2, p. 261
+  source 355.4 M&C Example 6.2, p. 261
+  source 369.9 Wheeler et al. 2022, §I, p. 2
+  source 418.6 M&C §4.7, p. 143
+  source 439.2 Wheeler et al. 2022, §II, pp. 2–4
+  source 549.233 NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 144, Eqs. (4.32)–(4.33)
+  source 565.133 NFBP §1.1.1, p. 2, Eq. (1.5)
+  source 580.233 M&C §4.7.1, p. 144, Eq. (4.35)
+  source 623.133 M&C §4.7.1, pp. 144–147
+  source 685.1 Wheeler et al. 2022, §II, p. 3
+  source 729.8 Malkin 2016, p. 1; §2, p. 5, Eq. (6)
+  source 747.3 Malkin 2016, §2, p. 5, Eq. (6)
+  source 790.6 Wheeler et al. 2022, §II, p. 3, Eq. (4); Malkin 2016, §2, p. 5, Eq. (6)
+  source 812.3 Wheeler et al. 2022, §II, p. 3, Eq. (4)
+  source 845.7 Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)
+  source 900.833 Wheeler et al. 2022, §II, p. 4
+  source 995.633 Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4
+  source 1011.933 Wheeler et al. 2022, §II, p. 4; M&C §12.3.7.4, p. 469
+  source 1070.767 Solà 2017, §5.3.1, p. 55, Eq. (231)
+  source 1156.967 M&C §5.1, p. 184
+  source 1175.867 De Silva & Mann 2016, §2.1, p. 3
+  source 1211.967 Solà 2017, §5.3.1, p. 55, Eq. (231); M&C §5.1, p. 184
+  source 1223.233 M&C §4.5, pp. 135–136
+  source 1239.833 M&C §4.5, p. 136
+  source 1300.433 M&C §4.5, p. 136; De Silva & Mann 2016, §2.1, p. 3
+  source 1328.767 M&C §4.2.1, p. 125
+  source 1348.967 M&C §4.2.1, p. 125; M&C §6.2.1, p. 242
+  source 1379.667 M&C §4.2.3, p. 128
+  source 1399.367 M&C §4.2.3, p. 128, Eqs. (4.6)–(4.8)
+  source 1415.367 M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239
+  source 1435.167 M&C §6.1.3, p. 239
+  source 1476.7 Wheeler et al. 2022, §II, pp. 3–4
+  source 1490.3 M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128
+
+m06.L3 1738.467 29631097 a957644343306e53722aaac3069a5433819fe796 da4b6df0aef8e7c8f81a2558a629c8bf19b418ed
+  chapter 0.0 Opening
+  chapter 102.1 Two lists of arrows
+  chapter 282.167 Build a corner
+  chapter 453.267 Who goes first?
+  chapter 614.767 The best fit
+  chapter 815.267 One box for all arrows
+  chapter 1000.667 The top of the hill
+  chapter 1227.6 A race against the computer
+  chapter 1361.2 How good is the answer?
+  chapter 1539.867 Two answers that are both right
+  chapter 1651.367 What stays
+  source 38.6 M&C Ch. 5, p. 184
+  source 71.8 M&C Ch. 5, p. 183; M&C Ch. 1, p. 2
+  source 102.1 M&C §5.1, p. 184
+  source 137.8 M&C §5.1, p. 185, Eq. (5.1)
+  source 241.6 M&C Ch. 5, p. 183
+  source 282.167 M&C Ch. 1, p. 2; M&C §5.1, p. 184
+  source 316.367 M&C §5.1, p. 185, Eq. (5.5)
+  source 391.467 M&C §5.1, p. 185, Eqs. (5.4)–(5.5)
+  source 406.967 M&C §5.1, p. 185, Eq. (5.4)
+  source 470.267 M&C §5.1, p. 185
+  source 576.067 M&C §5.1, p. 184; M&C §5.2, p. 186
+  source 589.567 M&C §5.2, p. 186
+  source 700.067 M&C §5.2, p. 186, Eq. (5.7)
+  source 740.367 M&C §5.5.2, pp. 206–207, Eq. (5.112)
+  source 838.167 M&C §5.2, p. 186, Eq. (5.8)
+  source 875.067 M&C §5.2, p. 186, Eqs. (5.9) and (5.11)
+  source 933.767 M&C §5.2, pp. 186–187, Eqs. (5.12)–(5.13)
+  source 1028.867 M&C §5.3.1, p. 187
+  source 1044.867 M&C §2.9.3, p. 46; M&C §5.3.1, p. 187, Eqs. (5.16)–(5.17)
+  source 1064.767 M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18)
+  source 1159.867 M&C §5.3.1, p. 188, Eqs. (5.19)–(5.23)
+  source 1177.067 M&C §5.3.1, pp. 187–189
+  source 1197.767 M&C §5.3.1, p. 189
+  source 1217.967 M&C §5.3.1, p. 188, Eq. (5.23)
+  source 1227.6 M&C Ch. 1, p. 2; M&C §5.3.2, p. 189
+  source 1259.7 M&C §5.3.2, pp. 190–191
+  source 1370.8 M&C §5.5.2, pp. 206–207, Eq. (5.114)
+  source 1408.6 M&C §5.5.2, pp. 206–207, Eqs. (5.113)–(5.114)
+  source 1423.7 M&C §5.5.2, p. 207, Eq. (5.114)
+  source 1467.8 M&C §5.5.3, pp. 207–208, Eq. (5.120)
+  source 1524.4 M&C §5.5.2, p. 207, Eq. (5.114); M&C §5.5.3, pp. 207–208, Eq. (5.120)
+  source 1570.767 SciPy documentation, Rotation.align_vectors; lesson
+  source 1671.767 M&C §5.2, p. 186, Eqs. (5.7) and (5.11); M&C §5.3.1, p. 188, Eq. (5.23)
+
+m06.L4 1704.067 29398136 4b3fdf35d2c5494278daf4a85ed1f0de8f3cc039 5c535b98038d7c8ead25b9ce027bd9931b114984
+  chapter 0.0 Opening
+  chapter 136.967 Eyes closed, eyes open
+  chapter 274.467 Why you can't just add
+  chapter 467.733 The address and the note
+  chapter 658.6 The gyro carries
+  chapter 846.467 The secret of the bias
+  chapter 995.5 An arrow corrects
+  chapter 1146.867 Clean up the note
+  chapter 1307.1 Let it run
+  chapter 1504.833 From the satellite to your drone
+  chapter 1608.267 What stays
+  source 72.3 M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; Markley et al. 2005, §XII, p. 27
+  source 239.367 M&C §6.2.1.4, pp. 245–246
+  source 274.467 M&C §6.1.2, p. 237
+  source 295.567 M&C §6.1.2, p. 237, Eq. (6.1)
+  source 350.367 M&C §6.1.2, p. 238
+  source 399.667 M&C §6.1.2, p. 238, Eq. (6.8)
+  source 425.567 M&C §6.1.2, p. 238, Eq. (6.8) and footnote 2
+  source 441.367 M&C §6.1.3, p. 240
+  source 456.867 M&C §6.1.2, pp. 237–238
+  source 505.733 M&C §6.1.3, p. 239, Eq. (6.11)
+  source 558.633 M&C §6.2.1.1, p. 241, Eq. (6.16)
+  source 580.633 M&C §6.1.3, p. 239
+  source 598.333 M&C §6.1.3, p. 239, Eq. (6.12); M&C §6.2.4, p. 257
+  source 658.6 M&C §6.2.1, p. 240
+  source 675.0 M&C §6.2.4, p. 257, Table 6.3
+  source 694.9 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
+  source 726.0 M&C §6.2.1.3, p. 245, Eq. (6.36)
+  source 745.1 M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 258, Eq. (6.82)
+  source 785.1 M&C §6.2.4, p. 258, Eq. (6.82)
+  source 816.4 M&C §12.3.7.1, p. 466, Eq. (12.131)
+  source 834.0 M&C §6.2.4, p. 257, Table 6.3; M&C §6.2.1.3, p. 245, Eq. (6.36)
+  source 878.367 M&C §6.2.4, p. 258, Eqs. (6.82) and (6.83)
+  source 995.5 M&C §6.2.2, p. 249, Eq. (6.51)
+  source 1027.7 M&C §6.2.1.1, p. 241, Eq. (6.15); M&C §6.2.4, p. 257, Table 6.3
+  source 1063.9 M&C §6.2.1.2, p. 243, Eq. (6.24)
+  source 1095.2 M&C §6.2.2, p. 249; M&C §6.2.3, p. 254
+  source 1115.3 M&C §6.2.3, pp. 254–256, Eq. (6.81)
+  source 1134.8 M&C §6.2.2, p. 249, Eq. (6.51); M&C §6.2.1.2, p. 243, Eq. (6.24)
+  source 1166.267 M&C §6.2.1, p. 240; M&C §6.2.1.2, p. 242, Eq. (6.23)
+  source 1185.867 M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)
+  source 1205.967 M&C §6.2.1.2, p. 242, Eq. (6.23)
+  source 1253.567 M&C §6.2.1.2, p. 243 and footnote 4
+  source 1296.767 M&C §6.2.1.2, pp. 242–243, Eq. (6.23)
+  source 1394.1 Chen et al. 2023, §III.A, pp. 6–7, Eqs. (7) and (11)
+  source 1408.1 Chen et al. 2023, §III.B, p. 7, Eqs. (12) and (14)
+  source 1464.0 M&C §12.3.7.2, p. 467
+  source 1489.9 Chen et al. 2023, §III.A, pp. 6–7, Eq. (11)
+  source 1504.833 lesson
+  source 1608.267 M&C §6.1.3, p. 239, Eqs. (6.11) and (6.12)
+
+m06.L5 1555.1 27296895 e138e536e72f18d10bb133474ff7d336d588226f fa938dbddb5b7fa00660374f44c07337c993ddd8
+  chapter 0.0 Opening
+  chapter 113.267 The pizza baker
+  chapter 242.933 Three scouts
+  chapter 403.9 Scouts in many dimensions
+  chapter 552.333 Three knobs
+  chapter 695.5 Back to the banana
+  chapter 844.3 What's exact, and what isn't
+  chapter 967.233 Build the filter
+  chapter 1113.2 One echo, with numbers
+  chapter 1276.1 Traps and limits
+  chapter 1459.5 What stays
+  source 69.3 Vedvik & Karlgaard 2024, §1, p. 3
+  source 216.867 M&C §12.3.7.2, p. 467, Table 12.3
+  source 242.933 Markley et al. 2005, §VI, p. 17
+  source 262.733 Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4) and (7)
+  source 289.833 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7)
+  source 391.933 Markley et al. 2005, §VI, p. 17; Vedvik & Karlgaard 2024, §1, p. 3
+  source 417.7 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (4)
+  source 460.7 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)
+  source 478.1 Vedvik & Karlgaard 2024, §2.1, p. 5
+  source 524.5 Luo et al. 2010, §3.1, p. 6, Eq. (5)
+  source 626.533 Vedvik & Karlgaard 2024, §2.1, p. 6, Table 1
+  source 642.433 Vedvik & Karlgaard 2024, §2.1, p. 6
+  source 656.233 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7
+  source 684.133 Vedvik & Karlgaard 2024, §2.1, pp. 5–6
+  source 746.8 Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)
+  source 798.7 Chen et al. 2023, §III.B, p. 7
+  source 888.0 Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9) and (10)
+  source 937.2 Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)
+  source 956.0 Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)
+  source 992.833 Vedvik & Karlgaard 2024, §2.1, p. 6, Eqs. (8) and (9)
+  source 1040.533 Markley et al. 2005, §VI, pp. 17–18
+  source 1055.833 Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (10); Markley et al. 2005, §VI, p. 17, Eq. (88)
+  source 1070.833 Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
+  source 1103.533 Markley et al. 2005, §I, p. 2
+  source 1299.5 lesson
+  source 1313.6 Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18
+  source 1330.4 Markley et al. 2005, §VI, p. 18
+  source 1350.7 Markley et al. 2005, §VI, p. 19
+  source 1426.1 Vedvik & Karlgaard 2024, §3.2, p. 21
+  source 1447.3 Markley et al. 2005, §VI, p. 19; Markley et al. 2005, §I, p. 2
+
+m07.L1 1767.167 30366177 b5805e2376ae57a79a2947efcc02a8711c62d841 d2904a4db7616d44f8135e50a810ab7e56f05bbd
+  chapter 0.0 Opening
+  chapter 102.433 Four words
+  chapter 228.6 Curves that look straight
+  chapter 378.1 A and B
+  chapter 574.0 Small, but not too small
+  chapter 748.433 Calm down or fall over
+  chapter 969.333 Time in steps
+  chapter 1130.3 The kitchen scale
+  chapter 1355.633 Reading a step
+  chapter 1494.0 Two dials
+  chapter 1689.167 What stays
+  source 18.8 FBS §3.2, Example 3.2, p. 3-12
+  source 125.733 FBS §3.2, p. 3-14
+  source 155.933 FBS §6.4, p. 6-29, Eq. (6.33)
+  source 173.733 FBS §4.1, p. 4-3
+  source 197.633 FBS §6.4, p. 6-30
+  source 479.0 FBS §6.4, p. 6-30, Eq. (6.35)
+  source 511.5 FBS §6.4, p. 6-30, Eq. (6.34)
+  source 528.4 FBS §5.3, Example 5.7, p. 5-14
+  source 590.6 Shi et al. §1, p. 2, Eq. (1.2)
+  source 659.8 TM-86382 pp. 1–2, Eqs. (2) and (3); Shi et al. §2, p. 4, Eq. (2.1)
+  source 705.4 Shi et al. §3, p. 9, Eq. (3.11)
+  source 736.3 TM-86382 p. 3, Eq. (8)
+  source 779.233 FBS §5.3, p. 5-12
+  source 864.333 FBS §9.2, p. 9-4, Fig. 9.2
+  source 901.933 FBS §5.3, p. 5-13, Theorem 5.1
+  source 934.533 FBS §5.3, p. 5-13; §6.2, p. 6-11, Proposition 6.3
+  source 1005.633 M&C §12.1.3, p. 436, Eq. (12.49a)
+  source 1051.933 M&C §12.1.3, p. 436
+  source 1068.533 M&C §12.1.3, p. 436, Example 12.1
+  source 1088.733 M&C §12.1.3, p. 435, Eq. (12.47a)
+  source 1148.9 FBS §3.2, Example 3.1, pp. 3-11 to 3-12
+  source 1172.5 FBS §9.1, p. 9-2; §9.2, p. 9-3
+  source 1207.3 FBS §9.2, p. 9-4, Eq. (9.4)
+  source 1270.9 FBS §9.5, p. 9-24
+  source 1318.1 FBS §6.3, p. 6-20, Eq. (6.22)
+  source 1340.2 FBS §9.5, pp. 9-23 to 9-24
+  source 1391.233 FBS §6.3, p. 6-21, Fig. 6.9
+  source 1511.0 FBS §7.3, p. 7-17, Eq. (7.22)
+  source 1549.0 FBS §7.3, p. 7-18
+  source 1580.9 FBS §7.3
+  source 1613.4 FBS §7.3, p. 7-18; p. 7-21
+  source 1655.9 FBS §7.3, p. 7-21
+
+m07.L2 1495.067 25423718 1733216d2985a12f9b3970d1e750dfb2ae873a97 a648458bc5b05643dada6e2a83aeb73028da5c0d
+  chapter 0.0 Opening
+  chapter 108.9 Around the loop
+  chapter 220.533 Three letters
+  chapter 406.167 Two problems with D
+  chapter 540.8 The memory that never forgets
+  chapter 700.633 Slow things and fast things
+  chapter 853.867 The dangerous point
+  chapter 1047.1 One number for both
+  chapter 1152.3 The computer takes over
+  chapter 1326.167 What the steps cost
+  chapter 1415.167 What stays
+  source 57.6 FBS §11, p. 11-1
+  source 122.2 FBS §11.1, p. 11-2
+  source 192.7 FBS §10.1, p. 10-2
+  source 220.533 FBS §11.1, p. 11-1
+  source 380.833 FBS §11.1, p. 11-2, Eq. (11.1)
+  source 415.867 FBS §11.5, p. 11-19
+  source 494.367 FBS §11.5, p. 11-20
+  source 515.267 FBS §11.5, p. 11-20, Eq. (11.15)
+  source 540.8 FBS §11.4, p. 11-15
+  source 556.7 FBS §11.4, pp. 11-15 to 11-16, Example 11.5
+  source 624.3 FBS §11.4, p. 11-16
+  source 656.2 FBS §11.4, Exercise 11.11, p. 11-26
+  source 713.933 FBS §6.3, p. 6-23
+  source 733.833 FBS §12.1, p. 12-3, Eq. (12.2)
+  source 750.033 FBS §12.3, p. 12-14
+  source 761.733 FBS §12.1, p. 12-3, Eq. (12.2); p. 12-4
+  source 782.133 FBS §12.1, p. 12-4
+  source 901.567 FBS §10.1, p. 10-2, Eq. (10.1)
+  source 935.967 FBS §10.3, pp. 10-14 to 10-15
+  source 955.267 FBS §10.3, p. 10-15, Eq. (10.5)
+  source 977.367 FBS §10.3, p. 10-15, Eq. (10.6)
+  source 991.767 FBS §10.3, p. 10-15
+  source 1020.367 FBS §10.3, p. 10-17
+  source 1055.4 FBS §10.3, Example 10.8, pp. 10-16 to 10-17
+  source 1089.6 FBS §10.3, pp. 10-14 to 10-16
+  source 1107.3 FBS §10.3, pp. 10-16 to 10-17, Eq. (10.7)
+  source 1152.3 FBS §11.5, p. 11-22
+  source 1183.6 Chen et al. §II-A, p. 2, Eq. (7)
+  source 1253.6 Chen et al. §II-B, pp. 3–4, Eqs. (14) and (15)
+  source 1272.8 Chen et al. §II-C, p. 4, Eqs. (16) and (19)
+  source 1292.1 FBS §6.3, p. 6-27, Eqs. (6.27) and (6.28)
+  source 1343.567 NTRS 19760023114, §1.1, pp. 2–3
+  source 1358.767 NTRS 19760023114, Tables 1.1 and 1.2, p. 13
+  source 1379.067 NTRS 19760023114, §1.0, p. 2
+
+m07.L3 1406.333 24851773 d16fd2fa2c4c094ebaa6c9ec492b8ee810323d47 7e3c8b376484618b1eeac3654cde3eb234673c99
+  chapter 0.0 One hand, four numbers
+  chapter 86.0 Feed back everything
+  chapter 226.333 Can you reach everything
+  chapter 391.633 Choose the places
+  chapter 525.267 Write a bill
+  chapter 726.567 One step to the right
+  chapter 816.033 A present from the bill
+  chapter 919.7 The hill comes back
+  chapter 1028.967 The numbers you cannot see
+  chapter 1216.1 Put them together
+  chapter 1330.633 What stays
+  source 51.1 FBS §3.2, Example 3.2, p. 3-12
+  source 103.0 FBS §7.2, p. 7-10, Eq. (7.10)
+  source 135.4 FBS §7.2, p. 7-10
+  source 151.1 FBS §7.2, p. 7-10, Eq. (7.11)
+  source 165.6 FBS §7.2, p. 7-11
+  source 235.033 FBS §7.1, p. 7-6, Fig. 7.3
+  source 250.733 FBS §7.1, p. 7-6
+  source 264.733 FBS §7.1, p. 7-4
+  source 294.033 FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1
+  source 365.033 FBS §14.1, pp. 14-2 to 14-3
+  source 397.633 FBS §7.2, p. 7-15, Theorem 7.3
+  source 413.833 Müllhaupt §1, p. 4; §3, p. 15, Theorem 2
+  source 423.533 Müllhaupt §3, p. 15, Theorem 2, Eq. (2)
+  source 443.133 FBS §7.2, p. 7-15
+  source 468.033 FBS §7.3, p. 7-22
+  source 482.633 FBS §7.3, Example 7.7, pp. 7-23 to 7-24
+  source 502.033 FBS §7.3, p. 7-24
+  source 548.567 FBS §7.5, p. 7-28, Eq. (7.29)
+  source 562.167 FBS §7.5, pp. 7-28 to 7-29
+  source 592.367 FBS §7.5, p. 7-28, Eqs. (7.30) and (7.33)
+  source 608.367 FBS Exercise 7.17, p. 7-36; Kashyap §2, p. 2, Proposition 1
+  source 624.267 FBS §7.5, p. 7-28
+  source 648.467 FBS §7.5, p. 7-30, Fig. 7.13
+  source 665.867 FBS Exercise 7.16, p. 7-36
+  source 745.067 FBS §7.3, p. 7-24, Fig. 7.11
+  source 844.733 Kashyap §2, p. 2, Eq. (2)
+  source 857.633 Kashyap §2, p. 2; FBS §13.4, p. 13-23
+  source 869.433 FBS §14.5, pp. 14-20 to 14-21
+  source 931.6 FBS §7.4, p. 7-24
+  source 947.2 FBS §7.4, p. 7-25, Eq. (7.26)
+  source 963.9 FBS §7.4, p. 7-25, Eq. (7.27)
+  source 979.4 FBS §7.4, pp. 7-25 to 7-26
+  source 1000.9 FBS §7.4, p. 7-25
+  source 1054.267 FBS §8.2, p. 8-7, Eq. (8.8)
+  source 1100.267 FBS §8.2, p. 8-7
+  source 1117.667 FBS §8.2, pp. 8-7 to 8-8, Eq. (8.9)
+  source 1154.567 FBS §8.2, p. 8-8, Theorem 8.2
+  source 1185.467 FBS §13.4, p. 13-23
+  source 1231.6 FBS §8.3, p. 8-12, Eq. (8.18)
+  source 1247.0 FBS §8.3, pp. 8-12 to 8-13, Theorem 8.3
+  source 1295.7 Kashyap §2, p. 3; FBS §13.4, p. 13-23
+
+m07.L4 1425.3 25948333 8110417d01fcba35b718b1b5daa2b7c0db1bc355 215ffcfa505b3640615b00d872bee975d665799b
+  chapter 0.0 Point it there
+  chapter 84.667 One arrow says it all
+  chapter 202.433 A door that closes itself
+  chapter 329.6 The hidden half
+  chapter 442.6 Why it always arrives
+  chapter 599.167 The long way round
+  chapter 726.267 The short way, and its price
+  chapter 911.7 Make up your mind
+  chapter 1048.633 The push nobody ordered
+  chapter 1187.367 When the wheels say no
+  chapter 1353.4 What stays
+  source 50.0 M&C §7.2, p. 289; §7.3, p. 294
+  source 109.367 M&C §7.2, p. 289, Eq. (7.2)
+  source 124.367 M&C §2.9.3, p. 45, Eq. (2.124)
+  source 261.233 M&C §7.2, p. 290, Eq. (7.7)
+  source 341.7 M&C §6.2.1.1, p. 241, Eq. (6.16)
+  source 365.2 M&C §12.2.1.1
+  source 493.5 M&C §7.2, p. 290, Eq. (7.9)
+  source 512.1 M&C §7.2, p. 290, Eq. (7.11)
+  source 525.4 M&C §7.2, pp. 290–291
+  source 558.8 M&C §7.2, Example 7.1, p. 292
+  source 655.667 M&C §2.9.3, p. 47
+  source 670.567 M&C §7.6, p. 313
+  source 701.467 M&C §7.2, p. 291
+  source 736.267 M&C §7.2, p. 291, Eq. (7.12)
+  source 793.767 M&C §7.6, pp. 313–314
+  source 827.067 M&C §7.6, p. 314
+  source 886.067 Su & Zhang (arXiv:2206.15077) §I, p. 2
+  source 947.2 M&C §7.6, p. 315, Eq. (7.66)
+  source 988.6 M&C §7.6, Example 7.7, pp. 315–316
+  source 1011.2 M&C §7.6, p. 315
+  source 1060.233 M&C §7.2, p. 289, Eq. (7.1)
+  source 1081.933 M&C §7.2, p. 290, Eqs. (7.10)–(7.11)
+  source 1132.533 M&C Problems 7.1–7.2, pp. 337–338
+  source 1162.233 M&C §7.3, p. 294
+  source 1205.667 M&C §7.1, p. 287
+  source 1303.967 M&C §7.1, pp. 287–288
+
+m07.L5 1381.7 25415608 9d125e6ca98fd73bce6fa6b330b6ba1b40439d45 5281848e65bb4aebd28a5191eca10ca69a7ef806
+  chapter 0.0 Four propellers and a window
+  chapter 80.033 A captain and a helmsman
+  chapter 200.6 Four good reasons
+  chapter 353.767 The fast one first
+  chapter 481.033 Keep your distance
+  chapter 662.967 Four that only push
+  chapter 824.367 Four in, four out
+  chapter 953.1 The weak one
+  chapter 1035.367 When a motor is full
+  chapter 1203.2 When a motor should pull
+  chapter 1303.7 What stays
+  source 124.933 FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13
+  source 143.333 PX4 Guide, "Controller Diagrams"
+  source 226.7 M&C §12.2.1.1, p. 440
+  source 260.6 FBS §1.5, p. 1-17
+  source 377.967 FBS §12.1, pp. 12-3 to 12-4
+  source 394.267 FBS §12.1, p. 12-4
+  source 563.733 FBS §12.6, Example 12.9, pp. 12-27 to 12-28
+  source 689.567 Lee et al. (arXiv:1003.2005) §II, p. 2
+  source 747.367 Demirbilek (arXiv:2202.07021) §II, p. 1
+  source 778.067 Lee et al. (arXiv:1003.2005) §I, p. 1
+  source 836.267 Lee et al. (arXiv:1003.2005) §II, p. 2, Eq. (1)
+  source 962.8 Lee et al. (arXiv:1003.2005) §VII, p. 7
+  source 1130.867 PX4 parameter reference, MC_YAW_WEIGHT
+  source 1237.0 PX4 Guide, "Airmode & Mixer Saturation"
+
+m08.L1 1453.567 25588200 dd0049be05933a5c7323306c3c997b6030ba5b79 2adb99a663c7822d7a800a2cd8cc0fc160eec961
+  chapter 0.0 The wrong orbit
+  chapter 93.567 A kick in no time
+  chapter 253.933 What a kick costs
+  chapter 405.933 How fast is an orbit?
+  chapter 540.6 Two kicks
+  chapter 726.5 When three are better
+  chapter 857.867 Turning the plane
+  chapter 1021.867 Two jobs, one kick
+  chapter 1122.5 Where to point the engine
+  chapter 1247.3 A budget that holds
+  chapter 1367.267 What stays
+  source 93.567 Vallado §6.1, p. 318
+  source 145.367 Vallado §7.7, p. 499
+  source 174.067 Vallado §6.3, p. 321
+  source 280.333 Vallado Example 6-13, p. 388
+  source 318.333 Vallado §6.7.1, p. 373
+  source 421.233 Vallado §1.3.3, p. 27, Eq. (1-22)
+  source 455.533 Vallado §6.3, p. 320
+  source 575.6 Vallado §6.3.1, p. 322
+  source 593.3 Vallado §6.3.1, p. 323, Eq. (6-3)
+  source 701.7 Vallado §6.3.1, p. 323, Fig. 6-4
+  source 741.5 Vallado §6.3.1, pp. 323 to 324, Fig. 6-5
+  source 822.7 Vallado §6.3.2, p. 330
+  source 884.967 Vallado §6.4.2, p. 343
+  source 995.667 Vallado §6.4.2, p. 342, Fig. 6-10
+  source 1068.667 Vallado §6.3, p. 321, Eq. (6-2)
+  source 1085.667 Vallado §6.5, p. 350
+  source 1096.767 Vallado §6.5.1, p. 354, Table 6-3
+  source 1247.3 Vallado §11.2, p. 851
+
+m08.L2 1348.133 24221614 062960d0f869f9fc3d11b490c35b6911659ef845 81e3fa6c4d72e22aa2078b3dd138460056a82ea6
+  chapter 0.0 Be there in forty minutes
+  chapter 92.2 One throw fits
+  chapter 217.567 There are two ways around
+  chapter 369.6 A plan for the search
+  chapter 466.4 One number for every orbit
+  chapter 628.633 The trouble close to zero
+  chapter 744.867 Flying forward
+  chapter 888.667 One knob to turn
+  chapter 1079.833 Don't believe it, fly it
+  chapter 1143.767 A map for the launch
+  chapter 1269.633 What stays
+  source 41.2 Vallado §7.6, p. 467
+  source 56.9 Vallado §12.3, p. 954
+  source 190.3 Vallado §7.6.1, pp. 470 and 472
+  source 231.067 Vallado §7.6, p. 468, Fig. 7-8
+  source 265.167 Vallado §7.7, p. 499
+  source 277.967 Vallado §7.6, p. 469, Eq. (7-33)
+  source 338.367 Vallado §7.6, p. 468
+  source 443.2 Vallado §2.2.4, p. 58
+  source 481.5 Vallado §2.2.4, p. 58, Eq. (2-40)
+  source 500.0 Vallado §2.2.4, p. 62
+  source 516.0 Vallado §2.3, p. 93
+  source 582.2 Vallado §2.2.4, p. 62, Eq. (2-49)
+  source 598.1 Vallado §2.2.4, p. 63
+  source 744.867 Vallado §2.2.4, p. 62, Eq. (2-50)
+  source 764.167 Vallado §2.3, pp. 93 to 94
+  source 819.167 Vallado §2.3, p. 94
+  source 861.867 Vallado §2.3.1, pp. 83 to 84, Eq. (2-63)
+  source 923.267 Vallado §7.6.4, pp. 490 to 491
+  source 954.567 Vallado §7.6.4, p. 492, Fig. 7-13
+  source 995.567 Vallado §7.6.4, p. 493
+  source 1032.267 Vallado §7.6.4, p. 491
+  source 1186.567 Vallado §12.3, pp. 954 to 955, Fig. 12-7
+  source 1213.667 Vallado §1.3.3, p. 27 and §12.2, p. 950
+  source 1228.867 Vallado §12.3, p. 956
+
+m08.L3 1363.7 23959256 c327a445d5ab4c4afef754a07a4448e8056d6730 de272d7d4854d16241de2aca76892072d05ce94d
+  chapter 0.0 A dot that got lost
+  chapter 95.4 Why we need a first orbit
+  chapter 214.7 Three places
+  chapter 397.0 When the places are close
+  chapter 589.8 Only a direction
+  chapter 752.167 The trick with the plane
+  chapter 920.367 The first rough answer
+  chapter 1078.0 Again, and again
+  chapter 1215.433 Which one do you take?
+  chapter 1285.3 What stays
+  source 0.0 Vallado §7.1, p. 425
+  source 137.0 Vallado §10.3, p. 756
+  source 155.7 Vallado §10.4, p. 766
+  source 172.7 Vallado §7.3, p. 433
+  source 214.7 Vallado §7.5, p. 454
+  source 304.0 Vallado §7.5.1, pp. 455 and 460
+  source 321.0 Vallado §7.5.1, p. 460
+  source 350.5 Vallado §7.5.1, p. 454
+  source 397.0 Vallado §7.5.2, p. 461
+  source 415.1 Vallado §7.5.1, p. 459
+  source 485.0 Vallado §7.5.2, p. 465
+  source 503.6 Vallado §7.5.2, p. 466
+  source 552.5 Vallado §7.5.2, p. 462
+  source 570.0 Vallado §7.5.2, p. 467
+  source 610.7 Vallado §7.3, p. 434
+  source 640.4 Vallado §7.3, p. 434, Eq. (7-4)
+  source 673.9 Vallado §7.3, p. 434, Eq. (7-5)
+  source 694.4 Vallado §7.3.2, p. 442
+  source 723.9 Vallado §7.3.1, p. 435
+  source 769.867 Vallado §7.3.2, p. 439
+  source 781.267 Vallado §7.3.2, p. 439, Eq. (7-14)
+  source 892.367 Vallado §7.3.2, p. 440
+  source 940.367 Vallado §7.3.2, p. 441
+  source 958.867 Vallado §7.3, p. 435, Eq. (7-6)
+  source 1021.467 Vallado §7.3.2, p. 441, Eq. (7-16)
+
+m08.L4 1596.433 29479322 66a61434722e69ad19b451ae2b9e684741a9de7f 997fbd792c89f826d98bf5fca61f74a4ce537227
+  chapter 0.0 Ten measurements, or fifty
+  chapter 91.767 A car on a long road
+  chapter 249.233 What a station sees
+  chapter 467.7 A small error at the start
+  chapter 750.133 Every measurement gets a vote
+  chapter 975.767 And then again
+  chapter 1164.633 How good is the answer?
+  chapter 1377.167 When is it enough?
+  chapter 1520.933 What stays
+  source 0.0 Vallado §10.4, Example 10-4, pp. 769–771
+  source 19.6 Vallado §10.4, Example 10-4, p. 772
+  source 158.767 Vallado §10.2, p. 734
+  source 286.433 Vallado §4.4, Algorithm 26, p. 260
+  source 369.433 Vallado §6.4, Eq. (6-14), p. 339
+  source 434.333 Vallado §4.2.1, p. 246; §10.8.5–10.8.6, pp. 827–828
+  source 534.3 Vallado §10.6, Eqs. (10-23) and (10-26), p. 779
+  source 553.1 Vallado §10.6, Eq. (10-26), p. 779
+  source 602.9 Vallado §10.6, pp. 779–780
+  source 610.3 Vallado §10.6, Eqs. (10-25) and (10-27), pp. 779–780
+  source 627.5 Vallado §10.7, p. 805
+  source 663.8 Vallado §10.6, p. 780
+  source 693.3 Vallado §10.4.1, p. 763
+  source 715.5 Cunningham, Margolis and Woffinden, AAS 26-795, Eqs. (9)–(11), p. 4
+  source 767.833 Vallado §10.4.1, p. 762
+  source 783.233 Vallado §10.4.1, Eq. (10-16), p. 763
+  source 836.733 Vallado §10.4, p. 771
+  source 853.633 Vallado §10.3, Eq. (10-14), p. 757
+  source 874.133 Vallado §10.3, p. 756
+  source 1032.367 Vallado §10.3, Eq. (10-13), p. 757; §10.4, Eq. (10-18), p. 768
+  source 1105.167 Vallado §10.3, p. 757
+  source 1276.133 Vallado §10.4, Eq. (10-18), p. 768
+  source 1314.333 Chen et al., arXiv 1807.08855, Eq. (18), p. 2; Chen et al., arXiv 2306.07225, Eqs. (7), (10), (11), p. 6
+  source 1333.633 Chen et al., arXiv 2306.07225, Eq. (11), p. 6
+  source 1346.633 Vallado §10.8.4, p. 825; §10.8.5, p. 827
+  source 1402.867 Vallado §10.3, p. 757; §10.8, p. 816
+  source 1485.267 Vallado §10.8, p. 816
+
+m08.L5 1418.4 25380075 5a2ddff50dbd3b832605bf150885d31a93762161 811c9ab673a132848bf1045a9a1354bfc35736c7
+  chapter 0.0 The chase that failed
+  chapter 87.6 Riding along
+  chapter 290.567 Who pushes you there?
+  chapter 523.9 Three ways to be close
+  chapter 746.767 Two burns to the target
+  chapter 917.433 The engine is never perfect
+  chapter 1146.433 How often do you have to play?
+  chapter 1330.2 What stays
+  source 0.0 NASA SP-4203, p. 246
+  source 34.9 NASA SP-4203, p. 248
+  source 87.6 Vallado §6.8, pp. 388–389
+  source 122.5 Vallado §6.8, Fig. 6-25, p. 389
+  source 164.4 NASA TM-78668, p. 12; Vallado §6.8, footnote, p. 389
+  source 218.8 Vallado §3.4.2, Eq. (3-25), p. 167; §1.3.2, Eq. (1-18), p. 24
+  source 239.8 Vallado §3.4.2, Eq. (3-25), p. 167
+  source 306.367 Vallado §6.8, Eq. (6-61), p. 393
+  source 367.967 Vallado §6.8.1
+  source 453.767 Vallado §6.8.2, p. 401; NASA SP-4203, p. 248
+  source 493.067 NASA TM-78668, p. 41; Vallado §6.8.2
+  source 591.7 Vallado §6.8.2
+  source 607.3 Vallado §6.8.2, Eq. (6-64), p. 400
+  source 674.8 NASA TM-78668, pp. 1, 3–4
+  source 692.5 NASA TM-78668, pp. 5 and 41
+  source 708.2 Vallado §6.8.2, p. 411
+  source 760.967 Vallado §6.8.2, pp. 408–410
+  source 917.433 Vallado §8.6.5, p. 591
+  source 984.233 NASA/TP-2010-216447, §1, p. 1
+  source 1039.733 NASA TM-78668, p. 10
+  source 1054.633 Vallado §10.6, Eq. (10-29), p. 781; §10.8.4, p. 825
+  source 1113.333 NASA/TP-2010-216447, §2, p. 9; NASA TM-78668, p. 9
+  source 1146.433 NASA/TP-2010-216447, §1, pp. 1–2
+  source 1172.433 NASA/TP-2010-216447, §1, p. 2
+  source 1258.433 NASA/TP-2010-216447, App. A.4.1, Eq. (26), p. 54
+  source 1276.333 NASA/TP-2010-216447, App. A.4.1, p. 54
+  source 1297.333 NASA/TP-2010-216447, §4.5, p. 29
+
+m09.L1 1433.667 24227900 5dc177814e3d9961cfcbe17f00de04d50d02dced 2003bdb9a50ad8a0fc501e1d0a5d092aca90b98b
+  chapter 0.0 Seven minutes from the Moon
+  chapter 114.167 A very simple Moon
+  chapter 267.867 Let gravity steer
+  chapter 510.3 What is the best way?
+  chapter 754.8 A light on the wall
+  chapter 928.567 Three knobs, three wishes
+  chapter 1145.967 But the Moon is round
+  chapter 1350.067 What stays
+  source 17.6 NASA TN D-6846, p. 25
+  source 169.367 Han et al. 2024, §II.A, p. 4
+  source 222.167 Mahajan & Condon 2025, Eqs. (2)–(3), p. 3
+  source 292.967 Hanson et al. 1995, pp. 309 and 313
+  source 349.167 Han et al. 2024, Eq. (1a), p. 4
+  source 367.467 Han et al. 2024, Eq. (1b), p. 4
+  source 416.767 Hanson et al. 1995, p. 314
+  source 471.967 Chapman 1958, Eq. (6), p. 11
+  source 524.4 Mahajan & Condon 2025, Eq. (4), pp. 4–5
+  source 577.3 NASA TN D-6846, p. 14
+  source 639.1 Mahajan & Condon 2025, Eqs. (5)–(6), p. 4
+  source 660.6 Mahajan & Condon 2025, p. 5
+  source 679.3 Mahajan & Condon 2025, p. 6; NASA TN D-6846, p. 13
+  source 696.8 Mahajan & Condon 2025, Eq. (6), p. 4
+  source 754.8 Mahajan & Condon 2025, p. 6; Hanson et al. 1995, p. 319
+  source 864.0 Mahajan & Condon 2025, Eq. (21), p. 6
+  source 881.9 Mahajan & Condon 2025, pp. 1–2
+  source 898.9 Hanson et al. 1995, pp. 308 and 310; Mahajan & Condon 2025, p. 1
+  source 945.567 Mahajan & Condon 2025, p. 6
+  source 1194.467 Vallado, Table D-3, p. 1041
+  source 1249.167 Mahajan & Condon 2025, p. 2
+  source 1289.967 Hanson et al. 1995, p. 308
+  source 1318.967 NASA TN D-6846, pp. 13–14
+
+m09.L2 1591.2 26700463 c9699ec510120a7483f03344ffae37675d054078 574e1233fb376f3de71cfaa774cdd14c8f1c043e
+  chapter 0.0 Two kilometres above the Moon
+  chapter 125.833 The last few kilometres
+  chapter 274.6 What if you do nothing?
+  chapter 472.567 The gentlest way
+  chapter 713.867 One line for the computer
+  chapter 914.733 On the way down
+  chapter 1139.933 A window for the crew
+  chapter 1321.9 How long should it take?
+  chapter 1505.0 What stays
+  source 0.0 NASA TN D-6846, pp. 9–10
+  source 18.0 NASA TN D-6846, pp. 4, 6
+  source 125.833 Malyuta Survey §3.1, p. 30
+  source 144.733 Malyuta Survey §3.1, Eq. (59b), p. 31
+  source 350.3 Malyuta Survey §3.1, Eq. (61a), pp. 31–32
+  source 365.9 Malyuta Survey §3.1, Eq. (61a), p. 31
+  source 386.2 Malyuta Survey §3.1, Eq. (61b), p. 32
+  source 505.067 Malyuta Survey §3.1, Eq. (59a), p. 31
+  source 645.567 Malyuta Survey §3.1, p. 32
+  source 770.667 Malyuta Survey §3.1, p. 31
+  source 875.567 Everett & Iyer 2020, p. 3
+  source 1089.633 NASA TN D-6846, p. 6
+  source 1102.933 Kraft et al. 1970, pp. 2–3
+  source 1188.433 NASA TN D-6846, p. 10
+  source 1287.033 NASA TN D-6846, pp. 24–25
+  source 1383.3 Vallado Eq. (6-42), p. 373
+  source 1477.0 Everett & Iyer 2020, p. 4
+
+m09.L3 1440.9 24720697 5fb58456c07de3be893dd69794ad49fbf8f0a61c 213c8c76d05dd9bc3c925c702503cacb3f4d5761
+  chapter 0.0 A rocket that changes its mind
+  chapter 121.4 A stove that goes out
+  chapter 281.767 Why holes are bad
+  chapter 449.2 How to fill a hole
+  chapter 661.5 The division that disturbs
+  chapter 859.167 A flight as a list
+  chapter 1004.033 What comes out
+  chapter 1189.667 One number is still missing
+  chapter 1357.0 What stays
+  source 0.0 Malyuta Tutorial, Fig. 18, p. 44
+  source 17.8 Malyuta Survey §3.1, p. 34
+  source 47.2 Malyuta Survey §3.1, pp. 32–33
+  source 132.7 Malyuta Tutorial, p. 8
+  source 149.6 Malyuta Tutorial, Eq. (108), p. 47
+  source 200.1 Malyuta Tutorial, Eqs. (95d) and (96), p. 45
+  source 216.0 Malyuta Tutorial, p. 10, Eq. (S9)
+  source 245.9 Malyuta Survey §3.1, Eqs. (63a)–(63f), pp. 32–33
+  source 317.167 Malyuta Tutorial, p. 6
+  source 338.567 Malyuta Tutorial, p. 5, Eq. (2)
+  source 383.567 Malyuta Tutorial, p. 8, Fig. S1
+  source 410.267 Malyuta Tutorial, pp. 3, 5–6
+  source 475.1 Malyuta Survey §2.3, p. 20, Eq. (38)
+  source 491.0 Malyuta Tutorial, Eq. (97), p. 45
+  source 610.3 Malyuta Survey §2.3, pp. 20–21
+  source 629.1 Malyuta Tutorial, pp. 46–47
+  source 661.5 Malyuta Tutorial, Eq. (97c), p. 45
+  source 693.0 Malyuta Tutorial, Eq. (98), p. 45
+  source 751.6 Malyuta Tutorial, Eqs. (98)–(99), p. 45
+  source 774.2 Malyuta Tutorial, p. 45
+  source 789.8 Malyuta Tutorial, Eq. (100), p. 45
+  source 808.5 Malyuta Tutorial, pp. 45–46
+  source 912.967 Malyuta Tutorial, p. 30
+  source 932.967 Malyuta Tutorial, p. 52
+  source 1035.033 Malyuta Survey §3.1, p. 33
+  source 1274.767 Malyuta Tutorial, p. 47
+  source 1326.467 Malyuta Survey §3.1, p. 34; Malyuta Tutorial, p. 44
+
+m10.L1 1789.667 30260456 4890eabfba844db000fa08d7c8e355e789acb722 3aae79ede54e16196625c8354507addd52e5f4e7
+  chapter 0.0 A rocket that turned over
+  chapter 140.067 Six arrows
+  chapter 326.633 Thirteen numbers
+  chapter 449.633 Newton stands on the ground
+  chapter 623.6 Euler rides along
+  chapter 760.633 It cannot go sideways
+  chapter 918.333 Four propellers and a spare hand
+  chapter 1125.333 Four in, four out
+  chapter 1311.567 From one moment to the next
+  chapter 1428.533 Can you believe it?
+  chapter 1700.267 What stays
+  source 0.0 RIA Novosti, 18 July 2013; FlightGlobal, July 2013
+  source 16.9 RIA Novosti, 18 July 2013
+  source 198.467 Leake et al. 2024, p. 14, Fig. 9
+  source 239.367 M&C §2.9.6, p. 55
+  source 279.767 Faessler et al. 2018, §II and Eq. (2), p. 2
+  source 384.933 M&C §3.2, p. 71
+  source 519.633 M&C §3.3.1, p. 79
+  source 544.233 M&C §3.1.3, Eq. (3.15), p. 70
+  source 641.7 M&C §3.3.2, pp. 80–81
+  source 662.8 M&C §3.3.2, Eqs. (3.79d)–(3.81), p. 84
+  source 698.3 M&C §3.2.1, Eq. (3.18), p. 71
+  source 773.233 Grip et al. 2018, §II.A, p. 4
+  source 870.033 Faessler et al. 2018, Eqs. (2) and (4), p. 2
+  source 931.533 PX4 airframe 4001_quad_x
+  source 1352.967 Vallado §8.5, Eq. (8-6), p. 529
+  source 1442.633 Grip et al. 2018, §I.A, p. 2
+  source 1529.333 M&C §3.3.1–3.3.2, pp. 79–84
+  source 1599.933 Vallado §8.5, p. 529
+  source 1635.233 Leake et al. 2024, p. 11
+  source 1665.133 Gundy-Burlet 2013, §III, p. 3
+
+m10.L2 1577.3 27720610 4158b7b7703e3e0dd5686aa94f5bbdafca81c0a4 df97ab380459c226bdfcc94221db736a9428ddcc
+  chapter 0.0 Fifty four seconds
+  chapter 133.2 Two worlds and a wall
+  chapter 273.633 Four bosses in a row
+  chapter 452.2 Stay where you are
+  chapter 581.633 One arrow says it all
+  chapter 813.833 What does a drone feel?
+  chapter 1026.1 Two bad witnesses
+  chapter 1278.2 When is it good enough?
+  chapter 1476.1 What stays
+  source 0.0 NASA, H. Grip, 27 May 2021
+  source 168.5 NASA Tech Briefs NPO-30689, 2004
+  source 308.633 FBS §15.4, p. 15-18
+  source 358.633 FBS §15.4, p. 15-19
+  source 377.233 FBS Example 12.9, pp. 12-27, 12-28
+  source 396.633 FBS Example 12.9, p. 12-27
+  source 530.2 FBS §11.1, p. 11-4
+  source 595.933 M&C §3.3.1, p. 79
+  source 653.633 M&C §2.4, p. 27
+  source 690.833 M&C §7.2, Eq. (7.2), p. 289
+  source 726.633 M&C §7.2, Eq. (7.12), p. 291
+  source 778.733 PX4 parameters CA_METHOD, MC_YAW_WEIGHT
+  source 892.233 Martin & Sarras 2016, §II, p. 2
+  source 906.933 Martin & Sarras 2016, §I, p. 1
+  source 978.933 Martin & Sarras 2016, §§I–II, pp. 1–2
+  source 1122.6 M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251
+  source 1180.7 FBS §15.4, pp. 15-23, 15-24
+  source 1244.9 M&C §5.1, p. 184
+
+m10.L3 1574.5 27504362 c6837eac97fd72951a467fd1aa472d1048f322ed 7d7ddd0ddbb889dc4a7abf314d5ec4ea5253f344
+  chapter 0.0 A clock in the desert
+  chapter 121.6 From the desk to the chip
+  chapter 279.133 Boring is good
+  chapter 506.733 When a sensor sends nonsense
+  chapter 748.1 The controller that never gives up
+  chapter 966.3 When a number stops counting
+  chapter 1249.767 Are they really twins?
+  chapter 1495.5 What stays
+  source 0.0 GAO/IMTEC-92-26, pp. 1, 9
+  source 17.6 GAO/IMTEC-92-26, pp. 4, 5
+  source 54.2 GAO/IMTEC-92-26, pp. 5, 6, 15
+  source 72.1 GAO/IMTEC-92-26, pp. 9, 15
+  source 166.8 Holzmann P10, pp. 1, 2
+  source 188.8 Gundy-Burlet 2013, p. 1
+  source 300.133 Holzmann P10, p. 2, Rule 3
+  source 323.233 Bagnara et al. 2021, pp. 7, 8
+  source 359.933 Bagnara et al. 2021, p. 8
+  source 381.633 Holzmann P10, p. 2, Rule 2
+  source 475.733 Holzmann P10, p. 4, Rule 7
+  source 574.033 N1256 §7.12.14, p. 240
+  source 596.633 N1256 §7.12.3.2, p. 216
+  source 779.0 FBS §11.5, p. 11-20
+  source 815.5 FBS §11.4, p. 11-15
+  source 885.6 Caparroz et al. 2026, §3, p. 8; p. 11
+  source 984.2 Benner & Liu 2026, Table 1.1, p. 3
+  source 1088.9 Bagnara et al. 2021b, §1.3, p. 6
+  source 1154.1 GAO/IMTEC-92-26, pp. 5, 6
+  source 1175.3 GAO/IMTEC-92-26, pp. 6, 7, 9
+  source 1317.567 Bagnara et al. 2021b, §1, p. 2
+  source 1420.067 GCC manual, Optimize Options
+  source 1446.767 Holzmann P10, p. 5, Rule 10
+  source 1464.567 Gundy-Burlet 2013, §§V–VI, pp. 4, 5
+
+m10.L4 1624.7 29778870 9fb29ea6a0c097c1b72fb9ba5ce7e2cfa0bfca80 c8cd78889b8ef3e37a4ee1ba4752dfdb81bb93d8
+  chapter 0.0 Thirty seven seconds
+  chapter 123.7 Two questions
+  chapter 259.6 A sentence that you can test
+  chapter 410.367 No gaps, and no orphans
+  chapter 531.8 Forty drones out of the box
+  chapter 733.8 What the failures tell you
+  chapter 904.3 How sure are you?
+  chapter 1128.867 When everything is green
+  chapter 1335.133 From the desk to the sky
+  chapter 1526.3 What stays
+  source 0.0 Ariane 501 report, Foreword; §1.1
+  source 17.5 Ariane 501 report, §§1.1, 2.1
+  source 35.0 Ariane 501 report, §2.1
+  source 56.1 Ariane 501 report, §2.2
+  source 71.0 Ariane 501 report, §§2.1, 2.3
+  source 142.3 NASA SE Handbook, §5.4, p. 116
+  source 177.4 Ariane 501 report, §2.3
+  source 195.9 Gundy-Burlet 2013, §III, p. 3
+  source 225.7 Hanson & Beard 2010, §1.2, p. 5; §3, p. 19
+  source 281.1 NASA SE Handbook, App. C.4, p. 239
+  source 302.5 NASA SE Handbook, App. C.2, p. 236; App. C.4, p. 239
+  source 341.4 NASA SE Handbook, §5.3, p. 108
+  source 382.9 NASA SE Handbook, p. 108; p. 142
+  source 478.867 NASA SE Handbook, §6.2.1.2.2, p. 152
+  source 491.767 Gundy-Burlet 2013, §VI, p. 5
+  source 546.3 Hanson & Beard 2010, §1.2, p. 5
+  source 575.8 Hanson & Beard 2010, §1.1, p. 4
+  source 600.6 Hanson & Beard 2010, §2.3.3 and §2.4, p. 14
+  source 733.8 Hanson & Beard 2010, §3, p. 19
+  source 755.3 Hanson & Beard 2010, §4.5, p. 29
+  source 875.1 Hanson & Beard 2010, §1.5, p. 8; §1.2, p. 5
+  source 954.0 Thulin 2013, §2.1, p. 3, Eq. (1); Hanson & Beard 2010, App. B.2, p. 60
+  source 976.2 Thulin 2013, §2.1, p. 3, Eq. (1)
+  source 991.5 Thulin 2013, §2.1, p. 3, Eq. (2)
+  source 1027.0 Thulin 2013, abstract and §1, pp. 1, 2
+  source 1050.5 Thulin 2013, §1, p. 2; §2.3, p. 6; O'Neill 2021, §1, p. 4
+  source 1087.0 Thulin 2013, §2.3, p. 6
+  source 1189.667 Hanson & Beard 2010, App. B.2, p. 58; Thulin 2013, §2.1, p. 4
+  source 1254.067 Hanson & Beard 2010, §4.1, p. 24, Table 2
+  source 1290.767 Hanson & Beard 2010, §4.1, p. 25
+  source 1357.033 Gundy-Burlet 2013, §V, pp. 4, 5
+  source 1379.333 Gundy-Burlet 2013, §V, p. 5
+  source 1469.333 Ariane 501 report, §2.3; §4, R2

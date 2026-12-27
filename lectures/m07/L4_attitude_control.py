@@ -1,7 +1,7 @@
 """m07.L4 - Attitude control: the pictures.
 
 The words are in L4_attitude_control.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: no natural frequency, damping ratio or gain formula of the loop for small errors (D6), no
@@ -14,12 +14,12 @@ from manim import *
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 ARR, OIL, Q4, H_ = VEC, "#7fc4ff", CS, "#c792ea"
 LAW = r"\boldsymbol\tau = -k_p\,\delta\mathbf q_v - k_d\,\boldsymbol\omega"

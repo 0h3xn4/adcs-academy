@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-import gnclab
-from gnclab.paths import repo_root
+import adcs_academy
+from adcs_academy.paths import repo_root
 
 DESKTOP = repo_root() / "desktop"
 
@@ -20,7 +20,7 @@ def _module(name):
 
 
 def test_app_version_is_the_course_version():
-    assert _module("build_bundle").version() == gnclab.__version__
+    assert _module("build_bundle").version() == adcs_academy.__version__
 
 
 def test_bundle_pins_zig_from_the_constraints():

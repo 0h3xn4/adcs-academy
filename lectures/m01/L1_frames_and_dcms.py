@@ -1,7 +1,7 @@
 """m01.L1 - Frames and direction cosine matrices: the pictures.
 
 The words are in L1_frames_and_dcms.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 Conventions (M&C): passive attitude matrix, r_B = A_BN r_N; the rows of A_BN
@@ -11,8 +11,8 @@ are the body axes in N components. Sources: L1_frames_and_dcms.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_anim import course_map
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_anim import course_map
+from adcs_academy.lecture_kit import *
 
 # ---------------------------------------------------------------------------- numbers
 A30 = R3(30 * DEGREES)

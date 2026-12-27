@@ -1,6 +1,6 @@
 # M01 · L2 — Euler angles and gimbal lock
 
-**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `gnclab check m01.L2`
+**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `adcs-academy check m01.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m01.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -65,7 +65,7 @@ Algorithm 10, p. 119). Always state the sequence and the angle names: M&C
 warn that conventions differ between sources (p. 55).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.euler321")   # quick check: the answer and the reason come after
 ```
 
@@ -112,7 +112,7 @@ small-angle approximations (M&C p. 56 and §2.10, Eq. 2.185), and 3-2-1 is
 a common description for Earth-pointing spacecraft (M&C p. 55).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.gimbal-lock")   # quick check: the answer and the reason come after
 ```
 
@@ -125,7 +125,7 @@ frame unchanged?
 
 ```python
 %matplotlib inline
-from gnclab.viz import euler_explorer, gimbal_lock_rates
+from adcs_academy.viz import euler_explorer, gimbal_lock_rates
 euler_explorer()
 ```
 
@@ -144,7 +144,7 @@ Implement the **Lesson 2** functions in `workspace/m01_attitude.py`:
 Lesson 1 functions.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m01.L2")
 ```
 
@@ -171,7 +171,7 @@ row 2, column 1.
 `phi`, `w1`, `w2`, `w3`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m01.D2", "...")   # symbols: psi, theta, phi
 derive("m01.D3", "...")   # symbols: theta, phi, w1, w2, w3
 ```
@@ -180,20 +180,20 @@ derive("m01.D3", "...")   # symbols: theta, phi, w1, w2, w3
 
 ## Drill it
 
-`gnclab drill m01.L2` in a terminal.
+`adcs-academy drill m01.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m01.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m01.L2`.
 
 1. Why does `arctan(y/x)` fail for yaw, and what does `atan2` fix?
 2. At $\theta = 90°$, what can you still measure about yaw and roll?
 3. Is there a set of three angles without any singularity? Why not?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m01.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m01.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

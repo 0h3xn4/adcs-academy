@@ -60,7 +60,7 @@ partly as text copies (see "Limits"), the product and legal pages a second time 
 |---|---|---|
 | labs and guides | every cited passage was read next to the lab text or the guide | agree |
 | outside sources | read when the scripts were written; the passages on injuries, on the first flight on Mars, on PX4, on the VL53L0X and on Apollo were compared a second time | one number was removed (years of the injury data) |
-| numbers | `verification/h01/numbers_check.py` in the private `gnclab-sources` repository; it imports nothing from gnclab | all passed |
+| numbers | `verification/h01/numbers_check.py` in the private `gnclab-sources` repository; it imports nothing from adcs_academy | all passed |
 
 Limits: the writer of the scripts also did this check. It was not done by a second person. The pages of betafpv.com,
 betaflight.com, ardupilot.org, easa.europa.eu, lba.de and MIT EHS, and the ICM-42688-P data sheet, were read as text copies,

@@ -1,6 +1,6 @@
 # M09 · L1 — Ascent guidance: gravity turn and linear tangent steering
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m09.L1`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m09.L1`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m09.L1")   # recall first: the answer and the reason come after
 ```
 
@@ -65,7 +65,7 @@ it). Derivation **D1** asks you for it. Check your answer: at
 circular orbital speed and $\gamma = 0$, $\dot\gamma$ must be zero.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m09.gravity-turn")   # quick check: the answer and the reason come after
 ```
 
@@ -110,7 +110,7 @@ Hanson et al. 1995, p. 319: linear tangent steering is optimal in vacuum
 over a flat Earth). Check every sign in your own derivation (D2).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m09.lts")   # quick check: the answer and the reason come after
 ```
 
@@ -149,7 +149,7 @@ linear-tangent steering form but predicts the burnout state with a better
 method, and re-runs every cycle (Mahajan & Condon 2025, p. 2).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m09.ascent-budget")   # quick check: the answer and the reason come after
 ```
 
@@ -162,7 +162,7 @@ angles. Look how much the end state changes:
 
 ```python
 %matplotlib inline
-from gnclab.viz_m09 import gravity_turn_fan
+from adcs_academy.viz_m09 import gravity_turn_fan
 gravity_turn_fan()
 ```
 
@@ -174,7 +174,7 @@ Implement the **Lesson 1** functions in `workspace/m09_guidance.py`:
 `gravity_turn_rhs`, `lts_pitch`, `lts_fly`, `lts_target`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m09.L1")
 ```
 
@@ -205,7 +205,7 @@ print("final state:", gd.lts_fly(*p, a, 1.62, np.zeros(4)))
 and $\lambda_{v_h}(0) = r$, give $\tan\theta(t)$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m09.D1", "...")   # symbols: g, V, R, h, gamma
 derive("m09.D2", "...")   # symbols: p, q, r, t
 ```
@@ -214,20 +214,20 @@ derive("m09.D2", "...")   # symbols: p, q, r, t
 
 ## Drill it
 
-`gnclab drill m09.L1` in a terminal.
+`adcs-academy drill m09.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m09.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m09.L1`.
 
 1. Why does a launcher fly a gravity turn in the atmosphere, but not in vacuum?
 2. Which assumption makes $\lambda_h$ constant? Which one makes $\lambda_x = 0$?
 3. Your flat-planet solution flies a lunar ascent to orbital speed. What is wrong with it?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m09.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m09.L1`. It comes back at your next review.
 
 ## Sources and further reading
 

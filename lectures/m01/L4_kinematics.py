@@ -1,7 +1,7 @@
 """m01.L4 - Attitude kinematics and integration: the pictures.
 
 The words are in L4_kinematics.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not write out the 4x3 matrix Xi(q) (exercise
@@ -17,8 +17,8 @@ Sources: L4_kinematics.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_kit import *
 
 # ---------------------------------------------------------------------------- numbers
 W = np.array([0.3, 0.0, 0.4])                                    # the gyro reading of the lecture, rad/s

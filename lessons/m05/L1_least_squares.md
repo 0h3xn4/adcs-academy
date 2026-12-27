@@ -1,6 +1,6 @@
 # M05 · L1 — Random vectors and least squares
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m05.L1`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m05.L1`
 
 **After this lesson you can:**
 
@@ -63,7 +63,7 @@ Gaussian samples this way, App. A, Eq. A.6), and mean and covariance
 describe a Gaussian fully (NFBP App. A, p. 105).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.covariance")   # quick check: the answer and the reason come after
 ```
 
@@ -82,7 +82,7 @@ instead (NFBP App. A, Eqs. A.7–A.8; M&C Example 12.4) or a $UDU^T$ factor
 (NFBP §7.2).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.cholesky")   # quick check: the answer and the reason come after
 ```
 
@@ -126,7 +126,7 @@ NFBP App. A (p. 106) uses a Cholesky factor of $R$ in the same way, to
 turn correlated measurements into uncorrelated ones.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.wls")   # quick check: the answer and the reason come after
 ```
 
@@ -160,7 +160,7 @@ the batch matrix becomes ill-conditioned when observability is low.
 Scale the states first; then choose the solver.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.conditioning")   # quick check: the answer and the reason come after
 ```
 
@@ -175,14 +175,14 @@ first, then tick the box under the sliders to count the samples.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m05 import sampling_explorer
+from adcs_academy.viz_m05 import sampling_explorer
 sampling_explorer()
 ```
 
 Normal equations versus an orthogonal solver for polynomial fits:
 
 ```python
-from gnclab.viz_m05 import conditioning_demo
+from adcs_academy.viz_m05 import conditioning_demo
 conditioning_demo()
 ```
 
@@ -194,7 +194,7 @@ Implement the **Lesson 1** functions in `workspace/m05_estimation.py`:
 `sample_mean_cov`, `transform_gaussian`, `gaussian_samples`, `wls`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m05.L1")
 ```
 
@@ -212,7 +212,7 @@ coefficient $\rho$. Give $\operatorname{var}(a x_1 + b x_2)$.
 variances $r_1, r_2$. Give the WLS estimate.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m05.D1", "...")   # symbols: a, b, s1, s2, rho
 derive("m05.D2", "...")   # symbols: y1, y2, r1, r2
 ```
@@ -221,13 +221,13 @@ derive("m05.D2", "...")   # symbols: y1, y2, r1, r2
 
 ## Drill it
 
-`gnclab drill m05.L1` in a terminal.
+`adcs-academy drill m05.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m05.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m05.L1`.
 
 1. Why does the sample covariance divide by $N-1$?
 2. You fuse a GNSS position ($\sigma$ = 5 m) with a radar position
@@ -236,7 +236,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L1`.
    go wrong, and how do you show it?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m05.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m05.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -4,7 +4,7 @@ import importlib.util, json, sys, shutil
 from pathlib import Path
 sys.path.insert(0, "/home/user/adcs-academy")
 from manim import config
-from gnclab.lecture_anim import BG
+from adcs_academy.lecture_anim import BG
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 media = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("/tmp/claude-0/s/726632984937/scratchpad/vmedia") / src.stem
 spec = importlib.util.spec_from_file_location(f"lecture_{src.stem}", src)

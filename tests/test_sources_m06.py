@@ -9,9 +9,9 @@ import re
 import numpy as np
 import pytest
 
-from gnclab import content
-from gnclab.content.checks import m06 as checks_m06
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.content.checks import m06 as checks_m06
+from adcs_academy.paths import repo_root
 
 M06 = content.module("m06")
 ROOT = repo_root()
@@ -19,7 +19,7 @@ ROOT = repo_root()
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 _ALIASES = {"sigma_v": "sv", "sigma_u": "su", "sigma1": "s1", "sigma2": "s2"}
@@ -51,7 +51,7 @@ def test_no_m06_drill_text_states_a_derivation_target():
 
 
 def test_no_m06_interview_key_point_states_a_derivation_target():
-    """`gnclab interview` prints the key points: they must not give a derivation target."""
+    """`adcs-academy interview` prints the key points: they must not give a derivation target."""
     targets = _targets()
     for q in M06.interview:
         text = _strict(" ".join(q.key_points))
@@ -111,7 +111,7 @@ def test_lesson_and_stub_corrections():
     assert "§II.C" not in _read("sources/m06.md").replace("§III.C", "")
     # SRC-M06-07: the QUEST measurement model is not isotropic noise
     assert "isotropic noise $\\sigma_i$ (the QUEST" not in l3
-    stub = _read("gnclab/stubs/m06_nav.py")
+    stub = _read("adcs_academy/stubs/m06_nav.py")
     assert "isotropic noise of\n    standard deviation sigma (n,) rad (QUEST" not in stub
     assert stub == _read("workspace/m06_nav.py")
     # SRC-M06-08: M&C do not call local fields a constant offset

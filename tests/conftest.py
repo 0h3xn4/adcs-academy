@@ -1,6 +1,6 @@
 """Shared test setup: tests never read or write the learner's progress/ (AUD-56).
 
-Every test gets its own empty progress folder through GNCLAB_PROGRESS_DIR.
+Every test gets its own empty progress folder through ADCS_ACADEMY_PROGRESS_DIR.
 A test file may still set its own (the last setenv wins). At the end of the
 session, a check fails if the real progress/ folder changed.
 """
@@ -25,7 +25,7 @@ def _snapshot() -> dict[str, tuple[int, int]]:
 
 @pytest.fixture(autouse=True)
 def _isolated_progress(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path_factory.mktemp("progress")))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path_factory.mktemp("progress")))
 
 
 @pytest.fixture(autouse=True, scope="session")

@@ -1,13 +1,13 @@
 <img src="docs/img/adcs-academy-logo.svg" alt="ADCS Academy logo: a satellite inside a tilted attitude ring" width="112" align="right">
 
-# gnclab: learn how spacecraft find their way
+# ADCS Academy: learn how spacecraft find their way
 
 [![latest release](https://img.shields.io/github/v/release/0h3xn4/adcs-academy?label=release)](https://github.com/0h3xn4/adcs-academy/releases/latest)
 [![tool tests](https://github.com/0h3xn4/adcs-academy/actions/workflows/tool-tests.yml/badge.svg?branch=main)](https://github.com/0h3xn4/adcs-academy/actions/workflows/tool-tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 How does a satellite know where it points, and how does it turn? How does a
-rocket reach orbit, and how does a lander touch down softly? gnclab is a
+rocket reach orbit, and how does a lander touch down softly? ADCS Academy is a
 free course that teaches you to answer these questions **by building the
 software yourself**, step by step.
 
@@ -44,7 +44,7 @@ Not sure if the course is for you? Read
    some days later, so that you do not forget them.
 
 Each module ends with a project for your portfolio and an exam. The
-command `gnclab next`, or the home screen of the app, always tells you what
+command `adcs-academy next`, or the home screen of the app, always tells you what
 to do now. More: [how the course works](docs/how-it-works.md).
 
 ## The ten modules
@@ -153,22 +153,21 @@ on this page. If you use git, you work in the first group.
 | **For learners** | |
 | [`lessons/`](lessons/README.md) | the lesson texts |
 | `workspace/` | **your code**: one Python file per module, with empty functions to fill in |
-| `notebooks/` | your copies of the lessons to run and edit; made by `gnclab lessons` |
+| `notebooks/` | your copies of the lessons to run and edit; made by `adcs-academy lessons` |
 | [`projects/`](projects/README.md) | the module projects |
 | [`labs/`](labs/README.md), [`hardware/`](hardware/README.md) | the drone labs, and the parts to buy |
 | [`videos/`](https://github.com/0h3xn4/adcs-academy/tree/main/videos) | all lecture videos, with subtitles |
 | [`docs/`](docs/README.md) | guides and reference pages |
 | `progress/` | your results; they stay on your computer |
 | **⚠ Contain answers: do not open them while you learn** | |
-| `graders/`, `gnclab/`, `tests/` | the automatic checks and the program behind the course |
+| `graders/`, `adcs_academy/`, `tests/` | the automatic checks and the program behind the course |
 | [`sources/`](sources/README.md) | which book page supports which statement |
 | **For people who work on the course** | |
 | `lectures/`, `desktop/` | how the videos and the desktop app are made |
-| `archive/` | the old course from before gnclab; not used any more |
+| `archive/` | the first version of the course; not used any more |
 
-You will see two names. **gnclab** is the course and its program. **ADCS
-Academy** is the same course as an Android app, and this repository is named
-after it (until December 2026 it was `adcs-gnc-self-study`; old links still work).
+(Until December 2026 this repository was called `adcs-gnc-self-study`. Old
+links still work.)
 
 ## Sources and credits
 

@@ -1,6 +1,6 @@
 # M01 · L3 — Quaternions
 
-**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m01.L3`
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `adcs-academy check m01.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m01.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -51,15 +51,15 @@ p. 291; "unwinding", §7.6, p. 313).
 
 **Worked example.** The cell below shows one problem solved step by step.
 Then it gives new numbers and leaves the last steps to you, one more step
-each round. Terminal: `gnclab worked m01.L3`.
+each round. Terminal: `adcs-academy worked m01.L3`.
 
 ```python
-from gnclab import worked_example
+from adcs_academy import worked_example
 worked_example("m01.L3")   # worked example: all steps first, then the last steps are yours
 ```
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.quat-def")   # quick check: the answer and the reason come after
 ```
 
@@ -108,7 +108,7 @@ The inverse of a unit quaternion is its conjugate: flip the sign of
 $\mathbf q_v$ (M&C Eqs. 2.91, 2.95 and p. 46).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.quat-product")   # quick check: the answer and the reason come after
 ```
 
@@ -134,7 +134,7 @@ value handles the double cover. For tiny angles, look again at the small-angle
 cell in Lesson 1 before you choose.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.quat-error")   # quick check: the answer and the reason come after
 ```
 
@@ -147,7 +147,7 @@ but the quaternion has changed sign:
 
 ```python
 %matplotlib inline
-from gnclab.viz import double_cover
+from adcs_academy.viz import double_cover
 double_cover()
 ```
 
@@ -159,7 +159,7 @@ Implement the **Lesson 3** functions: `quat_to_dcm`, `dcm_to_quat`,
 `quat_mult`, `quat_inv`, `quat_error`, `error_angle`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m01.L3")
 ```
 
@@ -176,7 +176,7 @@ Optional: rewrite `dcm_to_axis_angle` through `dcm_to_quat`, and re-run
 Taylor polynomial of $\delta q_4$ (a polynomial, not the closed form).
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m01.D4", "...")   # symbols: q1, q2, q3, q4
 derive("m01.D5", "...")   # symbol: dth
 ```
@@ -185,13 +185,13 @@ derive("m01.D5", "...")   # symbol: dth
 
 ## Drill it
 
-`gnclab drill m01.L3` in a terminal.
+`adcs-academy drill m01.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m01.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m01.L3`.
 
 1. Why do flight codes prefer quaternions to Euler angles? Name one cost.
 2. Your controller sometimes turns 350 deg instead of 10 deg. Why?
@@ -199,7 +199,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m01.L3`.
    check first?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m01.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m01.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

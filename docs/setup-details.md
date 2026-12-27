@@ -28,7 +28,7 @@ git sparse-checkout set --no-cone "/*" "!/videos/*.mp4"
 git checkout main
 ```
 
-The home screen (`gnclab app`) then plays the videos from the internet. To get
+The home screen (`adcs-academy app`) then plays the videos from the internet. To get
 all videos later, run `git sparse-checkout disable`.
 
 ## Windows: set up WSL first
@@ -49,7 +49,7 @@ Native Windows works too
 4. Go to your Linux home folder (`cd ~`), not to `/mnt/c/...`. Files under
    `/mnt/c` are slow from WSL and can get the wrong line endings.
 5. Do [steps 2 to 4](getting-started.md#step-2-get-the-course) in the Ubuntu
-   terminal. `gnclab app` prints an address (`http://localhost:...`). Open it
+   terminal. `adcs-academy app` prints an address (`http://localhost:...`). Open it
    in your Windows browser.
 
 The drone labs talk to the flight controller over USB. WSL does not see USB
@@ -63,13 +63,13 @@ devices by default. Attach them with `usbipd-win` (see Microsoft's guide
 - **Linux and WSL:** `sudo apt install build-essential`. The package `gcc`
   alone is not enough on Ubuntu 26.04 in WSL (`math.h` is missing).
 
-gnclab looks for `gcc`, `clang`, `cc`, then `zig cc`. Two settings
+ADCS Academy looks for `gcc`, `clang`, `cc`, then `zig cc`. Two settings
 (environment variables) change that:
 
 | Setting | What it does |
 | --- | --- |
-| `GNCLAB_CC` | Chooses the compiler, for example `GNCLAB_CC=clang`. |
-| `GNCLAB_CC_TIMEOUT` | Seconds until a compiler that gives no answer is stopped and started once more (default 240). |
+| `ADCS_ACADEMY_CC` | Chooses the compiler, for example `ADCS_ACADEMY_CC=clang`. |
+| `ADCS_ACADEMY_CC_TIMEOUT` | Seconds until a compiler that gives no answer is stopped and started once more (default 240). |
 
 ## Basilisk (Module 1 project)
 
@@ -89,7 +89,7 @@ pip install bsk
 
 ## Notebooks
 
-- The lesson texts are the `.md` files in `lessons/`. `gnclab lessons` makes
+- The lesson texts are the `.md` files in `lessons/`. `adcs-academy lessons` makes
   one notebook for each lesson in `notebooks/`.
 - The notebooks are yours: edit them as you like. git ignores them, so an
   update never collides with them.
@@ -99,18 +99,18 @@ pip install bsk
 ## Your progress folder
 
 Your results are in `progress/`. git ignores this folder and `PROGRESS.md`.
-Set the environment variable `GNCLAB_PROGRESS_DIR` to use another folder,
+Set the environment variable `ADCS_ACADEMY_PROGRESS_DIR` to use another folder,
 for example one that you back up. Do not put `progress/` in a public fork:
 everyone could read your scores.
 
 ### Start again from zero
 
 ```bash
-gnclab reset         # shows what it would delete
-gnclab reset --yes   # deletes your progress
+adcs-academy reset         # shows what it would delete
+adcs-academy reset --yes   # deletes your progress
 ```
 
-This deletes only the files that gnclab writes, and `PROGRESS.md`. Your code
+This deletes only the files that ADCS Academy writes, and `PROGRESS.md`. Your code
 in `workspace/` and your notebooks stay.
 
 ## Update a fork
@@ -127,13 +127,13 @@ version:
 ```bash
 git pull --no-rebase upstream main
 pip install -e . -c constraints.txt
-gnclab lessons
+adcs-academy lessons
 ```
 
 ## Build the textbook
 
 ```bash
-python -m gnclab.book
+python -m adcs_academy.book
 ```
 
 This needs pandoc, XeLaTeX and the TeX Gyre fonts. `--trim 17x24` makes a
@@ -143,13 +143,13 @@ It also writes the cover for Amazon KDP and Lulu. For another printer, take
 the spine width and the bleed (both in mm) from its cover calculator:
 
 ```bash
-python -m gnclab.book.cover --pages 346 --spine 20.5 --bleed 5
+python -m adcs_academy.book.cover --pages 346 --spine 20.5 --bleed 5
 ```
 
 ## Update from a very old version
 
 <details>
-<summary>gnclab 0.10 or older: the notebooks moved</summary>
+<summary>ADCS Academy 0.10 or older: the notebooks moved</summary>
 
 Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
 `notebooks/` and git ignores them. Your old notebooks are not lost:
@@ -169,9 +169,9 @@ Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
   "deleted in upstream" for each one. `git rm --cached <notebook>` keeps
   the file on disk and ends the conflict. Then `git commit`.
 
-Then run `gnclab lessons`. It moves your old notebooks unchanged from
+Then run `adcs-academy lessons`. It moves your old notebooks unchanged from
 `lessons/` to `notebooks/`. Because they have no lesson version, it lists
-them; `gnclab lessons --force` rebuilds them and saves the old ones first.
+them; `adcs-academy lessons --force` rebuilds them and saves the old ones first.
 
 </details>
 
@@ -182,6 +182,6 @@ If `git pull` stops with "Your local changes to the following files would be
 overwritten" for `PROGRESS.md`, run `git checkout -- PROGRESS.md` and pull
 again. If you committed it, the merge reports a conflict "deleted in
 upstream": `git rm --cached PROGRESS.md` ends it. Then run
-`gnclab status --write` to make the file again from `progress/`.
+`adcs-academy status --write` to make the file again from `progress/`.
 
 </details>

@@ -1,6 +1,6 @@
 # M03 · L2 — Classical orbital elements
 
-**Read:** ~10 min · **Work:** 90–150 min · **Grader:** `gnclab check m03.L2`
+**Read:** ~10 min · **Work:** 90–150 min · **Grader:** `adcs-academy check m03.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m03.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -85,7 +85,7 @@ common. Find a way to compute $i$ that keeps full precision near 0 and
 $\pi$, and test it in the same cell. Your `rv2coe` must be precise there.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.coe-h", "m03.coe-quadrants")   # quick check: the answer and the reason come after
 ```
 
@@ -145,7 +145,7 @@ With this rule `coe2rv(rv2coe(r, v))` gives back $(\mathbf r, \mathbf v)$
 in every case. Check that claim for $i = 180°$ on paper.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.special-angles")   # quick check: the answer and the reason come after
 ```
 
@@ -170,7 +170,7 @@ ellipse inside the plane, and which move only the satellite?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m03 import elements_explorer
+from adcs_academy.viz_m03 import elements_explorer
 elements_explorer()
 ```
 
@@ -182,7 +182,7 @@ Implement the **Lesson 2** functions: `dcm_eci_to_pqw`, `coe2rv`, `rv2coe`.
 Read the `rv2coe` docstring for the special cases.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m03.L2")
 ```
 
@@ -199,7 +199,7 @@ the local horizontal (Vallado §1.3.2). Give $\gamma$ in terms of `e` and `nu` f
 ellipse.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m03.D3", "...")   # symbols: mu, h, e, nu
 derive("m03.D4", "...")   # symbols: e, nu
 ```
@@ -208,13 +208,13 @@ derive("m03.D4", "...")   # symbols: e, nu
 
 ## Drill it
 
-`gnclab drill m03.L2` in a terminal. The drills use km and degrees.
+`adcs-academy drill m03.L2` in a terminal. The drills use km and degrees.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m03.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m03.L2`.
 
 1. Which sign test fixes the quadrant of $\nu$, and why does it work?
 2. A GEO satellite has $e = 2\times10^{-4}$ and $i = 0.02°$. Which
@@ -222,7 +222,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L2`.
 3. Why is $i$ the only angle that needs no quadrant check?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m03.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m03.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

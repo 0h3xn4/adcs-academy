@@ -1,7 +1,7 @@
 """m03.L3 - Kepler's equation and propagation: the pictures.
 
 The words are in L3_kepler_propagation.script.md. Each method
-``p_<chapter>_<n>`` draws one passage of it (see gnclab/lecture_kit.py). Every
+``p_<chapter>_<n>`` draws one passage of it (see adcs_academy/lecture_kit.py). Every
 number on screen is computed here from the same values that the script speaks,
 and is asserted.
 
@@ -17,10 +17,10 @@ Orbits are drawn to scale. Sources: L3_kepler_propagation.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 # ---------------------------------------------------------------------------- numbers
 MOL = Conic.radii(RE + 1794, RE + 38567)                             # the example of the lecture

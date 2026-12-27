@@ -1,5 +1,5 @@
 /* Design tokens of the desktop app: colours, fonts, sizes, spacing, radii, shadows and motion,
-   in one place (UX-18). The home screen (gnclab/app/static/style.css) and the start page of the
+   in one place (UX-18). The home screen (adcs_academy/app/static/style.css) and the start page of the
    desktop window (desktop/ui/start.css) use only these. desktop/ui/tokens.css is a copy of this
    file (the start page loads before the course server runs); tests/test_app.py keeps the
    two equal. Timing limits are in the TIMING table at the top of app.js. */

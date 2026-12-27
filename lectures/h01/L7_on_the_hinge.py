@@ -1,7 +1,7 @@
 """h01.L7 - On the hinge: the pictures.
 
 The words are in L7_on_the_hinge.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). No code and no gains. The step responses are second-order curves and small simulations, and
+(see adcs_academy/lecture_kit.py). No code and no gains. The step responses are second-order curves and small simulations, and
 they are marked "simulated". Drawn propellers turn slowly, so that you can see them.
 Sources: L7_on_the_hinge.sources.md.
 """
@@ -9,12 +9,12 @@ Sources: L7_on_the_hinge.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_drone import DronePictures
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_drone import DronePictures
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 G0 = 9.81
 assert round(100 * .15) == 15 and .05 * G0 * .005 * np.sin(np.radians(20)) < 1e-3               # degrees; newton metres

@@ -8,9 +8,9 @@ RENDER_FOLDER holds mNN-LN.mp4, .vtt, .jpg and .video.txt, as the render
 workflow stores them (or mNN/LN.mp4 and so on). For each lecture the first form
 
 - copies the video and its subtitles to ``videos/``,
-- copies the poster to ``gnclab/app/static/posters/``,
+- copies the poster to ``adcs_academy/app/static/posters/``,
 - writes the length, the size, the chapters and the sources to
-  ``gnclab/app/videos.txt`` (for the desktop app and the phone app).
+  ``adcs_academy/app/videos.txt`` (for the desktop app and the phone app).
 
 The second form runs right after a render. It writes the .video.txt file from
 the .json file of the renderer. The .json file itself never goes into a
@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from gnclab.app import lectures  # noqa: E402
+from adcs_academy.app import lectures  # noqa: E402
 
 LIMIT = 100_000_000   # GitHub refuses larger files
 

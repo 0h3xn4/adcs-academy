@@ -17,21 +17,21 @@ never write to `progress/`; never put the learner's e-mail anywhere).
 3. Run `lectures/pipeline/setup_container.sh <your scratchpad>`. It installs the
    pinned toolchain, the Phonon voice (sha256-checked), Whisper and the book
    search tools, and writes the pipeline texts into the scratchpad.
-4. `export GNCLAB_SC=<your scratchpad>` in every shell that runs
-   `mkprompt.py`. Use `GNCLAB_PROGRESS_DIR=$GNCLAB_SC/prog_agents` always.
+4. `export ADCS_ACADEMY_SC=<your scratchpad>` in every shell that runs
+   `mkprompt.py`. Use `ADCS_ACADEMY_PROGRESS_DIR=$ADCS_ACADEMY_SC/prog_agents` always.
 
 ## 2. Pipeline per lecture (the quality bar is not negotiable)
 
 Run at most 2 lectures at the same time (this machine has 2 render slots).
 
-1. Writer: `python3 lectures/pipeline/mkprompt.py writer MM L > $GNCLAB_SC/p_w_mMMLL.md`.
+1. Writer: `python3 lectures/pipeline/mkprompt.py writer MM L > $ADCS_ACADEMY_SC/p_w_mMMLL.md`.
    Start a general-purpose agent in the background with the prompt
    "Read the file <that path> and follow its instructions exactly. That file
    is your complete task brief." `mkprompt.py` appends `ENV_NOTE.md`; add an
    EXTRA line only for facts specific to this lecture.
 2. Verifier (a NEW agent, never the writer): `mkprompt.py verifier MM L`,
    plus the EXTRA line "Take warnings on spelled acronyms are fixed; do
-   not report them. Wrap any render or vcollect run in $GNCLAB_SC/renderslot.sh."
+   not report them. Wrap any render or vcollect run in $ADCS_ACADEMY_SC/renderslot.sh."
 3. Send every WRONG, UNSUPPORTED, layout and audio finding to the writer with
    SendMessage, as a numbered list with the exact required change. The
    writer fixes, does the fast check, one final render, the audio audit and
@@ -42,15 +42,15 @@ Run at most 2 lectures at the same time (this machine has 2 render slots).
    - Frames: extract 8 frames spread over the video (ffmpeg), tile them
      into one contact sheet, Read it. Look for overlaps, clipped or tiny
      text, labels touching shapes, visuals that do not match the narration.
-   - Listen-check: `python $GNCLAB_SC/resp/clipchk.py mMM/LL@<block start>`
+   - Listen-check: `python $ADCS_ACADEMY_SC/resp/clipchk.py mMM/LL@<block start>`
      for every block with a new technical term and every flagged block.
      The take checker accepts one-letter slips ("mutation" for
      "nutation"), so read HEARD yourself.
    - Anything wrong goes back to the writer. Repeat until clean.
 5. Respellings: if a word is heard wrong, test candidates with
-   `python $GNCLAB_SC/resp/respell_test.py "Sentence with {w}.|Another {w} sentence." Word Cand1 Cand2`
+   `python $ADCS_ACADEMY_SC/resp/respell_test.py "Sentence with {w}.|Another {w} sentence." Word Cand1 Cand2`
    (Phonon, 3 seeds x 2 sentences, transcribed with Whisper). Add an entry to
-   `PHONON_RESPELL` in `gnclab/lecture_anim.py` only if it is clean in 6 of 6 and does not change
+   `PHONON_RESPELL` in `adcs_academy/lecture_anim.py` only if it is clean in 6 of 6 and does not change
    other words; record it in your status file. Never respell "fie" for Phi
    (heard "five"); "fee" is a valid pronunciation.
 6. Lesson errors that a verifier finds (wrong page, wrong section, a claim the
@@ -73,8 +73,8 @@ Run at most 2 lectures at the same time (this machine has 2 render slots).
 - Never open a PR, never merge, never touch `main`, never tag or release,
   never force-push, never use `--no-verify`. Commit messages: conventional
   (`feat(lectures): ...`), no model identifiers.
-- Run the tests before each push that changes `gnclab/` or `lessons/`:
-  `GNCLAB_PROGRESS_DIR=$GNCLAB_SC/prog python -m pytest tests -q`.
+- Run the tests before each push that changes `adcs_academy/` or `lessons/`:
+  `ADCS_ACADEMY_PROGRESS_DIR=$ADCS_ACADEMY_SC/prog python -m pytest tests -q`.
 
 ## 4. Reporting
 

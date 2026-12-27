@@ -1,6 +1,6 @@
 # M03 · L4 — Frames and time
 
-**Read:** ~10 min · **Work:** 90–150 min · **Grader:** `gnclab check m03.L4`
+**Read:** ~10 min · **Work:** 90–150 min · **Grader:** `adcs-academy check m03.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m03.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -52,7 +52,7 @@ Time differences are measured in **Julian centuries**:
 $T = (\mathrm{JD} - 2451545.0)/36525$ (Vallado pp. 183–184).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.julian-date")   # quick check: the answer and the reason come after
 ```
 
@@ -113,7 +113,7 @@ Use it to write the velocity relative to the Earth in ECEF components.
 Be careful in which frame each vector is written.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.sidereal")   # quick check: the answer and the reason come after
 ```
 
@@ -151,7 +151,7 @@ $\cos\phi$ (Vallado uses a sine form near the poles). The grader tests
 the poles and heights up to 400 000 km.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.geodetic")   # quick check: the answer and the reason come after
 ```
 
@@ -176,7 +176,7 @@ Always write down which LVLH you mean. As DCMs (passive), the rows are the
 frame axes written in ECI, exactly as in Module 1.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.local-frames")   # quick check: the answer and the reason come after
 ```
 
@@ -189,7 +189,7 @@ track move west on each orbit, and by how many degrees?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m03 import eci_vs_ecef
+from adcs_academy.viz_m03 import eci_vs_ecef
 eci_vs_ecef()
 ```
 
@@ -202,7 +202,7 @@ Implement the **Lesson 4** functions: `julian_date`, `gmst`, `eci_to_ecef`,
 `ecef_to_geodetic`, `dcm_eci_to_ric`, `dcm_eci_to_lvlh`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m03.L4")
 ```
 
@@ -215,7 +215,7 @@ check("m03.L4")
 eccentricity `e`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m03.D8", "...")   # symbols: a, e, lat, h
 ```
 
@@ -223,14 +223,14 @@ derive("m03.D8", "...")   # symbols: a, e, lat, h
 
 ## Drill it
 
-`gnclab drill m03.L4` in a terminal. Then the module is ready for
-`gnclab next`, which leads you to the project and the exam.
+`adcs-academy drill m03.L4` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project and the exam.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m03.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m03.L4`.
 
 1. Why does GMST advance by about 361° per solar day?
 2. A colleague's ground track is shifted east by 0.25° compared with
@@ -239,7 +239,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L4`.
    When is the difference largest?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m03.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m03.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

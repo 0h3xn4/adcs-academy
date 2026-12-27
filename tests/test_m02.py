@@ -14,16 +14,16 @@ from scipy.integrate import solve_ivp
 from scipy.linalg import expm
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import content
+from adcs_academy import content
 
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 M02 = content.module("m02")
 MU = 3.986004418e14
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _nums(text):
@@ -62,7 +62,7 @@ def _w_dot_sim(I, w, h, tau):
 
 
 def test_omega_dot_drill_matches_momentum_balance():
-    from gnclab.content.m02 import g_omega_dot
+    from adcs_academy.content.m02 import g_omega_dot
     rng = np.random.default_rng(3)
     for _ in range(50):
         p = g_omega_dot(rng)
@@ -75,7 +75,7 @@ def test_omega_dot_drill_matches_momentum_balance():
 
 
 def test_polhode_drill_matches_simulation():
-    from gnclab.content.m02 import g_polhode
+    from adcs_academy.content.m02 import g_polhode
     rng = np.random.default_rng(4)
     for _ in range(15):
         p = g_polhode(rng)
@@ -90,7 +90,7 @@ def test_polhode_drill_matches_simulation():
 
 
 def test_stability_drills_match_linearisation():
-    from gnclab.content.m02 import g_spin_frequency, g_unstable_axis
+    from adcs_academy.content.m02 import g_spin_frequency, g_unstable_axis
     rng = np.random.default_rng(5)
     for _ in range(30):
         p = g_unstable_axis(rng)
@@ -117,7 +117,7 @@ def _euler(Id, w):
 
 
 def test_axisym_drills_match_simulation():
-    from gnclab.content.m02 import g_nutation_angle, g_nutation_rate, g_precession_rate
+    from adcs_academy.content.m02 import g_nutation_angle, g_nutation_rate, g_precession_rate
     rng = np.random.default_rng(6)
     for _ in range(5):
         p = g_nutation_rate(rng)
@@ -172,7 +172,7 @@ def _dumbbell_cloud(Id):
 
 
 def test_gg_drill_matches_point_masses():
-    from gnclab.content.m02 import g_gg_vector
+    from adcs_academy.content.m02 import g_gg_vector
     rng = np.random.default_rng(7)
     n_ok = 0
     for _ in range(60):
@@ -193,7 +193,7 @@ def test_gg_drill_matches_point_masses():
 
 
 def test_step_drill_obeys_error_model():
-    from gnclab.content.m02 import g_step_tol
+    from adcs_academy.content.m02 import g_step_tol
     rng = np.random.default_rng(8)
     for _ in range(50):
         p = g_step_tol(rng)
@@ -332,7 +332,7 @@ def test_derive_accepts_equivalent_forms_and_rejects_wrong():
 # ---- content integrity ---------------------------------------------------------------
 
 def test_lessons_reference_existing_files():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     root = repo_root()
     for lesson in M02.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
@@ -349,7 +349,7 @@ def test_lessons_reference_existing_files():
 
 
 def test_lessons_mention_their_derivations():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     for d in M02.derivations.values():
         lesson = next(l for l in M02.lessons if l.id == d.lesson)
         text = (repo_root() / lesson.source).read_text(encoding="utf-8")
@@ -358,7 +358,7 @@ def test_lessons_mention_their_derivations():
 
 def test_workspace_stub_defines_graded_functions():
     import ast
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     tree = ast.parse((repo_root() / M02.extra["workspace"]).read_text(encoding="utf-8"))
     defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
     for lesson in M02.lessons:
@@ -376,7 +376,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 
@@ -387,7 +387,7 @@ def _cloud_inertia(m, pts, origin=np.zeros(3)):
 
 
 def test_parallel_axis_drill_vs_point_masses():
-    from gnclab.content.m02 import g_parallel_axis
+    from adcs_academy.content.m02 import g_parallel_axis
     n_ok = 0
     for p in _each(g_parallel_axis, n=200):
         mass = _nums(p.prompt)[0]
@@ -408,7 +408,7 @@ def test_parallel_axis_drill_vs_point_masses():
 
 
 def test_composite_cm_drill_vs_point_masses():
-    from gnclab.content.m02 import g_composite_cm
+    from adcs_academy.content.m02 import g_composite_cm
     for p in _each(g_composite_cm):
         (m1, I1), (m2, I2) = [map(float, x) for x in re.findall(
             r"(\d+) kg, I22 about its own CM = (\d+)", p.prompt)]
@@ -422,7 +422,7 @@ def test_composite_cm_drill_vs_point_masses():
 
 
 def test_rotate_inertia_drill_vs_scipy():
-    from gnclab.content.m02 import g_rotate_inertia
+    from adcs_academy.content.m02 import g_rotate_inertia
     for p in _each(g_rotate_inertia):
         Id = _bracket(p.prompt, "diag")
         ang = _nums(p.prompt.split("rotated by")[1])[0]
@@ -432,7 +432,7 @@ def test_rotate_inertia_drill_vs_scipy():
 
 
 def test_principal_moment_drill_vs_closed_form():
-    from gnclab.content.m02 import g_principal_moment
+    from adcs_academy.content.m02 import g_principal_moment
     for p in _each(g_principal_moment):
         a, c, _, _, b = _nums(p.prompt)[:5]
         mid, rad = (a + b) / 2, np.hypot((a - b) / 2, c)
@@ -440,7 +440,7 @@ def test_principal_moment_drill_vs_closed_form():
 
 
 def test_triangle_drill_vs_flat_plate():
-    from gnclab.content.m02 import g_triangle
+    from adcs_academy.content.m02 import g_triangle
     rng = np.random.default_rng(1)
     for p in _each(g_triangle, n=50):
         a, b = _nums(p.prompt)[:2]
@@ -457,7 +457,7 @@ def test_triangle_drill_vs_flat_plate():
 
 
 def test_energy_drill_vs_point_masses():
-    from gnclab.content.m02 import g_energy
+    from adcs_academy.content.m02 import g_energy
     n_ok = 0
     for p in _each(g_energy, n=200):
         Id = _bracket(p.prompt, "diag")
@@ -476,7 +476,7 @@ def test_energy_drill_vs_point_masses():
 
 
 def test_dissipation_axis_drill_vs_minimum_energy():
-    from gnclab.content.m02 import g_dissipation_axis
+    from adcs_academy.content.m02 import g_dissipation_axis
     for p in _each(g_dissipation_axis, n=50):
         Id = _bracket(p.prompt, "diag")
         H = 10.0
@@ -485,7 +485,7 @@ def test_dissipation_axis_drill_vs_minimum_energy():
 
 
 def test_nutation_period_drill_vs_simulation():
-    from gnclab.content.m02 import g_nutation_period
+    from adcs_academy.content.m02 import g_nutation_period
     for p in _each(g_nutation_period, n=5, seed=6):
         It = _nums(p.prompt.split("It = ")[1])[0]
         Ia = _nums(p.prompt.split("Ia = ")[1])[0]
@@ -496,7 +496,7 @@ def test_nutation_period_drill_vs_simulation():
 
 
 def test_gyro_stiffness_drill_vs_momentum_change():
-    from gnclab.content.m02 import g_gyro_stiffness
+    from adcs_academy.content.m02 import g_gyro_stiffness
     dt = 1e-3
     for p in _each(g_gyro_stiffness):
         Ia = _nums(p.prompt.split("Ia = ")[1])[0]
@@ -509,7 +509,7 @@ def test_gyro_stiffness_drill_vs_momentum_change():
 
 
 def test_richardson_drill_vs_solved_error_model():
-    from gnclab.content.m02 import g_richardson
+    from adcs_academy.content.m02 import g_richardson
     for p in _each(g_richardson):
         order, xc, xf = _nums(p.prompt)[:3]
         # x_h = x + C h^p and x_h/2 = x + C (h/2)^p with h = 1: solve for x and C
@@ -518,7 +518,7 @@ def test_richardson_drill_vs_solved_error_model():
 
 
 def test_gg_pitch_drill_vs_point_masses():
-    from gnclab.content.m02 import g_gg_pitch
+    from adcs_academy.content.m02 import g_gg_pitch
     for p in _each(g_gg_pitch, n=60):
         alt, R_E, I1, I3, th = [_nums(p.prompt.split(k)[1])[0] for k in
                                 ("at ", "R_E = ", "I1 = ", "I3 = ", "tilted by ")]

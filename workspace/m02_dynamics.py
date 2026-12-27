@@ -9,7 +9,7 @@ Rules
   `from workspace.m01_attitude import quat_to_dcm, quat_mult, quat_dot, rk4_step`.
   The Module 2 graders test only the functions in this file, so a Module 1
   bug shows up here as a Module 2 failure.
-* Run `gnclab check m02.L1` (… L4) to grade. Each lesson grades only its
+* Run `adcs-academy check m02.L1` (… L4) to grade. Each lesson grades only its
   own functions.
 
 Conventions (Markley & Crassidis, same as Module 1; the graders enforce them)
@@ -32,7 +32,7 @@ import numpy as np
 MU_EARTH = 3.986004418e14   # m^3/s^2, Earth gravitational parameter
 
 # ==========================================================================
-# Lesson 1 - Inertia                              grader: gnclab check m02.L1
+# Lesson 1 - Inertia                              grader: adcs-academy check m02.L1
 # ==========================================================================
 
 
@@ -103,7 +103,7 @@ def is_valid_inertia(I, tol=1e-9):
 
 
 # ==========================================================================
-# Lesson 2 - Euler's equations                    grader: gnclab check m02.L2
+# Lesson 2 - Euler's equations                    grader: adcs-academy check m02.L2
 # ==========================================================================
 
 
@@ -164,7 +164,7 @@ def polhode_axis(moments, omega):
 
 
 # ==========================================================================
-# Lesson 3 - Axisymmetric torque-free motion      grader: gnclab check m02.L3
+# Lesson 3 - Axisymmetric torque-free motion      grader: adcs-academy check m02.L3
 # ==========================================================================
 # The body is axisymmetric about body axis 3: I = diag(It, It, Ia).
 # It is the transverse moment, Ia the axial moment. No external torque.
@@ -208,7 +208,7 @@ def axisym_attitude(It, Ia, q0, omega0, t):
 
 
 # ==========================================================================
-# Lesson 4 - Numerics and disturbances            grader: gnclab check m02.L4
+# Lesson 4 - Numerics and disturbances            grader: adcs-academy check m02.L4
 # ==========================================================================
 # State vector x = [q1, q2, q3, q4, w1, w2, w3] (7,): attitude q_BN, then omega.
 

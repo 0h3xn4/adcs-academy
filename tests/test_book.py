@@ -1,4 +1,4 @@
-"""The printable textbook (gnclab/book): content, no spoilers, determinism.
+"""The printable textbook (adcs_academy/book): content, no spoilers, determinism.
 
 The PDF step (pandoc + XeLaTeX) runs in .github/workflows/book.yml. These
 tests check the Markdown that goes into it, so they need no TeX.
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import book, content
+from adcs_academy import book, content
 
 
 @pytest.fixture(scope="module")
@@ -46,14 +46,14 @@ def test_every_module_and_lesson_is_in_the_book(book_text):
 
 def test_no_notebook_code_for_the_checks(book_text):
     """check()/derive() cells become printed commands."""
-    assert "from gnclab import check" not in book_text
-    assert "from gnclab import derive" not in book_text
-    assert "`gnclab check m01.L1`" in book_text
-    assert "`gnclab derive m01.D1 \"<your result>\"`" in book_text
+    assert "from adcs_academy import check" not in book_text
+    assert "from adcs_academy import derive" not in book_text
+    assert "`adcs-academy check m01.L1`" in book_text
+    assert "`adcs-academy derive m01.D1 \"<your result>\"`" in book_text
 
 
 def test_no_derivation_targets_or_interview_key_points(book_text, answers_text):
-    """Neither PDF prints what `gnclab derive` and the examiner check against."""
+    """Neither PDF prints what `adcs-academy derive` and the examiner check against."""
     printed = _norm(book_text + answers_text)
     for module in content.MODULES.values():
         for d in module.derivations.values():
@@ -119,7 +119,7 @@ def test_fallback_fonts_leave_math_and_code_alone(monkeypatch):
                         lambda name: set() if "math" not in name else {ord("≤")})
     md = "a ≤ b and ─\n\n$x ≤ y$ `≤`\n\n```text\n─ ≤\n```\n"
     out = book.with_fallback_fonts(md)
-    assert out.startswith("a \\gnclabmathfont{≤} b and \\gnclabwidefont{─}")
+    assert out.startswith("a \\academymathfont{≤} b and \\academywidefont{─}")
     assert "$x ≤ y$ `≤`" in out
     assert "```text\n─ ≤\n```" in out
 
@@ -135,7 +135,7 @@ def test_book_workflow_is_pinned_and_runs_after_each_release():
             assert len(ref) == 40, f"action not pinned to a commit SHA: {line}"
     top = wf.split("jobs:", 1)[0]
     assert "permissions:\n  contents: read" in top
-    assert "python -m gnclab.book" in wf
+    assert "python -m adcs_academy.book" in wf
     release = (wfs / "release.yml").read_text(encoding="utf-8")
     job = release.split("\n  textbook:\n", 1)[1]
     assert "uses: ./.github/workflows/book.yml" in job
@@ -143,7 +143,7 @@ def test_book_workflow_is_pinned_and_runs_after_each_release():
 
 
 def test_no_drill_text_states_a_derivation_result():
-    """`gnclab drill` (and so the answer booklet) never prints a derivation target.
+    """`adcs-academy drill` (and so the answer booklet) never prints a derivation target.
 
     Spacing, "*", brackets and "**" vs "^" are ignored, and every module's
     targets are checked (a later module's drill must not print an earlier
@@ -181,10 +181,10 @@ def test_relative_output_folder(tmp_path, monkeypatch):
 
 
 def test_book_points_to_the_offline_exam(book_text, answers_text):
-    """The module exam needs no Claude: the book names `gnclab exam`, not /examine."""
-    assert "`gnclab exam m01`" in book_text and "`gnclab exam <module>`" in book_text
+    """The module exam needs no Claude: the book names `adcs-academy exam`, not /examine."""
+    assert "`adcs-academy exam m01`" in book_text and "`adcs-academy exam <module>`" in book_text
     assert "Review: `/examine" not in book_text
-    assert "`/examine`" not in answers_text and "`gnclab exam`" in answers_text
+    assert "`/examine`" not in answers_text and "`adcs-academy exam`" in answers_text
 
 
 # --------------------------------------------------------------------------
@@ -222,11 +222,11 @@ def test_index_marks_glossary_terms_in_prose_only():
 
 def test_book_has_title_pages_contents_and_index(indexed_text):
     assert indexed_text.startswith("\\frontmatter")
-    assert "\\gnclabtitlepages" in indexed_text and "\\tableofcontents" in indexed_text
+    assert "\\academytitlepages" in indexed_text and "\\tableofcontents" in indexed_text
     assert indexed_text.rstrip().endswith("\\printindex")
     assert indexed_text.count("\\index{") > 100
     meta = book.meta_tex(book.TITLE, book.SUBTITLE, book.TRIMS["17x24"], answers_book=False)
-    assert "\\newcommand{\\gnclabtitlepages}" in meta and "17 \\texttimes{} 24 cm" in meta
+    assert "\\newcommand{\\academytitlepages}" in meta and "17 \\texttimes{} 24 cm" in meta
     # owner, 2026-12-27: state all sources and disclaim everything
     assert "Disclaimer." in meta and "without any warranty" in " ".join(meta.split())
     assert "\\url{https://github.com/0h3xn4/adcs-academy/blob/main/docs/sources.md}" in meta
@@ -239,7 +239,7 @@ def test_exercises_are_fenced_for_the_print_filter(book_text, answers_text):
     labels = re.findall(r"^\*\*(?:(?:Entry|Recall|Check|Worked|Review) )?\d+\.\d+\*\* ", answers_text, re.M)
     assert answers_text.count("::: exercise\n**") == len(labels)
     lua = (Path(book.__file__).parent / "print.lua").read_text(encoding="utf-8")
-    for name in ("gnclabcheck", "gnclabexercise", "gnclabdisplay", "allowbreak"):
+    for name in ("academycheck", "academyexercise", "academydisplay", "allowbreak"):
         assert name in lua
 
 
@@ -316,15 +316,15 @@ def test_every_printed_problem_has_one_answer_in_the_booklet(book_text, answers_
 
 def test_each_quick_check_cell_is_printed_as_problems(book_text):
     """A quick check after a text segment is a printed problem, not a pointer (DID-B01)."""
-    assert "**Quick check:** `gnclab drill" not in book_text
-    assert "**Your turn:** `gnclab worked" not in book_text
+    assert "**Quick check:** `adcs-academy drill" not in book_text
+    assert "**Your turn:** `adcs-academy worked" not in book_text
     cells = sum(len(ids) for m in content.MODULES.values() for les in m.lessons
                 for kind, ids in book.practice.page_cells(les.source) if kind == "check")
     assert len(re.findall(r"^\*\*Check \d+\.\d+\*\* ", book_text, re.M)) == cells >= 100
 
 
 def test_recall_first_uses_the_prerequisites():
-    from gnclab.content.prereq import PREREQS
+    from adcs_academy.content.prereq import PREREQS
     for module in content.MODULES.values():
         cp = book.practice.chapter(module.id)
         for lesson in module.lessons:
@@ -347,7 +347,7 @@ def test_printed_problems_are_deterministic_and_differ_from_the_exercises():
 
 def test_fading_rounds_leave_the_last_steps_blank(book_text):
     """Worked example, then round 1 (last step yours), round 2 (last two) (DID-B03)."""
-    from gnclab import worked
+    from adcs_academy import worked
     for lesson_id in worked.lessons():
         module = content.module(lesson_id.split(".")[0])
         rounds = book.practice.chapter(module.id).fading[lesson_id]
@@ -396,13 +396,13 @@ def test_booklet_answers_give_a_reason_and_a_next_step(answers_text):
 
 
 def test_book_says_why_and_has_a_learning_record(indexed_text, book_text):
-    from gnclab import why
+    from adcs_academy import why
     assert "## Why this book makes you recall, wait and mix" in book_text
     assert book.md_escape(why.POINTS[0]) in book_text
     assert "# Learning record" in book_text and "\\begin{longtable}" in book_text
     assert "learning record at the end of the book" in book_text
     for lesson_id in ("m01.L1", "m10.L4"):
-        assert f"`gnclab reflect {lesson_id}`" not in book_text
+        assert f"`adcs-academy reflect {lesson_id}`" not in book_text
     assert "Type your answers, then compare with the key points" not in book_text
     assert "## Entry test (optional) {.unnumbered}" in book_text
     assert book_text.count("\n## Mixed review\n") == len(content.MODULES)
@@ -414,10 +414,10 @@ def test_num_ranges():
 
 
 # --------------------------------------------------------------------------
-# Cover (gnclab/book/cover.py)
+# Cover (adcs_academy/book/cover.py)
 
 def _covers():
-    from gnclab.book import cover
+    from adcs_academy.book import cover
 
     return cover, [cover.Cover(t.width, t.height, p.spine(346), p.bleed)
                    for t in book.TRIMS.values() for p in cover.PRINTERS.values()]

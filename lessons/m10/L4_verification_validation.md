@@ -1,6 +1,6 @@
 # M10 · L4 — Verification and validation
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m10.L4`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m10.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m10.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -95,7 +95,7 @@ dispersed ones. The sensor biases are something the flight software does
 not know.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.dispersion")   # quick check: the answer and the reason come after
 ```
 
@@ -128,7 +128,7 @@ the same claim needs 388 runs (check it with your `clopper_pearson`).
 Plan the campaign size **before** you run it.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.success-run", "m10.intervals")   # quick check: the answer and the reason come after
 ```
 
@@ -186,7 +186,7 @@ far can the observed pass fraction move?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m10 import pass_count_spread
+from adcs_academy.viz_m10 import pass_count_spread
 pass_count_spread(p_true=0.97, ns=(30, 100, 300))
 ```
 
@@ -198,7 +198,7 @@ Implement the **Lesson 4** functions: `clopper_pearson`, `wilson_interval`,
 `success_run_n`, `sample_dispersions`, `monte_carlo`, `trace_matrix`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m10.L4")
 ```
 
@@ -231,7 +231,7 @@ probability $\ge R$" reaches confidence $C$ exactly.
 **D8.** Give the centre of the Wilson interval (the mean of the two roots).
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m10.D7", "...")   # symbols: C, R
 derive("m10.D8", "...")   # symbols: k, n, z
 ```
@@ -240,7 +240,7 @@ derive("m10.D8", "...")   # symbols: k, n, z
 
 ## Drill it
 
-`gnclab drill m10.L4` in a terminal. Then the module project:
+`adcs-academy drill m10.L4` in a terminal. Then the module project:
 `projects/m10_sil_verification_campaign.md`, and the drone lab
 `labs/m10_autonomous_hover.md`.
 
@@ -248,7 +248,7 @@ derive("m10.D8", "...")   # symbols: k, n, z
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m10.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m10.L4`.
 
 1. 100 runs, 100 passes. What can you claim at 95 % confidence?
 2. Which requirement in this module can SIL never verify, and why?
@@ -256,7 +256,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L4`.
    passes. What do you say?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m10.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m10.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

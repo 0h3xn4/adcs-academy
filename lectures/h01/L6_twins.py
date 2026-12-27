@@ -1,6 +1,6 @@
 """h01.L6 - Your filter on the chip: the pictures.
 
-The words are in L6_twins.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it (see gnclab/lecture_kit.py).
+The words are in L6_twins.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it (see adcs_academy/lecture_kit.py).
 No code and no register values. The turning drone on the screen and the clouds of points are drawn, not measured; curves
 are marked "simulated".
 Sources: L6_twins.sources.md.
@@ -9,11 +9,11 @@ Sources: L6_twins.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 assert abs(4e-7 * np.pi * 5 / (2 * np.pi * .02) * 1e6 - 50) < 1e-6                    # 5 A at 2 cm: 50 microtesla
 assert round(np.degrees(5e-4), 2) == .03 and 120 * 1000 == 120000 and 168e6 / 1000 == 168000

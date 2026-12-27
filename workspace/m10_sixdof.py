@@ -9,7 +9,7 @@ Rules
   ``from workspace.m01_attitude import quat_mult, dcm_to_quat``.
   The graders test only the functions in this file.
 * Lesson 3 is in C: workspace/m10_c/gnc.c (contract: workspace/m10_c/gnc.h).
-* Run `gnclab check m10.L1` (… L4) to grade.
+* Run `adcs-academy check m10.L1` (… L4) to grade.
 
 Conventions (the graders enforce them)
 --------------------------------------
@@ -87,7 +87,7 @@ def default_scenario():
 
 
 # ==========================================================================
-# Lesson 1 - 6-DOF model                          grader: gnclab check m10.L1
+# Lesson 1 - 6-DOF model                          grader: adcs-academy check m10.L1
 # ==========================================================================
 
 
@@ -135,7 +135,7 @@ def energy(x, params):
 
 
 # ==========================================================================
-# Lesson 2 - Closed-loop SIL                      grader: gnclab check m10.L2
+# Lesson 2 - Closed-loop SIL                      grader: adcs-academy check m10.L2
 # ==========================================================================
 
 
@@ -241,7 +241,7 @@ def run_sil(scenario, seed):
 
 
 # ==========================================================================
-# Lesson 4 - Verification and validation          grader: gnclab check m10.L4
+# Lesson 4 - Verification and validation          grader: adcs-academy check m10.L4
 # ==========================================================================
 
 

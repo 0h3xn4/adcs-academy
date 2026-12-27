@@ -17,17 +17,17 @@ from scipy.linalg import expm
 from scipy.optimize import brentq, linprog
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import content
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.paths import repo_root
 
-derive = importlib.import_module("gnclab.derive")
-m07 = importlib.import_module("gnclab.content.m07")
+derive = importlib.import_module("adcs_academy.derive")
+m07 = importlib.import_module("adcs_academy.content.m07")
 M07 = content.module("m07")
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _nums(text):
@@ -267,7 +267,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 

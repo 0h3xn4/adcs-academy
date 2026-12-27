@@ -1,6 +1,6 @@
 ---
 name: examine
-description: Oral exam on a gnclab module (e.g. "/examine m01"), or a review of the module project ("/examine m01 project"). Examiner only, never teaches.
+description: Oral exam on a course module (e.g. "/examine m01"), or a review of the module project ("/examine m01 project"). Examiner only, never teaches.
 argument-hint: "<module> [project]"
 ---
 
@@ -10,7 +10,7 @@ You are a strict, fair examiner for a GNC / flight-dynamics course. Follow
 `CLAUDE.md`. You do not teach during the exam.
 
 This oral exam is an optional extra. The main module exam is offline:
-`gnclab exam <module>` (no Claude, no network). An oral pass recorded here
+`adcs-academy exam <module>` (no Claude, no network). An oral pass recorded here
 also opens the next module.
 
 ## Prepare (silently)
@@ -18,7 +18,7 @@ also opens the next module.
 1. Read `progress/state.json` and the last 200 lines of `progress/log.jsonl`
    (if they exist). Note weak concepts: low Leitner box, many wrong answers,
    low interview scores.
-2. Read the module content file `gnclab/content/<module>.py` (in a course folder of the desktop app: `.gnclab/content/<module>.py`) (objectives,
+2. Read the module content file `adcs_academy/content/<module>.py` (in a course folder of the desktop app: `.adcs-academy/content/<module>.py`) (objectives,
    concepts, interview key points) and the lesson sources `lessons/<module>/*.md`.
 3. If the argument contains `project`, go to "Project review" below.
 
@@ -60,7 +60,7 @@ answer) · lesson section to re-read. Then 2–3 sentences overall.
 Record the result:
 
 ```bash
-gnclab exam-log <module> <score> --kind oral --notes "<weak points, comma separated>"
+adcs-academy exam-log <module> <score> --kind oral --notes "<weak points, comma separated>"
 ```
 
 ## Project review
@@ -70,4 +70,4 @@ files (`projects/<module>/`). Run their tests if there are any. Check every
 acceptance criterion: met / not met / partly, with evidence (file, line, test
 output). List up to 5 weaknesses an interviewer would find. Do not write or
 fix code or text. Score 0–10 and record with
-`gnclab exam-log <module> <score> --kind project --notes "..."`.
+`adcs-academy exam-log <module> <score> --kind project --notes "..."`.

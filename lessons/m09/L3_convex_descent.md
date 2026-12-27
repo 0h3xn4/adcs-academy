@@ -1,6 +1,6 @@
 # M09 · L3 — Convex powered-descent guidance
 
-**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `gnclab check m09.L3`
+**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `adcs-academy check m09.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m09.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -107,7 +107,7 @@ log-mass of the lightest possible trajectory up to time $t$, burning at
 full thrust from $m_{wet}$. Derive it in D6.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m09.convexification")   # quick check: the answer and the reason come after
 ```
 
@@ -137,7 +137,7 @@ call `solve()`. Check `prob.status`: if it is not optimal, $t_f$ is
 infeasible (or the solver failed); return `None`.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m09.zoh-mass", "m09.glide-slope")   # quick check: the answer and the reason come after
 ```
 
@@ -168,7 +168,7 @@ Implement the **Lesson 3** functions: `zoh_discretize`, `solve_pdg`,
 `tof_search`. Start with a small $N$ (10) while you debug.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m09.L3")
 ```
 
@@ -216,7 +216,7 @@ else:
 **D6.** The reference log-mass $z_0(t)$ at full thrust $\rho_2$ from $m_{wet}$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m09.D5", "...")   # symbols: rho1, z, z0
 derive("m09.D6", "...")   # symbols: m_wet, alpha, rho2, t
 ```
@@ -225,20 +225,20 @@ derive("m09.D6", "...")   # symbols: m_wet, alpha, rho2, t
 
 ## Drill it
 
-`gnclab drill m09.L3` in a terminal. Then the module project.
+`adcs-academy drill m09.L3` in a terminal. Then the module project.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m09.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m09.L3`.
 
 1. Why is $\rho_1 \le \|\mathbf T\|$ non-convex? What does "lossless" mean?
 2. Why minimise $\int\sigma\,dt$ and not $\int\Gamma\,dt$ after the change of variables?
 3. Your solver says "infeasible" for $t_f = 30$ s. Give two possible physical reasons.
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m09.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m09.L3`. It comes back at your next review.
 
 ## Sources and further reading
 

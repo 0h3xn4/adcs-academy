@@ -1,6 +1,6 @@
 # M10 · L1 — The 6-DOF quadrotor model
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m10.L1`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m10.L1`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m10.L1")   # recall first: the answer and the reason come after
 ```
 
@@ -83,7 +83,7 @@ gyroscopic torques are real effects: Faessler et al. 2018 model them.) Lesson 4 
 what that costs.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.euler-eq")   # quick check: the answer and the reason come after
 ```
 
@@ -123,7 +123,7 @@ $B$ is invertible, so you can also go backwards: Lesson 2 calls that the
 **allocation**.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m10.mixer", "m10.hover")   # quick check: the answer and the reason come after
 ```
 
@@ -174,7 +174,7 @@ Nothing pulls it back. Change the tilt and watch the drift grow:
 
 ```python
 %matplotlib inline
-from gnclab.viz_m10 import open_loop_hover
+from adcs_academy.viz_m10 import open_loop_hover
 open_loop_hover(tilt_deg=1.0)
 ```
 
@@ -187,7 +187,7 @@ Implement the **Lesson 1** functions in `workspace/m10_sixdof.py`:
 You may import your Module 1 quaternion functions.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m10.L1")
 ```
 
@@ -229,7 +229,7 @@ down before you run.
 $T = mg/\cos\theta$ (altitude held). Give the north acceleration $\ddot x$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m10.D1", "...")   # symbols: f1, f2, f3, f4, l
 derive("m10.D2", "...")   # symbols: g, theta
 ```
@@ -238,13 +238,13 @@ derive("m10.D2", "...")   # symbols: g, theta
 
 ## Drill it
 
-`gnclab drill m10.L1` in a terminal.
+`adcs-academy drill m10.L1` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m10.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m10.L1`.
 
 1. Why do we write Newton's law in N but Euler's equation in B?
 2. A colleague's simulator falls up when the rotors stop. Name two
@@ -252,7 +252,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L1`.
 3. Which invariants would you check after you change the integrator?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m10.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m10.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

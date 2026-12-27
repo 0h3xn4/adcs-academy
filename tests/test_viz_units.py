@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import ipywidgets  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
-VIZ_MODULES = ["gnclab.viz"] + [f"gnclab.viz_m{k:02d}" for k in range(2, 11)]
+VIZ_MODULES = ["adcs_academy.viz"] + [f"adcs_academy.viz_m{k:02d}" for k in range(2, 11)]
 
 # Every slider label ends with its unit in parentheses: "(deg)", "(m/s)", or "(-)" for none.
 UNIT = re.compile(r"\S.*\((?:-|[^()\s][^()]*)\)$")
@@ -94,9 +94,9 @@ def _run(monkeypatch, capsys, explorer, **values):
 
 
 @pytest.mark.parametrize("module, explorer, label", [
-    ("gnclab.viz", "axis_angle_explorer", "A_BN ="),
-    ("gnclab.viz", "euler_explorer", "A_BN ="),
-    ("gnclab.viz_m02", "inertia_explorer", "I_B (about CM, kg m^2) ="),
+    ("adcs_academy.viz", "axis_angle_explorer", "A_BN ="),
+    ("adcs_academy.viz", "euler_explorer", "A_BN ="),
+    ("adcs_academy.viz_m02", "inertia_explorer", "I_B (about CM, kg m^2) ="),
 ])
 def test_matrices_are_text_not_pixels(monkeypatch, capsys, module, explorer, label):
     fn = getattr(importlib.import_module(module), explorer)

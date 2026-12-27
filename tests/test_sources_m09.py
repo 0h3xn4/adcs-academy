@@ -9,9 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
-from gnclab import content
-from gnclab.content import m09
-from gnclab.content.checks import m09 as checks_m09
+from adcs_academy import content
+from adcs_academy.content import m09
+from adcs_academy.content.checks import m09 as checks_m09
 
 ROOT = Path(__file__).resolve().parents[1]
 G_MOON = 1.62  # the flat-Moon gravity of the drill (m/s^2)

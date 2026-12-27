@@ -1,7 +1,7 @@
 """h01.L5 - The forger: the pictures.
 
 The words are in L5_the_forger.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). The "real" curve is one more file of the computer (another seed), so every curve is marked
+(see adcs_academy/lecture_kit.py). The "real" curve is one more file of the computer (another seed), so every curve is marked
 "simulated". The two rules for the strength of the dice (dice.6), the reason of the fourth case (judge.6) and the entries of
 the matrix (filter.4, filter.5) belong to the lab: the pictures name them and do not show them.
 Sources: L5_the_forger.sources.md.
@@ -10,11 +10,11 @@ Sources: L5_the_forger.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_hardware import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_hardware import *
+from adcs_academy.lecture_kit import *
 
 N, K = N_GYRO, K_GYRO
 TAUS = np.unique(np.geomspace(10, GYRO_T * GYRO_HZ / 10, 25).astype(int)) / GYRO_HZ

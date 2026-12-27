@@ -1,7 +1,7 @@
 """m07.L2 - PID and loop shaping: the pictures.
 
 The words are in L2_pid_loop_shaping.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: this lecture does not show or say the gain crossover of the loop of derivation D3, and
@@ -14,12 +14,12 @@ formula (drills, notebook). Sources: L2_pid_loop_shaping.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 REF, ERR_, CTRL, PC_, IC_, DC_ = "#7fc4ff", RED, IN_, IN_, "#c792ea", GREEN
 HOT, COLD = "#ff6b5e", "#5fb3e6"

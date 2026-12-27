@@ -105,8 +105,8 @@ def git(cwd, *args):
 def commit(repo: Path, subject: str, version: str | None = None, extra: str = ""):
     if version:
         (repo / "pyproject.toml").write_text(f'[project]\nversion = "{version}"\n')
-        (repo / "gnclab").mkdir(exist_ok=True)
-        (repo / "gnclab" / "__init__.py").write_text(f'__version__ = "{version}"\n')
+        (repo / "adcs_academy").mkdir(exist_ok=True)
+        (repo / "adcs_academy" / "__init__.py").write_text(f'__version__ = "{version}"\n')
         (repo / "CHANGELOG.md").write_text(CHANGELOG.format(new=version))
     (repo / "work.txt").write_text(subject + extra)
     git(repo, "add", "-A")

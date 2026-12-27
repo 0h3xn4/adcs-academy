@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from gnclab.book import BOOK_NAME
+from adcs_academy.book import BOOK_NAME
 
 ROOT = Path(__file__).resolve().parents[1]
 

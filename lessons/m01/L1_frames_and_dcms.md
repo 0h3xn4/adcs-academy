@@ -1,6 +1,6 @@
 # M01 · L1 — Frames and direction cosine matrices
 
-**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `gnclab check m01.L1`
+**Read:** ~10 min · **Work:** 60–90 min · **Grader:** `adcs-academy check m01.L1`
 
 **After this lesson you can:**
 
@@ -77,15 +77,15 @@ You can check all three against the 3-2-1 example in M&C §2.9.6.
 
 **Worked example.** The cell below shows one problem solved step by step.
 Then it gives new numbers and leaves the last steps to you, one more step
-each round. Terminal: `gnclab worked m01.L1`.
+each round. Terminal: `adcs-academy worked m01.L1`.
 
 ```python
-from gnclab import worked_example
+from adcs_academy import worked_example
 worked_example("m01.L1")   # worked example: all steps first, then the last steps are yours
 ```
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.elementary", "m01.composition")   # quick check: the answer and the reason come after
 ```
 
@@ -129,7 +129,7 @@ The grader tests both cases. *Tip:* Lesson 3 gives another route through
 quaternions. You can come back and rewrite `dcm_to_axis_angle` then.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m01.axis-angle")   # quick check: the answer and the reason come after
 ```
 
@@ -142,7 +142,7 @@ trace changes with the angle only. Go to 360 deg.
 
 ```python
 %matplotlib inline
-from gnclab.viz import axis_angle_explorer
+from adcs_academy.viz import axis_angle_explorer
 axis_angle_explorer()
 ```
 
@@ -169,7 +169,7 @@ Open `workspace/m01_attitude.py`. Implement the **Lesson 1** functions:
 Use only numpy. Then grade:
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m01.L1")
 ```
 
@@ -185,7 +185,7 @@ and $\operatorname{tr}(\mathbf e\mathbf e^T) = \mathbf e^T\mathbf e$. Type
 only your final result:
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m01.D1", "...")   # your expression in phi, e.g. "2*cos(phi)"
 ```
 
@@ -193,21 +193,21 @@ derive("m01.D1", "...")   # your expression in phi, e.g. "2*cos(phi)"
 
 ## Drill it
 
-In a terminal: `gnclab drill m01.L1` (about 10 min, pen and calculator, not
+In a terminal: `adcs-academy drill m01.L1` (about 10 min, pen and calculator, not
 your code). The concepts then go into your review queue.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m01.L1`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m01.L1`.
 
 1. Why is row *i* of `A_BN` equal to $\mathbf b_i$ in N components?
 2. You have `A_BN` and `A_CN`. Give `A_CB`.
 3. Why is `arccos((trace - 1)/2)` a poor choice for tiny angles?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m01.L1`. It comes back at your next review.
+Write it down with `adcs-academy reflect m01.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

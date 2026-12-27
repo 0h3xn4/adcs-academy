@@ -1,6 +1,6 @@
 # M03 · L3 — Kepler's equation and propagation
 
-**Read:** ~10 min · **Work:** 120–180 min · **Grader:** `gnclab check m03.L3`
+**Read:** ~10 min · **Work:** 120–180 min · **Grader:** `adcs-academy check m03.L3`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m03.L3")   # recall first: the answer and the reason come after
 ```
 
@@ -89,7 +89,7 @@ cases in §2.2.5 (Algorithm 4, p. 71, and "Hybrid Solutions", pp. 74–77).
 Check that the first step does not overshoot.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.kepler-eq", "m03.anomalies", "m03.time-of-flight")   # quick check: the answer and the reason come after
 ```
 
@@ -127,7 +127,7 @@ variables (Vallado §2.2.4 and §2.3.1) do all conics in one formulation;
 they are an optional, more elegant route.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m03.lagrange-fg")   # quick check: the answer and the reason come after
 ```
 
@@ -149,7 +149,7 @@ hard time?
 
 ```python
 %matplotlib inline
-from gnclab.viz_m03 import kepler_equation_plot
+from adcs_academy.viz_m03 import kepler_equation_plot
 kepler_equation_plot()
 ```
 
@@ -162,7 +162,7 @@ Implement the **Lesson 3** functions: `kepler_E`, `kepler_H`,
 `hyperbolic_from_true`, `propagate_kepler`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m03.L3")
 ```
 
@@ -211,7 +211,7 @@ $\tan(E/2)$ in terms of `e` and `nu`.
 **D7.** Give the Lagrange coefficient $f$ in terms of `a`, `r0` and `dE`.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m03.D5", "...")   # symbols: e, nu
 derive("m03.D6", "...")   # symbols: Ek, M, e
 derive("m03.D7", "...")   # symbols: a, r0, dE
@@ -221,13 +221,13 @@ derive("m03.D7", "...")   # symbols: a, r0, dE
 
 ## Drill it
 
-`gnclab drill m03.L3` in a terminal.
+`adcs-academy drill m03.L3` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m03.L3`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m03.L3`.
 
 1. Why does Newton's method struggle for $e \to 1$ near periapsis? What
    did you do about it?
@@ -237,7 +237,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L3`.
    is wrong? How do you find out?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m03.L3`. It comes back at your next review.
+Write it down with `adcs-academy reflect m03.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

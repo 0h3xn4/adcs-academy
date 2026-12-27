@@ -13,8 +13,8 @@ import re
 import numpy as np
 import pytest
 
-from gnclab import answers, content, drills
-from gnclab.paths import repo_root
+from adcs_academy import answers, content, drills
+from adcs_academy.paths import repo_root
 
 GENERATORS = [
     pytest.param(cid, gen, id=f"{cid}:{gen.__name__}")
@@ -29,7 +29,7 @@ ZERO = 1e-9  # a truth below this (relative to the answer size) is zero by desig
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _draws(gen, seed=11):

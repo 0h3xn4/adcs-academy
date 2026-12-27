@@ -1,6 +1,6 @@
 # M05 · L2 — Recursive least squares and the Kalman filter
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m05.L2`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m05.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m05.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -84,7 +84,7 @@ the mean squared error (M&C §12.3.7.1). You derive it:
 Do the scalar case first (D3, D4), then the matrix case.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.kf-update", "m05.kf-predict")   # quick check: the answer and the reason come after
 ```
 
@@ -117,7 +117,7 @@ The cost is a few more matrix products. Square-root and U-D filters go
 further (M&C §12.3.7.4, p. 469; NFBP Ch. 7).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.joseph")   # quick check: the answer and the reason come after
 ```
 
@@ -140,7 +140,7 @@ a fixed-interval smoothing problem (M&C §12.3.7.3; NFBP Ch. 10). Lesson 4
 returns to this.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m05.kf-batch")   # quick check: the answer and the reason come after
 ```
 
@@ -170,7 +170,7 @@ the batch WLS estimate from the same data.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m05 import kf_batch_demo
+from adcs_academy.viz_m05 import kf_batch_demo
 kf_batch_demo()
 ```
 
@@ -182,7 +182,7 @@ Implement the **Lesson 2** functions: `kf_predict`, `joseph_covariance`,
 `kf_update`, `kalman_filter`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m05.L2")
 ```
 
@@ -243,7 +243,7 @@ Give the optimal gain $K$.
 error variance.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m05.D3", "...")   # symbols: p, r, h
 derive("m05.D4", "...")   # symbols: p, r, h, k
 ```
@@ -252,13 +252,13 @@ derive("m05.D4", "...")   # symbols: p, r, h, k
 
 ## Drill it
 
-`gnclab drill m05.L2` in a terminal.
+`adcs-academy drill m05.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m05.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m05.L2`.
 
 1. Name three reasons to use the Joseph form.
 2. What does a Kalman filter with $Q = 0$ compute, and why does it stop
@@ -267,7 +267,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L2`.
    in the steps without a measurement?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m05.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m05.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

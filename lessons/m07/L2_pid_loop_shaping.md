@@ -1,6 +1,6 @@
 # M07 · L2 — PID and loop shaping
 
-**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `gnclab check m07.L2`
+**Read:** ~10 min · **Work:** 2–3 h · **Grader:** `adcs-academy check m07.L2`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m07.L2")   # recall first: the answer and the reason come after
 ```
 
@@ -66,7 +66,7 @@ Three practical changes turn this textbook law into flight code (FBS
      and the error pushes it further into saturation.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.pid")   # quick check: the answer and the reason come after
 ```
 
@@ -124,7 +124,7 @@ gain (FBS §9.6, p. 9-35). Model the computation delay and the hold, and
 check the margin of the discrete loop.
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.discretization")   # quick check: the answer and the reason come after
 ```
 
@@ -163,7 +163,7 @@ sets the bandwidth and the response time of the closed loop (FBS §12.3,
 Fig. 12.8).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m07.margins")   # quick check: the answer and the reason come after
 ```
 
@@ -176,7 +176,7 @@ Change the gain 4 to 2 and to 6 and watch all four numbers.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m07 import loop_plots, windup_demo
+from adcs_academy.viz_m07 import loop_plots, windup_demo
 loop_plots([4.0], [1.0, 3.0, 2.0, 0.0], title="4/(s(s+1)(s+2))")
 ```
 
@@ -195,7 +195,7 @@ Implement the **Lesson 2** items: the class `PID`, `loop_margins`,
 `sensitivity_peak`, `discretize`.
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m07.L2")
 ```
 
@@ -235,7 +235,7 @@ crossover frequency.
 **D4.** Map the pole $s = -a$ with Tustin, sample time $T$. Give $z$.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m07.D3", "...")   # symbols: wn, zeta
 derive("m07.D4", "...")   # symbols: a, T
 ```
@@ -248,13 +248,13 @@ other.
 
 ## Drill it
 
-`gnclab drill m07.L2` in a terminal.
+`adcs-academy drill m07.L2` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m07.L2`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m07.L2`.
 
 1. Why does the D term act on $y$ and not on $e$?
 2. Your loop has $PM = 50°$ at 20 rad/s. How much extra delay does it
@@ -264,7 +264,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L2`.
    check? (FBS Example 10.8 is such a case.)
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m07.L2`. It comes back at your next review.
+Write it down with `adcs-academy reflect m07.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

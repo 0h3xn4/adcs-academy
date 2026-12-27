@@ -17,17 +17,17 @@ from scipy.linalg import expm
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import content
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.paths import repo_root
 
-derive = importlib.import_module("gnclab.derive")
-m06 = importlib.import_module("gnclab.content.m06")
+derive = importlib.import_module("adcs_academy.derive")
+m06 = importlib.import_module("adcs_academy.content.m06")
 M06 = content.module("m06")
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _nums(text):
@@ -465,7 +465,7 @@ def test_ids_and_bank_sizes():
 
 
 def test_graders_only_call_stub_functions():
-    stub = importlib.import_module("gnclab.stubs.m06_nav")
+    stub = importlib.import_module("adcs_academy.stubs.m06_nav")
     names = {n for n, f in inspect.getmembers(stub, inspect.isfunction)
              if f.__module__ == stub.__name__}
     used = set()
@@ -475,7 +475,7 @@ def test_graders_only_call_stub_functions():
 
 
 def test_stub_functions_raise_not_implemented():
-    stub = importlib.import_module("gnclab.stubs.m06_nav")
+    stub = importlib.import_module("adcs_academy.stubs.m06_nav")
     for name, fn in inspect.getmembers(stub, inspect.isfunction):
         if fn.__module__ != stub.__name__:
             continue
@@ -494,7 +494,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 

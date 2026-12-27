@@ -14,18 +14,18 @@ import sympy as sp
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import content
-from gnclab.paths import repo_root
+from adcs_academy import content
+from adcs_academy.paths import repo_root
 
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 M03 = content.module("m03")
-m03 = importlib.import_module("gnclab.content.m03")
+m03 = importlib.import_module("adcs_academy.content.m03")
 MU_KM = 398600.4418
 
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 def _nums(text):
@@ -369,7 +369,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 

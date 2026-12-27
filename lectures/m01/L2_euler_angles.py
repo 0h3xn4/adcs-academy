@@ -1,7 +1,7 @@
 """m01.L2 - Euler angles and gimbal lock: the pictures.
 
 The words are in L2_euler_angles.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not show the multiplied-out 3-2-1 matrix
@@ -18,8 +18,8 @@ from manim import *
 import numpy as np
 from scipy.spatial.transform import Rotation as _Rot
 
-from gnclab.lecture_anim import course_map
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_anim import course_map
+from adcs_academy.lecture_kit import *
 
 # ---------------------------------------------------------------------------- numbers
 D = DEGREES

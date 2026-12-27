@@ -1,5 +1,5 @@
 /* Start page of the desktop window. Colours, fonts, sizes and radii come from tokens.css (a copy
-   of gnclab/app/static/tokens.css, the one place for them). */
+   of adcs_academy/app/static/tokens.css, the one place for them). */
 :root { font-family: var(--font); font-size: 16px; color: var(--fg); background: var(--bg);
         -webkit-font-smoothing: antialiased; }
 body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }

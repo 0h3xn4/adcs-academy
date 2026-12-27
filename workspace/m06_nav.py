@@ -8,7 +8,7 @@ Rules
 * You may import your own Module 1 functions, for example
   ``from workspace.m01_attitude import quat_mult, quat_to_dcm, quat_step_exact``.
   The Module 6 graders test only the functions in THIS file.
-* Run `gnclab check m06.L1` (… L5) to grade. Each lesson grades only its
+* Run `adcs-academy check m06.L1` (… L5) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 
 Conventions (Markley & Crassidis; the graders enforce them)
@@ -29,7 +29,7 @@ from __future__ import annotations
 import numpy as np
 
 # ==========================================================================
-# Lesson 1 - Extended Kalman filter              grader: gnclab check m06.L1
+# Lesson 1 - Extended Kalman filter              grader: adcs-academy check m06.L1
 # ==========================================================================
 # Example: a target moves in a plane with nearly constant velocity.
 # State x = [px, py, vx, vy] (m, m/s). A fixed sensor at position
@@ -102,7 +102,7 @@ def run_rb_ekf(x0, P0, zs, dt, q, R, sensor):
 
 
 # ==========================================================================
-# Lesson 2 - Sensor models and Allan variance    grader: gnclab check m06.L2
+# Lesson 2 - Sensor models and Allan variance    grader: adcs-academy check m06.L2
 # ==========================================================================
 
 
@@ -169,7 +169,7 @@ def star_tracker(q_true, sigma, rng):
 
 
 # ==========================================================================
-# Lesson 3 - Static attitude determination       grader: gnclab check m06.L3
+# Lesson 3 - Static attitude determination       grader: adcs-academy check m06.L3
 # ==========================================================================
 # Vector pairs: b_i (body, measured) and r_i (reference frame N), with
 # b_i ≈ A_BN r_i. Arrays b and r have shape (n, 3); weights w shape (n,).
@@ -210,7 +210,7 @@ def attitude_covariance(b, sigma):
 
 
 # ==========================================================================
-# Lesson 4 - MEKF                                grader: gnclab check m06.L4
+# Lesson 4 - MEKF                                grader: adcs-academy check m06.L4
 # ==========================================================================
 # Error state dx = [dtheta (3); dbeta (3)], with
 #   q_true = dq(dtheta) ⊗ q_est,   beta_true = beta_est + dbeta.
@@ -252,7 +252,7 @@ def mekf_update(q, beta, P, b, r, sigma):
 
 
 # ==========================================================================
-# Lesson 5 - Unscented Kalman filter             grader: gnclab check m06.L5
+# Lesson 5 - Unscented Kalman filter             grader: adcs-academy check m06.L5
 # ==========================================================================
 
 

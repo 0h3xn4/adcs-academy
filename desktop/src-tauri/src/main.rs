@@ -1,13 +1,13 @@
-//! gnclab desktop app.
+//! ADCS Academy desktop app.
 //!
-//! The app carries a standalone Python with gnclab and every dependency
+//! The app carries a standalone Python with ADCS Academy and every dependency
 //! (`resources/python`) and the course files of its version
 //! (`resources/course`). At each start it:
 //!
 //! 1. installs or updates the learner's course folder (default
-//!    `Documents/gnclab`) with `python -m gnclab.course sync`, which never
+//!    `Documents/ADCS-Academy`) with `python -m adcs_academy.course sync`, which never
 //!    touches the learner's own files;
-//! 2. starts `gnclab app` (JupyterLab with the gnclab home screen) on
+//! 2. starts `adcs-academy app` (JupyterLab with the ADCS Academy home screen) on
 //!    127.0.0.1, on a free port, with a new random token;
 //! 3. shows the home screen in its window.
 //!
@@ -15,8 +15,8 @@
 //! its kernels and terminals), then stops it.
 //!
 //! Environment variables (for tests and for people who want another folder):
-//! - `GNCLAB_DESKTOP_COURSE_DIR`: the course folder;
-//! - `GNCLAB_DESKTOP_SMOKE`: a file path; the app writes a report there once
+//! - `ADCS_ACADEMY_DESKTOP_COURSE_DIR`: the course folder;
+//! - `ADCS_ACADEMY_DESKTOP_SMOKE`: a file path; the app writes a report there once
 //!   the home screen has loaded, then quits (used by CI).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -38,8 +38,8 @@ use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent, Url, WebviewUrl, We
 const START_TIMEOUT: Duration = Duration::from_secs(240);
 /// The longest wait for the home page to save open files before the window closes.
 const CLOSE_SAVE_TIMEOUT: Duration = Duration::from_secs(6);
-/// The home page answers the close question in its title: `gnclab-close:<n>:<word>`.
-const CLOSE_SIGNAL: &str = "gnclab-close:";
+/// The home page answers the close question in its title: `adcs-academy-close:<n>:<word>`.
+const CLOSE_SIGNAL: &str = "adcs-academy-close:";
 
 #[derive(Clone, Serialize, Default)]
 struct Status {
@@ -109,10 +109,10 @@ fn free_port() -> std::io::Result<u16> {
     Ok(TcpListener::bind(("127.0.0.1", 0))?.local_addr()?.port())
 }
 
-/// The course folder: `GNCLAB_DESKTOP_COURSE_DIR`, else the saved setting,
-/// else `Documents/gnclab` (the home folder if there is no Documents folder).
+/// The course folder: `ADCS_ACADEMY_DESKTOP_COURSE_DIR`, else the saved setting,
+/// else `Documents/ADCS-Academy` (the home folder if there is no Documents folder).
 fn course_dir(app: &AppHandle) -> PathBuf {
-    if let Some(dir) = std::env::var_os("GNCLAB_DESKTOP_COURSE_DIR") {
+    if let Some(dir) = std::env::var_os("ADCS_ACADEMY_DESKTOP_COURSE_DIR") {
         return PathBuf::from(dir);
     }
     let settings_file = app.path().app_config_dir().ok().map(|d| d.join("settings.json"));
@@ -124,7 +124,7 @@ fn course_dir(app: &AppHandle) -> PathBuf {
         }
     }
     let base = dirs::document_dir().or_else(dirs::home_dir).unwrap_or_else(|| PathBuf::from("."));
-    let dir = base.join("gnclab");
+    let dir = base.join("ADCS-Academy");
     if let Some(file) = settings_file {
         if let Some(parent) = file.parent() {
             let _ = fs::create_dir_all(parent);
@@ -134,15 +134,15 @@ fn course_dir(app: &AppHandle) -> PathBuf {
     dir
 }
 
-/// Small `gnclab` launchers in `<course>/.gnclab/bin`, so terminals in the app
-/// and Claude Code in the course folder can run `gnclab ...` with the app's Python.
+/// Small `adcs-academy` launchers in `<course>/.adcs-academy/bin`, so terminals in the app
+/// and Claude Code in the course folder can run `adcs-academy ...` with the app's Python.
 fn write_launchers(bin: &Path, python: &Path) -> std::io::Result<()> {
     fs::create_dir_all(bin)?;
     if cfg!(windows) {
-        fs::write(bin.join("gnclab.cmd"), format!("@\"{}\" -m gnclab.cli %*\r\n", python.display()))?;
+        fs::write(bin.join("adcs-academy.cmd"), format!("@\"{}\" -m adcs_academy.cli %*\r\n", python.display()))?;
     } else {
-        let path = bin.join("gnclab");
-        fs::write(&path, format!("#!/bin/sh\nexec \"{}\" -m gnclab.cli \"$@\"\n", python.display()))?;
+        let path = bin.join("adcs-academy");
+        fs::write(&path, format!("#!/bin/sh\nexec \"{}\" -m adcs_academy.cli \"$@\"\n", python.display()))?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -168,9 +168,9 @@ fn command(python: &Path, course: &Path, bin: &Path, jupyter_dir: &Path) -> Comm
     cmd.current_dir(course)
         .env("PATH", std::env::join_paths(path).unwrap_or_default())
         .env("PYTHONPATH", std::env::join_paths(pythonpath).unwrap_or_default())
-        .env("GNCLAB_ROOT", course)
-        .env("GNCLAB_PROGRESS_DIR", course.join("progress"))
-        .env("GNCLAB_DESKTOP", "1")
+        .env("ADCS_ACADEMY_ROOT", course)
+        .env("ADCS_ACADEMY_PROGRESS_DIR", course.join("progress"))
+        .env("ADCS_ACADEMY_DESKTOP", "1")
         .env("PYTHONIOENCODING", "utf-8")
         .env("PYTHONUTF8", "1")
         .env("PYTHONNOUSERSITE", "1")
@@ -223,13 +223,13 @@ fn start(app: AppHandle) {
         return fail(&app, "The app's Python is missing.", python.display().to_string());
     }
     let course = course_dir(&app);
-    let data = app.path().app_data_dir().unwrap_or_else(|_| course.join(".gnclab"));
+    let data = app.path().app_data_dir().unwrap_or_else(|_| course.join(".adcs-academy"));
     let logs = app.path().app_log_dir().unwrap_or_else(|_| data.join("logs"));
     let _ = fs::create_dir_all(&logs);
     // In the course folder, so Claude Code (the examiner) finds it too (CLAUDE.md).
-    let bin = course.join(".gnclab").join("bin");
+    let bin = course.join(".adcs-academy").join("bin");
     if let Err(e) = write_launchers(&bin, &python) {
-        return fail(&app, "The app cannot write its gnclab launcher.", e.to_string());
+        return fail(&app, "The app cannot write its launcher.", e.to_string());
     }
     let jupyter_dir = data.join("jupyter");
 
@@ -238,7 +238,7 @@ fn start(app: AppHandle) {
         return fail(&app, "The app cannot create the course folder.", format!("{}: {e}", course.display()));
     }
     let sync = command(&python, &course, &bin, &jupyter_dir)
-        .args(["-m", "gnclab.course", "sync"])
+        .args(["-m", "adcs_academy.course", "sync"])
         .arg(resources.join("course"))
         .arg(&course)
         .output();
@@ -266,7 +266,7 @@ fn start(app: AppHandle) {
         Err(e) => return fail(&app, "The app cannot write its log.", e.to_string()),
     };
     let child = command(&python, &course, &bin, &jupyter_dir)
-        .args(["-m", "gnclab.cli", "app", "--no-browser", "--port", &port.to_string(), "--token", &token])
+        .args(["-m", "adcs_academy.cli", "app", "--no-browser", "--port", &port.to_string(), "--token", &token])
         .arg("--ServerApp.port_retries=0")
         .stdout(log.try_clone().expect("log file"))
         .stderr(log)
@@ -302,7 +302,7 @@ fn start(app: AppHandle) {
         std::thread::sleep(Duration::from_millis(400));
     }
 
-    let url = format!("http://127.0.0.1:{port}/gnclab?token={token}");
+    let url = format!("http://127.0.0.1:{port}/adcs-academy?token={token}");
     app.state::<AppState>().server.lock().unwrap().home_url = Some(url.clone());
     set_status(&app, "Opening the home screen…", false, None);
     if let Some(window) = app.get_webview_window("main") {
@@ -364,7 +364,7 @@ fn on_close_requested(app: &AppHandle, api: &tauri::CloseRequestApi) {
     }
     *state.close_word.lock().unwrap() = None;
     let Some(window) = app.get_webview_window("main") else { return };
-    if window.eval("window.gnclabBeforeClose ? window.gnclabBeforeClose() : (document.title = 'gnclab-close:0:close')").is_err() {
+    if window.eval("window.academyBeforeClose ? window.academyBeforeClose() : (document.title = 'adcs-academy-close:0:close')").is_err() {
         state.close_ok.store(true, Ordering::SeqCst);
         let _ = window.destroy();
         return;
@@ -401,7 +401,7 @@ fn smoke_report(app: &AppHandle) {
         let s = state.server.lock().unwrap();
         (s.port, s.token.clone())
     };
-    let report = match http(port, "GET", "/gnclab/api/overview", &token) {
+    let report = match http(port, "GET", "/adcs-academy/api/overview", &token) {
         Ok((200, body)) => format!("OK home screen loaded\n{body}\n"),
         Ok((code, body)) => format!("FAILED: overview answered {code}\n{body}\n"),
         Err(e) => format!("FAILED: overview: {e}\n"),
@@ -412,7 +412,7 @@ fn smoke_report(app: &AppHandle) {
 }
 
 /// A small menu bar, as desktop apps have (UX-22): File > Quit, View > zoom and the three
-/// views, Help > Help and About. The home page does the work (window.gnclabMenu); on the start
+/// views, Help > Help and About. The home page does the work (window.academyMenu); on the start
 /// page the items do nothing yet. Keys are shown in the labels: the page itself handles them,
 /// also inside the JupyterLab frame, so the menu sets no accelerators of its own.
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
@@ -428,14 +428,14 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         &item("zoom-reset", "Actual size (Ctrl 0)")?,
     ])?;
     let about = AboutMetadata {
-        name: Some("gnclab".into()),
+        name: Some("ADCS Academy".into()),
         version: Some(app.package_info().version.to_string()),
         comments: Some("A self-study course in spacecraft attitude, GNC and flight dynamics.".into()),
         ..Default::default()
     };
     let help = Submenu::with_items(app, "Help", true, &[
         &item("help", "Help (F1)")?,
-        &PredefinedMenuItem::about(app, Some("About gnclab"), Some(about))?,
+        &PredefinedMenuItem::about(app, Some("About ADCS Academy"), Some(about))?,
     ])?;
     Menu::with_items(app, &[&file, &view, &help])
 }
@@ -448,12 +448,12 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
         return;
     }
     if ["home", "lab", "lectures", "zoom-in", "zoom-out", "zoom-reset", "help"].contains(&id.as_str()) {
-        let _ = window.eval(&format!("window.gnclabMenu && window.gnclabMenu({id:?})"));
+        let _ = window.eval(&format!("window.academyMenu && window.academyMenu({id:?})"));
     }
 }
 
 fn main() {
-    let smoke = std::env::var_os("GNCLAB_DESKTOP_SMOKE").map(PathBuf::from);
+    let smoke = std::env::var_os("ADCS_ACADEMY_DESKTOP_SMOKE").map(PathBuf::from);
     let app = tauri::Builder::default()
         .manage(AppState {
             status: Mutex::new(Status { text: "Starting…".into(), ..Default::default() }),
@@ -477,7 +477,7 @@ fn main() {
             let is_home = {
                 let state = app.state::<AppState>();
                 let server = state.server.lock().unwrap();
-                server.home_url.is_some() && payload.url().path() == "/gnclab"
+                server.home_url.is_some() && payload.url().path() == "/adcs-academy"
             };
             if is_home {
                 std::thread::spawn(move || smoke_report(&app));
@@ -486,7 +486,7 @@ fn main() {
         .setup(|app| {
             let menu = build_menu(app.handle())?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("gnclab")
+                .title("ADCS Academy")
                 .menu(menu)
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(800.0, 560.0)
@@ -505,7 +505,7 @@ fn main() {
                         let word = rest.rsplit(':').next().unwrap_or("").to_string();
                         *window.app_handle().state::<AppState>().close_word.lock().unwrap() = Some(word);
                     } else if !title.is_empty() {
-                        // The window title names the view ("Lectures – gnclab", UX-22).
+                        // The window title names the view ("Lectures – ADCS Academy", UX-22).
                         let _ = window.set_title(&title);
                     }
                 })
@@ -529,7 +529,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building the gnclab app");
+        .expect("error while building the adcs-academy app");
     app.run(|handle, event| {
         if let RunEvent::Exit = event {
             stop_server(handle);

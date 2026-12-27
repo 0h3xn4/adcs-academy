@@ -1,7 +1,7 @@
 """m05.L1 - Random vectors and least squares: the pictures.
 
 The words are in L1_least_squares.script.md. Each method ``p_<chapter>_<n>`` draws
-one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 The turning satellite is our own example: seven angles, one per second.
@@ -20,11 +20,11 @@ import math
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 BAD = RED
 # ---------------------------------------------------------------------------- the turning satellite: time (s) and angle (deg)
@@ -1294,7 +1294,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_recap_5(self, t):
         self.show([HD("now you")], rt=.4)
-        self.rows(t, (("four functions", "four functions:  gnclab check m05.L1", WHITE), ("In derivation D one", "D1: two errors that hold hands", VEC), ("in D two", "D2: two measurements of one number", GREEN), ("guess where the answer", "first guess where the answer lies", RED)), y=1.4, dy=1.05, size=44)
+        self.rows(t, (("four functions", "four functions:  adcs-academy check m05.L1", WHITE), ("In derivation D one", "D1: two errors that hold hands", VEC), ("in D two", "D2: two measurements of one number", GREEN), ("guess where the answer", "first guess where the answer lies", RED)), y=1.4, dy=1.05, size=44)
 
     def p_recap_6(self, t):
         self.show([], rt=.2)

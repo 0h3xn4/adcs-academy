@@ -1,7 +1,7 @@
 """m10.L4 - Verification and validation: the pictures.
 
 The words are in L4_verification_validation.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here and asserted.
 
 Our example is only the vertical motion of a drone whose mass and thrust differ from the data sheet. It isn't the simulator of
 the lesson, and the two ends of a range are searched step by step from their definition.
@@ -17,14 +17,14 @@ from manim import *
 import numpy as np
 from scipy import stats
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_drone import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_landing import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_drone import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_landing import *
+from adcs_academy.lecture_orbits import *
 
 D = PI / 180
 PUSH, PULL, BEST, BAD, RATE, PLACE = MEAS, "#ff6b6b", GREEN, "#ff6b6b", "#c792ea", "#7fc4ff"

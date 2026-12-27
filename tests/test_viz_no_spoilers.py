@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import ipywidgets  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
-from gnclab import viz  # noqa: E402
+from adcs_academy import viz  # noqa: E402
 
 
 def _panel_text(monkeypatch, capsys, explorer, **values):

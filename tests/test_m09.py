@@ -12,9 +12,9 @@ import sympy as sp
 from scipy.integrate import quad, solve_ivp
 from scipy.linalg import expm
 
-from gnclab import content
+from adcs_academy import content
 import importlib
-derive = importlib.import_module("gnclab.derive")
+derive = importlib.import_module("adcs_academy.derive")
 
 M09 = content.module("m09")
 G0 = 9.80665
@@ -22,7 +22,7 @@ G0 = 9.80665
 
 @pytest.fixture(autouse=True)
 def _tmp_progress(tmp_path, monkeypatch):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
 
 
 _NUM = r"(-?\d+(?:\.\d+)?)"
@@ -48,7 +48,7 @@ def test_generators_produce_valid_problems(cid):
 
 
 def test_eguid_drill_matches_cubic_reference():
-    from gnclab.content.m09 import g_eguid_cmd
+    from adcs_academy.content.m09 import g_eguid_cmd
     rng = np.random.default_rng(1)
     for _ in range(50):
         p = g_eguid_cmd(rng)
@@ -60,7 +60,7 @@ def test_eguid_drill_matches_cubic_reference():
 
 
 def test_eguid_end_drill_matches_cubic_reference():
-    from gnclab.content.m09 import g_eguid_end
+    from adcs_academy.content.m09 import g_eguid_end
     rng = np.random.default_rng(2)
     for _ in range(50):
         p = g_eguid_end(rng)
@@ -72,7 +72,7 @@ def test_eguid_end_drill_matches_cubic_reference():
 
 
 def test_dv_affine_drill_matches_quadrature():
-    from gnclab.content.m09 import g_dv_affine
+    from adcs_academy.content.m09 import g_dv_affine
     rng = np.random.default_rng(3)
     for _ in range(100):
         p = g_dv_affine(rng)
@@ -83,7 +83,7 @@ def test_dv_affine_drill_matches_quadrature():
 
 
 def test_zoh_drill_matches_expm():
-    from gnclab.content.m09 import g_zoh_pos
+    from adcs_academy.content.m09 import g_zoh_pos
     rng = np.random.default_rng(4)
     for _ in range(50):
         p = g_zoh_pos(rng)
@@ -95,7 +95,7 @@ def test_zoh_drill_matches_expm():
 
 
 def test_gt_round_drill_matches_numeric():
-    from gnclab.content.m09 import g_gt_round
+    from adcs_academy.content.m09 import g_gt_round
     rng = np.random.default_rng(5)
     for _ in range(20):
         p = g_gt_round(rng)
@@ -106,7 +106,7 @@ def test_gt_round_drill_matches_numeric():
 
 
 def test_mass_drill_matches_integration():
-    from gnclab.content.m09 import g_mass_final
+    from adcs_academy.content.m09 import g_mass_final
     rng = np.random.default_rng(6)
     for _ in range(20):
         p = g_mass_final(rng)
@@ -250,7 +250,7 @@ def test_derive_accepts_equivalent_forms_and_rejects_wrong():
 # ---- content integrity -------------------------------------------------------
 
 def test_files_exist():
-    from gnclab.paths import repo_root
+    from adcs_academy.paths import repo_root
     root = repo_root()
     for lesson in M09.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
@@ -267,7 +267,7 @@ def test_files_exist():
 
 # ---- independent checks of the remaining drill generators (AUD-03) -----------
 
-m09 = importlib.import_module("gnclab.content.m09")
+m09 = importlib.import_module("adcs_academy.content.m09")
 G0 = 9.80665
 
 
@@ -279,7 +279,7 @@ def _each(gen, n=100, seed=0):
 
 def _accepts(p, ref):
     """A learner who computes ``ref`` from the printed prompt is marked correct."""
-    from gnclab import answers
+    from adcs_academy import answers
     return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
                            p.sign_ambiguous)
 

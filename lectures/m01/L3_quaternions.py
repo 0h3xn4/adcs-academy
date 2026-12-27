@@ -1,7 +1,7 @@
 """m01.L3 - Quaternions: the pictures.
 
 The words are in L3_quaternions.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not show the elements of A(q) in symbols
@@ -18,9 +18,9 @@ from manim import *
 import numpy as np
 from scipy.spatial.transform import Rotation as _Rot
 
-from gnclab.lecture_anim import course_map
-from gnclab.lecture_attitude import *
-from gnclab.lecture_kit import *
+from adcs_academy.lecture_anim import course_map
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_kit import *
 
 # ---------------------------------------------------------------------------- numbers
 E_BOOK = unit([1, -1, 1])

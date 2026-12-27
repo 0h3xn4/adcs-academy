@@ -4,8 +4,8 @@ import datetime as dt
 
 
 def test_reflect_saves_shows_again_at_review_and_removes(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import cli, content, drills, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import cli, content, drills, state
     assert cli.main(["reflect", "m01.L3", "the", "sign", "of", "q4"]) == 0
     note = state.load()["reflections"]["m01.L3"]
     assert note["text"] == "the sign of q4"
@@ -15,15 +15,15 @@ def test_reflect_saves_shows_again_at_review_and_removes(monkeypatch, tmp_path, 
     capsys.readouterr()
     drills.review()
     assert f"Your note on m01.L3 ({note['date']}): the sign of q4" in capsys.readouterr().out
-    from gnclab.reflect import save
+    from adcs_academy.reflect import save
     save("m01.L3", "  ")
     assert "m01.L3" not in state.load()["reflections"]
 
 
 def test_reflect_asks_and_keeps_the_note_on_enter(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import state
-    from gnclab.reflect import QUESTION, run
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import state
+    from adcs_academy.reflect import QUESTION, run
     assert run("m02.L1", input_fn=lambda _: "parallel axis sign") is True
     assert run("m02.L1", input_fn=lambda _: "") is False
     out = capsys.readouterr().out
@@ -32,9 +32,9 @@ def test_reflect_asks_and_keeps_the_note_on_enter(monkeypatch, tmp_path, capsys)
 
 
 def test_every_lesson_offers_the_reflection_after_check_yourself():
-    from gnclab import content, selfcheck
-    from gnclab.paths import repo_root
+    from adcs_academy import content, selfcheck
+    from adcs_academy.paths import repo_root
     for les in content.all_lessons():
         text = (repo_root() / les.source).read_text(encoding="utf-8")
-        assert f"`gnclab reflect {les.id}`" in text, les.id
-        assert all("gnclab reflect" not in q.text for q in selfcheck.questions(les.id))
+        assert f"`adcs-academy reflect {les.id}`" in text, les.id
+        assert all("adcs-academy reflect" not in q.text for q in selfcheck.questions(les.id))

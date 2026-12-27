@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab import answers, content
-from gnclab.content import m01
-from gnclab.content.checks import m01 as checks_m01
+from adcs_academy import answers, content
+from adcs_academy.content import m01
+from adcs_academy.content.checks import m01 as checks_m01
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -104,7 +104,7 @@ def test_lesson_text_follows_the_sources():
 
 def test_stub_contract_matches_the_sources():
     """SRC-M01-08, -14: the stub and the workspace copy agree and state the contract."""
-    stub = _read("gnclab", "stubs", "m01_attitude.py")
+    stub = _read("adcs_academy", "stubs", "m01_attitude.py")
     assert stub == _read("workspace", "m01_attitude.py")
     assert "atan2" in stub.split("def dcm_to_euler321")[1].split('"""')[1]
     assert "relative" in stub.split("def dcm_to_axis_angle")[1].split('"""')[1]

@@ -1,6 +1,6 @@
 # M08 · L4 — Batch least-squares orbit determination
 
-**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `gnclab check m08.L4`
+**Read:** ~10 min · **Work:** 3–4 h · **Grader:** `adcs-academy check m08.L4`
 
 **After this lesson you can:**
 
@@ -16,7 +16,7 @@
 this lesson uses. Answer from memory.
 
 ```python
-from gnclab import recall
+from adcs_academy import recall
 recall("m08.L4")   # recall first: the answer and the reason come after
 ```
 
@@ -87,7 +87,7 @@ $J = \begin{bmatrix}0 & I\\-I & 0\end{bmatrix}$, so $\det\Phi = 1$
 Eqs. 9–11).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.od-models")   # quick check: the answer and the reason come after
 ```
 
@@ -143,7 +143,7 @@ Even a perfect epoch state degrades over time through force-model errors
 (Vallado §10.8.1, consider parameters).
 
 ```python
-from gnclab import try_it
+from adcs_academy import try_it
 try_it("m08.lsq")   # quick check: the answer and the reason come after
 ```
 
@@ -166,7 +166,7 @@ one station during 12 hours. Count the passes and note how short they are.
 
 ```python
 %matplotlib inline
-from gnclab.viz_m08 import pass_geometry
+from adcs_academy.viz_m08 import pass_geometry
 pass_geometry()
 ```
 
@@ -180,7 +180,7 @@ Implement the **Lesson 4** functions: `gravity_gradient`,
 integrator (or your own RK4).
 
 ```python
-from gnclab import check
+from adcs_academy import check
 check("m08.L4")
 ```
 
@@ -200,7 +200,7 @@ give $\partial a_x/\partial x$.
 $[dx, dy, dz]$ and $[dvx, dvy, dvz]$ are relative position and velocity.
 
 ```python
-from gnclab import derive
+from adcs_academy import derive
 derive("m08.D5", "...")   # symbols: mu, x, y, z
 derive("m08.D6", "...")   # symbols: dx, dy, dz, dvx, dvy, dvz
 ```
@@ -209,13 +209,13 @@ derive("m08.D6", "...")   # symbols: dx, dy, dz, dvx, dvy, dvz
 
 ## Drill it
 
-`gnclab drill m08.L4` in a terminal.
+`adcs-academy drill m08.L4` in a terminal.
 
 ---
 
 ## Check yourself (answer aloud, no notes)
 
-Type your answers, then compare with the key points: `gnclab selfcheck m08.L4`.
+Type your answers, then compare with the key points: `adcs-academy selfcheck m08.L4`.
 
 1. Why must the state and the STM be integrated together?
 2. Your final normalised rms is 4. Name three possible causes.
@@ -223,7 +223,7 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L4`.
    conjunction warning?
 
 After the lesson (optional): what was hardest, and what will you do about it?
-Write it down with `gnclab reflect m08.L4`. It comes back at your next review.
+Write it down with `adcs-academy reflect m08.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

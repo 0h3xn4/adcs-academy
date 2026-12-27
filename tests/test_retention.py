@@ -9,7 +9,7 @@ def _ev(day, concept, correct, **extra):
 
 
 def test_delayed_tests_are_first_answers_a_day_later():
-    from gnclab import retention
+    from adcs_academy import retention
     evs = [_ev(1, "m01.elementary", True), _ev(1, "m01.elementary", True),     # same day: no
            _ev(2, "m01.elementary", False), _ev(2, "m01.elementary", True),    # first only
            _ev(5, "m01.elementary", True, kind=1), _ev(5, "m01.quat-def", True)]
@@ -18,7 +18,7 @@ def test_delayed_tests_are_first_answers_a_day_later():
 
 
 def test_report_lists_rates_and_weakest(monkeypatch, tmp_path):
-    from gnclab import retention
+    from adcs_academy import retention
     evs = []
     for d in range(1, 6):
         evs.append(_ev(d, "m01.elementary", d % 2 == 0, kind=0))    # 2 of 4 delayed pass
@@ -33,8 +33,8 @@ def test_report_lists_rates_and_weakest(monkeypatch, tmp_path):
 
 
 def test_report_reads_the_log_and_skips_exam_lines(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import cli, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import cli, state
     lines = [_ev(1, "m01.elementary", True), _ev(2, "m01.elementary", True),
              _ev(3, "m01.elementary", False, source="exam"), {"event": "exam"}]
     state._log_path().parent.mkdir(parents=True, exist_ok=True)
@@ -45,15 +45,15 @@ def test_report_reads_the_log_and_skips_exam_lines(monkeypatch, tmp_path, capsys
 
 
 def test_empty_log_explains_when_tests_start(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import cli
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import cli
     cli.main(["report", "retention"])
     assert "No delayed tests yet" in capsys.readouterr().out
 
 
 def test_drill_log_has_the_answer_time_kind_and_source(monkeypatch, tmp_path):
-    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
-    from gnclab import drills, state
+    monkeypatch.setenv("ADCS_ACADEMY_PROGRESS_DIR", str(tmp_path))
+    from adcs_academy import drills, state
     drills.run_concepts(["m01.elementary"], seed=1, input_fn=lambda _: "0.5")
     ev = json.loads(state._log_path().read_text().splitlines()[-1])
     assert ev["given"] == "0.5" and ev["source"] == "drill" and isinstance(ev["kind"], int)

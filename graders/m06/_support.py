@@ -17,7 +17,7 @@ from scipy.spatial.transform import Rotation as Rot
 
 from graders._common import _Workspace, fmt  # noqa: F401
 
-ws = _Workspace(os.environ.get("GNCLAB_WS_M06", "workspace.m06_nav"))
+ws = _Workspace(os.environ.get("ADCS_ACADEMY_WS_M06", "workspace.m06_nav"))
 
 
 # ---- attitude references (scipy, converted to passive M&C) ----------------

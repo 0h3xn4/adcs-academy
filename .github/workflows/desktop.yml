@@ -1,12 +1,12 @@
 name: desktop
-# Builds the gnclab desktop app (desktop/) on Windows and Linux, and tests
+# Builds the ADCS Academy desktop app (desktop/) on Windows and Linux, and tests
 # what it built:
-#   1. desktop/build_bundle.py: a standalone Python with gnclab and every
+#   1. desktop/build_bundle.py: a standalone Python with ADCS Academy and every
 #      dependency, plus the course files (desktop/src-tauri/resources/);
 #   2. desktop/smoke_bundle.py, run with that Python: course install, Module 1
 #      and Module 10 graders (Module 10 with the zig compiler inside the app);
 #   3. tauri build: the installer;
-#   4. the built app itself, in smoke mode (GNCLAB_DESKTOP_SMOKE): it starts
+#   4. the built app itself, in smoke mode (ADCS_ACADEMY_DESKTOP_SMOKE): it starts
 #      the course server, loads the home screen in its window, writes a
 #      report and quits.
 # The installers are kept as workflow artifacts for 14 days.
@@ -25,7 +25,7 @@ on:
   pull_request:
     paths:
       - desktop/**
-      - gnclab/**
+      - adcs_academy/**
       - pyproject.toml
       - constraints.txt
       - .github/workflows/desktop.yml
@@ -105,29 +105,29 @@ jobs:
 
       - name: 4. Smoke test of the built app
         env:
-          GNCLAB_DESKTOP_COURSE_DIR: ${{ runner.temp }}/smoke-course
-          GNCLAB_DESKTOP_SMOKE: ${{ runner.temp }}/smoke-report.txt
+          ADCS_ACADEMY_DESKTOP_COURSE_DIR: ${{ runner.temp }}/smoke-course
+          ADCS_ACADEMY_DESKTOP_SMOKE: ${{ runner.temp }}/smoke-report.txt
         run: |
           case "$RUNNER_OS" in
-            Linux)   APP="desktop/src-tauri/target/release/gnclab-desktop"; RUN="xvfb-run -a" ;;
-            Windows) APP="desktop/src-tauri/target/release/gnclab-desktop.exe"; RUN="" ;;
+            Linux)   APP="desktop/src-tauri/target/release/adcs-academy-desktop"; RUN="xvfb-run -a" ;;
+            Windows) APP="desktop/src-tauri/target/release/adcs-academy-desktop.exe"; RUN="" ;;
           esac
           rc=0
           # Portable 10-minute limit (the timeout command of Windows only waits).
           python -c "import subprocess, sys; sys.exit(subprocess.run(sys.argv[1:], timeout=600).returncode)" \
             $RUN "$APP" || rc=$?
           echo "app exit code: $rc"
-          cat "$GNCLAB_DESKTOP_SMOKE" | head -c 3000 || true
+          cat "$ADCS_ACADEMY_DESKTOP_SMOKE" | head -c 3000 || true
           echo
-          grep -q "^OK home screen loaded" "$GNCLAB_DESKTOP_SMOKE"
-          test -f "$GNCLAB_DESKTOP_COURSE_DIR/notebooks/m01/L1_frames_and_dcms.ipynb"
+          grep -q "^OK home screen loaded" "$ADCS_ACADEMY_DESKTOP_SMOKE"
+          test -f "$ADCS_ACADEMY_DESKTOP_COURSE_DIR/notebooks/m01/L1_frames_and_dcms.ipynb"
 
       - name: Installer sizes
         if: always()
         run: find desktop/src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) -exec ls -la {} \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: gnclab-desktop-${{ matrix.os }}
+          name: adcs-academy-desktop-${{ matrix.os }}
           retention-days: 14
           if-no-files-found: error
           path: |

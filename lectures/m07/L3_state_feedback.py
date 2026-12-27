@@ -1,7 +1,7 @@
 """m07.L3 - State feedback: the pictures.
 
 The words are in L3_state_feedback.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
 the script speaks, and is asserted.
 
 Examiner rule: this lecture shows no gain K and no observer gain L as numbers (drills, notebook), no
@@ -15,12 +15,12 @@ import numpy as np
 from scipy.linalg import expm, solve_continuous_are
 from scipy.signal import place_poles
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_orbits import *
 
 ANG, HAND, PUSH, GUESS, MEM = STATE_, "#7fc4ff", IN_, "#c792ea", "#c792ea"
 

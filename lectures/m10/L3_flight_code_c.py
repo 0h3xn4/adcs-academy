@@ -1,7 +1,7 @@
 """m10.L3 - Flight code in C: the pictures.
 
 The words are in L3_flight_code_c.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). Every number on screen is computed here and asserted.
+(see adcs_academy/lecture_kit.py). Every number on screen is computed here and asserted.
 
 Examiner rule: not shown are the polynomial for the cheap normalisation (D5), the transfer function of the integrator (D6), a
 number out of one step of the contract's rate controller (drills), a general rule for the gaps between float numbers (drill),
@@ -16,14 +16,14 @@ from fractions import Fraction
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_drone import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_landing import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_drone import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_landing import *
+from adcs_academy.lecture_orbits import *
 
 D = PI / 180
 PUSH, PULL, BEST, BAD, RATE, PLACE = MEAS, "#ff6b6b", GREEN, "#ff6b6b", "#c792ea", "#7fc4ff"
