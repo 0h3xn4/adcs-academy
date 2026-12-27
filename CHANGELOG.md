@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.25.0] - 2026-12-27
+
+The textbook has a printable cover (owner, 2026-12-27).
+
+### Added
+
+- **Soft cover for the textbook** (`gnclab/book/cover.py`). Each release now
+  also has `ADCS-GNC-Textbook-Cover-KDP.pdf` and
+  `ADCS-GNC-Textbook-Cover-Lulu.pdf`: back cover, spine and front cover on
+  one page, for the DIN A4 textbook. The spine width follows the page count
+  and the printer's paper. The files have 3.2 mm bleed, CMYK colours, no
+  transparency and embedded fonts; the lower right of the back cover stays
+  free for an ISBN barcode.
+- The cover art is computed from Euler's equations: the paths that the
+  angular momentum of a freely tumbling body can take, seen from the body.
+- For another printer: `python -m gnclab.book.cover --pages <n> --spine <mm>
+  --bleed <mm>` builds the cover with the numbers of its cover calculator.
+
 ## [0.24.1] - 2026-12-27
 
 ### Fixed
