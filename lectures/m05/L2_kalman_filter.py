@@ -1167,7 +1167,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_recap_5(self, t):
         self.show([], rt=.2)
         self.rows(t, [("the filter in four functions", "your filter: 4 functions", EST), ("derivation D three", "D3: the best gain", WHITE), ("In D four", "D4: the true variance for any gain", WHITE), ("run your own filter", "your own filter, with wind and without", MEAS)], y=1.9, dy=1.1, size=46)
-        t.at("Play with it", FadeIn(self.mono("adcs-academy check m05.L2", 0, -2.5, 40, GREEN)))
+        t.at("Play with it", FadeIn(T("play with it", 0, -2.5, 40, GREEN)))
 
     def p_recap_6(self, t):
         self.show([], rt=.2)

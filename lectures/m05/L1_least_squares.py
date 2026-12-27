@@ -1294,7 +1294,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_recap_5(self, t):
         self.show([HD("now you")], rt=.4)
-        self.rows(t, (("four functions", "four functions:  adcs-academy check m05.L1", WHITE), ("In derivation D one", "D1: two errors that hold hands", VEC), ("in D two", "D2: two measurements of one number", GREEN), ("guess where the answer", "first guess where the answer lies", RED)), y=1.4, dy=1.05, size=44)
+        self.rows(t, (("four functions", "four functions for you to write", WHITE), ("In derivation D one", "D1: two errors that hold hands", VEC), ("in D two", "D2: two measurements of one number", GREEN), ("guess where the answer", "first guess where the answer lies", RED)), y=1.4, dy=1.05, size=44)
 
     def p_recap_6(self, t):
         self.show([], rt=.2)

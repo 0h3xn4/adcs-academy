@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from adcs_academy.book import BRAND
+
 if TYPE_CHECKING:
     from adcs_academy.book import Trim
 
@@ -336,7 +338,8 @@ def cover_tex(c: Cover, title: str, subtitle: str, chapters: list[str], art_name
     big = t.replace(" and ", "\\\\ and ", 1).replace(" Dynamics", "\\\\ Dynamics")
     place(front, MARGIN - 1, 20, 185, 57, 59, "paper", big, bold=True)
     place(front, MARGIN, 87, 120, 17, 21, "soft", _tex_escape(subtitle))
-    place(front, MARGIN, 276, 40, 16, 20, "paper", "ADCS Academy", bold=True)
+    # Two lines: on one line the name runs into the sphere.
+    place(front, MARGIN, 272, 40, 16, 20, "paper", BRAND.replace(" ", "\\\\ "), bold=True)
 
     place(back, MARGIN, 21, 174, 25, 30, "paper", HEADLINE, bold=True)
     place(back, MARGIN, 50, 142, 11.5, 16.5, "paper",
@@ -355,7 +358,7 @@ def cover_tex(c: Cover, title: str, subtitle: str, chapters: list[str], art_name
         mid = c.bleed + c.trim_width + c.spine / 2
         spine = f"\\fontsize{{{size:.2f}}}{{{size:.2f}}}\\selectfont\\bfseries\\color{{paper}}"
         lift = f"\\raisebox{{-{0.36 * size:.2f}pt}}"        # centre the capitals on the spine
-        for y, align, text in ((MARGIN + 2, "l", t), (297 - MARGIN - 2, "r", "ADCS Academy")):
+        for y, align, text in ((MARGIN + 2, "l", t), (297 - MARGIN - 2, "r", BRAND)):
             put(mid, top + y * k, f"\\makebox(0,0){{\\rotatebox{{-90}}{{\\makebox[0pt][{align}]"
                 f"{{{lift}{{{spine} {text}}}}}}}}}")
 
@@ -374,6 +377,7 @@ def cover_tex(c: Cover, title: str, subtitle: str, chapters: list[str], art_name
 \setmainfont{{TeX Gyre Heros}}
 \pagestyle{{empty}}
 \setlength{{\parindent}}{{0pt}}
+\special{{pdf:docinfo << /Title ({title}: Cover) /Author ({BRAND}) /Subject ({subtitle}) >>}}
 \hyphenpenalty=10000
 {colours}\begin{{document}}
 \AddToHook{{shipout/background}}{{%

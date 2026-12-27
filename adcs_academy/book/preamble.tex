@@ -123,3 +123,5 @@
 % unicode-math has no \boldsymbol (the lessons use it for bold Greek vectors).
 \AtBeginDocument{\providecommand{\boldsymbol}[1]{\symbf{#1}}}
 \makeatother
+% A PDF viewer shows the title of the book, not the name of the file.
+\AtBeginDocument{\hypersetup{pdfdisplaydoctitle=true}}

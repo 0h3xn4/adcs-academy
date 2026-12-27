@@ -1116,7 +1116,7 @@ m04.L3 1594.767 31428748 5a253a24b1e5928e244f907d45ca5b9b0763bf73 2b92b094ceac00
   source 1440.567 Shukla & Sawant 2024, abstract, p. 1
   source 1527.267 Vallado §8.6.2, pp. 553–565
 
-m04.L4 1870.4 39022363 4e9ccd39228af36de019fe602b6f8f769afe93ea e35612f7d3c8e46ac21c47f9cdd39aa1dec388ac
+m04.L4 1870.4 39009710 b36a7ff3940cf05703bbbe46e8777e8581a9acec 4616eb943cb58440334f9edbcac2f510f4abd7f8
   chapter 0.0 Two satellites meet
   chapter 107.667 1 · A message from the age of punch cards
   chapter 270.933 2 · The orbit in line two
@@ -1179,7 +1179,7 @@ m04.L4 1870.4 39022363 4e9ccd39228af36de019fe602b6f8f769afe93ea e35612f7d3c8e46a
   source 1794.8 Vallado §2.7, pp. 121–123; §4.4.3, pp. 262–263
   source 1846.8 Levit & Marshall 2010, §2, p. 3; Acciarini et al. 2024, §1, p. 2
 
-m05.L1 1990.5 36806984 23776b9b24dd6fe9382b096feef013458ab0776e 04efbecd38274a8e311982c19759311e4a750568
+m05.L1 1990.5 36815007 42f2f8aef4e3ce7f21c5c675b52a49fa89d272f5 e119b73ee474030403b6d6bd48a146b7c18b297e
   chapter 0.0 The planet that was lost
   chapter 106.8 1 · What's wrong with a measurement?
   chapter 228.7 2 · A satellite that turns
@@ -1265,7 +1265,7 @@ m05.L1 1990.5 36806984 23776b9b24dd6fe9382b096feef013458ab0776e 04efbecd38274a8e
   source 1902.1 Vallado §10.2.1, p. 746, Eq. (10-8); M&C §12.3.4, p. 456, Eq. (12.102)
   source 1966.9 M&C §12.3.3, p. 453; NFBP p. v
 
-m05.L2 1806.5 33106156 b7eaee7a7dce0dee012be66b7f7feb9c69aae9a4 7ba391997b11e3c19dc0f81fcd36a1c106abe157
+m05.L2 1806.5 33103880 ca6fafe8a4a45864b66ad9d494cb1173c9f46081 420fba21dbdec323d27dbabcddfc04829921784a
   chapter 0.0 The satellite that has to stop
   chapter 118.7 1 · The old answer is a measurement too
   chapter 299.1 2 · What moves, and what shakes

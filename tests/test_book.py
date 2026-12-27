@@ -232,6 +232,18 @@ def test_book_has_title_pages_contents_and_index(indexed_text):
     assert "\\url{https://github.com/0h3xn4/adcs-academy/blob/main/docs/sources.md}" in meta
 
 
+def test_books_name_the_course_and_can_be_told_apart():
+    """Owner, 2026-12-27: only the name ADCS Academy, also inside the PDFs."""
+    trim = book.TRIMS["17x24"]
+    text = book.meta_tex(book.TITLE, book.SUBTITLE, trim, answers_book=False)
+    answers = book.meta_tex(book.TITLE, book.ANSWERS_SUBTITLE, trim, answers_book=True)
+    assert text.count("ADCS Academy") == 3 and answers.count("ADCS Academy") == 3
+    assert "are in the separate answer booklet" in text
+    assert "exercises are in the textbook" in answers and "answers to the numbered" not in answers
+    # What a PDF viewer shows in its title bar.
+    assert book.pdf_title(book.TITLE, True) != book.pdf_title(book.TITLE, False) == book.TITLE
+
+
 def test_exercises_are_fenced_for_the_print_filter(book_text, answers_text):
     assert book_text.count("::: exercise\n**Exercise ") == len(
         re.findall(r"^\*\*Exercise ", book_text, re.M))
@@ -481,6 +493,8 @@ def test_cover_text():
     for title in titles:
         assert title.replace("&", r"\&") in tex
     assert "Dynamics" in tex and "TrimBox" in tex
+    assert tex.count("ADCS Academy") == 3 and r"ADCS\\ Academy" in tex   # spine, back, properties; front
+    assert r"/Author (ADCS Academy)" in tex and f"/Title ({book.TITLE}: Cover)" in tex
     printed = _norm(tex)
     for module in content.MODULES.values():
         for d in module.derivations.values():

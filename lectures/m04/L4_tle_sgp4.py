@@ -1274,7 +1274,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
 
     def p_recap_5(self, t):
         self.show([HD("now you")], rt=.4)
-        self.rows(t, (("nine functions", "nine functions:  adcs-academy check m04.L4", WHITE), ("In derivation D eight", "D8: elevation, round Earth", VEC), ("fly against S G P four", "your program against SGP4", GREEN), ("write down what you expect", "first write down what you expect", RED)), y=1.4, dy=1.05, size=44)
+        self.rows(t, (("nine functions", "nine functions for you to write", WHITE), ("In derivation D eight", "D8: elevation, round Earth", VEC), ("fly against S G P four", "your program against SGP4", GREEN), ("write down what you expect", "first write down what you expect", RED)), y=1.4, dy=1.05, size=44)
 
     def p_recap_6(self, t):
         self.show([HD("Module 4")], rt=.4)
