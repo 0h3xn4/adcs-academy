@@ -9,6 +9,7 @@ import ctypes
 import importlib
 import shutil
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -129,6 +130,53 @@ def test_compile_error_is_reported(tmp_path):
     r = cbuild.build_shared(src, tmp_path, FLAGS)
     assert not r.ok and r.path is None
     assert "error" in r.log.lower()
+
+
+# A "compiler" that hangs: it starts a child that would write a file after
+# 3 s, then both sleep. With "once" in argv it hangs only on its first call.
+HANGING_CC = """\
+import subprocess, sys, time
+from pathlib import Path
+here = Path(sys.argv[1])
+calls = here / "calls"
+n = int(calls.read_text()) + 1 if calls.exists() else 1
+calls.write_text(str(n))
+if sys.argv[2] == "once" and n > 1:
+    sys.exit(0)
+subprocess.Popen([sys.executable, "-c",
+                  f"import time, pathlib; time.sleep(3); pathlib.Path({str(here / 'alive')!r}).write_text('x')"])
+time.sleep(60)
+"""
+
+
+def _hanging_compiler(tmp_path, mode):
+    script = _write(tmp_path, "hang.py", HANGING_CC)
+    return cbuild.Compiler((sys.executable, str(script), str(tmp_path), mode), "hang")
+
+
+def test_a_hanging_compiler_is_stopped_with_its_children(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_CC_TIMEOUT", "1.5")
+    src = _write(tmp_path, "ok.c", CLEAN)
+    t0 = time.monotonic()
+    r = cbuild.compile_object(src, tmp_path / "ok.o", FLAGS, compiler=_hanging_compiler(tmp_path, "always"))
+    assert time.monotonic() - t0 < 30
+    assert not r.ok and r.path is None
+    assert "gave no answer in 1.5 s (2 tries)" in r.log and "GNCLAB_CC" in r.log, r.log
+    assert (tmp_path / "calls").read_text() == "2"
+    time.sleep(4)
+    assert not (tmp_path / "alive").exists(), "the compiler's child process still runs"
+
+
+def test_a_compiler_that_hangs_once_is_tried_again(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_CC_TIMEOUT", "1.5")
+    r = cbuild._run(list(_hanging_compiler(tmp_path, "once").cmd))
+    assert r.returncode == 0
+    assert (tmp_path / "calls").read_text() == "2"
+
+
+def test_a_bad_timeout_setting_uses_the_default(monkeypatch):
+    monkeypatch.setenv("GNCLAB_CC_TIMEOUT", "soon")
+    assert cbuild._timeout() == cbuild.TIMEOUT_S
 
 
 def _objects(tmp_path):
