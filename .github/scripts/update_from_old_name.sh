@@ -23,6 +23,7 @@ ok() { echo "ok: $*"; }
 gone() { [ ! -e "$1" ] || fail "$1 still exists"; ok "gone: $1"; }
 
 if [ "$RUNNER_OS" = Windows ]; then
+  WORK=$(cygpath -m "$WORK")     # C:/..., for programs of Windows such as its curl
   folder() { cygpath -u "$(powershell -NoProfile -Command "[Environment]::GetFolderPath('$1')" | tr -d '\r')"; }
   DOCS=$(folder MyDocuments) LOCAL=$(folder LocalApplicationData) ROAMING=$(folder ApplicationData)
   MENU=$(folder Programs) DESKTOP=$(folder DesktopDirectory)
