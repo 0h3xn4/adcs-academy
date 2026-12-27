@@ -42,6 +42,7 @@ needed.
 | 75 derivations | Done on paper; sympy accepts any equivalent form of your final result |
 | Numeric drills and review | New random numbers each time; Leitner spaced repetition for 123 concepts |
 | 42 video lectures | One per lesson, with subtitles and chapters |
+| 9 drone videos | One per drone lab, after two on the parts and on safety |
 | 119 interview questions | Timed, with key points for self-scoring |
 | 10 portfolio projects | One per module, with acceptance criteria; several cross-check your code against tools such as Basilisk, SGP4 or CVXPY |
 | 7 drone labs | Optional hardware track: your own estimator and controller fly a small drone |
@@ -59,7 +60,7 @@ compares them with other books and libraries.
 | **Computer with Python and git** | The full course from this repository, with `git pull` updates. Best for the drone labs. | [Getting started, steps 1 to 4](docs/getting-started.md#1-what-you-need), or the [short version](#start-under-1-hour-to-your-first-green-check) below |
 | **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and the module exams. Not the hardware work. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md#7-the-course-on-your-phone-adcs-academy-android) |
 | **Printable textbook** (PDF) | All lessons as a university-style book: chapters, figures, numbered exercises and a homework project per chapter, with a contents list and an index. It follows the course's learning steps on paper: an entry test per chapter, recall-first problems, a quick check after each text part, worked examples with fading steps, a mixed review of earlier chapters and a learning record. Print-ready as a bound DIN A4 book (print on demand: no bleed, fonts embedded, gutter margin, figures readable in black and white). The answers (with the reason and where to re-read) are in a separate booklet, so printed homework is not spoiled. | `ADCS-GNC-Textbook.pdf` and `ADCS-GNC-Textbook-Answers.pdf` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), or build them with `python -m gnclab.book` (needs pandoc, XeLaTeX and the TeX Gyre fonts; `--trim 17x24` for a 17 × 24 cm book) |
-| **Lectures only** | The 42 video lectures as files, for any device (also iPhone). | [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media) |
+| **Lectures only** | The 42 video lectures and the nine drone videos as files, for any device (also iPhone). | [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media) |
 
 The desktop app and the computer setup are the same course. Your code,
 notebooks and progress stay on your computer. The phone app keeps its own

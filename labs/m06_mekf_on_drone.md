@@ -2,8 +2,9 @@
 
 **Time:** 8–12 h over 1–2 weeks · **Prerequisite:** the M06 project meets its
 acceptance criteria (your `projects/m06/REVIEW.md`); the IMU bring-up of Modules 3–4 works (fixed-rate
-reading and USB logging) · **Hardware:** flight controller, debug probe,
-USB cable. **Props off** for the whole lab.
+reading and USB logging) · **Hardware:** flight controller, USB cable;
+optional: a debug probe (see `hardware/drone.md`). **Props off** for the
+whole lab.
 
 ## Goal
 

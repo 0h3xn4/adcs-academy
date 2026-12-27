@@ -2,7 +2,8 @@
 
 The videos are the assets of the ``media`` release of the lectures
 repository (``mNN-LN.mp4``, ``.vtt`` subtitles, ``.jpg`` poster, ``.json``
-details), the same files as in the Android app. The home screen streams a
+details), the same files as in the Android app. ``h01`` is the hardware
+series: one video for each drone lab, after two that prepare them. The home screen streams a
 video from GitHub, or plays a copy that the learner downloaded for offline
 use. Downloads and the small files (subtitles, chapters) are kept in
 ``<course folder>/.gnclab/lectures/``.
@@ -28,7 +29,14 @@ REPO = "0h3xn4/gnclab-lectures"
 MEDIA = f"https://github.com/{REPO}/releases/download/media"
 META_MAX_AGE = 7 * 24 * 3600   # re-read details and subtitles after a week (new renders)
 TIMEOUT = 20.0
-_ID = re.compile(r"^m\d{2}\.L\d{1,2}$")
+_ID = re.compile(r"^[mh]\d{2}\.L\d{1,2}$")
+HARDWARE = "h01"
+HARDWARE_TITLE = "Hardware project: the drone"
+HARDWARE_VIDEOS = {         # number -> title; tests compare them with the scripts in lectures/h01/
+    1: "Meet the drone", 2: "Safety first", 3: "The first heartbeat", 4: "Three quiet hours", 5: "The forger",
+    6: "Your filter on the chip", 7: "On the hinge", 8: "The last metre", 9: "All by itself"}
+HARDWARE_TITLES = {f"{HARDWARE}.L{n}": s for n, s in HARDWARE_VIDEOS.items()}
+_LABS = {"m02": (1, 2), "m03": (3,), "m04": (4,), "m05": (5,), "m06": (6,), "m07": (7,), "m09": (8,), "m10": (9,)}
 _downloads: dict[str, dict] = {}
 _lock = threading.Lock()
 
@@ -49,10 +57,21 @@ def stem(lecture_id: str) -> str:
 def check_id(lecture_id: str) -> str:
     if not isinstance(lecture_id, str) or not _ID.match(lecture_id):
         raise UnknownLecture(f"not a lecture id: {lecture_id!r}")
+    if lecture_id in HARDWARE_TITLES:
+        return lecture_id
     try:
         return content.lesson(lecture_id).id
     except LookupError:
         raise UnknownLecture(f"no such lesson: {lecture_id}") from None
+
+
+def _title(lid: str) -> str:
+    return HARDWARE_TITLES.get(lid) or content.lesson(lid).title
+
+
+def drone_videos(module_id: str) -> list[dict]:
+    """The hardware videos that belong to the drone work of a module."""
+    return [{"id": f"{HARDWARE}.L{n}", "title": HARDWARE_VIDEOS[n]} for n in _LABS.get(module_id, ())]
 
 
 def _get(url: str) -> bytes:
@@ -87,14 +106,12 @@ def video_file(lecture_id: str) -> Path:
 
 
 def listing() -> list[dict]:
-    """Every lesson's lecture, by module, with its download state (no network)."""
-    out = []
-    for mod in content.MODULES.values():
-        out.append({"id": mod.id, "title": mod.title, "lectures": [
-            {"id": lesson.id, "title": lesson.title, "downloaded": video_file(lesson.id).is_file(),
-             **_download_state(lesson.id)}
-            for lesson in mod.lessons]})
-    return out
+    """Every lesson's lecture, by module, then the hardware series, with the download states (no network)."""
+    groups = [(mod.id, mod.title, [(les.id, les.title) for les in mod.lessons]) for mod in content.MODULES.values()]
+    groups.append((HARDWARE, HARDWARE_TITLE, list(HARDWARE_TITLES.items())))
+    return [{"id": gid, "title": title, "lectures": [
+        {"id": lid, "title": name, "downloaded": video_file(lid).is_file(), **_download_state(lid)}
+        for lid, name in videos]} for gid, title, videos in groups]
 
 
 def details(lecture_id: str, base: str, fetch=_get) -> dict:
@@ -108,7 +125,7 @@ def details(lecture_id: str, base: str, fetch=_get) -> dict:
     meta = json.loads(_cached(f"{s}.json", fetch).read_text(encoding="utf-8"))
     out = {
         "id": lid,
-        "title": meta.get("title") or content.lesson(lid).title,
+        "title": meta.get("title") or _title(lid),
         "duration": meta.get("duration"),
         "chapters": [{"title": str(c.get("title", "")), "start": float(c.get("start", 0))}
                      for c in meta.get("chapters", [])],

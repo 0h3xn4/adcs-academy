@@ -1,4 +1,4 @@
-"""Lecture scripts as text files (``lectures/mNN/LN_<slug>.script.md``).
+"""Lecture scripts as text files (``lectures/mNN/LN_<slug>.script.md``; ``h01``: the hardware series).
 
 The narration of a lecture lives in one readable file, not inside the
 animation code. The same file feeds the video renderer, the recording page
@@ -68,7 +68,7 @@ def load_script(path) -> Script:
 
         def bad(why):
             return ValueError(f"{path}:{no}: {why}: {line[:60]!r}")
-        if m := re.fullmatch(r"# (m\d\d\.L\d) (.+)", line):
+        if m := re.fullmatch(r"# ([mh]\d\d\.L\d) (.+)", line):
             head = m.groups()
         elif line.startswith("## "):
             parts = [p.strip() for p in line[3:].split("|", 1)]

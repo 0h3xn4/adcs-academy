@@ -42,6 +42,10 @@ controller holds the drone level. Horizontal drift is limited by the tether
    retailer listing in `hardware/sourcing-germany.md` gives MSP v2 and
    0.08–2 m; check them). Below the minimum range there is no valid
    reading, so plan the last centimetres of the landing without it.
+   The far end depends on the floor: for the VL53L0X, the data sheet
+   (ST DS11555, Table 12) gives at least 1.2 m on a white target indoors,
+   but only 0.7 m on a dark grey one. Use a light surface with some
+   pattern on it, and test the range by hand at 1.2 m before you fly.
 2. Correct for tilt with your Module 6 attitude estimate:
    $h = d\cos\phi\cos\theta$ (roll $\phi$, pitch $\theta$; flat floor,
    sensor along the body 3-axis). The factor is the element $A_{33}$ of the
@@ -54,6 +58,9 @@ controller holds the drone level. Horizontal drift is limited by the tether
 **Accept:** range noise standard deviation measured and written down; the
 filter's vertical speed has no visible lag against a numerical derivative
 of the range at hand-motion speeds; tilt correction verified at 20 deg.
+(The VL53L0X sees a cone of about 25 deg, not a thin beam, so the raw range
+can grow less than $1/(\cos\phi\cos\theta)$. If it does, use what you
+measured and write it down.)
 
 ### Stage 2 — Software-in-the-loop (PC)
 

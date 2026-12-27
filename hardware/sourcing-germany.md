@@ -13,6 +13,13 @@ Flywoo GOKU AIO were read directly (ArduPilot board README and pin-out).
 order.** Prices include 19 % VAT, without shipping. Where a shop showed a
 net price only, the gross value was calculated (× 1.19).
 
+**Second look, 26 Dec 2026.** These pages were read as text copies, not in a
+browser: flight controller, motors, both radios, batteries, flow sensor.
+Three things changed the advice: the flight controller page opens on the
+version **without** a receiver, both EU-LBT radios were sold out at
+n-factory, and Matek marks the flow sensor as end of life (points 1, 4
+and 9 below).
+
 ## Drone
 
 | Part | Shop | Product | € | Alternative |
@@ -86,8 +93,11 @@ Without the multimeter: ≈ 353. The previous 5-inch kit cost about
 
 ## Before you order: check these points
 
-1. **IMU version.** The GOKU AIO exists with an MPU6000 and with an
-   ICM-42688-P. Buy the **ICM42688** version.
+1. **IMU version and receiver.** The GOKU AIO exists with an MPU6000 and with
+   an ICM-42688-P. Buy the **ICM42688** version. The shop page has a second
+   choice, with or without the ELRS receiver, and opened on "without"
+   (59.95) on 26 Dec 2026. Choose **with ELRS**: without a receiver the
+   kill switch cannot work.
 2. **5 V for the flow sensor.** The Matek 3901-L0X needs 4.5–5.5 V at
    about 40 mA. Check on the GOKU pin-out that a 5 V pad can supply it
    on 1S.
@@ -97,6 +107,8 @@ Without the multimeter: ≈ 353. The previous 5-inch kit cost about
 4. **ELRS domain.** Flash the AIO's ELRS receiver to the EU domain
    (`EU_CE_2400`, LBT) with the ExpressLRS Configurator. Radio and
    receiver must use the same domain and the same ELRS major version.
+   Both radios in the table were sold out at n-factory on 26 Dec 2026. If
+   you buy another one, it must say EU-LBT.
 5. **SWD.** No SWD pads are documented on the GOKU (top side). Plan to
    flash over USB DFU (hold the boot button while you plug in USB).
 6. **Magnetometer chip.** Old GY-271 boards carry an HMC5883L, new ones a
@@ -105,6 +117,11 @@ Without the multimeter: ≈ 353. The previous 5-inch kit cost about
    that they fit the radio, or use flat-top unprotected cells with care.
 8. **LiHV.** The LAVA II packs are LiHV (4.35 V per cell). Charge them
    only with a charger that supports LiHV.
+9. **The flow sensor is end of life.** Matek marks the 3901-L0X as "EOL" and
+   names no successor. On 26 Dec 2026 premium-modellbau.de still had it in
+   stock (42.90). The Module 9 lab uses only its range output. If you plan
+   to go as far as Modules 9 and 10, buy it early. The course has not
+   tested another sensor.
 
 ## Rules in Germany (check the sources yourself)
 
@@ -114,8 +131,8 @@ Without the multimeter: ≈ 353. The previous 5-inch kit cost about
   no camera, so registration should not be needed. If you add a camera,
   register. [LBA](https://www.lba.de/DE/Drohnen/UAS_Betreiberregistrierung/UAS_Betreiberregistrierung_node.html)
 - **Pilot competency:** privately built drones under 250 g may fly in
-  subcategory A1; check whether a competency proof is needed for your
-  case. [LBA](https://www.lba.de/DE/Drohnen/Fernpiloten/Anforderungen_Fernpiloten_node.html),
+  subcategory A1 if they cannot fly faster than 19 m/s; check whether a
+  competency proof is needed for your case. [LBA](https://www.lba.de/DE/Drohnen/Fernpiloten/Anforderungen_Fernpiloten_node.html),
   [EASA FAQ](https://www.easa.europa.eu/en/the-agency/faqs/i-build-my-own-drones-privately-built-open-category)
 - **Liability insurance is mandatory** for every drone in Germany
   (§ 43 LuftVG), also under 250 g; carry the proof.

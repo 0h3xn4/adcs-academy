@@ -1,6 +1,7 @@
 # Lectures (video)
 
-One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene. The
+One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene.
+`lectures/h01/` is the hardware series, one video per drone lab. The
 standard for content, length and style is `pipeline/LECTURE_BRIEF.md`.
 
 Every lecture has a script file and is built on `gnclab/lecture_kit.py`, which

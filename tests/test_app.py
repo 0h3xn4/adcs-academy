@@ -359,7 +359,7 @@ def lecture_root(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x"])
+@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x", "h01.L10", "h02.L1"])
 def test_lecture_ids_are_checked(bad):
     with pytest.raises(lectures.UnknownLecture):
         lectures.check_id(bad)
@@ -367,8 +367,20 @@ def test_lecture_ids_are_checked(bad):
 
 def test_lecture_listing(lecture_root):
     mods = lectures.listing()
-    assert [l["id"] for m in mods for l in m["lectures"]] == [l.id for l in content.all_lessons()]
+    assert [l["id"] for m in mods[:-1] for l in m["lectures"]] == [l.id for l in content.all_lessons()]
     assert not any(l["downloaded"] for m in mods for l in m["lectures"])
+
+
+def test_hardware_videos_have_the_titles_of_their_scripts(lecture_root):
+    """The hardware series (h01) has no lessons: its titles are in the app, and the scripts are the reference."""
+    from gnclab.lecture_script import load_script
+    scripts = sorted((Path(__file__).resolve().parents[1] / "lectures" / "h01").glob("L*.script.md"))
+    titles = {s.lecture_id: s.title for s in map(load_script, scripts)}
+    group = lectures.listing()[-1]
+    assert group["id"] == "h01" and {l["id"]: l["title"] for l in group["lectures"]} == titles
+    assert lectures.check_id("h01.L9") == "h01.L9"
+    # every video belongs to the drone work of one module
+    assert [v["id"] for m in content.MODULES for v in lectures.drone_videos(m)] == sorted(titles)
 
 
 def test_lecture_details_show_no_narration(lecture_root):
@@ -802,9 +814,9 @@ def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
     assert prefs.save({"zoom": 1.25})["zoom"] == 1.25
     assert prefs.load()["zoom"] == 1.25
     saved = prefs.save({"last": {"kind": "lesson", "id": "m01.L3", "file": "code"},
-                        "lecture_positions": {"m02.L1": 61.7}, "lectures_watched": ["m01.L2", "m01.L1", "m01.L2"]})
+                        "lecture_positions": {"m02.L1": 61.7, "h01.L3": 5}, "lectures_watched": ["m01.L2", "m01.L1", "m01.L2"]})
     assert saved["last"] == {"kind": "lesson", "id": "m01.L3", "file": "code"}
-    assert saved["lecture_positions"] == {"m02.L1": 61} and saved["lectures_watched"] == ["m01.L1", "m01.L2"]
+    assert saved["lecture_positions"] == {"m02.L1": 61, "h01.L3": 5} and saved["lectures_watched"] == ["m01.L1", "m01.L2"]
     saved = prefs.save({"panel_h": 0.6123, "tree_w": 300.4, "help_w": None})
     assert (saved["panel_h"], saved["tree_w"], saved["help_w"]) == (0.612, 300.0, None)
     bads = ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None,
@@ -1080,6 +1092,26 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
     assert "watched" not in page.inner_text("#tree .tree-lesson[data-id='m01.L3']")
     assert page.get_attribute("#tree .tree-lesson[data-id='m01.L1']", "aria-current") == "location"
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
+    page.close()
+
+
+@ui
+def test_the_hardware_videos_have_their_own_group(browser, app_server):
+    """The nine drone videos belong to no lesson: a group in the Lectures tab, and a link in the module's More list."""
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": ["h01.L1"], "last": None})
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/lectures/h01.*", lambda r: r.fulfill(status=502, body="{}"))  # offline here
+    assert not page.locator("#tree [data-id=h01]").count()                  # Home shows modules only
+    page.click("#tab-lectures")
+    page.click("#tree .tree-mod[data-id=h01]")
+    assert "1/9 watched" in page.inner_text("#tree .tree-mod[data-id=h01]")
+    page.click("#tree .tree-lesson[data-id='h01.L3']")
+    page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('h01.L3')")
+    page.wait_for_selector("#tree .tree-lesson[data-id='h01.L3'][aria-current=location]")
+    page.click("#tab-home")
+    assert "h01.L3" in page.inner_text("#continue")
     _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
     page.close()
 

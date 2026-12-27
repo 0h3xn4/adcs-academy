@@ -12,7 +12,7 @@ from gnclab import narration
 from gnclab.lecture_script import Block, load_script
 from gnclab.paths import repo_root
 
-SCRIPTS = sorted((repo_root() / "lectures").glob("m[0-9][0-9]/L*.script.md"))
+SCRIPTS = sorted((repo_root() / "lectures").glob("[mh][0-9][0-9]/L*.script.md"))
 ids = [f"{p.parent.name}.{p.name.split('_')[0]}" for p in SCRIPTS]
 DRAFTS = sorted((repo_root() / "lectures" / "drafts").glob("*.script.md"))     # scripts without scenes yet
 all_ids = ids + [p.name.split("_")[0] + " draft" for p in DRAFTS]
@@ -53,7 +53,7 @@ def _in_loops(method):
 
 
 def _cues(method, helpers):
-    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...) and self.lines(...) with a literal phrase,
+    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...), self.lines(...) and self.steps(...) with a literal phrase,
     also through a helper method or a loop."""
     yield from _in_loops(method)
     for c in ast.walk(method):
@@ -67,7 +67,7 @@ def _cues(method, helpers):
             nth = next((k.value.value for k in c.keywords if k.arg == "nth" and isinstance(k.value, ast.Constant)), 1)
             yield c.args[0].value, nth, c.lineno
         # self.rows(t, [("cue", words, colour), ...]): one cue per line of text
-        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("rows", "lines") and len(c.args) > 1:
+        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("rows", "lines", "steps") and len(c.args) > 1:
             for x in getattr(c.args[1], "elts", []):
                 if getattr(x, "elts", None) and isinstance(x.elts[0], ast.Constant):
                     yield x.elts[0].value, 1, x.lineno
@@ -151,7 +151,7 @@ def test_script_is_plain_speech(path):
     assert not bad
 
 
-@pytest.mark.parametrize("path", SCRIPTS, ids=ids)
+@pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)
 def test_claims_table_lists_every_source_of_the_script(path):
     table = path.with_name(path.name.replace(".script.md", ".sources.md")).read_text(encoding="utf-8")
     missing = [b.id for b in load_script(path).blocks if b.cite and f"| {b.id} |" not in table]

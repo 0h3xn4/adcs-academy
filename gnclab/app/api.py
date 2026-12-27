@@ -12,6 +12,7 @@ import re
 import sys
 
 from gnclab import __version__, content, goal, state, why
+from gnclab.app import lectures
 from gnclab.content import UnknownId
 from gnclab.paths import repo_root
 from gnclab.progress import lesson_done, lesson_mark, lesson_status, next_steps
@@ -59,6 +60,7 @@ def overview() -> dict:
             "project": mod.project,
             "hardware": mod.hardware if mod.hardware.endswith(".md") else None,
             "hardware_note": mod.hardware if mod.hardware and not mod.hardware.endswith(".md") else None,
+            "drone_videos": lectures.drone_videos(mod.id),
             "lessons": lessons,
             "exam": {"passed": state.exam_passed(st, mod.id),
                      "best": max((e["score"] for e in exams), default=None),
