@@ -22,6 +22,7 @@ import importlib.util
 import os
 import shlex
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -96,8 +97,65 @@ def _platform_flags(flags: list[str]) -> list[str]:
     return [f for f in flags if not (WINDOWS and f == "-fPIC")]
 
 
+# One compile or link of a course file takes seconds; the first zig run on a
+# computer also builds zig's cache (about a minute on a slow Windows
+# computer). A compiler that gives no answer in this time hangs: gnclab stops
+# it with all its child processes and tries once more. GNCLAB_CC_TIMEOUT
+# (seconds) changes the limit.
+TIMEOUT_S = 240.0
+TRIES = 2
+
+
+def _timeout() -> float:
+    try:
+        return float(os.environ.get("GNCLAB_CC_TIMEOUT", "")) or TIMEOUT_S
+    except ValueError:
+        return TIMEOUT_S
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Stop ``proc`` and every process it started (zig cc starts clang and lld)."""
+    if WINDOWS:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)  # the process group of start_new_session
+        except (ProcessLookupError, PermissionError):
+            pass
+    proc.kill()
+
+
+def _run_once(cmd: list[str], timeout: float) -> subprocess.CompletedProcess:
+    group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS
+             else {"start_new_session": True})
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                          encoding="utf-8", errors="replace", **group) as proc:
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_tree(proc)
+            try:
+                proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:  # a child still holds the pipes
+                pass
+            raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
+
 def _run(cmd: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    """Run ``cmd`` with a time limit; after a hang, try once more."""
+    timeout = _timeout()
+    for _ in range(TRIES):
+        try:
+            return _run_once(cmd, timeout)
+        except subprocess.TimeoutExpired:
+            continue
+    tool = " ".join(Path(c).name if i == 0 else c for i, c in enumerate(cmd[:4]))
+    return subprocess.CompletedProcess(
+        cmd, 124, "",
+        f"error: '{tool}' gave no answer in {timeout:g} s ({TRIES} tries) and was stopped. "
+        "Run the check again. If it hangs again, set GNCLAB_CC to another compiler, "
+        "or GNCLAB_CC_TIMEOUT to more seconds on a slow computer.")
 
 
 @dataclass

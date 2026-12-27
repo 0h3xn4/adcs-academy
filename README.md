@@ -313,7 +313,9 @@ everything for the lessons, graders and notebooks. Two parts are extra:
   `gcc` alone misses `math.h` on Ubuntu 26.04 in WSL). On native Windows,
   nothing: pip installs `zig cc` (package `ziglang`, about 100 MB) with
   gnclab. gnclab looks for `gcc`, `clang`, `cc`, then `zig cc`; set
-  `GNCLAB_CC` to choose one, for example `GNCLAB_CC=clang`.
+  `GNCLAB_CC` to choose one, for example `GNCLAB_CC=clang`. A compiler
+  that gives no answer for 240 s is stopped and started once more; set
+  `GNCLAB_CC_TIMEOUT` (seconds) to change that limit.
 - **Basilisk** (Module 1 project; optional in Module 2): install it with
   `pip install bsk`, in the same virtual environment. bsk pins some
   packages, so pip changes a few versions (for example numpy, matplotlib,
