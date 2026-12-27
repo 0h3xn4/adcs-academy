@@ -2,12 +2,12 @@
 
 Choose **one** way. You can change later: the course is the same.
 
-| Way | For | You need | Download |
-| --- | --- | --- | --- |
-| [A. Desktop app](#a-desktop-app-windows-or-linux) | most people | Windows 10/11 or Linux (64-bit Intel or AMD) | about 200 MB (Windows) or 420 MB (Linux) |
-| [B. Phone app](#b-phone-app-android) | learning on the go | Android 7 or newer | about 1.5 GB, all videos inside |
-| [C. Python and git](#c-python-and-git) | people who like the terminal; the drone labs | Windows or Linux, Python 3.11.5 or newer, git | about 1 GB of packages |
-| [D. Printable textbook](#d-printable-textbook) | reading on paper | a PDF reader | about 7 MB |
+| Way | Choose it if | Size |
+| --- | --- | --- |
+| [A. Desktop app](#a-desktop-app-windows-or-linux) | you have Windows 10/11 or Linux. **Best for most people.** | 200 MB (Windows), 420 MB (Linux) |
+| [B. Phone app](#b-phone-app-android) | you have Android 7 or newer | 1.5 GB, all videos inside |
+| [C. Python and git](#c-python-and-git) | you like the terminal, or want to build the drone | about 1 GB |
+| [D. Printable textbook](#d-printable-textbook) | you want to read on paper | 7 MB |
 
 There is no version for macOS or iPhone. You can still read the
 [lessons](../lessons/README.md) on GitHub and watch the videos.
@@ -22,11 +22,11 @@ You need no terminal and no git.
 1. Open the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest).
    Scroll down to **Assets** and download one file:
 
-   | Your computer | File |
+   | Your computer | File that ends in |
    | --- | --- |
-   | Windows | `gnclab_<version>_x64-setup.exe` |
-   | Ubuntu, Debian | `gnclab_<version>_amd64.deb` |
-   | Other Linux | `gnclab_<version>_amd64.AppImage` |
+   | Windows | `-setup.exe` |
+   | Ubuntu, Debian | `.deb` |
+   | Other Linux | `.AppImage` |
 
 2. Install it.
    - **Windows:** run the file. Windows says "Windows protected your PC",
