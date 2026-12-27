@@ -139,7 +139,8 @@ def run_grader(grader: Path, root: Path, timeout: float,
                 filter(None, [str(root), env.get("PYTHONPATH")]))
             cmd = [sys.executable, "-m", "pytest", *selection,
                    "-q", "-p", "gnclab.pytest_plugin", "-p", "no:cacheprovider",
-                   "--rootdir", str(root), "-c", os.devnull, "--tb=no",
+                   "--rootdir", str(root), "--confcutdir", str(root),
+                   "-c", os.devnull, "--tb=no",
                    "--no-header"]
             remaining = max(deadline - time.monotonic(), 0.01)
             try:
