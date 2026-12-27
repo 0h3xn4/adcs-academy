@@ -19,7 +19,7 @@ There is no version for macOS or iPhone. You can still read the
 Everything is inside: Python, the notebooks, the C compiler and the course.
 You need no terminal and no git.
 
-1. Open the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest).
+1. Open the [latest release](https://github.com/0h3xn4/adcs-academy/releases/latest).
    Scroll down to **Assets** and download one file:
 
    | Your computer | File that ends in |
@@ -52,7 +52,7 @@ ADCS Academy is the whole course as an offline app: lessons, videos,
 practice, code exercises and exams. Only the drone work needs a computer.
 
 1. On the phone, open the
-   [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest).
+   [latest release](https://github.com/0h3xn4/adcs-academy/releases/latest).
    Under **Assets**, download `ADCS-Academy.apk`. It is about 1.5 GB, so use
    Wi-Fi. The phone needs free space for the file and for the installed app.
 2. Open the file. Android asks if your browser or file manager may install
@@ -105,8 +105,8 @@ About one hour from nothing to your first green check.
 ### Step 2: get the course
 
 ```bash
-git clone https://github.com/0h3xn4/adcs-gnc-self-study.git
-cd adcs-gnc-self-study
+git clone https://github.com/0h3xn4/adcs-academy.git
+cd adcs-academy
 git config --global user.name "Your Name"         # once per computer
 git config --global user.email "you@example.com"  # once per computer
 ```
@@ -167,7 +167,7 @@ All commands: [commands.md](commands.md).
 
 All lessons as a book, with figures, exercises and a contents list. It is
 ready to print on A4. Download it from the
-[latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest):
+[latest release](https://github.com/0h3xn4/adcs-academy/releases/latest):
 
 - `ADCS-GNC-Textbook.pdf`: the book.
 - `ADCS-GNC-Textbook-Answers.pdf`: the answers, in a separate file so that
@@ -253,5 +253,5 @@ gnclab lessons
 | `math.h: No such file or directory` in Module 10 | `sudo apt install build-essential` |
 | No browser opens (WSL, remote computer) | Copy the address that `gnclab app` prints (`http://localhost:...`) into your browser. |
 
-Something else? [Open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+Something else? [Open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose)
 and paste the message that you see.

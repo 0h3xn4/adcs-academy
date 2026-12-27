@@ -8,6 +8,6 @@ The videos and subtitles in this folder are licensed under
 In short: you may share them, unchanged and not for money, if you name the
 author and the source.
 
-**Credit:** ADCS Academy, <https://github.com/0h3xn4/adcs-gnc-self-study>
+**Credit:** ADCS Academy, <https://github.com/0h3xn4/adcs-academy>
 
 The MIT License of this repository (`LICENSE`) does not apply to this folder.

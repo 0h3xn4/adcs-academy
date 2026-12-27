@@ -60,7 +60,7 @@ The hard rules above always win: no tutoring, no spoilers, never write to
 
 Repository facts:
 
-- GitHub: `0h3xn4/adcs-gnc-self-study`. Default branch: `main`.
+- GitHub: `0h3xn4/adcs-academy`. Default branch: `main`.
 - Install/build: `pip install -e ".[test]" -c constraints.txt` (tested
   versions; update them with the command in the `constraints.txt` header).
   Lectures: `pip install -e ".[lectures]"`.
@@ -94,10 +94,10 @@ Rules:
 - `gh pr` and `gh issue` do not work here because the GitHub proxy blocks
   GraphQL. Use the built-in GitHub tools or REST through `gh api`. Write
   each call with the path first and the method after it:
-  - open PR: `gh api repos/0h3xn4/adcs-gnc-self-study/pulls -f title=... -f head=<branch> -f base=main -f body=...`
-  - checks: `gh api repos/0h3xn4/adcs-gnc-self-study/commits/<sha>/check-runs`
-  - CI logs: `gh api repos/0h3xn4/adcs-gnc-self-study/actions/runs/<id>/jobs`
-  - merge: `gh api repos/0h3xn4/adcs-gnc-self-study/pulls/<n>/merge -X PUT -f merge_method=squash`
+  - open PR: `gh api repos/0h3xn4/adcs-academy/pulls -f title=... -f head=<branch> -f base=main -f body=...`
+  - checks: `gh api repos/0h3xn4/adcs-academy/commits/<sha>/check-runs`
+  - CI logs: `gh api repos/0h3xn4/adcs-academy/actions/runs/<id>/jobs`
+  - merge: `gh api repos/0h3xn4/adcs-academy/pulls/<n>/merge -X PUT -f merge_method=squash`
 - When all checks pass, merge the PR yourself with a squash merge. Then
   check out `main` and pull. Do not delete branches: the proxy blocks
   that, and GitHub deletes them after the merge.
@@ -137,9 +137,9 @@ Steps:
 - Open a release PR named "chore(release): <version>". In it, update both
   version files and add a `CHANGELOG.md` entry. Merge it when CI passes.
 - After the merge, check the `release` workflow run on the merge commit
-  (`gh api "repos/0h3xn4/adcs-gnc-self-study/actions/runs?head_sha=<sha>"`)
+  (`gh api "repos/0h3xn4/adcs-academy/actions/runs?head_sha=<sha>"`)
   and that the tag exists
-  (`gh api repos/0h3xn4/adcs-gnc-self-study/git/ref/tags/vX.Y.Z`). Put the
+  (`gh api repos/0h3xn4/adcs-academy/git/ref/tags/vX.Y.Z`). Put the
   release link in the final report. Never run `git push` with a tag and do
   not call the release API yourself. If the run failed, read its log, fix
   the cause in a PR, and ask the owner to run the workflow by hand

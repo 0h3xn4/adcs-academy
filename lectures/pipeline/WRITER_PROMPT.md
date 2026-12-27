@@ -1,5 +1,5 @@
 You write one narrated video lecture for the gnclab course: Module {MOD}, Lesson {LES} ({TITLE}).
-Lesson Markdown: /home/user/adcs-gnc-self-study/lessons/m{MM}/{STEM}.md
+Lesson Markdown: /home/user/adcs-academy/lessons/m{MM}/{STEM}.md
 
 Read first, in full:
 1. lectures/pipeline/LECTURE_BRIEF.md: the standard. It overrides older notes.

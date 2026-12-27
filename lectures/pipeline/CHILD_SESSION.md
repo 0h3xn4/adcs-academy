@@ -8,7 +8,7 @@ never write to `progress/`; never put the learner's e-mail anywhere).
 
 ## 1. Setup (once, about 20 min)
 
-1. The repository must be at `/home/user/adcs-gnc-self-study` (all prompts
+1. The repository must be at `/home/user/adcs-academy` (all prompts
    use this path). If your checkout is elsewhere, make a symlink.
 2. Attach the private book repo: call `add_repo` with owner `0h3xn4`, repo
    `gnclab-sources`, access read. Clone it to `/home/user/gnclab-sources`.

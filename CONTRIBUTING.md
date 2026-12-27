@@ -4,7 +4,7 @@ Thank you for your help. Small reports are welcome too.
 
 ## Report a mistake or ask something
 
-[Open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+[Open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose)
 and choose a form. Name the lesson or the check, for example `m03.L2`. You do
 not need to know git for this.
 

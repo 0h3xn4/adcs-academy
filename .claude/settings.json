@@ -15,12 +15,12 @@
       "Bash(git checkout *)",
       "Bash(git push -u origin *)",
       "Bash(git push origin *)",
-      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/pulls*)",
-      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/commits/*)",
-      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/actions/*)",
-      "Bash(gh api \"repos/0h3xn4/adcs-gnc-self-study/actions/*)",
-      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/releases*)",
-      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/tags*)"
+      "Bash(gh api repos/0h3xn4/adcs-academy/pulls*)",
+      "Bash(gh api repos/0h3xn4/adcs-academy/commits/*)",
+      "Bash(gh api repos/0h3xn4/adcs-academy/actions/*)",
+      "Bash(gh api \"repos/0h3xn4/adcs-academy/actions/*)",
+      "Bash(gh api repos/0h3xn4/adcs-academy/releases*)",
+      "Bash(gh api repos/0h3xn4/adcs-academy/tags*)"
     ],
     "deny": [
       "Bash(git push --force*)",

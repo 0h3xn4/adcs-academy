@@ -22,8 +22,8 @@ The videos are 1.5 GB. If your disk or your internet connection is small, use
 these commands in place of `git clone`:
 
 ```bash
-git clone --filter=blob:none --no-checkout https://github.com/0h3xn4/adcs-gnc-self-study.git
-cd adcs-gnc-self-study
+git clone --filter=blob:none --no-checkout https://github.com/0h3xn4/adcs-academy.git
+cd adcs-academy
 git sparse-checkout set --no-cone "/*" "!/videos/*.mp4"
 git checkout main
 ```
@@ -118,7 +118,7 @@ in `workspace/` and your notebooks stay.
 Tell git once where the course comes from:
 
 ```bash
-git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git
+git remote add upstream https://github.com/0h3xn4/adcs-academy.git
 ```
 
 Then [save your work](getting-started.md#update-the-course) and get the new

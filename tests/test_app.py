@@ -413,7 +413,7 @@ def test_lecture_details(lecture_root):
     # the videos of this version of the program, not of a later one with other chapter times
     from gnclab import __version__
     assert d["video"] == d["remote_video"]
-    assert d["video"].endswith(f"/adcs-gnc-self-study/raw/v{__version__}/videos/m01-L1.mp4")
+    assert d["video"].endswith(f"/adcs-academy/raw/v{__version__}/videos/m01-L1.mp4")
     assert not d["downloaded"] and not d["in_clone"]
     # cached: no second fetch; offline later: the cached copy still works
     lectures.details("m01.L1", "/x/", fetch=gh)

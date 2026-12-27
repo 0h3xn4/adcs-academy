@@ -2,8 +2,8 @@
 
 # gnclab: learn how spacecraft find their way
 
-[![latest release](https://img.shields.io/github/v/release/0h3xn4/adcs-gnc-self-study?label=release)](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
-[![tool tests](https://github.com/0h3xn4/adcs-gnc-self-study/actions/workflows/tool-tests.yml/badge.svg?branch=main)](https://github.com/0h3xn4/adcs-gnc-self-study/actions/workflows/tool-tests.yml)
+[![latest release](https://img.shields.io/github/v/release/0h3xn4/adcs-academy?label=release)](https://github.com/0h3xn4/adcs-academy/releases/latest)
+[![tool tests](https://github.com/0h3xn4/adcs-academy/actions/workflows/tool-tests.yml/badge.svg?branch=main)](https://github.com/0h3xn4/adcs-academy/actions/workflows/tool-tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 How does a satellite know where it points, and how does it turn? How does a
@@ -25,7 +25,7 @@ The subject has two names that you will see everywhere:
 | **A Windows or Linux computer** | [Install the desktop app](docs/getting-started.md#a-desktop-app-windows-or-linux). One installer, no terminal. **Best choice for most people.** |
 | **An Android phone** | [Install ADCS Academy](docs/getting-started.md#b-phone-app-android). The course as an offline app. |
 | **Python and git on your computer** | [Set it up yourself](docs/getting-started.md#c-python-and-git). Best for the drone labs. |
-| **Only five minutes** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-gnc-self-study/raw/main/videos/m01-L1.mp4). |
+| **Only five minutes** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L1.mp4). |
 
 Not sure if the course is for you? Read
 [what you should know before](#what-you-should-know-before) and the
@@ -106,8 +106,8 @@ Every technical statement cites a published source that was read for it
 | build the drone | [Drone labs](labs/README.md) |
 | get an answer to a common question | [Common questions](docs/faq.md) |
 | see what changed | [Changelog](CHANGELOG.md) |
-| report a mistake or ask something | [Open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose) |
-| help to improve the course | [Contributing](https://github.com/0h3xn4/adcs-gnc-self-study/blob/main/CONTRIBUTING.md) |
+| report a mistake or ask something | [Open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose) |
+| help to improve the course | [Contributing](https://github.com/0h3xn4/adcs-academy/blob/main/CONTRIBUTING.md) |
 
 The full list of pages is in [docs/](docs/README.md).
 
@@ -150,7 +150,7 @@ on this page. If you use git, you work in the first group.
 | `notebooks/` | your copies of the lessons to run and edit; made by `gnclab lessons` |
 | [`projects/`](projects/README.md) | the module projects |
 | [`labs/`](labs/README.md), [`hardware/`](hardware/README.md) | the drone labs, and the parts to buy |
-| [`videos/`](https://github.com/0h3xn4/adcs-gnc-self-study/tree/main/videos) | all lecture videos, with subtitles |
+| [`videos/`](https://github.com/0h3xn4/adcs-academy/tree/main/videos) | all lecture videos, with subtitles |
 | [`docs/`](docs/README.md) | guides and reference pages |
 | `progress/` | your results; they stay on your computer |
 | **⚠ Contain answers: do not open them while you learn** | |
@@ -160,9 +160,9 @@ on this page. If you use git, you work in the first group.
 | `lectures/`, `desktop/` | how the videos and the desktop app are made |
 | `archive/` | the old course from before gnclab; not used any more |
 
-You will see three names. **gnclab** is the course and its program. **ADCS
-Academy** is the same course as an Android app. **adcs-gnc-self-study** is
-the name of this repository.
+You will see two names. **gnclab** is the course and its program. **ADCS
+Academy** is the same course as an Android app, and this repository is named
+after it (until December 2026 it was `adcs-gnc-self-study`; old links still work).
 
 ## License
 

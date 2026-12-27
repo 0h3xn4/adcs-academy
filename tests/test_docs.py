@@ -7,18 +7,21 @@ dead link or a missing lesson there stops them.
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from gnclab.app.lectures import HARDWARE_VIDEOS
+from gnclab.app.updates import REPO
+from gnclab.book.cover import URL
 from gnclab.content import MODULES
 from gnclab.course import course_files
 from gnclab.paths import repo_root
 
 ROOT = repo_root()
 SKIP_DIRS = {".venv", "build", "node_modules", "notebooks", "workspace", "progress"}
-MEDIA = "https://github.com/0h3xn4/adcs-gnc-self-study/raw/main/videos/"
+MEDIA = f"https://github.com/{REPO}/raw/main/videos/"
 
 
 def _pages() -> list[Path]:
@@ -145,3 +148,15 @@ def test_front_page_numbers_match_the_course():
                  f"{len(MODULES)} portfolio projects", f"{questions} interview questions",
                  f"about {weeks} weeks"):
         assert part in text, part
+
+
+def test_no_file_uses_the_old_address_of_the_repository():
+    """Renamed in December 2026. GitHub forwards the old address only until
+    somebody creates a repository with the old name."""
+    old = "0h3xn4/" + "adcs-gnc-self-study"
+    files = subprocess.run(["git", "ls-files", "-z", "--", ".", ":!videos/*.mp4"], cwd=ROOT, capture_output=True, check=True)
+    names = [n for n in files.stdout.decode().split("\0") if n]
+    assert names
+    bad = [n for n in names if (ROOT / n).is_file() and old.encode() in (ROOT / n).read_bytes()]
+    assert not bad, bad
+    assert URL == f"github.com/{REPO}"

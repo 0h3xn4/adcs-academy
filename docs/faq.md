@@ -91,5 +91,5 @@ See [start again from zero](setup-details.md#start-again-from-zero).
 See [when something does not work](getting-started.md#when-something-does-not-work).
 
 **I found a mistake in the course.**
-Please [open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new/choose)
+Please [open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose)
 and name the lesson. You need a free GitHub account for that.
