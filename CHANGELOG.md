@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.0] - 2026-12-27
+
+Learn NASA's flight software framework cFS with your own code (owner,
+2026-12-27).
+
+### Added
+
+- **New drone lab: [your filter as an app on NASA's core Flight
+  System](labs/m10_cfs_flight_computer.md).** Your C filter from Module 10 runs
+  on the real cFS 7.0.1. You send commands, change gains while it runs, set
+  limits, and make it survive a restart. Stages 1 to 5 work without a drone: a
+  simulated one is included. Stage 6 uses the real drone with the props off.
+- `labs/cfs/lab.py`: downloads and builds cFS, plays the drone, is a small
+  ground station, and tests your work stage by stage. It needs Linux or WSL.
+- The lab recommends cFS Basecamp, a free learning kit, as an extra.
+- cFS words in the glossary, and the sources of the lab in the list of sources.
+- A check on GitHub builds the lab with the real cFS when it changes, and once
+  a month.
+
 ## [0.30.0] - 2026-12-27
 
 The program, its commands, its folders and the apps have one name: ADCS
