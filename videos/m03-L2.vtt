@@ -1,0 +1,1342 @@
+WEBVTT
+
+00:00:00.040 --> 00:00:02.280
+Imagine that a friend works in a control centre.
+
+00:00:02.998 --> 00:00:06.518
+You call them, and you ask where their satellite is right now.
+
+00:00:07.300 --> 00:00:09.698
+They look at the screen, and they read out six numbers.
+
+00:00:10.358 --> 00:00:12.798
+Three for the position, and three for the velocity.
+
+00:00:13.368 --> 00:00:14.509
+You write everything down.
+
+00:00:15.028 --> 00:00:18.009
+And when you're done, all six numbers are already wrong.
+
+00:00:18.640 --> 00:00:19.380
+Of course they are.
+
+00:00:20.200 --> 00:00:24.440
+A satellite in a low orbit flies more than seven kilometres every second.
+
+00:00:25.344 --> 00:00:29.054
+In the time that you need to write down one line, it's somewhere else,
+
+00:00:29.474 --> 00:00:31.254
+and it flies in another direction.
+
+00:00:31.833 --> 00:00:33.289
+But there's another way.
+
+00:00:34.073 --> 00:00:37.953
+In Vallado's book, there's a data set from the American military for
+
+00:00:37.953 --> 00:00:38.873
+a real satellite.
+
+00:00:39.450 --> 00:00:42.910
+It has two lines, and most of it is about the orbit.
+
+00:00:43.342 --> 00:00:46.542
+Anybody can download such data, and use it later.
+
+00:00:47.533 --> 00:00:51.093
+So it has to say something about the orbit that doesn't change all the time.
+
+00:00:51.857 --> 00:00:54.297
+What could you say about an orbit that stays true,
+
+00:00:54.837 --> 00:00:56.937
+although the satellite never stops moving?
+
+00:00:59.942 --> 00:01:02.462
+You already know a part of the answer.
+
+00:01:03.233 --> 00:01:06.800
+In the last lecture, we found three things that never change.
+
+00:01:07.443 --> 00:01:09.621
+The vector h, which gives the plane.
+
+00:01:10.293 --> 00:01:13.693
+The eccentricity vector, which points to the lowest point.
+
+00:01:14.342 --> 00:01:16.553
+And the energy, which gives the size.
+
+00:01:17.247 --> 00:01:21.987
+In this lecture, we turn these constants into five simple numbers that describe the
+
+00:01:22.027 --> 00:01:24.987
+orbit, and a sixth one that says where the satellite is.
+
+00:01:25.817 --> 00:01:28.437
+They're called the classical orbital elements.
+
+00:01:29.267 --> 00:01:33.547
+Everybody who works with orbits uses them, and you'll see them again in every module
+
+00:01:33.567 --> 00:01:34.307
+from now on.
+
+00:01:36.440 --> 00:01:37.960
+You need three things from before.
+
+00:01:38.870 --> 00:01:41.970
+The two vectors h and e from the last lecture.
+
+00:01:42.670 --> 00:01:46.410
+The dot product, which gives you the angle between two vectors.
+
+00:01:47.048 --> 00:01:52.261
+And from Module one, the elementary rotations, one turn about one axis.
+
+00:01:54.270 --> 00:01:57.430
+By the end, you will be able to do three things.
+
+00:01:58.260 --> 00:02:00.974
+Explain each of the six elements with a picture.
+
+00:02:01.765 --> 00:02:05.074
+Compute them from position and velocity, and go back again.
+
+00:02:05.792 --> 00:02:10.054
+And say what to do with a circle, or with an orbit above the equator,
+
+00:02:10.574 --> 00:02:12.854
+where some of these numbers don't exist.
+
+00:02:14.887 --> 00:02:16.507
+Let's compare the two ways.
+
+00:02:17.137 --> 00:02:18.818
+The first one is the state.
+
+00:02:19.397 --> 00:02:22.437
+Three coordinates for the position, and three for the velocity.
+
+00:02:23.157 --> 00:02:24.680
+Together, six numbers.
+
+00:02:25.267 --> 00:02:29.815
+If you know them, you know everything, because the equation of motion does the rest.
+
+00:02:30.440 --> 00:02:31.600
+A computer loves this.
+
+00:02:32.180 --> 00:02:33.220
+But try to read it.
+
+00:02:33.810 --> 00:02:37.529
+Here is a satellite with the position minus six thousand seven hundred,
+
+00:02:37.809 --> 00:02:41.149
+one thousand three hundred, and seven thousand eight hundred kilometres.
+
+00:02:41.842 --> 00:02:44.562
+Is its orbit round, or long and thin?
+
+00:02:45.460 --> 00:02:49.023
+Does it fly over the poles, or does it stay close to the equator?
+
+00:02:50.070 --> 00:02:51.150
+You can't see it.
+
+00:02:51.890 --> 00:02:54.208
+The information is in there, but it's hidden.
+
+00:02:54.767 --> 00:02:56.116
+That's a real problem.
+
+00:02:56.857 --> 00:02:59.757
+Measurements usually give you position and velocity.
+
+00:03:00.487 --> 00:03:04.453
+But a person who has to make a decision wants to know what kind of orbit it is.
+
+00:03:05.167 --> 00:03:08.347
+Now think about how you would describe an orbit with your hands.
+
+00:03:08.990 --> 00:03:10.350
+You'd show how big it is.
+
+00:03:10.907 --> 00:03:12.832
+You'd show if it's round or long.
+
+00:03:13.417 --> 00:03:18.671
+You'd hold one hand flat and tilt it, to show how the plane lies in space.
+
+00:03:19.336 --> 00:03:22.490
+And then you'd point with a finger, and say, right now it's here.
+
+00:03:23.167 --> 00:03:25.247
+That's exactly what the six elements do.
+
+00:03:26.047 --> 00:03:28.787
+Two numbers for the size and the shape.
+
+00:03:29.582 --> 00:03:32.042
+Three angles for how the orbit lies in space.
+
+00:03:32.577 --> 00:03:34.864
+And one angle for the place of the satellite.
+
+00:03:35.420 --> 00:03:36.840
+And now comes the best part.
+
+00:03:37.240 --> 00:03:41.994
+As long as only the round Earth pulls, five of these six numbers never change.
+
+00:03:42.577 --> 00:03:43.957
+Only the last one moves.
+
+00:03:44.530 --> 00:03:48.359
+So your friend could give you five numbers, and they would still be right tomorrow.
+
+00:03:49.170 --> 00:03:51.450
+Six numbers here, and six numbers there.
+
+00:03:52.278 --> 00:03:53.978
+Is that an accident?
+
+00:03:57.073 --> 00:03:57.233
+No.
+
+00:03:57.964 --> 00:04:00.594
+It's the same information, so it needs the same number of numbers.
+
+00:04:01.184 --> 00:04:03.536
+You can always go from one to the other, and back.
+
+00:04:04.204 --> 00:04:05.304
+We'll do both today.
+
+00:04:06.370 --> 00:04:10.950
+So the state is made for the computer, and the elements are made for people.
+
+00:04:11.845 --> 00:04:13.025
+Both have six numbers.
+
+00:04:13.859 --> 00:04:17.506
+But in the elements, five stand still, and only one moves.
+
+00:04:19.580 --> 00:04:21.420
+Two of the six are old friends.
+
+00:04:22.001 --> 00:04:23.840
+The semi major axis is the size.
+
+00:04:24.611 --> 00:04:26.360
+The eccentricity is the shape.
+
+00:04:27.183 --> 00:04:30.200
+For those two, it doesn't matter how the orbit lies in space.
+
+00:04:30.853 --> 00:04:33.573
+But for the angles, we need something to measure from.
+
+00:04:34.253 --> 00:04:39.173
+If I say, turn by thirty degrees, you have to ask, thirty degrees from where?
+
+00:04:40.314 --> 00:04:43.574
+So we need a plane and a direction that everybody agrees on.
+
+00:04:44.140 --> 00:04:46.240
+For the plane, we take the equator.
+
+00:04:46.877 --> 00:04:51.480
+It cuts the Earth in the middle, and we imagine that it goes on and on into space.
+
+00:04:52.237 --> 00:04:54.977
+At a right angle to it stands the axis of the Earth.
+
+00:04:55.527 --> 00:04:57.402
+We call this the z axis.
+
+00:04:58.127 --> 00:04:59.443
+It goes through the North Pole.
+
+00:05:00.040 --> 00:05:02.960
+Now we need a direction in the plane of the equator.
+
+00:05:03.586 --> 00:05:05.880
+We could take the line to Greenwich, as on a map.
+
+00:05:06.478 --> 00:05:09.080
+But Greenwich turns with the Earth, once per day.
+
+00:05:09.920 --> 00:05:11.160
+The orbit doesn't.
+
+00:05:11.728 --> 00:05:13.880
+We need a direction that stands still.
+
+00:05:14.433 --> 00:05:17.253
+People have chosen this one for a very long time.
+
+00:05:17.943 --> 00:05:20.563
+Once a year, around the twenty first of March,
+
+00:05:20.923 --> 00:05:23.683
+the Sun crosses the equator on its way to the north.
+
+00:05:24.270 --> 00:05:25.850
+It's the first day of spring.
+
+00:05:26.541 --> 00:05:31.230
+The direction from the Earth to the Sun at that moment is called the vernal equinox.
+
+00:05:32.081 --> 00:05:33.901
+And that's our x axis.
+
+00:05:34.533 --> 00:05:39.553
+The y axis also lies in the equator, ninety degrees further to the east.
+
+00:05:40.107 --> 00:05:41.547
+Now we have a complete frame.
+
+00:05:42.105 --> 00:05:45.945
+Its origin is in the centre of the Earth, but it doesn't turn with the Earth.
+
+00:05:46.433 --> 00:05:48.671
+In this course, it's called E C I.
+
+00:05:49.543 --> 00:05:52.143
+That stands for Earth centred inertial.
+
+00:05:52.820 --> 00:05:58.140
+Strictly speaking, the axis of the Earth and the vernal equinox move a little,
+
+00:05:58.300 --> 00:05:59.000
+very slowly.
+
+00:05:59.700 --> 00:06:01.720
+We leave that for lesson four.
+
+00:06:02.560 --> 00:06:04.496
+For now, this frame stands still.
+
+00:06:05.637 --> 00:06:09.277
+So we measure from the equator, and from the vernal equinox.
+
+00:06:10.147 --> 00:06:15.567
+The z axis goes through the North Pole, the x axis points to the vernal equinox,
+
+00:06:15.987 --> 00:06:18.147
+and the frame doesn't turn with the Earth.
+
+00:06:20.133 --> 00:06:23.713
+Take a flat plate, and put it through the centre of a globe,
+
+00:06:23.853 --> 00:06:24.973
+right along the equator.
+
+00:06:25.523 --> 00:06:26.900
+This is our start position.
+
+00:06:27.534 --> 00:06:30.814
+Now we want to bring this plate into any position that we like.
+
+00:06:31.240 --> 00:06:33.460
+And for that, we need only two angles.
+
+00:06:34.020 --> 00:06:35.540
+The first angle is the tilt.
+
+00:06:36.290 --> 00:06:38.510
+We lift the plate on one side.
+
+00:06:39.420 --> 00:06:43.500
+The angle between the plate and the equator is called the inclination.
+
+00:06:44.290 --> 00:06:45.764
+Its symbol is i.
+
+00:06:46.586 --> 00:06:51.466
+With an inclination of zero, the satellite always flies above the equator.
+
+00:06:52.196 --> 00:06:54.716
+With ninety degrees, it goes over both poles.
+
+00:06:55.487 --> 00:06:57.787
+And the Space Station has about fifty two degrees.
+
+00:06:58.366 --> 00:07:02.096
+So it never gets farther north than about fifty two degrees of latitude.
+
+00:07:02.716 --> 00:07:05.195
+Can the inclination also be larger than ninety degrees?
+
+00:07:06.076 --> 00:07:06.812
+What would that mean?
+
+00:07:09.840 --> 00:07:10.560
+Yes, it can.
+
+00:07:11.090 --> 00:07:14.584
+The inclination is the angle between the z axis and the vector h.
+
+00:07:15.340 --> 00:07:18.972
+And h knows in which direction the satellite runs around.
+
+00:07:19.630 --> 00:07:23.512
+If the inclination is larger than ninety degrees, h points to the south,
+
+00:07:23.912 --> 00:07:26.552
+and the satellite flies against the rotation of the Earth.
+
+00:07:27.021 --> 00:07:28.413
+This is called retrograde.
+
+00:07:29.371 --> 00:07:32.251
+The largest possible value is one hundred eighty degrees.
+
+00:07:33.171 --> 00:07:37.091
+Then the satellite is above the equator again, but it flies backwards.
+
+00:07:37.740 --> 00:07:38.720
+Now the second angle.
+
+00:07:39.415 --> 00:07:42.015
+A tilted plate cuts the equator in a line.
+
+00:07:42.535 --> 00:07:45.655
+The satellite crosses the equator at two points on this line.
+
+00:07:46.195 --> 00:07:49.571
+Once on its way to the north, and once on its way to the south.
+
+00:07:50.200 --> 00:07:52.291
+The point where it goes north has a name.
+
+00:07:52.971 --> 00:07:54.471
+It's the ascending node.
+
+00:07:55.080 --> 00:07:59.880
+We measure the angle from the x axis to the ascending node, along the equator,
+
+00:08:00.420 --> 00:08:01.160
+to the east.
+
+00:08:01.725 --> 00:08:05.160
+It has a very long name, the right ascension of the ascending node.
+
+00:08:06.075 --> 00:08:10.033
+People say R A A N, or simply the node.
+
+00:08:10.765 --> 00:08:13.145
+Its symbol is a capital omega.
+
+00:08:13.826 --> 00:08:15.786
+You can see what this angle does.
+
+00:08:16.526 --> 00:08:18.593
+The tilt of the plate stays the same.
+
+00:08:19.246 --> 00:08:21.715
+But the plate turns around the axis of the Earth,
+
+00:08:21.835 --> 00:08:25.295
+like a coin that wobbles on a table, just before it lies flat.
+
+00:08:25.766 --> 00:08:28.306
+How do we find the node with vectors?
+
+00:08:29.416 --> 00:08:33.056
+The node lies in the equator, so it's perpendicular to z.
+
+00:08:33.886 --> 00:08:37.242
+And it lies in the plane of the orbit, so it's perpendicular to h.
+
+00:08:37.909 --> 00:08:41.849
+And a vector that is perpendicular to two others, that's a cross product.
+
+00:08:42.387 --> 00:08:44.547
+So the node vector is z cross h.
+
+00:08:45.513 --> 00:08:47.953
+The angles then follow from dot products.
+
+00:08:48.713 --> 00:08:53.492
+The cosine of the inclination is the z component of h, divided by the length of h.
+
+00:08:54.503 --> 00:08:58.509
+And the cosine of omega is the x component of the node vector,
+
+00:08:58.949 --> 00:09:00.029
+divided by its length.
+
+00:09:01.056 --> 00:09:03.196
+So two angles fix the plane.
+
+00:09:04.026 --> 00:09:06.626
+The inclination tilts it against the equator.
+
+00:09:07.366 --> 00:09:10.277
+And omega turns it around the axis of the Earth,
+
+00:09:10.677 --> 00:09:13.737
+and tells you where the satellite crosses the equator to the north.
+
+00:09:15.773 --> 00:09:17.473
+Now the plate is in its place.
+
+00:09:18.193 --> 00:09:22.133
+On this plate, we draw the ellipse, with the Earth in one focus.
+
+00:09:22.953 --> 00:09:24.548
+We know its size and its shape.
+
+00:09:25.093 --> 00:09:30.213
+But we can still turn the ellipse on the plate, like a record on a record player.
+
+00:09:30.864 --> 00:09:32.264
+So we need one more angle.
+
+00:09:32.887 --> 00:09:36.547
+We start at the ascending node, and we go along with the satellite,
+
+00:09:37.047 --> 00:09:38.607
+until we reach the lowest point.
+
+00:09:39.274 --> 00:09:41.894
+This angle is called the argument of periapsis.
+
+00:09:42.653 --> 00:09:44.293
+Its symbol is a small omega.
+
+00:09:44.920 --> 00:09:47.740
+And we already have the two vectors for it.
+
+00:09:48.420 --> 00:09:50.900
+The node vector points to the node.
+
+00:09:51.620 --> 00:09:54.740
+The eccentricity vector points to the lowest point.
+
+00:09:55.540 --> 00:09:58.980
+So the cosine of small omega is the dot product of these two,
+
+00:09:59.520 --> 00:10:00.760
+divided by both lengths.
+
+00:10:01.722 --> 00:10:04.722
+What does it mean if small omega is ninety degrees?
+
+00:10:05.647 --> 00:10:09.044
+Where on the Earth is the satellite when it's at its lowest point?
+
+00:10:12.053 --> 00:10:16.093
+It has just crossed the equator to the north, and then it has gone a quarter
+
+00:10:16.093 --> 00:10:17.113
+of the way around.
+
+00:10:17.773 --> 00:10:20.090
+So it's at the northernmost place of its orbit.
+
+00:10:20.530 --> 00:10:25.250
+With small omega, you decide above which part of the Earth the satellite is low and
+
+00:10:25.230 --> 00:10:27.990
+fast, and above which part it's high and slow.
+
+00:10:28.687 --> 00:10:31.487
+And the last one, you know from the last lecture.
+
+00:10:32.317 --> 00:10:34.137
+The true anomaly, nu.
+
+00:10:35.047 --> 00:10:37.881
+It's the angle from the lowest point to the satellite.
+
+00:10:38.597 --> 00:10:43.717
+Its cosine is the dot product of the eccentricity vector and the position,
+
+00:10:44.557 --> 00:10:46.177
+divided by both lengths.
+
+00:10:46.700 --> 00:10:49.220
+Let's put it all together, step by step.
+
+00:10:49.769 --> 00:10:52.060
+The semi major axis gives the size.
+
+00:10:53.035 --> 00:10:55.015
+The eccentricity gives the shape.
+
+00:10:55.699 --> 00:10:57.659
+The inclination tilts the plane.
+
+00:10:58.369 --> 00:11:01.409
+Capital omega turns the plane around the axis of the Earth.
+
+00:11:01.932 --> 00:11:04.672
+Small omega turns the ellipse inside the plane.
+
+00:11:05.449 --> 00:11:07.809
+And nu puts the satellite in its place.
+
+00:11:08.727 --> 00:11:10.287
+And now let the satellite fly.
+
+00:11:11.235 --> 00:11:13.527
+Look at the numbers for position and velocity.
+
+00:11:14.182 --> 00:11:15.222
+All six are running.
+
+00:11:16.235 --> 00:11:17.675
+And now look at the elements.
+
+00:11:18.258 --> 00:11:21.434
+Five of them stand still, and only nu is counting.
+
+00:11:22.014 --> 00:11:26.574
+In the real world, the other forces move the five as well, but very slowly.
+
+00:11:27.300 --> 00:11:30.300
+That's why they're so useful for all the work in Module four.
+
+00:11:31.470 --> 00:11:33.310
+So we have six elements.
+
+00:11:34.130 --> 00:11:36.490
+Two for size and shape, two for the plane,
+
+00:11:36.910 --> 00:11:41.530
+one for the direction of the ellipse inside the plane, and one for the satellite.
+
+00:11:42.197 --> 00:11:43.697
+Only the last one changes.
+
+00:11:45.720 --> 00:11:47.280
+Now we do it with real numbers.
+
+00:11:47.850 --> 00:11:50.244
+We take the satellite that we couldn't read before.
+
+00:11:50.950 --> 00:11:54.418
+Its position is minus six thousand seven hundred and thirty two,
+
+00:11:54.898 --> 00:11:56.858
+one thousand two hundred and ninety five,
+
+00:11:57.118 --> 00:12:00.158
+and seven thousand seven hundred and seventy three kilometres.
+
+00:12:00.924 --> 00:12:03.084
+And the velocity stands here next to it.
+
+00:12:03.713 --> 00:12:05.753
+The first step is always the same.
+
+00:12:06.573 --> 00:12:08.933
+We compute three helper vectors.
+
+00:12:09.653 --> 00:12:11.933
+The vector h, which is r cross v.
+
+00:12:12.753 --> 00:12:15.753
+The node vector n, which is z cross h.
+
+00:12:16.563 --> 00:12:20.659
+And the eccentricity vector e, with the recipe from the last lecture.
+
+00:12:21.300 --> 00:12:23.040
+Everything else hangs on these three.
+
+00:12:23.839 --> 00:12:25.080
+H knows the plane.
+
+00:12:25.850 --> 00:12:27.950
+N knows the node.
+
+00:12:28.660 --> 00:12:30.713
+And e knows the lowest point and the shape.
+
+00:12:31.220 --> 00:12:32.930
+You don't need any new information.
+
+00:12:33.520 --> 00:12:35.620
+Second step, the size and the shape.
+
+00:12:36.130 --> 00:12:38.271
+From speed and distance, we get the energy.
+
+00:12:38.847 --> 00:12:40.627
+It's minus sixteen point six.
+
+00:12:41.210 --> 00:12:45.587
+And the semi major axis is minus mu, divided by twice the energy.
+
+00:12:46.160 --> 00:12:47.884
+That's twelve thousand kilometres.
+
+00:12:48.630 --> 00:12:51.130
+The eccentricity is the length of the vector e.
+
+00:12:51.800 --> 00:12:53.296
+That's zero point two five.
+
+00:12:53.762 --> 00:12:56.762
+So now we know that this orbit is a slightly long ellipse.
+
+00:12:57.420 --> 00:12:59.580
+Third step, the inclination.
+
+00:13:00.200 --> 00:13:03.560
+The z component of h is thirty three thousand five hundred.
+
+00:13:04.130 --> 00:13:06.553
+The length of h is sixty seven thousand.
+
+00:13:07.160 --> 00:13:09.320
+That's exactly one half.
+
+00:13:10.230 --> 00:13:12.771
+The angle with the cosine one half is sixty degrees.
+
+00:13:13.520 --> 00:13:16.920
+So this satellite flies far to the north and to the south.
+
+00:13:17.467 --> 00:13:19.147
+Fourth step, the node.
+
+00:13:19.827 --> 00:13:24.983
+The x component of n, divided by its length, is zero point eight six six.
+
+00:13:25.567 --> 00:13:27.186
+That gives thirty degrees.
+
+00:13:27.893 --> 00:13:30.213
+Fifth step, small omega and nu.
+
+00:13:31.100 --> 00:13:33.920
+The angle between n and e is fifty degrees.
+
+00:13:34.245 --> 00:13:37.700
+And the angle between e and the position is seventy degrees.
+
+00:13:38.373 --> 00:13:39.073
+And that's it.
+
+00:13:39.483 --> 00:13:40.279
+Compare the two.
+
+00:13:40.953 --> 00:13:44.014
+Before, we had six numbers that nobody could read.
+
+00:13:44.544 --> 00:13:48.824
+Now we have an ellipse of twelve thousand kilometres, a little bit long,
+
+00:13:49.084 --> 00:13:54.104
+tilted by sixty degrees, and the satellite has already passed its lowest point.
+
+00:13:54.623 --> 00:13:58.697
+It's the same information, but now you can see the orbit.
+
+00:13:59.737 --> 00:14:01.417
+So the recipe has two parts.
+
+00:14:02.267 --> 00:14:05.367
+First the three helper vectors, h, n and e.
+
+00:14:06.221 --> 00:14:09.421
+Then the energy, one length, and four angles.
+
+00:14:10.087 --> 00:14:13.767
+Each angle is a dot product between two vectors that you already have.
+
+00:14:15.787 --> 00:14:18.947
+In our example, everything worked the first time.
+
+00:14:19.737 --> 00:14:21.038
+But I have to admit something.
+
+00:14:21.786 --> 00:14:23.738
+I chose the numbers so that it works.
+
+00:14:24.636 --> 00:14:27.839
+With another satellite, the same recipe can give you a wrong place,
+
+00:14:27.939 --> 00:14:29.279
+and the program doesn't tell you.
+
+00:14:30.084 --> 00:14:31.904
+Here's a small experiment.
+
+00:14:32.594 --> 00:14:35.714
+The cosine of an angle is zero point three four.
+
+00:14:36.394 --> 00:14:37.268
+What is the angle?
+
+00:14:40.440 --> 00:14:42.480
+Your calculator says seventy degrees.
+
+00:14:43.230 --> 00:14:47.170
+But two hundred and ninety degrees has exactly the same cosine.
+
+00:14:48.075 --> 00:14:52.855
+The calculator only gives you one of the two answers, and it doesn't warn you.
+
+00:14:53.100 --> 00:14:54.200
+Now look at the orbit.
+
+00:14:54.835 --> 00:14:56.960
+At seventy degrees, the satellite is here.
+
+00:14:57.882 --> 00:15:01.542
+At two hundred and ninety degrees, it's on the other side.
+
+00:15:02.205 --> 00:15:06.223
+The distance from the Earth is the same, and the angle to the lowest point
+
+00:15:06.243 --> 00:15:07.003
+looks the same.
+
+00:15:07.543 --> 00:15:09.943
+The two places are mirror images of each other.
+
+00:15:10.773 --> 00:15:13.773
+But they're more than nineteen thousand kilometres apart.
+
+00:15:14.300 --> 00:15:18.819
+The reason is that the arc cosine only knows angles from zero to one
+
+00:15:18.779 --> 00:15:19.999
+hundred eighty degrees.
+
+00:15:20.870 --> 00:15:24.970
+For the inclination, that's enough, because the inclination never gets larger.
+
+00:15:25.690 --> 00:15:29.870
+But the node, small omega and nu go all the way around,
+
+00:15:29.990 --> 00:15:31.710
+up to three hundred sixty degrees.
+
+00:15:32.440 --> 00:15:36.213
+For these three, the arc cosine only sees one half of the circle.
+
+00:15:36.854 --> 00:15:40.374
+So after each of these three angles, you need one more check.
+
+00:15:40.884 --> 00:15:44.001
+One simple question that is answered with plus or minus.
+
+00:15:44.574 --> 00:15:46.958
+It tells you in which half of the circle you are.
+
+00:15:47.814 --> 00:15:50.994
+If you're in the other half, the right angle is three hundred sixty
+
+00:15:50.954 --> 00:15:52.814
+degrees minus the result.
+
+00:15:53.744 --> 00:15:55.520
+This is called a quadrant check.
+
+00:15:56.107 --> 00:16:01.147
+Which question it is, that's your exercise, and it's a really nice one.
+
+00:16:01.827 --> 00:16:06.014
+For each of the three angles, look for something that has one sign in the first half
+
+00:16:05.974 --> 00:16:08.734
+of the circle, and the other sign in the second half.
+
+00:16:09.415 --> 00:16:11.714
+You have all the vectors on your sheet of paper.
+
+00:16:12.374 --> 00:16:15.174
+There's a second trap, and it's much harder to see.
+
+00:16:15.974 --> 00:16:18.534
+It's about the inclination, of all things.
+
+00:16:19.244 --> 00:16:22.696
+Take a satellite that flies almost exactly above the equator.
+
+00:16:23.504 --> 00:16:26.584
+The inclination is only one millionth of a radian.
+
+00:16:27.404 --> 00:16:29.404
+Now compute its cosine.
+
+00:16:30.034 --> 00:16:32.454
+The cosine is almost exactly one.
+
+00:16:33.254 --> 00:16:36.117
+The difference comes only in the thirteenth digit after the point.
+
+00:16:36.634 --> 00:16:39.282
+But the computer has room for about sixteen digits.
+
+00:16:40.044 --> 00:16:43.384
+So only three or four digits are left that know anything about your angle.
+
+00:16:44.084 --> 00:16:49.580
+If you go back with the arc cosine, the angle is wrong in the fifth digit.
+
+00:16:50.184 --> 00:16:53.244
+The formula is right, but the numbers are lost.
+
+00:16:53.967 --> 00:16:55.924
+And that's not an exotic case.
+
+00:16:56.796 --> 00:17:01.596
+Many satellites are very close to the equator, for example all geostationary ones.
+
+00:17:02.241 --> 00:17:05.561
+In the lesson, there's a small piece of code that shows you this loss.
+
+00:17:06.480 --> 00:17:10.220
+And then you look for a better formula, one that doesn't lose the digits.
+
+00:17:11.324 --> 00:17:14.244
+So the arc cosine gives you only half of the circle.
+
+00:17:14.984 --> 00:17:17.163
+For the inclination, that's enough.
+
+00:17:17.854 --> 00:17:20.071
+The other three angles need a quadrant check.
+
+00:17:20.971 --> 00:17:23.671
+And near zero, the cosine loses digits.
+
+00:17:25.687 --> 00:17:27.387
+Now we go the other way.
+
+00:17:28.287 --> 00:17:32.307
+You have the six elements, and you want the position and the velocity,
+
+00:17:32.647 --> 00:17:35.147
+for example to start a simulation.
+
+00:17:35.857 --> 00:17:37.513
+You could try to do it in one step.
+
+00:17:38.365 --> 00:17:40.633
+But it's much easier with a small trick.
+
+00:17:41.450 --> 00:17:44.250
+In which frame would this problem be as simple as possible?
+
+00:17:47.320 --> 00:17:49.640
+In a frame that lies in the orbit itself.
+
+00:17:50.458 --> 00:17:53.498
+The first axis, p, points to the lowest point.
+
+00:17:54.100 --> 00:17:57.960
+The third axis, w, stands on the plane, along the vector h.
+
+00:17:58.847 --> 00:18:03.867
+And the second axis, q, completes it, ninety degrees further in the direction
+
+00:18:03.787 --> 00:18:04.507
+of the motion.
+
+00:18:05.078 --> 00:18:10.438
+This is called the perifocal frame, and people often simply say P Q W.
+
+00:18:11.127 --> 00:18:15.027
+In this frame, the orbit is flat, and it always looks the same.
+
+00:18:15.830 --> 00:18:18.687
+The distance r comes from the equation for the ellipse.
+
+00:18:19.568 --> 00:18:22.287
+The first component is r times the cosine of nu.
+
+00:18:23.261 --> 00:18:25.647
+The second one is r times the sine of nu.
+
+00:18:26.491 --> 00:18:29.911
+And the third one is always zero, because the satellite never leaves its plane.
+
+00:18:30.500 --> 00:18:33.100
+The velocity is just as short.
+
+00:18:33.810 --> 00:18:36.510
+In front is the square root of mu over p.
+
+00:18:37.380 --> 00:18:42.414
+Then comes minus the sine of nu, then e plus the cosine of nu, and again zero.
+
+00:18:43.094 --> 00:18:44.434
+Let's test it at one place.
+
+00:18:45.097 --> 00:18:47.254
+At the lowest point, nu is zero.
+
+00:18:48.027 --> 00:18:53.427
+The sine is zero, so there's no speed along p, towards the Earth or away from it.
+
+00:18:54.117 --> 00:18:57.628
+And the cosine is one, so all of the speed points along q.
+
+00:18:58.319 --> 00:19:00.707
+The satellite flies exactly sideways.
+
+00:19:01.279 --> 00:19:03.352
+And that's what we expect at the lowest point.
+
+00:19:03.900 --> 00:19:07.360
+Now we only have to turn this result into the E C I frame.
+
+00:19:08.020 --> 00:19:10.500
+And this is where Module one comes back.
+
+00:19:11.470 --> 00:19:14.909
+We go from one frame to the other with three simple turns,
+
+00:19:15.109 --> 00:19:17.489
+and each one has one of our three angles.
+
+00:19:18.034 --> 00:19:19.874
+We begin in the E C I frame.
+
+00:19:20.574 --> 00:19:23.194
+First, we turn about z, by capital omega.
+
+00:19:23.909 --> 00:19:26.189
+Now the first axis points to the node.
+
+00:19:26.868 --> 00:19:30.168
+Then we turn about this new first axis, by the inclination.
+
+00:19:30.829 --> 00:19:33.389
+Now the frame lies in the plane of the orbit.
+
+00:19:34.079 --> 00:19:37.539
+And then we turn about the third axis, by small omega.
+
+00:19:38.269 --> 00:19:41.809
+Now the first axis points to the lowest point, and we've arrived.
+
+00:19:42.320 --> 00:19:46.120
+About the third axis, about the first axis, about the third axis.
+
+00:19:46.850 --> 00:19:51.570
+That's a three one three sequence, like the Euler angles in Module one.
+
+00:19:52.280 --> 00:19:56.280
+How you write these three matrices next to each other, in the right order,
+
+00:19:56.800 --> 00:19:58.280
+you'll work out in the lesson.
+
+00:19:58.960 --> 00:20:00.470
+You know what to watch out for.
+
+00:20:01.234 --> 00:20:04.274
+This matrix goes from E C I into the plane.
+
+00:20:05.014 --> 00:20:08.554
+But we want to go the other way, from the plane into E C I.
+
+00:20:09.234 --> 00:20:10.494
+That costs nothing.
+
+00:20:11.194 --> 00:20:14.055
+The inverse of a rotation matrix is its transpose.
+
+00:20:14.687 --> 00:20:15.987
+And there's a wonderful test.
+
+00:20:16.547 --> 00:20:18.107
+Take any position and velocity.
+
+00:20:18.737 --> 00:20:20.918
+Compute the elements, and then go back again.
+
+00:20:21.767 --> 00:20:24.407
+You must get the same six numbers that you started with.
+
+00:20:25.107 --> 00:20:28.536
+If one of your quadrant checks is wrong, you see it at once.
+
+00:20:29.690 --> 00:20:31.470
+So the way back has two steps.
+
+00:20:32.060 --> 00:20:36.151
+First, position and velocity in the perifocal frame, where they are simple.
+
+00:20:36.721 --> 00:20:41.471
+Then three turns, with capital omega, the inclination, and small omega.
+
+00:20:43.486 --> 00:20:47.126
+One question is left, and it has crashed many programs.
+
+00:20:47.656 --> 00:20:51.054
+We measure two of our angles from the lowest point.
+
+00:20:51.716 --> 00:20:54.076
+But what if there is no lowest point?
+
+00:20:54.666 --> 00:20:56.526
+That's the case for a circle.
+
+00:20:57.346 --> 00:20:59.506
+Every point has the same distance.
+
+00:21:00.416 --> 00:21:03.856
+The eccentricity vector has the length zero, and it points nowhere.
+
+00:21:04.776 --> 00:21:07.896
+So small omega doesn't exist, and nu doesn't exist.
+
+00:21:08.506 --> 00:21:10.766
+But the satellite is still somewhere.
+
+00:21:11.836 --> 00:21:15.036
+So we measure from the node directly to the satellite.
+
+00:21:15.686 --> 00:21:19.890
+This angle is called the argument of latitude, and its symbol is u.
+
+00:21:20.566 --> 00:21:23.122
+It's small omega plus nu, in one piece.
+
+00:21:23.753 --> 00:21:26.893
+Second case, an orbit exactly above the equator.
+
+00:21:27.543 --> 00:21:31.115
+The plate lies flat, and it doesn't cut the equator in a line anymore.
+
+00:21:32.143 --> 00:21:33.423
+So there's no node.
+
+00:21:33.933 --> 00:21:38.493
+Capital omega doesn't exist, and small omega, which starts at the node,
+
+00:21:38.613 --> 00:21:40.033
+doesn't exist either.
+
+00:21:40.783 --> 00:21:44.419
+Here, we measure from the x axis directly to the lowest point.
+
+00:21:45.071 --> 00:21:47.451
+That's the true longitude of periapsis.
+
+00:21:48.133 --> 00:21:50.673
+And the third case is both at once.
+
+00:21:51.879 --> 00:21:53.299
+A circle above the equator.
+
+00:21:53.899 --> 00:21:55.619
+No node, and no lowest point.
+
+00:21:56.189 --> 00:22:00.029
+Then there's only one angle left, from the x axis to the satellite.
+
+00:22:00.610 --> 00:22:01.990
+That's the true longitude.
+
+00:22:02.586 --> 00:22:05.586
+In the program, we do this in a very simple way.
+
+00:22:06.366 --> 00:22:09.102
+An angle that doesn't exist is set to zero.
+
+00:22:10.148 --> 00:22:12.588
+And the combined angle goes into the free place.
+
+00:22:13.388 --> 00:22:15.948
+Then the way back works with the same formulas,
+
+00:22:16.248 --> 00:22:18.608
+and nobody has to write an extra case for it.
+
+00:22:19.376 --> 00:22:22.856
+You could say, a perfect circle doesn't exist in reality.
+
+00:22:23.619 --> 00:22:24.579
+So why should we care?
+
+00:22:27.760 --> 00:22:30.620
+Because the trouble begins before you arrive at zero.
+
+00:22:31.350 --> 00:22:35.770
+Take an orbit of seven thousand kilometres that is almost a circle,
+
+00:22:36.290 --> 00:22:38.450
+with an eccentricity of one millionth.
+
+00:22:39.060 --> 00:22:42.580
+The highest and the lowest point differ by only fourteen metres.
+
+00:22:43.330 --> 00:22:47.750
+Small omega is thirty degrees, and nu is one hundred and ten degrees.
+
+00:22:48.386 --> 00:22:51.286
+Now we give the satellite a tiny push.
+
+00:22:52.046 --> 00:22:53.506
+One centimetre per second.
+
+00:22:54.246 --> 00:22:56.886
+That's more than a hundred times slower than you walk.
+
+00:22:57.566 --> 00:23:01.212
+And small omega jumps from thirty degrees to one hundred and eighteen degrees.
+
+00:23:01.726 --> 00:23:02.658
+Did the orbit change?
+
+00:23:03.613 --> 00:23:04.293
+Not really.
+
+00:23:05.066 --> 00:23:08.246
+But the lowest point has moved by almost a quarter of a circle.
+
+00:23:08.880 --> 00:23:12.100
+At the same time, nu jumped back by the same amount,
+
+00:23:12.340 --> 00:23:14.980
+from one hundred and ten to twenty two degrees.
+
+00:23:15.680 --> 00:23:20.180
+And their sum, the argument of latitude, is still one hundred and forty degrees,
+
+00:23:20.160 --> 00:23:20.700
+as before.
+
+00:23:21.550 --> 00:23:24.333
+So each of the two angles alone is worth nothing here.
+
+00:23:24.970 --> 00:23:26.292
+But the sum is solid.
+
+00:23:26.953 --> 00:23:29.413
+So near a circle, don't trust the single angles.
+
+00:23:29.953 --> 00:23:31.049
+Trust the sum.
+
+00:23:31.873 --> 00:23:34.653
+And if you need numbers that behave well everywhere,
+
+00:23:35.013 --> 00:23:36.853
+there are other sets of elements.
+
+00:23:37.693 --> 00:23:40.353
+One of them is called the equinoctial elements.
+
+00:23:41.073 --> 00:23:45.390
+Or you simply stay with position and velocity, which never have this problem.
+
+00:23:46.456 --> 00:23:51.296
+So without a lowest point, or without a node, some angles don't exist.
+
+00:23:52.046 --> 00:23:55.026
+You set them to zero, and you use the combined angle.
+
+00:23:55.806 --> 00:23:59.547
+And near a circle, only the sum of the angles is reliable.
+
+00:24:01.554 --> 00:24:02.974
+Let's walk through it once more.
+
+00:24:03.614 --> 00:24:08.506
+Position and velocity are six numbers that all change, and that nobody can read.
+
+00:24:09.004 --> 00:24:13.932
+The orbital elements are six numbers with a meaning, and only one of them changes.
+
+00:24:14.467 --> 00:24:18.367
+The semi major axis and the eccentricity are the size and the shape.
+
+00:24:18.937 --> 00:24:22.257
+The inclination and capital omega put the plane into space.
+
+00:24:23.117 --> 00:24:26.137
+Small omega turns the ellipse inside the plane.
+
+00:24:27.017 --> 00:24:29.657
+And nu says where the satellite is.
+
+00:24:30.407 --> 00:24:32.767
+To get them, you compute three vectors.
+
+00:24:33.317 --> 00:24:36.268
+The vector h, the vector n, and the vector e.
+
+00:24:36.968 --> 00:24:39.508
+Then all the angles are dot products.
+
+00:24:40.171 --> 00:24:43.391
+But the arc cosine only knows half of the circle,
+
+00:24:43.791 --> 00:24:46.271
+so three of the angles need a quadrant check.
+
+00:24:46.820 --> 00:24:51.000
+To go back, you write position and velocity in the frame of the orbit,
+
+00:24:51.520 --> 00:24:52.300
+where they're simple.
+
+00:24:53.050 --> 00:24:54.790
+Then you turn three times.
+
+00:24:55.558 --> 00:24:59.998
+And for circles, and for orbits above the equator, you use the combined angles.
+
+00:25:00.660 --> 00:25:02.460
+Now it's your turn.
+
+00:25:03.190 --> 00:25:07.750
+In derivation D three, you find out how fast the distance changes.
+
+00:25:08.490 --> 00:25:12.430
+In D four, you find the angle between the velocity and the horizon.
+
+00:25:13.060 --> 00:25:15.859
+And in the workspace, you write both directions,
+
+00:25:16.139 --> 00:25:18.279
+from the state to the elements and back.
+
+00:25:18.780 --> 00:25:20.038
+This one is worth the time.
+
+00:25:20.570 --> 00:25:23.180
+You'll use it in almost every project of this course.
+
+00:25:24.000 --> 00:25:25.400
+One thing is still missing.
+
+00:25:26.130 --> 00:25:28.830
+Five numbers stand still, and nu moves.
+
+00:25:29.570 --> 00:25:30.722
+But how does it move?
+
+00:25:31.810 --> 00:25:35.530
+If you know where the satellite is now, where will it be in one hour?
+
+00:25:36.600 --> 00:25:38.047
+It sounds like a small question.
+
+00:25:38.560 --> 00:25:41.140
+But Kepler himself didn't find a formula for it,
+
+00:25:41.320 --> 00:25:43.420
+and nobody has found a simple one since.
+
+00:25:44.000 --> 00:25:46.885
+In the next lecture, we'll see what people do instead.
+
+00:25:47.600 --> 00:25:48.160
+See you there.

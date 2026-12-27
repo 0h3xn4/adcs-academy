@@ -1,0 +1,1627 @@
+WEBVTT
+
+00:00:00.040 --> 00:00:04.800
+Look up on a clear evening, and with a bit of luck you see a bright point that moves
+
+00:00:04.780 --> 00:00:05.980
+quietly across the sky.
+
+00:00:06.832 --> 00:00:08.812
+That's the International Space Station.
+
+00:00:09.370 --> 00:00:12.170
+It flies about four hundred kilometres above your head.
+
+00:00:12.870 --> 00:00:16.070
+And here is a question that sounds like a question from a child.
+
+00:00:16.590 --> 00:00:17.916
+Why doesn't it fall down?
+
+00:00:21.027 --> 00:00:23.347
+Many people say, because there's no gravity up there.
+
+00:00:24.277 --> 00:00:26.657
+After all, you've seen the pictures.
+
+00:00:27.387 --> 00:00:30.887
+The astronauts float, and so do their pens and their water.
+
+00:00:31.617 --> 00:00:34.869
+But we can compute how strong gravity is at that height.
+
+00:00:35.392 --> 00:00:38.812
+And the result is almost ninety percent of what you feel right now.
+
+00:00:39.587 --> 00:00:42.067
+So gravity is there, and it's strong.
+
+00:00:42.587 --> 00:00:46.241
+The station has no engine that holds it up, and no wings.
+
+00:00:46.884 --> 00:00:49.601
+And still it stays up there, year after year.
+
+00:00:50.401 --> 00:00:52.721
+In this lecture, we find out why.
+
+00:00:53.626 --> 00:00:56.861
+And the answer is one single equation.
+
+00:00:57.507 --> 00:01:00.227
+The same equation also explains a much stranger path.
+
+00:01:00.767 --> 00:01:03.343
+There's a satellite called Molniya.
+
+00:01:04.187 --> 00:01:07.367
+At its lowest point, it's only eighteen hundred kilometres high.
+
+00:01:08.328 --> 00:01:12.148
+A few hours later, it's more than thirty eight thousand kilometres high,
+
+00:01:12.648 --> 00:01:13.308
+over Russia.
+
+00:01:13.969 --> 00:01:15.888
+Then it comes all the way back down.
+
+00:01:16.459 --> 00:01:18.148
+And it does that twice a day.
+
+00:01:18.820 --> 00:01:22.900
+In the first two modules, we only looked at how a satellite turns.
+
+00:01:23.710 --> 00:01:26.170
+We never asked where it is.
+
+00:01:26.920 --> 00:01:29.647
+From now on, we forget the turning for a while.
+
+00:01:30.320 --> 00:01:34.380
+The satellite becomes a small point, and we follow the path of this point
+
+00:01:34.440 --> 00:01:35.220
+around the Earth.
+
+00:01:37.234 --> 00:01:38.914
+You need three things from before.
+
+00:01:39.574 --> 00:01:41.469
+The cross product of two vectors.
+
+00:01:42.055 --> 00:01:45.575
+The idea that a quantity can stay constant while everything moves,
+
+00:01:45.775 --> 00:01:47.735
+like the angular momentum in Module two.
+
+00:01:48.558 --> 00:01:52.298
+And the state, the list of numbers that a simulation carries along.
+
+00:01:54.284 --> 00:01:56.904
+By the end, you will be able to do three things.
+
+00:01:57.604 --> 00:02:02.164
+Write down the equation of motion of a satellite, and explain each part.
+
+00:02:03.033 --> 00:02:06.553
+Name the three quantities that stay constant in every orbit,
+
+00:02:06.933 --> 00:02:08.393
+and say what each one tells you.
+
+00:02:08.881 --> 00:02:13.840
+And compute the shape of an orbit, its size, and the time for one round.
+
+00:02:15.894 --> 00:02:20.114
+Let's start with an experiment that you can only do in your head.
+
+00:02:20.693 --> 00:02:24.934
+You stand on a tower, four hundred kilometres high, as high as the station.
+
+00:02:25.623 --> 00:02:28.863
+We take away the air, so that nothing slows us down.
+
+00:02:29.453 --> 00:02:32.066
+And you throw a ball straight ahead, horizontally.
+
+00:02:32.687 --> 00:02:35.147
+If you just let it go, it falls straight down.
+
+00:02:36.041 --> 00:02:40.241
+If you throw it with two kilometres per second, it falls in a curve,
+
+00:02:40.621 --> 00:02:42.701
+and it hits the ground a good distance away.
+
+00:02:43.447 --> 00:02:47.207
+Throw it with five kilometres per second, and it goes much farther.
+
+00:02:47.847 --> 00:02:49.126
+But it still comes down.
+
+00:02:49.740 --> 00:02:51.600
+Now something new begins to matter.
+
+00:02:52.200 --> 00:02:53.472
+The Earth is a ball.
+
+00:02:54.150 --> 00:02:57.570
+While your ball flies, the ground bends away underneath it.
+
+00:02:58.240 --> 00:03:02.500
+The faster you throw, the more the ground has bent away before the ball arrives.
+
+00:03:03.350 --> 00:03:07.170
+So can you throw so fast that the ground bends away exactly as fast as
+
+00:03:07.130 --> 00:03:08.030
+the ball falls?
+
+00:03:11.234 --> 00:03:12.114
+Let's compute it.
+
+00:03:12.764 --> 00:03:16.624
+At this height, gravity gives an acceleration of eight point seven metres
+
+00:03:16.584 --> 00:03:17.644
+per second squared.
+
+00:03:18.294 --> 00:03:20.728
+In the first second, a ball falls half of that.
+
+00:03:21.234 --> 00:03:23.520
+So it falls about four point three metres.
+
+00:03:24.240 --> 00:03:28.640
+Now we need the speed at which a circle around the Earth also drops by four point
+
+00:03:28.600 --> 00:03:30.260
+three metres in one second.
+
+00:03:30.860 --> 00:03:34.380
+That speed is about seven point seven kilometres per second.
+
+00:03:35.028 --> 00:03:39.048
+In one second, the ball flies seven point seven kilometres straight ahead.
+
+00:03:39.550 --> 00:03:43.386
+And over that distance, the circle has moved down by the same four
+
+00:03:43.426 --> 00:03:44.466
+point three metres.
+
+00:03:45.120 --> 00:03:48.660
+So after one second, the ball is still four hundred kilometres high.
+
+00:03:49.320 --> 00:03:52.119
+It has fallen, but it hasn't come any closer to the ground.
+
+00:03:52.590 --> 00:03:55.084
+And in the next second, the same thing happens again.
+
+00:03:55.630 --> 00:03:56.113
+And again.
+
+00:03:56.810 --> 00:04:01.830
+After about ninety three minutes, the ball comes back to your tower, from behind.
+
+00:04:02.937 --> 00:04:03.957
+That's an orbit.
+
+00:04:04.457 --> 00:04:05.666
+The station does fall.
+
+00:04:06.467 --> 00:04:08.327
+It falls all the time.
+
+00:04:09.157 --> 00:04:12.797
+It's just so fast to the side that it always misses the Earth.
+
+00:04:13.640 --> 00:04:16.320
+And now you also know why the astronauts float.
+
+00:04:16.860 --> 00:04:21.728
+The astronaut falls, the pen falls, and the station around them falls.
+
+00:04:22.470 --> 00:04:25.650
+All of them have the same acceleration, because the mass of the falling
+
+00:04:25.650 --> 00:04:26.850
+thing plays no role.
+
+00:04:27.820 --> 00:04:29.860
+So nothing presses against the floor.
+
+00:04:30.740 --> 00:04:33.023
+They don't float because gravity is missing.
+
+00:04:33.765 --> 00:04:36.865
+They float because everything around them falls in the same way.
+
+00:04:37.667 --> 00:04:39.387
+What if you throw even faster?
+
+00:04:40.427 --> 00:04:43.247
+With nine kilometres per second, the ball climbs.
+
+00:04:43.967 --> 00:04:48.257
+It gets about fifteen thousand kilometres away from the centre of the Earth.
+
+00:04:48.764 --> 00:04:53.084
+It becomes slower and slower, turns around, and comes back to the tower.
+
+00:04:53.624 --> 00:04:57.044
+And with twelve kilometres per second, it never comes back.
+
+00:04:57.757 --> 00:04:59.937
+So the first speed decides everything.
+
+00:05:00.553 --> 00:05:01.913
+A slow throw comes down.
+
+00:05:02.497 --> 00:05:04.012
+The right throw gives a circle.
+
+00:05:04.893 --> 00:05:07.673
+A faster one gives a long, closed curve.
+
+00:05:08.434 --> 00:05:10.974
+And a very fast one leaves the Earth for good.
+
+00:05:11.707 --> 00:05:14.607
+Now we want to understand this with an equation.
+
+00:05:16.640 --> 00:05:18.780
+First, we make the world simple.
+
+00:05:19.570 --> 00:05:22.910
+There are only two bodies, the Earth and the satellite.
+
+00:05:23.607 --> 00:05:25.867
+That's why this is called the two body problem.
+
+00:05:26.540 --> 00:05:28.440
+We treat both of them as points.
+
+00:05:29.220 --> 00:05:31.710
+The whole mass of the Earth sits in its centre.
+
+00:05:32.391 --> 00:05:35.451
+That's allowed if the Earth is a perfectly round ball,
+
+00:05:35.871 --> 00:05:38.391
+with its mass spread evenly around the centre.
+
+00:05:39.113 --> 00:05:40.373
+Then we draw one arrow.
+
+00:05:41.033 --> 00:05:44.287
+It starts at the centre of the Earth, and it ends at the satellite.
+
+00:05:44.803 --> 00:05:45.961
+We call this arrow r.
+
+00:05:46.923 --> 00:05:49.523
+It tells us where the satellite is.
+
+00:05:50.303 --> 00:05:52.962
+Its length is the distance to the centre of the Earth.
+
+00:05:53.559 --> 00:05:57.642
+Please remember, to the centre, and not to the ground.
+
+00:05:58.193 --> 00:06:00.553
+Now Newton's law of gravity.
+
+00:06:01.283 --> 00:06:04.086
+Gravity pulls the satellite straight towards the centre.
+
+00:06:04.683 --> 00:06:07.414
+And it becomes weaker with the square of the distance.
+
+00:06:08.233 --> 00:06:11.273
+If you're twice as far away, the pull is only one quarter.
+
+00:06:11.886 --> 00:06:14.146
+Written as an equation, it looks like this.
+
+00:06:14.736 --> 00:06:19.241
+The acceleration of the satellite is minus mu, divided by r cubed,
+
+00:06:19.521 --> 00:06:20.641
+times the vector r.
+
+00:06:21.391 --> 00:06:22.581
+Let's go through the parts.
+
+00:06:23.200 --> 00:06:25.460
+The vector r points away from the Earth.
+
+00:06:26.060 --> 00:06:28.080
+The minus sign turns it around.
+
+00:06:28.790 --> 00:06:31.731
+So the acceleration points back to the centre.
+
+00:06:32.520 --> 00:06:34.640
+That's the direction.
+
+00:06:35.356 --> 00:06:35.836
+But wait.
+
+00:06:36.336 --> 00:06:39.457
+We said that gravity gets weaker with the square of the distance.
+
+00:06:40.236 --> 00:06:43.076
+So why does the equation say r cubed?
+
+00:06:46.233 --> 00:06:48.793
+Because the vector r has a length of its own.
+
+00:06:49.573 --> 00:06:53.013
+One of the three factors r only takes away this length,
+
+00:06:53.493 --> 00:06:57.373
+so that a pure direction is left, an arrow of length one.
+
+00:06:58.033 --> 00:06:59.849
+The other two are the square that we wanted.
+
+00:07:00.503 --> 00:07:03.752
+So the strength of the acceleration is mu over r squared.
+
+00:07:04.320 --> 00:07:05.040
+What is mu?
+
+00:07:06.030 --> 00:07:09.187
+It's the strength of the Earth's gravity in one number.
+
+00:07:09.934 --> 00:07:14.186
+It's the gravitational constant, multiplied by the two masses together.
+
+00:07:14.944 --> 00:07:18.884
+But a satellite is so light compared to the Earth that we can forget it.
+
+00:07:19.574 --> 00:07:23.063
+So mu belongs to the Earth, and it's the same for every satellite.
+
+00:07:23.774 --> 00:07:26.834
+Its value is three hundred ninety eight thousand six hundred,
+
+00:07:27.154 --> 00:07:29.674
+if you compute with kilometres and seconds.
+
+00:07:30.500 --> 00:07:31.640
+Let's try it.
+
+00:07:32.410 --> 00:07:36.070
+Take a satellite that is seven thousand kilometres away from the centre.
+
+00:07:36.790 --> 00:07:39.910
+We divide mu by seven thousand squared.
+
+00:07:40.520 --> 00:07:45.132
+That gives zero point zero zero eight one kilometres per second squared.
+
+00:07:45.800 --> 00:07:48.557
+In metres, that's eight point one.
+
+00:07:49.270 --> 00:07:52.182
+Close to the nine point eight at the ground, just as we expect.
+
+00:07:52.733 --> 00:07:55.273
+And how does a computer solve this equation?
+
+00:07:56.143 --> 00:07:57.486
+You know it from Module two.
+
+00:07:58.143 --> 00:08:00.279
+We make a list of six numbers.
+
+00:08:01.063 --> 00:08:03.503
+Three for the position, and three for the velocity.
+
+00:08:04.311 --> 00:08:05.591
+This is the state.
+
+00:08:06.113 --> 00:08:08.197
+The position changes with the velocity.
+
+00:08:09.276 --> 00:08:13.115
+And the velocity changes with the acceleration from our equation.
+
+00:08:13.778 --> 00:08:17.317
+The Runge Kutta method does the rest, step by step.
+
+00:08:17.946 --> 00:08:23.026
+That means that six numbers at the beginning fix the whole path, forever.
+
+00:08:23.606 --> 00:08:27.096
+Where are you, and how fast do you fly, in which direction?
+
+00:08:27.992 --> 00:08:30.132
+Everything else follows from the equation.
+
+00:08:30.740 --> 00:08:33.200
+Of course, the real world is not that simple.
+
+00:08:33.960 --> 00:08:36.500
+The Earth is a little flat at the poles.
+
+00:08:37.250 --> 00:08:39.230
+There's still a bit of air up there.
+
+00:08:40.120 --> 00:08:41.628
+The Sun and the Moon pull as well.
+
+00:08:42.280 --> 00:08:46.775
+In Module four, we'll add these effects to the same equation, one after the other.
+
+00:08:47.460 --> 00:08:49.755
+But this equation is the base for all of them.
+
+00:08:50.810 --> 00:08:52.890
+So this is the equation of motion.
+
+00:08:53.580 --> 00:08:57.540
+The acceleration is minus mu over r cubed, times r.
+
+00:08:58.615 --> 00:09:00.615
+It always points at the centre of the Earth,
+
+00:09:01.055 --> 00:09:03.695
+and it gets weaker with the square of the distance.
+
+00:09:05.720 --> 00:09:09.160
+We could now give the equation to the computer, and look at pictures.
+
+00:09:09.720 --> 00:09:10.660
+But there's a better way.
+
+00:09:11.260 --> 00:09:15.734
+In Module two, you saw that a turning body has quantities that never change,
+
+00:09:15.814 --> 00:09:19.294
+and that they tell you a lot about the motion without any computation.
+
+00:09:19.844 --> 00:09:21.164
+An orbit has three of them.
+
+00:09:21.802 --> 00:09:24.022
+Let's find them, one after the other.
+
+00:09:24.467 --> 00:09:27.287
+The first one is an old friend, the angular momentum.
+
+00:09:28.007 --> 00:09:32.227
+For the orbit, we take the position r, and we cross it with the velocity v.
+
+00:09:33.157 --> 00:09:34.832
+The result is the vector h.
+
+00:09:35.647 --> 00:09:39.107
+It's the angular momentum for each kilogram of the satellite.
+
+00:09:39.697 --> 00:09:41.186
+That's why the mass doesn't appear.
+
+00:09:41.987 --> 00:09:43.807
+What can change this vector?
+
+00:09:44.881 --> 00:09:45.781
+Only a torque.
+
+00:09:46.497 --> 00:09:50.501
+But gravity pulls straight towards the centre, exactly along the arrow r.
+
+00:09:51.521 --> 00:09:54.741
+A force that pulls along the arrow doesn't have a lever arm.
+
+00:09:55.280 --> 00:09:57.393
+So it can't produce a torque around the centre.
+
+00:09:58.150 --> 00:10:01.090
+And without a torque, h stays as it is.
+
+00:10:01.700 --> 00:10:04.080
+Now remember what a cross product does.
+
+00:10:04.900 --> 00:10:07.840
+The result stands at a right angle on both vectors.
+
+00:10:08.630 --> 00:10:12.470
+So r and v always lie in the plane that is perpendicular to h.
+
+00:10:13.280 --> 00:10:16.420
+And if h never changes, this plane never changes either.
+
+00:10:17.087 --> 00:10:19.607
+You can imagine it like a plate.
+
+00:10:20.347 --> 00:10:24.146
+The satellite runs around on this plate, and it never leaves it.
+
+00:10:24.674 --> 00:10:29.186
+The plate goes through the centre of the Earth, and it keeps its position in space,
+
+00:10:29.626 --> 00:10:31.446
+while the Earth turns underneath.
+
+00:10:32.146 --> 00:10:34.026
+We call it the orbital plane.
+
+00:10:34.567 --> 00:10:36.407
+But h has a length, too.
+
+00:10:37.205 --> 00:10:40.027
+And this length tells us something about the speed.
+
+00:10:40.639 --> 00:10:43.247
+At the lowest and at the highest point of an orbit,
+
+00:10:43.507 --> 00:10:46.347
+position and velocity are at a right angle.
+
+00:10:46.925 --> 00:10:50.847
+So there, h is simply the distance times the speed.
+
+00:10:51.637 --> 00:10:55.077
+So where is the satellite faster, near the Earth or far away?
+
+00:10:58.240 --> 00:10:58.980
+Near the Earth.
+
+00:10:59.548 --> 00:11:01.140
+The product has to stay the same.
+
+00:11:01.708 --> 00:11:04.420
+If the distance is small, the speed must be large.
+
+00:11:05.152 --> 00:11:06.281
+Think of a figure skater.
+
+00:11:06.867 --> 00:11:08.940
+When they pull their arms in, they turn faster.
+
+00:11:09.537 --> 00:11:11.799
+The satellite does the same thing with its whole path.
+
+00:11:12.620 --> 00:11:16.280
+Let's take numbers, and let's keep this example for the rest of the lecture.
+
+00:11:16.820 --> 00:11:19.749
+The satellite is seven thousand kilometres from the centre.
+
+00:11:20.280 --> 00:11:24.750
+It flies with nine point four kilometres per second, exactly sideways.
+
+00:11:25.370 --> 00:11:28.245
+So h is seven thousand times nine point four.
+
+00:11:28.935 --> 00:11:31.284
+That's sixty five thousand eight hundred.
+
+00:11:31.854 --> 00:11:36.114
+As we'll see in a moment, this satellite climbs to about twenty four
+
+00:11:36.194 --> 00:11:37.974
+thousand two hundred kilometres.
+
+00:11:38.524 --> 00:11:40.429
+We divide h by this distance.
+
+00:11:41.184 --> 00:11:44.544
+The result is only two point seven kilometres per second.
+
+00:11:45.214 --> 00:11:48.624
+So up there, it's three and a half times farther away,
+
+00:11:49.084 --> 00:11:50.844
+and three and a half times slower.
+
+00:11:51.514 --> 00:11:53.794
+You can also see this with areas.
+
+00:11:54.494 --> 00:11:56.453
+Draw the line from the Earth to the satellite,
+
+00:11:56.673 --> 00:11:58.973
+and look at the area that this line sweeps over.
+
+00:11:59.570 --> 00:12:02.050
+Near the Earth, the area is short and wide.
+
+00:12:02.504 --> 00:12:04.313
+Far away, it's long and thin.
+
+00:12:05.264 --> 00:12:07.964
+But in the same time, it's always the same area.
+
+00:12:08.684 --> 00:12:13.204
+Kepler found this rule for the planets, long before anybody could explain it.
+
+00:12:14.237 --> 00:12:17.077
+So the first constant is the vector h, r cross v.
+
+00:12:17.877 --> 00:12:20.457
+Its direction gives the plane of the orbit.
+
+00:12:21.117 --> 00:12:25.051
+And because its length stays the same, a satellite is fast when it's near,
+
+00:12:25.631 --> 00:12:26.891
+and slow when it's far away.
+
+00:12:28.920 --> 00:12:33.300
+We said that the ball from the tower flies along a long, closed curve.
+
+00:12:33.884 --> 00:12:35.500
+This curve is an ellipse.
+
+00:12:36.064 --> 00:12:37.506
+You can draw one at home.
+
+00:12:38.034 --> 00:12:39.642
+Put two pins into a board.
+
+00:12:40.202 --> 00:12:44.342
+Lay a loose piece of string between them, and fix its ends at the pins.
+
+00:12:44.927 --> 00:12:48.747
+Now pull the string tight with a pencil, and move the pencil around.
+
+00:12:49.577 --> 00:12:51.197
+What you get is an ellipse.
+
+00:12:51.420 --> 00:12:53.940
+Each of the two pins is called a focus.
+
+00:12:54.690 --> 00:12:56.590
+And now comes the first surprise.
+
+00:12:57.603 --> 00:12:59.803
+The Earth is not in the middle of the ellipse.
+
+00:13:00.392 --> 00:13:02.552
+It sits in one of the two focus points.
+
+00:13:03.300 --> 00:13:05.880
+In the other one, there's nothing at all.
+
+00:13:06.486 --> 00:13:11.546
+Because the Earth sits to one side, there's a closest point and a farthest point.
+
+00:13:12.206 --> 00:13:14.868
+The closest point is called periapsis.
+
+00:13:15.586 --> 00:13:18.546
+The farthest point is called apoapsis.
+
+00:13:19.516 --> 00:13:23.983
+If the centre is the Earth, people also say perigee and apogee.
+
+00:13:24.716 --> 00:13:25.723
+It means the same.
+
+00:13:26.286 --> 00:13:28.886
+Now we need two numbers to describe an ellipse.
+
+00:13:29.476 --> 00:13:30.935
+The first one is its size.
+
+00:13:31.541 --> 00:13:35.335
+We measure the longest line through the ellipse, from one end to the other,
+
+00:13:35.555 --> 00:13:36.755
+and we take half of it.
+
+00:13:37.215 --> 00:13:39.435
+This is called the semi major axis.
+
+00:13:40.093 --> 00:13:44.793
+In our example, the closest point is seven thousand kilometres from the centre of
+
+00:13:44.733 --> 00:13:47.973
+the Earth, and the farthest point is a little more than twenty four
+
+00:13:48.053 --> 00:13:49.213
+thousand two hundred.
+
+00:13:49.738 --> 00:13:52.173
+Together, that's the whole long axis.
+
+00:13:52.918 --> 00:13:56.378
+Half of it is about fifteen thousand six hundred kilometres.
+
+00:13:57.188 --> 00:13:59.808
+That's the semi major axis of our orbit.
+
+00:14:00.540 --> 00:14:02.140
+The second number is the shape.
+
+00:14:02.790 --> 00:14:06.810
+We ask how far the Earth is away from the middle of the ellipse,
+
+00:14:07.050 --> 00:14:09.050
+compared to the semi major axis.
+
+00:14:09.700 --> 00:14:14.200
+This ratio is called the eccentricity, and its symbol is e.
+
+00:14:15.086 --> 00:14:19.346
+If the eccentricity is zero, both focus points are in the middle,
+
+00:14:19.746 --> 00:14:20.666
+and you have a circle.
+
+00:14:21.236 --> 00:14:25.669
+If it's close to one, the Earth sits almost at the end of a very long
+
+00:14:25.929 --> 00:14:27.149
+and thin ellipse.
+
+00:14:27.786 --> 00:14:30.866
+In our example, it's zero point five five.
+
+00:14:31.756 --> 00:14:34.716
+The Molniya satellite has almost zero point seven.
+
+00:14:35.406 --> 00:14:39.204
+And for the Space Station, it's only zero point zero zero one.
+
+00:14:40.036 --> 00:14:43.176
+So its orbit is a circle, as far as your eye can tell.
+
+00:14:43.766 --> 00:14:46.226
+Here is something that surprises most people.
+
+00:14:46.816 --> 00:14:51.935
+With an eccentricity of zero point five five, the ellipse is still quite round.
+
+00:14:52.533 --> 00:14:55.775
+The short side is eighty three percent of the long side.
+
+00:14:56.296 --> 00:15:00.755
+What you notice much more is that the Earth is far away from the middle.
+
+00:15:01.556 --> 00:15:06.636
+So the eccentricity is more about where the Earth sits than about how flat
+
+00:15:06.576 --> 00:15:07.436
+the curve looks.
+
+00:15:08.503 --> 00:15:10.563
+So keep two numbers in mind.
+
+00:15:11.140 --> 00:15:14.340
+The semi major axis is the size of the orbit.
+
+00:15:14.953 --> 00:15:17.153
+The eccentricity is its shape.
+
+00:15:18.018 --> 00:15:21.238
+And the Earth always sits in a focus, never in the middle,
+
+00:15:21.638 --> 00:15:23.258
+unless the orbit is a circle.
+
+00:15:25.250 --> 00:15:27.890
+How do we know that the equation really gives an ellipse?
+
+00:15:29.080 --> 00:15:32.560
+And if you only have a position and a velocity,
+
+00:15:32.920 --> 00:15:35.300
+how do you find out where the lowest point is?
+
+00:15:38.440 --> 00:15:41.320
+There is a second constant that answers both questions.
+
+00:15:42.080 --> 00:15:45.780
+It's a vector again, and it's called the eccentricity vector.
+
+00:15:46.710 --> 00:15:47.849
+The recipe is this.
+
+00:15:48.770 --> 00:15:51.230
+Take v cross h, and divide it by mu.
+
+00:15:52.107 --> 00:15:55.687
+Then subtract the direction of r, the arrow with length one.
+
+00:15:56.300 --> 00:15:57.720
+At first, this looks strange.
+
+00:15:58.570 --> 00:16:00.810
+Why should this combination be interesting?
+
+00:16:01.760 --> 00:16:05.600
+Because r, v and the direction of r all change along the orbit.
+
+00:16:06.401 --> 00:16:09.121
+But put together in this way, the changes cancel.
+
+00:16:09.990 --> 00:16:12.710
+The lesson asks you to show this yourself, on paper.
+
+00:16:13.160 --> 00:16:16.640
+Here, we'll just try it, at two places on our orbit.
+
+00:16:17.320 --> 00:16:19.180
+First at the lowest point.
+
+00:16:19.713 --> 00:16:23.280
+The position points to the right, and the velocity points up.
+
+00:16:23.797 --> 00:16:25.557
+So h comes out of the screen.
+
+00:16:26.293 --> 00:16:29.613
+If you cross v with h, the result points to the right.
+
+00:16:30.223 --> 00:16:33.943
+Its length is nine point four times sixty five thousand eight hundred,
+
+00:16:33.943 --> 00:16:35.423
+divided by mu.
+
+00:16:36.363 --> 00:16:38.443
+That's one point five five.
+
+00:16:38.940 --> 00:16:41.240
+Now we subtract the direction of r.
+
+00:16:42.130 --> 00:16:44.688
+It also points to the right, and its length is one.
+
+00:16:45.530 --> 00:16:48.730
+So what's left is zero point five five, to the right.
+
+00:16:49.320 --> 00:16:51.760
+And now at the highest point, on the other side.
+
+00:16:52.280 --> 00:16:56.575
+Here, the position points to the left, and the velocity points down.
+
+00:16:57.400 --> 00:17:01.860
+V cross h points to the left, and because the speed is so small,
+
+00:17:02.180 --> 00:17:04.820
+its length is only zero point four five.
+
+00:17:05.567 --> 00:17:07.607
+Again we subtract the direction of r.
+
+00:17:08.337 --> 00:17:10.716
+It points to the left now, with length one.
+
+00:17:11.537 --> 00:17:14.357
+Minus zero point four five, plus one.
+
+00:17:15.127 --> 00:17:17.081
+That's zero point five five, to the right.
+
+00:17:17.587 --> 00:17:18.402
+It's the same arrow.
+
+00:17:19.040 --> 00:17:20.540
+So this arrow never moves.
+
+00:17:21.110 --> 00:17:23.798
+It always points from the Earth to the lowest point.
+
+00:17:24.450 --> 00:17:26.786
+And you've probably recognised its length.
+
+00:17:27.440 --> 00:17:29.880
+Zero point five five is the eccentricity.
+
+00:17:30.604 --> 00:17:33.824
+One arrow gives you the direction of the orbit and its shape.
+
+00:17:34.387 --> 00:17:37.627
+With this arrow, we can say where the satellite is right now.
+
+00:17:38.537 --> 00:17:40.951
+We measure the angle from the arrow to the satellite,
+
+00:17:41.171 --> 00:17:42.691
+in the direction of the motion.
+
+00:17:43.417 --> 00:17:47.677
+This angle is called the true anomaly, and its symbol is the Greek letter nu.
+
+00:17:48.527 --> 00:17:53.267
+It's zero at the lowest point, and one hundred eighty degrees at the highest point.
+
+00:17:53.840 --> 00:17:56.820
+If you take the dot product of the arrow with the position,
+
+00:17:57.260 --> 00:18:00.360
+one line of algebra gives you the shape of the orbit.
+
+00:18:01.270 --> 00:18:06.627
+The distance r is p, divided by one plus e times the cosine of nu.
+
+00:18:07.630 --> 00:18:10.149
+And p is h squared, divided by mu.
+
+00:18:10.853 --> 00:18:12.353
+Let's read it with numbers.
+
+00:18:13.093 --> 00:18:17.153
+For our orbit, p is about ten thousand eight hundred sixty kilometres.
+
+00:18:17.853 --> 00:18:21.868
+At ninety degrees, the cosine is zero, and the distance is simply p.
+
+00:18:22.513 --> 00:18:25.626
+So p is the distance when you look sideways from the Earth.
+
+00:18:26.133 --> 00:18:28.573
+At zero degrees, the cosine is one.
+
+00:18:29.274 --> 00:18:34.073
+We divide p by one point five five, and we get seven thousand kilometres,
+
+00:18:34.133 --> 00:18:35.153
+our lowest point.
+
+00:18:35.764 --> 00:18:39.024
+At one hundred eighty degrees, the cosine is minus one.
+
+00:18:39.849 --> 00:18:44.429
+We divide by zero point four five, and we get about twenty four thousand.
+
+00:18:44.938 --> 00:18:47.729
+That's the highest point, the number that I promised you.
+
+00:18:48.367 --> 00:18:50.647
+This formula is not only good for ellipses.
+
+00:18:51.397 --> 00:18:55.557
+If e is zero, r is always p, and you have a circle.
+
+00:18:56.269 --> 00:18:59.369
+If e is one, the bottom of the fraction can become zero.
+
+00:18:59.989 --> 00:19:01.849
+Then the distance grows without end.
+
+00:19:02.542 --> 00:19:03.682
+That's a parabola.
+
+00:19:04.412 --> 00:19:09.324
+And if e is larger than one, you have a hyperbola, also an open curve.
+
+00:19:09.965 --> 00:19:12.905
+All these curves together are called conic sections,
+
+00:19:13.245 --> 00:19:15.445
+because you get them when you cut through a cone.
+
+00:19:16.470 --> 00:19:18.350
+So the second constant is an arrow.
+
+00:19:19.030 --> 00:19:22.990
+It points to the lowest point, and its length is the eccentricity.
+
+00:19:23.569 --> 00:19:26.865
+And from it follows the equation for the distance at every angle.
+
+00:19:28.906 --> 00:19:31.186
+Think of a ball in a round bowl.
+
+00:19:31.806 --> 00:19:35.803
+You push it, it rolls up the wall, becomes slower, stops for a moment,
+
+00:19:36.123 --> 00:19:37.063
+and rolls back down.
+
+00:19:37.695 --> 00:19:40.055
+If there is no friction, it does this forever.
+
+00:19:40.811 --> 00:19:43.275
+High means slow, and low means fast.
+
+00:19:43.888 --> 00:19:46.248
+Our satellite does the same thing.
+
+00:19:46.853 --> 00:19:51.313
+The ball changes energy of motion into energy of height, and back again.
+
+00:19:51.902 --> 00:19:53.133
+The sum stays the same.
+
+00:19:53.892 --> 00:19:58.192
+For the satellite, the energy of motion is half the speed squared.
+
+00:19:58.662 --> 00:20:01.379
+And the energy of height is minus mu divided by r.
+
+00:20:02.102 --> 00:20:07.069
+The sum of both is the energy of the orbit, for each kilogram of the satellite.
+
+00:20:07.671 --> 00:20:10.348
+We write it with the Greek letter epsilon.
+
+00:20:11.110 --> 00:20:13.490
+Why is the energy of height negative?
+
+00:20:14.420 --> 00:20:17.297
+Isn't that strange, a satellite with less than no energy?
+
+00:20:20.593 --> 00:20:22.813
+It depends on where we put the zero.
+
+00:20:23.613 --> 00:20:28.433
+Here, we say that a body very, very far away has no energy of height.
+
+00:20:29.093 --> 00:20:33.655
+And when it comes closer, it loses height, so its value drops below zero.
+
+00:20:34.461 --> 00:20:35.595
+It's a bit like a debt.
+
+00:20:36.378 --> 00:20:41.295
+The Earth holds you in a deep hole, and the negative number tells you how deep.
+
+00:20:41.886 --> 00:20:44.186
+Let's compute it for our orbit.
+
+00:20:44.926 --> 00:20:46.236
+The speed is nine point four.
+
+00:20:47.076 --> 00:20:50.496
+Half of nine point four squared is forty four point one eight.
+
+00:20:51.298 --> 00:20:54.278
+Mu divided by seven thousand is fifty six point nine four.
+
+00:20:55.055 --> 00:20:58.855
+So the energy is forty four point one eight minus fifty six point nine four.
+
+00:20:59.416 --> 00:21:01.215
+That's minus twelve point seven six.
+
+00:21:01.833 --> 00:21:03.013
+And at the highest point?
+
+00:21:03.903 --> 00:21:06.714
+The energy of motion is only three point six nine.
+
+00:21:07.263 --> 00:21:10.211
+The energy of height is minus sixteen point four five.
+
+00:21:10.663 --> 00:21:13.204
+The sum is minus twelve point seven six again.
+
+00:21:13.743 --> 00:21:16.773
+Both parts are completely different, but the sum is the same.
+
+00:21:17.393 --> 00:21:19.533
+Now comes something really useful.
+
+00:21:20.333 --> 00:21:23.707
+The energy belongs to the size of the orbit, and to nothing else.
+
+00:21:24.314 --> 00:21:28.114
+It's minus mu, divided by two times the semi major axis.
+
+00:21:28.769 --> 00:21:31.249
+A small orbit has a very negative energy.
+
+00:21:32.110 --> 00:21:34.730
+A large orbit has an energy that is closer to zero.
+
+00:21:35.486 --> 00:21:37.186
+Let's check it with our orbit.
+
+00:21:37.926 --> 00:21:39.546
+We turn the formula around.
+
+00:21:40.196 --> 00:21:44.865
+The semi major axis is minus mu, divided by twice the energy.
+
+00:21:45.632 --> 00:21:48.372
+That gives fifteen thousand six hundred kilometres.
+
+00:21:49.026 --> 00:21:52.872
+We had the same number before, when we measured the ellipse from one end
+
+00:21:52.832 --> 00:21:53.392
+to the other.
+
+00:21:54.140 --> 00:21:56.660
+So you have two formulas for the same energy.
+
+00:21:57.485 --> 00:22:00.285
+One has the speed in it, and the other one has the size.
+
+00:22:00.884 --> 00:22:04.984
+If you set them equal, you get a direct connection between the speed, the distance,
+
+00:22:05.024 --> 00:22:05.644
+and the size.
+
+00:22:06.424 --> 00:22:09.924
+It has a beautiful old name, the vis viva equation.
+
+00:22:10.750 --> 00:22:13.090
+You'll derive it in the lesson, so I won't show it here.
+
+00:22:13.900 --> 00:22:15.780
+There are two special speeds that you should know.
+
+00:22:16.702 --> 00:22:18.380
+The first one gives a circle.
+
+00:22:19.152 --> 00:22:21.332
+It's the square root of mu over r.
+
+00:22:22.122 --> 00:22:24.762
+The second one is the escape speed.
+
+00:22:25.522 --> 00:22:30.022
+There, the energy is exactly zero, and the satellite just manages to leave.
+
+00:22:30.612 --> 00:22:32.446
+It's the square root of two mu over r.
+
+00:22:33.252 --> 00:22:37.273
+So it's faster by the square root of two, that's about forty one percent.
+
+00:22:37.773 --> 00:22:40.993
+In seven thousand kilometres distance, that means the following.
+
+00:22:41.713 --> 00:22:46.193
+With seven point five kilometres per second, you fly in a circle.
+
+00:22:47.043 --> 00:22:49.903
+With ten point seven, you leave the Earth forever.
+
+00:22:50.674 --> 00:22:52.455
+Our nine point four is in between.
+
+00:22:53.318 --> 00:22:54.398
+So we get an ellipse.
+
+00:22:55.093 --> 00:22:59.133
+So the sign of the energy tells you at once what kind of orbit you have.
+
+00:22:59.593 --> 00:23:03.613
+Negative means that the satellite is caught, in a circle or an ellipse.
+
+00:23:04.293 --> 00:23:06.573
+Zero is the border, the parabola.
+
+00:23:07.153 --> 00:23:10.213
+And positive means that it leaves on a hyperbola.
+
+00:23:10.743 --> 00:23:14.453
+In that case, the formula gives a negative semi major axis.
+
+00:23:15.073 --> 00:23:18.226
+That looks strange, but it's correct, and we'll use it like that.
+
+00:23:19.136 --> 00:23:21.356
+So the third constant is the energy.
+
+00:23:22.036 --> 00:23:24.415
+Half the speed squared, minus mu over r.
+
+00:23:25.296 --> 00:23:28.259
+It decides if the satellite stays or leaves.
+
+00:23:28.919 --> 00:23:32.019
+And it alone gives you the size of the orbit.
+
+00:23:34.033 --> 00:23:36.553
+Now we can answer a very practical question.
+
+00:23:37.063 --> 00:23:38.485
+How long does one round take?
+
+00:23:39.563 --> 00:23:41.423
+This time is called the period.
+
+00:23:42.173 --> 00:23:47.133
+It's two pi, times the square root of the semi major axis cubed, divided by mu.
+
+00:23:47.953 --> 00:23:49.143
+That's Kepler's third law.
+
+00:23:49.880 --> 00:23:51.020
+Where does it come from?
+
+00:23:52.050 --> 00:23:53.296
+You've already seen the idea.
+
+00:23:53.980 --> 00:23:57.898
+The line to the satellite sweeps over the same area in every second.
+
+00:23:58.622 --> 00:24:03.722
+So if you know the area of the whole ellipse, and the area for one second,
+
+00:24:04.022 --> 00:24:05.342
+you only have to divide.
+
+00:24:05.873 --> 00:24:07.882
+That gives you the time for one round.
+
+00:24:08.406 --> 00:24:10.006
+Look at what is not in this formula.
+
+00:24:10.726 --> 00:24:12.046
+There's no eccentricity.
+
+00:24:12.799 --> 00:24:14.799
+Only the semi major axis counts.
+
+00:24:15.389 --> 00:24:17.049
+Everything else is a constant.
+
+00:24:17.880 --> 00:24:18.820
+A question for you.
+
+00:24:19.710 --> 00:24:21.910
+You make an orbit twice as large.
+
+00:24:22.640 --> 00:24:24.635
+Does the period also become twice as long?
+
+00:24:27.746 --> 00:24:29.786
+No, it becomes longer than that.
+
+00:24:30.496 --> 00:24:34.636
+Two cubed is eight, and the square root of eight is about two point eight.
+
+00:24:35.376 --> 00:24:36.719
+There are two reasons for this.
+
+00:24:37.573 --> 00:24:41.613
+The path is longer, and the satellite is also slower out there.
+
+00:24:42.072 --> 00:24:44.672
+Let's test the formula with the Space Station.
+
+00:24:45.906 --> 00:24:50.001
+Its semi major axis is the radius of the Earth, plus its altitude.
+
+00:24:50.516 --> 00:24:53.588
+That gives six thousand seven hundred and seventy seven kilometres.
+
+00:24:54.346 --> 00:24:57.586
+We put it in, and we get ninety two and a half minutes.
+
+00:24:58.316 --> 00:25:02.216
+In the table of real satellites, the station makes fifteen point five six
+
+00:25:02.176 --> 00:25:02.776
+rounds per day.
+
+00:25:03.626 --> 00:25:06.426
+That's also ninety two and a half minutes.
+
+00:25:07.197 --> 00:25:07.737
+So it fits.
+
+00:25:08.420 --> 00:25:10.920
+You can also use it the other way around.
+
+00:25:11.430 --> 00:25:15.831
+Say you want a satellite that turns exactly as fast as the Earth.
+
+00:25:16.670 --> 00:25:21.250
+One turn of the Earth takes a little less than twenty four hours.
+
+00:25:21.800 --> 00:25:24.368
+You solve the formula for the semi major axis,
+
+00:25:24.748 --> 00:25:27.328
+and you get about forty two thousand kilometres.
+
+00:25:28.088 --> 00:25:33.228
+If the satellite also flies above the equator, it always stays over the same place.
+
+00:25:33.843 --> 00:25:36.663
+This is called a geostationary orbit.
+
+00:25:37.273 --> 00:25:38.133
+And Molniya?
+
+00:25:39.262 --> 00:25:41.862
+It needs just under twelve hours.
+
+00:25:42.713 --> 00:25:45.173
+But remember, near the highest point it's slow.
+
+00:25:46.166 --> 00:25:49.666
+We can compute how long it stays in the upper half of its ellipse.
+
+00:25:50.347 --> 00:25:52.326
+It's almost three quarters of the time.
+
+00:25:53.149 --> 00:25:55.929
+So it seems to hang high in the sky for hours,
+
+00:25:56.169 --> 00:25:58.449
+and then it rushes around the Earth at the bottom.
+
+00:25:59.403 --> 00:26:03.243
+So the period depends on the size of the orbit, and on nothing else.
+
+00:26:04.003 --> 00:26:08.463
+If you know the semi major axis, you know the time for one round.
+
+00:26:10.486 --> 00:26:14.266
+Before you start to compute, let's look at three mistakes that happen
+
+00:26:14.226 --> 00:26:15.426
+to almost everybody.
+
+00:26:15.966 --> 00:26:18.434
+The good news is that you can see all of them,
+
+00:26:18.894 --> 00:26:21.034
+if you stop for a moment and look at the result.
+
+00:26:21.600 --> 00:26:22.320
+The first one.
+
+00:26:22.980 --> 00:26:26.889
+Somebody tells you that a satellite flies at four hundred kilometres.
+
+00:26:27.560 --> 00:26:30.820
+You put four hundred into the formula for the period.
+
+00:26:31.400 --> 00:26:33.937
+The computer says eighty seconds for one round.
+
+00:26:34.469 --> 00:26:35.949
+Nothing in the program is wrong.
+
+00:26:36.430 --> 00:26:39.445
+But the formula wants the distance from the centre of the Earth,
+
+00:26:39.705 --> 00:26:41.265
+and you gave it the altitude.
+
+00:26:41.700 --> 00:26:44.173
+You have to add the radius of the Earth first,
+
+00:26:44.253 --> 00:26:47.173
+six thousand three hundred and seventy eight kilometres.
+
+00:26:47.820 --> 00:26:49.580
+The second one is the units.
+
+00:26:50.340 --> 00:26:53.460
+The number for mu that I gave you belongs to kilometres.
+
+00:26:54.160 --> 00:26:56.162
+In metres, it has nine more zeros.
+
+00:26:56.700 --> 00:27:01.392
+If you mix the two, the acceleration at seven thousand kilometres comes out as eight
+
+00:27:01.372 --> 00:27:02.772
+million, instead of eight.
+
+00:27:03.540 --> 00:27:05.800
+So write the unit next to every number.
+
+00:27:06.520 --> 00:27:08.625
+In the drills, you work with kilometres.
+
+00:27:09.400 --> 00:27:11.640
+In your code, everything is in metres.
+
+00:27:12.440 --> 00:27:14.700
+The third one is the missing length.
+
+00:27:15.280 --> 00:27:17.807
+People think of gravity as mu over r squared,
+
+00:27:18.047 --> 00:27:20.087
+and then they multiply that by the vector r.
+
+00:27:20.828 --> 00:27:23.667
+Now the force doesn't get weaker with the square of the distance anymore.
+
+00:27:24.317 --> 00:27:26.667
+The path on the screen still looks round and nice.
+
+00:27:27.326 --> 00:27:28.886
+But it isn't an orbit of the Earth.
+
+00:27:29.536 --> 00:27:33.768
+It's r cubed at the bottom, because the vector on top has a length.
+
+00:27:34.463 --> 00:27:36.863
+The first two mistakes are easy to see.
+
+00:27:37.623 --> 00:27:39.583
+But what about small errors?
+
+00:27:40.433 --> 00:27:43.695
+How do you know that your simulated orbit is good enough?
+
+00:27:46.633 --> 00:27:49.073
+You already know the trick from Module two.
+
+00:27:49.834 --> 00:27:52.274
+Every numerical method makes small errors.
+
+00:27:52.933 --> 00:27:55.952
+In a picture of the orbit, you won't see them.
+
+00:27:56.543 --> 00:27:59.260
+But we have three quantities that must not change.
+
+00:27:59.993 --> 00:28:03.893
+The vector h, the eccentricity vector, and the energy.
+
+00:28:04.723 --> 00:28:07.023
+So you compute them at every step.
+
+00:28:07.843 --> 00:28:10.663
+If they move, that's the error of your computation,
+
+00:28:11.003 --> 00:28:13.243
+and it costs you only a few extra lines.
+
+00:28:13.983 --> 00:28:16.503
+How small does the error have to be?
+
+00:28:17.753 --> 00:28:20.673
+Let's say your energy is wrong by one part in a million.
+
+00:28:21.334 --> 00:28:21.914
+Is that good?
+
+00:28:24.993 --> 00:28:25.873
+It sounds very good.
+
+00:28:26.523 --> 00:28:30.733
+For the Space Station, the size of the orbit is then wrong by only seven metres.
+
+00:28:31.473 --> 00:28:34.453
+And the period is wrong by eight thousandths of a second.
+
+00:28:35.200 --> 00:28:38.980
+But the station makes more than fifteen rounds per day, and with each round,
+
+00:28:39.100 --> 00:28:40.140
+the error adds up.
+
+00:28:40.731 --> 00:28:44.591
+After one day, your station is in the wrong place by one kilometre.
+
+00:28:45.173 --> 00:28:50.433
+So an error of seven metres in the size becomes one kilometre along the path,
+
+00:28:50.513 --> 00:28:51.253
+in a single day.
+
+00:28:51.873 --> 00:28:52.984
+And it keeps growing.
+
+00:28:53.778 --> 00:28:57.358
+That's why people who work with orbits always tell you three things together
+
+00:28:57.458 --> 00:28:58.238
+with a result.
+
+00:28:58.643 --> 00:29:02.434
+The method, the tolerance, and how much the constants moved.
+
+00:29:03.060 --> 00:29:05.760
+And there's a second reason why these three quantities matter.
+
+00:29:06.489 --> 00:29:10.469
+In the real world, there are more forces than just the pull towards the centre.
+
+00:29:11.216 --> 00:29:14.036
+Then these constants do begin to change, slowly.
+
+00:29:14.820 --> 00:29:17.540
+The arrow to the lowest point, for example, turns,
+
+00:29:17.980 --> 00:29:19.840
+because the Earth is not perfectly round.
+
+00:29:20.460 --> 00:29:24.352
+In Module four, we'll use exactly that to see what the other forces do.
+
+00:29:25.523 --> 00:29:27.983
+So the three constants do two jobs.
+
+00:29:29.013 --> 00:29:32.316
+They describe the orbit, and they watch over your simulation.
+
+00:29:32.995 --> 00:29:34.295
+Measure them every time.
+
+00:29:36.340 --> 00:29:37.920
+Let's walk through it once more.
+
+00:29:38.950 --> 00:29:42.389
+The station doesn't stay up because gravity is missing.
+
+00:29:43.137 --> 00:29:47.717
+It falls all the time, and it's so fast to the side that it always misses the Earth.
+
+00:29:48.240 --> 00:29:49.760
+One equation describes this.
+
+00:29:50.490 --> 00:29:54.450
+The acceleration is minus mu over r cubed, times r.
+
+00:29:55.350 --> 00:29:59.930
+It points to the centre, and it gets weaker with the square of the distance.
+
+00:30:00.586 --> 00:30:03.246
+And in this motion, three things never change.
+
+00:30:04.016 --> 00:30:07.176
+The vector h gives you the plane of the orbit.
+
+00:30:07.846 --> 00:30:12.377
+The eccentricity vector points to the lowest point, and its length is the shape.
+
+00:30:12.830 --> 00:30:14.737
+And the energy gives you the size.
+
+00:30:15.386 --> 00:30:18.986
+From the size follows the period, with Kepler's third law.
+
+00:30:19.706 --> 00:30:23.406
+And if you simulate the orbit, the same three quantities show you how
+
+00:30:23.486 --> 00:30:24.666
+good your simulation is.
+
+00:30:25.326 --> 00:30:26.206
+Now it's your turn.
+
+00:30:26.846 --> 00:30:30.342
+In derivation D one, you combine the two formulas for the energy.
+
+00:30:31.106 --> 00:30:35.486
+In D two, you connect the shape of the orbit with its energy and
+
+00:30:35.406 --> 00:30:36.646
+its angular momentum.
+
+00:30:37.356 --> 00:30:39.629
+Then you write your first functions for orbits.
+
+00:30:40.336 --> 00:30:44.264
+And you let a satellite fly for a whole day, and watch its energy.
+
+00:30:44.986 --> 00:30:47.932
+Before you run that, make a sketch of the curve that you expect.
+
+00:30:48.486 --> 00:30:50.266
+One question is still open.
+
+00:30:51.046 --> 00:30:53.746
+If somebody calls you and wants to tell you an orbit,
+
+00:30:54.106 --> 00:30:57.746
+they won't read out six coordinates that change every second.
+
+00:30:58.246 --> 00:31:02.265
+They'll give you six other numbers, and five of them don't change at all.
+
+00:31:02.806 --> 00:31:04.321
+You know two of them already.
+
+00:31:04.906 --> 00:31:06.950
+In the next lecture, we'll find the others.
+
+00:31:07.726 --> 00:31:08.286
+See you there.

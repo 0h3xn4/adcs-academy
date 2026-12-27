@@ -1,0 +1,1378 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.440
+Do you remember the satellite Molniya from lecture one?
+
+00:00:04.552 --> 00:00:06.112
+Its orbit is long and thin.
+
+00:00:06.713 --> 00:00:09.973
+At the lowest point, it's eighteen hundred kilometres above the ground.
+
+00:00:10.640 --> 00:00:14.256
+At the highest point, over Russia, it's almost forty thousand.
+
+00:00:14.870 --> 00:00:16.646
+And one round takes twelve hours.
+
+00:00:17.423 --> 00:00:20.783
+Now you work at a ground station, and you have to point an antenna
+
+00:00:20.803 --> 00:00:21.763
+at this satellite.
+
+00:00:22.383 --> 00:00:25.423
+It went through its lowest point exactly three hours ago.
+
+00:00:26.253 --> 00:00:28.111
+In which direction do you turn the antenna?
+
+00:00:31.187 --> 00:00:34.427
+Three hours out of twelve, that's a quarter of the time.
+
+00:00:35.117 --> 00:00:39.237
+So perhaps it has flown a quarter of the way around, ninety degrees.
+
+00:00:39.977 --> 00:00:40.879
+That sounds reasonable.
+
+00:00:41.667 --> 00:00:44.307
+But you would point the antenna into empty space.
+
+00:00:44.973 --> 00:00:47.053
+The satellite isn't at ninety degrees.
+
+00:00:47.833 --> 00:00:50.353
+It's at one hundred and fifty four degrees.
+
+00:00:51.113 --> 00:00:53.668
+It has almost reached the far side of its orbit,
+
+00:00:54.048 --> 00:00:57.188
+although it still needs three more hours to get to the top.
+
+00:00:57.747 --> 00:01:01.567
+More than four hundred years ago, Johannes Kepler had the same problem
+
+00:01:01.607 --> 00:01:02.667
+with the planet Mars.
+
+00:01:03.557 --> 00:01:05.854
+He had found out that the orbit is an ellipse.
+
+00:01:06.667 --> 00:01:11.867
+But he also wanted to know where Mars is on this ellipse on a certain day.
+
+00:01:12.677 --> 00:01:14.920
+And that turned out to be a question of its own.
+
+00:01:15.520 --> 00:01:17.440
+In this lecture, we answer it.
+
+00:01:17.990 --> 00:01:20.260
+You give me a time, and I tell you the place.
+
+00:01:21.130 --> 00:01:24.470
+And at the end, you can take any position and velocity,
+
+00:01:24.930 --> 00:01:28.810
+and compute where the satellite will be in one hour, in one week,
+
+00:01:29.130 --> 00:01:30.530
+or where it was yesterday.
+
+00:01:31.270 --> 00:01:32.982
+This is called propagation.
+
+00:01:33.723 --> 00:01:37.223
+It's a tool that almost every space program in the world has inside.
+
+00:01:39.334 --> 00:01:41.114
+You need three things from before.
+
+00:01:41.844 --> 00:01:44.165
+The law of equal areas from lecture one.
+
+00:01:44.819 --> 00:01:49.985
+The true anomaly, nu, which is the angle from the lowest point to the satellite.
+
+00:01:50.759 --> 00:01:54.199
+And the period, which depends only on the semi major axis.
+
+00:01:56.183 --> 00:01:59.163
+By the end, you will be able to do three things.
+
+00:01:59.683 --> 00:02:04.173
+Explain the three angles that are called anomalies, and why we need three.
+
+00:02:05.201 --> 00:02:10.721
+Solve Kepler's equation, and say when the usual method fails.
+
+00:02:11.249 --> 00:02:14.749
+And carry position and velocity forward in time.
+
+00:02:16.733 --> 00:02:20.793
+Let's look at our orbit from above, and put a mark every hour.
+
+00:02:21.738 --> 00:02:24.373
+Close to the Earth, the marks are far apart.
+
+00:02:25.237 --> 00:02:27.633
+Far away from the Earth, they're close together.
+
+00:02:28.467 --> 00:02:30.987
+That's the law of equal areas.
+
+00:02:31.727 --> 00:02:36.932
+Close to the Earth, the line to the satellite is short, so it has to turn fast.
+
+00:02:37.506 --> 00:02:38.526
+Look at the numbers.
+
+00:02:39.246 --> 00:02:43.306
+In the first hour, the satellite turns by one hundred and fourteen degrees.
+
+00:02:44.036 --> 00:02:46.422
+In the second hour, by twenty six degrees.
+
+00:02:46.996 --> 00:02:49.552
+In the third hour, only by fourteen.
+
+00:02:50.089 --> 00:02:52.949
+So the true anomaly doesn't grow evenly with time.
+
+00:02:53.545 --> 00:02:54.425
+Not even roughly.
+
+00:02:55.033 --> 00:02:57.953
+And that explains why Russia liked this orbit so much.
+
+00:02:58.663 --> 00:03:01.483
+The upper half of the ellipse is only half of the way.
+
+00:03:02.662 --> 00:03:06.502
+But the satellite spends more than eight and a half of its twelve hours there.
+
+00:03:07.507 --> 00:03:10.587
+It hangs above the country, and it hardly moves.
+
+00:03:11.370 --> 00:03:14.950
+Could we just write a formula with the time on one side,
+
+00:03:15.210 --> 00:03:17.130
+and the true anomaly on the other side?
+
+00:03:20.153 --> 00:03:20.813
+You can try.
+
+00:03:21.510 --> 00:03:23.513
+We know how fast nu changes.
+
+00:03:24.230 --> 00:03:27.650
+The angular momentum h, divided by the square of the distance.
+
+00:03:28.390 --> 00:03:32.870
+But the distance depends on nu, and nu depends on the time that we're looking for.
+
+00:03:33.956 --> 00:03:37.616
+To get from the speed to the angle, you'd have to add up over all the
+
+00:03:37.596 --> 00:03:38.636
+time in between.
+
+00:03:39.320 --> 00:03:40.880
+Kepler couldn't do that either.
+
+00:03:41.580 --> 00:03:43.280
+Calculus didn't exist yet.
+
+00:03:44.020 --> 00:03:46.334
+But he had his law of equal areas.
+
+00:03:47.090 --> 00:03:49.050
+And he had a brilliant idea.
+
+00:03:49.847 --> 00:03:52.467
+Don't ask how the angle changes with time.
+
+00:03:53.165 --> 00:03:55.805
+Ask how the area changes with time.
+
+00:03:56.520 --> 00:03:58.204
+Because the area grows evenly.
+
+00:03:59.343 --> 00:04:03.643
+So the true anomaly runs fast near the Earth, and slowly far away.
+
+00:04:04.397 --> 00:04:07.103
+But the area that the line sweeps grows evenly.
+
+00:04:08.157 --> 00:04:09.764
+And that's our door to the time.
+
+00:04:11.867 --> 00:04:13.607
+Let's first build a clock.
+
+00:04:14.307 --> 00:04:18.307
+Imagine a hand that turns around once per orbit, always with the same speed.
+
+00:04:19.037 --> 00:04:21.757
+At the lowest point, it stands at zero.
+
+00:04:22.527 --> 00:04:26.877
+When the satellite is back at the lowest point, the hand has gone around once,
+
+00:04:27.017 --> 00:04:28.597
+and it's back at zero as well.
+
+00:04:29.153 --> 00:04:31.493
+The angle of this hand has a name.
+
+00:04:32.213 --> 00:04:35.214
+It's called the mean anomaly, capital M.
+
+00:04:35.843 --> 00:04:37.972
+The word mean stands for average here.
+
+00:04:38.673 --> 00:04:40.145
+And it's really only a clock.
+
+00:04:40.924 --> 00:04:44.844
+If one quarter of the period is over, M is ninety degrees.
+
+00:04:45.453 --> 00:04:49.873
+If half of the period is over, M is one hundred and eighty degrees.
+
+00:04:50.467 --> 00:04:54.407
+The speed of the hand is called the mean motion, small n.
+
+00:04:55.197 --> 00:04:58.037
+One full turn, divided by the period.
+
+00:04:58.767 --> 00:05:03.167
+And with the formula for the period, that's the square root of mu,
+
+00:05:03.687 --> 00:05:05.607
+divided by a to the power of three.
+
+00:05:06.238 --> 00:05:08.818
+So it only depends on the size of the orbit.
+
+00:05:09.440 --> 00:05:12.760
+Then M is simply n times the time since the lowest point.
+
+00:05:13.520 --> 00:05:16.960
+For our satellite, the hand turns by thirty degrees per hour.
+
+00:05:17.709 --> 00:05:19.789
+After three hours, it stands at ninety.
+
+00:05:20.590 --> 00:05:21.530
+Look at the picture.
+
+00:05:22.162 --> 00:05:24.890
+The hand of the clock points to ninety degrees.
+
+00:05:25.702 --> 00:05:28.282
+Is there anything at this place in space?
+
+00:05:31.520 --> 00:05:32.420
+No, there's nothing.
+
+00:05:32.980 --> 00:05:34.488
+The satellite is somewhere else.
+
+00:05:35.300 --> 00:05:38.080
+M is not a direction to anything.
+
+00:05:38.774 --> 00:05:41.074
+It's time, written as an angle.
+
+00:05:41.730 --> 00:05:44.114
+That's what makes it so confusing for many people,
+
+00:05:44.214 --> 00:05:46.174
+and that's also what makes it so useful.
+
+00:05:46.853 --> 00:05:50.453
+There are exactly two places where the clock and the satellite agree.
+
+00:05:51.103 --> 00:05:53.300
+At the lowest point, both are zero.
+
+00:05:54.053 --> 00:05:57.653
+And at the highest point, both are one hundred and eighty degrees,
+
+00:05:57.893 --> 00:06:01.573
+because half of the period is over, and half of the area as well.
+
+00:06:02.252 --> 00:06:04.152
+Everywhere else, they're different.
+
+00:06:04.819 --> 00:06:07.738
+On the way up, the satellite is ahead of the clock.
+
+00:06:08.398 --> 00:06:10.138
+On the way down, it's behind.
+
+00:06:11.177 --> 00:06:14.077
+So the mean anomaly is time in the form of an angle.
+
+00:06:14.670 --> 00:06:17.277
+It grows evenly, with the mean motion n.
+
+00:06:18.234 --> 00:06:19.997
+Time gives you M at once.
+
+00:06:20.705 --> 00:06:23.977
+What we still need is the way from M to the real place.
+
+00:06:26.007 --> 00:06:27.147
+Now comes the trick.
+
+00:06:27.707 --> 00:06:30.666
+An ellipse is hard, but a circle is easy.
+
+00:06:31.407 --> 00:06:33.364
+So we draw a circle around the ellipse.
+
+00:06:33.950 --> 00:06:37.950
+It has the same centre, and it touches the ellipse at the lowest and at
+
+00:06:37.850 --> 00:06:38.870
+the highest point.
+
+00:06:39.467 --> 00:06:42.384
+Its radius is the semi major axis, a.
+
+00:06:43.134 --> 00:06:44.514
+How do the two belong together?
+
+00:06:45.684 --> 00:06:48.424
+If you press the circle flat, you get the ellipse.
+
+00:06:49.212 --> 00:06:52.772
+Every point of the circle moves straight down towards the long axis,
+
+00:06:53.192 --> 00:06:54.492
+always by the same factor.
+
+00:06:55.134 --> 00:06:57.920
+That's the short half axis b, divided by a.
+
+00:06:58.600 --> 00:07:02.150
+So every point on the ellipse has a partner on the circle.
+
+00:07:02.800 --> 00:07:07.257
+Take the satellite, and go straight up, at a right angle to the long axis,
+
+00:07:07.637 --> 00:07:08.877
+until you hit the circle.
+
+00:07:09.557 --> 00:07:10.477
+That's the partner.
+
+00:07:11.100 --> 00:07:13.860
+And now look at the partner from the centre of the circle.
+
+00:07:14.505 --> 00:07:16.445
+Not from the Earth, but from the centre.
+
+00:07:17.085 --> 00:07:21.105
+The angle from the lowest point to the partner is called the eccentric anomaly,
+
+00:07:21.505 --> 00:07:22.245
+capital E.
+
+00:07:23.157 --> 00:07:25.017
+So now we have three angles.
+
+00:07:25.559 --> 00:07:27.417
+Why on earth do we need a third one?
+
+00:07:30.440 --> 00:07:33.300
+Because with E, everything becomes simple.
+
+00:07:34.140 --> 00:07:40.040
+Measured from the centre, the partner is at a times cosine E, and at a times sine E.
+
+00:07:41.076 --> 00:07:44.836
+Now shift by the distance to the Earth, which is a times e.
+
+00:07:45.837 --> 00:07:49.457
+And press the height flat, with the factor b over a.
+
+00:07:50.232 --> 00:07:52.452
+And you have the position of the satellite.
+
+00:07:53.074 --> 00:07:57.374
+And the distance from the Earth is a times one minus e cosine E.
+
+00:07:58.204 --> 00:07:59.124
+Let's test it.
+
+00:07:59.874 --> 00:08:03.654
+At the lowest point, E is zero, and the cosine is one.
+
+00:08:04.384 --> 00:08:06.704
+That gives a times one minus e.
+
+00:08:07.494 --> 00:08:08.050
+That's right.
+
+00:08:08.664 --> 00:08:12.004
+At the highest point, it gives a times one plus e.
+
+00:08:12.804 --> 00:08:13.673
+That's right as well.
+
+00:08:14.253 --> 00:08:17.073
+If you know E, you also know nu.
+
+00:08:17.904 --> 00:08:20.744
+There's a very elegant formula with half angles for that,
+
+00:08:21.124 --> 00:08:23.784
+and you'll find it yourself in derivation D five.
+
+00:08:24.374 --> 00:08:26.078
+One rule helps you to check it.
+
+00:08:26.744 --> 00:08:29.984
+All three angles are always in the same half of the orbit.
+
+00:08:30.684 --> 00:08:34.184
+On the way up, all three are below one hundred and eighty degrees.
+
+00:08:34.914 --> 00:08:37.294
+On the way down, all three are above.
+
+00:08:38.277 --> 00:08:40.977
+So the eccentric anomaly is an angle at the centre,
+
+00:08:41.517 --> 00:08:43.637
+and it belongs to the partner on the circle.
+
+00:08:44.337 --> 00:08:46.217
+If you know E, you know the place.
+
+00:08:46.833 --> 00:08:50.047
+Now we only need the connection between E and the time.
+
+00:08:52.054 --> 00:08:54.014
+And now we put the two halves together.
+
+00:08:54.774 --> 00:08:56.654
+The time is an area.
+
+00:08:57.531 --> 00:08:59.691
+And on a circle, we can compute areas.
+
+00:09:00.264 --> 00:09:04.004
+We want the area that the line from the Earth to the satellite has swept
+
+00:09:04.084 --> 00:09:05.264
+since the lowest point.
+
+00:09:05.860 --> 00:09:09.400
+We do it on the circle first, and we press it flat at the end.
+
+00:09:10.120 --> 00:09:12.940
+Pressing makes every area smaller by the same factor.
+
+00:09:13.750 --> 00:09:16.290
+So it doesn't matter for the share of the whole.
+
+00:09:16.887 --> 00:09:19.527
+Look at the slice of cake with its tip in the centre.
+
+00:09:20.127 --> 00:09:21.163
+The angle is E.
+
+00:09:22.057 --> 00:09:27.857
+For a circle with radius a, its area is one half, times a squared, times E.
+
+00:09:28.657 --> 00:09:31.257
+That's the formula for a piece of a circle.
+
+00:09:31.887 --> 00:09:33.247
+But we don't look from the centre.
+
+00:09:33.797 --> 00:09:34.795
+We look from the Earth.
+
+00:09:35.364 --> 00:09:36.875
+So this triangle is too much.
+
+00:09:37.470 --> 00:09:41.570
+Its base is the distance from the centre to the Earth, a times e.
+
+00:09:42.526 --> 00:09:44.246
+Its height is a times sine E.
+
+00:09:44.824 --> 00:09:48.824
+So its area is one half, times a squared, times e sine E.
+
+00:09:49.534 --> 00:09:51.914
+We take the triangle away from the slice.
+
+00:09:52.743 --> 00:09:58.594
+What's left is one half, times a squared, times the bracket E minus e sine E.
+
+00:09:59.373 --> 00:10:01.393
+That's the area seen from the Earth.
+
+00:10:01.867 --> 00:10:04.387
+And now we use the law of equal areas.
+
+00:10:05.137 --> 00:10:08.021
+The full circle belongs to a full turn of the clock.
+
+00:10:08.621 --> 00:10:11.421
+So the area belongs to M, in the same way.
+
+00:10:12.170 --> 00:10:14.910
+The one half and the a squared cancel.
+
+00:10:15.690 --> 00:10:18.053
+And M is E minus e sine E.
+
+00:10:19.169 --> 00:10:20.513
+That's Kepler's equation.
+
+00:10:21.087 --> 00:10:22.867
+Take a moment and look at it.
+
+00:10:23.547 --> 00:10:25.406
+On the left side, there's the time.
+
+00:10:26.054 --> 00:10:27.954
+On the right side, there's the place.
+
+00:10:28.855 --> 00:10:32.615
+And in between, there's only one small correction, e sine E.
+
+00:10:33.477 --> 00:10:35.777
+It's exactly the triangle.
+
+00:10:36.584 --> 00:10:39.464
+What happens to this equation if the orbit is a circle?
+
+00:10:42.640 --> 00:10:45.600
+Then e is zero, and the triangle disappears.
+
+00:10:46.050 --> 00:10:47.554
+The Earth is in the centre.
+
+00:10:48.255 --> 00:10:50.635
+E is equal to M, and also equal to nu.
+
+00:10:51.407 --> 00:10:53.707
+A satellite on a circle is its own clock.
+
+00:10:54.274 --> 00:10:56.754
+Let's test it with our satellite.
+
+00:10:57.424 --> 00:11:00.180
+When E is ninety degrees, where is the clock?
+
+00:11:01.004 --> 00:11:02.047
+The sine is one.
+
+00:11:02.774 --> 00:11:06.394
+So we have to subtract e, that's zero point six nine.
+
+00:11:07.064 --> 00:11:08.866
+But careful, that's in radians.
+
+00:11:09.484 --> 00:11:10.856
+In degrees, it's about forty.
+
+00:11:11.784 --> 00:11:13.724
+Ninety minus forty is fifty.
+
+00:11:14.554 --> 00:11:19.534
+So the clock stands at fifty degrees, and that's one hour and forty minutes after
+
+00:11:19.494 --> 00:11:20.394
+the lowest point.
+
+00:11:21.154 --> 00:11:24.194
+This is the most common mistake with Kepler's equation, by the way.
+
+00:11:25.034 --> 00:11:26.994
+E and M must be in radians.
+
+00:11:27.754 --> 00:11:32.490
+If you put in degrees, you'd subtract zero point six nine degrees instead of forty.
+
+00:11:33.166 --> 00:11:36.266
+The result looks perfectly normal, and it's completely wrong.
+
+00:11:37.290 --> 00:11:40.810
+So Kepler's equation says that M is E minus e sine E.
+
+00:11:41.790 --> 00:11:44.430
+It connects the time with the place.
+
+00:11:45.200 --> 00:11:49.141
+The first part is a slice of a circle, and the second part is a triangle.
+
+00:11:51.133 --> 00:11:52.273
+There's only one problem.
+
+00:11:52.933 --> 00:11:55.573
+We have the equation the wrong way around.
+
+00:11:56.153 --> 00:11:57.847
+If you know E, it's easy.
+
+00:11:58.830 --> 00:12:01.090
+You put E in, and you get M.
+
+00:12:02.050 --> 00:12:05.990
+But at the ground station, we know the time, so we know M.
+
+00:12:06.832 --> 00:12:07.630
+And we want E.
+
+00:12:08.353 --> 00:12:09.733
+Try to solve it for E.
+
+00:12:10.663 --> 00:12:14.243
+E is there once by itself, and once inside the sine.
+
+00:12:14.923 --> 00:12:16.793
+You can't get it out with algebra.
+
+00:12:17.343 --> 00:12:18.665
+It doesn't matter how good you are.
+
+00:12:19.499 --> 00:12:21.999
+Mathematicians have worked on this for centuries,
+
+00:12:22.499 --> 00:12:24.419
+and there are hundreds of published methods.
+
+00:12:25.113 --> 00:12:27.505
+But a simple formula doesn't exist.
+
+00:12:28.147 --> 00:12:29.487
+So we do what an engineer does.
+
+00:12:30.066 --> 00:12:30.426
+We guess.
+
+00:12:31.157 --> 00:12:33.648
+And then we use the mistake to make a better guess.
+
+00:12:34.287 --> 00:12:37.587
+For this, we write the equation in a slightly different way.
+
+00:12:38.227 --> 00:12:40.149
+We put everything on one side.
+
+00:12:40.647 --> 00:12:44.119
+Capital F of E is E minus e sine E minus M.
+
+00:12:45.019 --> 00:12:47.399
+If our E is right, F is zero.
+
+00:12:48.331 --> 00:12:51.639
+If it's wrong, F tells us how wrong it is.
+
+00:12:52.273 --> 00:12:54.313
+Now look at the curve of F.
+
+00:12:55.023 --> 00:12:58.383
+We're looking for the place where it crosses the zero line.
+
+00:12:58.963 --> 00:13:01.639
+We stand at our guess, and we know two things.
+
+00:13:02.218 --> 00:13:04.309
+The height of the curve, and its slope.
+
+00:13:04.841 --> 00:13:08.969
+So we pretend that the curve is a straight line, and we follow it down to zero.
+
+00:13:09.649 --> 00:13:11.169
+There, we have a new guess.
+
+00:13:11.889 --> 00:13:13.429
+This is Newton's method.
+
+00:13:13.920 --> 00:13:16.800
+The slope of our curve is one minus e cosine E.
+
+00:13:17.600 --> 00:13:21.240
+You can write the whole step in one line, and that's derivation D six.
+
+00:13:22.144 --> 00:13:24.004
+I'll show you what it does with the numbers.
+
+00:13:24.573 --> 00:13:27.273
+Three hours, so M is ninety degrees.
+
+00:13:27.856 --> 00:13:32.036
+As a first guess, we simply take E equal to M, ninety degrees.
+
+00:13:32.753 --> 00:13:37.073
+After one step, we have one hundred and twenty nine point seven.
+
+00:13:37.793 --> 00:13:41.213
+After the second step, one hundred and twenty three point three.
+
+00:13:41.993 --> 00:13:46.013
+After the third step, one hundred and twenty three point one nine.
+
+00:13:46.693 --> 00:13:48.548
+And then nothing changes anymore.
+
+00:13:49.293 --> 00:13:51.513
+That's the charm of this method.
+
+00:13:52.183 --> 00:13:56.652
+When you're close, the number of correct digits roughly doubles with every step.
+
+00:13:57.453 --> 00:14:01.540
+For most orbits, three or four steps are enough for eight digits.
+
+00:14:02.187 --> 00:14:04.667
+And now we go the last piece of the way.
+
+00:14:05.341 --> 00:14:07.241
+From E, we get the position.
+
+00:14:07.704 --> 00:14:10.621
+And the direction is one hundred and fifty four degrees.
+
+00:14:11.204 --> 00:14:13.968
+That's the direction, seen from the centre of the Earth.
+
+00:14:14.634 --> 00:14:18.274
+The satellite is there, about thirty thousand kilometres above the ground.
+
+00:14:19.337 --> 00:14:22.337
+So from the place to the time, you just compute.
+
+00:14:23.027 --> 00:14:26.017
+From the time to the place, you guess, and you follow the slope,
+
+00:14:26.417 --> 00:14:27.837
+until nothing changes anymore.
+
+00:14:29.894 --> 00:14:31.754
+That sounds as if it always works.
+
+00:14:32.376 --> 00:14:33.256
+But it doesn't.
+
+00:14:34.014 --> 00:14:36.634
+There's an area where it becomes dangerous.
+
+00:14:37.424 --> 00:14:41.124
+Very long orbits, with an eccentricity close to one,
+
+00:14:41.444 --> 00:14:44.664
+and a satellite that has just passed its lowest point.
+
+00:14:45.200 --> 00:14:48.500
+Let's take an eccentricity of zero point nine nine.
+
+00:14:49.337 --> 00:14:52.017
+And M is very small, only about three degrees.
+
+00:14:52.620 --> 00:14:54.720
+We start again with E equal to M.
+
+00:14:55.340 --> 00:14:56.360
+Now look at the curve.
+
+00:14:57.120 --> 00:14:59.420
+Close to the lowest point, it's almost flat.
+
+00:14:59.978 --> 00:15:02.049
+The slope is one minus e.
+
+00:15:02.827 --> 00:15:04.587
+That's zero point zero one.
+
+00:15:05.364 --> 00:15:07.544
+Newton follows a straight line down to zero.
+
+00:15:08.204 --> 00:15:09.979
+What happens if this line is almost flat?
+
+00:15:13.040 --> 00:15:16.380
+Then it hits the zero line very far away.
+
+00:15:17.041 --> 00:15:19.621
+The right answer is thirty seven degrees.
+
+00:15:20.450 --> 00:15:23.930
+But the first step lands at two hundred and fifty five degrees.
+
+00:15:24.660 --> 00:15:27.541
+The satellite would be on the other side of the orbit.
+
+00:15:28.060 --> 00:15:31.882
+The method only works if the curve looks almost like a straight line,
+
+00:15:32.262 --> 00:15:33.362
+and here it doesn't.
+
+00:15:33.920 --> 00:15:35.700
+In this case, we're lucky.
+
+00:15:36.430 --> 00:15:41.210
+The next steps jump back and forth, from two hundred and fifty five to ten,
+
+00:15:41.390 --> 00:15:43.370
+and then to one hundred and sixteen.
+
+00:15:44.060 --> 00:15:46.680
+And after about nine steps, it arrives.
+
+00:15:47.570 --> 00:15:51.175
+But with other numbers, it can take much longer, or it runs away.
+
+00:15:52.030 --> 00:15:54.550
+And you can't build a mission on luck.
+
+00:15:55.100 --> 00:15:57.140
+The cure is a better first guess.
+
+00:15:57.823 --> 00:16:00.323
+One that's safe for every M and every e.
+
+00:16:01.448 --> 00:16:02.003
+Which one?
+
+00:16:02.903 --> 00:16:04.583
+That's your task in this lesson.
+
+00:16:05.243 --> 00:16:07.803
+There's a picture of the curve that you can play with.
+
+00:16:08.423 --> 00:16:09.723
+Look at the way it bends.
+
+00:16:10.503 --> 00:16:15.623
+And look from which side you can walk to the solution without ever jumping over it.
+
+00:16:16.054 --> 00:16:17.194
+And there's a second thing.
+
+00:16:17.914 --> 00:16:21.554
+M is a clock, and a clock can run for a long time.
+
+00:16:22.214 --> 00:16:28.071
+After two days, it isn't at ninety degrees, but at four full turns and something.
+
+00:16:28.724 --> 00:16:31.424
+So first you take away the full turns.
+
+00:16:32.214 --> 00:16:34.574
+You solve the equation for the rest.
+
+00:16:35.372 --> 00:16:37.792
+And at the end, you put the turns back on E.
+
+00:16:38.400 --> 00:16:40.840
+The last thing is, when do you stop?
+
+00:16:41.550 --> 00:16:44.174
+When the step is so small that it doesn't matter anymore.
+
+00:16:44.825 --> 00:16:46.895
+And in addition, you count the steps.
+
+00:16:47.537 --> 00:16:50.575
+If there are too many, you stop with a clear error message.
+
+00:16:51.287 --> 00:16:55.407
+A program that runs forever in space is much worse than a program that says,
+
+00:16:55.627 --> 00:16:56.407
+I couldn't do it.
+
+00:16:57.437 --> 00:17:02.317
+So Newton's method is fast, but only if you start in the right area.
+
+00:17:03.037 --> 00:17:06.057
+The dangerous case is a long orbit near its lowest point.
+
+00:17:06.747 --> 00:17:11.510
+Choose a safe start, take away the full turns, and limit the number of steps.
+
+00:17:13.540 --> 00:17:16.420
+Until now, our satellite always came back.
+
+00:17:17.270 --> 00:17:20.917
+But a probe on its way to Mars leaves the Earth on a hyperbola.
+
+00:17:21.748 --> 00:17:24.337
+It comes close once, and then never again.
+
+00:17:25.304 --> 00:17:27.004
+Where is it after three hours?
+
+00:17:27.726 --> 00:17:32.086
+Our trick needs a partner curve, but now a circle doesn't help,
+
+00:17:32.406 --> 00:17:34.226
+because a circle is closed.
+
+00:17:34.966 --> 00:17:37.806
+So we take the simplest hyperbola as the partner.
+
+00:17:38.676 --> 00:17:42.503
+The number that belongs to it is called the hyperbolic anomaly, H.
+
+00:17:43.333 --> 00:17:46.093
+Here, you have to be careful with the picture in your head.
+
+00:17:46.774 --> 00:17:48.014
+H is not an angle.
+
+00:17:48.905 --> 00:17:52.285
+It measures an area, between the axis and the curve.
+
+00:17:52.785 --> 00:17:56.685
+And that's why H can grow and grow, without an end.
+
+00:17:57.253 --> 00:17:58.473
+And now it's really nice.
+
+00:17:59.430 --> 00:18:01.710
+Kepler's equation looks almost the same.
+
+00:18:02.247 --> 00:18:06.527
+Sine becomes the hyperbolic sine, and the two parts change places.
+
+00:18:07.167 --> 00:18:10.487
+M is e times the hyperbolic sine of H, minus H.
+
+00:18:11.227 --> 00:18:15.527
+And the distance is a times one minus e times the hyperbolic cosine of H.
+
+00:18:16.571 --> 00:18:19.271
+And remember, the size a is negative here.
+
+00:18:20.176 --> 00:18:22.876
+Do we have to take away full turns here as well?
+
+00:18:25.960 --> 00:18:26.120
+No.
+
+00:18:27.051 --> 00:18:28.000
+There are no turns.
+
+00:18:28.531 --> 00:18:33.185
+The probe never comes back, so M is no longer an angle on a clock face.
+
+00:18:33.790 --> 00:18:36.850
+It can be any number, as large as you like.
+
+00:18:37.440 --> 00:18:39.600
+And here is the trap for Newton.
+
+00:18:40.290 --> 00:18:42.830
+The hyperbolic sine grows incredibly fast.
+
+00:18:43.444 --> 00:18:47.444
+If M is ten, and e is two, then H is about two point five.
+
+00:18:47.894 --> 00:18:50.954
+If M is twice as large, H is only three point one.
+
+00:18:51.720 --> 00:18:54.240
+So a large M belongs to a small H.
+
+00:18:54.866 --> 00:18:59.446
+Now imagine that your first step jumps too far, and lands at H equal to twenty.
+
+00:19:00.196 --> 00:19:03.756
+Then the hyperbolic sine is already more than two hundred million.
+
+00:19:04.586 --> 00:19:08.806
+Newton then walks back, but slowly, only about one unit per step.
+
+00:19:09.366 --> 00:19:12.217
+And if you land at eight hundred, the computer gives up,
+
+00:19:12.877 --> 00:19:14.937
+because the number is too large for it.
+
+00:19:15.467 --> 00:19:17.996
+So here you need a good first guess as well.
+
+00:19:19.016 --> 00:19:23.296
+So for a hyperbola, there's the same idea with hyperbolic functions.
+
+00:19:24.036 --> 00:19:26.195
+H is an area, not an angle.
+
+00:19:26.786 --> 00:19:28.038
+There are no full turns.
+
+00:19:28.739 --> 00:19:30.958
+And the first guess is even more important.
+
+00:19:33.007 --> 00:19:35.347
+Now we have everything for the big task.
+
+00:19:35.942 --> 00:19:40.722
+You know the position and the velocity now, r zero and v zero.
+
+00:19:41.408 --> 00:19:43.482
+You want to know both at a later time.
+
+00:19:44.068 --> 00:19:46.632
+In the literature, this is called Kepler's problem.
+
+00:19:47.352 --> 00:19:50.612
+And in every control centre, this is done all day long.
+
+00:19:51.320 --> 00:19:52.840
+One way is clear.
+
+00:19:53.580 --> 00:19:56.387
+You compute the six elements, as in the last lecture.
+
+00:19:57.000 --> 00:19:59.955
+You move the clock forward, you solve Kepler's equation,
+
+00:20:00.035 --> 00:20:02.015
+and you go back to position and velocity.
+
+00:20:02.595 --> 00:20:03.270
+That works.
+
+00:20:03.845 --> 00:20:07.851
+But then you have all the special cases with circles and with the equator again.
+
+00:20:08.623 --> 00:20:11.863
+Is there a way without any angles for the plane?
+
+00:20:14.967 --> 00:20:15.376
+There is.
+
+00:20:16.277 --> 00:20:20.997
+The satellite stays in one plane, the plane of r zero and v zero.
+
+00:20:21.797 --> 00:20:24.557
+So every later position is in this plane too.
+
+00:20:25.347 --> 00:20:27.960
+And in a plane, you can reach every point with two arrows.
+
+00:20:28.797 --> 00:20:32.317
+A certain amount of r zero, plus a certain amount of v zero.
+
+00:20:33.100 --> 00:20:35.360
+These two amounts are called f and g.
+
+00:20:36.210 --> 00:20:40.250
+The new position is f times r zero, plus g times v zero.
+
+00:20:41.020 --> 00:20:44.220
+And for the velocity, there's the same with f dot and g dot.
+
+00:20:44.880 --> 00:20:47.467
+So the whole motion is in four simple numbers.
+
+00:20:48.010 --> 00:20:49.973
+No matter how the orbit lies in space.
+
+00:20:50.653 --> 00:20:51.893
+Let's get a feeling for them.
+
+00:20:52.478 --> 00:20:55.253
+At the start, f is one and g is zero.
+
+00:20:55.953 --> 00:21:00.313
+After one minute, f is still almost one, and g is almost sixty seconds.
+
+00:21:00.981 --> 00:21:05.272
+So the new position is r zero, plus sixty seconds times v zero.
+
+00:21:06.071 --> 00:21:08.449
+That's simply flying straight ahead.
+
+00:21:09.100 --> 00:21:10.940
+After ten minutes, it looks different.
+
+00:21:11.800 --> 00:21:14.560
+F has gone down to zero point eight eight.
+
+00:21:15.310 --> 00:21:16.045
+That's gravity.
+
+00:21:16.580 --> 00:21:20.847
+It pulls the satellite back towards the Earth, and so it takes away a part
+
+00:21:20.807 --> 00:21:21.547
+of r zero.
+
+00:21:22.227 --> 00:21:24.587
+And after three hours, f is minus four.
+
+00:21:25.433 --> 00:21:29.367
+The satellite is on the other side of the Earth, four times as far away.
+
+00:21:30.007 --> 00:21:32.127
+The formulas for f and g are short.
+
+00:21:32.627 --> 00:21:36.080
+If you know how far the true anomaly has turned, they look like this.
+
+00:21:36.907 --> 00:21:38.927
+You don't have to learn them by heart.
+
+00:21:39.607 --> 00:21:40.668
+But look at what's in them.
+
+00:21:41.328 --> 00:21:45.268
+Only distances, one angle, and the constant p.
+
+00:21:46.000 --> 00:21:49.380
+You can also write them with the change in the eccentric anomaly.
+
+00:21:50.080 --> 00:21:51.739
+Then even p and nu disappear.
+
+00:21:52.628 --> 00:21:56.739
+And that fits perfectly, because E is what comes out of Kepler's equation.
+
+00:21:57.395 --> 00:22:00.639
+You'll find f in this form in derivation D seven.
+
+00:22:01.353 --> 00:22:03.253
+And these four numbers give you a present.
+
+00:22:03.799 --> 00:22:09.019
+F times g dot, minus f dot times g, is always exactly one.
+
+00:22:09.543 --> 00:22:11.498
+At every time, for every orbit.
+
+00:22:12.052 --> 00:22:14.659
+Behind this is one of our constants from lecture one.
+
+00:22:15.362 --> 00:22:18.202
+Which one, you'll find out in the lesson.
+
+00:22:18.903 --> 00:22:22.803
+So the new state is a mixture of the old position and the old velocity.
+
+00:22:23.533 --> 00:22:25.138
+The amounts are called f and g.
+
+00:22:26.333 --> 00:22:28.613
+And there's a check that must always give one.
+
+00:22:30.600 --> 00:22:31.560
+Let's put it together.
+
+00:22:32.330 --> 00:22:35.990
+This is what you'll build in the workspace, in four steps.
+
+00:22:37.060 --> 00:22:42.920
+First, from position and velocity, you compute a, e, and the anomaly at the start.
+
+00:22:43.180 --> 00:22:43.900
+Nothing else.
+
+00:22:44.626 --> 00:22:46.386
+Second, you move the clock.
+
+00:22:47.296 --> 00:22:50.312
+The new M is the old M, plus n times the time.
+
+00:22:51.106 --> 00:22:53.646
+If the time is negative, you go into the past.
+
+00:22:54.191 --> 00:22:55.511
+The formula doesn't care.
+
+00:22:56.353 --> 00:22:59.833
+Third, you solve Kepler's equation for the new anomaly.
+
+00:23:00.643 --> 00:23:02.211
+That's the only step with a loop.
+
+00:23:02.654 --> 00:23:07.011
+And fourth, you compute f, g, f dot and g dot,
+
+00:23:07.071 --> 00:23:09.951
+and with them the new position and the new velocity.
+
+00:23:10.560 --> 00:23:12.380
+Think about how powerful that is.
+
+00:23:13.120 --> 00:23:17.240
+A simulation has to go step by step, and one week has a lot of steps.
+
+00:23:18.031 --> 00:23:19.591
+Your propagator jumps.
+
+00:23:20.421 --> 00:23:23.321
+One hour or one hundred years, it's the same work.
+
+00:23:23.911 --> 00:23:28.046
+Of course, that's only true for a round Earth, without any other forces.
+
+00:23:28.808 --> 00:23:30.446
+We'll come back to that in Module four.
+
+00:23:31.350 --> 00:23:33.930
+You have a formula, so the result must be right.
+
+00:23:34.454 --> 00:23:34.914
+Or not?
+
+00:23:38.306 --> 00:23:39.586
+A formula is right.
+
+00:23:40.386 --> 00:23:42.886
+But a program is written by a person.
+
+00:23:43.556 --> 00:23:44.466
+So we test it.
+
+00:23:45.159 --> 00:23:47.467
+The first test is the number one from before.
+
+00:23:48.399 --> 00:23:50.559
+The second test is a round trip.
+
+00:23:51.099 --> 00:23:54.152
+Fly six hours forward, and then six hours back.
+
+00:23:54.889 --> 00:23:56.709
+You must arrive where you started.
+
+00:23:57.453 --> 00:23:59.253
+The third test is the strongest one.
+
+00:24:00.000 --> 00:24:02.760
+You compute the same flight in a completely different way,
+
+00:24:03.200 --> 00:24:06.880
+with a numerical integration, step by step, as in lecture one.
+
+00:24:07.480 --> 00:24:09.640
+The two programs have nothing in common.
+
+00:24:10.004 --> 00:24:13.484
+If both give the same result, it's hard to believe that both are wrong.
+
+00:24:14.274 --> 00:24:17.193
+And in the lesson, you'll meet a case in which they don't agree.
+
+00:24:17.781 --> 00:24:19.921
+Then you have to find out why.
+
+00:24:21.113 --> 00:24:23.673
+So a propagator has four steps.
+
+00:24:24.783 --> 00:24:28.623
+State to anomaly, move the clock, solve Kepler's equation,
+
+00:24:28.843 --> 00:24:30.363
+and new state with f and g.
+
+00:24:31.243 --> 00:24:34.103
+And you only trust it after you have tested it.
+
+00:24:36.120 --> 00:24:37.600
+Let's walk through it once more.
+
+00:24:38.305 --> 00:24:40.985
+A satellite doesn't turn evenly around the Earth.
+
+00:24:41.481 --> 00:24:45.065
+Close to the Earth, it's fast, and far away, it's slow.
+
+00:24:45.761 --> 00:24:49.034
+So you can't get the place from the time with a simple rule of three.
+
+00:24:49.760 --> 00:24:51.860
+But the area grows evenly.
+
+00:24:52.683 --> 00:24:55.203
+That gave us a clock, the mean anomaly, M.
+
+00:24:55.808 --> 00:24:58.783
+And the circle around the ellipse gave us an angle for the place,
+
+00:24:58.823 --> 00:24:59.963
+the eccentric anomaly, E.
+
+00:25:00.906 --> 00:25:02.826
+Kepler's equation connects the two.
+
+00:25:03.526 --> 00:25:05.386
+M is E minus e sine E.
+
+00:25:06.319 --> 00:25:08.639
+A slice of cake, minus a triangle.
+
+00:25:09.286 --> 00:25:12.066
+From E to M, you just compute.
+
+00:25:12.777 --> 00:25:15.166
+From M to E, you need Newton's method.
+
+00:25:15.657 --> 00:25:20.309
+It's fast, but it needs a good start, above all for long orbits near
+
+00:25:20.509 --> 00:25:21.389
+the lowest point.
+
+00:25:21.866 --> 00:25:26.644
+And with f and g, you carry position and velocity forward, in one jump,
+
+00:25:26.724 --> 00:25:28.684
+without any angles for the plane.
+
+00:25:29.266 --> 00:25:30.106
+Now it's your turn.
+
+00:25:30.646 --> 00:25:33.048
+Before you start, draw it once by hand.
+
+00:25:33.556 --> 00:25:37.354
+The ellipse, the circle, the partner, and the three angles.
+
+00:25:37.952 --> 00:25:41.772
+If you can explain this picture to somebody else, you've understood the lesson.
+
+00:25:42.423 --> 00:25:47.303
+Then come the derivations D five, D six and D seven, and your own propagator.
+
+00:25:47.940 --> 00:25:49.260
+And then there's one more step.
+
+00:25:49.930 --> 00:25:54.610
+You now know where the satellite is, in a frame that stands still among the stars.
+
+00:25:55.310 --> 00:25:57.816
+But your antenna doesn't stand among the stars.
+
+00:25:58.360 --> 00:26:02.518
+It stands on the Earth, and the Earth turns under the satellite, all the time.
+
+00:26:03.030 --> 00:26:04.993
+So how do you find out if it's above you?
+
+00:26:05.920 --> 00:26:08.030
+For that, we need a very good clock.
+
+00:26:08.541 --> 00:26:09.490
+That's the next lecture.
+
+00:26:10.113 --> 00:26:10.613
+See you there.
