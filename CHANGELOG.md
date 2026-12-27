@@ -4,6 +4,45 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.0] - 2026-12-27
+
+The program, its commands, its folders and the apps have one name: ADCS
+Academy (owner, 2026-12-27). Until now they were called `gnclab`. Your
+progress, settings and own code carry over.
+
+### Changed
+
+- **Command and package:** `adcs-academy check m01.L1`, and in notebooks and
+  scripts `from adcs_academy import check`. There is no `gnclab` command any
+  more.
+- **Update with git:** `git pull --no-rebase`, then
+  `pip install -e . -c constraints.txt`, then `adcs-academy lessons`. The last
+  command changes the import lines and commands in your own notebooks,
+  `workspace/` and `projects/`. It first saves the old files in `backup/`.
+  `pip uninstall gnclab` removes the old command.
+- **Desktop app:** the program, its entry in the start menu and its publisher
+  are called ADCS Academy. The new installer removes the old app and keeps your
+  course folder and progress. A new course folder is `Documents/ADCS-Academy`.
+  With the AppImage, delete the old file yourself.
+- **Phone app:** it has a new internal name, so Android shows it as a second
+  app. Save your progress to a file in the old app, load it in the new one,
+  then uninstall the old one.
+- **Environment variables** start with `ADCS_ACADEMY_`. The old names still
+  work.
+- **Textbook and answer booklet:** covers, title pages and file properties say
+  ADCS Academy. The numbers in the exercises changed once, so use the textbook
+  and the answer booklet of the same version.
+- Three lecture videos (m04.L4, m05.L1, m05.L2) show the new command.
+
+### Fixed
+
+- The start scripts in a course folder find a course folder that is not in the
+  standard place.
+- The answer booklet no longer says that the answers are in the textbook.
+- Windows desktop app: the `adcs-academy` command in the course folder
+  (`.adcs-academy\bin\adcs-academy.cmd`) works. It stopped with "The system
+  cannot find the path specified".
+
 ## [0.29.0] - 2026-12-27
 
 The whole repository states its sources and a disclaimer (owner, 2026-12-27).
