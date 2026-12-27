@@ -64,7 +64,7 @@ Somebody says, that's easy. Let's take a curve which goes through all the points
 That sounds perfect, doesn't it? So let's ask this curve where the satellite will point at second seven, and at second eight. What do you expect?
 
 [spin.5 | normal | -]
-At seven, the curve says one hundred and eighty degrees. At eight, it says eight hundred and thirty seven. So within one second, your satellite has turned around almost twice. And nobody has touched it.
+At seven, the curve says one hundred and eighty degrees. But at eight, the curve says eight hundred and thirty seven degrees. So within one second, your satellite has turned around almost twice. And nobody has touched it.
 
 [spin.6 | normal | Vallado §10.2, p. 734; p. 750]
 What went wrong? The curve believed every measurement, with all its errors. It learned the noise by heart. So a perfect fit doesn't mean that you know something about the satellite.
@@ -105,7 +105,7 @@ How do you find the lowest point in a round bowl? You know this from school. At 
 And these two equations have a simple meaning. The first one says, the residuals add up to zero. The second one says, the residuals times t add up to zero too. So no shift and no tilt can make the line any better.
 
 [solve.3 | normal | Vallado §10.2, p. 737]
-Let's put in our seven points. How many points are there? Seven. The sum of all times is twenty one. The sum of all times squared is ninety one. The sum of all angles is one hundred and sixty eight. And the sum of time times angle is six hundred and seventy two.
+Let's put in our seven points. How many points are there? Seven. The sum of all times is twenty one. The sum of all times squared is ninety one. The sum of all angles is one hundred and sixty eight. And the sum of time times angle is the largest number here, six hundred and seventy two.
 
 [solve.4 | normal | -]
 So here are the two equations. Seven times a, plus twenty one times b, is one hundred and sixty eight. And twenty one times a, plus ninety one times b, is six hundred and seventy two. Stop here for a moment, and solve them on paper.
