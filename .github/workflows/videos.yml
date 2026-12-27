@@ -1,0 +1,44 @@
+name: videos
+# Keeps the release "videos" of this repository complete: every lecture and
+# drone video with subtitles, poster and chapters. The lesson list, the labs
+# page and the desktop app load the videos from there.
+#
+# The videos are rendered in the public repository 0h3xn4/gnclab-lectures
+# (workflow render.yml, release "media"). This workflow copies each new
+# version (.github/scripts/copy_videos.py). No token or secret is needed:
+# reading a public release needs no rights there, and the upload here uses
+# the workflow token.
+#
+# - workflow_dispatch: Actions > videos > "Run workflow" (branch main), or
+#   gh api repos/0h3xn4/adcs-gnc-self-study/actions/workflows/videos.yml/dispatches -f ref=main
+#   Run it after a render, so that learners get the new video at once.
+# - schedule (hourly, GitHub often skips hours): takes what nobody started by hand.
+#
+# Actions are pinned to commit SHAs (the comment names the tag).
+on:
+  push:
+    branches: [claude/project-thread-8wir7c]
+    paths: [.github/workflows/videos.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: videos
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # release assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Copy new and changed videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/copy_videos.py
