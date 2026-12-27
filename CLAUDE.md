@@ -121,6 +121,9 @@ Version facts:
   commit on `main` whose subject is `chore(release): X.Y.Z` and that sets
   both version files to `X.Y.Z`. Keep the release PR title exactly in that
   form, because the squash merge uses it as the subject.
+- Names on the releases page: the workflow sets the title
+  `ADCS Academy X.Y.Z`, and every file for users starts with
+  `ADCS-Academy`. `.github/scripts/release_names.py` renames older ones.
 - Changelog: `CHANGELOG.md` in "Keep a Changelog" format (newest version
   first, `## [X.Y.Z] - YYYY-MM-DD`, groups `Added`, `Changed`, `Fixed`).
   Create the file with the first release.

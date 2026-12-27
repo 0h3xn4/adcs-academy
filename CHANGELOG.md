@@ -94,8 +94,8 @@ understand for beginners (owner, 2026-12-27).
 ### Added
 
 - **Soft cover for the textbook** (`gnclab/book/cover.py`). Each release now
-  also has `ADCS-GNC-Textbook-Cover-KDP.pdf` and
-  `ADCS-GNC-Textbook-Cover-Lulu.pdf`: back cover, spine and front cover on
+  also has `ADCS-Academy-Textbook-Cover-KDP.pdf` and
+  `ADCS-Academy-Textbook-Cover-Lulu.pdf`: back cover, spine and front cover on
   one page, for the DIN A4 textbook. The spine width follows the page count
   and the printer's paper. The files have 3.2 mm bleed, CMYK colours, no
   transparency and embedded fonts; the lower right of the back cover stays
@@ -624,7 +624,7 @@ unchanged.
 
 ### Changed
 
-- **Textbook page format: DIN A4.** `ADCS-GNC-Textbook.pdf` and the answer
+- **Textbook page format: DIN A4.** `ADCS-Academy-Textbook.pdf` and the answer
   booklet are now DIN A4 instead of 7 x 10 in (a European format, printed
   by Amazon KDP, BoD and Lulu). They keep all print-ready properties of
   0.15.0. Margins: 28 mm inside, 22 mm outside; running heads and page
@@ -636,7 +636,7 @@ unchanged.
 
 ### Added
 
-- **Print-ready textbook.** `ADCS-GNC-Textbook.pdf` and the answer booklet
+- **Print-ready textbook.** `ADCS-Academy-Textbook.pdf` and the answer booklet
   are now 7 x 10 in books for print on demand (Amazon KDP, Lulu). They have
   a 0.875 in gutter, chapters on right-hand pages, running heads, title and
   imprint pages, a contents list and an index of the glossary terms. All
@@ -780,12 +780,12 @@ fixes change exam statements, drills and one grader, but no simulation result.
 - Home screen (`gnclab app`, desktop app): a "Take the exam" button per
   module; `gnclab exam` steps in "Next" are buttons too.
 
-- **Printable textbook.** Each release has `ADCS-GNC-Textbook.pdf`
+- **Printable textbook.** Each release has `ADCS-Academy-Textbook.pdf`
   (A4, about 250 pages: one chapter per module, the lesson text and maths,
   the explorer figures, the programming exercises with their function
   contracts, the derivations, about 220 numbered exercises and the module
   project as homework) and a separate answer booklet
-  `ADCS-GNC-Textbook-Answers.pdf` (numeric answers with the drill's "why"
+  `ADCS-Academy-Textbook-Answers.pdf` (numeric answers with the drill's "why"
   line only; no derivation results, no reference code). Build both with
   `python -m gnclab.book` (needs pandoc and XeLaTeX). The new workflow
   `book.yml` builds them on pull requests and attaches them to each
