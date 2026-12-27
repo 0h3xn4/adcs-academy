@@ -49,51 +49,51 @@ Today, we take the noise and leave the bias out. So we say that the mean of v is
 [noise.9 | key | M&C §12.3.1, p. 451]
 Last word before we start. When you have an estimate, you can compare it with the measurement. This difference is called the residual. It's not the error, because you compare with your guess, and not with the truth. But it's something you can compute. And it's all you've got.
 
-## marble | 2 · A marble on a table
+## spin | 2 · A satellite that turns
 
-[marble.1 | normal | Vallado §10.2, p. 734; p. 735, Fig. 10-1]
-Now forget space for ten minutes. This example is from the book by Vallado. A steel marble rolls over a table. Sensors along the edge write down where it is, eight times.
+[spin.1 | normal | -]
+Let's take a simple case. A small satellite has just left its rocket, and it turns slowly around one axis. Once per second, a simple sensor tells us how far it has turned. We get seven numbers.
 
-[marble.2 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-The places along x are one to eight. And these are the values of y. One, one, two, three, three, four, four, six. You want to know the path of the marble.
+[spin.2 | normal | -]
+The first number comes at second zero, and the last one at second six. And these are the angles, in degrees. Five, eleven, nineteen, twenty five, thirty three, thirty four, forty one. We want to know how fast the satellite turns, and where it'll point in a moment.
 
-[marble.3 | normal | Vallado §10.2, p. 734]
-Somebody says, that's easy. Let's take a curve which goes through all the points. With eight points, there is always one, a polynomial of order seven. It hits every measurement exactly. All residuals are zero.
+[spin.3 | normal | Vallado §10.2, p. 734]
+Somebody says, that's easy. Let's take a curve which goes through all the points. With seven points, there is always one, a polynomial of order six. It hits every measurement exactly. All residuals are zero.
 
-[marble.4 | question | -]
-That sounds perfect, doesn't it? So let's ask this curve where the marble will be at place nine, and at place ten. What do you expect?
+[spin.4 | question | -]
+That sounds perfect, doesn't it? So let's ask this curve where the satellite will point at second seven, and at second eight. What do you expect?
 
-[marble.5 | normal | -]
-At nine, the curve says sixty nine. At ten, it says four hundred and twenty seven. So your marble has left the table, and probably also the building.
+[spin.5 | normal | -]
+At seven, the curve says one hundred and eighty degrees. At eight, it says eight hundred and thirty seven. So within one second, your satellite has turned around almost twice. And nobody has touched it.
 
-[marble.6 | normal | Vallado §10.2, p. 734; p. 750]
-What went wrong? The curve believed every measurement, with all its errors. It learned the noise by heart. So a perfect fit doesn't mean that you know something about the marble.
+[spin.6 | normal | Vallado §10.2, p. 734; p. 750]
+What went wrong? The curve believed every measurement, with all its errors. It learned the noise by heart. So a perfect fit doesn't mean that you know something about the satellite.
 
-[marble.7 | normal | Vallado §10.2, p. 734; p. 735]
-The better way begins with physics. A marble that nobody touches rolls in a straight line. So the model is a line. Y is a plus b times x. The two numbers, a and b, are unknown, and we have eight measurements for them.
+[spin.7 | normal | M&C §3.3.3.1, pp. 84–85; Vallado §10.2, pp. 734–735]
+The better way begins with physics. Nothing pushes this satellite, and it turns around one of its principal axes. You know from Module two what that means. Its rate stays the same. So the model is a line. The angle y is a plus b times t. The two numbers, a and b, are unknown, and we have seven measurements for them.
 
-[marble.8 | normal | Vallado §10.2, p. 735]
-Now, no line goes through all eight points. That's fine, we don't want that anymore. But which line is the best one? We need a number that says how bad a line is.
+[spin.8 | normal | Vallado §10.2, p. 735]
+Now, no line goes through all seven points. That's fine, we don't want that anymore. But which line is the best one? We need a number that says how bad a line is.
 
-[marble.9 | normal | Vallado §10.2, p. 735, Eq. (10-1)]
+[spin.9 | normal | Vallado §10.2, p. 735, Eq. (10-1)]
 Take any line. For each point, look at the residual, the distance between the point and the line, straight up or down. Then square each of them, and add them all up. This sum is called J.
 
-[marble.10 | question | -]
+[spin.10 | question | -]
 Why do we square them? Why don't we just add up the residuals?
 
-[marble.11 | normal | -]
-Look at this flat line at the height of three. The points on the left are below it, the points on the right are above it. The residuals add up to zero, and the line is terrible. Plus and minus cancel each other. Squares never cancel.
+[spin.11 | normal | -]
+Look at this flat line at the height of twenty four. The points on the left are below it, the points on the right are above it. The residuals add up to zero, and the line is terrible. Plus and minus cancel each other. Squares never cancel.
 
-[marble.12 | normal | -]
+[spin.12 | normal | -]
 And squares do something else. A residual of two costs four. A residual of three costs nine. So one big miss hurts much more than a few small ones. We come back to this, because it has a dark side.
 
-[marble.13 | normal | -]
-Let's try it. The flat line at three has J equal to twenty. A line with slope one half through zero has seven. And if I lift this one by one, I get three. We're getting closer.
+[spin.13 | normal | -]
+Let's try it. The flat line at twenty four has J equal to one thousand and twenty six. A line with a slope of seven through zero has one hundred and nine. And if I begin at nine, with a slope of five, I get forty six. We're getting closer.
 
-[marble.14 | normal | Vallado §10.2, p. 736]
+[spin.14 | normal | Vallado §10.2, p. 736]
 You could go on like this all day. But draw J for all the lines that you can think of, and you see something nice. It's a bowl. It has one lowest point, and only one. And this point is the best line.
 
-[marble.15 | key | M&C §12.3.2, p. 452; Vallado §10.2, p. 735]
+[spin.15 | key | M&C §12.3.2, p. 452; Vallado §10.2, p. 735]
 This is the method of least squares. You choose the model first. And then you take the numbers that make the sum of the squared residuals as small as possible.
 
 ## solve | 3 · Down to the bottom of the bowl
@@ -102,63 +102,63 @@ This is the method of least squares. You choose the model first. And then you ta
 How do you find the lowest point in a round bowl? You know this from school. At the bottom, it's flat, in each direction. So the slope along a is zero, and the slope along b is zero. That gives you two equations.
 
 [solve.2 | normal | Vallado §10.2, pp. 736–737]
-And these two equations have a simple meaning. The first one says, the residuals add up to zero. The second one says, the residuals times x add up to zero too. So no shift and no tilt can make the line any better.
+And these two equations have a simple meaning. The first one says, the residuals add up to zero. The second one says, the residuals times t add up to zero too. So no shift and no tilt can make the line any better.
 
-[solve.3 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-Let's put in our eight points. We need four sums. How many points are there? Eight. The sum of all x is thirty six. The sum of all x squared is two hundred and four. The sum of all y is twenty four. And the sum of x times y is one hundred and thirty six.
+[solve.3 | normal | Vallado §10.2, p. 737]
+Let's put in our seven points. How many points are there? Seven. The sum of all times is twenty one. The sum of all times squared is ninety one. The sum of all angles is one hundred and sixty eight. And the sum of time times angle is six hundred and seventy two.
 
-[solve.4 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-So here are the two equations. Eight times a, plus thirty six times b, is twenty four. And thirty six times a, plus two hundred and four times b, is one hundred and thirty six. Stop here for a moment, and solve them on paper.
+[solve.4 | normal | -]
+So here are the two equations. Seven times a, plus twenty one times b, is one hundred and sixty eight. And twenty one times a, plus ninety one times b, is six hundred and seventy two. Stop here for a moment, and solve them on paper.
 
-[solve.5 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-Multiply the first one by four and a half. Then both begin with thirty six a, and you can subtract. What's left is forty two b equals twenty eight. So b is two thirds. And then the number a is zero.
+[solve.5 | normal | -]
+Multiply the first one by three. Then both begin with twenty one a, and you can subtract. What's left is twenty eight b equals one hundred and sixty eight. So b is six. And then the number a is six too.
 
-[solve.6 | normal | Vallado §10.2.1, p. 743]
-There's our line. It starts at zero and climbs by two thirds with each step. It doesn't hit most of the points. J is one point three three, less than half of our best try before. And at place ten, it says six point seven. That's where a marble could really be.
+[solve.6 | normal | -]
+There's our line. It starts at six degrees, and it climbs by six degrees with each second. It doesn't hit a single point. J is eighteen, less than half of our best try before. And at second eight, it says fifty four degrees. That's where the satellite could really point.
 
 [solve.7 | normal | Vallado §10.2, pp. 737–738; M&C §12.3.2, p. 451, Eq. (12.78)]
-Now let's write it in a way that works for every problem. All measurements go into one long list, called y. The unknown numbers go into a short column, x. For the marble, those are our two numbers, a and b.
+Now let's write it in a way that works for every problem. All measurements go into one long list, called y. The unknown numbers go into a short column, x. For our satellite, those are the two numbers, a and b.
 
 [solve.8 | normal | M&C §12.3.2, pp. 451–452, Eq. (12.78)]
-Between them, there's a matrix H. It answers one question. If I knew x, what would I measure? Each row belongs to one measurement. Here, the row is one, and then the place. So the line is simply H times x. And the noise v comes on top.
+Between them, there's a matrix H. It answers one question. If I knew x, what would I measure? Each row belongs to one measurement. Here, the row is one, and then the time. So the line is simply H times x. And the noise v comes on top.
 
 [solve.9 | normal | Vallado §10.2, p. 738]
 And the two equations from before? They become this. H transpose times H, times the estimate, is H transpose times y. The estimate gets a little hat, so that you don't mistake it for the truth. These are called the normal equations, and they go back to Gauss.
 
 [solve.10 | normal | Vallado §10.2, p. 738]
-Look at the sizes. There are eight rows in H, or eight thousand. But H transpose times H is always just two by two, because there are two unknowns. For an orbit, it's six by six. You can measure for ten days, and the system that you solve stays small.
+Look at the sizes. There are seven rows in H, or seven thousand. But H transpose times H is always just two by two, because there are two unknowns. For an orbit, it's six by six. You can measure for ten days, and the system that you solve stays small.
 
 [solve.11 | question | Vallado §10.2, p. 738]
-When does this fail? Imagine that all eight measurements are at the same place, at x equal to four. Can you still find the line?
+When does this fail? Imagine that all seven measurements are taken at the same moment, at second four. Can you still find the line?
 
 [solve.12 | plain | Vallado §10.2, p. 738; M&C §12.3.2, p. 452]
 No. You know very well how high the line is at four. But it can turn around this point as it likes. The measurements don't say anything about the slope, and the matrix can't be inverted. We say that the slope isn't observable. More data of the same kind doesn't help. You need different data.
 
 ## weight | 4 · Not every measurement is equal
 
-[weight.1 | normal | Vallado §10.2.1, Example 10-2, p. 748]
-Back to the table. Now something happens at the seventh point. The sensor says seven, and not four. Maybe a fly walked over it. All the other points are the same as before.
+[weight.1 | normal | -]
+Back to the satellite. Now something happens at second five. The sensor says fifty four, and not thirty four. Maybe a solar panel reflected the sunlight into it. All the other points are the same as before.
 
 [weight.2 | question | -]
-What will the line do? It has seven good points, and one bad one.
+What will the line do? It has six good points, and one bad one.
 
-[weight.3 | normal | Vallado §10.2.1, Example 10-2, p. 749]
-It goes up to meet the bad point. The slope grows from zero point six seven to zero point eight five. And this is the dark side of the square. One big residual is so expensive that all the others must pay for it.
+[weight.3 | normal | Vallado §10.2.1, p. 748]
+It goes up to meet the bad point. The slope grows from six to seven point four. And this is the dark side of the square. One big residual is so expensive that all the others must pay for it.
 
 [weight.4 | normal | Vallado §10.2.1, pp. 748–750]
 You could throw the bad point away. People do that when a residual is much larger than sigma allows. But be careful. If you remove everything that you don't like, you will always be right, and you will learn nothing.
 
 [weight.5 | normal | Vallado §10.2.2, p. 750]
-There's a more honest way, if you know your sensors. Say that seven of them are good, with a sigma of one half. And number seven is a cheap one, with a sigma of two. You knew this before you measured.
+There's a more honest way, if you know your sensors. Say that six of the numbers come from a good one, with a sigma of two degrees. And this one comes from a cheap one, with a sigma of eight. You knew this before you measured.
 
 [weight.6 | normal | Vallado §10.2.2, p. 750]
-Then you divide each residual by its own sigma, before you square it. So you don't ask, how far is the point from the line? You ask, how many sigmas is it away? Three units are a catastrophe for a good sensor. For the cheap one, it's just a bad day.
+Then you divide each residual by its own sigma, before you square it. So you don't ask, how far is the point from the line? You ask, how many sigmas is it away? Sixteen degrees are a catastrophe for a good sensor. For the cheap one, it's just a bad day.
 
 [weight.7 | normal | Vallado §10.2.2, p. 751; M&C §12.3.2, p. 452, Eq. (12.80)]
 After the square, each residual is multiplied by one over sigma squared. That's its weight. The cheap sensor has four times the sigma, so its weight is sixteen times smaller.
 
 [weight.8 | normal | -]
-Now the slope is zero point seven three. The bad point still says something. But it doesn't shout anymore.
+Now the slope is six point three. The bad point still says something. But it doesn't shout anymore.
 
 [weight.9 | normal | Vallado §10.1, p. 732]
 Gauss had this from the beginning. In his book, he takes the sum of the squared differences, multiplied by numbers that measure the degree of precision. And he wants this sum to be a minimum.
@@ -175,7 +175,7 @@ So remember this. The measurements have a vote, and the weight says how loud it 
 We have a line. But the measurements had errors, so our a and b have errors too. How large are they? Let's do an experiment that you can only do in a computer.
 
 [cloud.2 | normal | -]
-We decide what the truth is. A is zero and b is two thirds. Then we make eight measurements with fresh noise, and fit a line. We get one pair of numbers, a and b. That's one point in this picture. And now again, with new noise.
+We decide what the truth is. The number a is six, and b is six. Then we make seven measurements with fresh noise, and fit a line. We get one pair of numbers, a and b. That's one point in this picture. And now again, with new noise.
 
 [cloud.3 | question | -]
 We do this four hundred times. Before you see it, make a guess. What shape will this cloud of points have? Round?
@@ -205,7 +205,7 @@ And off the diagonal, there's the covariance. It's rho times both sigmas. And rh
 Let's play with rho. At zero, the cloud lies straight, and one error tells you nothing about the other. At zero point nine five, it's a thin cigar. If I tell you the error to the east, you almost know the one to the north. And with a minus, it leans to the other side.
 
 [cloud.12 | normal | Vallado §10.2.1, p. 747]
-And the marble? There, rho is about minus zero point nine. Real orbits have this too. Say that you estimate the size of an orbit, and also the drag of the satellite. The drag depends on the height, so these two errors are strongly linked.
+And our satellite? There, rho is about minus zero point eight. Real orbits have this too. Say that you estimate the size of an orbit, and also the drag of the satellite. The drag depends on the height, so these two errors are strongly linked.
 
 [cloud.13 | normal | Vallado §10.2.1, p. 747; NFBP App. A, p. 105]
 We draw P as an ellipse. It has its middle at the mean, and it shows you where the cloud is long and where it's thin. For a Gaussian cloud, the mean and P are all you need. They describe it completely.
@@ -298,7 +298,7 @@ You will meet this again with attitudes. If you look at two stars that are close
 ## make | 8 · Clouds on demand
 
 [make.1 | normal | NFBP App. A, p. 105, Eq. (A.3)]
-Before you trust an estimator, you test it. You did this with the marble. You choose the truth, you add noise, and you look at what comes out. For this, you need noise with exactly the covariance that you want.
+Before you trust an estimator, you test it. You did this with the turning satellite. You choose the truth, you add noise, and you look at what comes out. For this, you need noise with exactly the covariance that you want.
 
 [make.2 | normal | NFBP App. A, pp. 105–106, Eq. (A.5)]
 But the computer gives you only one kind. Single numbers, with a mean of zero and a sigma of one, and they don't know anything about each other. Two of them give you a round cloud. Its covariance is the unit matrix. Let's call these numbers z.
@@ -324,22 +324,22 @@ By the way, this error message is useful. If Cholesky suddenly stops in the midd
 ## digits | 9 · The computer forgets
 
 [digits.1 | normal | -]
-The mathematics is done. Now we have to compute it, and here's a trap that you don't see coming. So let's go back to the marble, one last time.
+The mathematics is done. Now we have to compute it, and here's a trap that you don't see coming. So let's go back to our satellite, one last time.
 
 [digits.2 | normal | -]
-The points are the same. But now we don't call the places one to eight. We take them as seconds, on a clock that has been running for more than three years. It shows one hundred million and one, one hundred million and two, and so on.
+The points are the same. But now we don't call the times zero to six. We read them from a clock on board that has been running for almost five years. It shows one hundred and fifty million seconds, one hundred and fifty million and one, and so on.
 
 [digits.3 | question | -]
-The marble doesn't care about our clock. So the slope must still be two thirds. Shall we check?
+The satellite doesn't care about our clock. So the slope must still be six. Shall we check?
 
 [digits.4 | normal | -]
-The program uses the normal equations, in ordinary double precision. And it says, zero point five eight. No error, no warning. Just a wrong number.
+The program uses the normal equations, in ordinary double precision. And it says, nine point two. No error, no warning. Just a wrong number.
 
 [digits.5 | normal | -]
-What happened? We need the sum of all x squared. That's a number with seventeen digits. Our whole marble sits in the last three of them, the two hundred and four. But the computer keeps only about sixteen digits. So it stores two hundred and eight.
+What happened? We need the sum of all times squared. That's a number with eighteen digits. The whole turn of our satellite sits in the last two of them, the ninety one. But the computer keeps only about sixteen digits. So it stores sixty four.
 
 [digits.6 | normal | -]
-Four is nothing, compared to such a large number. But then you subtract two giants from each other, and only a tiny rest is left. It should be three hundred and thirty six. The computer gets three hundred and eighty four. And if the clock shows two hundred million, it gets zero. Then there's no answer at all.
+Twenty seven is nothing, compared to such a large number. But then you subtract two giants from each other, and only a tiny rest is left. It should be one hundred and ninety six. The computer gets one hundred and twenty eight. And if the clock shows two hundred million, it gets zero. Then there's no answer at all.
 
 [digits.7 | normal | Ipsen 2025, §1.3, p. 4]
 There's a number that warns you before. It's called the condition number of H. If it's close to one, then all is well. If it's huge, then some direction in your problem is almost invisible, and small errors grow large.
@@ -357,7 +357,7 @@ We can. Every H can be split into two matrices, Q and R one. The columns of Q ar
 A matrix like Q is harmless. It only turns things, and that can't make any error larger. All the difficulty is now in the little triangle, and it's there only once, and not squared.
 
 [digits.12 | normal | -]
-Let's give our marble to Q R, with the same clock. It says zero point six six seven. The same computer, the same sixteen digits, but the right answer.
+Let's give our satellite to Q R, with the same clock. It says six, just as it should. The same computer, the same sixteen digits, but the right answer.
 
 [digits.13 | normal | -]
 What do you do with Q and R one? That's your job in the lesson. Put them into the normal equations, and see how much disappears. And then find P from R one alone.
@@ -377,7 +377,7 @@ So write the normal equations on paper, because they show you the idea. But in y
 ## orbit | 10 · Back to the orbit
 
 [orbit.1 | normal | -]
-For the marble, the model was a line, and H was a table of simple numbers. An orbit isn't a line. So does all this still help? Let's take something in between.
+For the turning satellite, the model was a line, and H was a table of simple numbers. An orbit isn't a line. So does all this still help? Let's take something in between.
 
 [orbit.2 | normal | M&C §12.3.5, p. 456, Eq. (12.103)]
 You're on the boat yourself now, and you measure the distance to three lighthouses. Seven point three, five point six, and five point one kilometres. Where are you?

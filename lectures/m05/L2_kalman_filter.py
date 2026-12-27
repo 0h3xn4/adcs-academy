@@ -4,7 +4,7 @@ The words are in L2_kalman_filter.script.md. Each method ``p_<chapter>_<n>`` dra
 one passage of it (see gnclab/lecture_kit.py). Every number on screen is
 computed here from the same values that the script speaks, and is asserted.
 
-The train is Example 10-6 of Vallado, the marble is Example 10-1.
+The satellite with the broken gyro is our own example. The seven angles are those of lecture 1.
 
 Examiner rule: this lecture does not show a formula or a number for the Kalman gain
 (derivation D3), not the Joseph form or the true variance for any gain (D4), not the
@@ -51,19 +51,23 @@ for _ in range(60):
 SC = [P[0, 0] ** .5 for P in COAST]
 assert round(SC[1], 1) == 2.3 and round(SC[10]) == 13 and 140 < SC[60] < 150
 
-# ---------------------------------------------------------------------------- the train of Vallado, Example 10-6
-F3 = np.array([[1, 5, 12.5], [0, 1, 5], [0, 0, 1.0]])
-Q3, H3, R3T, ZT = np.diag([1, .01, .01]), np.array([1, 0, 0.0]), 25.0, (385, 234, 85, 2)
-_x, _P = np.array([600, -45, 1.5]), np.diag([225, 25, 1.0])
-TRAIN = [(None, None, _x, _P, None, None)]                                     # predicted x, P; updated x, P; innovation, S
+# ---------------------------------------------------------------------------- the satellite with the broken gyro: angle to the star (deg), rate (deg/s), braking (deg/s^2)
+DT = 8.0
+F3 = np.array([[1, DT, DT * DT / 2], [0, 1, DT], [0, 0, 1.0]])
+Q3, H3, R3T, ZT = np.diag([.2, .02, .001]) ** 2, np.array([1, 0, 0.0]), 1.0, (56, 32, 14)
+_x, _P = np.array([80, -4, .1]), np.diag([5, .5, .05]) ** 2
+SLEW = [(None, None, _x, _P, None, None)]                                      # predicted x, P; updated x, P; innovation, S
 for _z in ZT:
     _m, _M = F3 @ _x, F3 @ _P @ F3.T + Q3
     _x, _P, _n, _s = update(_m, _M, H3, R3T, _z)
-    TRAIN.append((_m, _M, _x, _P, _n, _s))
-SG = [np.sqrt(np.diag(a[3])) for a in TRAIN]
-assert [round(a[4], 1) for a in TRAIN[1:]] == [-8.8, 26.8, -46.8, 24.3] and round(TRAIN[3][5] ** .5) == 20
-assert round(TRAIN[1][0][0]) == 394 and round(TRAIN[1][1][0, 0] ** .5) == 32 and round(SG[1][0], 1) == 4.9 and round(TRAIN[1][0][1], 1) == -37.5
-assert round(TRAIN[1][2][1]) == -39 and round(SG[4][1], 1) == 1.3 and round(SG[4][2], 1) == .2 and round(TRAIN[4][2][1]) == -15 and round(45 * 3.6) == 162
+    SLEW.append((_m, _M, _x, _P, _n, _s))
+SG = [np.sqrt(np.diag(a[3])) for a in SLEW]
+assert [round(a[4], 1) for a in SLEW[1:]] == [4.8, -4.0, .2] and round(SLEW[1][5] ** .5) == 7 and all(abs(a[4]) < a[5] ** .5 for a in SLEW[1:])
+assert round(SLEW[1][0][0]) == 51 and round(SLEW[1][1][0, 0] ** .5, 1) == 6.6 and round(SG[1][0], 1) == 1 and round(SLEW[1][0][1], 1) == -3.2
+assert round(SLEW[1][2][1], 1) == -2.9 and round(SG[3][1], 1) == .2 and SG[3][2] < .5 * SG[0][2]
+END = SLEW[3][2]                                                               # after 24 s: how far would it go without more braking?
+PAST = END[0] - END[1] ** 2 / (2 * END[2])
+assert round(END[0]) == 14 and round(END[1], 1) == -1.9 and round(END[2], 2) == .08 and round(PAST, 1) == -8.8 and 360 / 4 == 90
 
 # ---------------------------------------------------------------------------- a covariance that breaks
 KB = np.array([.5, .5])
@@ -84,8 +88,8 @@ S4, G4 = J4 @ P4, J4 @ P4 @ J4.T + R4 * np.outer(K4, K4)
 assert S4[0, 0] == 0 and S4[0, 1] == 0 and 0 < S4[1, 0] < 1e-5 and np.linalg.eigvalsh((S4 + S4.T).astype(float) / 2)[0] < 0
 assert round(float(G4[0, 0]) ** .5, 4) == .01
 
-# ---------------------------------------------------------------------------- the marble, one point after the other
-YM = [1, 1, 2, 3, 3, 4, 4, 6.0]
+# ---------------------------------------------------------------------------- the turning satellite of lecture 1, one point after the other
+YM = [5, 11, 19, 25, 33, 34, 41.0]
 _x, _P = np.zeros(2), np.eye(2) * 1e8
 MAR = []
 for _k, _z in enumerate(YM):
@@ -94,10 +98,10 @@ for _k, _z in enumerate(YM):
     _x, _P, _n, _s = update(_x, _P, H2, 1.0, _z)
     MAR.append(_x)
 MAR = np.array(MAR)
-for _k in range(1, 8):                                                          # the same as least squares with all points until then
-    _b, _a = np.polyfit(np.arange(1, _k + 2), YM[:_k + 1], 1)
-    assert np.allclose(MAR[_k], [_a + _b * (_k + 1), _b], atol=1e-6)
-assert [round(b, 1) for b in MAR[1:5, 1]] == [0, .5, .7, .6] and round(MAR[7, 1], 3) == .667 and round(MAR[7, 0], 2) == 5.33
+for _k in range(1, 7):                                                          # the same as least squares with all points until then
+    _b, _a = np.polyfit(np.arange(_k + 1), YM[:_k + 1], 1)
+    assert np.allclose(MAR[_k], [_a + _b * _k, _b], atol=1e-5)
+assert [round(b, 1) for b in MAR[1:, 1]] == [6, 7, 6.8, 7, 6.2, 6] and round(MAR[6, 0], 4) == 42
 
 
 # ---------------------------------------------------------------------------- healthy and sick
@@ -135,14 +139,27 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     }
 
     # ============================================================ shared pictures
-    def coach(self, x, y=0.0, k=1.0, color=WHITE):
-        """A fast train that goes to the right. x: its nose."""
-        b = VMobject(color=color, fill_color=GREY_D, fill_opacity=1, stroke_width=4).set_points_as_corners([[-3, 0, 0], [-3, .7, 0], [-.9, .7, 0], [-.15, .3, 0], [0, 0, 0], [-3, 0, 0]])
-        w = VGroup(*[Rectangle(width=.32, height=.22, stroke_width=0, fill_color=CLOUD, fill_opacity=.9).move_to([-2.6 + .48 * i, .42, 0]) for i in range(4)])
-        return VGroup(b, w).scale(k, about_point=ORIGIN).shift([x, y, 0])
+    def scope(self, at, deg=0.0, k=1.0, color=WHITE):
+        """A small satellite with a telescope that looks in the direction deg."""
+        tube = Polygon([.35, -.3, 0], [1.35, -.38, 0], [1.35, .38, 0], [.35, .3, 0], color=color, fill_color=GREY_D, fill_opacity=1, stroke_width=4)
+        body = Rectangle(width=.8, height=.9, color=color, fill_color=GREY_D, fill_opacity=1, stroke_width=4)
+        wing = VGroup(*[Rectangle(width=.55, height=.95, color=CLOUD, fill_color=BLUE_E, fill_opacity=1, stroke_width=4).move_to([-.05, q * .98, 0]) for q in (-1, 1)])
+        return VGroup(wing, tube, body).scale(k, about_point=ORIGIN).rotate(np.radians(deg), about_point=ORIGIN).shift(pic(at))
 
-    def rails(self, y=-1.2, platform=5.0):
-        return VGroup(Line([-6.6, y, 0], [6.6, y, 0], color=GREY_B, stroke_width=5), Rectangle(width=1.5, height=.45, color=GREY_A, fill_color=GREY_D, fill_opacity=1).move_to([platform + .75, y + .24, 0]))
+    HERE, RS, STAR = np.array([-3.6, -1.35, 0]), 3.7, 85.0                        # the satellite, the arc, the direction of the star
+
+    def way(self, q, r=None):
+        return self.HERE + (r or self.RS) * np.array([np.cos(np.radians(q)), np.sin(np.radians(q)), 0])
+
+    def slewing(self, to_go=80.0):
+        """The satellite, the star, and the angle that is left: (star, satellite, arc)."""
+        star = Star(5, outer_radius=.28, inner_radius=.12, color=VEC, fill_color=VEC, fill_opacity=1).move_to(self.way(self.STAR))
+        q = np.linspace(self.STAR - to_go, self.STAR, 60)
+        arc = VMobject(color=VEC, stroke_width=6).set_points_as_corners([self.way(x, 2.6) for x in q])
+        return star, self.scope(self.HERE, self.STAR - to_go, .9), arc
+
+    def turn(self, s, deg):
+        return Rotate(s, np.radians(deg), about_point=self.HERE, rate_func=linear)
 
     def beat(self, on=0, y=.3, size=44):
         """Predict and update, a circle with two stations."""
@@ -180,24 +197,28 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ opening
     def p_open_1(self, t):
-        self.show([FadeIn(self.rails())], rt=.4)
-        c = self.coach(-6.8, -1.2)
-        t.at("a very fast one", c.animate.shift(4.2 * RIGHT), rt=1.6)
-        t.at("six hundred metres away", FadeIn(self.span([-2.5, -.1, 0], [5.0, -.1, 0], VEC)), FadeIn(T("600 m", 1.3, .4, 50, VEC)))
-        t.at("forty five metres per second", FadeIn(T("45 m/s", -4.2, 1.6, 50)))
-        t.at("a hundred and sixty kilometres", FadeIn(T("= 160 km/h", -.9, 1.6, 50, GREY_A)))
+        star, sat, arc = self.slewing()
+        s0 = self.scope(self.HERE, 0, .9)
+        self.show([FadeIn(s0)], rt=.4)
+        t.at("looks at a new star", FadeIn(star), self.turn(s0, 5), rt=.8)
+        t.at("eighty degrees to go", FadeIn(arc), FadeIn(T("80°", 0, .5, 50, VEC)))
+        t.at("four degrees per second", FadeIn(T("4 degrees per second", 3.3, 2.2, 42)))
+        t.at("once around", FadeIn(T("= once around in 90 s", 3.3, 1.5, 38, GREY_A)))
 
     def p_open_2(self, t):
-        self.show([FadeIn(self.rails()), FadeIn(self.coach(-2.6, -1.2))], rt=.4)
-        t.at("no speedometer", FadeIn(s := T("speed: ?", -4.2, 1.7, 48, RED)))
-        t.at("There's only a radar", FadeIn(Dot([-2.5, -.9, 0], radius=.14, color=MEAS)), FadeIn(DashedLine([-2.4, -.9, 0], [4.9, -.9, 0], color=MEAS, stroke_width=6)), FadeIn(T("radar", 1.3, -.45, 40, MEAS)))
-        t.at("every five seconds", FadeIn(T("one number every 5 s", 2.6, 1.7, 44, MEAS)))
-        t.at("wrong by about five metres", FadeIn(T("± 5 m", 2.6, .9, 48, MEAS)))
+        star, sat, arc = self.slewing()
+        self.show([FadeIn(sat), FadeIn(star)], rt=.4)
+        t.at("a gyro tells you", FadeIn(g := T("gyro: the rate", 3.4, 2.3, 44)))
+        t.at("broke last week", FadeIn(strike(g)))
+        t.at("a simple camera", FadeIn(arc), FadeIn(T("camera: the angle", 3.4, 1.1, 44, MEAS)))
+        t.at("every eight seconds", FadeIn(T("one number every 8 s", 3.4, .2, 44, MEAS)))
+        t.at("wrong by about one degree", FadeIn(T("± 1°", 3.4, -.7, 48, MEAS)))
 
     def p_open_3(self, t):
-        self.show([FadeIn(self.rails(platform=0)), FadeIn(c := self.coach(-3.2, -1.2))], rt=.4)
-        t.at("is your speed", FadeIn(T("How fast am I now?", 0, 1.6, 56, EST)))
-        t.at("through the station", c.animate.shift(9.4 * RIGHT), rt=1.6)
+        star, sat, arc = self.slewing(35)
+        self.show([FadeIn(sat), FadeIn(star)], rt=.4)
+        t.at("is your rate", FadeIn(T("How fast do I turn?", 3.2, 1.8, 50, EST)))
+        t.at("turned past the star", self.turn(sat, 65), rt=1.6)
 
     def p_open_4(self, t):
         a, r = self.beat()
@@ -272,7 +293,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_old_5(self, t):
         A = cov2(1.25, .8, .5)
-        o = np.array(self.OS)
+        o = np.array(self.HERE)
         z = np.array([.9, 0])
         k = A[:, 0] / (A[0, 0] + .16)
         n, N = k * z[0], A - np.outer(k, A[0])
@@ -723,10 +744,12 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("what you thought", FadeIn(T("what you thought", -3.8, -1.2, 46, PRED)))
         t.at("what you see", FadeIn(T("what you see", 3.3, -1.2, 46, MEAS)), FadeIn(DoubleArrow([-.9, -1.2, 0], [1.0, -1.2, 0], buff=0, color=GREEN, stroke_width=7)))
 
-    # ============================================================ 6 - the train
-    def p_train_1(self, t):
-        self.show([FadeIn(self.rails()), FadeIn(self.coach(-2.6, -1.2))], rt=.5)
-        t.at("the book by Vallado", FadeIn(T("Vallado, Example 10-6", 0, 1.6, 48)))
+    # ============================================================ 6 - back to the satellite
+    def p_slew_1(self, t):
+        star, sat, arc = self.slewing()
+        self.show([FadeIn(sat), FadeIn(star), FadeIn(arc)], rt=.5)
+        t.at("The numbers are our own", FadeIn(tex(r"\Delta t = 8\ \text{s},\quad \sigma_{\text{camera}} = 1^\circ", size=48).move_to([3.4, 1.9, 0])))
+        t.at("check them later", FadeIn(tex(r"\mathbf Q = \operatorname{diag}(0.2^2,\, 0.02^2,\, 0.001^2)", size=44, color=WIND).move_to([3.4, .9, 0])), FadeIn(T("(degrees and seconds)", 3.4, .2, 32, GREY_B)))
 
     def table3(self, rows, y=1.4, dy=1.15, size=46):
         """Rows of name, value, plus or minus."""
@@ -735,21 +758,21 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
             g.add(VGroup(T(a, -4.4, y - dy * k, size, GREY_A), T(b, .2, y - dy * k, size), T(c, 4.3, y - dy * k, size, CLOUD)))
         return g
 
-    def p_train_2(self, t):
-        g = self.table3([("distance", "600 m", "± 15 m"), ("speed", "−45 m/s", "± 5 m/s"), ("braking", "1.5 m/s²", "± 1 m/s²")])
+    def p_slew_2(self, t):
+        g = self.table3([("angle", "80°", "± 5°"), ("rate", "−4 °/s", "± 0.5 °/s"), ("braking", "0.1 °/s²", "± 0.05 °/s²")])
         self.show([], rt=.2)
-        t.at("The distance to", *[FadeIn(r[0]) for r in g])
-        t.at("six hundred metres", FadeIn(g[0][1:]))
-        t.at("Forty five", FadeIn(g[1][1:]))
-        t.at("one and a half", FadeIn(g[2][1:]))
+        t.at("The angle to the star", *[FadeIn(r[0]) for r in g])
+        t.at("eighty degrees", FadeIn(g[0][1:]))
+        t.at("Four degrees per second", FadeIn(g[1][1:]))
+        t.at("one tenth of a degree", FadeIn(g[2][1:]))
 
-    def track(self, y=-1.0, k=.02):
-        """The track near 390 m. Returns the picture and the map distance -> screen."""
+    def track(self, y=-1.0):
+        """The angles near 52 degrees. Returns the picture and the map angle -> screen."""
         def X(d):
-            return np.array([(390 - d) * .085, y, 0])
-        g = VGroup(arrow2([-6.5, y, 0], [6.5, y, 0], GREY_B, sw=5))
-        for d in (440, 420, 400, 380, 360, 340):
-            g.add(Line(X(d) + .12 * DOWN, X(d) + .12 * UP, color=GREY_B, stroke_width=5), txt(f"{d} m", 30, GREY_B).move_to(X(d) + .42 * DOWN))
+            return np.array([(52 - d) * .55, y, 0])
+        g = VGroup(arrow2([-6.5, y, 0], [6.5, y, 0], GREY_B, sw=5), T("to the star", 5.2, y + .4, 32, GREY_B))
+        for d in (60, 56, 52, 48, 44):
+            g.add(Line(X(d) + .12 * DOWN, X(d) + .12 * UP, color=GREY_B, stroke_width=5), txt(f"{d}°", 30, GREY_B).move_to(X(d) + .42 * DOWN))
         return g, X
 
     def bar1(self, X, d, s, c, y):
@@ -757,52 +780,52 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         w = X(d - s)[0] - X(d)[0]
         return VGroup(Line(o + w * LEFT, o + w * RIGHT, color=c, stroke_width=14, stroke_opacity=.6), Dot(o, radius=.15, color=c))
 
-    def p_train_3(self, t):
+    def p_slew_3(self, t):
         g, X = self.track()
         self.show([FadeIn(g)], rt=.4)
-        t.at("three hundred and ninety four", FadeIn(self.bar1(X, 394, 32, PRED, .8)[1]), FadeIn(T("prediction: 394 m", 0, 1.4, 46, PRED)))
-        t.at("It has doubled", FadeIn(self.bar1(X, 394, 32, PRED, .8)), FadeIn(T("± 15 m → ± 32 m", 0, .6, 46, PRED)))
+        t.at("fifty one degrees", FadeIn(self.bar1(X, 51.2, 6.6, PRED, .9)[1]), FadeIn(T("prediction: 51°", 0, 2.0, 46, PRED)))
+        t.at("It has grown", FadeIn(self.bar1(X, 51.2, 6.6, PRED, .9)), FadeIn(T("± 5° → ± 6.6°", 0, 1.0, 46, PRED)))
 
-    def p_train_4(self, t):
+    def p_slew_4(self, t):
         g, X = self.track()
-        self.show([FadeIn(g), FadeIn(self.bar1(X, 394, 32, PRED, 1.0)), FadeIn(T("prediction: 394 ± 32 m", -2.6, 1.3, 42, PRED))], rt=.4)
-        t.at("Three hundred and eighty five", FadeIn(self.bar1(X, 385, 5, MEAS, .45)), FadeIn(T("radar: 385 ± 5 m", 3.9, 1.3, 42, MEAS)))
-        t.at("nine metres closer", FadeIn(T("surprise: −9 m", 0, 2.3, 46, RED)))
+        self.show([FadeIn(g), FadeIn(self.bar1(X, 51.2, 6.6, PRED, 1.2)), FadeIn(T("prediction: 51.2° ± 6.6°", 3.0, 1.3, 40, PRED))], rt=.4)
+        t.at("Fifty six", FadeIn(self.bar1(X, 56, 1, MEAS, .55)), FadeIn(T("camera: 56° ± 1°", -3.6, 1.3, 40, MEAS)))
+        t.at("almost five degrees", FadeIn(T("surprise: +4.8°", 0, 2.3, 46, RED)))
 
-    def p_train_5(self, t):
-        self.show([FadeIn(self.rails()), FadeIn(self.coach(-1.0, -1.2))], rt=.4)
-        t.at("about the speed", FadeIn(T("9 m closer than we thought", 0, 1.9, 46, RED)))
-        t.at("faster than we believed", FadeIn(T("faster or slower?", 0, .9, 50)))
+    def p_slew_5(self, t):
+        star, sat, arc = self.slewing(56)
+        self.show([FadeIn(sat), FadeIn(star), FadeIn(arc)], rt=.4)
+        t.at("about the rate", FadeIn(T("4.8° more to go", 3.2, 1.9, 46, RED)), FadeIn(T("than we thought", 3.2, 1.25, 46, RED)))
+        t.at("faster than we believed", FadeIn(T("faster or slower?", 3.2, 0, 50)))
 
-    def p_train_6(self, t):
+    def p_slew_6(self, t):
         g, X = self.track()
-        self.show([FadeIn(g), FadeIn(self.bar1(X, 394, 32, PRED, 1.3)), FadeIn(self.bar1(X, 385, 5, MEAS, .85))], rt=.4)
-        t.at("thirty seven and a half", FadeIn(T("speed: 37.5 m/s", -3.8, 2.0, 46, PRED)))
-        t.at("it's thirty nine", FadeIn(arrow2([-1.0, 2.0, 0], [.2, 2.0, 0], WHITE)), FadeIn(T("39.1 m/s", 1.8, 2.0, 46, EST)))
-        t.at("down to four point nine", FadeIn(self.bar1(X, TRAIN[1][2][0], SG[1][0], EST, .4)), FadeIn(T("place: ± 4.9 m", 0, -2.4, 46, EST)))
+        self.show([FadeIn(g), FadeIn(self.bar1(X, 51.2, 6.6, PRED, 1.7)), FadeIn(self.bar1(X, 56, 1, MEAS, 1.15))], rt=.4)
+        t.at("three point two", FadeIn(T("rate: 3.2 °/s", -3.4, 2.0, 46, PRED)))
+        t.at("it's two point nine", FadeIn(arrow2([-1.0, 2.0, 0], [.2, 2.0, 0], WHITE)), FadeIn(T("2.9 °/s", 1.8, 2.0, 46, EST)))
+        t.at("down to one degree", FadeIn(self.bar1(X, SLEW[1][2][0], SG[1][0], EST, .55)), FadeIn(T("angle: ± 1°", 0, -2.4, 46, EST)))
 
     def saw(self):
-        ts, ss = [0], [15.0]
-        P = TRAIN[0][3]
-        for k in range(1, 5):
+        ts, ss = [0], [5.0]
+        for k in range(1, 4):
             for s in np.linspace(0, 1, 13)[1:]:
-                D = 5 * s
+                D = DT * s
                 F = np.array([[1, D, D * D / 2], [0, 1, D], [0, 0, 1]])
-                ts.append(5 * (k - 1 + s))
-                ss.append((F @ TRAIN[k - 1][3] @ F.T + s * Q3)[0, 0] ** .5)
-            ts.append(5 * k)
+                ts.append(DT * (k - 1 + s))
+                ss.append((F @ SLEW[k - 1][3] @ F.T + s * Q3)[0, 0] ** .5)
+            ts.append(DT * k)
             ss.append(SG[k][0])
         return ts, ss
 
-    def p_train_7(self, t):
-        g, P = self.chart((-5.6, -2.3), 11.4, 4.2, (0, 21), (0, 36), None, "sigma of the place (m)", 34)
-        for x in (5, 10, 15, 20):
+    def p_slew_7(self, t):
+        g, P = self.chart((-5.6, -2.3), 11.4, 4.2, (0, 26), (0, 7.4), None, "sigma of the angle (degrees)", 34)
+        for x in (8, 16, 24):
             g.add(txt(f"{x} s", 32, GREY_B).move_to(P(x, 0) + .35 * DOWN))
-        for y in (10, 20, 30):
+        for y in (2, 4, 6):
             g.add(txt(str(y), 32, GREY_B).move_to(P(0, y) + .42 * LEFT))
         ts, ss = self.saw()
         self.show([FadeIn(g)], rt=.4)
-        for k in range(4):
+        for k in range(3):
             i = 13 * k
             a = self.curve(P, ts[i:i + 13], ss[i:i + 13], PRED, 7)
             b = self.curve(P, ts[i + 12:i + 14], ss[i + 12:i + 14], MEAS, 7)
@@ -816,42 +839,46 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
                 t.do(Create(a), rt=.5)
                 t.do(Create(b), rt=.3)
 
-    def p_train_8(self, t):
-        g, P = self.chart((-5.6, -2.3), 6.6, 4.2, (-.5, 4.6), (0, 6.4), None, "sigma of the speed (m/s)", 34)
-        for k in range(5):
-            g.add(txt(f"{5 * k} s", 32, GREY_B).move_to(P(k, 0) + .35 * DOWN))
+    def p_slew_8(self, t):
+        g, P = self.chart((-5.6, -2.3), 6.6, 4.2, (-.5, 3.6), (0, .64), None, "sigma of the rate (degrees per second)", 34)
+        for k in range(4):
+            g.add(txt(f"{8 * k} s", 32, GREY_B).move_to(P(k, 0) + .35 * DOWN))
         self.show([FadeIn(g)], rt=.4)
-        b = [Rectangle(width=.75, height=P(0, SG[k][1])[1] - P(0, 0)[1], stroke_width=0, fill_color=EST, fill_opacity=.8).move_to(P(k, 0), aligned_edge=DOWN) for k in range(5)]
-        t.at("five metres per second", FadeIn(b[0]), FadeIn(T("5.0", *P(0, 5.3)[:2], 36, EST)))
-        t.at("After four radar numbers", *[FadeIn(m) for m in b[1:]], FadeIn(T("1.3", *P(4, SG[4][1] + .35)[:2], 36, EST)))
+        b = [Rectangle(width=.75, height=P(0, SG[k][1])[1] - P(0, 0)[1], stroke_width=0, fill_color=EST, fill_opacity=.8).move_to(P(k, 0), aligned_edge=DOWN) for k in range(4)]
+        t.at("half a degree per second", FadeIn(b[0]), FadeIn(T("0.5", *(P(0, SG[0][1]) + .3 * UP)[:2], 36, EST)))
+        t.at("After three numbers", *[FadeIn(m) for m in b[1:]], FadeIn(T("0.2", *(P(3, SG[3][1]) + .3 * UP)[:2], 36, EST)))
         t.at("never measured it", FadeIn(T("never measured!", 3.9, 1.0, 44, GREEN)))
-        t.at("for the brakes", FadeIn(T("braking: 1 → 0.2 m/s²", 3.9, -.4, 38)))
+        t.at("for the brakes", FadeIn(T("braking:", 3.9, -.3, 38)), FadeIn(T("± 0.05 → ± 0.02 °/s²", 3.9, -.9, 38)))
 
-    def p_train_9(self, t):
-        g, P = self.chart((-5.6, -2.5), 7.2, 4.6, (.4, 4.6), (-76, 76), None, "surprise (m)", 34)
-        for k in range(1, 5):
-            s = TRAIN[k][5] ** .5
-            g.add(Rectangle(width=1.1, height=P(0, 2 * s)[1] - P(0, -2 * s)[1], stroke_width=0, fill_color=RED, fill_opacity=.22).move_to(P(k, 0)))
+    def p_slew_9(self, t):
+        g, P = self.chart((-5.6, -2.5), 7.2, 4.6, (.4, 3.6), (-8.5, 8.5), None, "surprise (degrees), and one sigma", 34)
+        for k in range(1, 4):
+            s = SLEW[k][5] ** .5
+            g.add(Rectangle(width=1.3, height=P(0, s)[1] - P(0, -s)[1], stroke_width=0, fill_color=RED, fill_opacity=.22).move_to(P(k, 0)))
         self.show([FadeIn(g)], rt=.4)
-        d = [Dot(P(k, TRAIN[k][4]), radius=.15, color=MEAS) for k in range(1, 5)]
-        t.at("aren't small", *[FadeIn(d[k]) for k in (0, 1, 3)], FadeIn(d[2]))
-        t.at("minus forty seven", FadeIn(Circle(.32, color=RED, stroke_width=6).move_to(d[2])), FadeIn(T("−47 m", 4.2, 1.0, 48, MEAS)))
-        t.at("about twenty", FadeIn(T("expected: ± 20 m", 4.2, 0, 36, RED)))
-        t.at("more than two sigmas", FadeIn(T("more than 2 sigmas", 4.2, -.8, 36)))
+        d = [Dot(P(k, SLEW[k][4]), radius=.15, color=MEAS) for k in range(1, 4)]
+        t.at("almost five degrees", FadeIn(d[0]), FadeIn(T("+4.8°", 4.0, 1.8, 46, MEAS)))
+        t.at("about seven", FadeIn(T("expected: ± 7°", 4.2, 1.1, 38, RED)))
+        t.at("minus four", FadeIn(d[1]), FadeIn(T("−4.0°", 4.0, .1, 46, MEAS)))
+        t.at("two tenths", FadeIn(d[2]), FadeIn(T("+0.2°", 4.0, -.7, 46, MEAS)))
+        t.at("smaller than one sigma", FadeIn(T("all within 1 sigma", 4.2, -1.8, 38, GREEN)))
 
-    def p_train_10(self, t):
-        self.show([FadeIn(self.rails(platform=0)), FadeIn(c := self.coach(-1.2, -1.2))], rt=.4)
-        t.at("at the platform", c.animate.shift(1.2 * RIGHT), rt=.7)
-        t.at("fifteen metres per second", FadeIn(T("still 15 m/s", -3.0, 1.6, 50, RED)))
-        t.at("fifty kilometres per hour", FadeIn(T("= 54 km/h", 2.4, 1.6, 50, RED)))
-        t.at("didn't stop", c.animate.shift(5.4 * RIGHT), rt=1.6)
+    def p_slew_10(self, t):
+        star, sat, arc = self.slewing(14)
+        self.show([FadeIn(sat), FadeIn(star)], rt=.4)
+        t.at("fourteen degrees left", FadeIn(T("14° to go", 3.4, 2.4, 44, VEC)))
+        t.at("almost two degrees per second", FadeIn(T("rate: 1.9 °/s", 3.4, 1.7, 44, EST)))
+        t.at("weaker than", FadeIn(T("braking: 0.08, not 0.1 °/s²", 3.4, 1.0, 38, RED)))
+        ghost = self.scope(self.HERE, self.STAR - PAST, .9, color=RED).set_opacity(.45)
+        t.at("past the star", FadeIn(ghost), FadeIn(T("9° too far", 3.4, -.1, 44, RED)), rt=.8)
+        t.at("You brake a little harder", FadeOut(ghost), self.turn(sat, 14), FadeIn(VGroup(T("brake harder:", 3.4, -1.1, 40, GREEN), T("it stops at the star", 3.4, -1.75, 40, GREEN))), rt=1.6)
 
-    def p_train_11(self, t):
+    def p_slew_11(self, t):
         self.show([], rt=.2)
-        t.at("all the values of P", FadeIn(VGroup(*[tex(rf"\mathbf P^+_{k}", size=88, color=EST).move_to([-4.5 + 3 * (k - 1), .9, 0]) for k in range(1, 5)])))
-        t.at("before the train has even left", FadeIn(T("before departure?", 0, -.9, 52, RED)))
+        t.at("all the values of P", FadeIn(VGroup(*[tex(rf"\mathbf P^+_{k}", size=88, color=EST).move_to([-3 + 3 * (k - 1), .9, 0]) for k in range(1, 4)])))
+        t.at("before it has even begun", FadeIn(T("before the turn begins?", 0, -.9, 52, RED)))
 
-    def p_train_12(self, t):
+    def p_slew_12(self, t):
         self.show([], rt=.2)
         t.at("the equations for P", FadeIn(T("the equations for P", 0, 2.2, 46, EST)))
         g = self.four(True).scale(.85).move_to([-1.6, .4, 0])
@@ -860,7 +887,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("But z isn't there", FadeIn(z), FadeIn(strike(z)))
         t.at("before the flight too", FadeIn(T("P and K: computed before the flight", 0, -1.6, 46, GREEN)))
 
-    def p_train_13(self, t):
+    def p_slew_13(self, t):
         self.show([], rt=.2)
         t.at("P doesn't see", FadeIn(T("P doesn't see that something went wrong.", 0, 1.2, 46, RED)))
         t.at("if your four letters were true", FadeIn(tex(r"\mathbf F,\ \mathbf Q,\ \mathbf H,\ \mathbf R\ \ \text{true?}", size=90).move_to([0, -.6, 0])))
@@ -959,14 +986,14 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("use the Joseph form", FadeIn(T("In your filter: the Joseph form", 0, -2.1, 48, EST)))
 
     # ============================================================ 8 - the same as least squares
-    def pts(self, P, n=8, color=MEAS):
-        return VGroup(*[Dot(P(k + 1, YM[k]), radius=.12, color=color) for k in range(n)])
+    def pts(self, P, n=7, color=MEAS):
+        return VGroup(*[Dot(P(k, YM[k]), radius=.12, color=color) for k in range(n)])
 
     def ln(self, P, k, color=EST, sw=7, x1=None):
         """The line that the filter believes after point k (counted from 1)."""
         h, b = MAR[k - 1]
-        x1 = k if x1 is None else x1
-        return Line(P(0, h - b * k), P(x1, h + b * (x1 - k)), color=color, stroke_width=sw)
+        x1 = k - 1 if x1 is None else x1
+        return Line(P(0, h - b * (k - 1)), P(x1, h + b * (x1 - k + 1)), color=color, stroke_width=sw)
 
     def p_same_1(self, t):
         self.show([], rt=.2)
@@ -976,54 +1003,54 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_same_2(self, t):
         g, P = self.table()
         self.show([FadeIn(g)], rt=.4)
-        t.at("One, one, two", LaggedStart(*[FadeIn(d) for d in self.pts(P)], lag_ratio=.4), rt=2.6)
-        t.at("we got a line", Create(self.ln(P, 8, WHITE)), FadeIn(T("least squares", 4.3, 1.4, 42)))
-        t.at("two thirds", FadeIn(tex(r"b = \tfrac{2}{3}", size=80).move_to([4.3, .2, 0])))
+        t.at("Five, eleven", LaggedStart(*[FadeIn(d) for d in self.pts(P)], lag_ratio=.6), rt=4.5)
+        t.at("we got a line", Create(self.ln(P, 7, WHITE, x1=8.4)), FadeIn(T("least squares", 4.3, 1.4, 42)))
+        t.at("a slope of six", FadeIn(tex(r"b = 6", size=80).move_to([4.3, .2, 0])))
 
     def p_same_3(self, t):
         self.show([], rt=.2)
-        t.at("the height of the marble", FadeIn(tex(r"\mathbf x = \begin{bmatrix}\text{height}\\ \text{slope}\end{bmatrix}", size=76, color=EST).move_to([-3.6, .7, 0])))
-        t.at("adds the slope", FadeIn(self.m2(F2, 1.6, .7, r"\mathbf F", PRED, size=76)))
+        t.at("the angle, and the rate", FadeIn(tex(r"\mathbf x = \begin{bmatrix}\text{angle}\\ \text{rate}\end{bmatrix}", size=76, color=EST).move_to([-3.6, .7, 0])))
+        t.at("adds the rate", FadeIn(self.m2(F2, 1.6, .7, r"\mathbf F", PRED, size=76)))
         t.at("Q is zero", FadeIn(tex(r"\mathbf Q = 0", size=76, color=WIND).move_to([5.0, .7, 0])))
 
     def said(self, k, y=.6, c=EST):
-        return VGroup(T(f"after point {k}", 4.3, y + .9, 38, GREY_A), T(f"slope {MAR[k - 1, 1]:.2f}", 4.3, y, 50, c))
+        return VGroup(T(f"after point {k}", 4.3, y + .9, 38, GREY_A), T(f"rate {MAR[k - 1, 1]:.1f}", 4.3, y, 50, c))
 
     def p_same_4(self, t):
         g, P = self.table()
         self.show([FadeIn(g)], rt=.4)
         t.at("a huge P", FadeIn(q := T("P: huge", 4.3, 1.5, 44, CLOUD)))
-        t.at("After the first point", FadeIn(self.pts(P, 1)), FadeOut(q), FadeIn(w := T("slope: no idea", 4.3, .6, 42, GREY_A)))
-        t.at("After the second", FadeIn(self.pts(P, 2)[1]), Create(self.ln(P, 2, x1=8.8)), FadeOut(w), FadeIn(self.said(2)))
+        t.at("After the first point", FadeIn(self.pts(P, 1)), FadeOut(q), FadeIn(w := T("rate: no idea", 4.3, .6, 42, GREY_A)))
+        t.at("After the second", FadeIn(self.pts(P, 2)[1]), Create(self.ln(P, 2, x1=8.4)), FadeOut(w), FadeIn(self.said(2)))
 
     def p_same_5(self, t):
         g, P = self.table()
-        old = self.ln(P, 2, GREY_C, 4, 8.8)
+        old = self.ln(P, 2, GREY_C, 4, 8.4)
         self.show([FadeIn(g), FadeIn(self.pts(P, 2)), FadeIn(old)], rt=.4)
         prev, lab = old, None
-        for k, cue in ((3, "the slope jumps up"), (4, "Zero point seven"), (5, "Zero point six")):
-            new, s = self.ln(P, k, x1=8.8), self.said(k)
+        for k, cue in ((3, "the rate jumps up"), (4, "Six point eight"), (5, "Seven again"), (6, "Six point two")):
+            new, s = self.ln(P, k, x1=8.4), self.said(k)
             t.at(cue, FadeIn(self.pts(P, k)[k - 1]), *([prev.animate.set_stroke(GREY_C, 4)] if k > 3 else []), FadeIn(new), *([FadeOut(lab)] if lab else []), FadeIn(s))
             prev, lab = new, s
 
     def p_same_6(self, t):
         g, P = self.table()
-        self.show([FadeIn(g), FadeIn(self.pts(P, 7)), FadeIn(self.ln(P, 7, x1=8.8)), FadeIn(s := self.said(7))], rt=.4)
-        t.at("the last one", FadeIn(self.pts(P, 8)[7]), Flash(P(8, 6), color=MEAS))
-        t.at("close to two thirds", FadeOut(s), FadeIn(T("2/3 ?", 4.3, .6, 60, RED)))
+        self.show([FadeIn(g), FadeIn(self.pts(P, 6)), FadeIn(self.ln(P, 6, x1=8.4)), FadeIn(s := self.said(6))], rt=.4)
+        t.at("the last one", FadeIn(self.pts(P, 7)[6]), Flash(P(6, YM[6]), color=MEAS))
+        t.at("close to six", FadeOut(s), FadeIn(T("6 ?", 4.3, .6, 60, RED)))
 
     def p_same_7(self, t):
         g, P = self.table()
-        self.show([FadeIn(g), FadeIn(self.pts(P, 8)), FadeIn(self.ln(P, 8, WHITE, 14, 8.8))], rt=.4)
-        t.at("It's two thirds", Create(self.ln(P, 8, EST, 6, 8.8)), FadeIn(T("slope 0.667", 4.4, 1.6, 46, EST)))
-        t.at("the height is", FadeIn(Circle(.25, color=EST, stroke_width=6).move_to(P(8, MAR[7, 0]))), FadeIn(T("height 5.33", 4.4, .8, 46, EST)))
+        self.show([FadeIn(g), FadeIn(self.pts(P, 7)), FadeIn(self.ln(P, 7, WHITE, 14, 8.4))], rt=.4)
+        t.at("It's six", Create(self.ln(P, 7, EST, 6, 8.4)), FadeIn(T("rate 6.00", 4.4, 1.6, 46, EST)))
+        t.at("the angle is", FadeIn(Circle(.25, color=EST, stroke_width=6).move_to(P(6, MAR[6, 0]))), FadeIn(T("angle 42.0°", 4.4, .8, 46, EST)))
         t.at("It is the answer", FadeIn(T("= least squares", 4.4, -.5, 44)))
 
     def p_same_8(self, t):
         g, P = self.table()
-        self.show([FadeIn(g), FadeIn(self.pts(P, 8, GREY_B))], rt=.4)
-        t.at("one line for the whole time", Create(self.ln(P, 8, WHITE)), FadeIn(T("least squares", 4.4, 1.6, 42)))
-        t.at("an answer for each moment", LaggedStart(*[FadeIn(Dot(P(k + 1, MAR[k, 0]), radius=.13, color=EST)) for k in range(8)], lag_ratio=.3), FadeIn(T("the filter,", 4.4, .3, 42, EST)), FadeIn(T("at each moment", 4.4, -.3, 42, EST)), rt=2)
+        self.show([FadeIn(g), FadeIn(self.pts(P, 7, GREY_B))], rt=.4)
+        t.at("one line for the whole time", Create(self.ln(P, 7, WHITE)), FadeIn(T("least squares", 4.4, 1.6, 42)))
+        t.at("an answer for each moment", LaggedStart(*[FadeIn(Dot(P(k, MAR[k, 0]), radius=.13, color=EST)) for k in range(7)], lag_ratio=.3), FadeIn(T("the filter,", 4.4, .3, 42, EST)), FadeIn(T("at each moment", 4.4, -.3, 42, EST)), rt=2)
 
     def p_same_9(self, t):
         self.show([FadeIn(arrow2([-5.8, .6, 0], [5.8, .6, 0], EST, sw=8)), FadeIn(T("filter", -4.4, 1.3, 46, EST))], rt=.5)

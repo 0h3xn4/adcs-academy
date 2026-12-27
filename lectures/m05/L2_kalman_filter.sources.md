@@ -1,6 +1,6 @@
 # m05.L2 Recursive least squares and the Kalman filter: claims table (v7)
 
-Lecture: `L2_kalman_filter.py`, script: `L2_kalman_filter.script.md` (124 passages, 73 with a source).
+Lecture: `L2_kalman_filter.py`, script: `L2_kalman_filter.script.md` (124 passages, 62 with a source).
 v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
 
 **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
@@ -14,8 +14,6 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.1 | The train of Example 10-6: 600 m to the platform, −45 m/s, it brakes. 45 m/s = 162 km/h. | Vallado §10.6.1, Example 10-6, pp. 786–787 |
-| open.2 | A radar measures the range to the platform (σ = 5 m), readings every 5 s. The state isn't measured completely. | Vallado §10.6.1, Example 10-6, pp. 786–788 |
 | open.4 | Recursive algorithm for orbit determination. The filter is a sequential process that uses a state model for dynamic propagation. | Vallado §10.1, p. 732; M&C §12.3.7, pp. 462–463 |
 | open.5 | Swerling 1958, Kalman 1960, "Swerling wrote to the AIAA Journal and complained". Recursive formulations are "a variation on the fundamental contributions of Gauss and Legendre". | Vallado §10.1, p. 732 |
 | open.6 | Kalman filters flew on the Apollo command module and lunar module (Kachmar quotation in the front matter), on well over one hundred Shuttle missions, "without a failure ever attributed to an EKF". NFBP writes of the extended Kalman filter. | NFBP p. v; NFBP §7.1, p. 63 |
@@ -54,18 +52,10 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | gain.13 | The optimal gain minimises the trace of the updated covariance. | M&C §12.3.7, p. 463; §12.3.7.1, p. 464, Eq. (12.125) |
 | gain.14 | The same. The gain itself isn't shown (derivation D3). The bowl shows the shape only. | M&C §12.3.7.1, p. 464, Eqs. (12.125)–(12.126) |
 | gain.15 | Repeats gain.3 and gain.13. | M&C §12.3.7.1, p. 464, Eqs. (12.122), (12.125) |
-| train.1 | The example with all numbers. | Vallado §10.6.1, Example 10-6, pp. 786–787 |
-| train.2 | State: range, velocity, acceleration. Initial values 600 ± 15 m, −45 ± 5 m/s, 1.5 ± 1 m/s². | Vallado §10.6.1, Example 10-6, pp. 786–787 |
-| train.3 | Prediction at 5 s: 393.75 m. Variance 1007.25 m², so σ = 31.7 m. | Vallado §10.6.1, Example 10-6, p. 788 |
-| train.4 | Reading 385 m, residual −8.75 m. | Vallado §10.6.1, Example 10-6, p. 788 |
-| train.6 | Speed −37.50 m/s before and −39.09 m/s after the update. σ of the range 4.94 m. | Vallado §10.6.1, Example 10-6, pp. 788–789 |
-| train.7 | The prediction and the update repeat. The variances 1007 → 24.4 → 952 → 24.4 m² are in the example. | Vallado §10.6.1, Example 10-6, pp. 789–790, Table 10-3 |
-| train.8 | σ of the velocity from 5 m/s to 1.346 m/s, σ of the acceleration from 1 to 0.20 m/s². | Vallado §10.6.1, Table 10-3, p. 790 |
-| train.9 | Third residual −46.7687 m. Its expected σ (20.1 m) is computed. | Vallado §10.6.1, Example 10-6, pp. 789–790, Table 10-3 |
-| train.10 | State at 20 s: −0.396 m and −15.08 m/s. "Notice that the train has passed the barrier." | Vallado §10.6.1, Example 10-6, p. 789 |
-| train.11 | The covariance recursion doesn't depend on the measurements, so the gain sequence can be computed off-line. | NFBP §1.1.3, pp. 3–4 |
-| train.12 | The same. | NFBP §1.1.3, pp. 3–4 |
-| train.13 | The same. That P can't see a wrong model is our own conclusion. | NFBP §1.1.3, p. 3 |
+| slew.7 | Prediction and update repeat: P grows with F P Fᵀ + Q and shrinks with the update. | M&C §12.3.7.1, pp. 464–466 |
+| slew.11 | The covariance recursion doesn't depend on the measurements, so the gain sequence can be computed off-line. | NFBP §1.1.3, pp. 3–4 |
+| slew.12 | The same. | NFBP §1.1.3, pp. 3–4 |
+| slew.13 | The same. That P can't see a wrong model is our own conclusion. | NFBP §1.1.3, p. 3 |
 | break.1 | P⁺ = (I − K H) P⁻. | M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6 |
 | break.2 | The short form holds only for the optimal gain and the true covariance. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, pp. 464–465 |
 | break.3 | In the extended filter, the covariance is approximate, so the gain can't be the optimal one. | NFBP §1.1.5, p. 6 |
@@ -74,7 +64,6 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | break.12 | Symmetric and additive form, "much less likely (but not impossible!)" to give a non-positive definite P. More computations. | NFBP §1.1.5, p. 6; M&C §12.3.3, p. 453 |
 | break.13 | Potter square root factorization in the on-board Apollo navigation filters, UDU factorization in the Orion navigation system. M&C: square root and UDUᵀ forms. | NFBP §7.1, p. 63; M&C §12.3.7.4, p. 469 |
 | break.14 | The Joseph form is preferred when numerical instabilities are a concern. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464 |
-| same.2 | The eight points and the line of the example. | Vallado §10.2.1, Example 10-1, p. 739 |
 | same.7 | The Kalman update is identical to sequential least squares. | M&C §12.3.7.1, p. 464; §12.3.3, p. 453 |
 | same.8 | Differential correction finds one state at one epoch, the filter finds a state at each observation time. | Vallado §10.6, p. 778, Fig. 10-7 |
 | same.9 | Smoothing uses all data, also later data, for each past state. | M&C §12.3.7.3, p. 468 |
@@ -92,16 +81,21 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 
 | where | numbers | from |
 |---|---|---|
+| open.1, open.2 | our own example: 80 degrees to go, 4 degrees per second (360/4 = 90 s for one turn), a camera with σ = 1 degree every 8 s | chosen for this lecture |
+| slew.2 to slew.10 | state: angle to the star, rate, braking. x̂ = (80, −4, 0.1), σ = (5, 0.5, 0.05), Q = diag(0.2², 0.02², 0.001²), R = 1, z = 56, 32, 14 degrees | the filter equations |
+| slew.3, slew.4, slew.6 | first prediction 51.2 ± 6.6 degrees, −3.2 degrees per second. Innovation +4.8. After the update: σ = 0.99 degrees, −2.9 degrees per second | the same |
+| slew.7, slew.8 | σ of the angle 5 → 6.6 → 1.0 → 5.3 → 1.0 → 3.4 → 1.0 degrees. σ of the rate 0.50, 0.50, 0.25, 0.20 degrees per second. σ of the braking 0.05 → 0.02 | the same |
+| slew.9 | innovations +4.8, −4.0, +0.2 degrees, expected σ 6.7, 5.4, 3.6 | S = H P⁻ Hᵀ + R |
+| slew.10 | after 24 s: 14.0 degrees, −1.94 degrees per second, 0.083 degrees per second squared. Without more braking it stops at 14.0 − 1.94²/(2·0.083) = −8.8 degrees | constant braking |
+| same.4 to same.7 | the seven angles of lecture 1 through a filter with Q = 0 and P₀ = 10⁸ I: rates 6, 7, 6.8, 7, 6.2, 6, last angle 42.0. After each point it is the least squares line of all points until then | update equations |
 | predict.1 to predict.8 | x̂ = (0 m, 2 m/s), P = diag(4, 1), F = [1, 1; 0, 1], Q = diag(0.25, 0.25): F P Fᵀ = [5, 1; 1, 1], P⁻ = [5.25, 1; 1, 1.25] | propagation equations |
 | predict.11 | σ of the place without measurements: 2.3 m after 1 s, 13.3 m after 10 s, 145.5 m after 60 s | the same, repeated |
 | surprise.3 to surprise.9 | z = 4 m, R = 1 m²: ν = 2 m, S = 6.25 m², √S = 2.5 m. A reading of 40 m is 15.2 σ away | S = H P⁻ Hᵀ + R |
 | gain.6 | the same update with P⁻ scaled to σ = 10 m and 0.1 m: 3.98 m and 2.02 m | update |
 | gain.7 to gain.12 | x̂⁺ = (3.68 m, 2.32 m/s), σ = 0.92 m and 1.04 m/s (before: 2.29 m and 1.12 m/s) | update |
-| train.7, train.9 | σ of the range between the readings: Φ over a part of the step and the same part of Q. Expected σ of the residuals: 32.1, 31.3, 20.1, 15.9 m | Example 10-6 |
 | break.4, break.5 | short form with a gain that isn't optimal: [2.62, 0.50; −1.62, 0.75] | Eq. (12.127) |
 | break.7 | 400 samples with the exact sample covariance P⁻ and R, corrected with the same gain. Their covariance is the Joseph form | simulation |
 | break.9 to break.12 | single precision, P⁻ = [10⁴, 90; 90, 1], R = 10⁻⁴ m²: the short form gives [0, 0; 7.6·10⁻⁶, 0.19], the Joseph form a variance of 1.0·10⁻⁴ m² | IEEE single precision |
-| same.4 to same.7 | the marble through a filter with Q = 0 and P₀ = 10⁸ I: slopes 0, 0.50, 0.70, 0.60, 0.63, 0.57, 0.667, last height 5.33. After each point it is the least squares line of all points until then | update equations |
 | white.2, white.3 | 60 steps, Q = diag(0.01, 0.04), R = 9 m²: 57 of 60 innovations inside ±2√S, correlation of neighbours 0.01 | simulation, fixed seed |
 | white.6 | the same filter, the boat also moves by 7 m · sin(2πk/14): correlation of neighbours 0.65 | simulation, fixed seed |
 

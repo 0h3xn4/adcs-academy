@@ -1,15 +1,15 @@
 # m05.L2 Recursive least squares and the Kalman filter
 
-## open | The train that has to stop
+## open | The satellite that has to stop
 
-[open.1 | normal | Vallado §10.6.1, Example 10-6, pp. 786–787]
-You're driving a train, a very fast one. The platform is six hundred metres away, and you're braking. You do about forty five metres per second. That's a hundred and sixty kilometres per hour.
+[open.1 | normal | -]
+You're turning a small satellite, so that its telescope looks at a new star. There are eighty degrees to go, and the wheels are already braking. It turns with four degrees per second. That's once around in a minute and a half.
 
-[open.2 | normal | Vallado §10.6.1, Example 10-6, pp. 786–788]
-You have no speedometer. There's only a radar, and it tells you how far it is to the platform. You get one number every five seconds, and each number is wrong by about five metres.
+[open.2 | normal | -]
+Normally, a gyro tells you how fast you turn. But yours broke last week. There's only a simple camera, and it tells you how far it is to the star. You get one number every eight seconds, and each number is wrong by about one degree.
 
 [open.3 | question | -]
-What you really want to know is your speed. Nobody measures it. And you can't wait until you've got all the measurements, because then the train is already through the station. So what do you do?
+What you really want to know is your rate. Nobody measures it. And you can't wait until you've got all the measurements, because then the telescope has already turned past the star. So what do you do?
 
 [open.4 | normal | Vallado §10.1, p. 732; M&C §12.3.7, pp. 462–463]
 For this kind of question, there's a method that never waits. It keeps one good guess. It moves this guess forward with physics, and with each new number, it corrects it a little. It's called the Kalman filter.
@@ -67,7 +67,7 @@ So keep this in mind. The past fits into two things, x hat and P. And a new meas
 ## model | 2 · What moves, and what shakes
 
 [model.1 | normal | M&C §12.3.7, p. 462]
-But something is missing. So far, we had a boat that lies still. Trains and satellites don't. Between two measurements, the thing you're looking for has moved.
+But something is missing. So far, we had a boat that lies still. Real ships and satellites don't. Between two measurements, the thing you're looking for has moved.
 
 [model.2 | normal | -]
 So first, we have to say what we want to know. For a boat on a straight river, that's two numbers. Where is it, and how fast is it? We put them into one column, and call it the state, x.
@@ -217,50 +217,50 @@ And how certain are we now? The sigma of the place falls from two point three me
 So what's the best K? First, you have to say what best means. We want small errors. So we add up the variances on the diagonal of P plus. This sum is called the trace. And we take the K that makes it as small as possible.
 
 [gain.14 | normal | M&C §12.3.7.1, p. 464, Eqs. (12.125)–(12.126)]
-Again, that's a bowl with one lowest point, just like for the marble. And at the bottom, it's flat. So you can find it with the same idea. That's your derivation D three. Do it with single numbers first. And before you begin, say what must come out if the sensor is perfect, and what if it's useless.
+Again, that's a bowl with one lowest point, just like for the best line in lecture one. And at the bottom, it's flat. So you can find it with the same idea. That's your derivation D three. Do it with single numbers first. And before you begin, say what must come out if the sensor is perfect, and what if it's useless.
 
 [gain.15 | key | M&C §12.3.7.1, p. 464, Eqs. (12.122), (12.125)]
 The new estimate is the prediction, plus the gain times the surprise. And the gain is nothing mysterious. It's a fair balance between what you thought and what you see.
 
-## train | 6 · Back to the train
+## slew | 6 · Back to the satellite
 
-[train.1 | normal | Vallado §10.6.1, Example 10-6, pp. 786–787]
-Now you have all the pieces. So let's sit down in the train again. This example is in the book by Vallado, with all the numbers. If you like, check them later with your own program.
+[slew.1 | normal | -]
+Now you have all the pieces. So let's go back to our satellite with the broken gyro. The numbers are our own, and we computed them for this lecture. If you like, check them later with your own program.
 
-[train.2 | normal | Vallado §10.6.1, Example 10-6, pp. 786–787]
-The state has three numbers here. The distance to the platform, the speed, and how hard we brake. At the start, we believe six hundred metres, plus or minus fifteen. Forty five metres per second towards the platform, plus or minus five. And one and a half for the brakes, plus or minus one.
+[slew.2 | normal | -]
+The state has three numbers here. The angle to the star, the rate, and how hard we brake. At the start, we believe eighty degrees, plus or minus five. Four degrees per second towards the star, plus or minus one half. And the brakes take away one tenth of a degree per second in each second, plus or minus half of that.
 
-[train.3 | normal | Vallado §10.6.1, Example 10-6, p. 788]
-Five seconds go by, and we predict. We should be at three hundred and ninety four metres. But look at sigma. It has doubled, from fifteen to thirty two metres. We weren't sure about the speed, and in five seconds, this adds up.
+[slew.3 | normal | -]
+Eight seconds go by, and we predict. We should be at fifty one degrees. But look at sigma. It has grown, from five to six point six degrees. We weren't sure about the rate, and in eight seconds, this adds up.
 
-[train.4 | normal | Vallado §10.6.1, Example 10-6, p. 788]
-And there's the radar. Three hundred and eighty five. So we're nine metres closer than we thought.
+[slew.4 | normal | -]
+And there's the camera. Fifty six. So we're almost five degrees further away than we thought.
 
-[train.5 | question | -]
-What does this tell you about the speed? Are we faster than we believed, or slower?
+[slew.5 | question | -]
+What does this tell you about the rate? Do we turn faster than we believed, or slower?
 
-[train.6 | normal | Vallado §10.6.1, Example 10-6, pp. 788–789]
-Faster. The prediction was thirty seven and a half. After the update, it's thirty nine. And the sigma of the place is down to four point nine metres. We trusted the radar almost completely, because our own guess was so poor.
+[slew.6 | normal | -]
+Slower. The prediction was three point two degrees per second. After the update, it's two point nine. And the sigma of the angle is down to one degree. We trusted the camera almost completely, because our own guess was so poor.
 
-[train.7 | normal | Vallado §10.6.1, Example 10-6, pp. 789–790, Table 10-3]
+[slew.7 | normal | M&C §12.3.7.1, pp. 464–466]
 And so it goes on. Predict, and the uncertainty grows. Update, and it shrinks. If you draw sigma over time, it looks like the teeth of a saw. You'll see this picture in each filter of your life.
 
-[train.8 | normal | Vallado §10.6.1, Table 10-3, p. 790]
-Now watch the speed. In the beginning, we knew it to five metres per second. After four radar numbers, it's one point three. We never measured it. And for the brakes, sigma goes from one to zero point two.
+[slew.8 | normal | -]
+Now watch the rate. In the beginning, we knew it to half a degree per second. After three numbers from the camera, it's one fifth of a degree. We never measured it. And for the brakes, sigma has fallen to less than half.
 
-[train.9 | normal | Vallado §10.6.1, Example 10-6, pp. 789–790, Table 10-3]
-The surprises aren't small, by the way. The third one is minus forty seven metres. The filter had expected about twenty there. So that's more than two sigmas. It can happen. But if it happens again and again, you should ask questions.
+[slew.9 | normal | -]
+And the surprises? The first one was almost five degrees, but the filter had expected about seven. The second one was minus four. And the third one was only two tenths of a degree. So all of them are smaller than one sigma. If they're too large again and again, you should ask questions.
 
-[train.10 | normal | Vallado §10.6.1, Example 10-6, p. 789]
-After twenty seconds, we're at the platform. And the filter says, we're still doing fifteen metres per second. That's more than fifty kilometres per hour. So no, the train didn't stop. It has a very good filter, and not so good brakes.
+[slew.10 | normal | -]
+After twenty four seconds, there are fourteen degrees left, and we still turn with almost two degrees per second. The filter also says that our brakes are weaker than we'd thought. So look ahead. If you do nothing, the telescope turns past the star, by almost nine degrees. But now you know it in time. You brake a little harder, and it stops at the star.
 
-[train.11 | question | NFBP §1.1.3, pp. 3–4]
-Now here's a puzzle. I give you all the values of P in this table, before the train has even left. No radar number is needed. How can I do that?
+[slew.11 | question | NFBP §1.1.3, pp. 3–4]
+Now here's a puzzle. I give you all the values of P for this turn, before it has even begun. No number from the camera is needed. How can I do that?
 
-[train.12 | normal | NFBP §1.1.3, pp. 3–4]
-Look at the equations for P. There's F and Q, H and R. But z isn't there. So P follows its own way, whatever the radar says. And the gain comes from P, so you can compute it before the flight too.
+[slew.12 | normal | NFBP §1.1.3, pp. 3–4]
+Look at the equations for P. There's F and Q, H and R. But z isn't there. So P follows its own way, whatever the camera says. And the gain comes from P, so you can compute it before the flight too.
 
-[train.13 | plain | NFBP §1.1.3, p. 3]
+[slew.13 | plain | NFBP §1.1.3, p. 3]
 That's the same gift as in least squares, and the same trap. P doesn't see that something went wrong. It tells you how good the filter would be, if your four letters were true.
 
 ## break | 7 · When P goes bad
@@ -312,23 +312,23 @@ So remember this. The estimate can look fine while P is already nonsense. And wi
 [same.1 | normal | -]
 At the beginning, I made a claim. I said that you lose nothing, if you only keep x hat and P. That's a big claim. So let's test it, with an old friend.
 
-[same.2 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-Here's the marble again. One, one, two, three, three, four, four, six. In lecture one, we had all eight points, and we got a line with a slope of two thirds.
+[same.2 | normal | -]
+Here's the turning satellite from lecture one again. Five, eleven, nineteen, twenty five, thirty three, thirty four, forty one. There, we had all seven points, and we got a line with a slope of six.
 
 [same.3 | normal | -]
-Now we give the points to a Kalman filter, one after the other. The state is the height of the marble, and the slope. F says that each step adds the slope to the height. And nobody touches the marble. So there's no wind, and Q is zero.
+Now we give the points to a Kalman filter, one after the other. The state is the angle, and the rate. F says that each second adds the rate to the angle. And nobody touches the satellite. So there's no wind, and Q is zero.
 
 [same.4 | normal | -]
-In the beginning, the filter knows nothing, so we give it a huge P. After the first point, it knows the height, but no slope. After the second, it says, the marble doesn't move at all. That's what these two points tell you.
+In the beginning, the filter knows nothing, so we give it a huge P. After the first point, it knows the angle, but no rate. After the second, it says, six degrees per second. That's what these two points tell you.
 
 [same.5 | normal | -]
-Then comes the third point, and the slope jumps up to one half. Zero point seven. Zero point six. With each point, the filter changes its mind, but a little less each time.
+Then comes the third point, and the rate jumps up to seven. Six point eight. Seven again. Six point two. The filter changes its mind with each point. But it never runs far away.
 
 [same.6 | question | -]
-And now the last one. What do you think? Will it be close to two thirds?
+And now the last one. What do you think? Will it be close to six?
 
 [same.7 | normal | M&C §12.3.7.1, p. 464; §12.3.3, p. 453]
-It's two thirds. And the height is five point three three, exactly the end of our line. It isn't close to the answer of least squares. It is the answer of least squares. The filter found it, and it never saw more than one point at a time.
+It's six. And the angle is forty two degrees, exactly the end of our line. It isn't close to the answer of least squares. It is the answer of least squares. The filter found it, and it never saw more than one point at a time.
 
 [same.8 | normal | Vallado §10.6, p. 778, Fig. 10-7]
 There's one difference that you should see. Least squares gave us one line for the whole time, and it's looking back from the end. The filter gives us an answer for each moment, only with what it knew until then.
