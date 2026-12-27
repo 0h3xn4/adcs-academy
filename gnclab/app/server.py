@@ -123,6 +123,7 @@ def _handlers(base_url: str):
     from jupyter_server.utils import url_path_join
 
     from gnclab.app import api
+    from gnclab.app.updates import REPO_PAGE
 
     class HomeHandler(JupyterHandler):
         @tornado.web.authenticated
@@ -132,7 +133,9 @@ def _handlers(base_url: str):
             self.set_header("Content-Type", "text/html; charset=utf-8")
             self.set_header("Cache-Control", "no-store")
             static = html.escape(url_path_join(self.base_url, "gnclab", "static"), quote=True)
-            self.finish(page.replace("{{BASE_URL}}", json.dumps(self.base_url).replace("<", "\\u003c")).replace("{{STATIC}}", static))
+            base = json.dumps(self.base_url).replace("<", "\\u003c")
+            self.finish(page.replace("{{BASE_URL}}", base).replace("{{STATIC}}", static)
+                        .replace("{{REPO_URL}}", REPO_PAGE))
 
     class OverviewHandler(APIHandler):
         @tornado.web.authenticated
