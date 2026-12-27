@@ -1,0 +1,1297 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:02.900
+Imagine that you've bought a ride for your satellite.
+
+00:00:03.680 --> 00:00:06.820
+The rocket has done its job, and it has dropped you off.
+
+00:00:07.427 --> 00:00:08.647
+But it has dropped you too low.
+
+00:00:09.665 --> 00:00:13.488
+Your satellite should work three times farther out from the centre of the Earth.
+
+00:00:14.000 --> 00:00:15.420
+There's no taxi up there.
+
+00:00:16.190 --> 00:00:18.870
+All you have is a small engine and a tank.
+
+00:00:19.570 --> 00:00:21.430
+And there's no petrol station either.
+
+00:00:22.280 --> 00:00:25.500
+When the tank is empty, the satellite stays where it is.
+
+00:00:26.343 --> 00:00:28.043
+So here's a simple question.
+
+00:00:28.733 --> 00:00:30.293
+You want to go up.
+
+00:00:30.943 --> 00:00:33.619
+In which direction do you fire the engine?
+
+00:00:34.653 --> 00:00:38.925
+Think of the Earth below you, and of the black sky above you.
+
+00:00:42.140 --> 00:00:45.620
+Most people say, fire down, and push yourself up.
+
+00:00:46.290 --> 00:00:48.613
+That's what a rocket does at the launch.
+
+00:00:49.570 --> 00:00:52.110
+In orbit, it's a bad idea.
+
+00:00:52.990 --> 00:00:53.921
+You don't push up.
+
+00:00:54.340 --> 00:00:55.293
+You push forward.
+
+00:00:55.872 --> 00:00:57.952
+And it gets stranger.
+
+00:00:58.692 --> 00:01:00.132
+We'll speed up two times.
+
+00:01:00.913 --> 00:01:03.513
+And at the end, we'll be slower than before.
+
+00:01:04.482 --> 00:01:06.722
+If that sounds impossible, good.
+
+00:01:07.516 --> 00:01:10.336
+In half an hour, it will sound normal.
+
+00:01:12.410 --> 00:01:15.710
+After this lecture, you can say what a push costs in fuel,
+
+00:01:16.150 --> 00:01:19.650
+and why the last kilometres per second are the most expensive ones.
+
+00:01:20.170 --> 00:01:23.338
+You can fly from one circle to another one with two pushes,
+
+00:01:23.798 --> 00:01:25.338
+and you know when three are better.
+
+00:01:25.940 --> 00:01:28.780
+You can turn an orbit, and you know where that's cheap.
+
+00:01:29.301 --> 00:01:31.541
+And you can plan a budget that holds.
+
+00:01:33.554 --> 00:01:38.254
+In March nineteen sixty five, two astronauts did something that nobody had done
+
+00:01:38.214 --> 00:01:41.014
+before in a spacecraft with people on board.
+
+00:01:41.659 --> 00:01:45.954
+In Gemini three, they fired their thrusters, and changed their orbit.
+
+00:01:46.392 --> 00:01:49.872
+Before that, a crew had to take the orbit that the rocket gave them.
+
+00:01:50.487 --> 00:01:51.807
+We call that a manoeuvre.
+
+00:01:52.517 --> 00:01:55.345
+An engine burns for some time, and it pushes.
+
+00:01:56.103 --> 00:01:58.303
+In reality, that can take several minutes.
+
+00:01:58.837 --> 00:02:02.606
+The thrust isn't constant, the satellite moves on, and it gets lighter.
+
+00:02:03.286 --> 00:02:07.566
+If you want it exactly, you need a computer that goes through it step by step.
+
+00:02:08.080 --> 00:02:09.500
+But let's look at the sizes.
+
+00:02:10.401 --> 00:02:13.281
+Our satellite has a mass of one thousand kilograms,
+
+00:02:13.641 --> 00:02:15.961
+and an engine with four hundred newtons.
+
+00:02:16.880 --> 00:02:21.540
+To get one hundred metres per second faster, it burns for about four minutes.
+
+00:02:21.970 --> 00:02:24.815
+One round about the Earth takes ninety seven minutes.
+
+00:02:25.460 --> 00:02:27.040
+Four minutes out of ninety seven.
+
+00:02:27.702 --> 00:02:29.082
+That's a small part of the round.
+
+00:02:29.590 --> 00:02:32.021
+So we pretend that it takes no time at all.
+
+00:02:32.595 --> 00:02:35.195
+The engine gives one hard kick, and it's over.
+
+00:02:35.930 --> 00:02:39.810
+As long as the burn is a small part of the round, that's a reasonable picture.
+
+00:02:40.550 --> 00:02:43.450
+Now, what can a kick change, if it takes no time?
+
+00:02:44.429 --> 00:02:47.049
+The satellite has a place, and it has a velocity.
+
+00:02:47.600 --> 00:02:51.100
+Which one of the two is different right after the kick?
+
+00:02:54.107 --> 00:02:55.087
+Only the velocity.
+
+00:02:55.857 --> 00:02:59.637
+To get to another place, you need time, and there wasn't any.
+
+00:03:00.369 --> 00:03:04.869
+So the satellite sits at the same point, but the arrow of its velocity is a new one.
+
+00:03:05.407 --> 00:03:07.818
+The change of this arrow is called delta v.
+
+00:03:08.677 --> 00:03:11.097
+It's the most important number of this module.
+
+00:03:11.820 --> 00:03:15.180
+And a new velocity at the same place, that's a new orbit.
+
+00:03:15.760 --> 00:03:17.679
+You know that from Module three.
+
+00:03:18.430 --> 00:03:21.730
+Place and velocity together decide the whole path.
+
+00:03:22.240 --> 00:03:25.260
+There's a small thing hidden here, and it will explain a lot.
+
+00:03:25.940 --> 00:03:28.939
+The new orbit goes through the point where you kicked.
+
+00:03:29.700 --> 00:03:31.940
+And an orbit is a closed path.
+
+00:03:32.871 --> 00:03:36.131
+So after one round, you come back to exactly this point.
+
+00:03:36.910 --> 00:03:41.470
+You're on a small circle, and you want to go to a large circle around it.
+
+00:03:41.990 --> 00:03:43.454
+The two circles don't touch.
+
+00:03:44.183 --> 00:03:46.135
+Can you do that with a single kick?
+
+00:03:49.154 --> 00:03:49.814
+You cannot.
+
+00:03:50.377 --> 00:03:53.694
+After one kick, you come back to the small circle in every round.
+
+00:03:54.397 --> 00:03:58.597
+You need at least one more kick, somewhere out there, on the large circle.
+
+00:03:59.340 --> 00:04:01.060
+So two is the smallest number.
+
+00:04:02.164 --> 00:04:04.404
+So a short burn is a kick.
+
+00:04:05.150 --> 00:04:08.290
+The place stays, the velocity jumps by delta v,
+
+00:04:08.750 --> 00:04:11.910
+and the new orbit always goes through the point of the kick.
+
+00:04:13.920 --> 00:04:15.320
+What does a kick cost?
+
+00:04:16.185 --> 00:04:19.865
+Sit down on a sledge, on smooth ice, with a heap of stones.
+
+00:04:20.453 --> 00:04:23.244
+You want to move, but there's nothing you can push against.
+
+00:04:23.729 --> 00:04:25.125
+So you throw a stone backwards.
+
+00:04:25.810 --> 00:04:27.444
+And you slide forwards, a little.
+
+00:04:28.126 --> 00:04:30.446
+An engine does the same with hot gas.
+
+00:04:31.056 --> 00:04:34.698
+It throws mass out at the back, and it gets a push at the front.
+
+00:04:35.496 --> 00:04:36.456
+Two things help you.
+
+00:04:37.216 --> 00:04:39.688
+You can throw more, or you can throw faster.
+
+00:04:40.333 --> 00:04:42.693
+How fast an engine throws is its quality.
+
+00:04:43.303 --> 00:04:44.958
+It's called the exhaust velocity.
+
+00:04:45.638 --> 00:04:50.518
+Engineers often give another number for it, the specific impulse, in seconds.
+
+00:04:51.325 --> 00:04:54.385
+Multiply it by nine point eight, and you have the velocity.
+
+00:04:55.075 --> 00:04:58.282
+Three hundred seconds mean almost three kilometres per second.
+
+00:04:58.873 --> 00:05:02.713
+Now throw one stone after the other, always with the same speed.
+
+00:05:03.226 --> 00:05:07.273
+The first stone gives you a tiny push, because the sledge is still heavy,
+
+00:05:07.573 --> 00:05:09.153
+with all the other stones on it.
+
+00:05:09.776 --> 00:05:14.896
+The last stone is as heavy as the first one, but now the sledge is nearly empty.
+
+00:05:15.747 --> 00:05:17.687
+So it gives you a much bigger push.
+
+00:05:18.353 --> 00:05:22.273
+If you add up all these pushes, you get the rocket equation.
+
+00:05:22.983 --> 00:05:27.103
+Delta v is the exhaust velocity, times a logarithm.
+
+00:05:27.660 --> 00:05:29.900
+And in the logarithm, there's a ratio.
+
+00:05:30.543 --> 00:05:33.762
+The mass at the start, divided by the mass at the end.
+
+00:05:34.550 --> 00:05:36.310
+A logarithm grows slowly.
+
+00:05:36.870 --> 00:05:38.201
+That's bad news for us here.
+
+00:05:39.160 --> 00:05:41.460
+To see it, turn the question around.
+
+00:05:42.166 --> 00:05:46.566
+We want one kilometre per second, and then one more, and one more.
+
+00:05:47.242 --> 00:05:50.466
+How much heavier does the satellite have to be at the start?
+
+00:05:53.520 --> 00:05:57.300
+With our engine, every kilometre per second multiplies the start mass by
+
+00:05:57.340 --> 00:05:58.140
+one point four.
+
+00:05:59.000 --> 00:06:00.108
+It doesn't add something.
+
+00:06:00.690 --> 00:06:01.617
+It multiplies.
+
+00:06:02.380 --> 00:06:05.040
+Like interest on a debt.
+
+00:06:05.653 --> 00:06:08.673
+Let's say that one thousand kilograms have to arrive.
+
+00:06:09.323 --> 00:06:13.683
+For one kilometre per second, you need four hundred kilograms of fuel.
+
+00:06:14.493 --> 00:06:17.493
+For two, it's not eight hundred, as you might think.
+
+00:06:17.989 --> 00:06:18.949
+It's nine hundred and seventy.
+
+00:06:19.629 --> 00:06:22.349
+And for four, it's two thousand nine hundred.
+
+00:06:22.893 --> 00:06:23.833
+Why is that?
+
+00:06:24.893 --> 00:06:28.545
+Because the fuel for the last kick has to be carried through all the kicks before.
+
+00:06:29.183 --> 00:06:31.100
+You need fuel to carry the fuel.
+
+00:06:31.833 --> 00:06:34.653
+And you need fuel to carry that fuel.
+
+00:06:35.370 --> 00:06:37.790
+So fuel grows much faster than delta v.
+
+00:06:38.530 --> 00:06:41.202
+That's why people fight for every metre per second.
+
+00:06:41.612 --> 00:06:43.942
+And it's why we now look for the cheapest way.
+
+00:06:45.933 --> 00:06:48.416
+To find delta v, we need speeds.
+
+00:06:49.153 --> 00:06:52.555
+How fast is a satellite on a given orbit, at a given place?
+
+00:06:53.723 --> 00:06:56.983
+In Module three, we had two formulas for the same energy.
+
+00:06:57.683 --> 00:07:00.798
+If you put them together, you get one beautiful line.
+
+00:07:01.286 --> 00:07:04.506
+It has an old name, vis viva.
+
+00:07:05.156 --> 00:07:07.936
+The speed squared is mu, times a bracket.
+
+00:07:08.656 --> 00:07:12.308
+In the bracket, there's two over r, minus one over a.
+
+00:07:13.196 --> 00:07:15.376
+Mu is the pull of the Earth.
+
+00:07:16.026 --> 00:07:18.706
+And r is your distance right now.
+
+00:07:19.486 --> 00:07:20.362
+The size is a.
+
+00:07:21.277 --> 00:07:23.022
+It's half the length of the whole orbit.
+
+00:07:23.753 --> 00:07:24.773
+Read it like a sentence.
+
+00:07:25.313 --> 00:07:27.570
+How fast you are depends on two things only.
+
+00:07:28.173 --> 00:07:31.225
+On the place where you are, and on the size of the orbit.
+
+00:07:32.043 --> 00:07:33.143
+The shape isn't in it.
+
+00:07:33.671 --> 00:07:34.962
+The direction isn't in it.
+
+00:07:35.560 --> 00:07:37.940
+On a circle, it gets even simpler.
+
+00:07:38.600 --> 00:07:43.420
+There, the distance is always the same, and that means the size a is equal to r.
+
+00:07:44.120 --> 00:07:47.521
+So the speed on a circle is the square root of mu over r.
+
+00:07:48.253 --> 00:07:49.593
+Let's put in our numbers.
+
+00:07:50.163 --> 00:07:53.520
+The small circle has a radius of seven thousand kilometres.
+
+00:07:54.103 --> 00:07:57.431
+The speed is seven point five five kilometres per second.
+
+00:07:57.941 --> 00:08:00.872
+The large circle has twenty one thousand kilometres.
+
+00:08:01.470 --> 00:08:03.570
+There, it's four point three six.
+
+00:08:04.253 --> 00:08:06.173
+So far out, everything is slower.
+
+00:08:07.044 --> 00:08:09.933
+Think of water in a bath that runs into the drain.
+
+00:08:10.604 --> 00:08:13.324
+Close to the middle, it races around.
+
+00:08:13.937 --> 00:08:15.697
+At the edge, it takes its time.
+
+00:08:16.470 --> 00:08:17.490
+Now the second rule.
+
+00:08:18.160 --> 00:08:20.509
+Two satellites meet at the same point.
+
+00:08:21.462 --> 00:08:25.302
+One of them is on a small orbit, the other one is on a large orbit.
+
+00:08:25.980 --> 00:08:28.520
+Which one is faster at this point?
+
+00:08:29.590 --> 00:08:30.411
+Look at the formula.
+
+00:08:31.061 --> 00:08:32.692
+The r is the same for both.
+
+00:08:35.600 --> 00:08:36.880
+The one on the large orbit.
+
+00:08:37.388 --> 00:08:41.380
+With a larger size a, we subtract less, and the speed is higher.
+
+00:08:42.005 --> 00:08:46.320
+It must be faster, because it has to get farther out before it turns around.
+
+00:08:47.036 --> 00:08:48.496
+Remember these two sentences.
+
+00:08:49.166 --> 00:08:51.406
+Far out, everything is slower.
+
+00:08:52.146 --> 00:08:55.523
+And at the same place, the larger orbit is the faster one.
+
+00:08:56.094 --> 00:08:58.583
+With them, you can predict every manoeuvre in this lecture.
+
+00:09:00.620 --> 00:09:01.000
+Let's go.
+
+00:09:01.870 --> 00:09:06.210
+We're on the small circle, and we kick forward, along the velocity.
+
+00:09:06.947 --> 00:09:08.787
+At the same place, we're faster now.
+
+00:09:09.480 --> 00:09:11.940
+So we're on a larger orbit.
+
+00:09:12.600 --> 00:09:14.020
+But what does it look like?
+
+00:09:15.100 --> 00:09:18.320
+Here, at the point of the kick, nothing has moved.
+
+00:09:19.170 --> 00:09:22.099
+The change shows up on the other side of the Earth.
+
+00:09:22.535 --> 00:09:24.198
+There, the orbit gets higher.
+
+00:09:24.853 --> 00:09:26.113
+And it doesn't take much.
+
+00:09:26.793 --> 00:09:30.273
+A kick of one hundred metres per second is a bit more than one per cent
+
+00:09:30.193 --> 00:09:30.973
+of our speed.
+
+00:09:31.719 --> 00:09:34.959
+But the other side rises by three hundred and eighty kilometres.
+
+00:09:35.627 --> 00:09:38.847
+Now kick so hard that the other side just touches the large circle.
+
+00:09:39.587 --> 00:09:42.946
+That's half an ellipse, from the small circle to the large one.
+
+00:09:43.607 --> 00:09:47.218
+Walter Hohmann described this way in nineteen twenty five,
+
+00:09:47.738 --> 00:09:49.638
+long before the first satellite.
+
+00:09:50.207 --> 00:09:52.679
+Today, it's called the Hohmann transfer.
+
+00:09:53.380 --> 00:09:54.860
+How large is this ellipse?
+
+00:09:55.786 --> 00:10:01.066
+It reaches from the small circle on one side, to the large circle on the other side.
+
+00:10:01.720 --> 00:10:04.300
+So its full length is r one plus r two.
+
+00:10:05.379 --> 00:10:07.039
+The size a is half of that.
+
+00:10:07.740 --> 00:10:10.400
+In our case, fourteen thousand kilometres.
+
+00:10:11.040 --> 00:10:13.320
+Now we ask vis viva.
+
+00:10:14.120 --> 00:10:17.343
+At the lowest point, the speed on the ellipse is nine point two four
+
+00:10:17.363 --> 00:10:18.643
+kilometres per second.
+
+00:10:19.220 --> 00:10:21.800
+We had seven point five five.
+
+00:10:22.390 --> 00:10:24.292
+So the first kick is one point seven.
+
+00:10:25.023 --> 00:10:26.763
+We coast for half a round.
+
+00:10:27.266 --> 00:10:30.983
+The engine is off, and we climb, and we get slower and slower.
+
+00:10:31.595 --> 00:10:36.085
+When we arrive at the large circle, we have only three point zero eight left.
+
+00:10:36.886 --> 00:10:39.025
+What happens now, if we do nothing?
+
+00:10:42.033 --> 00:10:42.773
+We fall back.
+
+00:10:43.513 --> 00:10:46.533
+We've touched the large circle, but we aren't on it.
+
+00:10:47.212 --> 00:10:50.152
+To stay there, we need four point three six.
+
+00:10:51.013 --> 00:10:53.833
+So we're too slow, and we have to kick again.
+
+00:10:54.563 --> 00:10:55.582
+Forward again.
+
+00:10:56.163 --> 00:10:57.480
+One point two eight.
+
+00:10:58.113 --> 00:11:00.713
+And there's the riddle from the beginning.
+
+00:11:01.333 --> 00:11:03.273
+We've kicked forward two times.
+
+00:11:04.414 --> 00:11:09.814
+But we started with seven point five five, and now we have four point three six.
+
+00:11:10.643 --> 00:11:13.463
+We sped up twice, and we're slower.
+
+00:11:14.253 --> 00:11:15.273
+Where did the speed go?
+
+00:11:16.460 --> 00:11:17.760
+It went into height.
+
+00:11:18.326 --> 00:11:20.386
+It's like a ball that you throw up.
+
+00:11:21.011 --> 00:11:24.706
+You give it speed, and gravity takes it away again on the way up.
+
+00:11:25.241 --> 00:11:28.317
+The kicks have paid for the climb, not for the speed.
+
+00:11:28.887 --> 00:11:30.047
+How long does it take?
+
+00:11:31.087 --> 00:11:33.131
+Half a round on the ellipse.
+
+00:11:33.877 --> 00:11:36.457
+In our case, two point three hours.
+
+00:11:37.207 --> 00:11:38.547
+That's not a choice.
+
+00:11:39.319 --> 00:11:41.099
+It follows from the size of the ellipse.
+
+00:11:41.793 --> 00:11:46.093
+Both kicks together cost two point nine seven kilometres per second.
+
+00:11:46.513 --> 00:11:49.076
+And with two kicks, no way is cheaper.
+
+00:11:49.688 --> 00:11:53.596
+Between two circles in the same plane, Hohmann is the minimum.
+
+00:11:54.683 --> 00:11:56.203
+So the recipe is this.
+
+00:11:56.965 --> 00:12:00.405
+A kick forward, half an ellipse, and another kick forward.
+
+00:12:00.985 --> 00:12:04.665
+Each kick is the speed that you need, minus the speed that you have.
+
+00:12:06.750 --> 00:12:09.810
+Walter Hohmann's way is the cheapest one with two kicks.
+
+00:12:10.540 --> 00:12:13.020
+But nobody has said that you must take two.
+
+00:12:13.810 --> 00:12:14.620
+What about three?
+
+00:12:15.570 --> 00:12:18.299
+Can a detour be cheaper than the direct way?
+
+00:12:21.593 --> 00:12:23.233
+It looks silly at first.
+
+00:12:23.753 --> 00:12:26.675
+You kick so hard that you fly far beyond your target.
+
+00:12:27.215 --> 00:12:31.015
+Out there, you kick for the second time, and lift the lowest point up to
+
+00:12:30.955 --> 00:12:31.995
+the target circle.
+
+00:12:32.614 --> 00:12:33.674
+Then you fall back in.
+
+00:12:34.387 --> 00:12:36.707
+And when you arrive, you're too fast.
+
+00:12:37.351 --> 00:12:39.431
+So the third kick goes backwards.
+
+00:12:40.171 --> 00:12:41.751
+That's the bi elliptic transfer.
+
+00:12:42.493 --> 00:12:43.493
+Why should that be good?
+
+00:12:44.333 --> 00:12:45.721
+Because of our first sentence.
+
+00:12:46.383 --> 00:12:48.141
+Far out, everything is slow.
+
+00:12:49.244 --> 00:12:53.033
+When you're nearly standing still, a small kick changes a lot.
+
+00:12:53.667 --> 00:12:57.507
+Take a target that's twenty times farther out than the start.
+
+00:12:58.037 --> 00:13:00.187
+The detour goes out to sixty times.
+
+00:13:00.786 --> 00:13:04.746
+There, the satellite crawls with less than two hundred metres per second.
+
+00:13:05.329 --> 00:13:08.669
+Half a kilometre per second is enough to lift the whole orbit.
+
+00:13:09.320 --> 00:13:10.240
+Now we add up.
+
+00:13:10.890 --> 00:13:14.050
+Hohmann needs four point zero four kilometres per second.
+
+00:13:14.730 --> 00:13:17.069
+The detour needs three point nine three.
+
+00:13:17.840 --> 00:13:20.740
+So it's really cheaper, by one hundred metres per second.
+
+00:13:21.450 --> 00:13:22.150
+What's the price?
+
+00:13:23.250 --> 00:13:24.236
+Think about the clock.
+
+00:13:24.740 --> 00:13:27.036
+We fly much farther, and we fly slowly.
+
+00:13:30.160 --> 00:13:32.540
+Hohmann takes a bit more than one day.
+
+00:13:33.400 --> 00:13:35.032
+The detour takes two weeks.
+
+00:13:35.850 --> 00:13:38.970
+So you save a little fuel, and you pay with time.
+
+00:13:39.660 --> 00:13:42.131
+For many missions, that's a bad deal.
+
+00:13:42.760 --> 00:13:44.380
+When does it pay at all?
+
+00:13:45.500 --> 00:13:49.612
+It depends on one number, the large radius divided by the small one.
+
+00:13:50.145 --> 00:13:54.012
+Below eleven point nine four, Hohmann always wins.
+
+00:13:54.855 --> 00:13:59.735
+Above fifteen point five eight, three kicks can be better, if you go out far enough.
+
+00:14:00.345 --> 00:14:02.665
+In between, you have to calculate.
+
+00:14:03.557 --> 00:14:06.417
+Most trips around the Earth are below this limit.
+
+00:14:07.080 --> 00:14:12.400
+Even from a low orbit to the television satellites, the ratio is only six or seven.
+
+00:14:13.020 --> 00:14:15.880
+So for them, two kicks are the best answer.
+
+00:14:17.927 --> 00:14:19.487
+So far, everything was flat.
+
+00:14:20.207 --> 00:14:22.527
+But our satellite has a second problem.
+
+00:14:23.137 --> 00:14:24.731
+Its orbit is tilted.
+
+00:14:25.342 --> 00:14:30.271
+You remember the inclination, that's the angle between the orbit and the equator.
+
+00:14:30.942 --> 00:14:32.666
+How do we turn the whole plane?
+
+00:14:33.254 --> 00:14:36.914
+The velocity is an arrow, and it lies in the plane of the orbit.
+
+00:14:37.614 --> 00:14:40.128
+If you want to turn the plane, you have to turn this arrow.
+
+00:14:40.787 --> 00:14:42.207
+Its length can stay the same.
+
+00:14:42.804 --> 00:14:44.320
+Only its direction changes.
+
+00:14:44.974 --> 00:14:45.474
+Draw it.
+
+00:14:45.984 --> 00:14:49.299
+The old arrow and the new arrow start at the same point,
+
+00:14:49.639 --> 00:14:51.519
+with the angle of the turn between them.
+
+00:14:52.100 --> 00:14:54.680
+Delta v is the third side, from tip to tip.
+
+00:14:55.257 --> 00:14:57.817
+That's a triangle with two equal sides.
+
+00:14:58.570 --> 00:15:02.350
+So it's two times v, times the sine of half the angle.
+
+00:15:03.204 --> 00:15:03.824
+Now guess.
+
+00:15:04.604 --> 00:15:08.124
+We're in a low orbit, with seven point seven kilometres per second.
+
+00:15:08.774 --> 00:15:11.254
+We only want to turn by one degree.
+
+00:15:12.014 --> 00:15:13.194
+What does that cost?
+
+00:15:16.134 --> 00:15:18.914
+One hundred and thirty four metres per second.
+
+00:15:19.574 --> 00:15:20.687
+For one single degree.
+
+00:15:21.474 --> 00:15:23.834
+And the speed hasn't changed at all.
+
+00:15:24.624 --> 00:15:28.764
+We're as fast as before, and as high as before.
+
+00:15:29.667 --> 00:15:31.607
+It gets really bad with sixty degrees.
+
+00:15:32.217 --> 00:15:34.417
+Then the triangle has three equal sides.
+
+00:15:35.227 --> 00:15:38.987
+So delta v is as large as the whole speed of the orbit.
+
+00:15:39.637 --> 00:15:43.224
+You'd have to pay once more for all the speed that the rocket has given you.
+
+00:15:43.834 --> 00:15:45.214
+But look at the formula again.
+
+00:15:45.794 --> 00:15:46.986
+The speed is in it.
+
+00:15:47.474 --> 00:15:49.856
+If you're slower, the same turn is cheaper.
+
+00:15:50.584 --> 00:15:55.655
+On our small circle, ten degrees cost one point three two kilometres per second.
+
+00:15:56.324 --> 00:15:59.455
+On the large circle, it's only zero point seven six.
+
+00:16:00.134 --> 00:16:00.934
+It's like a car.
+
+00:16:01.894 --> 00:16:05.474
+To turn around at full speed, you need enormous forces.
+
+00:16:06.164 --> 00:16:09.098
+So you brake first, and turn when you're slow.
+
+00:16:09.795 --> 00:16:11.915
+In orbit, you don't have to brake.
+
+00:16:12.454 --> 00:16:16.157
+You just go far out, and there you're slow for free.
+
+00:16:17.077 --> 00:16:18.597
+There's one more condition.
+
+00:16:19.337 --> 00:16:20.962
+The place has to be right too.
+
+00:16:21.787 --> 00:16:25.327
+Remember, the new orbit goes through the point of the kick.
+
+00:16:26.017 --> 00:16:29.257
+If you want to change the inclination, and nothing else,
+
+00:16:29.757 --> 00:16:32.637
+where are the points that lie in both planes?
+
+00:16:35.700 --> 00:16:40.200
+Two planes through the centre of the Earth cut each other along a line.
+
+00:16:40.900 --> 00:16:45.040
+If only the inclination changes, this line lies in the equator.
+
+00:16:45.790 --> 00:16:49.728
+So there are only two points, where the orbit crosses the equator.
+
+00:16:50.326 --> 00:16:50.986
+The nodes.
+
+00:16:51.707 --> 00:16:53.347
+Only there can you do it.
+
+00:16:54.384 --> 00:16:55.904
+So turning is expensive.
+
+00:16:56.524 --> 00:16:59.884
+Do it where you're slow, and do it at a node.
+
+00:17:02.040 --> 00:17:03.400
+Now let's put it together.
+
+00:17:03.980 --> 00:17:08.860
+Our satellite climbs to the large circle, and it also has to turn by ten degrees.
+
+00:17:09.610 --> 00:17:13.370
+The best place for the turn is at the top, where it's slow.
+
+00:17:14.251 --> 00:17:16.511
+But it needs a kick there anyway, to stay up.
+
+00:17:17.290 --> 00:17:18.930
+You could do it one after the other.
+
+00:17:19.560 --> 00:17:22.342
+First one kick for the speed, one point two eight.
+
+00:17:23.037 --> 00:17:26.877
+And then one kick for the turn, zero point seven six.
+
+00:17:27.620 --> 00:17:29.720
+That's two point zero four together.
+
+00:17:30.689 --> 00:17:31.469
+Can you do better?
+
+00:17:34.340 --> 00:17:35.960
+Think of a football field.
+
+00:17:36.640 --> 00:17:40.100
+You're at one corner, and you want to go to the opposite corner.
+
+00:17:41.190 --> 00:17:45.090
+You can walk along one side, and then along the other.
+
+00:17:45.770 --> 00:17:47.950
+Or you go straight across the grass.
+
+00:17:48.794 --> 00:17:49.854
+A kick is an arrow, too.
+
+00:17:50.557 --> 00:17:52.454
+We have the arrow that we arrive with.
+
+00:17:53.137 --> 00:17:54.694
+We have the arrow that we want.
+
+00:17:55.522 --> 00:17:59.202
+Delta v is the straight line from one tip to the other.
+
+00:18:00.042 --> 00:18:02.442
+And the law of cosines gives you its length,
+
+00:18:02.902 --> 00:18:05.182
+from the two sides and the angle between them.
+
+00:18:05.820 --> 00:18:10.120
+One kick, straight across, needs one point four three kilometres per second.
+
+00:18:10.580 --> 00:18:12.537
+Instead of two point zero four.
+
+00:18:13.220 --> 00:18:16.157
+The same orbit at the end, for nearly one third less.
+
+00:18:16.800 --> 00:18:18.520
+You can polish it a little more.
+
+00:18:19.446 --> 00:18:23.826
+If you put a small part of the turn into the first kick, a few degrees only,
+
+00:18:24.066 --> 00:18:25.446
+the sum gets even smaller.
+
+00:18:26.050 --> 00:18:29.870
+For typical trips, it's five to ten per cent of the turn.
+
+00:18:30.699 --> 00:18:31.999
+But it saves only a little.
+
+00:18:32.482 --> 00:18:34.259
+The large part belongs to the top.
+
+00:18:34.964 --> 00:18:37.624
+So never pay for two kicks at the same place.
+
+00:18:38.334 --> 00:18:40.517
+Put them into one, and go straight across.
+
+00:18:42.573 --> 00:18:45.893
+Up to now, we've talked about sizes.
+
+00:18:46.473 --> 00:18:49.253
+One point seven, one point two eight.
+
+00:18:50.013 --> 00:18:52.433
+That's enough to buy the engine.
+
+00:18:53.123 --> 00:18:55.920
+But the flight software cannot do anything with a size.
+
+00:18:56.623 --> 00:18:58.599
+It has to know the direction as well.
+
+00:18:59.200 --> 00:19:01.214
+In the simple case, that's easy.
+
+00:19:01.950 --> 00:19:04.970
+Hohmann's kicks go exactly along the velocity.
+
+00:19:05.886 --> 00:19:08.746
+So you take the velocity arrow, make it one long,
+
+00:19:09.246 --> 00:19:11.546
+and multiply it by the size of the kick.
+
+00:19:12.303 --> 00:19:14.683
+But now, something goes wrong on the way.
+
+00:19:15.603 --> 00:19:19.743
+We're in the middle of the climb, and we want to stop right here, on a circle.
+
+00:19:20.603 --> 00:19:21.885
+What's the size of the kick?
+
+00:19:23.160 --> 00:19:26.300
+The speed that we need, minus the speed that we have?
+
+00:19:29.420 --> 00:19:30.280
+That's the trap.
+
+00:19:30.812 --> 00:19:34.552
+At this point, we have seven point seven seven kilometres per second,
+
+00:19:34.812 --> 00:19:38.512
+and the circle here needs six point six seven.
+
+00:19:39.227 --> 00:19:41.127
+The difference is only one point one.
+
+00:19:41.860 --> 00:19:44.760
+But we aren't flying along the circle.
+
+00:19:45.650 --> 00:19:47.876
+We're flying up, by twenty two degrees.
+
+00:19:48.527 --> 00:19:51.247
+So we do it with arrows, in three steps.
+
+00:19:51.902 --> 00:19:52.747
+What do I want?
+
+00:19:53.582 --> 00:19:54.402
+What do I have?
+
+00:19:55.189 --> 00:19:58.582
+And then, I take what I want, minus what I have.
+
+00:19:59.213 --> 00:20:03.522
+The kick is the difference between the two arrows, not between the two lengths.
+
+00:20:04.200 --> 00:20:04.900
+What do I want?
+
+00:20:05.970 --> 00:20:08.270
+A circle through this point.
+
+00:20:08.943 --> 00:20:10.943
+Its speed follows from the distance.
+
+00:20:11.705 --> 00:20:16.125
+Its direction lies in the plane of the orbit, it's at a right angle to the line to
+
+00:20:16.065 --> 00:20:18.865
+the Earth, and it goes the same way around.
+
+00:20:19.545 --> 00:20:23.345
+How you build this direction from the two arrows that you have,
+
+00:20:23.565 --> 00:20:24.605
+that's a task for you.
+
+00:20:25.347 --> 00:20:26.707
+Then we subtract.
+
+00:20:27.427 --> 00:20:30.347
+The kick is two point nine five kilometres per second.
+
+00:20:31.017 --> 00:20:33.245
+That's more than two times what we thought.
+
+00:20:34.059 --> 00:20:37.939
+And it points down and back, because it also has to stop the climb.
+
+00:20:38.423 --> 00:20:40.563
+So subtract arrows, not numbers.
+
+00:20:41.123 --> 00:20:45.325
+The numbers are only right when the two arrows point in the same direction.
+
+00:20:47.433 --> 00:20:50.973
+At the end, somebody has to decide how large the tank is.
+
+00:20:51.713 --> 00:20:53.390
+And that's long before the launch.
+
+00:20:53.993 --> 00:20:55.977
+So the engineers write a list.
+
+00:20:56.518 --> 00:20:59.878
+Every manoeuvre is on it, for the whole life of the satellite.
+
+00:21:00.380 --> 00:21:01.804
+That's the delta v budget.
+
+00:21:02.367 --> 00:21:04.567
+For our trip, it has two lines.
+
+00:21:05.308 --> 00:21:10.028
+One point seven for the first kick, and one point two eight for the second.
+
+00:21:10.568 --> 00:21:12.228
+Now we want to know the fuel.
+
+00:21:12.936 --> 00:21:16.136
+And here's a mistake that looks completely harmless.
+
+00:21:16.903 --> 00:21:20.403
+You take the first kick, and calculate the fuel for it,
+
+00:21:20.843 --> 00:21:22.703
+with the full mass at the start.
+
+00:21:23.363 --> 00:21:26.295
+Then you take the second kick, and calculate the fuel for it,
+
+00:21:26.695 --> 00:21:28.555
+again with the full mass at the start.
+
+00:21:29.243 --> 00:21:30.339
+And you add up the two.
+
+00:21:31.353 --> 00:21:31.971
+What's wrong with that?
+
+00:21:35.173 --> 00:21:38.173
+At the second kick, the satellite is no longer full.
+
+00:21:39.023 --> 00:21:42.523
+The fuel of the first kick is gone, and it's much lighter.
+
+00:21:43.281 --> 00:21:46.081
+So the second kick costs less than you think.
+
+00:21:46.727 --> 00:21:48.547
+Remember, every kick multiplies.
+
+00:21:49.297 --> 00:21:51.937
+The first one by one point seven eight.
+
+00:21:52.827 --> 00:21:54.803
+The second one by one point five four.
+
+00:21:55.587 --> 00:21:57.816
+Together, that's two point seven five.
+
+00:21:58.477 --> 00:22:01.757
+And you get the same number from the sum of the two kicks.
+
+00:22:02.520 --> 00:22:06.760
+So add up all the delta v first, and change it into fuel once, at the end.
+
+00:22:07.300 --> 00:22:10.980
+With two point seven five tonnes at the start, one tonne arrives.
+
+00:22:11.690 --> 00:22:12.702
+The rest is fuel.
+
+00:22:13.410 --> 00:22:16.250
+And this is a perfect flight, with perfect kicks.
+
+00:22:16.867 --> 00:22:19.107
+But real engines are never perfect.
+
+00:22:19.798 --> 00:22:23.678
+A kick is a bit too strong, or it points a little to the side,
+
+00:22:23.898 --> 00:22:25.358
+and you have to correct it later.
+
+00:22:26.256 --> 00:22:28.336
+So every line gets a margin.
+
+00:22:28.867 --> 00:22:32.997
+How large it must be, we'll find out in the last lecture of this module,
+
+00:22:33.357 --> 00:22:35.437
+with a thousand flights in the computer.
+
+00:22:36.502 --> 00:22:38.942
+So add up delta v, not kilograms.
+
+00:22:39.703 --> 00:22:41.583
+Put a margin on every line.
+
+00:22:42.292 --> 00:22:45.312
+And change the sum into fuel only once.
+
+00:22:47.320 --> 00:22:48.080
+Let's look back.
+
+00:22:48.857 --> 00:22:51.317
+A short burn is a kick.
+
+00:22:51.990 --> 00:22:54.366
+The place stays, and the velocity arrow jumps.
+
+00:22:55.014 --> 00:22:57.186
+The rocket equation tells you what it costs,
+
+00:22:57.566 --> 00:23:00.346
+and every kilometre per second multiplies the mass.
+
+00:23:01.000 --> 00:23:03.412
+Two sentences predict everything.
+
+00:23:04.150 --> 00:23:06.130
+Far out, you're slow.
+
+00:23:06.995 --> 00:23:09.975
+And at the same place, the larger orbit is the faster one.
+
+00:23:10.487 --> 00:23:14.467
+So you go up with two kicks forward, and you arrive slower than you started.
+
+00:23:14.934 --> 00:23:19.863
+For very far targets, three kicks can be cheaper, but they take a long time.
+
+00:23:20.774 --> 00:23:25.374
+Turning the plane is expensive, so do it far out, at a node,
+
+00:23:25.614 --> 00:23:27.134
+and together with another kick.
+
+00:23:27.707 --> 00:23:30.607
+And when you calculate a kick, subtract arrows.
+
+00:23:31.228 --> 00:23:32.968
+What I want, minus what I have.
+
+00:23:33.644 --> 00:23:34.804
+Now it's your turn.
+
+00:23:35.584 --> 00:23:39.524
+In the notebook, you'll write the transfer with two and with three kicks,
+
+00:23:39.804 --> 00:23:41.704
+and you'll build the kicks as arrows.
+
+00:23:42.624 --> 00:23:46.224
+A simulation then flies them, and it checks if you really arrive.
+
+00:23:46.804 --> 00:23:49.924
+On paper, you'll find the first kick of Hohmann as a formula.
+
+00:23:50.744 --> 00:23:54.044
+But today, we could choose the time ourselves.
+
+00:23:54.794 --> 00:24:00.413
+In real life, somebody tells you, be at this point, in exactly forty minutes.
+
+00:24:01.164 --> 00:24:03.484
+Two points, and one fixed time.
+
+00:24:04.227 --> 00:24:05.367
+Which orbit is that?
+
+00:24:06.394 --> 00:24:10.114
+It's a famous question, and it's more than two hundred years old.
+
+00:24:10.754 --> 00:24:11.709
+That's the next lecture.
+
+00:24:12.344 --> 00:24:12.804
+See you there.

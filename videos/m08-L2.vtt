@@ -1,0 +1,1216 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:01.680
+Two satellites fly around the Earth.
+
+00:00:02.173 --> 00:00:03.439
+The first one is yours.
+
+00:00:03.973 --> 00:00:05.334
+The second one needs help.
+
+00:00:05.854 --> 00:00:10.574
+And the message says, meet it at this point, in exactly forty minutes.
+
+00:00:11.240 --> 00:00:15.120
+Last time, we could take the cheapest way, and the way decided how long it takes.
+
+00:00:15.715 --> 00:00:17.035
+Now it's the other way around.
+
+00:00:17.580 --> 00:00:18.955
+First, the time is fixed.
+
+00:00:19.800 --> 00:00:22.300
+The start is fixed, because that's where you are.
+
+00:00:23.120 --> 00:00:26.956
+The end is fixed, because that's where the other one will be.
+
+00:00:27.863 --> 00:00:30.663
+So you know two points and a time.
+
+00:00:31.353 --> 00:00:33.552
+What you don't know is the orbit between them.
+
+00:00:34.273 --> 00:00:38.145
+In which direction, and how fast, do you have to leave?
+
+00:00:41.167 --> 00:00:43.967
+This question is more than two hundred and fifty years old.
+
+00:00:44.929 --> 00:00:48.049
+Lambert found the first solution in seventeen sixty one,
+
+00:00:48.429 --> 00:00:50.269
+long before anybody could fly there.
+
+00:00:50.867 --> 00:00:54.690
+Today, we use it for spacecraft, and it still carries his name.
+
+00:00:55.250 --> 00:00:56.270
+Lambert's problem.
+
+00:00:56.907 --> 00:00:58.027
+And it's everywhere.
+
+00:00:58.807 --> 00:01:00.487
+A flight to a space station.
+
+00:01:01.367 --> 00:01:02.327
+A flight to Mars.
+
+00:01:03.137 --> 00:01:06.057
+If you've ever seen a map that shows when to launch to Mars,
+
+00:01:06.037 --> 00:01:10.097
+then every point on this map is one answer to Lambert's question.
+
+00:01:12.104 --> 00:01:15.464
+After this lecture, you can say what Lambert's problem asks,
+
+00:01:15.704 --> 00:01:17.084
+and why there are two answers.
+
+00:01:17.675 --> 00:01:20.615
+You know one number that describes every kind of orbit,
+
+00:01:20.835 --> 00:01:23.095
+and why the computer gets it wrong close to zero.
+
+00:01:23.664 --> 00:01:26.909
+You can say how the solution is searched, and how you check it.
+
+00:01:27.614 --> 00:01:30.194
+And you can read a map for the launch.
+
+00:01:32.220 --> 00:01:34.000
+Let's start on the ground.
+
+00:01:34.766 --> 00:01:37.786
+A friend stands ten metres away, and you throw a ball.
+
+00:01:38.556 --> 00:01:41.946
+The friend will catch it, but only when a clock says now.
+
+00:01:43.007 --> 00:01:45.426
+You can choose the direction and the speed of your throw.
+
+00:01:46.100 --> 00:01:49.817
+If there's very little time, you throw hard and flat.
+
+00:01:50.530 --> 00:01:54.250
+If there's a lot of time, you throw high into the air,
+
+00:01:54.810 --> 00:01:56.870
+so that the ball needs longer.
+
+00:01:57.560 --> 00:02:00.480
+For every time, there's a throw that fits.
+
+00:02:01.334 --> 00:02:02.894
+And it's exactly one.
+
+00:02:03.500 --> 00:02:05.620
+In space, it's the same idea.
+
+00:02:06.527 --> 00:02:08.487
+Only the paths are different.
+
+00:02:09.160 --> 00:02:12.549
+The ball flies along a small curve above a flat ground.
+
+00:02:13.170 --> 00:02:16.410
+The satellite flies around the Earth, on a conic.
+
+00:02:17.100 --> 00:02:20.180
+An ellipse, or a hyperbola if it's very fast.
+
+00:02:20.883 --> 00:02:21.924
+Here's our example.
+
+00:02:22.707 --> 00:02:26.367
+We start seven thousand kilometres from the centre of the Earth.
+
+00:02:26.987 --> 00:02:29.307
+The meeting point is at twelve thousand kilometres,
+
+00:02:29.667 --> 00:02:32.007
+and it's one hundred and ten degrees further around.
+
+00:02:32.810 --> 00:02:33.890
+Let's try some times.
+
+00:02:34.420 --> 00:02:38.139
+Twenty seven minutes, forty minutes, seventy minutes, two hours.
+
+00:02:38.900 --> 00:02:40.020
+What do you expect?
+
+00:02:41.090 --> 00:02:45.270
+What do the paths look like, from the short time to the long time?
+
+00:02:48.433 --> 00:02:50.513
+Two hours give a high throw.
+
+00:02:51.306 --> 00:02:55.213
+The satellite climbs far above the meeting point, and falls back to it.
+
+00:02:55.896 --> 00:02:58.616
+With seventy minutes, the path is lower.
+
+00:02:59.526 --> 00:03:01.752
+With forty minutes, it's nearly direct.
+
+00:03:02.283 --> 00:03:06.183
+And with twenty seven minutes, we have to be so fast that we would leave
+
+00:03:06.143 --> 00:03:07.123
+the Earth for ever.
+
+00:03:08.466 --> 00:03:09.706
+That's a hyperbola.
+
+00:03:10.340 --> 00:03:13.600
+Somewhere in this family, there's a special one.
+
+00:03:14.303 --> 00:03:16.103
+The ellipse with the smallest size.
+
+00:03:16.893 --> 00:03:19.253
+A smaller one cannot reach both points.
+
+00:03:19.980 --> 00:03:22.647
+It's called the transfer with minimum energy.
+
+00:03:23.350 --> 00:03:26.430
+How large it is, that's something you'll find on paper,
+
+00:03:26.750 --> 00:03:28.610
+with a beautiful piece of geometry.
+
+00:03:29.423 --> 00:03:32.283
+So two points alone don't give you an orbit.
+
+00:03:32.733 --> 00:03:33.650
+There's a whole family.
+
+00:03:34.317 --> 00:03:35.670
+The time picks one of them.
+
+00:03:37.704 --> 00:03:39.824
+I've said that the time picks exactly one.
+
+00:03:40.364 --> 00:03:41.825
+That's not completely honest.
+
+00:03:42.485 --> 00:03:44.245
+On the ground, you'd never think of it.
+
+00:03:44.793 --> 00:03:45.945
+But the Earth is round.
+
+00:03:46.691 --> 00:03:47.904
+Can you see the second way?
+
+00:03:51.067 --> 00:03:53.339
+You can also go around the other side.
+
+00:03:54.497 --> 00:03:57.517
+One way sweeps one hundred and ten degrees.
+
+00:03:58.277 --> 00:04:01.031
+The other one sweeps the rest of the circle, two hundred and fifty.
+
+00:04:01.587 --> 00:04:02.915
+The short way, and the long way.
+
+00:04:03.767 --> 00:04:07.147
+Both start here, both end there, and both take the same time.
+
+00:04:07.760 --> 00:04:10.940
+In forty minutes, the long way is a wild idea.
+
+00:04:11.680 --> 00:04:16.260
+The satellite would have to dive down towards the Earth, and race around it.
+
+00:04:17.127 --> 00:04:18.047
+And look at the path.
+
+00:04:18.320 --> 00:04:21.307
+It goes less than three thousand kilometres from the centre.
+
+00:04:22.247 --> 00:04:25.027
+But the Earth has a radius of more than six thousand.
+
+00:04:25.220 --> 00:04:26.660
+The mathematics doesn't care.
+
+00:04:27.530 --> 00:04:31.641
+It knows a point with gravity, and it has never heard of rock.
+
+00:04:32.209 --> 00:04:35.449
+So a Lambert solver happily gives you a path through the Earth.
+
+00:04:36.001 --> 00:04:37.529
+You have to check that yourself.
+
+00:04:38.000 --> 00:04:40.640
+How do you tell the computer which way you mean?
+
+00:04:41.775 --> 00:04:44.235
+You need the angle between the two points.
+
+00:04:44.743 --> 00:04:46.915
+In Module one, you learned how to find it.
+
+00:04:47.483 --> 00:04:51.907
+The dot product gives you the cosine, and then you take the arc cosine.
+
+00:04:52.650 --> 00:04:55.270
+And there's the trap from Module three again.
+
+00:04:56.060 --> 00:05:00.100
+The arc cosine only gives angles from zero to one hundred and eighty degrees.
+
+00:05:00.820 --> 00:05:03.865
+What does it say for our long way, with two hundred and fifty?
+
+00:05:06.867 --> 00:05:08.455
+It says one hundred and ten.
+
+00:05:09.147 --> 00:05:10.870
+The cosine is the same for both.
+
+00:05:11.467 --> 00:05:14.647
+So the arc cosine cannot tell you which way is which.
+
+00:05:15.427 --> 00:05:19.347
+You need a second piece of information, and that's the direction in which you want
+
+00:05:19.247 --> 00:05:20.087
+to go around.
+
+00:05:20.614 --> 00:05:22.694
+Take the cross product of the two positions.
+
+00:05:23.244 --> 00:05:27.719
+It points up, or it points down, and that tells you the direction of the short way.
+
+00:05:28.474 --> 00:05:31.149
+Compare that with the direction you want.
+
+00:05:31.854 --> 00:05:33.541
+If they agree, take the angle.
+
+00:05:34.197 --> 00:05:37.797
+If they don't, take three hundred and sixty minus the angle.
+
+00:05:38.540 --> 00:05:40.600
+One case is left, and it's an ugly one.
+
+00:05:41.320 --> 00:05:45.140
+If the two points are exactly opposite, one hundred and eighty degrees apart,
+
+00:05:45.480 --> 00:05:46.520
+then the plane is gone.
+
+00:05:47.190 --> 00:05:52.210
+Two points and the centre lie on one line, and you can turn a plane around a
+
+00:05:52.210 --> 00:05:53.130
+line as you like.
+
+00:05:53.875 --> 00:05:55.115
+Most methods fail there.
+
+00:05:56.397 --> 00:05:59.197
+So two points, a time, and a direction.
+
+00:05:59.867 --> 00:06:01.221
+That makes one orbit.
+
+00:06:01.887 --> 00:06:04.707
+Keep away from exactly one hundred and eighty degrees,
+
+00:06:05.147 --> 00:06:07.627
+and check that your path stays above the ground.
+
+00:06:09.633 --> 00:06:10.609
+How do we find it?
+
+00:06:11.743 --> 00:06:15.803
+There's no formula for it, just like there was none for Kepler's equation.
+
+00:06:16.525 --> 00:06:18.285
+So we have to search.
+
+00:06:19.273 --> 00:06:20.685
+Let's make a plan first.
+
+00:06:21.273 --> 00:06:23.753
+We can already do the opposite.
+
+00:06:24.443 --> 00:06:29.383
+If somebody gives us a place and a velocity, we can fly the satellite forward,
+
+00:06:29.763 --> 00:06:31.843
+and say where it is after forty minutes.
+
+00:06:32.585 --> 00:06:34.665
+That was the work of Module three.
+
+00:06:35.400 --> 00:06:36.840
+So here's a simple idea.
+
+00:06:37.590 --> 00:06:40.230
+Guess an orbit through the two points.
+
+00:06:41.000 --> 00:06:43.280
+Calculate how long it takes.
+
+00:06:44.190 --> 00:06:44.830
+Too short?
+
+00:06:45.860 --> 00:06:47.020
+Take the next one.
+
+00:06:47.720 --> 00:06:48.569
+Too long?
+
+00:06:49.730 --> 00:06:50.390
+Go back.
+
+00:06:51.180 --> 00:06:53.613
+And so on, until it's forty minutes.
+
+00:06:54.350 --> 00:06:55.870
+But there's a problem on the way.
+
+00:06:56.660 --> 00:06:59.900
+In Module three, we had one formula for the ellipse,
+
+00:07:00.540 --> 00:07:02.220
+and a different one for the hyperbola.
+
+00:07:02.890 --> 00:07:06.464
+What happens if our search runs from one kind of orbit into the other?
+
+00:07:09.540 --> 00:07:13.240
+The program would have to jump from one formula to another one,
+
+00:07:13.260 --> 00:07:14.320
+in the middle of the search.
+
+00:07:15.063 --> 00:07:17.900
+And just at the border, both of them become bad.
+
+00:07:18.813 --> 00:07:22.594
+You remember, there the size of the orbit grows without limit.
+
+00:07:23.267 --> 00:07:26.227
+So we want one description that works for every orbit.
+
+00:07:26.737 --> 00:07:27.411
+It exists.
+
+00:07:28.257 --> 00:07:31.637
+It goes back to an idea by Karl Sundman, from nineteen twelve.
+
+00:07:32.300 --> 00:07:34.260
+It's called the universal variable.
+
+00:07:35.037 --> 00:07:36.697
+So the plan has two parts.
+
+00:07:37.317 --> 00:07:40.530
+First, we build one tool that flies every orbit.
+
+00:07:41.187 --> 00:07:44.384
+And then we use the same parts to search for the right one.
+
+00:07:46.440 --> 00:07:49.060
+What makes orbits difficult is the uneven speed.
+
+00:07:49.720 --> 00:07:52.396
+Close to the Earth, everything happens quickly.
+
+00:07:53.130 --> 00:07:55.156
+Far out, hardly anything happens.
+
+00:07:55.672 --> 00:07:58.972
+If you walk along with a normal clock, you take giant steps down here,
+
+00:07:59.552 --> 00:08:00.712
+and tiny steps out there.
+
+00:08:01.520 --> 00:08:04.220
+So we build a clock that fits the satellite.
+
+00:08:04.880 --> 00:08:07.894
+When it's close to the Earth, this clock runs fast.
+
+00:08:08.420 --> 00:08:10.631
+When it's far out, it runs slowly.
+
+00:08:11.240 --> 00:08:13.247
+Half the distance, twice the speed.
+
+00:08:14.494 --> 00:08:16.854
+What this clock shows is a new variable.
+
+00:08:17.726 --> 00:08:19.214
+It's the Greek letter chi.
+
+00:08:20.040 --> 00:08:21.640
+You know an old relative of it.
+
+00:08:22.200 --> 00:08:24.460
+The eccentric anomaly from Module three.
+
+00:08:25.290 --> 00:08:29.770
+On an ellipse, chi is just the change of this angle since the start,
+
+00:08:29.870 --> 00:08:31.730
+times the square root of a.
+
+00:08:32.550 --> 00:08:35.399
+But chi also works when there's no ellipse at all.
+
+00:08:36.067 --> 00:08:40.027
+Then we need one number that says which kind of orbit it is.
+
+00:08:40.667 --> 00:08:42.931
+We take one over a, and call it alpha.
+
+00:08:43.697 --> 00:08:45.917
+For an ellipse, it's positive.
+
+00:08:46.557 --> 00:08:49.437
+For a hyperbola, it's negative.
+
+00:08:50.047 --> 00:08:52.827
+And in between, it goes smoothly through zero.
+
+00:08:53.611 --> 00:08:54.831
+Nothing explodes there.
+
+00:08:55.703 --> 00:08:59.803
+Why do we take one over a, and not the size itself?
+
+00:09:00.893 --> 00:09:03.491
+Think of an ellipse that gets longer and longer.
+
+00:09:06.587 --> 00:09:08.467
+The size a runs away to infinity.
+
+00:09:09.187 --> 00:09:13.547
+And on the other side, for the hyperbola, it comes back from minus infinity.
+
+00:09:14.347 --> 00:09:16.767
+That's a terrible number for a computer.
+
+00:09:17.527 --> 00:09:21.808
+But one divided by a just gets small, and passes through zero, quietly.
+
+00:09:22.487 --> 00:09:23.467
+Now put the two together.
+
+00:09:24.237 --> 00:09:26.517
+Alpha times chi squared.
+
+00:09:27.377 --> 00:09:29.677
+That's our key number, and it's called z.
+
+00:09:30.687 --> 00:09:35.607
+Positive means ellipse, zero means parabola, negative means hyperbola.
+
+00:09:36.347 --> 00:09:41.927
+On an ellipse, it's the change of the eccentric anomaly, squared.
+
+00:09:42.187 --> 00:09:48.167
+In the formulas, z appears in two helper functions, capital C and capital S.
+
+00:09:49.101 --> 00:09:52.481
+For positive z, there's a cosine and a sine in them.
+
+00:09:53.017 --> 00:09:56.000
+For negative z, there are their hyperbolic brothers.
+
+00:09:56.581 --> 00:09:57.681
+They look complicated.
+
+00:09:58.153 --> 00:09:59.393
+But look at the curves.
+
+00:10:00.283 --> 00:10:02.683
+They're the most peaceful curves in this course.
+
+00:10:03.506 --> 00:10:06.166
+No jump, no corner, no pole.
+
+00:10:06.743 --> 00:10:10.523
+At zero, C is one half, and S is one sixth.
+
+00:10:11.143 --> 00:10:15.403
+An ellipse turns into a hyperbola, and you don't notice anything.
+
+00:10:16.157 --> 00:10:19.177
+So chi is a clock that fits the satellite.
+
+00:10:19.967 --> 00:10:22.167
+And z says which orbit it is.
+
+00:10:22.967 --> 00:10:26.615
+With C and S, one single formula works for all of them.
+
+00:10:28.640 --> 00:10:32.820
+There's only one place where you have to be careful, and it's just at the border.
+
+00:10:33.520 --> 00:10:34.852
+At zero itself.
+
+00:10:35.517 --> 00:10:36.897
+Look at the formula for C.
+
+00:10:37.576 --> 00:10:41.516
+One minus the cosine of the root of z, divided by z.
+
+00:10:42.403 --> 00:10:44.423
+On paper, everything is fine.
+
+00:10:44.943 --> 00:10:46.726
+Close to zero, it's one half.
+
+00:10:47.413 --> 00:10:50.773
+Now let a computer calculate it, with a very small z.
+
+00:10:51.662 --> 00:10:55.482
+One divided by a million, and then divided by a million again.
+
+00:10:56.043 --> 00:10:56.762
+What do you get?
+
+00:10:59.826 --> 00:11:03.106
+You get zero point five zero zero zero four four.
+
+00:11:03.883 --> 00:11:05.083
+That's not one half.
+
+00:11:05.806 --> 00:11:08.364
+The computer normally knows sixteen digits.
+
+00:11:09.088 --> 00:11:11.363
+Here, only the first four are right.
+
+00:11:12.058 --> 00:11:13.978
+Where have the others gone?
+
+00:11:14.626 --> 00:11:15.366
+Look inside.
+
+00:11:15.894 --> 00:11:18.506
+The cosine of such a tiny angle is almost one.
+
+00:11:19.107 --> 00:11:24.347
+Zero point nine nine nine, and so on, and somewhere far behind, there's a five.
+
+00:11:24.824 --> 00:11:27.550
+The computer has to cut it off after sixteen digits.
+
+00:11:28.200 --> 00:11:29.560
+Then we subtract it from one.
+
+00:11:30.260 --> 00:11:31.260
+All the nines disappear.
+
+00:11:31.943 --> 00:11:35.559
+What's left are the last few digits, and they were just the ones that had been cut.
+
+00:11:36.083 --> 00:11:38.839
+So we've thrown away the good part, and kept the dirt.
+
+00:11:39.420 --> 00:11:42.480
+It's like weighing a letter by weighing a truck.
+
+00:11:43.183 --> 00:11:47.840
+First the truck with the letter, then the truck without it, and then you subtract.
+
+00:11:48.563 --> 00:11:51.383
+The letter gets lost in the error of the scale.
+
+00:11:51.933 --> 00:11:53.273
+The way out is simple.
+
+00:11:53.863 --> 00:11:55.672
+Close to zero, don't subtract.
+
+00:11:56.172 --> 00:12:00.712
+There, you write C and S as a series, a short sum of simple terms,
+
+00:12:00.772 --> 00:12:01.752
+and calculate that.
+
+00:12:02.495 --> 00:12:07.012
+How many terms, and from which z on, that's your decision in the notebook.
+
+00:12:07.735 --> 00:12:10.195
+And the terms themselves are your derivation.
+
+00:12:11.296 --> 00:12:14.376
+Remember this, because you'll meet it again and again.
+
+00:12:15.106 --> 00:12:19.126
+If you subtract two numbers that are nearly the same, you lose digits.
+
+00:12:19.906 --> 00:12:22.906
+So look for a formula without this subtraction.
+
+00:12:24.960 --> 00:12:27.760
+Now we have all the parts for the first tool.
+
+00:12:28.446 --> 00:12:31.746
+The universal Kepler equation connects the time with chi.
+
+00:12:32.890 --> 00:12:34.556
+On the left, there's the time.
+
+00:12:35.530 --> 00:12:40.350
+On the right, there are three terms, with chi, and with our functions C and S.
+
+00:12:41.160 --> 00:12:43.600
+You don't have to remember them.
+
+00:12:44.267 --> 00:12:46.067
+We know the time, and we want chi.
+
+00:12:47.017 --> 00:12:49.597
+So it's the same game as in Module three.
+
+00:12:50.487 --> 00:12:53.628
+We take a first guess, and improve it with Newton's method.
+
+00:12:54.376 --> 00:12:56.608
+Follow the slope, down to the axis.
+
+00:12:57.386 --> 00:12:59.266
+And here the slope is something nice.
+
+00:13:00.423 --> 00:13:03.623
+Apart from a constant, it's the distance from the Earth.
+
+00:13:03.907 --> 00:13:04.367
+A test.
+
+00:13:05.009 --> 00:13:09.349
+A satellite at seven thousand kilometres, with eight point seven kilometres per
+
+00:13:09.329 --> 00:13:10.929
+second, and forty minutes.
+
+00:13:11.707 --> 00:13:14.687
+The first guess is one hundred and forty three.
+
+00:13:15.457 --> 00:13:18.337
+Then one hundred and sixty one point nine.
+
+00:13:19.017 --> 00:13:22.386
+Then one hundred and sixty one point four, and there it stays.
+
+00:13:23.357 --> 00:13:24.437
+So now we have chi.
+
+00:13:25.137 --> 00:13:27.577
+But we want a place and a velocity.
+
+00:13:28.187 --> 00:13:29.209
+How do we get back?
+
+00:13:30.007 --> 00:13:31.795
+Think about the plane of the orbit.
+
+00:13:32.317 --> 00:13:36.157
+We have two arrows in it, the old position and the old velocity.
+
+00:13:39.260 --> 00:13:42.400
+Every point in this plane can be reached with these two arrows.
+
+00:13:43.065 --> 00:13:46.980
+Take a piece of the first one, and a piece of the second one, and add them.
+
+00:13:47.715 --> 00:13:52.615
+So the new position is f times the old position, plus g times the old velocity.
+
+00:13:53.254 --> 00:13:56.134
+In our test, f is minus zero point five one.
+
+00:13:56.824 --> 00:13:59.344
+And g is about one thousand four hundred seconds.
+
+00:14:00.054 --> 00:14:03.346
+Go backwards along the position, by one half of its length.
+
+00:14:03.924 --> 00:14:07.604
+Then follow the velocity, for one thousand four hundred seconds.
+
+00:14:08.506 --> 00:14:09.746
+And there's the satellite.
+
+00:14:10.287 --> 00:14:15.507
+The new velocity works in the same way, with two more numbers, f dot and g dot.
+
+00:14:16.267 --> 00:14:19.067
+All four come from chi, C and S.
+
+00:14:19.897 --> 00:14:21.332
+The formulas are in the lesson.
+
+00:14:21.940 --> 00:14:23.100
+And there's a free check.
+
+00:14:23.840 --> 00:14:28.100
+F times g dot, minus f dot times g, is always one.
+
+00:14:28.850 --> 00:14:32.335
+That's the angular momentum, which cannot change on the way.
+
+00:14:33.200 --> 00:14:36.620
+If your code gives you something else, there's a mistake in it.
+
+00:14:37.357 --> 00:14:38.817
+So we have a machine.
+
+00:14:39.557 --> 00:14:43.856
+Put in a place, a velocity and a time, and you get the new place and
+
+00:14:43.776 --> 00:14:44.596
+the new velocity.
+
+00:14:45.247 --> 00:14:46.681
+For every kind of orbit.
+
+00:14:48.707 --> 00:14:49.827
+Back to Lambert.
+
+00:14:50.487 --> 00:14:52.086
+Write down the same sentence again.
+
+00:14:52.617 --> 00:14:57.246
+The second position is f times the first position, plus g times the first velocity.
+
+00:14:57.807 --> 00:14:59.884
+But this time, we know both positions.
+
+00:15:00.475 --> 00:15:02.244
+What we don't know is the velocity.
+
+00:15:03.077 --> 00:15:06.297
+If somebody gave us f and g, could we find the velocity?
+
+00:15:09.427 --> 00:15:09.747
+Yes.
+
+00:15:10.331 --> 00:15:14.047
+Then there's one equation, and only one thing in it that we don't know.
+
+00:15:14.751 --> 00:15:16.769
+So the whole problem has become smaller.
+
+00:15:17.551 --> 00:15:19.931
+We don't search for an arrow with three numbers.
+
+00:15:20.641 --> 00:15:22.495
+We only have to find f and g.
+
+00:15:23.267 --> 00:15:25.007
+And now something wonderful happens.
+
+00:15:25.767 --> 00:15:31.147
+For two given points and a given direction, f and g depend on one single number.
+
+00:15:31.907 --> 00:15:34.507
+It's z, our old friend.
+
+00:15:35.107 --> 00:15:37.318
+If you know z, you know the whole orbit.
+
+00:15:37.987 --> 00:15:40.487
+So z is a knob, and we can turn it.
+
+00:15:41.087 --> 00:15:44.727
+For every position of this knob, you can calculate a time of flight.
+
+00:15:45.240 --> 00:15:46.120
+There are two steps.
+
+00:15:46.647 --> 00:15:48.352
+First a helper, called y.
+
+00:15:49.097 --> 00:15:49.917
+Then the time.
+
+00:15:50.538 --> 00:15:53.958
+Both are in the lesson, with C and S in them again.
+
+00:15:54.567 --> 00:15:57.124
+Let's turn it, for our two points.
+
+00:15:57.876 --> 00:16:00.396
+On the left, z is negative.
+
+00:16:01.230 --> 00:16:04.010
+Hyperbolas, very fast, a few minutes.
+
+00:16:04.861 --> 00:16:08.141
+At zero, there's the parabola, with twenty eight minutes.
+
+00:16:08.800 --> 00:16:10.480
+And on the right, the ellipses.
+
+00:16:11.047 --> 00:16:13.786
+Forty minutes, one hour, two hours, and more.
+
+00:16:14.617 --> 00:16:16.390
+What do you notice about this curve?
+
+00:16:17.147 --> 00:16:19.543
+Is there anything that makes our life easy?
+
+00:16:22.687 --> 00:16:23.847
+It only goes up.
+
+00:16:24.293 --> 00:16:25.807
+No hills, no valleys.
+
+00:16:26.663 --> 00:16:28.963
+A larger z always means a longer flight.
+
+00:16:29.626 --> 00:16:33.486
+So if you're too early, you know at once in which direction to turn.
+
+00:16:34.063 --> 00:16:35.146
+You never get lost.
+
+00:16:35.620 --> 00:16:37.200
+And that makes the search very simple.
+
+00:16:37.810 --> 00:16:39.539
+Take a range where the answer must be.
+
+00:16:40.170 --> 00:16:40.786
+Try the middle.
+
+00:16:41.380 --> 00:16:41.972
+Too short?
+
+00:16:43.010 --> 00:16:44.990
+Then throw away the left half.
+
+00:16:45.560 --> 00:16:46.156
+Too long?
+
+00:16:47.230 --> 00:16:48.789
+Throw away the right half.
+
+00:16:49.330 --> 00:16:51.249
+That's called bisection.
+
+00:16:51.830 --> 00:16:53.936
+It's like looking up a word in a dictionary.
+
+00:16:54.527 --> 00:17:00.007
+For our forty minutes, the first tries are forty nine, twenty eight, thirty seven,
+
+00:17:00.347 --> 00:17:02.067
+forty three, and forty.
+
+00:17:02.847 --> 00:17:06.487
+After thirty one steps, we're right to one millionth of a second.
+
+00:17:07.137 --> 00:17:08.949
+And z is about two and a half.
+
+00:17:09.735 --> 00:17:11.629
+That's positive, so it's an ellipse.
+
+00:17:12.440 --> 00:17:13.560
+Would Newton be faster?
+
+00:17:15.936 --> 00:17:16.296
+A little.
+
+00:17:17.250 --> 00:17:20.867
+But this curve is very steep on one side, and very flat on the other,
+
+00:17:21.007 --> 00:17:23.947
+and there Newton sometimes jumps away.
+
+00:17:24.770 --> 00:17:26.950
+You remember that from Module three.
+
+00:17:27.900 --> 00:17:32.180
+Bisection always arrives, and it's only about five per cent slower.
+
+00:17:32.800 --> 00:17:34.320
+One thing can still go wrong.
+
+00:17:35.140 --> 00:17:39.720
+If you turn the knob too far to the left, the helper y becomes negative.
+
+00:17:40.318 --> 00:17:43.698
+Then there's no such orbit, and the root in the formula fails.
+
+00:17:44.332 --> 00:17:47.932
+So move the left end of your range, until y is positive.
+
+00:17:48.870 --> 00:17:51.810
+So Lambert's problem has one knob, and that's z.
+
+00:17:52.690 --> 00:17:54.559
+Turn it until the time is right.
+
+00:17:55.060 --> 00:17:57.823
+Then you have f and g, and with them the velocity.
+
+00:17:59.913 --> 00:18:01.413
+Now we have a velocity.
+
+00:18:02.113 --> 00:18:05.973
+Eight point nine kilometres per second, and a bit outwards.
+
+00:18:06.567 --> 00:18:07.253
+Is it right?
+
+00:18:08.297 --> 00:18:13.497
+You've written a lot of formulas, and there are a hundred places for a wrong sign.
+
+00:18:14.083 --> 00:18:17.240
+How would you check it, without looking at the formulas once more?
+
+00:18:18.403 --> 00:18:20.523
+You already have everything that you need.
+
+00:18:23.653 --> 00:18:24.153
+Fly it.
+
+00:18:24.803 --> 00:18:29.483
+Take the place where you start, take the velocity, put them into our first machine,
+
+00:18:29.543 --> 00:18:30.883
+and wait for forty minutes.
+
+00:18:31.638 --> 00:18:33.978
+If you arrive at the meeting point, it's right.
+
+00:18:34.493 --> 00:18:37.255
+In our example, we miss it by three millimetres.
+
+00:18:37.926 --> 00:18:39.406
+That's a very strong test.
+
+00:18:39.996 --> 00:18:42.668
+The machine that flies knows nothing about Lambert.
+
+00:18:43.416 --> 00:18:45.516
+It doesn't know where it should arrive.
+
+00:18:46.096 --> 00:18:49.508
+If both agree, it's very unlikely that both are wrong.
+
+00:18:50.330 --> 00:18:51.670
+Many problems are like that.
+
+00:18:52.060 --> 00:18:54.957
+The solution is hard to find, but easy to test.
+
+00:18:55.629 --> 00:18:57.609
+So always write the test.
+
+00:18:58.250 --> 00:19:01.750
+The grader for this lesson does exactly the same with your code.
+
+00:19:03.807 --> 00:19:05.967
+Now we can answer the question for one time.
+
+00:19:06.495 --> 00:19:08.907
+But who says that it must be forty minutes?
+
+00:19:09.813 --> 00:19:12.213
+Maybe the other satellite can wait a little.
+
+00:19:12.843 --> 00:19:14.333
+What does each time cost?
+
+00:19:14.854 --> 00:19:19.314
+Let's say that we come from a circle, and we want to stay on a circle at the end.
+
+00:19:20.014 --> 00:19:21.214
+Then we need two kicks.
+
+00:19:21.845 --> 00:19:24.778
+One to get onto the path, and one at the meeting point,
+
+00:19:24.758 --> 00:19:26.378
+to match the other satellite.
+
+00:19:26.942 --> 00:19:27.959
+You know how to do that.
+
+00:19:28.563 --> 00:19:30.558
+What I want, minus what I have.
+
+00:19:31.140 --> 00:19:35.600
+With forty minutes, the two kicks cost three point seven kilometres per second.
+
+00:19:36.210 --> 00:19:37.885
+With fifty minutes, it's only three.
+
+00:19:38.772 --> 00:19:40.812
+And with ninety minutes, it's more than seven.
+
+00:19:41.497 --> 00:19:43.792
+So ten minutes of patience save a lot of fuel,
+
+00:19:44.032 --> 00:19:45.912
+and too much patience costs even more.
+
+00:19:46.600 --> 00:19:48.360
+And you can also start later.
+
+00:19:48.975 --> 00:19:50.820
+So there are two things that you can choose.
+
+00:19:51.378 --> 00:19:53.398
+When you leave, and when you arrive.
+
+00:19:53.915 --> 00:19:56.582
+Put one on each axis, and you get a map.
+
+00:19:57.084 --> 00:20:00.604
+Every point is one Lambert problem, and the colour is what it costs.
+
+00:20:01.100 --> 00:20:03.560
+The curves on such a map have a funny shape.
+
+00:20:04.180 --> 00:20:08.960
+Somebody thought that it looks like a piece of meat, so it's called a porkchop plot.
+
+00:20:09.979 --> 00:20:13.099
+For a flight to Mars, it shows the good dates at one look.
+
+00:20:13.687 --> 00:20:17.127
+On these maps, you'll often find a letter with a number, C three.
+
+00:20:18.027 --> 00:20:20.107
+It says how hard you leave the Earth.
+
+00:20:20.827 --> 00:20:23.567
+Imagine that you've escaped, and you're far away.
+
+00:20:24.557 --> 00:20:25.895
+You still have some speed left.
+
+00:20:26.736 --> 00:20:28.376
+C three is this speed squared.
+
+00:20:28.960 --> 00:20:32.940
+For Mars in twenty eighteen, the best short transfers had a C three of
+
+00:20:32.860 --> 00:20:34.280
+about seven point seven.
+
+00:20:34.960 --> 00:20:37.129
+Take the root, and you have two point eight.
+
+00:20:37.540 --> 00:20:41.930
+So far away from the Earth, the spacecraft still flies with two point eight
+
+00:20:41.890 --> 00:20:43.070
+kilometres per second.
+
+00:20:43.804 --> 00:20:46.944
+In the notebook, you'll draw such a map yourself,
+
+00:20:46.944 --> 00:20:49.924
+for two satellites close to the Earth.
+
+00:20:50.488 --> 00:20:52.228
+Before you run it, make a guess.
+
+00:20:52.952 --> 00:20:57.048
+Where will the cheap valleys be, and where the expensive mountains?
+
+00:21:00.417 --> 00:21:02.677
+So one Lambert solution is one point.
+
+00:21:03.417 --> 00:21:06.117
+Solve it a thousand times, and you see the whole country.
+
+00:21:06.756 --> 00:21:07.617
+Then you can choose.
+
+00:21:09.740 --> 00:21:11.060
+Let's look back.
+
+00:21:11.805 --> 00:21:13.705
+Two points, and one fixed time.
+
+00:21:14.645 --> 00:21:16.145
+That's Lambert's question.
+
+00:21:16.500 --> 00:21:21.680
+Together with a direction, it has one answer, and only you can check that the path
+
+00:21:21.920 --> 00:21:23.100
+doesn't go through the Earth.
+
+00:21:23.800 --> 00:21:26.560
+To find it, we needed a language for every orbit.
+
+00:21:27.060 --> 00:21:29.252
+Chi, a clock that fits the satellite.
+
+00:21:29.990 --> 00:21:33.170
+And z, which says ellipse, parabola or hyperbola.
+
+00:21:33.870 --> 00:21:38.171
+Close to zero, use a series, because the subtraction eats your digits.
+
+00:21:38.840 --> 00:21:43.620
+Then came f and g, which carry a satellite from one place to the next.
+
+00:21:44.330 --> 00:21:46.730
+Going forward, they come from chi.
+
+00:21:47.590 --> 00:21:49.908
+For Lambert, they come from one knob.
+
+00:21:50.570 --> 00:21:54.670
+Turn it until the time is right, and then fly the result to check it.
+
+00:21:55.370 --> 00:21:56.310
+Now it's your turn.
+
+00:21:57.040 --> 00:22:01.960
+In the notebook, you'll write C and S, the machine that flies every orbit,
+
+00:22:02.340 --> 00:22:03.960
+and your own Lambert solver.
+
+00:22:04.730 --> 00:22:09.470
+On paper, there's the ellipse with minimum energy, and the series for C.
+
+00:22:10.403 --> 00:22:14.203
+But all of this starts with positions that somebody has given us.
+
+00:22:14.823 --> 00:22:20.243
+In real life, there's a telescope, and in the telescope, there's a small dot.
+
+00:22:20.840 --> 00:22:23.980
+How do you get an orbit from a few looks at the sky?
+
+00:22:25.279 --> 00:22:26.259
+That's the next lecture.
+
+00:22:26.838 --> 00:22:27.318
+See you there.
