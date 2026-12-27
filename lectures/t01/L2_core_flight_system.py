@@ -1,7 +1,7 @@
 """t01.L2 - NASA's core Flight System: the pictures.
 
 The words are in L2_core_flight_system.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see gnclab/lecture_kit.py). The curves are measured: our own controller for one axis ran on the real cFS v7.0.1 (Linux), and the
+(see adcs_academy/lecture_kit.py). The curves are measured: our own controller for one axis ran on the real cFS v7.0.1 (Linux), and the
 samples are stored below. A second model of the same loop, computed here, checks them.
 
 Examiner rule: the controller appears only as "an error, a rate and a sum over time". No gain formula, no answer to a drill or to a
@@ -12,13 +12,13 @@ Sources: L2_core_flight_system.sources.md.
 from manim import *
 import numpy as np
 
-from gnclab.lecture_attitude import *
-from gnclab.lecture_bodies import *
-from gnclab.lecture_control import *
-from gnclab.lecture_estimate import *
-from gnclab.lecture_kit import *
-from gnclab.lecture_landing import *
-from gnclab.lecture_orbits import *
+from adcs_academy.lecture_attitude import *
+from adcs_academy.lecture_bodies import *
+from adcs_academy.lecture_control import *
+from adcs_academy.lecture_estimate import *
+from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_landing import *
+from adcs_academy.lecture_orbits import *
 
 CTRL, SENS, LOG_, BUS_, GOOD, BAD, WATCH, SAFE = EST, "#7fc4ff", "#c792ea", "#9fb4d6", GREEN, "#ff6b6b", "#ffb454", "#5fd3bc"
 DARK_ = "#10141b"
