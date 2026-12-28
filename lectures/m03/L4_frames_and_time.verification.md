@@ -1,10 +1,13 @@
-# m03.L4 Frames and time: verification (v7)
+# m03.L4 Reference frames and time systems: verification (v8)
 
-Date: 2026-12-25. Lecture: `L4_frames_and_time.py` with `L4_frames_and_time.script.md`.
+Date: 2026-12-28. Lecture: `L4_frames_and_time.py` with `L4_frames_and_time.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages were read again as text. The pages with the main equations (M&C pp. 32, 35, 36 and Vallado pp. 167, 183, 188) were also opened as page images and compared with the narration and the formulas on screen. | 80 of 80 cited passages confirmed |
-| numbers | `verification/m03/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page was read for this version; formulas compared with the lesson | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m03/L4_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.
