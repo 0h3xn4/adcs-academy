@@ -208,13 +208,14 @@ def test_lecture_scripts_do_not_copy_the_shared_helpers():
         tree = ast.parse(path.read_text(encoding="utf-8"))
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Lecture")
         bases = [b.id for b in cls.bases if isinstance(b, ast.Name)]
-        if not {"LectureTools", "ScriptedLecture"} & set(bases):   # ScriptedLecture is a LectureTools
+        scripted = {"ScriptedLecture", "ProLecture", "HardwareProLecture"} & set(bases)   # each one is a LectureTools
+        if "LectureTools" not in bases and not scripted:
             # m03 L2 and L4 have their own play() (they freeze live groups while
             # they fade), so they keep their own copies of the helpers.
             assert path.stem in {"L2_orbital_elements", "L4_frames_and_time"}, path.name
             continue
         users += 1
-        if "ScriptedLecture" not in bases:                        # the kit holds the grid of a scripted lecture
+        if not scripted:                                          # the kit holds the grid of a scripted lecture
             assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
                         if isinstance(t, ast.Name)}
             assigned |= {e.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
