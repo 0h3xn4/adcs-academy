@@ -305,25 +305,36 @@ class HardwarePictures:
 
     def points(self, t, items, x=-5.9, y=1.9, dy=1.05, size=40, w=None):
         """Statements, one per cue: (cue, words[, colour of the mark])."""
-        for k, (cue, s, *c) in enumerate(items):
+        for k, ((cue, _, *c), m) in enumerate(zip(items, self.column_([i[1] for i in items], size, w or 5.95 - x))):
             mark = Rectangle(width=.1, height=.52, stroke_width=0, fill_color=c[0] if c else KEY, fill_opacity=1).move_to([x, y - dy * k, 0])
-            m = self.at_line(self.fit_(txt(s, size), w or 5.95 - x), x + .35, y - dy * k - .15)
-            t.at(cue, FadeIn(mark), FadeIn(m, shift=.15 * RIGHT), rt=.6)
+            t.at(cue, FadeIn(mark), FadeIn(self.at_line(m, x + .35, y - dy * k - .15), shift=.15 * RIGHT), rt=.6)
+
+    def column_(self, words, size, w, colors=None):
+        """Lines of one column: the longest one decides the size of all of them."""
+        g = [txt(s or " ", size, c) for s, c in zip(words, colors or [WHITE] * len(words))]
+        wide = max(g, key=lambda m: m.width)
+        k = wide.width
+        k = self.fit_(wide, w).width / max(k, 1e-6)
+        return [m if m is wide else m.scale(k) for m in g]
 
     def spec(self, t, items, x0=-5.9, x1=.9, x2=6.2, y=1.95, dy=.95, size=36):
         """A table, one line per cue: (cue, name, value[, colour])."""
-        for k, (cue, a, b, *c) in enumerate(items):
+        A = self.column_([i[1] for i in items], size, x1 - x0 - .3, [GREY_A] * len(items))
+        B = self.column_([i[2] for i in items], size, x2 - x1, [i[3] if len(i) > 3 else WHITE for i in items])
+        for k, (i, a, b) in enumerate(zip(items, A, B)):
             v = y - dy * k
-            g = VGroup(self.at_line(self.fit_(txt(a, size, GREY_A), x1 - x0 - .3), x0, v - .15), self.at_line(self.fit_(txt(b, size, c[0] if c else WHITE), x2 - x1), x1, v - .15))
-            t.at(cue, FadeIn(g), FadeIn(ok(Line([x0, v - .47, 0], [x2, v - .47, 0], color=GREY_D, stroke_width=3))), rt=.6)
+            g = VGroup(*[self.at_line(m, x, v - .15) for m, x, s in ((a, x0, i[1]), (b, x1, i[2])) if s])
+            t.at(i[0], FadeIn(g), FadeIn(ok(Line([x0, v - .47, 0], [x2, v - .47, 0], color=GREY_D, stroke_width=3))), rt=.6)
 
     def flow(self, t, items, y=.3, x0=-6.3, x1=6.3, h=1.15, gap=.55, size=34, loop=None):
         """Blocks from left to right with arrows, one per cue: (cue, name[, colour]). loop: a cue for the feedback path."""
         n = len(items)
         w = (x1 - x0 - (n - 1) * gap) / n
         X = [x0 + w / 2 + k * (w + gap) for k in range(n)]
+        L = [self.label_(i[1], size, w - .3) for i in items]
+        q = min(1, *[(h - .3) / m.height for m in L])
         for k, (cue, s, *c) in enumerate(items):
-            b = VGroup(RoundedRectangle(width=w, height=h, corner_radius=.08, color=c[0] if c else SENSE, stroke_width=5, fill_color=DARK, fill_opacity=1).move_to([X[k], y, 0]), self.label_(s, size, w - .25).move_to([X[k], y, 0]))
+            b = VGroup(RoundedRectangle(width=w, height=h, corner_radius=.08, color=c[0] if c else SENSE, stroke_width=5, fill_color=DARK, fill_opacity=1).move_to([X[k], y, 0]), L[k].scale(q).move_to([X[k], y, 0]))
             a = [FadeIn(ok(arrow2([X[k] - w / 2 - gap + .05, y, 0], [X[k] - w / 2 - .05, y, 0], WHITE, sw=7, tip=.2)))] if k else []
             t.at(cue, FadeIn(ok(b)), *a, rt=.6)
         if loop:

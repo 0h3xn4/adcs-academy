@@ -211,14 +211,14 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.top("delay of a first-order low pass, slow signals")
         t.at("one divided by two pi", FadeIn(tex(r"\tau = \frac{1}{2\pi f_c}", size=64, color=KEY).move_to([0, 1.1, 0])))
         self.spec(t, [("At one hundred hertz", "100 Hz", "1.6 ms", GOOD), ("At twenty five hertz", "25 Hz", "6.4 ms", BAD)], -2.8, .6, 2.8, -.5, 1.0, 46)
-        t.at("from the datasheet", FadeIn(T("chip filter: take the delay from the data sheet", 0, -2.5, 36, GREY_A)))
+        t.at("from the datasheet", FadeIn(T("chip filter: take the delay from the datasheet", 0, -2.5, 36, GREY_A)))
 
     def p_conf_9(self, t):
         self.top("configuration baseline")
-        self.points(t, [("Document each setting", "setting"), ("with its reason", "reason"), ("the section of the datasheet", "section of the data sheet"), ("an old log file", "needed to interpret old logs", GOOD)], -3.6, 1.2, 1.05, 44)
+        self.points(t, [("Document each setting", "setting"), ("with its reason", "reason"), ("the section of the datasheet", "section of the datasheet"), ("an old log file", "needed to interpret old logs", GOOD)], -3.6, 1.2, 1.05, 44)
 
     def p_conf_10(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("The range follows", "range: maximum rate, then noise"), ("The bandwidth", "bandwidth: aliasing or delay"), ("Each setting", "record each setting with its reason", GOOD)], -5.0, 1.4, 1.3, 46)
 
     # ============================================================ 5 - interrupt and time stamp
@@ -268,7 +268,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("only during a motion", FadeIn(T("visible only during a motion", 0, -2.0, 42, KEY)))
 
     def p_irq_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("defines the instant", "data ready defines the instant", SENSE), ("latches a free running timer", "latch, burst read, return", GOOD), ("Everything else", "all other work outside the handler", KEY)], -5.0, 1.4, 1.3, 46)
 
     # ============================================================ 6 - packet format
@@ -385,7 +385,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.flow(t, [("Write down the expected", "predict axis, sign", KEY), ("before you measure", "measure", SENSE), ("the test can fail", "compare", GOOD)], .4, -5.0, 5.0, 1.4, 1.1, 40)
 
     def p_frame_8(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("A matrix connects", "matrix: sensor frame to body frame"), ("The determinant", "determinant: no mirror image", GOOD), ("three static orientations", "3 orientations with a prediction", GOOD)], -5.0, 1.4, 1.3, 46)
 
     # ============================================================ 8 - timing analysis
@@ -415,7 +415,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("Why are two", FadeIn(T("why two criteria?", 0, -.5, 48, KEY)))
 
     def p_tim_5(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         g, P = self.hist()
         t.at("hides rare events", FadeIn(g), FadeIn(self.fake((5.0, 2.5))))
         t.at("late by one millisecond", FadeIn(ok(Rectangle(width=.4, height=.45, stroke_width=0, fill_color=BAD, fill_opacity=.9).move_to(P(8.2, 0), aligned_edge=DOWN))), FadeIn(T("+1 ms, 1 of 100 000", 3.2, -.9, 34, BAD)))
@@ -436,7 +436,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("Compare the specified accuracy", "compare the specified accuracy"), ("a third, independent clock", "computer: third, independent clock")], -4.4, .1, 1.2, 44)
 
     def p_tim_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("no lost sample", "10 min, no lost sample", GOOD), ("at most five microseconds", "standard deviation ≤ 5 µs", GOOD), ("twenty percent", "each interval within ±20 %", GOOD), ("Read the histogram", "read the histogram")], -4.4, 1.5, 1.1, 46)
 
     # ============================================================ 9 - static check
@@ -455,7 +455,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def p_stat_3(self, t):
         self.top("initial offset")
-        self.eqs(t, [("half a degree per second", r"\pm 0.5\ \mathrm{deg/s}\quad\text{(data sheet)}"), ("thirty degrees", r"0.5\ \mathrm{deg/s} \times 60\ \mathrm{s} = 30^\circ", BAD), ("a quarter of a degree", r"\text{Earth: } 0.25^\circ\ \text{per minute}", GOOD)], 0, 1.2, 1.25, 56)
+        self.eqs(t, [("half a degree per second", r"\pm 0.5\ \mathrm{deg/s}\quad\text{(datasheet)}"), ("thirty degrees", r"0.5\ \mathrm{deg/s} \times 60\ \mathrm{s} = 30^\circ", BAD), ("a quarter of a degree", r"\text{Earth: } 0.25^\circ\ \text{per minute}", GOOD)], 0, 1.2, 1.25, 56)
 
     def p_stat_4(self, t):
         self.top("norm of the mean specific force")
@@ -481,12 +481,12 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("Temperature", "temperature"), ("the internal noise processes", "internal noise")], 1.7, .8, 1.0, 40)
 
     def p_stat_8(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("shows bias and noise", "gyroscope: bias and noise", SENSE), ("the reaction to gravity", "accelerometer: reaction to gravity", SENSE), ("The norm verifies", "norm: verifies the scale factor", GOOD), ("A constant correction", "constant correction: initial bias only", KEY)], -5.0, 1.6, 1.1, 44)
 
     # ============================================================ 10 - summary
     def p_recap_1(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.flow(t, [("signals a new sample", "data ready", SENSE), ("latches the timer", "latch, read", KEY), ("receives a sequence counter", "packet, CRC", POWER), ("The ring buffer", "ring buffer", GREY_B), ("checks and archives", "archive", GOOD)], .3, h=1.4, size=36)
 
     def p_recap_2(self, t):
@@ -499,9 +499,9 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def p_recap_4(self, t):
         self.top("lab, Module 3")
-        self.points(t, [("the acceptance criteria", "acceptance criteria first"), ("six to ten hours", "6 to 10 hours"), ("Keep a log", "log of the data sheet sections")], -4.0, 1.0, 1.15, 46)
+        self.points(t, [("the acceptance criteria", "acceptance criteria first"), ("six to ten hours", "6 to 10 hours"), ("Keep a log", "log of the datasheet sections")], -4.0, 1.0, 1.15, 46)
 
     def p_recap_5(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("three hours at rest", FadeIn(T("next: 3 h at rest", 0, .9, 50, KEY)))
         t.at("the Allan deviation", FadeIn(T("noise parameters from the Allan deviation", 0, -.4, 42)))

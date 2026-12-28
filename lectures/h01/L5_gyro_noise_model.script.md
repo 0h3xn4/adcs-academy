@@ -1,241 +1,244 @@
-# h01.L5 The forger
+# h01.L5 Gyro noise model
 
-## open | A painting that nobody can tell apart
+## open | Scope of the lab
 
-[open.1 | normal | -]
-Imagine a forger. This person wants to paint a picture that looks like an old master. Copying one picture, line by line, isn't the hard part. A machine can do that. The hard part is to paint a new picture, one that never existed, and that every expert believes.
+[open.1 | normal | labs, Module 5, "Why this lab"]
+This video accompanies the drone lab in Module five. In the previous lab, you recorded your gyroscope at rest and computed its Allan deviation. Now you build a simulation model from these data, and you verify that the model reproduces the statistics of the real sensor.
 
-[open.2 | question | -]
-What does the forger have to know for that?
+[open.2 | normal | labs, Module 5, "Why this lab"]
+There are two users of this model. The first one is the simulation, in which you test your filter and your controller. The second one is the Kalman filter itself. It contains the same noise parameters in its process noise matrix.
 
-[open.3 | normal | -]
-Not the picture. The painter. How thick is the brush? How fast is the hand? Which mistakes does the master make again and again? If you know that, you can paint as many new pictures as you like.
+[open.3 | normal | labs, Module 5, "Safety" and "Data" | pause]
+The lab is an analysis at the computer, and it needs no new hardware. In this video, we look at the structure of the model, the discretisation of the noise, the comparison with the measurement, the interpretation of deviations, the limits of the model, and the transfer to the filter.
 
-[open.4 | normal | labs, Module 5, "Why this lab" | pause]
-Today, you're the forger, and your old master is a gyro. This is the third drone lab. It belongs to Module five. You'll build an artificial gyro on your computer, and it should make the same kind of errors as the real one. Not the same errors. The same kind.
+[open.4 | key | labs, Module 5, "Acceptance criteria"]
+After this video, you can state the equations of a gyroscope model and the meaning of each term. You can plan a Monte Carlo comparison that is statistically sound. You can assign a deviation to a cause. And you know which quantities the filter needs, and how to verify them.
 
-[open.5 | normal | labs, Module 5, "Safety" and "Data"]
-You don't need any new hardware for this lab. You have the long, quiet file from the last one, and the function that makes the valley. So this time, you work only at the computer. The drone may sleep in its box.
-
-[open.6 | normal | labs, Module 5, "Why this lab" | pause]
-And what's it good for? In the next lab, your filter comes onto the drone. The filter carries a small picture of the gyro inside it. If this picture is wrong, the filter is wrong, and it won't tell you. So we test the picture before we hang it on the wall.
-
-[open.7 | key | labs, Module 5, "Acceptance criteria"]
-By the end, you'll know the few bricks that make a gyro model. You'll know how to check a model against real data, in a way that's fair. You'll know what it means when the check fails. And you'll know what your filter takes from all of this.
-
-## why | A model isn't a copy
+## why | Purpose of a sensor model
 
 [why.1 | question | -]
-Let's begin with an objection. We have three hours of real data. Why don't we just use them? Why do we need a model at all?
+You have a record of three hours from the real sensor. Why not use it directly in the simulation?
 
 [why.2 | normal | -]
-Because the file is only one afternoon. If you test your filter with it a hundred times, you test it a hundred times against the same afternoon. The filter may be good on this one, and bad on the next one. You remember the weather from Module five. One day tells you nothing about a forecast.
+Because one record is one realisation of a random process. If you test the filter one hundred times with the same record, you've tested it against one case. The result has no statistical significance, and a tuning on this record adapts the filter to its particular noise.
 
 [why.3 | normal | -]
-With a model, you can have a thousand afternoons. Each one is different, and each one could have happened. And you can do things that you cannot do with the real gyro. You can make it twice as bad, and see what your filter does then.
+A model generates any number of independent realisations with the same statistics. That's the basis for a Monte Carlo analysis. You can also vary the parameters, for example increase the noise by a factor of two, and determine the margin of the design. The real sensor doesn't offer this.
 
 [why.4 | normal | -]
-And there's a second reason, and it's the more important one. A Kalman filter doesn't want a file. It wants to know, how strong is the noise, and how fast does the zero point wander. It wants two numbers for each axis. A model is just these numbers, and a rule for how to use them.
+The second reason is more fundamental. The covariance matrix of a Kalman filter is propagated with the assumed noise, and not with the measured one. The filter computes how accurate it is, based on the model. If the model is wrong, the reported accuracy is wrong as well.
 
 [why.5 | normal | Chen et al. 2018, §II.B, p. 3]
-What happens if the numbers are wrong? You know both cases from the lecture on honest filters. If you tell the filter that the gyro is better than it is, it gets too sure of itself. If you tell it that the gyro is worse, it gets too scared. And the filter cannot notice it on its own.
+If the assumed process noise is too small, the filter becomes overconfident. It trusts its prediction too much and ignores valid measurements. If it's too large, the filter is pessimistic, and it passes the measurement noise into the estimate. In both cases, the output looks smooth and plausible.
 
 [why.6 | key | -]
-A file is one afternoon. A model is the character behind it. The filter needs the character, and not the afternoon.
+The model describes the statistics of the sensor, and not one record. The simulation uses it for independent test cases, and the filter uses the same parameters for its covariance.
 
-## bricks | Two bricks, and maybe a third
+## mod | Structure of the model
 
-[bricks.1 | normal | -]
-So how do you build a gyro out of nothing? You take very few bricks. The art isn't to use many of them. The art is to stop at the right moment.
+[mod.1 | normal | M&C §4.7.1, p. 143, Eq. (4.31a)]
+The standard model has two equations per axis. The first one is the output equation. The measured rate is the true rate, plus the bias, plus white noise. In the record at rest, the true rate is practically zero, so only the two error terms remain.
 
-[bricks.2 | normal | M&C §4.7.1, p. 143, Eq. (4.31a)]
-The first line of the model is easy. What the gyro says is the truth, plus the zero point error, plus some noise. The drone lies still, so the truth is zero. What's left are the two errors, added together.
+[mod.2 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)]
+The white noise has no memory. Its value at one instant contains no information about any other instant. Its strength is described by a spectral density, and the square root of this density is N, the angle random walk of the last video.
 
-[bricks.3 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)]
-The first brick is the noise. For each sample, you throw dice. The result has nothing to do with the one before, and nothing with the one after. How strong the dice are, that's your number N, from the left side of the valley.
+[mod.3 | normal | M&C §4.7.1, p. 143, Eq. (4.31b)]
+The second equation describes the bias. Its time derivative is also white noise, with the density K squared. So the bias is an integrated white noise, a random walk. It has no preferred value, and its variance increases without limit.
 
-[bricks.4 | normal | M&C §4.7.1, p. 143, Eq. (4.31b)]
-The second brick is the zero point. It also uses dice, but in another way. Here, you don't forget the last value. You take it, and you add a tiny random step. And then another one. So the value goes for a walk. How large the steps are, that's your number K, from the right side.
+[mod.4 | normal | -]
+A number shows what this means. In our simulated example, K is two times ten to the minus five degrees per second, per square root second. After one hour, the standard deviation of the bias change is sixty times larger, so about one thousandth of a degree per second. If this bias isn't tracked, it alone turns the attitude by four degrees in the next hour.
 
-[bricks.5 | question | -]
-Two bricks, two numbers. But last time, we read three numbers from the valley. What about B, the flat bottom?
+[mod.5 | question | -]
+The Allan deviation gave three parameters. Where does the third one, the bias instability, appear in the model?
 
-[bricks.6 | normal | labs, Module 5, "Model"; Hu et al. 2026, §3, pp. 5–6, Eqs. (16)–(17)]
-That's where it gets interesting. Two bricks alone make a valley with a rather narrow bottom. The line comes down, and it goes up again. If your real valley has a long, flat floor, then something is missing. For that, there's a third brick. The lab calls it optional.
+[mod.6 | normal | labs, Module 5, "Model"; Hu et al. 2026, §3, pp. 5–6, Eqs. (16)–(17)]
+Not in these two equations. With N and K only, the curve has a narrow minimum. If your measured curve has a wide flat region, the model underestimates the errors there. For this case, the lab offers an optional third term.
 
-[bricks.7 | normal | Hu et al. 2026, §3, pp. 5–6, Eqs. (17)–(20)]
-It's the random walk again, but with a rubber band. The value takes its random steps, and at the same time, something pulls it gently back to zero. It wanders, but it never goes far. You know this brick from Module five. It's called the Gauss Markov process.
+[mod.7 | normal | Hu et al. 2026, §3, pp. 5–6, Eqs. (17)–(20)]
+The exact process behind a flat region is flicker noise, and it can't be written as a state equation of finite order. The usual approximation is a first order Gauss Markov process. It's a random walk with a restoring term, so its variance remains finite. It has a correlation time and a driving noise.
 
-[bricks.8 | question | -]
-Then why not take ten bricks? With enough of them, you could follow every little bump in the curve.
+[mod.8 | normal | Hu et al. 2026, §3, p. 6]
+A published example is an industrial inertial unit, the A D I S one six four six five. For two axes of its gyroscope, the authors read a bias instability of three degrees per hour, and they chose a correlation time of one hundred and six seconds. They also point out that this choice is uncertain, and that it needs tuning.
 
-[bricks.9 | normal | -]
-You could, and it would be a mistake. Many of these bumps are only chance. They belong to this one afternoon. With ten bricks, you'd copy the picture, and not the painter. And each brick has its own numbers, that somebody has to measure, and that can be wrong.
+[mod.9 | question | -]
+Why not add more terms, until the model follows every detail of the measured curve?
 
-[bricks.10 | key | labs, Module 5, "Model"]
-Noise without memory, and a zero point that goes for a walk. If the valley has a long flat floor, add a third brick, a walk on a rubber band. And then stop.
+[mod.10 | normal | -]
+Because a part of the detail is random. It belongs to this record, and it won't appear in the next one. Every additional term adds parameters that have to be identified, and every state in the filter costs computing time. Select the smallest model that explains the data within their confidence interval.
 
-## dice | How strong are the dice?
+[mod.11 | key | labs, Module 5, "Model"]
+White noise and a bias random walk are the standard model. A Gauss Markov process is added if the measured curve has a wide flat region. The complexity is limited by what the data can support.
 
-[dice.1 | normal | -]
-Now you sit in front of your computer, and you want to throw the first dice. And here comes the place where most forgers get caught.
+## disc | Discretisation of the noise
 
-[dice.2 | normal | -]
-Your number N belongs to the gyro. It doesn't belong to your program. But your program makes a certain number of samples per second. Maybe one thousand, maybe one hundred. So how strong is one single throw?
+[disc.1 | normal | -]
+The two equations are continuous in time, and the simulation works with discrete steps. For the deterministic part, this is a routine task. For the noise, it's the most frequent source of errors in this lab.
 
-[dice.3 | question | -]
-Suppose that you use the same strength in both cases. The same dice, once a thousand times per second, and once a hundred times. Is that the same gyro?
+[disc.2 | normal | -]
+The parameters N and K are densities. They're properties of the sensor, and they don't depend on your program. A random number generator requires a standard deviation per sample, and this quantity does depend on the step size.
 
-[dice.4 | normal | -]
-No, and you can see why. In one second, the fast one gives you a thousand throws, and the slow one only a hundred. If you average over a second, a thousand throws cancel much better than a hundred. So the slow one looks worse. In our test, by a factor of three point two.
+[disc.3 | question | -]
+Suppose that you use the same standard deviation at one thousand hertz and at one hundred hertz. Do both simulations represent the same sensor?
 
-[dice.5 | normal | -]
-The gyro hasn't changed. You've only asked it less often. So a good forger changes the strength of the dice when the rate changes. And for the steps of the zero point, there's a rule as well. But it goes the other way round.
+[disc.4 | normal | -]
+No. In one second, the first one averages one thousand independent samples, and the second one only one hundred. So the average over one second is noisier in the second case, by the square root of ten. That's a factor of three point two in N, although no parameter was changed.
 
-[dice.6 | normal | labs, Module 5, task 5]
-Which one gets larger, and which one gets smaller? Both rules are in the text of the lab, and you've met the reason in the lecture about discretization. Don't just copy them. Take a sheet of paper, and explain to yourself why they have to be like that. The picture with the bucket in the rain, in Module six, will come back to exactly this point.
+[disc.5 | normal | labs, Module 5, task 5]
+Therefore, the standard deviation of a sample has to be scaled with the step size, so that the density remains constant. The increments of the bias need a scaling as well, and it goes in the opposite direction. Both rules are given in the text of the lab.
 
-[dice.7 | normal | labs, Module 5, "Rules"]
-And then the units, once again. Your numbers have a square root of seconds in them, and the simulation wants plain radians per second. The lab says it very clearly. Most of the mistakes in this lab are mistakes with units. Degrees and radians. Hours and seconds. And the root of an hour.
+[disc.6 | normal | labs, Module 5, "Review"]
+How they follow from the continuous model is a question in the review, so the derivation stays with you. Section four point seven of Markley and Crassidis is the reference. A useful check is the limit. Consider what has to happen to each quantity if the step size approaches zero.
 
-[dice.8 | normal | -]
-Here's a quick test for that. Simulate one minute, only with the first brick. Add up the angle, and do it a few hundred times. With the number from our datasheet, the angles should be spread by about zero point zero two degrees. If you get one degree, or almost nothing at all, you've lost a unit somewhere.
+[disc.7 | normal | labs, Module 5, "Rules" and task 3]
+The units support this check. In SI units, N has the unit radians per square root second, and K has radians per second to the power of three halves. If you multiply by the correct power of the step size, the result is a rate in radians per second. Every other combination fails this test.
 
-[dice.9 | key | labs, Module 5, "Rules" and task 5]
-The numbers N and K belong to the gyro. The strength of each throw depends on them, and also on your time step. If you change the rate and nothing else, you've built another gyro.
+[disc.8 | normal | -]
+Here's an example of the magnitudes. The datasheet value of our gyroscope is four point nine times ten to the minus five radians per square root second. If you obtain a value around one thousandth, you've probably forgotten the conversion from degrees to radians.
 
-## twenty | Twenty forgeries
+[disc.9 | normal | -]
+In addition, test the simulation against a closed form solution. Simulate only the white noise, and integrate it for one minute. Over many runs, the standard deviation of the angle must be N, multiplied by the square root of sixty seconds. With the datasheet value, that's two hundredths of a degree.
 
-[twenty.1 | normal | -]
-The dice are ready. You make one artificial file, three hours long. You calculate its valley, and you put it on top of the real one. They don't match. The left side is fine, but on the right, there's a clear gap.
+[disc.10 | key | labs, Module 5, "Rules" and task 5]
+N and K are independent of the step size. The standard deviation per sample isn't. Verify the implementation with the units, and with the integrated angle after a fixed time.
 
-[twenty.2 | question | -]
-Is your model bad?
+## mc | Monte Carlo comparison
 
-[twenty.3 | normal | -]
-You cannot know that yet. Remember the right side, with only a few windows. There, the curve is wild. If you measured the real gyro again tomorrow, you'd get a different right side, too. So you're comparing one throw of the dice with another one.
+[mc.1 | normal | -]
+The model now generates a record of three hours. You compute its Allan deviation and draw it over the measured one. On the left side, the curves agree. On the right side, they differ by fifty percent.
 
-[twenty.4 | normal | labs, Module 5, tasks 5 and 6]
-So the lab asks you to do it twenty times. Twenty artificial files, with the same numbers, but each time with new dice. Each one gives a valley. And now you have a bundle of twenty curves. On the left, they lie on top of each other. On the right, they spread out like a broom.
+[mc.2 | question | -]
+Is the model wrong?
 
-[twenty.5 | normal | -]
-In our example, look at the noise side, at one second. All twenty curves lie between zero point zero zero two seven seven and zero point zero zero two eight four. They differ by less than three percent. At eighteen minutes, the highest one is more than twice as high as the lowest one. It's the same gyro, with the same numbers.
+[mc.3 | normal | -]
+This comparison can't answer the question. At long cluster times, only a few independent clusters exist, so each curve has a large random error there. You compare one realisation with another one. Even two records of the same real sensor would differ.
 
-[twenty.6 | normal | labs, Module 5, task 6]
-From this bundle, you make a band. At each window length, you leave out the most extreme values, and you keep the middle ninety percent. Then you draw the real curve on top of it. And now the question is a fair one. Could this curve have come out of my model?
+[mc.4 | normal | labs, Module 5, tasks 5 and 6]
+That's why the lab requires twenty independent realisations with identical parameters. Each one has the same length and the same sampling rate as the measurement. The result is a set of twenty curves, and its spread shows the statistical uncertainty.
 
-[twenty.7 | normal | labs, Module 5, task 6]
-One more thing makes it fair. You use exactly the same function for the real file and for the artificial ones. The same length, the same rate, the same windows. If your function has some small weakness, then it has it on both sides, and it cancels.
+[mc.5 | normal | -]
+In our simulation, the values at one second range from two point seven seven to two point eight four thousandths of a degree per second. That's a spread below three percent. At eighteen minutes, the largest value is more than twice the smallest. The parameters are the same in all runs.
 
-[twenty.8 | plain | -]
-That's how an expert would do it with paintings, too. You don't compare the new picture with one original. You compare it with everything that the master could have painted.
+[mc.6 | normal | labs, Module 5, task 6]
+From these curves, you compute an envelope. For each cluster time, take the range between the fifth and the ninety fifth percentile, and draw the measured curve over it. The question then becomes precise. Is the measured curve compatible with a realisation of this model?
 
-[twenty.9 | key | labs, Module 5, tasks 5 and 6]
-Make twenty artificial files, and draw a band around their valleys. Then ask if the real curve lies inside the band. It doesn't have to lie in the middle.
+[mc.7 | normal | -]
+Is a number of twenty sufficient? For independent values, the probability that a new value lies between the smallest and the largest of twenty is nineteen divided by twenty one, so ninety percent. So this number is just large enough for an envelope of ninety percent. For a narrower error probability, you'd need more runs.
 
-## judge | The judge has a question
+[mc.8 | normal | labs, Module 5, task 6]
+One condition is essential. The measured and the simulated records are processed with the same function and the same cluster times. If the function has a small bias, for example at long cluster times, then it affects both sides equally, and the comparison remains valid.
 
-[judge.1 | normal | -]
-You look at your picture, and now it can go in different ways. Let's play the detective, and look at four cases.
+[mc.9 | key | labs, Module 5, tasks 5 and 6]
+Compare the measurement with the distribution of the model, and not with a single run. Twenty realisations, an envelope from the fifth to the ninety fifth percentile, and the same processing for both.
 
-[judge.2 | normal | -]
-In the first case, the real curve stays inside the band nearly everywhere. At one or two points, it just touches the edge. Is that all right? Yes. The band holds only ninety percent. So a few small excursions are normal, even for a perfect model.
+## diag | Interpretation of deviations
 
-[judge.3 | question | -]
-In the second case, the real curve follows the band on the left. But on the right, the real one goes up, and all the artificial ones keep falling. What did the forger forget?
+[diag.1 | normal | -]
+Let's look at four typical results. In the first one, the measured curve lies inside the envelope, and a few points are outside.
 
-[judge.4 | normal | -]
-The walk of the zero point. K is too small, or it's missing. We've tried it. Without K, the artificial gyros at eighteen minutes are at least twice as good as the real one. On paper, that would be a wonderful gyro. But it isn't the one in your hand.
+[diag.2 | normal | -]
+This is the expected result for a correct model. An envelope of ninety percent excludes one point in ten on average. Neighbouring points are correlated, so the excursions occur in groups. A curve that is always in the centre would be suspicious.
 
-[judge.5 | normal | -]
-In the third case, the real curve lies below the band, on the whole left side. It has the same shape, but it's shifted. Then N is too large. If N is wrong by a factor of two, almost ninety percent of the points are outside the band. So this test finds a wrong N at once.
+[diag.3 | question | -]
+In the second case, the measured curve rises at long cluster times, and the envelope continues to fall. Which term of the model is responsible?
 
-[judge.6 | normal | labs, Module 5, task 4]
-And in the fourth case, the curve leaves the band only at the very left, at the shortest times. You've met this one already. It's something that you've told the sensor yourself, months ago. Look at your notes from the lab in Module three. The rest is for your report.
+[diag.4 | normal | -]
+The rate random walk. K is too small, or it's missing. Without this term, our simulated gyroscope at eighteen minutes is better than the reference by more than a factor of two. A filter with this model would trust an old bias estimate for too long.
 
-[judge.7 | question | -]
-Now a harder one. The curve leaves the band somewhere on the right side, and you don't know why. May you just turn the numbers, until it fits?
+[diag.5 | normal | -]
+In the third case, the measured curve runs parallel to the envelope, but below it, over the complete left side. Then N is too large. With a factor of two in N, almost ninety percent of the points are outside. So the test detects a wrong N very reliably.
 
-[judge.8 | normal | labs, Module 5, "Acceptance criteria"]
-You can turn them. But then you have to say what you did. The lab gives you a choice for each excursion. Either the curve is inside, or you name the reason. A ramp of the temperature, a step, a door. If you turn a number only to make the picture nice, you've hidden a question. You haven't answered it.
+[diag.6 | normal | labs, Module 5, task 4]
+In the fourth case, the deviation is limited to very short cluster times. The lab asks you to relate this range to a setting of the sensor from Module three. Your configuration record contains the necessary value, and the explanation belongs in your report.
 
-[judge.9 | normal | -]
-And a good reason is one that you can test. If you believe that it was the heating, look at the temperature in the file. Or measure again, in a night without heating. If the bump is gone, you were right. If it's still there, you've learned something about your gyro.
+[diag.7 | question | -]
+Suppose that there's a deviation without an obvious explanation. May the parameters be adjusted until the curve fits?
 
-[judge.10 | key | labs, Module 5, "Acceptance criteria"]
-On the right and too low, the walk is missing. Shifted on the left, the noise is wrong. And for every excursion that's left, you need a reason that you can test.
+[diag.8 | normal | labs, Module 5, "Acceptance criteria"]
+The acceptance criterion gives the answer. Either the curve is inside the envelope, or the report names the cause of the excursion. An adjustment without a cause is a curve fit. It hides an effect that will appear again in the operation.
 
-## limits | What the forgery doesn't show
+[diag.9 | normal | -]
+A cause must be testable. If you suspect the temperature, check the temperature channel for this period, or repeat the measurement in a stable environment. If the deviation disappears, the hypothesis is confirmed. This is the same procedure as for an anomaly in a satellite test.
 
-[limits.1 | normal | -]
-Your forgery is good now, and the real curve lies in the band. But a good forger knows what's not in the picture. So let's ask, what have we left out?
+[diag.10 | key | labs, Module 5, "Acceptance criteria"]
+A deviation at long cluster times points to K, a parallel shift on the left points to N, and short cluster times point to the configuration of the sensor. Every remaining excursion needs a testable cause.
 
-[limits.2 | normal | -]
-The gyro was lying on a table. It didn't turn, it didn't shake, and it didn't get warm. On the drone, all three will happen. When the motors run, they shake the board. And when the drone turns quickly, other errors show up. A small error in the scale, for example, that you can only see when something turns.
+## lim | Limits of validity
 
-[limits.3 | question | -]
-So was all the work for nothing?
+[lim.1 | normal | -]
+The model is now verified for a sensor at rest, at a constant temperature. For the use in flight, you have to know what it doesn't contain.
 
-[limits.4 | normal | -]
-Not at all. You have a floor now. In flight, the gyro will never be better than on the table. If you see more noise there, you can say how much more, and you know that it comes from the flight. Without the quiet night, you couldn't separate the two.
+[lim.2 | normal | -]
+Three effects are missing. Scale factor errors and misalignment produce an error that is proportional to the rate, so they're invisible at rest. The vibration of the motors increases the noise, and it can shift the bias. And the temperature changes in flight, while it was constant in the test.
 
-[limits.5 | normal | labs, Module 5, "Model"]
-And one error was in your file from the start, and the method didn't show it to you. The fixed zero point, when you turn on the gyro. It cancels when you compare neighbours. But it's real, and it's large. For the filter, this means that it cannot begin with, the zero point is zero, and I'm sure. It has to begin with, I don't know it yet.
+[lim.3 | normal | -]
+The scale factor is easy to estimate. Assume an error of half a percent. During a slew of ninety degrees, it produces an attitude error of almost half a degree. The white noise contributes only a few hundredths of a degree in the same minute. So for an agile vehicle, the static noise parameters aren't the dominant term.
 
-[limits.6 | question | labs, Module 5, task 3]
-There's one more comparison that the lab asks for. You put your three numbers next to the numbers of the datasheet. What if they don't agree?
+[lim.4 | question | -]
+What's the value of the static model, if the conditions in flight are different?
 
-[limits.7 | normal | labs, Module 5, task 3]
-First you check the units, because that's nearly always the reason. If the units are right, then remember what a datasheet is. It describes a typical sensor, in the laboratory of the maker. Yours sits on another board, with other neighbours, and in your flat. A small difference is normal. A large one is a clue, so go and look for it. But for the filter, you take your own number. It's your gyro that will fly.
+[lim.5 | normal | -]
+It's the lower limit of the error. If the noise in flight is five times larger, you know that the additional part comes from the vehicle, and not from the sensor. That's a clear direction for the investigation, for example the damping of the board or the balance of the propellers.
 
-[limits.8 | plain | -]
-So your numbers describe a gyro that lies still. That's an honest sentence, and it belongs in your report. A model with a known edge is worth more than a model that claims to know everything.
+[lim.6 | normal | labs, Module 5, "Model"]
+One error was present from the beginning, and the method doesn't show it. The constant bias after power on cancels in the Allan variance. So it has to be treated separately, as the initial uncertainty of the bias state in the filter. For our sensor, the datasheet allows half a degree per second.
 
-## filter | What the filter takes from it
+[lim.7 | normal | labs, Module 5, task 3]
+The lab also asks for a comparison with the datasheet. If the values differ, first check the units. If the units are correct, consider the conditions. The datasheet gives a typical value for the product, measured by the manufacturer. Your value describes one device on one board.
 
-[filter.1 | normal | -]
-Now we come to the reason for all of this. Your filter in Module six. What does it want to know?
+[lim.8 | normal | -]
+For the filter, use the measured value of your device. In a flight project, a margin is added, because the sensor ages, and because the environment in orbit differs from the laboratory. The size of this margin is a decision, and it should be documented as one.
 
-[filter.2 | normal | M&C §6.3, pp. 263–264; labs, Module 5, task 7]
-For each axis, it carries two things. An angle, and the zero point of the gyro. From one step to the next, both get a bit more unsure. The angle, because the noise walks into it. And the zero point, because it takes its small random steps.
+[lim.9 | plain | -]
+A correct statement in the report is therefore, this model is valid at rest, in the temperature range of the test, and for cluster times up to one tenth of the record.
 
-[filter.3 | question | -]
-And there's a third effect, one that connects the two. Can you see it?
+## qd | Transfer to the Kalman filter
 
-[filter.4 | normal | -]
-If the zero point is wrong, then the angle gets more and more wrong, step by step. So the error of the zero point leaks into the angle. The two errors don't live apart. They belong together, and the filter has to know that. That's why this uncertainty isn't two numbers. It's a small matrix, two by two.
+[qd.1 | normal | M&C §6.3, pp. 263–264; labs, Module 5, task 7]
+The last step is the interface to the filter in Module six. For a single axis, the state has two elements, the angle and the bias. The angle is propagated with the measured rate, minus the estimated bias.
 
-[filter.5 | normal | labs, Module 5, task 7]
-You know this matrix. In the lecture, it was called Q d, the process noise for one step. And you've written a function that calculates it from the continuous noise. In the lab, you put in N and K, and your time step, and you get the matrix. The numbers from a quiet night turn into something that your filter can use.
+[qd.2 | normal | -]
+Between two steps, the uncertainty of both states increases. The white noise enters the angle, and the driving noise enters the bias. These are two sources, but the process noise matrix of the discrete model has more than two entries that aren't zero.
 
-[filter.6 | normal | labs, Module 5, task 7 and "Acceptance criteria"]
-And then the lab asks you to do it once by hand, too, with pencil and paper. The two results have to agree in the first twelve digits. That sounds pedantic. But there's a reason.
+[qd.3 | question | -]
+Why are the errors of the angle and of the bias correlated, although their noise sources are independent?
 
-[filter.7 | question | -]
-Why should you calculate something by hand, if you already have a function that works?
+[qd.4 | normal | -]
+Because the bias is integrated into the angle. If the bias changes during the step, a part of this change is already contained in the angle at the end of the step. So the same random contribution appears in both states. The matrix must contain this correlation, otherwise the filter can't estimate the bias from the angle correctly.
 
-[filter.8 | normal | -]
-Because the two ways are independent. If your function has a mistake, your pencil doesn't make the same one. When two independent ways lead to the same number, you can believe it. You've seen this idea before. In safety, we called it two walls.
+[qd.5 | normal | labs, Module 5, task 7]
+The continuous model and the step size determine this matrix completely. In Module five, you've implemented the method of Van Loan for this purpose. The inputs are the system matrix, the noise input, the densities and the step size. The output is the discrete process noise, in the lectures called Q d.
 
-[filter.9 | normal | labs, Module 5, task 7]
-At the end, you write the numbers into a small file. For each axis, the noise and the walk, with the units next to them. Nothing else. Your filter on the drone will read this file. And if you buy a new board one day, you do the quiet night again, and you only change this file.
+[qd.6 | normal | labs, Module 5, task 7 and "Acceptance criteria"]
+For the single axis, the integral can also be solved by hand. The lab requires both, and they must agree with a relative error of ten to the minus twelve. That's close to the resolution of double precision, so an approximation isn't accepted as a match.
 
-[filter.10 | key | labs, Module 5, task 7]
-N and K go through your function, and they become the process noise of the filter. You check it by hand. And you put the numbers into one small file, with their units.
+[qd.7 | question | -]
+What's the benefit of a derivation by hand, if the numerical function already exists?
 
-## recap | What stays
+[qd.8 | normal | -]
+It's an independent verification. An error in the function, for example a wrong transposition, doesn't appear in the derivation. In addition, the closed form shows how each entry depends on the step size, and this tells you which terms may be neglected on a small processor.
+
+[qd.9 | normal | labs, Module 5, task 7]
+The result is delivered as a configuration file. Per axis, it contains the parameters with their units. The filter reads this file, and the numbers aren't written into the source code. If the sensor is replaced, a new measurement updates the file, and the software remains unchanged.
+
+[qd.10 | key | labs, Module 5, task 7]
+N, K and the step size determine the discrete process noise. The matrix has correlated entries. It's verified by an independent derivation, and the parameters are transferred in a configuration file with units.
+
+## recap | Summary
 
 [recap.1 | normal | -]
-A forger who copies one picture has learned nothing. A forger who knows the painter can paint a thousand new ones. That's the difference between a file and a model.
+Let's summarise. The model consists of white noise and a bias random walk, with an optional Gauss Markov process. The parameters come from the Allan deviation of your own sensor.
 
 [recap.2 | normal | -]
-You need two bricks. Noise without a memory, and a zero point that goes for a walk. Sometimes there's a third one. The strength of the dice depends on your time step, and that's where most mistakes happen.
+The densities are independent of the step size, and the standard deviation per sample is scaled. The model is verified with twenty realisations and an envelope. Every excursion needs a cause.
 
 [recap.3 | normal | -]
-You don't compare one curve with one curve. You make twenty, and you draw a band. If the real curve leaves the band, that isn't a failure. It's a question, and you look for the answer.
+And the scope is limited to the sensor at rest. The initial bias, the scale factor, the vibration and the temperature in flight are additional items in the error budget.
 
-[recap.4 | plain | labs, Module 5]
-Now it's your turn. Take your long file, and give yourself four to six hours. Begin with the units, and write them down in a table. And save the small file with the numbers in a safe place. You'll need it very soon.
+[recap.4 | normal | -]
+This procedure isn't limited to gyroscopes. Identify the parameters from a measurement, simulate the model many times, and compare the distributions. In a satellite project, the same steps apply to a magnetometer, to a reaction wheel or to a star tracker.
 
-[recap.5 | plain | -]
-In the next video, we go back to the board. Your filter leaves the comfortable world of Python, and moves to a chip that's as big as a fingernail. Will it still give the same answers there? We'll let two twins compete against each other. See you there.
+[recap.5 | plain | labs, Module 5]
+Now it's your turn. The lab takes four to six hours. Begin with a table of the units, and complete the test with the integrated angle before you compare anything with the measurement.
+
+[recap.6 | plain | -]
+In the next video, the filter moves to the microcontroller. It covers the port from Python to C, the numerical verification against the reference, the processing time, and the measurement of the accuracy on a turntable.

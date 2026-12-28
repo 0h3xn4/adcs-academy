@@ -143,7 +143,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.spec(t, [("without power", "passive", "no power, software or attention", GOOD), ("needs attention and time", "operator", "attention and time", KEY), ("it's also the item under test", "firmware", "fast, but under test", SENSE)], -5.7, -2.4, 6.0, 1.1, 1.1, 42)
 
     def p_ind_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("Count causes", "count causes, not barriers"), ("one barrier", "same firmware: one barrier", BAD), ("Start with passive measures", "passive, then operator, then firmware", GOOD)], -4.9, 1.4, 1.3, 46)
 
     # ============================================================ 3 - battery
@@ -175,7 +175,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("operational rule", FadeIn(T("which rule follows?", 0, -.4, 48, KEY)))
 
     def p_bat_6(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("Quarantine", FadeIn(T("after an impact: quarantine", 0, 2.1, 46, KEY)))
         t.at("A swollen cell", FadeIn(self.cell((-4.6, -.3), .9, None, POWER, True)), FadeIn(T("swollen = failed", -4.4, -1.6, 36, BAD)))
         self.points(t, [("isn't charged again", "do not charge", BAD), ("isn't punctured", "do not puncture", BAD), ("isn't used for bench tests", "do not use on the bench", BAD)], -1.0, .6, 1.05, 42)
@@ -198,7 +198,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("a collection point", "collection point for batteries"), ("a damaged cell", "declare damaged cells", BAD), ("hazardous waste", "handled as hazardous waste", BAD)], -4.2, 1.0, 1.1, 44)
 
     def p_bat_11(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("The initiators", FadeIn(T("overcharge, short circuit, damage", 0, 2.1, 42, BAD)))
         self.points(t, [("the correct charger setting", "correct charger setting", GOOD), ("supervised charging", "supervised, on a fireproof surface", GOOD), ("a partial charge", "storage at a partial charge", GOOD), ("quarantine after an impact", "quarantine after an impact", GOOD)], -4.6, 1.0, 1.0, 42)
 
@@ -246,7 +246,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("everybody in the room", "everybody in the room", GOOD), ("the highest severity", "addresses the highest severity", KEY), ("helmets or safety goggles", "case report: helmet or goggles")], -4.4, 1.0, 1.15, 44)
 
     def p_prop_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.spec(t, [("On the bench", "bench", "propellers removed", GOOD), ("the vehicle is constrained", "powered test", "vehicle constrained", KEY), ("the throttle is limited", "", "throttle limited", KEY), ("eye protection", "", "eye protection", KEY)], -5.2, -.8, 5.2, 1.5, 1.05, 44)
 
     # ============================================================ 5 - kill switch
@@ -289,12 +289,12 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("can't be the protection", FadeIn(T("needs an automatic response", 0, -2.2, 42, GOOD)))
 
     def p_kill_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("removes the energy", "removes the energy, the vehicle falls", BAD), ("at the start of every session", "tested in every session", GOOD), ("assigned to one person", "assigned to one person", GOOD), ("it's too slow", "too slow for the attitude loop", KEY)], -4.8, 1.5, 1.1, 44)
 
     # ============================================================ 6 - failure detection and response
     def p_fdir_1(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("automatic response", FadeIn(T("failsafe (drone)", -3.3, 2.0, 40, KEY)))
         t.at("failure detection, isolation", FadeIn(T("FDIR (spacecraft)", 3.3, 2.0, 40, SENSE)))
         self.flow(t, [("a trigger that can", "trigger", BAD), ("a defined response", "response", GOOD)], 0, -4.4, 4.4, 1.5, 1.8, 48)
@@ -341,7 +341,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("record the motor commands", FadeIn(T("record and compare with the expected response", 0, -2.2, 40, GOOD)))
 
     def p_fdir_10(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("a trigger, a threshold", "trigger, threshold, time, response"), ("depends on the mode", "safe state depends on the mode"), ("Loss of control", "control lost: motors off", BAD), ("a controlled descent", "other faults: controlled descent", GOOD)], -5.0, 1.6, 1.1, 44)
 
     # ============================================================ 7 - test area
@@ -392,7 +392,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("no usable result", FadeIn(T("no usable result", 0, -1.2, 44, BAD)))
 
     def p_area_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("A clear area", "clear area, 3 m × 3 m", GOOD), ("a tether that is shorter", "tether shorter than every distance", GOOD), ("a light and textured floor", "light and textured floor", GOOD), ("one change per flight", "one change per flight", GOOD)], -4.8, 1.5, 1.1, 44)
 
     # ============================================================ 8 - legal framework
@@ -426,7 +426,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.spec(t, [("The Estonian authority", "Estonia", "outside the EU drone rules", GOOD), ("For Germany", "Germany", "open, not verified", BAD)], -4.8, -1.4, 5.4, .9, 1.3, 46)
 
     def p_law_8(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("Liability insurance", "insurance: no lower mass limit", BAD), ("Registration starts", "registration: 250 g or personal data"), ("read the official pages", "read the official pages again", GOOD)], -5.0, 1.3, 1.3, 46)
 
     # ============================================================ 9 - procedure
@@ -470,22 +470,22 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("the step is unnecessary", "remove the step"), ("the procedure isn't followed", "or enforce the procedure")], -3.2, -.8, 1.05, 42)
 
     def p_proc_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("Inspection", "inspection"), ("function test", "function test, no propellers"), ("propeller check", "propeller check"), ("prediction, flight", "prediction, flight"), ("battery disconnected", "battery off, log saved", GOOD)], -4.0, 1.9, .95, 42)
         t.at("Any deviation", FadeIn(T("any deviation stops the session", 0, -2.75, 38, BAD)))
 
     # ============================================================ 10 - summary
     def p_recap_1(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("cuts, eye injuries", FadeIn(T("cuts, eye injuries, battery fire", 0, 2.1, 42, BAD)))
         t.at("different causes of failure", FadeIn(self.layers(3, .1, h=2.4)))
 
     def p_recap_2(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.spec(t, [("the charger setting", "battery", "setting, supervision, quarantine", BAD), ("removed on the bench", "bench", "propellers removed", GOOD), ("the vehicle is constrained", "with propellers", "constrained, eye protection", KEY)], -5.8, -1.7, 6.0, 1.3, 1.2, 42)
 
     def p_recap_3(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.spec(t, [("The kill switch", "kill switch", "falls, tested every session", BAD), ("Failsafes handle", "failsafes", "faster than the operator", KEY), ("depends on the mode", "response", "depends on the mode", KEY)], -5.4, -1.6, 5.6, 1.3, 1.2, 44)
 
     def p_recap_4(self, t):
@@ -493,6 +493,6 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("the severity", "severity"), ("the barriers", "barriers"), ("the common causes", "common causes", BAD), ("the test that proves", "test that proves each barrier", GOOD)], -3.6, 1.2, 1.05, 44)
 
     def p_recap_5(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("the inertial measurement unit", FadeIn(T("next: IMU bring-up", 0, 1.9, 50, KEY)))
         self.points(t, [("the serial interface", "serial interface", SENSE), ("the data ready interrupt", "data ready interrupt", SENSE), ("the time stamps", "time stamps", SENSE)], -3.0, .5, 1.1, 44)

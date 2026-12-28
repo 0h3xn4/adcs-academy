@@ -196,7 +196,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("the right rotor angle", FadeIn(T("3 phases, switched at the right rotor angle", 1.0, -1.4, 36, GREY_A)))
 
     def p_esc_2(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         a = self.block("your firmware", (-3.4, .6), KEY, 4.2, 1.6, 42)
         t.at("the one place", FadeIn(a))
         t.at("keeps the software", FadeIn(self.block("stock ESC firmware", (3.4, .6), GREY_B, 4.6, 1.6, 40)))
@@ -243,7 +243,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("log the battery voltage", FadeIn(T("measure it, and log the voltage", 1.9, -1.6, 38, KEY)))
 
     def p_esc_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("sixteen bit frame", "16-bit frame with a checksum"), ("Zero means disarmed", "0 = disarmed", BAD), ("not a thrust", "command is not thrust: measure the mapping")], -5.4, 1.4, 1.3, 46)
 
     # ============================================================ 5 - motors, propellers and battery
@@ -293,7 +293,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("the integrator", FadeIn(T("the integrator compensates the offset", 0, -2.2, 38, GOOD)))
 
     def p_prop_9(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("Match the K V", "KV matches the number of cells"), ("measure thrust", "thrust: measured, not assumed"), ("fix the battery", "battery in a reproducible position"), ("Voltage and centre of mass", "voltage and centre of mass: in the plant model", GOOD)], -5.6, 1.8, 1.15, 44)
 
     # ============================================================ 6 - additional sensors
@@ -320,7 +320,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("partly cancel", FadeIn(T("supply and return close together: partial cancellation", 0, -2.0, 38, GOOD)))
 
     def p_sens_5(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         g, P = self.chart((-6.1, -2.2), 5.2, 3.8, (0, 4), (0, 1.1), "distance", "dipole field")
         x = np.linspace(.98, 4, 60)
         t.at("a magnetic dipole", FadeIn(g), Create(self.curve(P, x, x ** -3., BAD)), rt=1.0)
@@ -355,7 +355,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.spec(t, [("sixty lux", "illumination", "> 60 lux", KEY), ("two centimetres", "lens to ground at take-off", "> 2 cm", KEY)], -5.2, 1.6, 5.6, .9, 1.2, 44)
 
     def p_sens_11(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.spec(t, [("The magnetometer", "magnetometer", "heading: layout and calibration", SENSE), ("The range sensor", "range", "height", BAD), ("optical flow", "range + gyroscope + flow", "horizontal velocity", GOOD)], -6.0, -.4, 6.3, 1.4, 1.2, 38)
 
     # ============================================================ 7 - radio link and kill switch
@@ -401,22 +401,22 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         return VGroup(T(str(k), -5.7, 2.2, 56, KEY, weight="BOLD"), txt(s, 42).move_to([-5.0, 2.2, 0], aligned_edge=LEFT))
 
     def p_buy_2(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("the variant of the flight", FadeIn(self.check_(1, "flight controller variant")))
         self.spec(t, [("four two six eight eight", "ICM-42688", "required", GOOD), ("six thousand", "MPU-6000", "older variant", BAD), ("the version with the receiver", "receiver", "included", GOOD)], -5.0, .4, 5.0, .9, 1.05, 42)
 
     def p_buy_3(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("Second", FadeIn(self.check_(2, "propulsion")))
         self.spec(t, [("The K V", "KV", "suited to one cell", GOOD), ("the bore", "propeller bore", "1.5 mm, as the shaft", GOOD)], -5.0, .2, 5.4, .7, 1.1, 42)
 
     def p_buy_4(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("Third", FadeIn(self.check_(3, "supply of the sensor module")))
         self.spec(t, [("four point five", "module", "4.5 to 5.5 V", KEY), ("A single cell", "one cell", "less over most of the discharge", BAD), ("the regulated five volt", "supply", "regulated 5 V output", GOOD)], -5.0, -1.2, 5.8, .9, 1.05, 42)
 
     def p_buy_5(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("Fourth", FadeIn(self.check_(4, "radio domain: EU-LBT on both sides")))
         t.at("And fifth", FadeIn(self.check_(5, "charger").shift(1.6 * DOWN)))
         self.spec(t, [("four point three five", "high voltage LiPo", "4.35 V", KEY), ("instead of four point two", "standard LiPo", "4.20 V", GREY_A)], -5.0, 1.6, 4.6, -.7, 1.0, 42)
@@ -429,7 +429,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.show([FadeIn(T("order everything at the beginning?", 0, .5, 48, KEY))], rt=.3)
 
     def p_buy_8(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.spec(t, [("Modules three to five", "Modules 3 to 5", "flight controller, USB cable"), ("The magnetometer follows", "Module 6", "magnetometer"), ("the propulsion", "Module 7", "propulsion, radio, test stands"), ("in Module nine", "Module 9", "range and flow module")], -5.8, -1.6, 6.1, 1.9, .95, 40)
         t.at("end of life", FadeIn(self.tag("end of life: buy early", (0, -2.4), BAD, 40)))
 
@@ -445,13 +445,13 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         t.at("a few additional degrees", FadeIn(T("each stage releases a few degrees of freedom", 0, -1.7, 40, KEY)))
 
     def p_plan_2(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("Stage one is the bench", FadeIn(self.whoop((-4.5, -.3), .7, props=False, load=False)), FadeIn(self.desk(-.8, -6.0, -3.0)), FadeIn(T("1  bench", -4.5, 1.9, 38, KEY)), FadeIn(T("no propellers, USB", -4.5, -2.2, 32)))
         t.at("Stage two", FadeIn(self.hinge((0, .2), 0, .7)), FadeIn(T("2  hinge", 0, 1.9, 38, KEY)), FadeIn(T("1 rotation", 0, -2.2, 34)))
         t.at("Stage three", FadeIn(self.ballstand((4.5, -.1), 8, .7)), FadeIn(T("3  ball joint", 4.5, 1.9, 38, KEY)), FadeIn(T("3 rotations", 4.5, -2.2, 34)))
 
     def p_plan_3(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("Stage four", FadeIn(self.floor(-1.4, -6.0, -.8)), FadeIn(self.tether((-3.4, .5), -1.4, 0, .75, .2)), FadeIn(T("4  tethered hover", -3.4, 1.9, 38, KEY)), FadeIn(T("6 DOF, limited range", -3.4, -2.2, 34)))
         t.at("Stage five", FadeIn(self.floor(-1.4, .8, 6.0)), FadeIn(self.whoop((3.4, .5), .75)), FadeIn(T("5  free flight", 3.4, 1.9, 38, KEY)))
         t.at("acceptance criteria", FadeIn(T("only after acceptance", 3.4, -2.2, 34, GOOD)))
@@ -476,7 +476,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     # ============================================================ 10 - summary
     def p_recap_1(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.flow(t, [("a chain of sensors", "sensors", SENSE), ("one microcontroller", "MCU", KEY), ("speed controllers", "ESC", POWER), ("four motors", "motors", POWER)], .9, h=1.2, size=38)
         t.at("one kilohertz", FadeIn(T("1 kHz", -5.0, -.4, 40, SENSE)))
         t.at("The total delay", FadeIn(T("total delay limits the bandwidth", 0, -1.6, 44, BAD)))
@@ -486,7 +486,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("Single precision arithmetic", "single precision", BAD), ("a bias that drifts", "bias drift with temperature", BAD), ("thrust that depends", "thrust depends on battery voltage", BAD), ("a magnetometer close", "magnetometer close to currents", BAD)], -4.9, 1.2, 1.05, 42)
 
     def p_recap_3(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         self.points(t, [("Range, flow and gyroscope", "range + flow + gyroscope: velocity", SENSE), ("The remote control", "remote control: safety component", BAD), ("the test sequence", "test sequence: one stage after the other", GOOD)], -5.2, 1.4, 1.3, 44)
 
     def p_recap_4(self, t):
@@ -494,6 +494,6 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         self.points(t, [("its interface", "interface"), ("its supply voltage", "supply voltage"), ("its rate", "rate"), ("the failure", "failure if missing or wrong")], -3.6, 1.2, 1.0, 44)
 
     def p_recap_5(self, t):
-        self.show([], rt=.1)
+        self.top("key points")
         t.at("the safety concept", FadeIn(T("next: safety concept", 0, 1.9, 50, KEY)))
         self.points(t, [("the hazards", "hazards: propellers, lithium batteries", BAD), ("the inhibits", "inhibits and failsafes", GOOD), ("the legal framework", "legal framework in Germany")], -4.4, .6, 1.1, 42)

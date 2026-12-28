@@ -1,273 +1,253 @@
-# h01.L4 Three quiet hours
+# h01.L4 IMU logging and Allan deviation
 
-## open | A balloon with a telescope
+## open | Scope of the lab
 
-[open.1 | normal | Nirmal et al. 2016, §1, p. 1]
-In India, a group of astronomers sends balloons into the sky. Below the balloon hangs a small box with an instrument. It looks at the stars from high above the clouds. And that's a cheap way to do it, much cheaper than a satellite.
+[open.1 | normal | labs, Module 4, "Why this lab"]
+This video accompanies the drone lab in Module four. The task is to characterise the noise of your gyroscope. You record the output of the sensor at rest for one to three hours, and you determine its noise parameters from this log with the Allan deviation.
 
-[open.2 | normal | Nirmal et al. 2016, §1, p. 1]
-But the box swings and turns. To point the instrument, they have to know which way it looks. For that, they have a tiny motion sensor that weighs a few grams. The flight takes three to four hours. And in all that time, the sensor makes small errors, and they add up.
+[open.2 | normal | labs, Module 4, "Why this lab"]
+The result is used directly. The attitude filter of Module six needs two numbers per axis. The density of the white noise, and the strength of the bias drift. A datasheet gives typical values for the first one, and often nothing for the second one.
 
-[open.3 | question | -]
-So what would you do before such a flight? You cannot repair anything up there.
+[open.3 | normal | - | pause]
+The video first defines the Allan variance and explains why it's used instead of the standard deviation. Then it covers the noise processes, the extraction of the parameters, the validation of the software, the setup of the measurement, typical artefacts, and the confidence of the result.
 
-[open.4 | normal | Nirmal et al. 2016, §§3.2 and 3.4, pp. 3–5 | pause]
-They put the sensor on a heavy, quiet table. They let it do nothing, and they wrote down what it said. And then they used a method that can take the errors apart, one by one. That's exactly what you do in this lab.
+[open.4 | normal | Nirmal et al. 2016, §§1 and 3.2, pp. 1–4]
+The method is the usual one for inertial sensors in small payloads. A published example is the attitude sensor of a balloon-borne telescope payload, with flights of three to four hours. The authors placed the unit on an optical table, recorded it at rest, and identified the noise from the slope of the Allan deviation.
 
-[open.5 | normal | labs, Module 4, "Why this lab"]
-This is the second drone lab, and it belongs to Module four. You already have the line from the sensor to the file. Now you let it run for three hours. The board does nothing, and you do nothing. But afterwards, you know your gyro better than its maker does.
+[open.5 | key | labs, Module 4, "Acceptance criteria"]
+After this video, you can explain what the Allan deviation measures. You can assign the slopes of the curve to noise processes, and convert the parameters into datasheet units. You can plan a static measurement. And you can state how reliable each part of the curve is.
 
-[open.6 | normal | labs, Module 4, "Why this lab" | pause]
-Why do you need that? In Module six, you'll write a filter, and this filter will ask you two questions about your gyro. How much does it tremble? And how fast does its zero point wander? If you guess, the filter believes your guess. So it's better to measure.
+## def | Why the standard deviation isn't enough
 
-[open.7 | key | labs, Module 4, "Acceptance criteria"]
-By the end, you'll know how to take a log that you can trust. You'll understand a curve that's called the Allan deviation, and why it looks like a valley. And you'll know what can fool you when you read it.
+[def.1 | normal | -]
+Let's begin with the obvious approach. The sensor is at rest, so you compute the mean and the standard deviation of the log. For white noise, this is a complete description. For a real gyroscope, it isn't.
 
-## mix | Two errors in one line
+[def.2 | normal | -]
+The reason is the drift. The bias changes slowly, so the mean of the first hour differs from the mean of the second one. The standard deviation then depends on the length of the log. A longer measurement gives a larger number, and it converges to nothing. It's not a property of the sensor.
 
-[mix.1 | normal | -]
-In the last video, we saw the two errors of a gyro that lies still. It trembles. And the middle of the trembling isn't zero, and it wanders slowly.
+[def.3 | normal | Malkin 2016, abstract and §1, pp. 1–2]
+The same problem was known from atomic frequency standards. In nineteen sixty six, David Allan proposed a different statistic for them. It doesn't compare the samples with the mean of the whole record. It compares averages over neighbouring intervals.
 
-[mix.2 | normal | -]
-Think of a person with a dog on a long leash. The person walks slowly through a park, a bit to the left, a bit to the right. The dog runs around like crazy. And now it's night, and the dog wears a small light. You see only the light. That's your gyro.
+[def.4 | normal | labs, Module 4, "Background"; Malkin 2016, Eq. (6)]
+The definition has three steps. Divide the record into clusters of the duration tau. Average the angular rate in each cluster. Then take the differences between consecutive averages, square them, and compute half of their mean. This is the Allan variance for this tau, and its square root is the Allan deviation.
 
-[mix.3 | question | -]
-You'd like to know two things. How wild is the dog? And how fast does the person walk? But you see only one light. How can you separate the two?
+[def.5 | question | -]
+Where does the factor of one half come from?
 
-[mix.4 | normal | -]
-Here's the idea. If you look only for one second, the person has hardly moved. All that you see is the dog. If you look at the average place of the light over ten minutes, the dog has cancelled itself, because it runs in all directions. What's left is the person.
+[def.6 | normal | -]
+From the difference of two values. If two averages are independent and have the same variance, the variance of their difference is twice as large. The factor of one half corrects this. So for white noise, the Allan deviation equals the ordinary standard deviation of the cluster average.
 
-[mix.5 | normal | -]
-So you don't look at the data once. You look at it again and again, each time through a window of a different width. Short windows show you the noise. Long windows show you the wandering. The whole method is only that, done carefully.
+[def.7 | normal | labs, Module 5, "Model"]
+The difference has a second effect. A constant bias is contained in both averages, so it cancels. The Allan deviation says nothing about the initial bias of the sensor. That has to be specified separately, and the filter has to estimate it.
 
-[mix.6 | question | -]
-Couldn't we simply take the standard deviation of the whole file? That's one number, and every program can do it.
+[def.8 | normal | -]
+Now repeat the calculation for many values of tau, from one sampling interval up to a fraction of the record. The result is a curve, and it's plotted with logarithmic axes. Each point answers one question. If I average the output over the time tau, how much does the result change from one interval to the next?
 
-[mix.7 | normal | -]
-You could, but it tells you nothing about the time. The dog and the walker are in one pot. And there's something worse. If the person walks on and on, the number keeps growing with the length of your file. You measure for one hour, or for three, and you get two different answers for the same gyro.
+[def.9 | key | labs, Module 4, "Background"; Malkin 2016, Eq. (6)]
+The Allan variance is half the mean squared difference of consecutive cluster averages. It converges in the presence of a drift, a constant bias cancels, and as a function of tau, it separates processes with different time scales.
 
-[mix.8 | key | -]
-A gyro has a fast error and a slow error. You separate them by the time over which you take the average. One single number for the whole file cannot do that.
+## proc | Noise processes and slopes
 
-## allan | Ask the neighbour
+[proc.1 | normal | labs, Module 4, "Background"]
+Each noise process has a characteristic slope in this diagram. Three of them matter for the lab.
 
-[allan.1 | normal | Malkin 2016, abstract and §1, pp. 1–2]
-The method has a name, the Allan variance. It's about sixty years old, and it wasn't made for gyros at all. It was made for clocks, for the very best clocks that people can build. And it was David Allan who had the idea.
+[proc.2 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
+The first one is white noise of the angular rate. The samples are independent, so the average improves with the square root of the number of samples. The Allan deviation is the noise density, divided by the square root of tau. With logarithmic axes, that's a straight line with a slope of minus one half.
 
-[allan.2 | normal | -]
-A clock that wanders, and a gyro that wanders, are the same problem. You cannot compare it with the truth, because nothing in your room is better. So Allan compares it with itself. How different is it from what it was a moment ago?
+[proc.3 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
+Here's an example with the datasheet value of our sensor. The noise density is two point eight thousandths of a degree per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so about a quarter of a thousandth of a degree per second.
 
-[allan.3 | normal | labs, Module 4, "Background"; Malkin 2016, Eq. (6)]
-Let's do it step by step. Choose a window, for example ten seconds. Cut the file into pieces of ten seconds. Take the average of each piece. Now you have a list of averages, one after the other.
+[proc.4 | question | -]
+What would this mean for a sensor that has white noise only?
 
-[allan.4 | normal | labs, Module 4, "Background"; Malkin 2016, Eq. (6)]
-Then take each average, and the one next to it. Subtract the two, and square the result. Do that for all the neighbours, and take the mean of all these squares. And then divide it by two. That's the Allan variance for ten seconds. The root of it is the Allan deviation.
+[proc.5 | normal | -]
+You could reach any accuracy by averaging long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the quantity that you're averaging has changed in the meantime.
 
-[allan.5 | question | -]
-Why do we divide by two? It looks a bit like magic.
+[proc.6 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
+This is the second process, the rate random walk. The bias is the sum of many small random steps. The longer two clusters are, the further apart are their averages. The Allan deviation increases with the square root of tau, so the slope is plus one half.
 
-[allan.6 | normal | -]
-It isn't. When you subtract two numbers that both tremble, then the trembling of both is in the result. So the variance of the difference is twice as large as the variance of one. The two takes this back. For pure noise, you get exactly what you'd expect for one single average.
+[proc.7 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16); Greenhall 1987, Table 2]
+Between the two, the curve has a minimum. In many sensors, it's not a sharp transition but a flat region with a slope of zero. This is called the bias instability. It's caused by flicker noise in the electronics, whose power density is proportional to one over the frequency.
 
-[allan.7 | normal | -]
-And here's why neighbours are such a good idea. The person with the dog may walk right through the whole park in three hours. But from one ten second window to the next, there are only a few steps. So the difference stays small, no matter how long your file is.
+[proc.8 | normal | -]
+The variances of independent processes add up. So the measured curve is the root of the sum of the squares, and in each range of tau, one process dominates. This makes it possible to read several parameters from a single measurement.
 
-[allan.8 | normal | labs, Module 5, "Model"]
-There's one more gift. The gyro has a fixed error that's there from the moment when you turn it on. Both neighbours have it. So when you subtract them, it's gone. The method doesn't see it at all. It only looks at what changes.
+[proc.9 | normal | -]
+The minimum has a direct meaning for the design. In our simulated example, it lies at about four minutes, with three ten thousandths of a degree per second. If you determine the bias of this gyroscope at rest, an average over four minutes is the best that you can do. A longer one makes the estimate worse.
 
-[allan.9 | plain | -]
-So the Allan deviation asks one simple question. If I average for this long, how much do two neighbours still disagree?
+[proc.10 | key | labs, Module 4, "Background"]
+White noise has a slope of minus one half, bias instability a slope of zero, and rate random walk a slope of plus one half. The minimum is the best bias estimate that averaging can provide.
 
-## valley | Down the hill, and up again
+## read | Extraction of the parameters
 
-[valley.1 | normal | -]
-You've done it for ten seconds. Now you do the same for one second, for a hundred, and for a thousand. For each window, you get one number. Then you draw these numbers in a picture. To the right, the length of the window. Upwards, the disagreement. And both axes count in powers of ten.
-
-[valley.2 | normal | -]
-Let's make one together. The computer plays a gyro for us, with the noise from the datasheet of our sensor, and with a slow wandering that I've made up. The file is three hours long.
-
-[valley.3 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
-At one second, the neighbours disagree by zero point zero zero two eight degrees per second. That's the number from the datasheet. With a window of a hundred seconds, it's about ten times less.
-
-[valley.4 | question | -]
-A window that's a hundred times longer, and the error is only ten times smaller. Do you remember why?
-
-[valley.5 | normal | -]
-You know that from Module five, or you'll meet it there very soon. If you average pure noise, the error shrinks with the square root of the number of samples. The root of a hundred is ten. So on this kind of paper, the curve is a straight line that goes down, and its slope is minus one half.
-
-[valley.6 | normal | Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
-And then, the line stops falling. It bends, it gets flat, and it goes up again. Why? Because now the window is so long that the person has moved from one window to the next. More averaging doesn't help any more. It makes it worse, because the thing that you average is itself on the move.
-
-[valley.7 | normal | Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
-On the way up, the slope is plus one half. That's the sign of a zero point that takes a small random step again and again. So the picture looks like a valley. On the left side lives the noise. On the right side lives the wandering.
-
-[valley.8 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16)]
-And the bottom of the valley is the best that this gyro can do. If you average for a shorter time, there's too much noise. If you average longer, it wanders away. Often the bottom is wide and flat. That's called the bias instability.
-
-[valley.9 | question | -]
-Here's a practical question. In our example, the bottom is at about four minutes. You want to measure the zero point of your gyro before each flight. How long do you leave the drone on the floor?
-
-[valley.10 | normal | -]
-About as long as the bottom of the valley says, and not longer. After ten seconds, you still have a lot of noise. But if you wait for half an hour, it doesn't get better. In real life, you'll probably take less than four minutes, because you want to fly. But now you know what this costs you.
-
-[valley.11 | key | labs, Module 4, "Background"]
-Noise goes down with a slope of minus one half. The wandering goes up with plus one half. And the flat bottom in between is the best that you can get from averaging.
-
-## read | Three numbers from one curve
-
-[read.1 | normal | labs, Module 4, "Background"]
-From this valley, you read three numbers, one for each part. The first one is called N, and it's the strength of the noise. It has a strange name, too. The angle random walk.
+[read.1 | normal | labs, Module 4, "Background" and task 7]
+We come to the parameters. The first one is the angle random walk, with the symbol N. You fit a line with a slope of exactly minus one half, only in the range where the curve really has this slope. The value of this line at one second is N.
 
 [read.2 | normal | labs, Module 4, "Background" and task 7]
-You put a straight line on the left side of the valley, with a slope of exactly minus one half. You don't fit the slope. You only shift the line until it lies on the curve. And then you read its height at one second.
+The rate random walk, with the symbol K, is determined in the same way on the right side. The line has a slope of exactly plus one half, and it's evaluated at three seconds.
 
-[read.3 | normal | labs, Module 4, "Background" and task 7]
-The second number is K, the strength of the wandering. It's called the rate random walk. You do the same on the right side, with a slope of plus one half. But this time, you read the line at three seconds.
+[read.3 | question | labs, Module 4, "Review"]
+Why one second for the first parameter, and three seconds for the second one?
 
-[read.4 | question | labs, Module 4, "Review"]
-At one second for the first one, and at three seconds for the second one. Isn't that odd?
+[read.4 | normal | labs, Module 4, "Background" and "Review"]
+The lab asks you to explain this, so the answer stays open here. You need nothing more than the two equations of the lines. Note that the three seconds are far outside of the range in which the line was fitted. It's an extrapolation, and not a point of the measured curve.
 
-[read.5 | normal | labs, Module 4, "Background" and "Review"]
-It is, and you'll have to explain it in your review. So I'll only say where the answer is hiding. Look at the two formulas in the table of the lab. Then ask for each of them, at which time does everything except the letter disappear?
+[read.5 | normal | -]
+That's why the slope is prescribed and not fitted. If you let the slope vary, a small error in it is multiplied by the distance of the extrapolation. The range of the fit may lie at one thousand seconds. An error of five hundredths in the slope then changes K by about a third.
 
 [read.6 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16)]
-But there's one thing that you should notice. At three seconds, the real curve is nowhere near this line. There, the curve is still on the left side, deep in the noise. You read the line, and not the curve. You make the line longer, far beyond the place where you've found it.
+The third parameter is the bias instability, with the symbol B. It's the minimum of the curve, divided by zero point six six four. This factor follows from the theory of flicker noise. It's valid if the curve has a flat region. If the minimum is only the intersection of the two other lines, B isn't identified by the measurement.
 
-[read.7 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16)]
-The third number is B, for the flat bottom. You take the lowest value, and divide it by zero point six six four. That number comes from the mathematics of this kind of noise, and you don't have to learn it by heart.
+[read.7 | normal | labs, Module 4, "Rules" and "Background"]
+Now the units, which cause most of the mistakes. The calculation uses SI units. Datasheets use degrees, and frequently hours. The angle random walk is given in degrees per square root hour, and the bias instability in degrees per hour.
 
-[read.8 | normal | labs, Module 4, "Rules" and "Background"]
-Now the units, and here you have to be awake. The computer wants radians and seconds. The datasheet speaks in degrees, and sometimes in hours. For N, there's even a square root of the time in the unit. This is where most of the mistakes in this lab are made.
+[read.8 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
+An example for the conversion. One hour has three thousand six hundred seconds, and the square root is sixty. So two point eight thousandths of a degree per second per square root hertz correspond to zero point one seven degrees per square root hour.
 
-[read.9 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
-So let's do it once. The datasheet of our gyro says, two point eight thousandths of a degree per second, per root hertz. We want degrees per root of an hour. The root of three thousand six hundred seconds is sixty. So we multiply by sixty, and we get about zero point one seven.
+[read.9 | normal | -]
+The second form has a useful interpretation. If you integrate the white noise for one hour, the standard deviation of the angle is zero point one seven degrees. It increases with the square root of the time. After ten minutes, it's seven hundredths of a degree.
 
-[read.10 | plain | -]
-And that's a number that you can feel. If you only add up this noise for one hour, your angle is typically wrong by zero point one seven degrees. That's surprisingly little. And that's how you find out that the noise isn't your biggest problem. The zero point is.
+[read.10 | normal | -]
+On a satellite, this is the attitude error during an outage of the star tracker, as far as the white noise is concerned. For this gyroscope and ten minutes, it's four minutes of arc. The error of the bias comes in addition, and it's usually larger. This separation tells you which parameter limits the design.
 
 [read.11 | key | labs, Module 4, "Background"]
-N from the left side, K from the right side, and B from the bottom. You read the fitted line, and not the curve. And you write the unit next to each number.
+Fit lines with a prescribed slope in the range where they're valid. Read N at one second, and K at three seconds. Take B from a flat minimum. And give each value in SI units and in datasheet units.
 
-## first | Test the ruler first
+## val | Validation of the software
 
-[first.1 | normal | labs, Module 4, task 1]
-So you write a small function that makes this curve. And before you give it your precious data, the lab asks you for something else. Test the function first.
+[val.1 | normal | labs, Module 4, task 1]
+The lab requires your own implementation of the Allan deviation. Before it processes any measurement, it has to be validated. With real data, you don't know the correct result. With synthetic data, you do.
 
-[first.2 | question | -]
-How can you test it, if nobody knows the right answer for your gyro?
+[val.2 | normal | labs, Module 4, task 1]
+Two test signals are required. The first one is white noise with a known standard deviation. The second one is a random walk with a known variance of its increments. Both have the length and the sampling rate of the planned measurement.
 
-[first.3 | normal | labs, Module 4, task 1]
-You use a gyro for which you do know it. One that you've invented. You let the computer make pure noise, with a strength that you've chosen. Then your function has to give you back this strength, and a slope of minus one half. Then you do it with a pure random walk. The slope has to be plus one half, and K has to come back.
+[val.3 | normal | labs, Module 4, "Acceptance criteria"]
+The acceptance criteria are quantitative. The fitted slope must agree with the theory within five hundredths, and the recovered parameters within five percent.
 
-[first.4 | normal | -]
-It's like a kitchen scale. Before you weigh the flour, you put a bag of sugar on it, and you know that it's one kilo. If the scale says one kilo and three hundred grams, you're glad that you've checked it before the cake.
+[val.4 | question | -]
+Suppose that the slope is correct, and the parameter isn't. What does that suggest?
 
-[first.5 | normal | labs, Module 4, "Acceptance criteria"]
-The lab allows an error of five percent. And use the same length and the same rate as in your real file. Then you see at the same time how well the method can work in the best case. If K comes out badly even here, your file is too short. And it isn't the fault of your gyro.
+[val.5 | normal | -]
+Probably an error in the scaling. For example a forgotten factor of one half, a confusion of variance and standard deviation, or a wrong relation between the density and the standard deviation of one sample. Such an error only shifts the curve. That's why the slope alone isn't sufficient as a criterion.
 
-[first.6 | normal | labs, Module 4, "Rules"]
-There are finished libraries that can do all of this in one line. You may use one, but only at the end, to compare. If you take it from the start, you'll have a curve, and you won't know what it means. The curve isn't what you're here for.
+[val.6 | normal | labs, Module 4, "Rules"]
+Established libraries for this calculation exist. The lab allows them as an independent cross-check, but not as a replacement. Two independent implementations that agree on the same data are strong evidence.
 
-[first.7 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, Eq. (4)]
-And there's one refinement. We've cut the file into pieces, one next to the other. But you can also start a new piece at every single sample. Then the pieces overlap, like tiles on a roof. You use the same data more often, and the curve gets calmer, above all for the long windows. The lab asks for this version. What exactly you gain is a question for your review.
+[val.7 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, Eq. (4)]
+The lab uses the version with overlapping clusters. The clusters start at every sample, and not only at the end of the previous one. Consider what this changes, and what it doesn't change. This is one of the questions in the review.
 
-[first.8 | key | labs, Module 4, task 1]
-Test the ruler with something that you know. First pure noise, then a pure random walk. And only then your own gyro.
+[val.8 | normal | -]
+One practical note on the implementation. Three hours at one kilohertz are ten point eight million samples per axis. If you average each cluster separately, the calculation takes very long. The averages can be computed from the integrated signal, so from the angle. Then each average needs only two values.
 
-## setup | How to do nothing properly
+[val.9 | key | labs, Module 4, task 1 and "Acceptance criteria"]
+Validate the function with white noise and with a random walk of known strength. Check the slope and the magnitude. Keep these tests in the repository, so that they run again after every change.
+
+## setup | Design of the measurement
 
 [setup.1 | normal | labs, Module 4, task 2]
-Now to the real log. Three hours of nothing. That's harder than it sounds, because your home isn't quiet. The washing machine starts. Somebody closes a door. A truck goes by. The gyro feels it all.
+The measurement itself is simple, but it takes hours, and a mistake costs the complete run. So it deserves a short plan. The board lies on a heavy surface without vibration, away from fans, doors and foot traffic.
 
 [setup.2 | normal | labs, Module 4, task 2 and "Safety"]
-So put the board on something heavy, on the floor, or on a stone plate. Not next to a fan, and not in the sun. The night is a good time. And because nobody watches it, there's no battery. Only the cable, and nothing near it that can burn.
+The supply is U S B only. A lithium battery must never remain connected without supervision, and this log runs unattended. Place the board on a surface that doesn't burn, and don't cover it.
 
 [setup.3 | normal | labs, Module 4, task 3]
-And then you wait. For fifteen minutes, you don't record anything. You let the board warm up.
+After power on, wait for at least fifteen minutes before the log starts. The board heats itself, and the bias depends on the temperature.
 
 [setup.4 | question | -]
-Why is that necessary? The board doesn't get hot. You can hardly feel it.
+How large is this effect, compared with the noise that we want to measure?
 
 [setup.5 | normal | ICM-42688-P datasheet, DS-000347, comparison table]
-But the gyro feels it. Its zero point moves with the temperature. For our sensor, the maker names about five thousandths of a degree per second, for each degree of temperature. If the chip warms up by ten degrees, the zero point moves by zero point zero five.
+The datasheet gives a typical value of about five thousandths of a degree per second per kelvin. If the board warms up by ten kelvin, the bias changes by five hundredths of a degree per second. The minimum of our example curve is more than one hundred times smaller. So without the warm-up, you measure the temperature, and not the noise.
 
-[setup.6 | normal | -]
-Is that much? The bottom of our valley was at about zero point zero zero zero three. So these ten degrees move the zero point by more than a hundred times the thing that you want to measure. You wouldn't see your gyro. You'd see your heating.
+[setup.6 | normal | labs, Module 4, tasks 2 and 3; ICM-42688-P datasheet, DS-000347, §3.3.2, Table 4]
+For this reason, record the temperature together with the rates. The sensor has a thermometer on the chip. With this channel, you can decide later whether a slow change has a thermal cause. Without it, you can only guess.
 
-[setup.7 | normal | labs, Module 4, tasks 2 and 3; ICM-42688-P datasheet, DS-000347, §3.3.2, Table 4]
-That's why you also write down the temperature. The sensor has a small thermometer inside, so it costs you nothing. When the line of the temperature is flat, you can begin. And afterwards, you can look if it really stayed flat.
+[setup.7 | normal | labs, Module 4, task 4]
+The duration follows from the parameter that you want to identify. For the white noise, minutes are sufficient. The rate random walk appears only at long cluster times. The lab requires one hour, and it recommends three.
 
-[setup.8 | normal | labs, Module 4, tasks 4 and 5]
-Then you start the log, and you leave the room. Three hours at one thousand per second, that's almost eleven million samples. And when you come back, the first thing that you look at isn't the beautiful curve. It's the counter. Were any samples lost? When, and how many?
+[setup.8 | normal | labs, Module 4, task 5 and "Acceptance criteria"]
+After the log, check the data before the analysis. Count the missing sequence numbers. At most one sample in one thousand may be lost, and each gap is listed with its time. Don't interpolate across a gap without a note.
 
-[setup.9 | key | labs, Module 4, tasks 2 to 5]
-A heavy place, no sun, no fan, no battery. Fifteen minutes to warm up. Write down the temperature. And check the counter before you calculate anything.
+[setup.9 | normal | -]
+Professional test campaigns use the same elements. A thermal chamber replaces the warm-up, and a seismic block the heavy table. But the test report contains the same information. The setup, the environment, the configuration of the unit, and all deviations from the plan.
 
-## fool | How the curve can fool you
+[setup.10 | key | labs, Module 4, tasks 2 to 5]
+A stable surface, supply over U S B, fifteen minutes of warm-up, a temperature channel, and three hours of data. Check the completeness of the data before you compute anything.
 
-[fool.1 | normal | Greenhall 1987, §II.B, p. 203]
-The engineers who work with atomic clocks at NASA have used this method for a long time. One of them has written down how you can be fooled by it. And two of his warnings fit our gyro perfectly.
+## art | Artefacts in the curve
 
-[fool.2 | normal | Greenhall 1987, §II.B, p. 203, item (iv)]
-Here's the first one. In your three hours, there's one single jump. Somebody has bumped into the table. Or some samples were lost, and you've added up the rest as if nothing had happened. One jump in millions of samples.
+[art.1 | normal | Greenhall 1987, §II.B, p. 203]
+The Allan deviation is a compact statistic, and it can mislead. A paper by Charles Greenhall from nineteen eighty seven lists several cases. Two of them are relevant here.
 
-[fool.3 | normal | Greenhall 1987, §II.B, p. 203, item (iv)]
-In the curve, this one jump doesn't look like a jump. It makes a clean line with a slope of minus one half. Exactly like noise. So you'd write down a wonderful number for the noise, and it would be the number of one kick against the table.
+[art.2 | normal | Greenhall 1987, §II.B, p. 203, item (iv); labs, Module 4, task 5]
+The first one is a single spike in the angular rate. It can come from a shock to the table, or from lost samples that were integrated incorrectly. In the angle, it's a step. In the Allan deviation, this one event produces a slope of minus one half, exactly like white noise.
 
-[fool.4 | question | -]
-How do you protect yourself?
+[art.3 | normal | -]
+Here's the simulation. A quiet gyroscope with one large spike in three hours. The curve is a clean straight line, and the fit gives a plausible value for N. But this value describes the spike, and not the sensor.
 
-[fool.5 | normal | Greenhall 1987, §II.C, p. 203]
-You look at the data. Not at the curve, but at the plain line over the time. Your eye finds such a jump in one second. The engineer says it in his paper almost in the same way. Look at the raw data first, or you cannot trust the conclusion.
+[art.4 | question | -]
+How can you detect this case?
 
-[fool.6 | normal | labs, Module 4, task 5; Greenhall 1987, §II.B, p. 203, item (ii)]
-The second warning is about a slow and steady drift. For example, the room gets warmer all night long. Then the zero point moves in one direction, like on a rail. In the curve, that gives a line that goes up, but steeper, with a slope of plus one.
+[art.5 | normal | Greenhall 1987, §II.C, p. 203]
+Not from the curve. The paper recommends to look at the raw data first, and this is the correct order of work. Plot the rate over the whole record. A spike is visible immediately, and so is a step or a gap.
 
-[fool.7 | normal | -]
-So there are two reasons to go up on the right side. Plus one half is a real random walk. Plus one is a ramp, and very often, it's only your heating. If you mix them up, your K is much too large.
+[art.6 | normal | Greenhall 1987, §II.B, p. 203, item (ii); labs, Module 4, task 5]
+The second case is a linear drift of the rate, for example when the room gets warmer over the afternoon. It produces a slope of plus one at long cluster times. It isn't a random process. So a line with a slope of plus one half must not be fitted there, because it would give a wrong value for K.
 
-[fool.8 | normal | labs, Module 4, "Acceptance criteria"]
-And at the far left, there may be a surprise, too. The curve might not follow the line at very short times. Remember that you've told the sensor to smooth its signal. If you ask for the noise within a time that's shorter than this smoothing, you get an answer from the filter, and not from the gyro.
+[art.7 | normal | -]
+There are two legitimate ways to handle it. You repeat the measurement in a more stable environment. Or you remove the trend with the measured temperature, and document this step. Removing a trend without a physical reason isn't legitimate, because the random walk itself looks like a trend.
 
-[fool.9 | plain | -]
-So the curve is a witness, and a good one. But it only answers what you ask. You still have to look at the raw data, at the temperature, and at the settings.
+[art.8 | normal | labs, Module 4, "Acceptance criteria"]
+A third effect appears at the opposite end, at very short cluster times. There, the curve lies below the line of the white noise. The reason is the low-pass filter on the chip, which you configured in the last lab. It smooths the signal, so consecutive samples aren't independent.
 
-## sure | How sure is the right side?
+[art.9 | normal | -]
+So start the fit for N clearly above the time constant of this filter. In the example, with a bandwidth of forty two hertz, the curve follows the line from about one tenth of a second upwards. The report has to name the range of each fit.
 
-[sure.1 | normal | labs, Module 4, task 6]
-One last thing. Look at the far right end of the curve. It usually looks wild. It goes up, and down, and up again. What does your gyro want to tell you there?
+[art.10 | key | labs, Module 4, task 5 and "Acceptance criteria"]
+A spike looks like white noise, a linear drift has a slope of plus one, and the filter on the chip bends the curve at short cluster times. Always look at the raw data and at the temperature first.
 
-[sure.2 | question | -]
-Mostly nothing. Why is that so? Count how many windows you have there.
+## conf | Confidence of the estimate
 
-[sure.3 | normal | -]
-In three hours, you have more than ten thousand windows of one second. So the average over all the neighbours is very solid. But how many windows of eighteen minutes do you have? Ten. And from ten windows, you get nine differences. That's like judging a football team after nine matches.
+[conf.1 | normal | labs, Module 4, task 6]
+The last topic is the uncertainty of the curve itself. At short cluster times, it's an average over millions of differences. At long cluster times, only a few clusters remain, and the curve becomes unreliable.
 
-[sure.4 | normal | labs, Module 4, task 6; Greenhall 1987, §II.A, p. 202, Eq. (5)]
-There's a simple formula for the error bar, and it stands in the lab. For ten windows, it gives you about twenty four percent. For three windows, fifty percent. And the author himself calls it naive. Don't use it with fewer than four, he writes. And even then, don't take it seriously.
+[conf.2 | normal | labs, Module 4, task 6; Greenhall 1987, §II.A, p. 202, Eq. (5)]
+A simple estimate of the relative error depends only on the number n of independent clusters. It's one divided by the square root of two times n minus one. Greenhall calls it naive, and he warns against using it for fewer than four clusters.
 
-[sure.5 | normal | labs, Module 4, task 6; Nirmal et al. 2016, §3.2, p. 4]
-That's why the lab stops at one tenth of the file. With three hours, the longest window is eighteen minutes. The astronomers with the balloon took the same limit. And it's the reason why you need such a long file. Not because of the noise. You'd see the noise after a minute. You need it for the right side.
+[conf.3 | normal | -]
+Two examples. With ten clusters, the relative error is twenty four percent. With three clusters, it would be fifty percent. In the second case, the error bar itself has no meaning anymore.
 
-[sure.6 | normal | labs, Module 4, task 7]
-And if the curve doesn't go up at all, even at eighteen minutes? Then you cannot measure K with this file. And that's a result, too. You write down, it's smaller than this. An honest limit is worth more than an invented number.
+[conf.4 | question | -]
+Up to which cluster time should the curve be evaluated?
 
-[sure.7 | key | labs, Module 4, tasks 6 and 7]
-The right side stands on only a few windows. So draw the error bars, stop at one tenth of the file, and if you cannot see the slope, say so.
+[conf.5 | normal | labs, Module 4, task 6; Nirmal et al. 2016, §3.2, p. 4]
+A common limit is one tenth of the length of the record. The lab uses it, and the balloon payload as well. For a log of three hours, that's eighteen minutes. The curve may be computed beyond this limit, but no parameter should be derived from it.
 
-## recap | What stays
+[conf.6 | normal | -]
+You can demonstrate the effect with a simulation. We generated twelve records of three hours with identical parameters. Up to one minute, the curves are practically the same. At eighteen minutes, they differ considerably, although it's always the same sensor model. So a wiggle on the right side isn't a feature of the sensor.
+
+[conf.7 | normal | labs, Module 4, task 7]
+This has a consequence for K. If the log doesn't show a clear slope of plus one half, then K can't be determined. The correct statement is an upper bound. K is at most as large as a line through the last reliable point permits.
+
+[conf.8 | normal | -]
+An upper bound is a useful result for the filter design, because it's conservative. A number without a visible slope looks more precise, but it's an invention. A reviewer will ask for the range of the fit, and there would be no answer.
+
+[conf.9 | key | labs, Module 4, tasks 6 and 7]
+The uncertainty increases with the cluster time. Evaluate the curve up to one tenth of the record, draw the error bars, and give an upper bound if the slope of plus one half isn't visible.
+
+## recap | Summary
 
 [recap.1 | normal | -]
-A gyro that lies still has two errors, the dog and the walker. You separate them with windows of different lengths. For each window, you ask how much two neighbours disagree.
+Let's summarise. The Allan deviation compares the averages of consecutive clusters. It separates the white noise, the bias instability and the rate random walk by their slopes.
 
 [recap.2 | normal | -]
-That gives you a valley. On the left, the noise, going down. On the right, the wandering, going up. And at the bottom, the best that averaging can do.
+The parameters N, B and K come from lines with a prescribed slope and from a flat minimum. They're valid only together with the range of the fit, the temperature record and the error bars.
 
 [recap.3 | normal | -]
-Before you believe it, you test your function with an invented gyro. You let the board warm up. You check the counter, and you look at the raw data with your own eyes. And you don't trust the last few points too much.
+And the order of work is part of the method. First the validated software, then the planned measurement, then the check of the raw data, and only then the curve.
 
 [recap.4 | plain | labs, Module 4]
-Now it's your turn. Write the function, and test it. Then find a quiet night. The work itself takes you five to eight hours, and for a large part of that, the board works, and you don't.
+Now it's your turn. The lab takes five to eight hours, and most of this time, the board records without you. Start with the synthetic tests, because the first long log should meet a function that already works.
 
 [recap.5 | plain | -]
-In the next video, you become a forger. You'll take your three numbers, and build an artificial gyro from them. And if you've done it well, nobody will be able to tell it from the real one. See you there.
+The next video turns these parameters into a simulation model of your gyroscope. It covers the discretisation of the noise, the comparison of the model with the measurement, and the interface to the Kalman filter.
