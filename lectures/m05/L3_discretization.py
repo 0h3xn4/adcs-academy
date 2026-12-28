@@ -304,7 +304,7 @@ class Lecture(ProLecture):
         t.at("A disturbance early", led[2])
 
     def p_qd_4(self, t):
-        self.steps(t, (("", eq(r"\mathbf Q_d \approx \mathbf G\,\mathbf Q_c\,\mathbf G^T\,\Delta t", size=60, color=AMBER, cap="First order")), ("For the satellite axis", callout("Only the variance of the rate", CYAN, 26, head="Satellite axis")), ("For short steps this", callout("Often adequate", OKAY, 26, head="Short steps")), ("For a long step", callout("Not adequate", ERR, 26, head="Long step, gap between measurements"))), gap=0.3)
+        self.steps(t, (("", eq(r"\mathbf Q_d \approx \mathbf G\,\mathbf Q_c\,\mathbf G^T\,\Delta t", size=60, color=AMBER, cap="First order")), ("For the satellite axis", callout("Only the variance of the rate", CYAN, 28, head="Satellite axis")), ("For short steps this", callout("Short steps: often adequate", OKAY, 28)), ("For a long step", callout("Long steps, gaps between measurements: not adequate", ERR, 28))), gap=0.55)
 
     def p_qd_5(self, t):
         self.steps(t, (("", callout("Constant within a step, random from step to step", CYAN, 28, head="Assumed disturbance")), ("It gives Gamma W", eq(r"\mathbf Q_d = \boldsymbol\Gamma\,\mathbf W\,\boldsymbol\Gamma^T", size=60, color=AMBER)), ("The covariance W is", callout("Only valid for the step for which it was determined", ERR, 28, head="Covariance W"))), gap=0.75)
