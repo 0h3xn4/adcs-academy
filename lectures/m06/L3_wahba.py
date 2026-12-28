@@ -326,7 +326,7 @@ class Lecture(ProLecture):
         l = np.linalg.eigvalsh(davenport(r, r, np.array([16.0, 1.0]) / 17))                         # noqa: E741
         a = np.linspace(-90, 90, 181)
         c = lambda k: l[-1] * np.cos(a * D) ** 2 + l[k] * np.sin(a * D) ** 2                        # noqa: E731
-        p = Plot((-6.75, .9, -3.2, 2.7), (-90, 90), (-1.3, 1.3), "Direction of q from the first eigenvector, °", "Quadratic form", [-90, -45, 0, 45, 90], [])
+        p = Plot((-6.45, .9, -3.2, 2.7), (-90, 90), (-1.3, 1.3), "Direction of q from the first eigenvector, °", "Quadratic form", [-90, -45, 0, 45, 90], [])
         led = self.ledger((1.5, 6.75, -3.0, 2.3), eq(r"\mathbf q = \sum_i c_i\,\mathbf q_i, \quad \sum_i c_i^2 = 1", size=39, cap="Four eigenvectors"), eq(r"\mathbf q^T \mathbf K\,\mathbf q = \sum_i \lambda_i\,c_i^2", size=42, color=AMBER, cap="Average of the eigenvalues"), callout("Eigenvector of the largest eigenvalue", OKAY, 27, head="Maximum"), gap=0.6)
         self.show([])
         t.at("We express q in", led[0])
@@ -365,7 +365,7 @@ class Lecture(ProLecture):
     def p_impl_2(self, t):
         n = [node(s, 3.7, 1.3, c, sub=u, at=(x, 1.0, 0), size=24) for s, u, c, x in (("Starting value", "known, very good", CYAN, -4.6), ("Newton's method", "largest eigenvalue", AMBER, 0), ("Linear system", "quaternion", OKAY, 4.6))]
         self.show([])
-        t.at("with Newton's method", n[1])
+        t.at("It searches only for", n[1])
         t.at("A very good starting", n[0], link(n[0], n[1]))
         t.at("The quaternion then follows", link(n[1], n[2]), n[2])
         t.at("The solved problem is", callout("Same problem, same solution as the q method", CYAN, 28)(12.6).move_to([0, -1.5, 0]))
