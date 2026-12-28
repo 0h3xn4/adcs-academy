@@ -1,541 +1,488 @@
-"""h01.L4 - IMU logging and Allan deviation: the pictures.
+"""h01.L4 IMU logging and Allan deviation: the slides (script: L4_allan_deviation.script.md).
 
-The words are in L4_allan_deviation.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). No code is shown: the learner writes the analysis. All curves are simulated
-and marked. Sources: L4_allan_deviation.sources.md.
-"""
+All curves are computed here: the analytic model, and simulated records with the noise density of the datasheet and an example
+random walk. Nothing on the screen is a measurement. Sources: L4_allan_deviation.sources.md."""
 
-from manim import *
-import numpy as np
-
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_hardware import *
-from adcs_academy.lecture_kit import *
+from adcs_academy.lecture_hardware import *  # noqa: F403
 
 N, K = N_GYRO, K_GYRO
 TAUS = np.unique(np.geomspace(10, GYRO_T * GYRO_HZ / 10, 25).astype(int)) / GYRO_HZ
 RNG = np.random.default_rng(5)
-quiet_gyro(RNG)                                                                    # the file of the lecture is the second one
-FILE = quiet_gyro(RNG)
-VAL = adev(FILE, TAUS)
+quiet_gyro(RNG)
+VAL = adev(quiet_gyro(RNG), TAUS)
 LOW = TAUS[VAL.argmin()]
-SPIKE = N * np.sqrt(GYRO_HZ) * RNG.standard_normal(int(GYRO_T * GYRO_HZ)) / 4                       # a quiet gyro and one spike
-SPIKE[40000] += 10.
-SVAL = adev(SPIKE, TAUS[:-6])
+_s = N * np.sqrt(GYRO_HZ) * RNG.standard_normal(int(GYRO_T * GYRO_HZ)) / 4                    # a quiet gyroscope with one spike
+_s[40000] += 10.
+SPIKE = adev(_s, TAUS[:-6])
+MANY = [adev(quiet_gyro(np.random.default_rng(100 + i)), TAUS) for i in range(12)]
 # the numbers that the voice says
 assert abs(np.interp(100, TAUS, VAL) - N / 10) < 3e-5 and 230 < LOW < 270 and round(VAL.min(), 4) == .0003 and .05 / VAL.min() > 100
 assert .3 < (1000 / 3) ** .05 - 1 < .36 and round(N * 60, 2) == .17 and round(N * np.sqrt(600), 2) == .07 and round(N * np.sqrt(600) * 60) == 4
-assert abs(np.polyfit(np.log10(TAUS[:-6]), np.log10(SVAL), 1)[0] + .5) < .03                        # one spike looks like noise: slope -1/2
+assert abs(np.polyfit(np.log10(TAUS[:-6]), np.log10(SPIKE), 1)[0] + .5) < .03
 assert round(100 / np.sqrt(2 * 9)) == 24 and 100 / np.sqrt(2 * 2) == 50 and 180 / 10 == 18
-_r = np.random.default_rng(3)
-NOISE = np.convolve(_r.standard_normal(408), np.ones(9) / 3, "valid")
+SPREAD = [np.std([m[np.abs(TAUS - x).argmin()] for m in MANY]) / np.mean([m[np.abs(TAUS - x).argmin()] for m in MANY]) for x in (60, 1080)]
+assert SPREAD[0] < .05 and SPREAD[1] > .15, SPREAD
+
+_f = 1000.                                                                                      # white noise behind a 42 Hz low pass
+_a = np.exp(-2 * np.pi * 42 / _f)
+_w = np.random.default_rng(4).standard_normal(400000) * N * np.sqrt(_f)
+_k = (1 - _a) * _a ** np.arange(200)
+FT = np.unique(np.geomspace(1, 2000, 24).astype(int)) / _f
+FILT = adev(np.convolve(_w, _k, "valid"), FT, _f)
+assert np.interp(.1, FT, FILT) / (N / np.sqrt(.1)) > .9 and FILT[0] < .5 * N / np.sqrt(FT[0])
 
 
-class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {}
+def arw(tau):
+    return N / np.sqrt(tau)
 
-    # ------------------------------------------------------------------ helpers
-    def line_(self, P, slope, tau0, s0, t0, t1, c, sw=7, dashed=True):
-        """A straight line of the given slope through (tau0, s0) in the log-log picture."""
-        m = Line(P(t0, s0 * (t0 / tau0) ** slope), P(t1, s0 * (t1 / tau0) ** slope), color=c, stroke_width=sw)
-        return ok(DashedVMobject(m, num_dashes=24) if dashed else m)
 
-    def curve_(self, vals=None, taus=None, color=KEY, **kw):
-        g, P = self.allan_axes(**kw)
-        return g, P, self.curve(P, TAUS if taus is None else taus, VAL if vals is None else vals, color, 7)
+def rrw(tau):
+    return K * np.sqrt(np.asarray(tau) / 3)
 
-    def record(self, y, o=(-6.0, -1.6), w=12.0, h=3.4, color=SENSE, yr=(-1, 1)):
-        g, P = self.chart(o, w, h, (0, 3), yr, None, "rate")
-        g.add(T("3 h", o[0] + w - .3, o[1] - .25, 30, GREY_B))
-        return g, P, self.curve(P, np.linspace(0, 3, len(y)), y, color, 4)
 
-    @staticmethod
-    def drift(x):
-        return .45 * np.sin(1.3 * x + .4) + .2 * np.sin(3.1 * x + 2)
+class Lecture(HardwareProLecture):
 
-    # ============================================================ 0 - scope of the lab
+    def mark(self, s, color=CYAN, y=-2.6, size=26):
+        return callout(s, color, size)(13.5).move_to([0, y, 0])
+
+    def allan(self, box=(CX0, 1.0, CY0, 2.6), xr=(0, 4), yr=(-4, -2), xt=(0, 1, 2, 3, 4), yt=(-4, -3, -2)):
+        return Plot(box, xr, yr, "Cluster time τ, s", "Allan deviation, °/s", xt, yt, logx=True, logy=True)
+
+    def record(self, y, box=(CX0, 1.0, CY0, 2.6), color=CYAN, yr=(-.02, .02), yt=(-.02, -.01, 0, .01, .02), yname="Rate, °/s"):
+        p = Plot(box, (0, 3), yr, "Time, h", yname, [0, 1, 2, 3], yt)
+        return p, p.line(np.linspace(0, 3, len(y)), y, color, sw=2.5)
+
+    # -- introduction ----------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.top("Module 4: IMU logging and Allan deviation")
-        self.flow(t, [("record the output", "record at rest, 1 to 3 h", SENSE), ("you determine its noise", "Allan deviation", KEY), ("from this log", "noise parameters", GOOD)], .2, -6.0, 6.0, 1.7, .9, 40)
+        p = self.allan((.6, CX1, -2.6, 2.4))
+        r = self.cover(4, VGroup(p, p.line(TAUS, VAL, CYAN)), "Log at rest, 1 to 3 h", "Noise parameters")
+        self.lines(t, [("recorded at rest", r[0]), ("its noise parameters", r[1])])
 
     def p_open_2(self, t):
-        self.top("two numbers per axis for the filter of Module 6")
-        self.spec(t, [("The density of the white noise", "white noise density", "typical value in the datasheet", KEY), ("the strength of the bias drift", "bias drift", "often not specified", BAD)], -5.6, -.6, 5.8, .9, 1.3, 44)
+        a, b = node("Allan deviation", 3.6, 1.15, CYAN, "Module 4", at=(-4.8, 1.4)), node("Attitude filter", 3.6, 1.15, AMBER, "Module 6", at=(4.8, 1.4))
+        l = link(a, b, "two numbers per axis")
+        tab = self.table(["Parameter", "Datasheet"], [["Density of the white noise", "typical value"], ["Strength of the bias drift", "often not specified"]], (CX0, .1), dy=.85, size=26, colors={1: ERR})
+        self.show([a])
+        self.lines(t, [("The attitude filter", b, l), ("the density of", tab.head, tab.r[0]), ("the strength of", tab.r[1])])
 
     def p_open_3(self, t):
-        self.top("contents")
-        self.points(t, [("defines the Allan variance", "definition of the Allan variance"), ("the noise processes", "noise processes, extraction"), ("the validation", "validation of the software"), ("the setup", "setup, artefacts, confidence")], -4.4, 1.2, 1.05, 44)
+        tab = self.table(["Published example", "Balloon-borne telescope payload"], [["Duration of the flight", "3 to 4 h"], ["Test", "at rest on an optical table"], ["Identification", "slope of the Allan deviation"]], dy=.95, size=27)
+        self.show([])
+        self.lines(t, [("A published example", tab.head), ("three to four hours", tab.r[0]), ("on an optical table", tab.r[1]), ("from the slope", tab.r[2])])
 
     def p_open_4(self, t):
-        self.top("example: attitude sensor of a balloon payload")
-        self.spec(t, [("three to four hours", "flight duration", "3 to 4 h"), ("on an optical table", "test setup", "at rest on an optical table", SENSE), ("from the slope", "identification", "slope of the Allan deviation", KEY)], -5.4, -.8, 5.6, 1.0, 1.15, 44)
-        t.at("from the slope", FadeIn(T("Nirmal et al. 2016", 0, -2.5, 32, GREY_B)), rt=.3)
+        a, b = self.two(("Assumed", "Variance, standard deviation, white noise", "Complete logs with time stamps"), ("In this video", "Simulated gyroscope, noise density of the datasheet", "Analysis software: not shown, part of the lab"))
+        self.show([a[0]])
+        self.lines(t, [("know variance", a[1]), ("complete logs", a[2]), ("a simulated gyroscope", b[0], b[1]), ("The analysis software", b[2])])
 
     def p_open_5(self, t):
-        self.top("objectives")
-        self.points(t, [("explain what", "explain what the Allan deviation measures"), ("assign the slopes", "assign slopes to noise processes"), ("convert the parameters", "convert the parameters into other units"), ("plan a static", "plan a static measurement"), ("how reliable", "state the confidence of the result", GOOD)], -5.0, 1.4, .95, 42)
+        self.sections_(t, "the definition of", "the noise processes", "the extraction of", "the validation of", "the design of", "typical artefacts", "the confidence of")
 
-    # ============================================================ 1 - definition
+    def p_open_6(self, t):
+        self.objectives(t, ("explain what", "Explain what the Allan deviation measures"), ("assign the slopes", "Assign the slopes to noise processes"), ("convert the parameters", "Convert the parameters into datasheet units"), ("plan a static", "Plan a static measurement"), ("state how reliable", "State the confidence of the result"))
+
+    # -- 1 definition ----------------------------------------------------------------------------------------------
     def p_def_1(self, t):
-        x = np.linspace(0, 3, 400)
-        g, P, c = self.record(.18 * NOISE)
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("the mean and the standard", FadeIn(ok(Line(P(0, 0), P(3, 0), color=KEY, stroke_width=7))), FadeIn(ok(DashedLine(P(0, .2), P(3, .2), color=KEY, stroke_width=5))), FadeIn(ok(DashedLine(P(0, -.2), P(3, -.2), color=KEY, stroke_width=5))), FadeIn(T("mean ± σ", -3.6, 2.4, 40, KEY)))
-        t.at("a complete description", FadeIn(T("complete for white noise only", 0, -2.4, 38, GREY_A)))
+        rng = np.random.default_rng(1)
+        y = .004 * rng.standard_normal(400)
+        p, c = self.record(y)
+        g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"\bar\omega = \frac{1}{n}\sum\omega_k", size=36, cap="Mean"), eq(r"s^2 = \frac{1}{n-1}\sum(\omega_k-\bar\omega)^2", size=36, cap="Variance"), callout("Complete for white noise only", AMBER), gap=.5)
+        self.show([p, c, self.simulated((.8, 2.55))])
+        self.lines(t, [("the mean and", g[0], p.line([0, 3], [0, 0], AMBER)), ("the standard deviation of a log", g[1], *[p.line([0, 3], [s * .004] * 2, AMBER, dash=True) for s in (-1, 1)]), ("a complete description", g[2])])
 
     def p_def_2(self, t):
+        rng = np.random.default_rng(2)
         x = np.linspace(0, 3, 400)
-        y = self.drift(x) + .12 * NOISE
-        g, P, c = self.record(y)
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        m1, m2 = y[x < 1].mean(), y[x > 2].mean()
-        t.at("the mean of the first hour", FadeIn(ok(Line(P(0, m1), P(1, m1), color=KEY, stroke_width=10))))
-        t.at("the second one", FadeIn(ok(Line(P(1, y[(x > 1) & (x < 2)].mean()), P(2, y[(x > 1) & (x < 2)].mean()), color=KEY, stroke_width=10))))
-        t.at("depends on the length", FadeIn(T("σ depends on the length of the log", 0, -2.4, 40, BAD)))
+        d = .008 * np.sin(1.3 * x + .4) + .003 * np.sin(3.1 * x + 2)
+        y = d + .0025 * rng.standard_normal(400)
+        p, c = self.record(y)
+        m = [p.line([k, k + 1], [y[(x >= k) & (x <= k + 1)].mean()] * 2, AMBER, sw=7) for k in range(3)]
+        g = self.ledger((1.6, CX1, CY0, 2.2), head("Slow change of the bias"), bullet("The mean depends on the interval", ERR, mark=ERR), bullet("The standard deviation depends on the length of the log", ERR, mark=ERR), callout("Not a property of the sensor", AMBER), gap=.5)
+        self.show([p, c, self.simulated((.8, 2.55))])
+        self.lines(t, [("The bias changes slowly", g[0]), ("the mean of the first", m[0], g[1]), ("the second one", *m[1:]), ("depends on the length", g[2]), ("not a property", g[3])])
 
     def p_def_3(self, t):
-        self.top("David Allan, 1966: atomic frequency standards")
-        self.spec(t, [("with the mean of the whole", "standard deviation", "sample against overall mean", GREY_A), ("averages over neighbouring", "Allan deviation", "average against next average", KEY)], -5.6, -.6, 5.8, .7, 1.3, 44)
-
-    def clusters(self, at_y=.2, n=6, names=True):
-        y = [.3, -.15, .1, .45, .2, -.2]
-        g, h = VGroup(), VGroup()
-        for k in range(n):
-            x = -4.5 + 1.8 * k
-            g.add(Rectangle(width=1.8, height=2.4, color=GREY_D, stroke_width=4).move_to([x, at_y, 0]))
-            h.add(Line([x - .8, at_y + 1.6 * y[k], 0], [x + .8, at_y + 1.6 * y[k], 0], color=KEY, stroke_width=10))
-        return ok(g), ok(h), y
+        tab = self.table(["Statistic", "Compares", "With drift"], [["Standard deviation", "sample and mean of the whole record", "does not converge"], ["Allan deviation (1966)", "averages over neighbouring intervals", "converges"]], dy=1.05, size=26, colors={0: DIM, 1: CYAN})
+        self.show([tab.head])
+        self.lines(t, [("David Allan proposed", tab.r[1]), ("the mean of the whole", tab.r[0])])
 
     def p_def_4(self, t):
-        g, h, y = self.clusters(1.0)
-        r = np.random.default_rng(1)
-        x = np.linspace(-5.4, 5.4, 360)
-        w = np.array([1.0 + 1.6 * y[min(5, int((v + 5.4) / 1.8))] for v in x]) + .22 * r.standard_normal(360)
-        s = ok(VMobject(color=SENSE, stroke_width=4).set_points_as_corners([[a, b, 0] for a, b in zip(x, w)]))
-        self.show([FadeIn(s)], rt=.4)
-        t.at("Divide the record", FadeIn(g), FadeIn(ok(DoubleArrow([-5.4, 2.45, 0], [-3.6, 2.45, 0], buff=0, color=WHITE, stroke_width=5, tip_length=.18))), FadeIn(tex(r"\tau", size=44).move_to([-4.5, 2.68, 0])))
-        t.at("Average the angular rate", FadeIn(h))
-        t.at("compute half of their mean", FadeIn(tex(r"\sigma^2(\tau) = \tfrac{1}{2}\left\langle(\bar\omega_{k+1}-\bar\omega_k)^2\right\rangle", size=62, color=KEY).move_to([0, -1.3, 0])))
-        t.at("its square root", FadeIn(T("σ(τ): Allan deviation", 0, -2.5, 40)))
+        rng = np.random.default_rng(1)
+        y = np.array([.3, -.15, .1, .45, .2, -.2])
+        x0, w, yc = -5.4, 1.8, 1.45
+        x = np.linspace(x0, -x0 - 1e-6, 420)
+        s = VMobject(color=CYAN, stroke_width=2.5).set_points_as_corners([[a, yc + 1.3 * y[int((a - x0) / w)] + .17 * n, 0] for a, n in zip(x, rng.standard_normal(420))])
+        g = VGroup(*[Line([x0 + w * k, .35, 0], [x0 + w * k, 2.35, 0], color=FAINT, stroke_width=3) for k in range(7)])
+        d = VGroup(Line([x0, .2, 0], [x0 + w, .2, 0], color=INK, stroke_width=4), MathTex(r"\tau", font_size=38).move_to([x0 + w / 2, -.03, 0]))
+        m = VGroup(*[Line([x0 + w * k + .06, yc + 1.3 * v, 0], [x0 + w * (k + 1) - .06, yc + 1.3 * v, 0], color=AMBER, stroke_width=7) for k, v in enumerate(y)])
+        e = self.ledger((CX0, CX1, CY0, -.55), eq(r"\sigma^2(\tau) = \frac12\left\langle\left(\bar\omega_{k+1} - \bar\omega_k\right)^2\right\rangle", size=48, color=AMBER, cap="Allan variance"), bullet("Its square root is the Allan deviation"), gap=.4)
+        self.show([s])
+        self.lines(t, [("Divide the record", g, d), ("Average the angular", m), ("take the differences", e[0]), ("its square root", e[1])])
 
     def p_def_5(self, t):
-        self.show([FadeIn(tex(r"\sigma^2(\tau) = \tfrac{1}{2}\left\langle(\bar\omega_{k+1}-\bar\omega_k)^2\right\rangle", size=66).move_to([0, .9, 0]))], rt=.3)
-        t.at("factor of one half", FadeIn(T("why 1/2?", 0, -.9, 52, KEY)))
+        g = self.ledger((CX0, CX1, CY0, 2.2), head("Independent averages with equal variance"), eq(r"\mathrm{Var}\left(\bar\omega_{k+1}-\bar\omega_k\right) = 2\,\mathrm{Var}\left(\bar\omega\right)", size=46), eq(r"\sigma^2(\tau) = \tfrac12\cdot 2\,\mathrm{Var}(\bar\omega) = \mathrm{Var}(\bar\omega)", size=46, color=AMBER), callout("White noise: Allan deviation = standard deviation of the cluster average"), gap=.55)
+        self.show([])
+        self.lines(t, [("two averages are independent", g[0]), ("twice as large", g[1]), ("the factor corrects", g[2]), ("For white noise", g[3])])
 
     def p_def_6(self, t):
-        self.top("independent averages with equal variance")
-        self.eqs(t, [("is twice as large", r"\mathrm{Var}(\bar\omega_{k+1}-\bar\omega_k) = 2\,\mathrm{Var}(\bar\omega)"), ("corrects this", r"\tfrac{1}{2}\cdot 2\,\mathrm{Var}(\bar\omega) = \mathrm{Var}(\bar\omega)", KEY)], 0, 1.0, 1.4, 60)
-        t.at("for white noise", FadeIn(T("white noise: Allan deviation = σ of the average", 0, -1.8, 40, GOOD)))
+        g = self.ledger((CX0, CX1, CY0, 2.2), head("Constant bias b"), eq(r"\left(\bar\omega_{k+1}+b\right) - \left(\bar\omega_k+b\right) = \bar\omega_{k+1} - \bar\omega_k", size=46), callout("The Allan deviation contains no information about the initial bias.", AMBER), bullet("Separate specification of the initial bias"), bullet("Estimation in the filter"), gap=.5)
+        self.show([g[0]])
+        self.lines(t, [("contained in both", g[1]), ("says nothing about", g[2]), ("specified separately", g[3]), ("has to estimate it", g[4])])
 
     def p_def_7(self, t):
-        self.top("constant bias")
-        t.at("A constant bias", FadeIn(tex(r"(\bar\omega_{k+1} + b) - (\bar\omega_k + b) = \bar\omega_{k+1} - \bar\omega_k", size=60, color=KEY).move_to([0, .9, 0])))
-        self.points(t, [("nothing about the initial bias", "initial bias: not visible in the curve", BAD), ("the filter has to estimate it", "estimated by the filter", GOOD)], -4.4, -.8, 1.05, 42)
+        self.p = p = self.allan()
+        g = self.ledger((1.6, CX1, CY0, 2.2), bullet("Many cluster times, from one sampling interval to a fraction of the record"), bullet("Logarithmic axes"), callout("Point at τ: change of the average from one interval to the next", AMBER), gap=.5)
+        i = np.abs(TAUS - 100).argmin()
+        self.show([p])
+        self.lines(t, [("for many values", g[0], p.dots(TAUS, VAL, CYAN, .06)), ("with logarithmic axes", g[1], p.line(TAUS, VAL, CYAN), self.simulated((.8, 2.55))), ("Each point states", g[2], p.dots(TAUS[i:i + 1], VAL[i:i + 1], AMBER, .11))])
 
     def p_def_8(self, t):
-        g, P, c = self.curve_(w=8.4)
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("many values of tau", FadeIn(VGroup(*[Dot(P(a, b), radius=.09, color=KEY) for a, b in zip(TAUS, VAL)])), FadeIn(T("cluster time τ", 4.9, -2.0, 34, GREY_A)), FadeIn(T("σ(τ) in deg/s", -3.6, 2.4, 34, GREY_A)))
-        t.at("The result is a curve", Create(c), rt=1.2)
+        self.results(t, ("half the mean squared", "Half the mean squared difference of consecutive cluster averages", CYAN), ("It converges in", "Converges in the presence of a drift", CYAN), ("a constant bias cancels", "Constant bias cancels", CYAN), ("it separates processes", "Separates processes with different time scales", CYAN), title="Allan variance")
 
-    def p_def_9(self, t):
-        self.top("key points")
-        t.at("half the mean squared", FadeIn(tex(r"\sigma^2(\tau) = \tfrac{1}{2}\left\langle(\bar\omega_{k+1}-\bar\omega_k)^2\right\rangle", size=62, color=KEY).move_to([0, 1.3, 0])))
-        self.points(t, [("It converges", "converges in the presence of a drift", GOOD), ("a constant bias cancels", "constant bias cancels"), ("it separates processes", "separates the time scales", GOOD)], -4.6, 0, 1.0, 42)
+    # -- 2 processes ----------------------------------------------------------------------------------------------------
+    def rows(self):
+        return [["White noise", "−1/2"], ["Bias instability", "0"], ["Rate random walk", "+1/2"]]
 
-    # ============================================================ 2 - processes and slopes
     def p_proc_1(self, t):
-        g, P = self.allan_axes(w=8.4)
-        self.show([FadeIn(g), FadeIn(T("σ(τ) in deg/s", -3.6, 2.4, 34, GREY_A)), FadeIn(T("τ", 3.9, -2.2, 40, GREY_A))], rt=.4)
-        t.at("Three of them", FadeIn(self.line_(P, -.5, 1, N, 1, 60, SENSE)), FadeIn(self.line_(P, 0, 1, N / 60 ** .5, 60, 300, KEY)), FadeIn(self.line_(P, .5, 300, N / 60 ** .5, 300, 1500, POWER)))
+        self.p = p = self.allan()
+        self.tab = tab = self.table(["Process", "Slope"], self.rows(), (1.6, 2.3), width=5.15, dy=.85, size=25)
+        self.x = np.geomspace(1, 1e4, 60)
+        self.show([p])
+        t.at("Three of them", tab.head)
 
     def p_proc_2(self, t):
-        g, P = self.allan_axes(w=7.0)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("white noise of the", FadeIn(T("white noise", 4.4, 1.9, 42, SENSE)))
-        t.at("The Allan deviation is", FadeIn(tex(r"\sigma = \frac{N}{\sqrt{\tau}}", size=64, color=SENSE).move_to([4.4, .6, 0])))
-        t.at("a straight line", Create(self.line_(P, -.5, 1, N, 1, 780, SENSE, dashed=False)), FadeIn(T("slope −1/2", 4.4, -.8, 42)), rt=1.0)
+        p, x = self.p, self.x
+        self.e1 = MathTex(r"\sigma = \frac{N}{\sqrt{\tau}}", font_size=40, color=CYAN).move_to([1.6, -1.3, 0], aligned_edge=LEFT)
+        self.lines(t, [("white noise of the angular", self.tab.r[0]), ("the noise density, divided", self.e1), ("a straight line", p.line(x[x < 780], arw(x[x < 780]), CYAN))])
 
     def p_proc_3(self, t):
-        g, P = self.allan_axes(w=7.0)
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, 1, 780, SENSE, dashed=False))], rt=.4)
-        t.at("two point eight thousandths", FadeIn(Dot(P(1, N), radius=.15, color=KEY)), FadeIn(T("1 s: 0.0028 deg/s", 4.0, 1.5, 38, KEY)))
-        t.at("ten times smaller", FadeIn(Dot(P(100, N / 10), radius=.15, color=KEY)), FadeIn(T("100 s: 0.00028 deg/s", 4.0, .5, 38, KEY)))
+        n = label("N = 0.0028 °/s/√Hz", CYAN, 23).move_to([3.7, -1.3, 0], aligned_edge=LEFT)
+        d = self.p.dots([1, 100], arw(np.array([1, 100])), AMBER, .09)
+        self.tg = VGroup(self.p.tag("0.0028", 1, .0028, AMBER, UP + RIGHT), self.p.tag("0.00028", 100, .00028, AMBER, UP + RIGHT))
+        self.d = d
+        self.lines(t, [("two point eight", n), ("ten times smaller", d, self.tg)])
+        self.n1 = n
 
     def p_proc_4(self, t):
-        g, P = self.allan_axes(w=7.0)
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, 1, 780, SENSE, dashed=False))], rt=.3)
-        t.at("white noise only", FadeIn(T("white noise only?", 4.2, .9, 42, KEY)))
+        k = callout("White noise only: any accuracy by averaging. Not a real sensor", AMBER, 24)(5.15).move_to([1.6, -2.55, 0], aligned_edge=LEFT)
+        self.k = k
+        t.at("any accuracy", k)
 
     def p_proc_5(self, t):
-        g, P, c = self.curve_(w=7.0)
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, 1, 780, SENSE)), FadeIn(self.fake((5.0, 2.45)))], rt=.3)
-        t.at("any accuracy", FadeIn(T("unlimited accuracy", 4.3, 1.2, 36, SENSE)))
-        t.at("No real gyroscope", Create(c), FadeIn(T("real gyroscope", 4.3, .3, 38, KEY)), rt=1.0)
+        p, x = self.p, self.x
+        self.e2 = MathTex(r"\sigma = K\sqrt{\frac{\tau}{3}}", font_size=40, color=AMBER).move_to([4.4, -1.3, 0], aligned_edge=LEFT)
+        self.lines(t, [("the rate random walk", FadeOut(self.k), FadeOut(self.n1), FadeOut(self.tg), FadeOut(self.d), self.tab.r[2]), ("The Allan deviation increases", self.e2, p.line(x[x > 80], rrw(x[x > 80]), AMBER))])
 
     def p_proc_6(self, t):
-        g, P = self.allan_axes(w=7.0)
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, 1, 780, SENSE))], rt=.4)
-        t.at("the rate random walk", FadeIn(T("rate random walk", 4.3, 1.9, 40, POWER)))
-        t.at("The Allan deviation increases", FadeIn(tex(r"\sigma = K\sqrt{\frac{\tau}{3}}", size=64, color=POWER).move_to([4.4, .5, 0])), Create(self.line_(P, .5, 3, K, 80, 1500, POWER, dashed=False)), rt=1.0)
-        t.at("the slope is plus one half", FadeIn(T("slope +1/2", 4.4, -.9, 42)))
+        p = self.p
+        self.fl = VGroup(p.line([30, 2000], [6e-4] * 2, C3, dash=True), p.tag("bias instability (schematic)", 250, 6e-4, C3, UP))
+        self.k = callout("Flicker noise in the electronics, power density ~ 1/f", C3, 24)(5.15).move_to([1.6, -2.6, 0], aligned_edge=LEFT)
+        self.lines(t, [("a flat region", self.fl), ("the bias instability", self.tab.r[1]), ("flicker noise in", self.k)])
 
     def p_proc_7(self, t):
-        g, P = self.allan_axes(w=7.0)
-        tt = np.geomspace(1, 1500, 80)
-        s = np.sqrt(N ** 2 / tt + (.664 * 6e-4) ** 2 + K ** 2 * tt / 3)
-        self.show([FadeIn(g), FadeIn(self.curve(P, tt, s, KEY, 7))], rt=.4)
-        t.at("a flat region", FadeIn(self.line_(P, 0, 1, s.min(), 40, 600, WHITE)), FadeIn(T("slope 0", 4.4, 1.6, 42)))
-        t.at("bias instability", FadeIn(T("bias instability", 4.4, .7, 42, KEY)))
-        t.at("one over the frequency", FadeIn(tex(r"S(f) \propto \frac{1}{f}", size=60).move_to([4.4, -.7, 0])))
+        p, x = self.p, self.x
+        k = MathTex(r"\sigma^2 = \sigma_N^2 + \sigma_B^2 + \sigma_K^2", font_size=38).move_to([1.6, -2.6, 0], aligned_edge=LEFT)
+        c = p.line(x, np.sqrt(arw(x) ** 2 + rrw(x) ** 2), INK, sw=5)
+        self.lines(t, [("The variances of", FadeOut(self.k), k), ("the root of the sum", FadeOut(self.fl), c, p.tag("sum of N and K", 1500, 1.15e-3, INK, ORIGIN))])
 
     def p_proc_8(self, t):
-        self.top("independent processes")
-        t.at("The variances of", FadeIn(tex(r"\sigma^2(\tau) = \frac{N^2}{\tau} + (0.664\,B)^2 + \frac{K^2\,\tau}{3}", size=64, color=KEY).move_to([0, .9, 0])))
-        t.at("one process dominates", FadeIn(T("each range of τ: one dominant process", 0, -.9, 42)))
-        t.at("several parameters", FadeIn(T("several parameters from one record", 0, -1.8, 42, GOOD)))
+        p = self.allan()
+        g = self.ledger((1.6, CX1, CY0, 2.2), head("Minimum of the simulated example"), eq(r"\tau \approx 4\ \mathrm{min},\quad \sigma \approx 0.0003\ \tfrac{^\circ}{\mathrm s}", size=36, color=AMBER), bullet("Best averaging time for the bias at rest"), callout("A longer average makes the estimate worse.", ERR), gap=.55)
+        i = VAL.argmin()
+        self.show([p, p.line(TAUS, VAL, CYAN), self.simulated((.8, 2.55))])
+        self.lines(t, [("at about four minutes", g[0], g[1], p.dots([LOW], [VAL[i]], AMBER, .11)), ("the bias of this gyroscope", g[2]), ("A longer one", g[3])])
 
     def p_proc_9(self, t):
-        g, P, c = self.curve_(w=7.0)
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("it lies at about four", FadeIn(Dot(P(LOW, VAL.min()), radius=.17, color=GOOD)), FadeIn(T("about 4 min", 4.3, 1.2, 42, GOOD)))
-        t.at("three ten thousandths", FadeIn(T("0.0003 deg/s", 4.3, .3, 42, GOOD)))
-        t.at("the best that you can do", FadeIn(T("best average", 4.3, -.9, 40)))
+        tab = self.table(["Process", "Slope", "Allan deviation"], [["White noise", "−1/2", "N/√τ"], ["Bias instability", "0", "0.664 B"], ["Rate random walk", "+1/2", "K √(τ/3)"]], dy=.95, size=28)
+        self.show([tab.head])
+        self.lines(t, [("White noise has", tab.r[0]), ("bias instability a slope", tab.r[1]), ("rate random walk", tab.r[2]), ("The minimum is", self.mark("Minimum: best bias estimate that averaging can provide", AMBER, y=-1.9))])
 
-    def p_proc_10(self, t):
-        self.top("slopes")
-        self.spec(t, [("White noise has", "white noise, N", "−1/2", SENSE), ("bias instability", "bias instability, B", "0", KEY), ("rate random walk", "rate random walk, K", "+1/2", POWER)], -4.0, 2.4, 4.0, 1.2, 1.1, 46)
-        t.at("the best bias estimate", FadeIn(T("minimum = best bias estimate by averaging", 0, -2.2, 38, GOOD)))
-
-    # ============================================================ 3 - reading the parameters
-    def read_(self, w=7.0):
-        g, P, c = self.curve_(w=w)
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        return P
-
+    # -- 3 parameters --------------------------------------------------------------------------------------------------------
     def p_read_1(self, t):
-        P = self.read_()
-        t.at("the angle random walk", FadeIn(T("angle random walk", 4.2, 1.5, 36, SENSE)))
-        t.at("You fit a line", FadeIn(self.line_(P, -.5, 1, N, 1, 500, SENSE)))
-        t.at("at one second", FadeIn(Dot(P(1, N), radius=.17, color=SENSE)), FadeIn(T("N = line at 1 s", 4.2, .7, 40)))
+        self.p = p = self.allan()
+        self.g = g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"N = \sigma_{-1/2}(1\ \mathrm s)", size=40, color=CYAN, cap="Angle random walk"), eq(r"K = \sigma_{+1/2}(3\ \mathrm s)", size=40, color=AMBER, cap="Rate random walk"), eq(r"B = \frac{\sigma_\mathrm{min}}{0.664}", size=40, color=C3, cap="Bias instability"), callout("Requires a flat region", C3, 24), gap=.4)
+        x = np.geomspace(1, 40, 20)
+        self.show([p, p.line(TAUS, VAL, DIM, sw=5), self.simulated((.8, 2.55))])
+        self.lines(t, [("the symbol N", g[0]), ("exactly minus one half", p.line(x, arw(x), CYAN, sw=5)), ("at one second", p.dots([1], [N], CYAN, .1))])
 
     def p_read_2(self, t):
-        P = self.read_()
-        t.at("The rate random walk", FadeIn(T("rate random walk", 4.2, 1.5, 36, POWER)))
-        t.at("The line has a slope", FadeIn(self.line_(P, .5, 3, K, 75, 1300, POWER)))
-        t.at("at three seconds", FadeIn(T("K = line at 3 s", 4.2, .7, 40)), FadeIn(T("(below this diagram)", 4.2, 0, 32, GREY_A)))
+        p = self.p
+        x = np.geomspace(20, 3000, 30)
+        self.kl = p.line(x, rrw(x), AMBER, sw=5)
+        self.lines(t, [("the symbol K", self.g[1]), ("exactly plus one half", self.kl)])
 
     def p_read_3(self, t):
-        self.show([FadeIn(T("N: line at 1 s", 0, 1.3, 50, SENSE)), FadeIn(T("K: line at 3 s", 0, .2, 50, POWER))], rt=.3)
-        t.at("Why one second", FadeIn(T("why these two times?", 0, -1.3, 48, KEY)))
+        p = self.p
+        n = VGroup(callout("K at 3 s: extrapolation", AMBER, 23)(3.6)).move_to([p.x0 + .2, -2.0, 0], aligned_edge=LEFT)
+        assert rrw(3.) == K
+        self.n = n
+        self.lines(t, [("an extrapolation", n)])
 
     def p_read_4(self, t):
-        g, P = self.allan_axes(w=7.0, yr=(-5, -2.3))
-        self.show([FadeIn(g), FadeIn(self.curve(P, TAUS, VAL, KEY, 7)), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("The lab asks you", FadeIn(T("review question", 4.4, 1.6, 40, KEY)))
-        t.at("far outside", FadeIn(self.line_(P, .5, 3, K, 3, 1300, POWER)), FadeIn(Dot(P(3, K), radius=.17, color=POWER)))
-        t.at("an extrapolation", FadeIn(T("extrapolation", 4.4, .6, 42, POWER)))
+        g = self.ledger((CX0, -.2, CY0, 2.2), head("Free slope: error of the extrapolation"), eq(r"\left(\frac{1000\ \mathrm s}{3\ \mathrm s}\right)^{0.05} = 1.34", size=46, color=ERR), callout("Slope error 0.05: K changes by one third.", ERR), gap=.55)
+        d = np.linspace(0, .1, 40)
+        p = Plot((.6, CX1, CY0, 2.6), (0, .1), (0, 90), "Error of the slope", "Error of K, %", [0, .025, .05, .075, .1], [0, 30, 60, 90])
+        self.show([g[0]])
+        self.lines(t, [("the slope is prescribed", p), ("multiplied by the distance", p.line(d, 100 * ((1000 / 3) ** d - 1), CYAN)), ("five hundredths", g[1], p.dots([.05], [100 * ((1000 / 3) ** .05 - 1)], ERR, .1)), ("changes K by", g[2])])
 
     def p_read_5(self, t):
-        g, P = self.allan_axes(w=7.0, yr=(-5, -2.3))
-        self.show([FadeIn(g), FadeIn(self.line_(P, .5, 3, K, 3, 1300, POWER, dashed=False))], rt=.4)
-        t.at("If you let the slope", FadeIn(self.line_(P, .45, 1000, K * np.sqrt(1000 / 3), 3, 1300, BAD)))
-        t.at("five hundredths", FadeIn(T("slope error 0.05", 4.3, 1.2, 40, BAD)))
-        t.at("about a third", FadeIn(tex(r"\left(\tfrac{1000}{3}\right)^{0.05} = 1.34", size=54, color=BAD).move_to([4.3, 0, 0])))
+        p = self.allan()
+        x = np.geomspace(1, 1e4, 60)
+        B = 9e-4
+        with_b, no_b = np.sqrt(arw(x) ** 2 + rrw(x) ** 2 + (.664 * B) ** 2), np.sqrt(arw(x) ** 2 + rrw(x) ** 2)
+        g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"B = \frac{\sigma_\mathrm{min}}{0.664}", size=42, color=C3, cap="Bias instability"), bullet("Flat region: B is identified", OKAY, mark=OKAY), bullet("Intersection of two lines: B is not identified", ERR, mark=ERR), gap=.6)
+        self.show([p])
+        self.lines(t, [("divided by zero point", g[0]), ("has a flat region", g[1], p.line(x, with_b, OKAY)), ("the intersection of", g[2], p.line(x, no_b, ERR))])
 
     def p_read_6(self, t):
-        self.top("bias instability B")
-        t.at("divided by zero point", FadeIn(tex(r"B = \frac{\sigma_{\min}}{0.664}", size=68, color=KEY).move_to([0, 1.0, 0])))
-        self.spec(t, [("if the curve has a flat", "flat minimum", "B is identified", GOOD), ("only the intersection", "two crossing lines", "B is not identified", BAD)], -4.8, .4, 4.8, -.9, 1.1, 44)
+        self.tab = tab = self.table(["Parameter", "SI", "Datasheet"], [["Angle random walk N", "rad/s/√Hz", "°/√h"], ["Bias instability B", "rad/s", "°/h"], ["Rate random walk K", "rad/s/√s", "rarely specified"]], dy=.75, size=26)
+        self.show([])
+        self.lines(t, [("The calculation uses", tab.head), ("The angle random walk", tab.r[0]), ("the bias instability in", tab.r[1])])
 
     def p_read_7(self, t):
-        self.top("units")
-        self.spec(t, [("Datasheets use degrees", "", "SI                datasheet", GREY_A), ("The angle random walk", "N", "rad/√s          deg/√h", SENSE), ("the bias instability in", "B", "rad/s            deg/h", KEY)], -4.0, -2.2, 4.4, 1.0, 1.15, 46)
+        self.g = g = self.ledger((CX0, CX1, CY0, -1.0), eq(r"0.0028\ \tfrac{^\circ}{\mathrm s\,\sqrt{\mathrm{Hz}}} = 0.0028\ \tfrac{^\circ}{\sqrt{\mathrm s}}\cdot 60\ \tfrac{\sqrt{\mathrm s}}{\sqrt{\mathrm h}} = 0.17\ \tfrac{^\circ}{\sqrt{\mathrm h}}", size=42, color=AMBER, cap="Conversion for the white noise"), gap=.4)
+        self.lines(t, [("the square root is sixty", g[0])])
 
     def p_read_8(self, t):
-        self.top("conversion of N")
-        self.eqs(t, [("the square root is sixty", r"\sqrt{3600\ \mathrm{s}} = 60\ \sqrt{\mathrm{s}}"), ("zero point one seven", r"0.0028\ \frac{\mathrm{deg/s}}{\sqrt{\mathrm{Hz}}} \times 60 = 0.17\ \frac{\mathrm{deg}}{\sqrt{\mathrm{h}}}", KEY)], 0, 1.0, 1.7, 60)
+        x = np.linspace(0, 60, 80)
+        self.p = p = Plot((CX0, .4, CY0, 2.6), (0, 60), (0, .2), "Integration time, min", "Standard deviation of the angle, °", [0, 10, 20, 30, 40, 50, 60], [0, .05, .1, .15, .2])
+        self.g = g = self.ledger((1.0, CX1, CY0, 2.2), eq(r"\sigma_\theta = N\sqrt t", size=44, cap="Integrated white noise"), eq(r"1\ \mathrm h:\ 0.17^\circ", size=38), eq(r"10\ \mathrm{min}:\ 0.07^\circ = 4'", size=38, color=AMBER), bullet("Error of the bias in addition, usually larger", ERR, mark=ERR), gap=.5)
+        self.show([p])
+        self.lines(t, [("for one hour", p.line(x, N * np.sqrt(60 * x), CYAN), g[0]), ("zero point one seven", g[1]), ("After ten minutes", g[2], p.dots([10], [N * np.sqrt(600)], AMBER, .1))])
 
     def p_read_9(self, t):
-        g, P = self.chart((-5.6, -1.9), 6.6, 4.0, (0, 60), (0, .18), "min", "angle, 1σ (deg)")
-        x = np.linspace(0, 60, 80)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("If you integrate", FadeIn(tex(r"\sigma_\theta = N\sqrt{t}", size=62, color=KEY).move_to([4.2, 1.6, 0])), Create(self.curve(P, x, N * np.sqrt(60 * x), SENSE, 7)), rt=1.2)
-        t.at("zero point one seven", FadeIn(Dot(P(60, N * 60), radius=.15, color=KEY)), FadeIn(T("1 h: 0.17 deg", 4.2, .3, 40)))
-        t.at("seven hundredths", FadeIn(Dot(P(10, N * np.sqrt(600)), radius=.15, color=KEY)), FadeIn(T("10 min: 0.07 deg", 4.2, -.6, 40)))
+        k = label("Outage of the star tracker", AMBER, 23).move_to(self.p.at(26, .055))
+        self.lines(t, [("an outage of the star", k, self.p.line([10, 10], [0, N * np.sqrt(600)], AMBER, dash=True)), ("The error of the bias", self.g[3])])
 
     def p_read_10(self, t):
-        self.top("star tracker outage of 10 min")
-        self.spec(t, [("it's four minutes of arc", "white noise", "4 arcmin", SENSE), ("The error of the bias", "bias error", "in addition, usually larger", BAD)], -4.8, -.4, 5.4, .8, 1.2, 46)
-        t.at("limits the design", FadeIn(T("shows which parameter limits the design", 0, -1.9, 40, GOOD)))
+        self.results(t, ("a prescribed slope", "Lines with a prescribed slope, fitted in their valid range", CYAN), ("N is read", "N at 1 s, K at 3 s, B from a flat minimum", CYAN), ("in SI units", "Values in SI units and in datasheet units", CYAN), title="Extraction of the parameters")
 
-    def p_read_11(self, t):
-        self.top("key points")
-        self.points(t, [("Fit lines", "fit lines with a prescribed slope"), ("Read N at one", "N at 1 s, K at 3 s"), ("from a flat minimum", "B from a flat minimum"), ("in SI units and", "SI and datasheet units", GOOD)], -4.4, 1.6, 1.15, 46)
-
-    # ============================================================ 4 - validation
+    # -- 4 validation ----------------------------------------------------------------------------------------------------------
     def p_val_1(self, t):
-        self.top("your own implementation")
-        self.spec(t, [("With real data", "real data", "correct result unknown", BAD), ("With synthetic data", "synthetic data", "correct result known", GOOD)], -4.8, -.6, 5.2, .7, 1.3, 46)
+        c = self.chain([("Synthetic data", "known parameters"), ("Allan function", "own implementation"), ("Comparison", "result known")], 1.5, h=1.2, gap=1.2, colors={1: CYAN, 2: OKAY})
+        k = self.mark("Real data: the correct result is not known.", AMBER, y=-.9)
+        self.show([])
+        self.lines(t, [("your own implementation", c[1]), ("With real data", k), ("With synthetic data", c[0], c[2])])
 
     def p_val_2(self, t):
-        g, P = self.allan_axes(w=6.6)
-        tt = TAUS[:-3]
-        r = np.random.default_rng(12)
-        m = int(GYRO_T * GYRO_HZ)
-        a = adev(N * np.sqrt(GYRO_HZ) * r.standard_normal(m), tt)
-        b = adev(np.cumsum(5 * K / np.sqrt(GYRO_HZ) * r.standard_normal(m)), tt)
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("The first one is white", Create(self.curve(P, tt, a, SENSE, 7)), FadeIn(T("white noise", 4.2, 1.4, 42, SENSE)), rt=1.0)
-        q = b > 1.05e-4
-        t.at("The second one is", Create(self.curve(P, tt[q], b[q], POWER, 7)), FadeIn(T("random walk", 4.2, .5, 42, POWER)), rt=1.0)
-        t.at("Both have the length", FadeIn(T("same length, rate", 4.0, -.8, 36)), FadeIn(T("as the real log", 4.0, -1.4, 36)))
+        rng = np.random.default_rng(9)
+        w = rng.standard_normal(300)
+        r = np.cumsum(rng.standard_normal(300))
+        B = ((CX0, -.4, -1.3, 2.6), (.4, CX1, -1.3, 2.6))
+        a = Plot(B[0], (0, 3), (-4, 4), "Time, h", "White noise, σ = 1", [0, 1, 2, 3], [-4, -2, 0, 2, 4])
+        b = Plot(B[1], (0, 3), (-30, 30), "Time, h", "Random walk", [0, 1, 2, 3], [-30, 0, 30])
+        r = np.clip(r - r[0], -29, 29)
+        x = np.linspace(0, 3, 300)
+        k = self.mark("Length and sampling rate of the planned measurement", y=-2.4)
+        self.show([])
+        self.lines(t, [("The first one is", a, a.line(x, w, CYAN, sw=2)), ("The second one is", b, b.line(x, r, AMBER, sw=2.5)), ("the length and", k)])
 
     def p_val_3(self, t):
-        self.top("acceptance criteria")
-        self.spec(t, [("within five hundredths", "slope", "±0.05", KEY), ("within five percent", "N and K", "±5 %", KEY)], -3.4, 1.6, 3.8, .7, 1.2, 50)
+        self.tab = tab = self.table(["Criterion", "Limit"], [["Fitted slope", "± 0.05"], ["Recovered parameters", "± 5 %"]], (CX0, 2.35), width=5.9, dy=.9, size=26)
+        self.show([tab.head])
+        self.lines(t, [("The fitted slope", tab.r[0]), ("the recovered parameters", tab.r[1])])
 
     def p_val_4(self, t):
-        self.show([FadeIn(T("slope: correct", 0, 1.3, 50, GOOD)), FadeIn(T("parameter: wrong", 0, .2, 50, BAD))], rt=.3)
-        t.at("What does that", FadeIn(T("what kind of error?", 0, -1.3, 48, KEY)))
+        p = self.allan((.6, CX1, CY0, 2.6), (0, 3), (-4, -2), (0, 1, 2, 3))
+        x = np.geomspace(1, 780, 20)
+        g = self.ledger((CX0, -.2, CY0, -.35), head("Scaling errors: only a shift", ERR, 25), bullet("Forgotten factor 1/2", size=24), bullet("Variance instead of standard deviation", size=24), bullet("Density and σ of one sample", size=24), gap=.26)
+        self.lines(t, [("A correct slope", p, p.line(x, arw(x), OKAY), p.tag("correct", 30, 7e-4, OKAY, UP + RIGHT)), ("an error in the scaling", g[0], p.line(x[x < 390], arw(x[x < 390]) / np.sqrt(2), ERR, dash=True), p.tag("scaling error", 6, 3.2e-4, ERR, LEFT)), ("a forgotten factor", g[1]), ("a confusion of", g[2]), ("a wrong relation", g[3])])
 
     def p_val_5(self, t):
-        g, P = self.allan_axes(w=6.0)
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, 1, 780, SENSE, dashed=False))], rt=.4)
-        t.at("an error in the scaling", FadeIn(self.line_(P, -.5, 1, N * 1.414, 1, 1300, BAD)), FadeIn(T("scaling error", 4.0, 1.9, 42, BAD)))
-        self.points(t, [("a forgotten factor", "factor 1/2"), ("a confusion of variance", "variance, deviation"), ("a wrong relation", "density, one sample")], 1.7, 1.0, .9, 36)
-        t.at("only shifts the curve", FadeIn(T("only a shift", 4.0, -2.0, 40, KEY)))
+        a, b, c = node("Own function", 3.4, 1.05, CYAN, at=(-4.6, 2.0)), node("Library", 3.4, 1.05, at=(-4.6, .4)), node("Agreement", 3.2, 1.05, OKAY, "strong evidence", at=(2.0, 1.2))
+        self.show([a])
+        self.lines(t, [("Established libraries", b), ("Two independent implementations", c, link(a, c, via=[(-1.0, 2.0), (-1.0, 1.2)]), link(b, c, via=[(-1.0, .4), (-1.0, 1.2)])), ("not as a replacement", self.mark("Library: cross-check, no replacement", y=-1.2))])
 
     def p_val_6(self, t):
-        self.top("cross-check")
-        t.at("Established libraries", FadeIn(self.block("own function", (-3.2, .8), KEY, 4.6, 1.2, 44)), FadeIn(self.block("library", (3.2, .8), SENSE, 4.6, 1.2, 44)))
-        t.at("not as a replacement", FadeIn(T("a check, not a replacement", 0, -.9, 42)))
-        t.at("strong evidence", FadeIn(T("same data, same result: strong evidence", 0, -1.8, 42, GOOD)))
+        def bars(y, xs, col):
+            return VGroup(*[Rectangle(width=1.9, height=.26, stroke_color=col, stroke_width=2, fill_color=PANEL, fill_opacity=1).move_to([x + .95, y - .32 * i * (len(xs) > 6), 0]) for i, x in enumerate(xs)])
+        n = label("Clusters at the end of the previous one", DIM, 24).move_to([CX0, 2.35, 0], aligned_edge=LEFT)
+        a = bars(1.85, [-6.2 + 1.96 * i for i in range(6)], DIM)
+        m = label("Overlapping: a cluster starts at every sample", CYAN, 24).move_to([CX0, 1.1, 0], aligned_edge=LEFT)
+        b = bars(.55, [-6.2 + .5 * i for i in range(8)], CYAN)
+        k = self.mark("Review of the lab: what does this change, and what does it not change?", AMBER, y=-2.7)
+        self.show([])
+        self.lines(t, [("overlapping clusters", m), ("at every sample", b), ("at the end of", n, a), ("The review of", k)])
 
     def p_val_7(self, t):
-        self.top("overlapping clusters")
-        t.at("The clusters start", FadeIn(self.lane(1.0, [(k / 6 + .005, (k + 1) / 6 - .005) for k in range(6)], color=GREY_B)), FadeIn(T("consecutive clusters", -4.0, 1.6, 32, GREY_A)))
-        t.at("at every sample", FadeIn(VGroup(*[self.lane(-.1 - .4 * k, [(.03 * k, .03 * k + 1 / 6)], color=KEY, h=.26)[1] for k in range(5)])), FadeIn(T("start at every sample", 2.6, -.7, 38, KEY)))
-        t.at("one of the questions", FadeIn(T("review question: what does this change?", 0, -2.6, 38)))
+        g = self.ledger((CX0, CX1, CY0, 2.2), eq(r"3\ \mathrm h\cdot 1\ \mathrm{kHz} = 10.8\cdot 10^6\ \text{samples per axis}", size=42), eq(r"\theta_j = \Delta t\sum_{i\le j}\omega_i", size=42, cap="Integrated signal (angle)"), eq(r"\bar\omega = \frac{\theta_{j+m}-\theta_j}{m\,\Delta t}", size=44, color=AMBER, cap="Average over m samples: two values"), gap=.5)
+        self.show([])
+        self.lines(t, [("ten point eight million", g[0]), ("the integrated signal", g[1]), ("only two values", g[2])])
 
     def p_val_8(self, t):
-        self.top("implementation")
-        self.eqs(t, [("ten point eight million", r"3\ \mathrm{h} \times 1\ \mathrm{kHz} = 10.8\ \text{million samples}"), ("from the integrated signal", r"\bar\omega_k = \frac{\theta(t_k+\tau) - \theta(t_k)}{\tau}", KEY)], 0, 1.1, 1.7, 58)
-        t.at("only two values", FadeIn(T("two values per average", 0, -2.0, 42, GOOD)))
+        self.results(t, ("with white noise", "White noise and random walk of known strength", CYAN), ("The criteria are", "Criteria: slope and magnitude", CYAN), ("The tests stay", "Tests in the repository, repeated after every change", OKAY), title="Validation")
 
-    def p_val_9(self, t):
-        self.top("key points")
-        self.points(t, [("with white noise", "test signals of known strength"), ("Check the slope", "check slope and magnitude"), ("Keep these tests", "keep the tests in the repository", GOOD)], -4.8, 1.4, 1.3, 46)
-
-    # ============================================================ 5 - setup
+    # -- 5 measurement ------------------------------------------------------------------------------------------------------------
     def p_setup_1(self, t):
-        self.show([FadeIn(self.board((-4.2, -.1), 1.0, on=("imu",)))], rt=.3)
-        self.points(t, [("a heavy surface", "heavy surface, no vibration", GOOD), ("away from fans", "no fans, no doors", GOOD), ("foot traffic", "no foot traffic", GOOD)], -1.0, 1.2, 1.15, 44)
+        self.tab = tab = self.table(["Item", "Requirement"], [["Surface", "heavy, no vibration, not combustible"], ["Location", "away from fans, doors and foot traffic"], ["Supply", "USB only, battery disconnected"], ["Warm-up", "≥ 15 min after power on"], ["Channels", "rates and chip temperature"], ["Duration", "1 h required, 3 h recommended"]], dy=.7, size=26)
+        self.show([tab.head])
+        self.lines(t, [("on a heavy surface", tab.r[0]), ("away from fans", tab.r[1])])
 
     def p_setup_2(self, t):
-        self.top("unattended operation")
-        self.points(t, [("U S B only", "supply over USB only", GOOD), ("A lithium battery", "no battery without supervision", BAD), ("doesn't burn", "surface that does not burn", GOOD), ("don't cover it", "not covered", GOOD)], -4.4, 1.2, 1.05, 46)
+        t.at("The supply is", self.tab.r[2])
 
     def p_setup_3(self, t):
-        g, P = self.chart((-5.6, -1.9), 7.0, 4.0, (0, 30), (20, 40), "min", "temperature (°C)")
-        x = np.linspace(0, 30, 80)
-        self.show([FadeIn(g), FadeIn(self.curve(P, x, 24 + 10 * (1 - np.exp(-x / 5)), POWER, 7)), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("fifteen minutes", FadeIn(ok(DashedLine(P(15, 20), P(15, 40), color=KEY, stroke_width=6))), FadeIn(T("start of the log", 4.4, 1.3, 40, KEY)), FadeIn(T("after ≥ 15 min", 4.4, .6, 40, KEY)))
-        t.at("depends on the temperature", FadeIn(T("bias = f(T)", 4.4, -.8, 44, POWER)))
+        t.at("at least fifteen minutes", self.tab.r[3])
 
     def p_setup_4(self, t):
-        self.show([FadeIn(T("thermal drift", -3.2, .8, 48, POWER)), FadeIn(T("noise to be measured", 3.2, .8, 44, SENSE))], rt=.3)
-        t.at("How large", FadeIn(T("ratio?", 0, -.8, 52, KEY)))
+        g = self.ledger((CX0, -.2, CY0, 2.2), eq(r"0.005\ \tfrac{^\circ/\mathrm s}{\mathrm K}\cdot 10\ \mathrm K = 0.05\ \tfrac{^\circ}{\mathrm s}", size=40, color=ERR, cap="Change of the bias (typical value)"), eq(r"\sigma_\mathrm{min} \approx 0.0003\ \tfrac{^\circ}{\mathrm s}", size=40, color=CYAN, cap="Minimum of the example curve"), callout("Factor > 100: without the warm-up, the log contains the temperature.", AMBER), gap=.55)
+        x = np.linspace(0, 45, 90)
+        y = np.exp(-x / 6)
+        p = Plot((.6, CX1, CY0, 2.6), (0, 45), (0, .055), "Time after power on, min", "Bias relative to the warm state, °/s", [0, 15, 30, 45], [0, .01, .02, .03, .04, .05])
+        self.show([])
+        self.lines(t, [("The size of", p), ("warms up by ten", g[0], p.line(x, .05 * y, ERR), self.simulated((CX1 - .1, 1.75), "assumed time constant 6 min")), ("The minimum of", g[1]), ("Without the warm-up", g[2], p.line([15, 15], [0, .05], OKAY, dash=True))])
 
     def p_setup_5(self, t):
-        self.top("thermal drift against the noise")
-        self.eqs(t, [("five hundredths of a degree", r"0.005\ \frac{\mathrm{deg/s}}{\mathrm{K}} \times 10\ \mathrm{K} = 0.05\ \mathrm{deg/s}", POWER), ("The minimum of our", r"\sigma_{\min} = 0.0003\ \mathrm{deg/s}", KEY)], 0, 1.0, 1.5, 60)
-        t.at("you measure the temperature", FadeIn(T("without warm-up: temperature, not noise", 0, -2.0, 42, BAD)))
+        self.show([self.tab.head, *self.tab.r[:4]])
+        self.lines(t, [("a thermometer on", self.tab.r[4]), ("a thermal cause", self.mark("Slow change: thermal cause can be confirmed or excluded", OKAY, y=-2.95, size=25))])
 
     def p_setup_6(self, t):
-        self.top("log the temperature with the rates")
-        self.spec(t, [("With this channel", "with this channel", "thermal cause can be checked", GOOD), ("Without it", "without it", "only a guess", BAD)], -5.0, -.6, 5.6, .7, 1.3, 46)
+        p = self.allan()
+        x = np.geomspace(1, 1e4, 60)
+        a, b = [Rectangle(width=p.at(v[1], 1e-3)[0] - p.at(v[0], 1e-3)[0], height=p.y1 - p.y0, stroke_width=0, fill_color=c, fill_opacity=.16).move_to([(p.at(v[1], 1e-3)[0] + p.at(v[0], 1e-3)[0]) / 2, (p.y0 + p.y1) / 2, 0]) for v, c in (((1, 60), CYAN), ((600, 1e4), AMBER))]
+        g = self.ledger((1.6, CX1, CY0, 2.2), bullet("White noise: log of minutes", CYAN), bullet("Rate random walk: log of hours", AMBER, mark=AMBER), callout("1 h required, 3 h recommended"), gap=.55)
+        self.show([p, p.line(x, np.sqrt(arw(x) ** 2 + rrw(x) ** 2), INK)])
+        self.lines(t, [("For the white noise", a, g[0]), ("The rate random walk", b, g[1]), ("The lab requires", g[2])])
 
     def p_setup_7(self, t):
-        g, P, c = self.curve_(w=7.0)
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("minutes are sufficient", FadeIn(T("N: minutes", 4.2, 1.3, 44, SENSE)), FadeIn(self.line_(P, -.5, 1, N, 1, 60, SENSE)))
-        t.at("The rate random walk", FadeIn(T("K: hours", 4.2, .3, 44, POWER)), FadeIn(self.line_(P, .5, 3, K, 300, 1300, POWER)))
-        t.at("it recommends three", FadeIn(T("≥ 1 h, better 3 h", 4.2, -1.0, 42, KEY)))
+        tab = self.table(["Check before the analysis", "Criterion"], [["Missing sequence numbers", "≤ 1 in 1000"], ["Gaps", "listed with their time"], ["Interpolation across a gap", "only with documentation"]], dy=.95, size=27)
+        self.show([tab.head])
+        self.lines(t, [("the missing sequence", tab.r[0]), ("each gap is listed", tab.r[1]), ("An interpolation across", tab.r[2])])
 
     def p_setup_8(self, t):
-        self.top("data quality before the analysis")
-        self.points(t, [("Count the missing", "missing sequence numbers"), ("one sample in one thousand", "loss: at most 0.1 %"), ("each gap is listed", "every gap listed with its time"), ("Don't interpolate", "no silent interpolation", BAD)], -4.4, 1.2, 1.05, 46)
+        tab = self.table(["Lab", "Qualification campaign"], [["Warm-up", "thermal chamber"], ["Heavy table", "seismic block"]], (CX0, 2.35), width=8.5, dy=.8, size=26)
+        k = callout("Setup, environment, configuration of the unit, deviations from the plan", CYAN, 26, head="Content of the test report")(13.5).move_to([0, -1.5, 0])
+        self.show([tab.head])
+        self.lines(t, [("A thermal chamber", tab.r[0]), ("a seismic block", tab.r[1]), ("The test report", k)])
 
     def p_setup_9(self, t):
-        self.top("the same elements in a test campaign")
-        self.spec(t, [("replaces the warm-up", "warm-up", "thermal chamber", POWER), ("a seismic block", "heavy table", "seismic block", SENSE), ("the test report", "lab log", "test report", KEY)], -4.0, .4, 4.2, 1.1, 1.1, 46)
-        t.at("all deviations", FadeIn(T("setup, environment, configuration, deviations", 0, -2.3, 38, GREY_A)))
+        self.results(t, ("a stable surface", "Stable surface, supply over USB", CYAN), ("fifteen minutes", "15 minutes of warm-up, temperature channel", CYAN), ("three hours of data", "3 hours of data", CYAN), ("The completeness of", "Completeness checked before any computation", AMBER), title="Measurement")
 
-    def p_setup_10(self, t):
-        self.top("key points")
-        self.points(t, [("A stable surface", "stable surface, USB supply"), ("fifteen minutes", "15 min warm-up, temperature channel"), ("three hours", "3 h of data"), ("Check the completeness", "completeness first", GOOD)], -4.8, 1.6, 1.15, 46)
-
-    # ============================================================ 6 - artefacts
+    # -- 6 artefacts ----------------------------------------------------------------------------------------------------------------
     def p_art_1(self, t):
-        self.top("Greenhall 1987: when the curve misleads")
-        t.at("Two of them", FadeIn(self.block("spike", (-3.2, .2), BAD, 4.6, 1.4, 48)), FadeIn(self.block("linear drift", (3.2, .2), POWER, 4.6, 1.4, 48)))
-
-    def spike_(self):
-        y = .1 * NOISE.copy()
-        y[150] = .9
-        return y
+        self.tab = tab = self.table(["Artefact", "Effect on the curve", "Countermeasure"], [["Single spike", "slope −1/2, like white noise", "raw data first"], ["Linear drift", "slope +1 at long times", "stable environment, temperature"], ["Low pass on the chip", "bend at short times", "start of the fit"]], dy=.95, size=26)
+        self.show([tab.head])
+        self.lines(t, [("Two of them are", *[VGroup(r[0]) for r in tab.r[:2]])])
 
     def p_art_2(self, t):
-        x = np.linspace(0, 3, 400)
-        g, P = self.chart((-5.8, -1.8), 5.0, 3.6, (0, 3), (-.6, 1), None, "rate")
-        h, Q = self.chart((.8, -1.8), 5.0, 3.6, (0, 3), (-.6, 1), None, "angle")
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("a single spike", Create(self.curve(P, x, self.spike_(), BAD, 4)), rt=1.0)
-        t.at("it's a step", FadeIn(h), Create(self.curve(Q, x, np.where(x > x[150], .6, 0) + .02 * NOISE, BAD, 5)), rt=1.0)
-        t.at("a slope of minus", FadeIn(T("Allan deviation: slope −1/2, like white noise", 0, -2.5, 38, KEY)))
+        x = np.linspace(0, 3, 300)
+        y = np.zeros(300)
+        y[111] = 1
+        a = Plot((CX0, -.4, -1.3, 2.6), (0, 3), (0, 1.1), "Time, h", "Rate (scaled)", [0, 1, 2, 3], [0, 1])
+        b = Plot((.4, CX1, -1.3, 2.6), (0, 3), (0, 1.1), "Time, h", "Angle (scaled)", [0, 1, 2, 3], [0, 1])
+        k = self.mark("Allan deviation: slope −1/2, identical to white noise", ERR, y=-2.4)
+        self.show([])
+        self.lines(t, [("a single spike", a, a.line(x, y, ERR)), ("it's a step", b, b.line(x, np.cumsum(y), ERR)), ("a slope of minus one", k)])
 
     def p_art_3(self, t):
-        g, P = self.allan_axes(w=7.0, yr=(-4, -1.8))
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("a clean straight line", Create(self.curve(P, TAUS[:-6], SVAL, BAD, 7)), rt=1.2)
-        t.at("a plausible value", FadeIn(T("plausible N", 4.3, 1.1, 42)))
-        t.at("describes the spike", FadeIn(T("N of the spike,", 4.3, .1, 40, BAD)), FadeIn(T("not of the sensor", 4.3, -.6, 40, BAD)))
+        p = self.allan(yr=(-4, -1), yt=(-4, -3, -2, -1))
+        q = SPIKE[0] * np.sqrt(TAUS[0])
+        x = np.geomspace(1, 1000, 10)
+        self.g = g = self.ledger((1.6, CX1, CY0, 2.2), head("Quiet gyroscope, one spike in 3 h"), bullet("Straight line, plausible value of N", ERR, mark=ERR), bullet("N describes the spike, not the sensor", ERR, mark=ERR), callout("Not detectable in the curve: plot the rate over the whole record first.", OKAY), gap=.5)
+        self.show([p, self.simulated((.8, 2.55))])
+        self.lines(t, [("one large spike", g[0], p.dots(TAUS[:-6], SPIKE, ERR, .06)), ("a straight line", p.line(x, q / np.sqrt(x), DIM, dash=True), g[1]), ("This value describes", g[2])])
 
     def p_art_4(self, t):
-        g, P = self.allan_axes(w=7.0, yr=(-4, -1.8))
-        self.show([FadeIn(g), FadeIn(self.curve(P, TAUS[:-6], SVAL, BAD, 7))], rt=.3)
-        t.at("detect", FadeIn(T("how to detect it?", 4.3, .8, 42, KEY)))
+        t.at("The paper recommends", self.g[3])
 
     def p_art_5(self, t):
-        g, P, c = self.record(self.spike_(), o=(-6.0, -1.9), h=3.6, color=SENSE, yr=(-.5, 1.1))
-        self.show([FadeIn(self.title_("raw data first")), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("Plot the rate", FadeIn(g), Create(c), rt=1.2)
-        t.at("A spike is visible", FadeIn(ok(Circle(.45, color=BAD, stroke_width=7).move_to(P(150 * 3 / 399, .9)))))
+        p = self.allan()
+        D = 2e-6
+        x = np.geomspace(1, 1e4, 60)
+        th = np.sqrt(arw(x) ** 2 + (D * x) ** 2 / 2)
+        s = x[(x > 400) & (x < 5000)]
+        self.g = g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"\omega = R\,t\ \Rightarrow\ \sigma = \frac{R\,\tau}{\sqrt2}", size=38, cap="Linear drift of the rate"), bullet("Slope +1, not a random process", AMBER, mark=AMBER), callout("No line with the slope +1/2 in this range", ERR), gap=.5)
+        self.show([p])
+        self.lines(t, [("a linear drift", p.line(x, th, CYAN)), ("a slope of plus one at", g[0], g[1], p.line(s, D * s / np.sqrt(2) * 1.35, AMBER, dash=True), p.tag("+1", 1500, 3.2e-3, AMBER, LEFT)), ("must therefore not", g[2])])
 
     def p_art_6(self, t):
-        g, P = self.allan_axes(w=7.0, yr=(-4, -2.0))
-        d = VAL ** 2 + (2.5e-3 / 1500 * TAUS) ** 2 / 2
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("a linear drift", Create(self.curve(P, TAUS, np.sqrt(d), KEY, 7)), FadeIn(T("linear drift", 4.3, 1.4, 42, POWER)), rt=1.2)
-        t.at("a slope of plus one at", FadeIn(self.line_(P, 1, 1000, 2.5e-3 / 1.5 / np.sqrt(2), 150, 1500, POWER)), FadeIn(T("slope +1", 4.3, .5, 42, POWER)))
-        t.at("must not be fitted", FadeIn(T("no fit for K here", 4.3, -.8, 40, BAD)))
+        tab = self.table(["Treatment of a trend", ""], [["Repeat in a more stable environment", "legitimate"], ["Remove with the measured temperature, documented", "legitimate"], ["Remove without a physical reason", "not legitimate"]], dy=.95, size=27, colors={0: OKAY, 1: OKAY, 2: ERR})
+        k = self.mark("The random walk itself looks like a trend.", AMBER, y=-1.9)
+        self.show([tab.head])
+        self.lines(t, [("the measurement is repeated", tab.r[0]), ("the trend is removed", tab.r[1]), ("without a physical reason", tab.r[2]), ("the random walk itself", k)])
 
     def p_art_7(self, t):
-        self.top("treatment of a trend")
-        self.points(t, [("You repeat", "repeat in a stable environment", GOOD), ("you remove the trend", "remove it with the measured temperature", GOOD), ("document this step", "document the step", GOOD), ("without a physical reason", "no removal without a physical reason", BAD)], -5.0, 1.2, 1.05, 44)
-
-    def lowpass(self):
-        r = np.random.default_rng(9)
-        w = N * np.sqrt(1000) * r.standard_normal(200000)
-        a, y, f = 1 - np.exp(-TAU * 42 / 1000), 0., np.empty(200000)
-        for i, x in enumerate(w):
-            y += a * (x - y)
-            f[i] = y
-        tt = np.array([1, 2, 3, 5, 8, 12, 20, 32, 50, 80, 130, 200, 320, 500, 800, 1300, 2000]) / 1000
-        v = adev(f, tt, 1000.)
-        assert abs(np.interp(.1, tt, v * np.sqrt(tt)) / N - 1) < .1 and v[0] < .3 * N / np.sqrt(tt[0])
-        return tt, v
+        self.p = p = Plot((CX0, 1.0, CY0, 2.6), (-3, .3), (-2.7, -.9), "Cluster time τ, s", "Allan deviation, °/s", [-3, -2, -1, 0], [-2, -1], logx=True, logy=True)
+        self.g = g = self.ledger((1.6, CX1, CY0, 2.2), bullet("Curve below the line of the white noise", ERR, mark=ERR), bullet("Low pass: consecutive samples are not independent"), callout("Example, 42 Hz: fit for N from about 0.1 s", OKAY), bullet("Report the range of each fit"), gap=.5)
+        x = np.geomspace(1.2e-3, 2, 30)
+        self.show([p, p.line(x, arw(x), DIM, dash=True), self.simulated((.8, 2.55))])
+        self.lines(t, [("the curve lies below", p.line(FT, FILT, CYAN), g[0]), ("The reason is", g[1])])
 
     def p_art_8(self, t):
-        g, P = self.allan_axes(w=7.0, xr=(-3, .5), yr=(-3, -.7))
-        tt, v = self.lowpass()
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, .001, 3, SENSE)), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("the curve lies below", Create(self.curve(P, tt, v, KEY, 7)), rt=1.0)
-        t.at("the low-pass filter", FadeIn(T("low pass on the chip", 4.2, 1.0, 36, KEY)))
-        t.at("aren't independent", FadeIn(T("correlated samples", 4.2, .1, 36, BAD)))
+        self.lines(t, [("about one tenth", self.g[2], self.p.line([.1, .1], [10 ** -2.7, 10 ** -.95], OKAY, dash=True)), ("The report has to", self.g[3])])
 
     def p_art_9(self, t):
-        g, P = self.allan_axes(w=7.0, xr=(-3, .5), yr=(-3, -.7))
-        tt, v = self.lowpass()
-        self.show([FadeIn(g), FadeIn(self.line_(P, -.5, 1, N, .001, 3, SENSE)), FadeIn(self.curve(P, tt, v, KEY, 7)), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("one tenth of a second", FadeIn(ok(DashedLine(P(.1, 1e-3), P(.1, .1), color=GOOD, stroke_width=6))), FadeIn(T("example: 42 Hz", 4.2, 1.3, 38)), FadeIn(T("fit from 0.1 s", 4.2, .5, 40, GOOD)))
-        t.at("the range of each fit", FadeIn(T("report the fit range", 4.2, -.7, 38, KEY)))
+        self.results(t, ("A spike looks", "Spike: looks like white noise", ERR), ("a linear drift", "Linear drift: slope +1", ERR), ("the filter on the chip", "Filter on the chip: bend at short cluster times", ERR), ("The raw data and", "Raw data and temperature first", OKAY), title="Artefacts")
 
-    def p_art_10(self, t):
-        self.top("artefacts")
-        self.spec(t, [("A spike looks", "spike", "slope −1/2", BAD), ("a linear drift", "linear drift", "slope +1", POWER), ("the filter on the chip", "chip filter", "below the line at short τ", KEY)], -4.6, -.6, 5.0, 1.2, 1.1, 46)
-        t.at("Always look", FadeIn(T("raw data and temperature first", 0, -2.2, 42, GOOD)))
-
-    # ============================================================ 7 - confidence
+    # -- 7 confidence ----------------------------------------------------------------------------------------------------------------
     def p_conf_1(self, t):
-        g, P, c = self.curve_(w=8.4)
-        b = [m / GYRO_T for m in TAUS]
-        e = 1 / np.sqrt(2 * np.maximum(GYRO_T / TAUS - 1, 1))
-        bars = VGroup(*[Line(P(a, s * (1 - .98 * d)), P(a, s * (1 + d)), color=SENSE, stroke_width=5) for a, s, d in zip(TAUS, VAL, e) if s * (1 - d) > 1e-4])
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("millions of differences", FadeIn(T("many clusters", -2.4, 2.2, 38, GOOD)))
-        t.at("only a few clusters", FadeIn(ok(bars)), FadeIn(T("few clusters", 4.7, 1.0, 38, BAD)))
+        p = self.p = self.allan()
+        n = GYRO_T / TAUS
+        e = 1 / np.sqrt(2 * (n - 1))
+        self.band = VMobject(stroke_width=0, fill_color=CYAN, fill_opacity=.25).set_points_as_corners([*p.at(TAUS, VAL * (1 + e)), *p.at(TAUS, VAL / (1 + e))[::-1]])
+        self.g = self.ledger((1.6, CX1, CY0, 2.2), bullet("Short τ: millions of differences", OKAY, mark=OKAY), bullet("Long τ: only a few clusters", ERR, mark=ERR), eq(r"\frac{\delta\sigma}{\sigma} \approx \frac{1}{\sqrt{2\,(n-1)}}", size=42, color=AMBER, cap="Relative error, n clusters"), callout("Not for n < 4 (Greenhall)", ERR, 24), gap=.42)
+        self.show([p, p.line(TAUS, VAL, CYAN), self.simulated((.8, 2.55))])
+        self.lines(t, [("millions of differences", self.g[0]), ("only a few clusters", self.g[1])])
 
     def p_conf_2(self, t):
-        self.top("relative error of the Allan deviation")
-        t.at("one divided by", FadeIn(tex(r"\varepsilon \approx \frac{1}{\sqrt{2\,(n-1)}}", size=72, color=KEY).move_to([0, .7, 0])))
-        t.at("Greenhall calls it naive", FadeIn(T("“naive”; not for n < 4", 0, -1.1, 42, BAD)), FadeIn(T("Greenhall 1987, Eq. (5)", 0, -2.1, 32, GREY_B)))
+        self.lines(t, [("one divided by", self.g[2], self.band), ("fewer than four", self.g[3])])
 
     def p_conf_3(self, t):
-        self.top("independent clusters and error")
-        self.spec(t, [("With ten clusters", "n = 10", "24 %", GOOD), ("With three clusters", "n = 3", "50 %", BAD)], -2.8, 1.0, 2.8, .7, 1.2, 50)
-        t.at("the error bar itself", FadeIn(T("n = 3: the error bar has no meaning", 0, -1.7, 40, BAD)))
+        n = np.arange(2, 41)
+        self.p = p = Plot((CX0, .4, CY0, 2.6), (0, 40), (0, 75), "Number of clusters n", "Relative error, %", [0, 10, 20, 30, 40], [0, 25, 50, 75])
+        e = lambda m: 100 / np.sqrt(2 * (m - 1))
+        self.g = g = self.ledger((1.0, CX1, CY0, 2.2), eq(r"n = 10:\ 24\,\%", size=42, color=OKAY), eq(r"n = 3:\ 50\,\%", size=42, color=ERR), callout("n = 3: the error bar has no meaning.", ERR), callout("Limit: τ ≤ 1/10 of the record. 3 h: 18 min", AMBER), gap=.5)
+        self.show([p, p.line(n[1:], e(n[1:]), CYAN)])
+        self.lines(t, [("With ten clusters", g[0], p.dots([10], [e(10)], OKAY, .1)), ("With three clusters", g[1], p.dots([3], [e(3)], ERR, .1)), ("has no meaning", g[2])])
 
     def p_conf_4(self, t):
-        g, P, c = self.curve_(w=8.4)
-        self.show([FadeIn(g), FadeIn(c)], rt=.3)
-        t.at("Up to which", FadeIn(T("largest useful τ?", 4.2, 1.6, 42, KEY)))
+        self.lines(t, [("one tenth of", self.p.line([10, 10], [0, 75], AMBER, dash=True)), ("eighteen minutes", self.g[3])])
 
     def p_conf_5(self, t):
-        self.top("common limit")
-        self.eqs(t, [("one tenth of the length", r"\tau_{\max} = \frac{T}{10}", KEY), ("eighteen minutes", r"\frac{3\ \mathrm{h}}{10} = 18\ \mathrm{min}")], 0, .9, 1.7, 64)
-        t.at("no parameter should", FadeIn(T("no parameter from beyond this limit", 0, -2.2, 40, BAD)))
+        self.p = p = self.allan()
+        self.cs = VGroup(*[p.line(TAUS, m, CYAN, sw=2) for m in MANY])
+        self.g = g = self.ledger((1.6, CX1, CY0, 2.2), head("12 records of 3 h, identical parameters"), bullet("60 s: practically identical", OKAY, mark=OKAY), bullet("18 min: large differences", ERR, mark=ERR), callout("A wave on the right side is not a feature of the sensor.", AMBER), gap=.5)
+        self.show([p, self.simulated((.8, 2.55))])
+        self.lines(t, [("twelve records", self.cs, g[0]), ("Up to one minute", g[1], p.line([60, 60], [1.2e-4, 8e-3], OKAY, dash=True)), ("At eighteen minutes", g[2], p.line([1080, 1080], [1.2e-4, 8e-3], ERR, dash=True)), ("A wave on", g[3])])
 
     def p_conf_6(self, t):
-        g, P = self.allan_axes(w=8.4)
-        r = np.random.default_rng(21)
-        tt = TAUS[::2]
-        S = [np.maximum(adev(quiet_gyro(r), tt), 1.05e-4) for _ in range(12)]
-        q = [np.interp(a, tt, np.std(S, 0) / np.mean(S, 0)) for a in (60, 1000)]
-        assert q[0] < .06 and q[1] > .2, q
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("twelve records", *[Create(self.curve(P, tt, s, SENSE, 4)) for s in S], rt=1.2)
-        t.at("Up to one minute", FadeIn(T("1 min: equal", 1.0, 2.2, 38, GOOD)))
-        t.at("At eighteen minutes", FadeIn(T("18 min: different", 4.4, 1.2, 38, BAD)))
+        p = self.allan()
+        x = np.geomspace(1, 600, 40)
+        y = np.sqrt(arw(x) ** 2 + (K / 3) ** 2 * x / 3)
+        Ku = y[-1] / np.sqrt(600 / 3)
+        z = np.geomspace(60, 1e4, 20)
+        self.g = g = self.ledger((1.6, CX1, CY0, 2.2), head("No visible slope +1/2"), bullet("K cannot be determined", ERR, mark=ERR), eq(r"K \le \sigma(\tau_\mathrm{max})\sqrt{\frac{3}{\tau_\mathrm{max}}}", size=40, color=AMBER, cap="Upper bound"), callout("Conservative for the filter design", OKAY), gap=.5)
+        self.show([p, p.line(x, y, CYAN), g[0]])
+        self.lines(t, [("K can't be determined", g[1]), ("an upper bound", g[2]), ("a line through", p.line(z, Ku * np.sqrt(z / 3), AMBER, dash=True), p.dots(x[-1:], y[-1:], AMBER, .1))])
 
     def p_conf_7(self, t):
-        g, P = self.allan_axes(w=7.0)
-        q = TAUS <= 200
-        self.show([FadeIn(g), FadeIn(self.curve(P, TAUS[q], VAL[q], KEY, 7)), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("K can't be determined", FadeIn(T("no slope +1/2 visible", 4.2, 1.6, 36, BAD)))
-        s = VAL[q][-1]
-        t.at("an upper bound", FadeIn(self.line_(P, .5, TAUS[q][-1], s, 25, 1500, POWER)), FadeIn(Dot(P(TAUS[q][-1], s), radius=.15, color=POWER)), FadeIn(T("upper bound for K", 4.2, .6, 38, POWER)))
+        t.at("it's conservative", self.g[3])
 
     def p_conf_8(self, t):
-        self.top("statement in the report")
-        self.spec(t, [("is a useful result", "“K ≤ …”", "conservative, verifiable", GOOD), ("A number without", "“K = …”", "no evidence without a slope", BAD)], -4.8, -1.6, 5.2, .7, 1.3, 46)
+        self.results(t, ("The uncertainty increases", "Uncertainty increases with the cluster time", CYAN), ("up to one tenth", "Evaluation up to 1/10 of the record, with error bars", CYAN), ("If the slope of", "Slope +1/2 not visible: upper bound for K", AMBER), title="Confidence")
 
-    def p_conf_9(self, t):
-        self.top("key points")
-        self.points(t, [("up to one tenth", "evaluate up to T/10"), ("draw the error bars", "draw the error bars"), ("give an upper bound", "slope +1/2 not visible: upper bound", GOOD)], -4.8, 1.4, 1.3, 46)
-
-    # ============================================================ 8 - summary
+    # -- summary ------------------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        g, P, c = self.curve_(w=7.0)
-        self.show([FadeIn(g), FadeIn(c), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        for k, (w, s, col) in enumerate((("the white noise", "−1/2: white noise", SENSE), ("the bias instability", "0: bias instability", KEY), ("the rate random walk", "+1/2: random walk", POWER))):
-            t.at(w, FadeIn(T(s, 4.2, 1.4 - .95 * k, 32, col)), rt=.5)
+        self.tab = tab = self.table(["Process", "Slope", "Parameter"], [["White noise", "−1/2", "N, line at 1 s"], ["Bias instability", "0", "B, flat minimum / 0.664"], ["Rate random walk", "+1/2", "K, line at 3 s"]], dy=.8, size=26)
+        self.par = [tab.r[i][2] for i in range(3)] + [tab.head[2]]
+        for i in range(3):
+            tab.r[i].remove(self.par[i])
+        tab.head.remove(self.par[3])
+        self.show([tab.head])
+        self.lines(t, [("the white noise", tab.r[0]), ("the bias instability", tab.r[1]), ("the rate random walk", tab.r[2])])
 
     def p_recap_2(self, t):
-        self.top("a parameter is valid only with")
-        self.points(t, [("the range of the fit", "range of the fit"), ("the temperature record", "temperature record"), ("the error bars", "error bars")], -3.0, 1.1, 1.15, 48)
+        t.at("The parameters N", *self.par)
+        t.at("They're valid only", self.mark("Valid only with fit range, temperature record and error bars", AMBER, y=-1.25))
 
     def p_recap_3(self, t):
-        self.top("order of work")
-        self.flow(t, [("the validated software", "validated software", KEY), ("the planned measurement", "planned test", SENSE), ("the check of the raw", "check of raw data", POWER), ("only then the curve", "Allan deviation", GOOD)], .3, -6.2, 6.2, 1.7, .6, 36)
+        c = self.chain(["Validated software", "Planned measurement", "Check of the raw data", "Curve"], -2.5, h=.95, gap=.6, size=22)
+        self.lines(t, [("The validated software", c[0]), ("the planned measurement", c[1]), ("the check of", c[2]), ("only then the curve", c[3])])
 
     def p_recap_4(self, t):
-        self.top("lab in Module 4")
-        self.points(t, [("five to eight hours", "5 to 8 h, mostly unattended"), ("the synthetic tests", "start with the synthetic tests", GOOD)], -4.0, .8, 1.3, 48)
+        self.g = g = self.ledger((-5.8, 5.8, CY0, 2.2), head("Lab in Module 4"), bullet("Effort: 5 to 8 hours, mostly recording"), bullet("Synthetic tests first"), callout("Next video: simulation model of the gyroscope, discretisation, comparison with the measurement"), gap=.5)
+        self.show([g[0]])
+        self.lines(t, [("five to eight", g[1]), ("the synthetic tests", g[2])])
 
     def p_recap_5(self, t):
-        self.top("next video: gyro noise model")
-        self.points(t, [("the discretisation", "discretisation of the noise"), ("the comparison", "comparison of model and measurement"), ("the interface", "interface to the Kalman filter")], -4.6, 1.0, 1.15, 46)
+        t.at("The next video", self.g[3])
