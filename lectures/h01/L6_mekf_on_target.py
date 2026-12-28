@@ -1,431 +1,478 @@
-"""h01.L6 - MEKF on a microcontroller: the pictures.
+"""h01.L6 MEKF on a microcontroller: the slides (script: L6_mekf_on_target.script.md).
 
-The words are in L6_mekf_on_target.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). No code is shown: the learner ports the filter. Curves that look like
-measurements are simulated and marked. Sources: L6_mekf_on_target.sources.md.
-"""
+The comparison of the numeric types and the innovation statistics are computed here and carry "simulated". No filter code and no list of the
+critical quantities of the learner's filter are shown. Sources: L6_mekf_on_target.sources.md."""
 
-from manim import *
-import numpy as np
+from adcs_academy.lecture_hardware import *  # noqa: F403
 
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_hardware import *
-from adcs_academy.lecture_kit import *
 
+def attitude(dtype, n=120000, every=1000):
+    """A quaternion integrated at 1 kHz with small-angle steps, every sum in the numeric type dtype. One row per second."""
+    t = np.arange(n) * 1e-3
+    w = np.stack([2 * np.sin(2 * t), 1.5 * np.sin(3.1 * t + 1), .5 + np.sin(.7 * t)], 1).astype(dtype)
+    a = w * dtype(1e-3) * dtype(.5)
+    s = dtype(1) - (a[:, 0] * a[:, 0] + a[:, 1] * a[:, 1] + a[:, 2] * a[:, 2]) * dtype(.5)
+    x, y, z, c = (dtype(v) for v in (0, 0, 0, 1))
+    out = [(x, y, z, c)]
+    for k in range(n):
+        a0, a1, a2, sk = a[k, 0], a[k, 1], a[k, 2], s[k]
+        x, y, z, c = (x * sk + c * a0 + y * a2 - z * a1, y * sk + c * a1 + z * a0 - x * a2, z * sk + c * a2 + x * a1 - y * a0, c * sk - x * a0 - y * a1 - z * a2)
+        m = np.sqrt(x * x + y * y + z * z + c * c)
+        x, y, z, c = x / m, y / m, z / m, c / m
+        if (k + 1) % every == 0:
+            out.append((x, y, z, c))
+    q = np.array(out, float)
+    return q / np.linalg.norm(q, axis=1)[:, None]
+
+
+_a, _b = attitude(np.float32), attitude(np.float64)
+_v = np.stack([_a[:, 3] * _b[:, i] - _b[:, 3] * _a[:, i] - np.cross(_a[:, :3], _b[:, :3])[:, i] for i in range(3)], 1)
+DIFF = np.degrees(2 * np.linalg.norm(_v, axis=1))                                    # single against double precision, deg, one value per second
+_r = np.random.default_rng(6)
+NIS1, NIS2 = (_r.standard_normal((20000, 2)) ** 2).sum(1), 1.5 ** 2 * (_r.standard_normal((20000, 2)) ** 2).sum(1)
 # the numbers that the voice says
-assert abs(4e-7 * np.pi * 5 / (2 * np.pi * .02) * 1e6 - 50) < 1e-6 and .01 * 600 == 6
-assert np.spacing(np.float32(8192)) == 2 ** -10 and 8192 // 60 == 136 and round(8192 / 60) == 137 and round(2 ** -24 * 1e8) == 6
-assert round(np.degrees(5e-4), 2) == .03 and .3 < 1.6e-4 / 5e-4 < .34 and 168e6 / 1000 == 168000 and .3 * 168000 == 50400
-assert 2 * 6 ** 3 == 432 and 600 * 1000 == 600000
+assert .0075 < DIFF[-1] < .0085 and np.radians(DIFF[-1]) < 5e-4 / 3 and DIFF[-1] < N_GYRO * np.sqrt(120)
+assert round(9.81 * np.sin(np.radians(1)), 2) == .17 and round(.5 * 9.81 * np.sin(np.radians(1)) * 25) == 2
+assert round(.01 * 600) == 6 and abs(2e-7 * 5 / .02 * 1e6 - 50) < 1e-9
+assert 2 ** 13 == 8192 == 2 * 3600 + 16 * 60 + 32 and round(np.spacing(np.float32(8200)) * 1e3, 2) == .98
+assert round(np.degrees(5e-4), 2) == .03 and abs(2. ** -24 - 6e-8) < 1e-9
+assert round(np.exp(-3), 2) == .05 and 2 * 1.5 ** 2 == 4.5 and round(np.exp(-6 / 4.5), 2) == .26 and abs((NIS2 > 6).mean() - .26) < .01
+assert abs(NIS1.mean() - 2) < .05 and abs(NIS2.mean() - 4.5) < .1
+assert round(200 * 1e-3, 1) == .2 and round(.01 * 90, 1) == .9
+assert 168e6 / 1000 == 168000 and .3 * 168000 == 50400 and 2 * 6 ** 3 == 432 and 432 * 10 == 4320 < 5040 and 600 * 1000 == 600000
 
 
-class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {}
+class Lecture(HardwareProLecture):
 
-    # ------------------------------------------------------------------ helpers
-    def abc_(self, y=.8, colors=(SENSE, KEY, GOOD), k=(0, 1, 2)):
-        """The three implementations."""
-        return ok(VGroup(*[self.block(("A: Python", "B: C, computer", "C: C, target")[i], (-4.2 + 4.2 * i, y), colors[i], 3.8, 1.2, 40) for i in k]))
+    def mark(self, s, color=CYAN, y=-2.6, size=26):
+        return callout(s, color, size)(13.5).move_to([0, y, 0])
 
-    def rel_(self, i, s, color, y=.8):
-        """The relation between the implementations i and i + 1."""
-        x = -2.1 + 4.2 * i
-        return ok(VGroup(Line([x - 1.4, y - .95, 0], [x + 1.4, y - .95, 0], color=color, stroke_width=6), txt(s, 38, color).move_to([x, y - 1.4, 0])))
+    def right(self, *items, gap=.5, x=1.6):
+        return self.ledger((x, CX1, CY0, 2.2), *items, gap=gap)
 
-    # ============================================================ 0 - scope of the lab
+    # -- introduction ------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.top("Module 6: MEKF on the flight controller")
-        self.flow(t, [("as a Python program", "Python, simulation", SENSE), ("port it to C", "port to C", KEY), ("run it on the flight", "target, 1 kHz", GOOD)], .2, -6.0, 6.0, 1.6, .9, 42)
+        a, b = node("Reference", 2.5, 1.1, CYAN, "Python", at=(2.0, 1.4)), node("Target", 2.5, 1.1, AMBER, "C, microcontroller", at=(5.4, 1.4))
+        r = self.cover(6, VGroup(a, b, link(a, b), pcb((3.7, -1.2), .72, names=False)), "Port from Python to C", "Tests on the computer, on the target, with sensors")
+        self.lines(t, [("the port of an attitude", r[0]), ("the tests that prove", r[1])])
 
     def p_open_2(self, t):
-        self.top("required evidence")
-        self.points(t, [("gives the same result", "same result as the reference", KEY), ("meets its deadline", "deadline met in every cycle", KEY)], -4.6, .8, 1.3, 50)
+        c = self.chain(["Filter", "Attitude controller", "Motors", "Vehicle"], 1.6, h=1.0, gap=.9, colors={0: CYAN})
+        g = self.ledger((CX0, CX1, CY0, .4), eq(r"a = g\,\sin 1^\circ = 0.17\ \tfrac{\mathrm m}{\mathrm s^2}", size=40, cap="Attitude error of 1°, thrust equal to the weight"), eq(r"\Delta x = \tfrac12\,a\,t^2 = 2.1\ \mathrm m", size=40, color=ERR, cap="After 5 s, without position control"), gap=.45)
+        self.show(c)
+        self.lines(t, [("accelerates sideways with", g[0]), ("two metres away", g[1])])
 
     def p_open_3(self, t):
-        self.top("contents")
-        self.points(t, [("the magnetometer", "magnetometer"), ("the design for the target", "design for the target"), ("the port and its unit", "port, back-to-back test"), ("the live operation", "live operation, timing budget"), ("the scope of each piece", "scope of the evidence")], -4.2, 1.3, .95, 44)
+        a, b = self.two(("Assumed", "Filter in Python: simulation tests passed", "Sensor samples with time stamps (lab, Module 3)"), ("Safety", "No propellers", "USB power sufficient"))
+        self.show([a[0]])
+        self.lines(t, [("the filter in Python", a[1]), ("the inertial sensor delivers", a[2]), ("No propellers are", b[0], b[1]), ("power is sufficient", b[2])])
 
     def p_open_4(self, t):
-        self.top("verification sequence of flight software")
-        self.flow(t, [("in the simulation", "model", SENSE), ("as compiled code", "software", KEY), ("on the target processor", "processor", POWER), ("with the real sensors", "hardware", GOOD)], .5, -6.2, 6.2, 1.3, .6, 42)
-        t.at("in the loop", FadeIn(T("… in the loop", 0, -1.1, 44)))
+        self.sections_(t, "the magnetometer", "the design for", "the port and its", "the back to back", "the live operation", "the timing budget", "the scope of")
 
     def p_open_5(self, t):
-        self.top("objectives")
-        self.points(t, [("select the numeric type", "select the numeric type and the schedule"), ("a back to back test", "plan a back-to-back test"), ("the worst case execution", "measure the worst-case execution time"), ("which test proves", "state which test proves which property", GOOD)], -5.2, 1.2, 1.05, 42)
+        tab = self.table(["Stage", "Algorithm", "Runs on", "Input"], [["Model in the loop", "Python", "computer", "simulation"], ["Software in the loop", "C", "computer", "simulation or record"], ["Processor in the loop", "C", "target processor", "record"], ["Hardware in the loop", "C", "target processor", "real sensors"]], dy=.85, size=26)
+        self.show([tab.head])
+        self.lines(t, [("tested in the simulation", tab.r[0]), ("as compiled code", tab.r[1]), ("on the target processor", tab.r[2]), ("with the real sensors", tab.r[3]), ("changes one element", self.mark("One change per stage: a fault can be assigned.", OKAY, y=-2.4))])
 
-    # ============================================================ 1 - magnetometer
+    def p_open_6(self, t):
+        self.objectives(t, ("select the numeric", "Select the numeric type and the schedule of an embedded filter"), ("plan a back", "Plan a back-to-back test that localises a fault"), ("measure the worst", "Measure the worst-case execution time against a budget"), ("which test proves", "State which test proves which property"))
+
+    # -- 1 magnetometer ----------------------------------------------------------------------------------------------
     def p_mag_1(self, t):
-        self.top("observability of the attitude")
-        self.spec(t, [("propagates the attitude", "gyroscope", "propagation", SENSE), ("One direction determines", "accelerometer", "roll and pitch", GOOD), ("the yaw angle", "yaw", "not observable", BAD), ("a second direction", "magnetometer", "roll, pitch and yaw", KEY)], -4.8, .2, 5.0, 1.2, 1.0, 44)
+        self.tab = tab = self.table(["Sensor", "Contribution", "Roll, pitch", "Yaw"], [["Gyroscope", "propagation", "drifts", "drifts"], ["Accelerometer", "direction of gravity", "observable", "not observable"], ["Magnetometer", "direction of the field", "", "observable"]], dy=.95, size=28)
+        self.show([tab.head])
+        self.lines(t, [("The gyroscope propagates", tab.r[0]), ("the accelerometer provides", tab.r[1]), ("A second direction", tab.r[2])])
 
     def p_mag_2(self, t):
-        self.top("two options")
-        self.spec(t, [("you add a magnetometer", "with magnetometer", "all angles observable", GOOD), ("you omit it", "without", "yaw drifts, variance increases", BAD)], -5.6, -.8, 5.8, .8, 1.3, 44)
+        a, b = self.two(("With magnetometer", "All three angles observable", "Calibration on the vehicle"), ("Without magnetometer", "Yaw drifts with the gyroscope", "Reported variance has to increase"))
+        self.show([])
+        self.lines(t, [("In the first one", a[0]), ("all three angles", a[1], a[2]), ("In the second one", b[0]), ("a yaw estimate that", b[1]), ("its reported variance", b[2])])
 
     def p_mag_3(self, t):
-        g, P = self.chart((-5.6, -1.9), 6.8, 4.0, (0, 10), (0, 7), "min", "yaw (deg)")
+        p = Plot((CX0, 1.0, CY0, 2.6), (0, 10), (0, 8), "Time, min", "Yaw, °", [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8])
         x = np.linspace(0, 10, 60)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("the yaw error reaches", Create(self.curve(P, x, .6 * x, BAD, 7)), FadeIn(T("10 min: 6 deg", 4.2, 1.4, 38, BAD)), rt=1.0)
-        t.at("the reported standard deviation", Create(self.curve(P, x, .5 * np.sqrt(x), SENSE, 7)), FadeIn(T("reported σ", 4.0, .4, 38, SENSE)), rt=.8)
-        t.at("the filter is inconsistent", FadeIn(T("inconsistent", 4.0, -.8, 44, KEY)))
+        g = self.right(bullet("Yaw error with a residual bias of 0.01 °/s", ERR, 26, ERR), bullet("Reported standard deviation, inconsistent filter", CYAN, 26, CYAN), callout("The filter reports a certainty that it doesn't have.", ERR))
+        self.show([p])
+        self.lines(t, [("With a residual bias", p.line(x, .6 * x, ERR), g[0]), ("six degrees after", p.dots([10], [6], ERR, .09), p.tag("6°", 10, 6, ERR, UP + LEFT)), ("the reported standard", p.line(x, .25 * np.sqrt(x), CYAN), g[1]), ("the filter is inconsistent", g[2])])
 
     def p_mag_4(self, t):
-        self.show([FadeIn(self.whoop_top((-3.6, -.2), 1.1))], rt=.3)
-        t.at("how large are", FadeIn(T("disturbances?", 3.0, .3, 50, KEY)))
+        g = self.right(eq(r"B = \frac{\mu_0\, I}{2\pi r}", size=42, cap="Straight wire"), eq(r"B = 50\ \mathrm{\mu T}", size=40, color=ERR, cap="5 A at a distance of 2 cm"), bullet("Field of the Earth: 30 to 60 µT", CYAN, mark=CYAN))
+        p = self.p = Plot((CX0, .8, CY0, 2.6), (0, 10), (0, 100), "Distance, cm", "Field, µT", [0, 2, 4, 6, 8, 10], [0, 25, 50, 75, 100])
+        x = np.linspace(1.02, 10, 100)
+        band = Polygon(*p.at([0, 10, 10, 0], [30, 30, 60, 60]), stroke_width=0, fill_color=CYAN, fill_opacity=.22)
+        self.single = p.line(x, 100 / x, ERR)
+        self.show([p])
+        self.lines(t, [("A straight wire", g[0], self.single), ("fifty microtesla", g[1], p.dots([2], [50], ERR, .09)), ("The field of the Earth", g[2], band)])
 
     def p_mag_5(self, t):
-        self.top("supply line of the battery")
-        t.at("A straight wire", FadeIn(tex(r"B = \frac{\mu_0 I}{2\pi r}", size=62).move_to([-3.4, .6, 0])))
-        t.at("five amperes", FadeIn(tex(r"\frac{\mu_0 \cdot 5\ \mathrm{A}}{2\pi \cdot 2\ \mathrm{cm}} = 50\ \mu\mathrm{T}", size=60, color=BAD).move_to([2.6, .6, 0])))
-        t.at("The field of the Earth", FadeIn(T("Earth: 30 to 60 µT", 0, -1.3, 46, GOOD)))
+        p = Plot((CX0, .8, CY0, 2.6), (0, 10), (0, 100), "Distance, cm", "Field, µT", [0, 2, 4, 6, 8, 10], [0, 25, 50, 75, 100])
+        x = np.linspace(1.02, 10, 100)
+        g = self.right(bullet("One wire: field decreases with 1/r", ERR, mark=ERR), bullet("Pair of wires, 5 mm apart: field decreases with 1/r²", OKAY, mark=OKAY), callout("Twisted wires, large distance"))
+        self.show([p, p.line(x, 100 / x, ERR)])
+        self.lines(t, [("most of their field", p.line(x, 50 / x ** 2, OKAY)), ("The field of a single", g[0]), ("the field of a pair", g[1], g[2])])
 
     def p_mag_6(self, t):
-        self.top("reduction of the disturbance")
-        g, P = self.chart((-5.6, -2.1), 6.2, 3.8, (1, 5), (0, 1.05), "distance", "field")
-        x = np.linspace(1, 5, 60)
-        self.points(t, [("both wires are close", "twisted pair", GOOD)], 1.6, 1.0, 1, 44)
-        t.at("the field decreases", FadeIn(g), rt=.5)
-        t.at("For a single wire", Create(self.curve(P, x, 1 / x, BAD, 7)), FadeIn(tex(r"\text{one wire: } 1/r", size=48, color=BAD).move_to([3.7, 0, 0])), rt=.8)
-        t.at("for a pair of wires", Create(self.curve(P, x, 1 / x ** 2, GOOD, 7)), FadeIn(tex(r"\text{pair: } 1/r^2", size=48, color=GOOD).move_to([3.7, -1.0, 0])), rt=.8)
+        d = quad_side((-3.6, .2), 1.15)
+        s = Rectangle(width=.5, height=.22, stroke_color=AMBER, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([-3.6, 1.75, 0])
+        g = self.right(bullet("On top of the frame", AMBER, mark=AMBER), bullet("Far from the battery line and the motors"), head("Satellite"), bullet("Boom"), bullet("Magnetic torquers off during the measurement"), gap=.42)
+        self.show([d])
+        self.lines(t, [("mounted on top", s, Line([-3.6, 1.62, 0], [-3.6, .9, 0], color=DIM, stroke_width=3), g[0]), ("as far as possible", g[1]), ("Satellites solve", g[2], g[3]), ("switching the magnetic", g[4])])
 
     def p_mag_7(self, t):
-        self.show([FadeIn(self.whoop((-3.6, -.6), 1.15, props=False))], rt=.3)
-        t.at("on top of the frame", FadeIn(ok(VGroup(Rectangle(width=.9, height=.22, color=KEY, stroke_width=4, fill_color=DARK, fill_opacity=1), Line(.11 * DOWN, .5 * DOWN, color=GREY_B, stroke_width=5)).move_to([-3.6, .5, 0]))), FadeIn(T("magnetometer", -3.6, 1.15, 36, KEY)))
-        self.points(t, [("the battery line and the motors", "far from battery line and motors", GOOD), ("with a boom", "satellites: boom"), ("switching the magnetic torquers", "or torquers off while measuring")], -.6, .9, 1.15, 40)
+        tab = self.table(["Disturbance", "Cause", "Treatment"], [["Constant", "magnetised and soft-magnetic parts", "calibration in the final configuration"], ["Variable", "motor current", "remains; distance, twisted wires"], ["Environment", "steel structures in a building", "remains; no absolute heading"]], dy=1.0, size=26, colors={1: AMBER, 2: AMBER})
+        self.show([tab.head])
+        self.lines(t, [("The constant part", tab.r[0]), ("The part that changes", tab.r[1]), ("steel structures also", tab.r[2])])
 
     def p_mag_8(self, t):
-        self.top("calibration")
-        self.spec(t, [("hard iron and soft iron", "removes", "hard iron, soft iron", GOOD), ("in the final position", "condition", "final position, battery installed", KEY), ("steel structures", "remains", "field distortion of the building", BAD)], -5.2, -1.6, 5.6, 1.0, 1.15, 44)
+        a, b = node("Breakout board A", 4.2, 1.2, CYAN, "chip 1", at=(-4.4, 1.3)), node("Breakout board B", 4.2, 1.2, AMBER, "chip 2, other registers", at=(-4.4, -.6))
+        c = node("Read the identification", 4.6, 1.2, OKAY, "before any other access", at=(3.4, .35))
+        self.show([])
+        self.lines(t, [("Two different magnetometer", a, b), ("The identification is read", c, link(a, c, via=[(-.6, 1.3), (-.6, .35)]), link(b, c, via=[(-.6, -.6), (-.6, .35)])), ("A driver for the wrong", self.mark("Wrong driver: plausible numbers without physical meaning", ERR, y=-2.5))])
 
     def p_mag_9(self, t):
-        self.top("two chips, identical boards")
-        t.at("Two different magnetometer", FadeIn(self.block("HMC5883L", (-3.2, 1.0), SENSE, 4.6, 1.1, 44)), FadeIn(self.block("QMC5883L", (3.2, 1.0), KEY, 4.6, 1.1, 44)))
-        t.at("read the identification", FadeIn(T("read the identification first", 0, -.6, 44, GOOD)))
-        t.at("they have no meaning", FadeIn(T("wrong driver: values without meaning", 0, -1.6, 42, BAD)))
+        self.results(t, ("yaw is unobservable", "Without magnetometer: yaw unobservable, the variance has to show it", CYAN), ("With a magnetometer", "With magnetometer: position and calibration determine the quality", CYAN), ("The selected option", "Selected option documented in the report", AMBER), title="Magnetometer")
 
-    def p_mag_10(self, t):
-        self.top("key points")
-        self.points(t, [("yaw is unobservable", "without: yaw unobservable, variance grows"), ("the position on the vehicle", "with: position and calibration decide"), ("Document which option", "document the option", GOOD)], -5.4, 1.0, 1.2, 44)
-
-    # ============================================================ 2 - design
+    # -- 2 design ------------------------------------------------------------------------------------------------------
     def p_des_1(self, t):
-        self.top("decisions before the first line of code")
-        self.points(t, [("The numeric type", "numeric type"), ("the memory layout", "memory layout"), ("the schedule", "schedule")], -3.0, .9, 1.2, 50)
+        tab = self.tab = self.table(["Decision", "Options", "Affects"], [["Numeric type", "single or double precision", "rounding error, speed"], ["Memory layout", "fixed or dynamic sizes", "predictable memory"], ["Schedule", "one rate or several rates", "computing load"]], dy=.95, size=28)
+        self.show([tab.head])
+        self.lines(t, [("the numeric type", tab.r[0]), ("the memory layout", tab.r[1]), ("the schedule", tab.r[2])])
 
     def p_des_2(self, t):
-        self.top("numeric type")
-        self.spec(t, [("in double precision", "double", "16 digits, emulated in software", BAD), ("single precision only", "single", "7 digits, in hardware", GOOD)], -5.2, -2.2, 5.6, .8, 1.3, 46)
+        tab = self.table(["Type", "Decimal digits", "On this processor"], [["Double precision", "about 16", "emulated in software, many times slower"], ["Single precision", "about 7", "floating-point unit"]], dy=1.0, size=28, colors={1: CYAN})
+        self.show([tab.head])
+        self.lines(t, [("Python calculates in", tab.r[0][0], tab.r[0][1]), ("supports single precision", tab.r[1]), ("emulated in software", tab.r[0][2:], self.mark("STM32F405: hardware support for single precision only", AMBER, y=-1.4))])
+
+    def diff(self):
+        return Plot((CX0, 1.0, CY0, 2.6), (0, 120), (0, 40), "Time, s", "Attitude, 0.001 °", [0, 30, 60, 90, 120], [0, 10, 20, 30, 40])
 
     def p_des_3(self, t):
-        self.show([FadeIn(T("single precision", 0, 1.0, 52, GOOD))], rt=.3)
-        t.at("sufficient", FadeIn(T("sufficient for an attitude filter?", 0, -.4, 46, KEY)))
+        p = self.p = self.diff()
+        self.g = g = self.right(bullet("Propagation at 1 kHz, identical input", INK), bullet("Difference between single and double precision", CYAN, mark=CYAN), bullet("Gyroscope noise, 1 σ, datasheet density", AMBER, mark=AMBER), callout("Single precision is sufficient for the propagation.", OKAY), gap=.45)
+        self.show([p, self.simulated((.8, 2.55))])
+        self.lines(t, [("A simulated motion", g[0]), ("the difference between", p.line(np.arange(121), DIFF * 1e3, CYAN), g[1])])
 
     def p_des_4(self, t):
-        self.top("test of the propagation (simulated)")
-        self.spec(t, [("A simulated motion", "motion", "2 min at 1 kHz"), ("one hundred and twenty thousand", "steps", "120 000"), ("one hundredth of a degree", "difference double, single", "0.01 deg", GOOD)], -5.4, 1.4, 5.4, 1.0, 1.15, 44)
+        p, x = self.p, np.linspace(0, 120, 80)
+        self.lines(t, [("less than one hundredth", p.tag("0.008°", 120, DIFF[-1] * 1e3, CYAN, UP + LEFT)), ("The gyroscope noise", p.line(x, N_GYRO * np.sqrt(x) * 1e3, AMBER), p.tag("0.031°", 120, 30.7, AMBER, UP + LEFT), self.g[2]), ("single precision is", self.g[3])])
 
     def p_des_5(self, t):
-        self.top("critical operations")
-        self.points(t, [("the subtraction of nearly", "difference of nearly equal numbers", BAD), ("the addition of a very small", "small number added to a large one", BAD)], -5.0, 1.3, .95, 42)
-        self.points(t, [("the normalisation", "quaternion normalisation"), ("the symmetry", "symmetry of the covariance"), ("the small terms", "small terms in the process noise")], -5.0, -.6, .95, 42)
+        a, b = self.two(("Critical operations", "Difference of nearly equal numbers", "Very small number added to a large one"), ("In the filter", "Normalisation of the quaternion", "Symmetry of the covariance matrix", "Small terms of the process noise"))
+        self.show([])
+        self.lines(t, [("the subtraction of", a[0], a[1]), ("the addition of a", a[2]), ("the normalisation of", b[0], b[1]), ("the symmetry of", b[2]), ("the small terms", b[3])])
 
     def p_des_6(self, t):
-        self.top("example: time in seconds, single precision")
-        self.eqs(t, [("twenty four bits", r"\text{24-bit significand}"), ("two hours and seventeen", r"t \ge 2^{13}\ \mathrm{s} = 2\ \mathrm{h}\ 17\ \mathrm{min}:\quad \text{step} = 2^{-10}\ \mathrm{s} \approx 1\ \mathrm{ms}", BAD)], 0, 1.0, 1.3, 54)
-        t.at("must be an integer", FadeIn(T("time stamp: integer", 0, -1.7, 46, GOOD)))
+        g = self.g = self.ledger((CX0, CX1, CY0, 2.3), eq(r"x = m\cdot 2^{\,k-23},\qquad 2^{23}\le m < 2^{24}", size=44, cap="Single precision: significand of 24 bits"), eq(r"\Delta x = 2^{\,k-23}\qquad\text{for}\qquad 2^k \le x < 2^{k+1}", size=44, color=AMBER, cap="Spacing of neighbouring numbers"), bullet("Relative resolution constant"), bullet("Absolute resolution: worse with a larger number", ERR, mark=ERR), gap=.5)
+        self.show([])
+        self.lines(t, [("a significand of", g[0]), ("the spacing is two", g[1]), ("The relative resolution", g[2]), ("the absolute resolution", g[3])])
 
     def p_des_7(self, t):
-        self.top("memory layout")
-        t.at("The covariance matrix", FadeIn(ok(VGroup(*[Square(.42, color=SENSE, stroke_width=4, fill_color=SENSE, fill_opacity=.45 if i // 3 == j // 3 else .15).move_to([-5.0 + .46 * j, 1.0 - .46 * i, 0]) for i in range(6) for j in range(6)]))), FadeIn(T("covariance, 6 × 6", -3.85, -2.0, 36, SENSE)))
-        self.points(t, [("no dynamic memory", "no dynamic memory", GOOD), ("can't run out", "cannot run out", GOOD), ("Coding rules", "usual rule for flight software")], -.8, .9, 1.1, 42)
+        x = np.linspace(.02, 4, 2000)
+        s = np.array([float(np.spacing(np.float32(v * 3600))) for v in x]) * 1e3
+        p = Plot((CX0, 1.0, CY0, 2.6), (0, 4), (0, 1.25), "Time since the start, h", "Resolution, ms", [0, 1, 2, 3, 4], [0, .25, .5, .75, 1], fy=lambda v: f"{v:g}")
+        g = self.right(eq(r"t \ge 2^{13}\ \mathrm s = 2\ \mathrm h\ 17\ \mathrm{min}", size=36), eq(r"\Delta t = 2^{-10}\ \mathrm s = 0.98\ \mathrm{ms}", size=36, color=ERR), bullet("Sampling interval: 1 ms"), callout("Time stamps as integers", OKAY))
+        self.show([p])
+        self.lines(t, [("in seconds", p.line(x, s, CYAN)), ("two hours and seventeen", g[0], p.dots([2 ** 13 / 3600], [.977], ERR, .09)), ("the spacing is", g[1]), ("the sampling interval itself", g[2]), ("stored as an integer", g[3])])
 
     def p_des_8(self, t):
-        self.top("schedule")
-        t.at("The propagation runs", FadeIn(self.lane(.9, [(k / 20 + .008, k / 20 + .03) for k in range(20)], color=SENSE)), FadeIn(T("propagation, 500 to 1000 Hz", -3.0, 1.5, 34, SENSE)))
-        t.at("run at a lower rate", FadeIn(self.lane(-.9, [(.03, .09), (.53, .59)], color=KEY)), FadeIn(T("vector updates, 50 to 100 Hz", -3.0, -.3, 34, KEY)), FadeIn(T("not to scale", 4.8, -1.6, 30, GREY_B)))
+        cells = VGroup(*[Rectangle(width=.5, height=.5, stroke_color=DIM, stroke_width=2, fill_color=PANEL, fill_opacity=1).move_to([-5.5 + .5 * j, 1.35 - .5 * i, 0]) for i in range(6) for j in range(6)])
+        g = self.ledger((-.6, CX1, CY0, 2.2), bullet("All sizes known at compile time"), bullet("Covariance matrix: 6 × 6"), bullet("No dynamic memory allocation"), callout("No exhaustion, no fragmentation in operation", OKAY))
+        self.show([])
+        self.lines(t, [("a fixed size", g[0]), ("The covariance matrix", cells, label("6 × 6", CYAN, 24).move_to([-4.25, -1.95, 0]), g[1]), ("no dynamic memory", g[2]), ("the memory can't", g[3])])
 
     def p_des_9(self, t):
-        self.top("reason and effect")
-        self.spec(t, [("only the gyroscope measures", "fast motion", "gyroscope, high rate", SENSE), ("The slow error of the bias", "slow bias error", "vector updates, low rate", KEY), ("reduces the computing load", "mean load", "reduced", GOOD), ("not the peak", "peak load", "unchanged", BAD)], -5.0, -.2, 5.4, 1.2, 1.0, 44)
+        self.v = v = VGroup()
+        for y, n, c, s in ((1.7, 40, CYAN, "Propagation, 500 to 1000 Hz"), (.45, 4, AMBER, "Accelerometer update, 50 to 100 Hz"), (-.8, 4, C3, "Magnetometer update, 50 to 100 Hz")):
+            v.add(VGroup(label(s, c, 25).move_to([CX0, y + .52, 0], aligned_edge=LEFT), Line([CX0, y - .3, 0], [CX1, y - .3, 0], color=DIM, stroke_width=2.5), *[Line([CX0 + .1 + 13.3 * i / n, y - .3, 0], [CX0 + .1 + 13.3 * i / n, y + .15, 0], color=c, stroke_width=3.5) for i in range(n)]))
+        v.add(label("Time", DIM, 22).move_to([CX1, -1.4, 0], aligned_edge=RIGHT))
+        self.show([])
+        self.lines(t, [("The propagation runs", v[0], v[3]), ("The updates with", v[1], v[2])])
 
     def p_des_10(self, t):
-        self.top("key points")
-        self.points(t, [("Select single precision", "single precision, list of critical operations"), ("Fix all sizes", "fixed sizes"), ("separate the fast", "fast propagation, slow updates", GOOD)], -5.4, 1.0, 1.2, 44)
+        r = Rectangle(width=.4, height=3.5, stroke_color=ERR, stroke_width=3).move_to([CX0 + 6.75, .4, 0])
+        self.lines(t, [("the average computing", self.mark("Lower update rate: lower average load", CYAN, y=-2.1, size=24)), ("It doesn't reduce", r, self.mark("Peak unchanged: all steps coincide in one cycle", ERR, y=-2.9, size=24))])
 
-    # ============================================================ 3 - port
+    def p_des_11(self, t):
+        self.results(t, ("Single precision is", "Single precision, with a list of the critical operations", CYAN), ("All sizes are", "Sizes fixed at compile time, integer time stamps", CYAN), ("the fast propagation", "Fast propagation separated from the slow updates", CYAN), title="Design for the target")
+
+    # -- 3 port --------------------------------------------------------------------------------------------------------
     def p_port_1(self, t):
-        self.top("a direct step to the board changes")
-        self.points(t, [("The language", "language", BAD), ("the numeric type", "numeric type", BAD), ("the compiler", "compiler", BAD)], -4.6, 1.1, 1.05, 46, 4.4)
-        self.points(t, [("the processor", "processor", BAD), ("the sensor", "sensor", BAD), ("the timing", "timing", BAD)], 1.0, 1.1, 1.05, 46)
+        a, b = node("Python program", 2.75, 1.2, CYAN, "computer", at=(-5.38, .3)), node("Running board", 2.75, 1.2, AMBER, "flight controller", at=(5.38, .3))
+        n = VGroup(*[callout(s, DIM, 24)(3.2).move_to([-1.75 + 3.5 * (i % 2), 1.6 - 1.3 * (i // 2), 0]) for i, s in enumerate(("Language", "Numeric type", "Compiler", "Processor", "Sensor", "Timing"))])
+        self.show([a, b])
+        self.lines(t, [("the language", n[0]), ("the numeric type", n[1]), ("the compiler", n[2]), ("the processor", n[3]), ("the sensor", n[4]), ("the timing", n[5]), ("the cause can be", self.mark("Six changes at once: the cause of a deviation can't be assigned.", ERR, y=-2.6))])
 
     def p_port_2(self, t):
-        self.top("filter without access to the hardware")
-        t.at("in separate files", FadeIn(self.block("filter core (C)", (0, 1.0), KEY, 5.0, 1.2, 46)))
-        t.at("for the computer", FadeIn(self.block("computer", (-3.2, -1.2), SENSE, 4.2, 1.1, 42)), FadeIn(ok(arrow2([-1.2, .35, 0], [-2.6, -.6, 0], WHITE, sw=7, tip=.2))))
-        t.at("for the flight controller", FadeIn(self.block("flight controller", (3.2, -1.2), GOOD, 4.2, 1.1, 42)), FadeIn(ok(arrow2([1.2, .35, 0], [2.6, -.6, 0], WHITE, sw=7, tip=.2))))
+        a = self.a = node("Filter in C", 3.8, 1.3, CYAN, "numbers in, numbers out", at=(-4.4, .7))
+        b, c = node("Computer", 3.6, 1.1, OKAY, "test", at=(4.2, 1.7)), node("Flight controller", 3.6, 1.1, AMBER, "operation", at=(4.2, -.3))
+        self.show([a])
+        self.lines(t, [("compiled for the computer", b, link(a, b, via=[(-.2, .7), (-.2, 1.7)]), label("same source code", DIM, 23).move_to([-4.4, -.35, 0])), ("for the flight controller", c, link(a, c, via=[(-.2, .7), (-.2, -.3)]))])
 
     def p_port_3(self, t):
-        self.top("an architecture decision")
-        t.at("The estimator is independent", FadeIn(self.block("estimator", (0, 1.1), KEY, 8.4, 1.0, 46)))
-        for w, s, x in (("of the driver", "driver", -3.0), ("the processor", "processor", 0), ("the operating system", "OS", 3.0)):
-            t.at(w, FadeIn(self.block(s, (x, -.4), GREY_B, 2.7, 1.0, 40)), rt=.4)
-        t.at("the verified core", FadeIn(T("new hardware: the core remains", 0, -1.9, 42, GOOD)))
+        self.lines(t, [("independent of the driver", self.mark("No dependency on driver, processor or operating system", CYAN, y=-1.8)), ("the verified core", self.mark("New hardware: the verified core remains unchanged.", OKAY, y=-2.75))])
 
     def p_port_4(self, t):
-        self.top("test on the computer")
-        t.at("receive identical inputs", FadeIn(self.block("input", (-4.8, .4), WHITE, 2.4, 1.0, 40)), FadeIn(self.block("Python", (-.6, 1.2), SENSE, 3.0, 1.0, 42)), FadeIn(self.block("C", (-.6, -.4), KEY, 3.0, 1.0, 42)), *[FadeIn(ok(arrow2([-3.5, .4, 0], [-2.2, y, 0], WHITE, sw=6, tip=.18))) for y in (1.2, -.4)])
-        t.at("the outputs are compared", FadeIn(self.block("compare", (4.4, .4), GOOD, 2.8, 1.0, 42)), *[FadeIn(ok(arrow2([1.0, y, 0], [2.9, .4, 0], WHITE, sw=6, tip=.18))) for y in (1.2, -.4)])
-        t.at("One propagation", FadeIn(T("1 propagation, then 1 update", 0, -2.1, 42, GREY_A)))
+        i = node("Input", 2.4, 1.1, DIM, "random states", at=(-5.4, .5))
+        a, b = node("Python function", 3.6, 1.1, CYAN, "double precision", at=(-.8, 1.6)), node("C function", 3.6, 1.1, AMBER, "single precision", at=(-.8, -.6))
+        c = node("Comparison", 2.9, 1.1, OKAY, "numerical", at=(4.9, .5))
+        self.show([])
+        self.lines(t, [("Python calls the C", a, b), ("identical inputs", i, link(i, a, via=[(-3.4, .5), (-3.4, 1.6)]), link(i, b, via=[(-3.4, .5), (-3.4, -.6)])), ("the outputs are", c, link(a, c, via=[(2.2, 1.6), (2.2, .5)]), link(b, c, via=[(2.2, -.6), (2.2, .5)])), ("begins with single", self.mark("Order: one propagation, then one update", CYAN, y=-2.4))])
 
     def p_port_5(self, t):
-        self.top("random inputs")
-        self.points(t, [("A few thousand", "a few thousand random states"), ("far more cases", "more cases than manual examples", GOOD), ("with the seed", "reproducible with the seed", GOOD)], -4.8, 1.0, 1.2, 46)
+        g = self.ledger((-6.0, 6.0, CY0, 2.2), head("Random inputs"), callout("A few thousand random states instead of a small number of examples", CYAN), callout("Seed of the generator recorded: each failure can be reproduced", OKAY))
+        self.show([g[0]])
+        self.lines(t, [("A few thousand", g[1]), ("The seed of the", g[2])])
 
     def p_port_6(self, t):
-        self.show([FadeIn(T("random inputs", 0, 1.1, 50, SENSE))], rt=.3)
-        t.at("Which properties", FadeIn(T("which properties?", 0, -.3, 50, KEY)))
-
-    def mat_(self, x, full):
-        r = np.random.default_rng(4)
-        return ok(VGroup(*[Square(.5, color=GREY_B, stroke_width=4, fill_color=KEY if (full or i == j) else DARK, fill_opacity=(.35 + .5 * r.random()) if (full or i == j) else 1).move_to([x + .55 * (j - 2.5), .2 - .55 * (i - 2.5), 0]) for i in range(6) for j in range(6)]))
+        tab = self.table(["Input", "Level vehicle, bias zero", "Suitable test"], [["Attitude", "level", "large rotations, all axes"], ["Bias", "0", "large"], ["Covariance", "diagonal", "all correlations"], ["Wrong sign or index", "no effect", "detected"]], dy=.9, size=28, colors={3: OKAY})
+        self.show([tab.head])
+        self.lines(t, [("a level vehicle", VGroup(*[r[1] for r in tab.r[:3]]), VGroup(*[r[0] for r in tab.r[:3]])), ("a wrong sign", tab.r[3][0], tab.r[3][1]), ("large rotations about", tab.r[0][2]), ("a large bias", tab.r[1][2]), ("a covariance matrix", tab.r[2][2:], tab.r[3][2:])])
 
     def p_port_7(self, t):
-        self.top("excitation of all elements")
-        t.at("a level vehicle", FadeIn(self.mat_(-3.2, False)), FadeIn(T("level, no bias: errors hidden", -3.2, -2.0, 34, BAD)))
-        t.at("Use large rotations", FadeIn(self.mat_(3.2, True)), FadeIn(T("large rotations, full matrix", 3.2, -2.0, 34, GOOD)))
+        p = Plot((CX0 + .3, .9, -1.9, 1.6), (-8, -2), (0, 1), "Relative difference in one step", "", (-8, -7, -6, -5, -4, -3, -2), [], logx=True)
+        z = Polygon(*p.at([10 ** -6.7, 10 ** -5.4, 10 ** -5.4, 10 ** -6.7], [0, 0, 1, 1]), stroke_width=0, fill_color=OKAY, fill_opacity=.3)
+        e = Polygon(*p.at([10 ** -3.5, 1e-2, 1e-2, 10 ** -3.5], [0, 0, 1, 1]), stroke_width=0, fill_color=ERR, fill_opacity=.3)
+        g = self.right(eq(r"2^{-24} = 6\cdot10^{-8}", size=40, cap="One rounding error"), bullet("Rounding: around 10⁻⁶", OKAY, mark=OKAY), bullet("Mistake in the port: 10⁻³", ERR, mark=ERR), callout("Tolerance defined before the test", AMBER))
+        self.show([p])
+        self.lines(t, [("defined before the", g[3]), ("one rounding error", g[0], p.line([2. ** -24] * 2, [0, 1], AMBER, dash=True)), ("around ten to the", g[1], z), ("A difference of", g[2], e)])
 
     def p_port_8(self, t):
-        self.top("tolerance of a single step")
-        t.at("Define the tolerance", FadeIn(T("relative difference; define the limit before the test", 0, -2.0, 36, GREY_A)))
-        self.spec(t, [("are normal", "≈ 0.000 001", "rounding, single precision", GOOD), ("isn't rounding", "≈ 0.001", "mistake in the port", BAD)], -4.8, -.8, 5.2, .7, 1.3, 46)
+        self.results(t, ("independent of the hardware", "Filter independent of the hardware, first test on the computer", CYAN), ("Single functions are", "Single functions, random inputs that excite all elements", CYAN), ("with a tolerance", "Tolerance defined in advance", AMBER), title="Port and unit tests")
 
-    def p_port_9(self, t):
-        self.top("key points")
-        self.points(t, [("independent of the hardware", "filter independent of the hardware"), ("test it on the computer", "test on the computer first"), ("with random inputs", "random inputs, full excitation"), ("with a tolerance", "tolerance defined in advance", GOOD)], -4.8, 1.2, 1.05, 44)
+    # -- 4 back to back ------------------------------------------------------------------------------------------------
+    def three(self, hi=None, y=(1.75, .25, -1.25)):
+        i = node("Record", 2.7, 1.2, DIM, "raw data", at=(-5.35, .25))
+        n = [node(s, 4.2, 1.1, ERR if k == hi else (OKAY if hi is not None else c), sub, at=(-.4, y[k])) for k, (s, sub, c) in enumerate((("A: Python", "reference, computer", CYAN), ("B: C code", "computer", CYAN), ("C: same C code", "flight controller, replay", AMBER)))]
+        ln = [link(i, n[0], via=[(-3.4, .25), (-3.4, y[0])]), link(i, n[1]), link(i, n[2], via=[(-3.4, .25), (-3.4, y[2])])]
+        return i, n, ln
 
-    # ============================================================ 4 - back to back
     def p_btb_1(self, t):
-        self.show([FadeIn(self.whoop((-3.6, -.2), 1.1, 18, props=False))], rt=.3)
-        self.points(t, [("two to five minutes", "2 to 5 min, moved by hand"), ("about all three axes", "all axes, some fast rotations"), ("the raw data", "raw data with time stamps", GOOD)], -.6, 1.0, 1.15, 42)
+        c = quad3d(View(-28, 26).at((-3.7, .2), 1.5), lambda: R1(25 * DEGREES))
+        g = self.right(bullet("2 to 5 min, moved by hand"), bullet("All three axes, some fast rotations"), bullet("Raw data of all sensors, with time stamps"), callout("Input of all following tests"))
+        self.show([c])
+        self.lines(t, [("two to five", g[0]), ("all three axes", g[1]), ("records the raw", g[2], g[3])])
 
     def p_btb_2(self, t):
-        self.top("one record, three implementations")
-        t.at("A is the reference", FadeIn(self.abc_(k=(0,))))
-        t.at("B is the C code", FadeIn(self.abc_(k=(1,))))
-        t.at("And C is the same", FadeIn(self.abc_(k=(2,))))
-        t.at("in a replay mode", FadeIn(T("target in replay mode: recorded samples as input", 0, -1.2, 38, GREY_A)))
+        i, n, ln = self.i, self.n, self.ln = self.three()
+        self.show([i])
+        self.lines(t, [("A is the reference", n[0], ln[0]), ("B is the C", n[1], ln[1]), ("C is the same", n[2], ln[2])])
 
     def p_btb_3(self, t):
-        g, P = self.chart((-5.8, -2.0), 7.4, 4.0, (0, 5), (0, 1), "min", "difference")
-        x = np.linspace(0, 5, 160)
-        r = np.random.default_rng(2)
-        y = .08 + .03 * r.standard_normal(160) + np.where(x > 3.1, .35 * (x - 3.1), 0)
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("sample by sample", Create(self.curve(P, x, y, SENSE, 4)), rt=1.4)
-        t.at("The time at which", FadeIn(ok(DashedLine(P(3.1, 0), P(3.1, .95), color=KEY, stroke_width=6))), FadeIn(T("start of the", 4.3, .9, 40, KEY)), FadeIn(T("difference", 4.3, .3, 40, KEY)))
+        c = node("Comparison", 2.9, 1.2, OKAY, "every sample", at=(5.2, .25))
+        self.lines(t, [("compared sample by", c, link(self.n[0], c, via=[(3, 1.75), (3, .25)]), link(self.n[1], c), link(self.n[2], c, via=[(3, -1.25), (3, .25)])), ("The time at which", self.mark("Start of a difference: the input at this time is known.", AMBER))])
+
+    def case(self, bad, names):
+        """A difference between two outputs against time for one bad implementation."""
+        i, n, ln = self.three(bad)
+        return VGroup(i, *n, *ln)
 
     def p_btb_4(self, t):
-        self.show([FadeIn(self.abc_())], rt=.3)
-        t.at("A and B agree", FadeIn(self.rel_(0, "equal", GOOD)))
-        t.at("C deviates", FadeIn(self.rel_(1, "different", BAD)))
-        t.at("What can you", FadeIn(T("conclusion?", 0, -2.0, 48, KEY)))
+        g = self.case(2, None)
+        r = self.r = self.ledger((2.5, CX1, CY0, 2.3), bullet("A and B agree", OKAY, mark=OKAY), bullet("C deviates", ERR, mark=ERR), callout("Port correct, cause in the target", ERR, 24), gap=.4)
+        self.show([])
+        self.lines(t, [("In the first case", g), ("A and B agree", r[0]), ("C deviates", r[1]), ("the cause is in", r[2])])
 
     def p_btb_5(self, t):
-        self.top("port correct, cause in the target")
-        self.points(t, [("the compiler options", "compiler options", BAD), ("a stack overflow", "stack overflow", BAD), ("changed by an interrupt", "variable changed by an interrupt", BAD), ("damaged in the transfer", "samples damaged in the transfer", BAD)], -4.8, 1.2, 1.05, 46)
+        tab = self.table(["Cause in the target", "Verification"], [["Compiler options", "options recorded in the build log"], ["Stack overflow", "stack limit monitored"], ["Variable changed by an interrupt", "consistent copy of the data"], ["Damaged samples", "checksum over the replayed data"]], dy=.9, size=28)
+        self.show([tab.head])
+        self.lines(t, [("the compiler options", tab.r[0]), ("a stack overflow", tab.r[1]), ("a variable that", tab.r[2]), ("samples that were", tab.r[3][0]), ("with a checksum", tab.r[3][1:])])
 
     def p_btb_6(self, t):
-        self.show([FadeIn(self.abc_(1.3)), FadeIn(self.rel_(0, "different", BAD, 1.3)), FadeIn(self.rel_(1, "equal", GOOD, 1.3))], rt=.4)
-        t.at("the port or the numeric", FadeIn(T("cause: port or numeric type", 0, -1.3, 44, KEY)))
-        t.at("it isn't localised", FadeIn(T("two versions detect, three localise", 0, -2.2, 42, GOOD)))
+        g = self.case(0, None)
+        r = self.ledger((2.5, CX1, CY0, 2.3), bullet("B and C agree", OKAY, mark=OKAY), bullet("A deviates", ERR, mark=ERR), callout("Target correct, cause in the port or the numeric type", ERR, 24), gap=.4)
+        self.show([])
+        self.lines(t, [("In the second case", g), ("B and C agree", r[0]), ("A deviates", r[1]), ("the port or the", r[2]), ("With only two", self.mark("Two implementations: detection. Three: localisation", AMBER))])
 
     def p_btb_7(self, t):
-        self.show([FadeIn(self.abc_())], rt=.3)
-        t.at("five times ten", FadeIn(self.rel_(0, "≤ 0.0005 rad", KEY)))
-        t.at("three hundredths", FadeIn(T("0.03 deg", -2.1, -1.2, 36, GREY_A)))
-        t.at("five times smaller", FadeIn(self.rel_(1, "≤ 0.0001 rad", GOOD)))
+        self.tab = tab = self.table(["Pair", "Limit, attitude", "Reason"], [["A and B", "5 · 10⁻⁴ rad = 0.03°", "other language, other numeric type"], ["B and C", "1 · 10⁻⁴ rad", "same code, same numeric type"]], dy=1.0, size=28)
+        self.show([tab.head])
+        self.lines(t, [("Between Python and", tab.r[0]), ("Between the two versions", tab.r[1])])
 
     def p_btb_8(self, t):
-        self.top("tolerance A to B and rounding")
-        t.at("about a third", FadeIn(ok(VGroup(Rectangle(width=10, height=.7, color=GREY_B, stroke_width=4).move_to([0, .7, 0]), Rectangle(width=3.2, height=.7, stroke_width=0, fill_color=SENSE, fill_opacity=.9).move_to([-3.4, .7, 0])))), FadeIn(T("rounding, propagation test", -2.2, 1.4, 34, SENSE)), FadeIn(T("0.0005 rad", 4.2, 1.4, 34, GREY_A)))
-        t.at("increases steadily", FadeIn(T("steady increase: systematic term", 0, -.7, 44, BAD)))
-        t.at("a constant that was", FadeIn(T("e.g. a constant with too few digits", 0, -1.6, 40)))
+        g = self.ledger((CX0, CX1, CY0, -.75), bullet("Rounding in our propagation test: less than a third of the first limit", CYAN, mark=CYAN), bullet("Steady increase: systematic term, e.g. a constant with too few digits", ERR, mark=ERR), gap=.45)
+        self.lines(t, [("used less than a third", g[0]), ("If the difference increases", g[1])])
 
     def p_btb_9(self, t):
-        self.show([FadeIn(self.abc_(1.2))], rt=.3)
-        self.spec(t, [("The pair that disagrees", "A ≠ B", "port or numeric type", KEY), ("the port or the target", "B ≠ C", "target", GOOD)], -4.0, -.8, 4.4, -.6, 1.1, 46)
+        self.results(t, ("uses one record", "One record, three implementations", CYAN), ("a comparison at", "Comparison at every sample", CYAN), ("The pair that", "The pair that disagrees: cause in the port or in the target", AMBER), title="Back-to-back test")
 
-    # ============================================================ 5 - live operation
+    # -- 5 live --------------------------------------------------------------------------------------------------------
     def p_live_1(self, t):
-        self.top("real sensor data")
-        self.flow(t, [("receives the real sensor", "sensors", SENSE), ("in the cycle of the gyroscope", "filter, 1 kHz", KEY), ("New are the timing", "attitude", GOOD)], .5, -5.8, 5.8, 1.3, 1.0, 44)
-        t.at("New are the timing", FadeIn(T("same algorithm; new: timing, environment", 0, -1.3, 40, GREY_A)))
+        self.c = c = self.chain(["Gyroscope sample", "Filter", "Telemetry"], 1.7, h=1.1, gap=1.6, colors={1: CYAN})
+        g = self.g = self.ledger((CX0, CX1, CY0, .4), bullet("Algorithm: unchanged since the replay", OKAY, mark=OKAY), bullet("New: timing and real environment", AMBER, mark=AMBER), gap=.4)
+        self.show([c[0]])
+        self.lines(t, [("It runs in", c[1]), ("The algorithm hasn't", g[0]), ("The new elements", g[1])])
 
     def p_live_2(self, t):
-        self.top("two data streams")
-        self.spec(t, [("The telemetry contains", "telemetry", "attitude, bias, covariance, innovations", SENSE), ("fifty hertz", "", "50 Hz", SENSE), ("the raw sensor data", "raw data", "full rate", GOOD)], -5.8, -2.6, 5.8, .9, 1.1, 44)
+        tab = self.table(["Data", "Rate", "Purpose"], [["Attitude, bias, variances, innovations", "50 Hz", "supervision"], ["Raw sensor data", "full rate, 1 kHz", "analysis, replay"]], (CX0, .5), dy=.8, size=26)
+        self.show(self.chain(["Gyroscope sample", "Filter", "Telemetry"], 1.7, h=1.1, gap=1.6, colors={1: CYAN}))
+        self.lines(t, [("The telemetry contains", tab.head, tab.r[0]), ("the raw sensor data", tab.r[1])])
 
     def p_live_3(self, t):
-        self.show([FadeIn(T("estimate: recorded", 0, 1.1, 48, GOOD))], rt=.3)
-        t.at("Why are the raw", FadeIn(T("why also the raw data?", 0, -.3, 50, KEY)))
+        a, b, c = node("Raw data", 3.0, 1.1, DIM, "full rate", at=(-5.2, 1.3)), node("Reference", 3.4, 1.1, CYAN, "Python, step by step", at=(0, 1.3)), node("Cause", 3.0, 1.1, OKAY, at=(5.2, 1.3))
+        self.show([a])
+        self.lines(t, [("the same record is", b, link(a, b), c, link(b, c)), ("only the symptom", self.mark("Without raw data: the symptom only", ERR, y=-.7)), ("satellites transmit raw", self.mark("Satellite: raw sensor data to the ground after an anomaly", CYAN, y=-1.75))])
 
     def p_live_4(self, t):
-        self.top("analysis of an event")
-        self.spec(t, [("they make every event", "with raw data", "reproducible, step by step", GOOD), ("Without raw data", "without", "only the symptom", BAD)], -5.0, -.8, 5.2, .9, 1.25, 46)
-        t.at("after an anomaly", FadeIn(T("satellites: raw data downlink after an anomaly", 0, -1.8, 38, GREY_A)))
+        d = quad_side((-3.7, .1), 1.1)
+        A = lambda a, b, c: arrow2(a, b, c, 6)  # noqa: E731
+        g = self.right(bullet("Motion sideways without a rotation"), bullet("Accelerometer: direction of gravity wrong", ERR, mark=ERR), callout("Measurement rejected: the estimated attitude stays constant.", OKAY))
+        self.show([d, g[0]])
+        self.lines(t, [("an acceleration in addition", A((-3.7, -.7, 0), (-2.0, -.7, 0), AMBER), label("a", AMBER, 26).move_to([-1.75, -.7, 0])), ("in addition to gravity", A((-3.7, -.7, 0), (-3.7, -2.5, 0), CYAN), label("g", CYAN, 26).move_to([-3.95, -2.4, 0])), ("its direction is wrong", A((-3.7, -.7, 0), (-5.4, -2.5, 0), ERR), label("measured", ERR, 23).move_to([-5.7, -2.85, 0]), g[1]), ("If the filter rejects", g[2])])
 
     def p_live_5(self, t):
-        self.show([FadeIn(self.whoop((-3.6, -.4), 1.0, props=False))], rt=.3)
-        t.at("Move the vehicle", FadeIn(ok(arrow2([-4.6, -1.7, 0], [-2.4, -1.7, 0], KEY, sw=11, tip=.3))), FadeIn(T("acceleration", -3.5, -2.3, 34, KEY)))
-        t.at("its direction is wrong", FadeIn(ok(arrow2([-3.6, .1, 0], [-2.9, 1.7, 0], BAD, sw=11, tip=.3))), FadeIn(ok(DashedLine([-3.6, .1, 0], [-3.6, 1.8, 0], color=GOOD, stroke_width=6))))
-        self.points(t, [("rejects such measurements", "measurement rejected", KEY), ("stays constant", "attitude constant", GOOD)], .4, .7, 1.2, 46)
+        g = self.g = self.ledger((CX0, CX1, CY0, 2.3), eq(r"\varepsilon = \boldsymbol\nu^{\mathsf T}\, S^{-1}\, \boldsymbol\nu", size=48, cap="Normalised innovation squared"), eq(r"\mathrm{E}(\varepsilon) = 2", size=46, color=OKAY, cap="Consistent filter, unit vector measurement, 2 degrees of freedom"), gap=.5)
+        self.show([])
+        self.lines(t, [("compares each innovation", g[0]), ("its average is close", g[1])])
 
     def p_live_6(self, t):
-        self.top("normalised innovation squared (NIS)")
-        t.at("compares each innovation", FadeIn(tex(r"\epsilon_\nu = \boldsymbol{\nu}^T\,\mathbf{S}^{-1}\,\boldsymbol{\nu}", size=72, color=KEY).move_to([0, .8, 0])))
-        t.at("two degrees of freedom", FadeIn(T("unit vector: 2 degrees of freedom", 0, -.8, 42)))
-        t.at("close to two", FadeIn(T("consistent filter: average ≈ 2", 0, -1.7, 44, GOOD)))
+        e = self.ledger((CX0, CX1, CY0, -.7), eq(r"P(\varepsilon > x) = e^{-x/2} = 0.05 \quad\Rightarrow\quad x = -2\ln 0.05 = 5.99", size=44, color=AMBER, cap="Limit for a probability of 5 %"))
+        self.lines(t, [("is the exponential function", e[0]), ("in one of twenty", self.mark("Consistent filter: value above 6 in one of 20 updates", OKAY, y=-2.75))])
 
     def p_live_7(self, t):
-        r = np.random.default_rng(6)
-        g, P = self.chart((-5.8, -2.0), 6.6, 4.0, (0, 60), (0, 12), "s", "NIS")
-        x = np.linspace(0, 60, 150)
-        self.show([FadeIn(g), FadeIn(self.curve(P, x, np.minimum(r.chisquare(2, 150), 12), SENSE, 4)), FadeIn(ok(Line(P(0, 2), P(60, 2), color=KEY, stroke_width=6))), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        t.at("A much larger average", FadeIn(T("≫ 2: noise larger", 4.0, 1.3, 38, BAD)))
-        t.at("A much smaller one", FadeIn(T("≪ 2: noise smaller", 4.0, .4, 38, BAD)), FadeIn(T("than assumed", 4.0, -.2, 38, GREY_A)))
-        t.at("state the fraction", FadeIn(T("state, explain", 4.0, -1.3, 40, KEY)))
+        p = Plot((CX0, 1.0, CY0, 2.6), (0, 16), (0, .5), "Normalised innovation squared", "Probability density", [0, 2, 4, 6, 8, 10, 12, 14, 16], [0, .1, .2, .3, .4, .5], fy=lambda v: f"{v:g}")
+        ed = np.linspace(0, 16, 33)
+
+        def steps(v, c):
+            h = np.histogram(v, ed)[0] / len(v) / .5
+            return p.line(np.repeat(ed, 2)[1:-1], np.repeat(h, 2), c, sw=3.5)
+        g = self.right(bullet("Consistent: average 2, 5 % above the limit", CYAN, 25, CYAN), bullet("Noise 50 % larger than assumed: average 4.5, 26 % above the limit", ERR, 25, ERR), callout("Average far below 2: assumed noise too large", AMBER, 24))
+        self.show([p, self.simulated((.8, 2.55))])
+        self.lines(t, [("shows both cases", steps(NIS1, CYAN), p.line([6, 6], [0, .42], AMBER, dash=True), p.tag("limit 6", 6, .42, AMBER, UP), g[0]), ("fifty percent larger", steps(NIS2, ERR), g[1]), ("A much smaller average", g[2])])
 
     def p_live_8(self, t):
-        self.top("health indicators on board")
-        self.spec(t, [("The norm of the quaternion", "quaternion norm", "= 1", GOOD), ("the smallest eigenvalue", "smallest eigenvalue of P", "> 0", GOOD)], -5.2, 2.4, 5.0, .9, 1.25, 46)
-        t.at("an early warning", FadeIn(T("drift: early warning", 0, -1.8, 44, KEY)))
+        tab = self.table(["Indicator, on board", "Required", "Drift means"], [["Norm of the quaternion", "1", "normalisation missing or damaged state"], ["Smallest eigenvalue of P", "positive", "covariance invalid, wrong gain"]], dy=1.05, size=27)
+        self.show([tab.head])
+        self.lines(t, [("The norm of the", tab.r[0]), ("the smallest eigenvalue", tab.r[1]), ("an early warning", self.mark("Drift: early warning before the estimate becomes invalid", AMBER, y=-1.3))])
 
     def p_live_9(self, t):
-        self.top("key points")
-        self.points(t, [("at a low rate", "estimate: low rate; raw data: full rate"), ("Verify the consistency", "consistency with the NIS"), ("monitor the quaternion", "quaternion norm, covariance on board", GOOD)], -5.2, 1.0, 1.2, 44)
+        self.results(t, ("The estimate is", "Estimate at a low rate, raw data at the full rate", CYAN), ("The normalised innovations", "Consistency verified with the normalised innovations", CYAN), ("The quaternion norm", "Quaternion norm and covariance monitored on board", AMBER), title="Live operation")
 
-    # ============================================================ 6 - timing
+    # -- 6 timing ------------------------------------------------------------------------------------------------------
+    def cycles(self, y=.6, miss=None):
+        """Sample times as lines and the filter as blocks."""
+        g = VGroup(Line([CX0, y, 0], [CX1, y, 0], color=DIM, stroke_width=3))
+        for i in range(6):
+            x = CX0 + .3 + 2.3 * i
+            g.add(Line([x, y - .2, 0], [x, y + 1.2, 0], color=CYAN, stroke_width=3))
+            w = .7 if i != miss else 2.75
+            g.add(Rectangle(width=w, height=.6, stroke_color=ERR if i == miss else OKAY, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([x + w / 2, y + .32, 0]))
+        return g
+
     def p_time_1(self, t):
-        self.top("deadline")
-        t.at("It must finish", FadeIn(self.lane(.6, [(k / 4 + .004, k / 4 + .09) for k in range(4)], color=KEY, h=.8)), *[FadeIn(ok(Line([-6 + 3 * k, -.1, 0], [-6 + 3 * k, 1.4, 0], color=SENSE, stroke_width=6))) for k in range(5)], FadeIn(T("sample", -5.3, 1.7, 32, SENSE)), FadeIn(T("filter", -5.4, -.5, 32, KEY)))
-        t.at("in every cycle", FadeIn(T("before the next sample, in every cycle", 0, -1.7, 42)))
+        self.show([self.cycles(1.0), label("sample", CYAN, 23).move_to([-5.7, 2.35, 0]), label("filter", OKAY, 23).move_to([-5.45, .7, 0])])
+        self.lines(t, [("A sample that is missed", self.cycles(-.9, 2), label("deadline missed", ERR, 24).move_to([.35, -1.35, 0])), ("at a rate of two", MathTex(r"200\ \tfrac{^\circ}{\mathrm s}\cdot 1\ \mathrm{ms} = 0.2^\circ", font_size=44, color=ERR).move_to([0, -2.5, 0]))])
 
     def p_time_2(self, t):
-        self.top("cycles per sample")
-        self.eqs(t, [("one hundred and sixty eight thousand", r"\frac{168\ \mathrm{MHz}}{1\ \mathrm{kHz}} = 168\,000\ \mathrm{cycles}", KEY)], 0, .4, 1, 66)
-
-    def bar_(self, y=.6, used=.3):
-        return ok(VGroup(Rectangle(width=12, height=.9, color=GREY_B, stroke_width=4).move_to([0, y, 0]), Rectangle(width=12 * used, height=.9, stroke_width=0, fill_color=KEY, fill_opacity=.9).move_to([-6 + 6 * used, y, 0])))
+        a, b = self.two(("Nominal interval", "Real rate 1 % lower than nominal", eq(r"0.01\cdot 90^\circ = 0.9^\circ", size=40, color=ERR, cap="Error after a rotation of 90°")), ("Measured time stamps", "Real interval in every step", bullet("Missing sample bridged with the longer interval", OKAY, mark=OKAY)))
+        self.show([a[0]])
+        self.lines(t, [("by one percent", a[1]), ("a rotation of ninety", a[2]), ("uses the measured time", b[0], b[1]), ("it bridges a missing", b[2])])
 
     def p_time_3(self, t):
-        self.top("one period: 1 ms")
-        t.at("thirty percent", FadeIn(self.bar_()), FadeIn(T("filter ≤ 30 %, worst case", -3.0, -.3, 38, KEY)))
-        t.at("fifty thousand cycles", FadeIn(T("50 000 cycles = 300 µs", 0, -1.6, 46)))
+        g = self.g = self.ledger((CX0, CX1, .1, 2.4), eq(r"\frac{168\ \mathrm{MHz}}{1\ \mathrm{kHz}} = 168\,000\ \text{cycles per sample}", size=46), gap=.4)
+        self.show([])
+        t.at("with one thousand", g[0])
 
     def p_time_4(self, t):
-        self.top("estimate for the covariance propagation")
-        self.eqs(t, [("four hundred and thirty two", r"\boldsymbol\Phi\,\mathbf{P}\,\boldsymbol\Phi^T:\quad 2 \cdot 6^3 = 432\ \text{products}"), ("four thousand three hundred", r"432 \times 10\ \mathrm{cycles} \approx 4300\ \mathrm{cycles} = 26\ \mu\mathrm{s}", KEY)], 0, .9, 1.4, 56)
-        t.at("the budget is realistic", FadeIn(T("assumption: 10 cycles per pair; single precision", 0, -1.9, 36, GREY_A)))
+        w = 13.0
+        full = Rectangle(width=w, height=.8, stroke_color=DIM, stroke_width=3).move_to([0, -1.1, 0])
+        f = Rectangle(width=.3 * w, height=.8, stroke_color=CYAN, stroke_width=3, fill_color=CYAN, fill_opacity=.3).move_to([-w / 2 + .15 * w, -1.1, 0])
+        self.lines(t, [("at most thirty", full, f, label("Filter, 30 %", CYAN, 24).move_to([-w / 2 + .15 * w, -1.1, 0])), ("three hundred microseconds", label("50 400 cycles = 300 µs", CYAN, 25).move_to([-w / 2, -1.85, 0], aligned_edge=LEFT)), ("The other functions", label("Controller, radio link, recording, range sensor, reserve", INK, 24).move_to([.15 * w, -1.1, 0]), label("period 1 ms", DIM, 24).move_to([w / 2, -1.85, 0], aligned_edge=RIGHT))])
 
     def p_time_5(self, t):
-        self.show([FadeIn(self.bar_(.9))], rt=.3)
-        t.at("thirty percent", FadeIn(T("why only 30 %?", 0, -.7, 50, KEY)))
+        g = self.ledger((CX0, CX1, CY0, 2.4), eq(r"P_{k+1} = \Phi\,P_k\,\Phi^{\mathsf T} + Q", size=44, cap="Propagation of the covariance matrix"), eq(r"2\cdot 6^3 = 432\ \text{products and additions}", size=42), eq(r"432\cdot 10\ \text{cycles} = 4320\ \text{cycles} = 26\ \mathrm{\mu s}", size=42, color=AMBER, cap="Assumption: 10 cycles per pair, with memory access"), callout("Less than a tenth of the budget", OKAY), gap=.38)
+        self.show([])
+        self.lines(t, [("a covariance matrix", g[0]), ("four hundred and", g[1]), ("With ten cycles", g[2]), ("less than a tenth", g[3])])
 
     def p_time_6(self, t):
-        g = self.bar_(1.4)
-        self.show([FadeIn(g)], rt=.3)
-        self.points(t, [("The attitude controller", "attitude controller"), ("the radio link", "radio link, recording, range sensor"), ("A reserve is", "reserve for changes", GOOD)], -4.4, .2, 1.0, 44)
-        t.at("like mass and power", FadeIn(T("a budget with a margin, like mass and power", 0, -2.8, 36, GREY_A)))
+        tab = self.table(["Resource", "Budget item", "Reserve for"], [["Processor load", "filter: 30 % of the period", "controller, radio, recording, range sensor, changes"], ["Mass", "component masses", "design changes"], ["Power", "consumers per mode", "degradation, design changes"]], dy=.95, size=26, colors={0: CYAN})
+        self.show([tab.head])
+        self.lines(t, [("contains a reserve", tab.r[0]), ("like mass and", tab.r[1]), ("and power", tab.r[2])])
 
     def p_time_7(self, t):
-        self.top("measurement with the cycle counter")
-        self.points(t, [("before and after each step", "read before and after each step"), ("ten thousand calls", "≥ 10 000 calls"), ("the mean and the worst case", "mean and worst case"), ("separately for", "per step: propagation, updates, reset", GOOD)], -5.0, 1.2, 1.05, 44)
+        self.tab = tab = self.table(["Step", "Mean, µs", "Worst case, µs", "Part of the period"], [["Propagation", "…", "…", "…"], ["Accelerometer update", "…", "…", "…"], ["Magnetometer update", "…", "…", "…"], ["Reset", "…", "…", "…"]], dy=.8, size=27)
+        self.show([label("Report: cycle counter, at least 10 000 calls", CYAN, 25).move_to([CX0, -2.1, 0], aligned_edge=LEFT)])
+        self.lines(t, [("The report contains", tab.head), ("for the propagation", tab.r[0]), ("each update", tab.r[1], tab.r[2]), ("the reset", tab.r[3])])
 
     def p_time_8(self, t):
-        self.show([FadeIn(T("≥ 10 000 calls", 0, 1.0, 52, SENSE))], rt=.3)
-        t.at("not one", FadeIn(T("why not one?", 0, -.4, 50, KEY)))
+        r = np.random.default_rng(9)
+        k = np.arange(100)
+        c = 60 + 3 * r.random(100) + np.where(k % 10 == 0, 110, 0) + np.where(r.random(100) < .08, 25, 0)
+        p = Plot((CX0, 1.0, CY0, 2.6), (0, 100), (0, 320), "Cycle", "Execution time, µs", [0, 20, 40, 60, 80, 100], [0, 100, 200, 300])
+        g = self.right(bullet("Most cycles: propagation only", CYAN, mark=CYAN), bullet("Updates coincide, interrupts, wait states", AMBER, mark=AMBER), bullet("Mean: processor load"), callout("Worst case: deadline", ERR))
+        self.c, self.p = c, p
+        bars = VGroup(*[Line(*p.at([i, i], [0, v]), color=AMBER if v > 100 else CYAN, stroke_width=3) for i, v in zip(k, c)])
+        self.show([p, self.simulated((.8, 2.55), "example")])
+        self.lines(t, [("In some cycles", bars, g[0]), ("all the updates", g[1]), ("The mean describes", p.line([0, 100], [c.mean()] * 2, INK, dash=True), g[2]), ("the deadline is", p.line([0, 100], [300, 300], ERR), p.tag("limit 300 µs", 50, 300, ERR, DOWN), g[3])])
 
     def p_time_9(self, t):
-        r = np.random.default_rng(3)
-        v = np.concatenate([r.normal(60, 4, 9000), r.normal(150, 7, 900), r.normal(178, 5, 60)])
-        h, e = np.histogram(v, np.arange(40, 200, 5))
-        g, P = self.chart((-5.8, -2.0), 7.2, 3.9, (0, 220), (0, 4), "µs", "number (log)")
-        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45)))], rt=.4)
-        b = [Rectangle(width=.15, height=max(.02, 3.9 / 4 * np.log10(max(n, 1))), stroke_width=0, fill_color=SENSE, fill_opacity=.9).move_to(P(x + 2.5, .5 * np.log10(max(n, 1)))) for x, n in zip(e, h) if n > 0]
-        t.at("only the propagation", FadeIn(ok(VGroup(*b))), rt=.8)
-        t.at("The mean describes", FadeIn(T("mean: load", 4.2, .9, 42, SENSE)))
-        t.at("the worst case", FadeIn(ok(DashedLine(P(195, 0), P(195, 3.6), color=BAD, stroke_width=6))), FadeIn(T("maximum: deadline", 4.2, 0, 38, BAD)))
+        a, b = self.two(("Measurement", "Largest value so far", "Not a proven upper limit", callout("Covered by the margin of the budget", AMBER)), ("Static analysis", "Safety-critical software", "Upper limit from the compiled code"))
+        self.show([])
+        self.lines(t, [("A measured maximum", a[0]), ("the largest value", a[1], a[2]), ("contains a margin", a[3]), ("For safety critical", b[0], b[1]), ("a static analysis", b[2])])
 
     def p_time_10(self, t):
-        self.top("measured maximum")
-        self.points(t, [("a proven upper limit", "not a proven upper limit", BAD), ("a large margin", "therefore: a large margin", GOOD), ("a static analysis", "safety critical: static analysis in addition")], -5.0, 1.0, 1.2, 46)
+        g = self.ledger((CX0, CX1, CY0, 2.2), eq(r"600\ \mathrm s \cdot 1\ \mathrm{kHz} = 600\,000\ \text{cycles}", size=46, cap="Continuous run, at least 10 min"), eq(r"\text{missed samples} = 0", size=46, color=OKAY, cap="Acceptance criterion"), callout("Counter in the telemetry: a violation is detected during the run."), gap=.6)
+        self.show([])
+        self.lines(t, [("at least ten minutes", g[0]), ("must be zero", g[1]), ("part of the telemetry", g[2])])
 
     def p_time_11(self, t):
-        self.top("continuous run")
-        self.spec(t, [("ten minutes", "duration", "≥ 10 min"), ("six hundred thousand", "cycles", "600 000"), ("the counter of missed", "missed samples", "0", GOOD)], -4.4, 1.2, 4.4, 1.0, 1.15, 48)
+        tab = self.table(["Cause of an exceeded budget", "Indication"], [["Double-precision constant", "one step many times slower than estimated"], ["Matrix product with many zeros", "cycles far above the necessary products"], ["Update rate too high", "high mean, normal worst case"]], dy=1.0, size=27)
+        self.show([tab.head])
+        self.lines(t, [("an accidental double", tab.r[0]), ("a matrix product", tab.r[1]), ("an update rate", tab.r[2]), ("A change without", self.mark("Optimisation only on the basis of the measured table", AMBER, y=-2.2))])
 
     def p_time_12(self, t):
-        self.top("if the budget is exceeded")
-        self.points(t, [("an accidental double", "accidental double precision constant", BAD), ("with many zeros", "products with many zeros", BAD), ("an update rate", "update rate too high", BAD), ("A change without", "measure before each change", GOOD)], -5.0, 1.2, 1.05, 44)
+        self.results(t, ("the period is", "Period 1 ms at 1 kHz", CYAN), ("thirty percent of", "Filter: at most 30 % of the period in the worst case", CYAN), ("Each step is", "At least 10 000 calls per step, mean and maximum in the report", AMBER), title="Timing budget")
 
-    def p_time_13(self, t):
-        self.show([FadeIn(self.bar_(1.5))], rt=.3)
-        self.points(t, [("thirty percent", "worst case ≤ 30 % of 1 ms"), ("at least ten thousand", "≥ 10 000 calls per step"), ("the mean and the maximum", "report mean and maximum", GOOD)], -4.4, .1, 1.05, 46)
-
-    # ============================================================ 7 - scope of the evidence
+    # -- 7 evidence ----------------------------------------------------------------------------------------------------
     def p_val_1(self, t):
-        self.show([FadeIn(T("A = B = C", 0, 1.3, 52, GOOD)), FadeIn(T("timing correct", 0, .3, 48, GOOD))], rt=.3)
-        t.at("Does this prove", FadeIn(T("attitude correct?", 0, -1.2, 50, KEY)))
+        i, n, ln = self.three()
+        self.show([i, *n, *ln])
+        g = self.ledger((2.5, CX1, CY0, 2.3), bullet("Embedded filter equals the reference", OKAY, mark=OKAY), bullet("Wrong sign in the reference: in all three", ERR, mark=ERR), gap=.5)
+        self.lines(t, [("the embedded filter equals", g[0]), ("all three contain", g[1])])
 
     def p_val_2(self, t):
-        self.top("a wrong sign in the reference")
-        t.at("all three contain it", FadeIn(self.abc_(.9, (BAD, BAD, BAD))))
-        t.at("verification of the implementation", FadeIn(T("verification of the implementation", 0, -.9, 44, GOOD)))
-        t.at("not validation", FadeIn(T("not a validation of the filter", 0, -1.8, 44, BAD)))
+        a, b = self.two(("Verification", "Implementation equals the specification", "Back-to-back test"), ("Validation", "Filter meets its purpose on this vehicle", "Other tests necessary"))
+        self.show([])
+        self.lines(t, [("a verification of", a[0], a[1], a[2]), ("a validation of", b[0], b[1], b[2]), ("each statement needs", self.mark("Test report: each statement with the test that supports it", AMBER, y=-2.2))])
 
     def p_val_3(self, t):
-        self.top("Monte Carlo simulation (module project)")
-        self.points(t, [("the true state is known", "true state known: consistency", GOOD), ("only the errors that", "only the modelled errors", BAD)], -4.6, .8, 1.3, 48)
+        self.tab = tab = self.table(["Test", "True state", "Limit"], [["Monte Carlo simulation", "known", "modelled errors only"], ["Back-to-back test", "not necessary", "errors of the reference"], ["Physical reference", "independent angle", "few static cases"]], dy=.95, size=28)
+        self.show([tab.head])
+        self.lines(t, [("a Monte Carlo", tab.r[0][:2]), ("only the errors that", tab.r[0][2:], tab.r[1])])
 
     def p_val_4(self, t):
-        self.show([FadeIn(ok(Line([-6.0, -1.6, 0], [-.6, -1.6, 0], color=GREY_B, stroke_width=8))), FadeIn(ok(Polygon([-4.9, -1.55, 0], [-4.9, 1.7, 0], [-4.5, 1.7, 0], [-4.5, -1.15, 0], [-1.6, -1.15, 0], [-1.6, -1.55, 0], color=GREY_B, stroke_width=4, fill_color=GREY_D, fill_opacity=.8)))], rt=.4)
-        t.at("by ninety degrees", FadeIn(ok(ArcBetweenPoints([-2.0, -.8, 0], [-4.2, 1.3, 0], angle=1.2, color=KEY, stroke_width=9))), FadeIn(T("90 deg", -2.2, .9, 42, KEY)))
-        self.points(t, [("compare the estimate", "compare the estimate"), ("return to the start", "return to the start position"), ("the estimate returns as well", "estimate returns?", GOOD)], .2, .9, 1.15, 40)
+        g = self.mark("Rotation by 90° against a machinist's square, then back to the start position", CYAN, y=-2.05)
+        self.lines(t, [("an independent physical", self.tab.r[2]), ("rotated by ninety", g), ("returned to the start", self.mark("Estimate compared with 90° and with the start value", OKAY, y=-2.9))])
 
     def p_val_5(self, t):
-        self.top("found only by this test")
-        self.points(t, [("An exchanged axis", "exchanged axis", BAD), ("mounted differently", "different mounting", BAD), ("a scale factor error", "scale factor error", BAD)], -4.0, 1.1, 1.05, 46)
-        t.at("polarity test", FadeIn(T("satellite: alignment, end-to-end polarity test", 0, -2.2, 40, GOOD)))
+        a, b = self.two(("Found only with the physical reference", "Exchanged axis", "Sensor mounted differently than assumed", "Scale factor error"), ("Satellite, before the launch", "Alignment measurement", "End-to-end polarity test"))
+        self.show([a[0]])
+        self.lines(t, [("an exchanged axis", a[1]), ("a sensor that is", a[2]), ("a scale factor", a[3]), ("the alignment measurement", b[0], b[1]), ("polarity test", b[2])])
 
     def p_val_6(self, t):
-        self.top("next lab: the estimate controls the motors")
-        self.flow(t, [("A constant attitude error", "error of the filter", BAD), ("becomes a constant", "error of the vehicle", BAD), ("can't detect it", "not detected by the controller", KEY)], .2, -6.0, 6.0, 1.7, .8, 40)
+        c = self.chain(["Constant filter error", "Attitude controller", "Constant attitude error"], 1.3, h=1.2, gap=1.0, colors={0: ERR, 2: ERR})
+        self.show([])
+        self.lines(t, [("the estimate controls", c[1]), ("A constant attitude", c[0]), ("becomes a constant", c[2]), ("the controller can't", self.mark("Not detectable by the controller", ERR, y=-.6)), ("The physical reference", self.mark("Physical reference: precondition for the first run with propellers", OKAY, y=-1.7))])
 
     def p_val_7(self, t):
-        self.top("three tests, three questions")
-        self.spec(t, [("Back to back", "back to back", "equal to the reference?", SENSE), ("Simulation", "simulation", "filter consistent?", KEY), ("Physical reference", "physical reference", "matches this vehicle?", GOOD)], -5.0, -.2, 5.4, 1.0, 1.15, 46)
+        self.results(t, ("The back to back", "Back-to-back test: the implementation equals the reference", CYAN), ("The simulation shows", "Simulation: the filter is consistent", CYAN), ("The physical reference", "Physical reference: the filter matches this vehicle", CYAN), title="Scope of the evidence")
 
-    # ============================================================ 8 - summary
+    # -- summary -------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.top("one change per step")
-        self.flow(t, [("The language and", "language, numeric type", SENSE), ("then the processor", "processor", KEY), ("then the sensors", "sensors", GOOD)], .2, -6.0, 6.0, 1.6, .9, 42)
+        self.tab = tab = self.table(["Step", "Element changed", "Evidence"], [["Port", "language, numeric type", "unit tests, A against B"], ["Target", "processor", "B against C, 30 % budget"], ["Live operation", "sensors", "innovations, missed samples"], ["Validation", "physical reference", "angle of 90°"]], dy=.85, size=28)
+        self.show([tab.head])
+        self.lines(t, [("The first step", tab.r[0]), ("the second one the", tab.r[1]), ("the third one the", tab.r[2])])
 
     def p_recap_2(self, t):
-        self.top("results")
-        self.points(t, [("Single precision", "single precision: sufficient"), ("localises a fault", "three implementations: fault localised"), ("the worst case execution", "worst case: measured", GOOD)], -4.8, 1.0, 1.2, 46)
+        self.lines(t, [("Single precision is", self.mark("Single precision sufficient, critical operations known", CYAN, y=-2.4))])
 
     def p_recap_3(self, t):
-        self.show([FadeIn(T("always record the raw data", 0, 1.0, 50, KEY))], rt=.3)
-        t.at("a reproducible event", FadeIn(T("only a reproducible event can be analysed", 0, -.4, 42)))
+        self.lines(t, [("doesn't replace a test", self.tab.r[3])])
 
     def p_recap_4(self, t):
-        self.top("lab in Module 6")
-        self.points(t, [("eight to twelve hours", "8 to 12 h over 1 to 2 weeks"), ("the design on paper", "start with the design on paper", GOOD), ("define the tolerances", "tolerances before the first test", GOOD)], -4.6, 1.0, 1.2, 46)
+        self.g = g = self.ledger((-5.8, 5.8, CY0, 2.2), head("Lab in Module 6"), bullet("Effort: 8 to 12 hours, over 1 to 2 weeks"), bullet("Design on paper first"), bullet("Tolerances defined before the first test"), callout("Next video: attitude control on a test stand, identification of the plant, step response"), gap=.45)
+        self.show([g[0]])
+        self.lines(t, [("eight to twelve", g[1]), ("the design on paper", g[2]), ("the tolerances defined", g[3])])
 
     def p_recap_5(self, t):
-        self.top("next video: attitude control on a test stand")
-        self.points(t, [("the identification", "identification of the plant"), ("the comparison", "step response: measurement, simulation")], -5.2, .8, 1.3, 46)
+        t.at("The next video", self.g[4])
