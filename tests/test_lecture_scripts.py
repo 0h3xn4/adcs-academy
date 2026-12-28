@@ -53,7 +53,7 @@ def _in_loops(method):
 
 
 def _cues(method, helpers):
-    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...), self.lines(...) and self.steps(...) with a literal phrase,
+    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...), self.lines(...), self.steps(...) and the panels with a literal phrase,
     also through a helper method or a loop."""
     yield from _in_loops(method)
     for c in ast.walk(method):
@@ -67,7 +67,7 @@ def _cues(method, helpers):
             nth = next((k.value.value for k in c.keywords if k.arg == "nth" and isinstance(k.value, ast.Constant)), 1)
             yield c.args[0].value, nth, c.lineno
         # self.rows(t, [("cue", words, colour), ...]): one cue per line of text
-        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("rows", "lines", "steps") and len(c.args) > 1:
+        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("rows", "lines", "steps", "points", "spec", "flow", "eqs") and len(c.args) > 1:
             for x in getattr(c.args[1], "elts", []):
                 if getattr(x, "elts", None) and isinstance(x.elts[0], ast.Constant):
                     yield x.elts[0].value, 1, x.lineno

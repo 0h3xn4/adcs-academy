@@ -1,5 +1,7 @@
 """Pictures for the hardware series (h01): the small drone and its parts, the test stands, a desk, a screen."""
 
+from itertools import combinations
+
 import numpy as np
 from manim import *
 
@@ -106,8 +108,8 @@ class HardwarePictures:
         """The flight controller from above (3.6 wide). on: the parts in colour: mcu, imu, log, rx, esc. All, if None."""
         g = VGroup(_box(0, 0, 3.6, 3.6, PCB, .25, stroke=WHITE, sw=4), *[Circle(.17, color="#d9b45a", stroke_width=6, fill_color=BLACK, fill_opacity=1).move_to([x, y, 0]) for x in (-1.5, 1.5) for y in (-1.5, 1.5)],
                    _box(0, -1.72, .75, .35, "#c9ced8", .06))
-        for name, x, y, w, h, c, s in (("mcu", -.1, .1, 1.25, 1.25, KEY, "brain"), ("imu", 1.12, .25, .5, .5, SENSE, "motion"), ("log", -1.25, .25, .55, .75, "#c792ea", "diary"),
-                                       ("rx", 0, 1.35, 1.1, .5, GOOD, "radio"), ("esc", 0, -1.05, 2.5, .5, POWER, "motor power")):
+        for name, x, y, w, h, c, s in (("mcu", -.1, .1, 1.25, 1.25, KEY, "MCU"), ("imu", 1.12, .25, .5, .5, SENSE, "IMU"), ("log", -1.25, .25, .55, .75, "#c792ea", "flash"),
+                                       ("rx", 0, 1.35, 1.1, .5, GOOD, "RX"), ("esc", 0, -1.05, 2.5, .5, POWER, "ESC")):
             lit = on is None or name in on
             g.add(_box(x, y, w, h, "#15181d", .05, stroke=c if lit else GREY_D, sw=6 if lit else 3))
             if name == "mcu":
@@ -278,6 +280,78 @@ class HardwarePictures:
         o, w = pic(at), h * np.tan(np.radians(half))
         return ok(Polygon(o, o + np.array([-w, -h, 0]), o + np.array([w, -h, 0]), stroke_width=0, fill_color=color, fill_opacity=op))
 
+    # -- panels: tables, block diagrams, statements ----------------------------------------
+    def fit_(self, m, w, smin=.62):
+        """Shrink words that are wider than w. A text that needs less than 62 % is too long for the screen."""
+        k = w / max(m.width, 1e-6)
+        assert k > smin, f"text too long for its place: {getattr(m, 'text', m)}"
+        return m.scale(k) if k < 1 else m
+
+    def label_(self, s, size, w, color=WHITE):
+        """Words for a box of width w: on two or three lines when one line is too long."""
+        m = txt(s, size, color)
+        q = s.split()
+        if m.width > w and len(q) > 1:
+            n = min(len(q), 2 if m.width < 1.9 * w else 3)
+            cuts = min(((max(len(" ".join(q[a:b])) for a, b in zip((0, *c), (*c, len(q)))), c) for c in combinations(range(1, len(q)), n - 1)))[1]
+            m = VGroup(*[txt(" ".join(q[a:b]), size, color) for a, b in zip((0, *cuts), (*cuts, len(q)))]).arrange(DOWN, buff=.14)
+        return self.fit_(m, w)
+
+    @staticmethod
+    def at_line(m, x, y):
+        """Put words with their left edge at x and their base line at y (a comma or a g must not lift the word)."""
+        low = [g.get_bottom()[1] for g, c in zip(m, getattr(m, "text", "")) if c not in "gjpqyQ,;:()[]|/_-+=<>≈×·°\"'"]
+        return m.shift([x - m.get_left()[0], y - (np.median(low) if low else m.get_bottom()[1]), 0])
+
+    def points(self, t, items, x=-5.9, y=1.9, dy=1.05, size=40, w=None):
+        """Statements, one per cue: (cue, words[, colour of the mark])."""
+        for k, (cue, s, *c) in enumerate(items):
+            mark = Rectangle(width=.1, height=.52, stroke_width=0, fill_color=c[0] if c else KEY, fill_opacity=1).move_to([x, y - dy * k, 0])
+            m = self.at_line(self.fit_(txt(s, size), w or 5.95 - x), x + .35, y - dy * k - .15)
+            t.at(cue, FadeIn(mark), FadeIn(m, shift=.15 * RIGHT), rt=.6)
+
+    def spec(self, t, items, x0=-5.9, x1=.9, x2=6.2, y=1.95, dy=.95, size=36):
+        """A table, one line per cue: (cue, name, value[, colour])."""
+        for k, (cue, a, b, *c) in enumerate(items):
+            v = y - dy * k
+            g = VGroup(self.at_line(self.fit_(txt(a, size, GREY_A), x1 - x0 - .3), x0, v - .15), self.at_line(self.fit_(txt(b, size, c[0] if c else WHITE), x2 - x1), x1, v - .15))
+            t.at(cue, FadeIn(g), FadeIn(ok(Line([x0, v - .47, 0], [x2, v - .47, 0], color=GREY_D, stroke_width=3))), rt=.6)
+
+    def flow(self, t, items, y=.3, x0=-6.3, x1=6.3, h=1.15, gap=.55, size=34, loop=None):
+        """Blocks from left to right with arrows, one per cue: (cue, name[, colour]). loop: a cue for the feedback path."""
+        n = len(items)
+        w = (x1 - x0 - (n - 1) * gap) / n
+        X = [x0 + w / 2 + k * (w + gap) for k in range(n)]
+        for k, (cue, s, *c) in enumerate(items):
+            b = VGroup(RoundedRectangle(width=w, height=h, corner_radius=.08, color=c[0] if c else SENSE, stroke_width=5, fill_color=DARK, fill_opacity=1).move_to([X[k], y, 0]), self.label_(s, size, w - .25).move_to([X[k], y, 0]))
+            a = [FadeIn(ok(arrow2([X[k] - w / 2 - gap + .05, y, 0], [X[k] - w / 2 - .05, y, 0], WHITE, sw=7, tip=.2)))] if k else []
+            t.at(cue, FadeIn(ok(b)), *a, rt=.6)
+        if loop:
+            p = [[X[-1], y - h / 2 - .05, 0], [X[-1], y - h / 2 - .8, 0], [X[0], y - h / 2 - .8, 0]]
+            t.at(loop, FadeIn(ok(VGroup(Line(p[0], p[1], color=GREY_B, stroke_width=6), Line(p[1], p[2], color=GREY_B, stroke_width=6), arrow2(p[2], [X[0], y - h / 2 - .05, 0], GREY_B, sw=6, tip=.2)))), rt=.6)
+
+    def eqs(self, t, items, x=0.0, y=1.6, dy=1.3, size=56):
+        """Formulas, one per cue: (cue, latex[, colour])."""
+        for k, (cue, s, *c) in enumerate(items):
+            t.at(cue, FadeIn(self.fit_(tex(s, size=size, color=c[0] if c else WHITE), 12.6).move_to([x, y - dy * k, 0])), rt=.7)
+
+    def title_(self, s, y=2.3, size=40, color=GREY_A, x=0.0):
+        """A small heading over a picture."""
+        return self.fit_(txt(s, size, color), 12.6).move_to([x, y, 0])
+
+    def top(self, s, *new):
+        """A new picture under a small heading."""
+        self.show([FadeIn(self.title_(s)), *[FadeIn(m) for m in new]], rt=.4)
+
+    def lane(self, y, spans, names=(), x0=-6.0, k=12.0, color=SENSE, h=.5):
+        """One line of a timing diagram: spans are (start, end) as shares of the width."""
+        g = VGroup(Line([x0, y - h / 2, 0], [x0 + k, y - h / 2, 0], color=GREY_D, stroke_width=3))
+        for j, (a, b) in enumerate(spans):
+            g.add(Rectangle(width=max(.05, k * (b - a)), height=h, stroke_width=0, fill_color=color, fill_opacity=.9).move_to([x0 + k * (a + b) / 2, y, 0]))
+            if j < len(names):
+                g.add(txt(names[j], 30, WHITE).move_to([x0 + k * (a + b) / 2, y + h / 2 + .3, 0]))
+        return ok(g)
+
     # -- lists and small scenes -----------------------------------------------------------
     def steps(self, t, items, x=-3.0, y=1.8, dy=.95, size=44, mark=None):
         """Numbered lines, one per cue: (cue, words)."""
@@ -285,7 +359,7 @@ class HardwarePictures:
             m = VGroup(txt(str(k) if mark is None else mark, size, KEY, weight="BOLD"), txt(s, size)).arrange(RIGHT, buff=.4).move_to([x, y - dy * (k - 1), 0], aligned_edge=LEFT)
             t.at(cue, FadeIn(m, shift=.2 * RIGHT), rt=.7)
 
-    def path_(self, now, y=-2.2, names=("desk", "hinge", "ball", "string", "free")):
+    def path_(self, now, y=-2.2, names=("bench", "hinge", "ball joint", "tether", "free flight")):
         """The five steps to free flight; now: how many are lit."""
         X = np.linspace(-5.2, 5.2, len(names))
         g = VGroup(_rod((X[0], y), (X[-1], y), GREY_D, 7))
