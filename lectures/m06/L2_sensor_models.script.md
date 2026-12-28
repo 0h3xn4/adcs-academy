@@ -1,329 +1,171 @@
 # m06.L2 Sensor models and Allan variance
 
-## open | Ten hours in the dark
-
-[open.1 | normal | Wheeler et al. 2022, §I, p. 1]
-Imagine an airliner over the Pacific. It's night, and there are ten hours to go. And now the satellite navigation fails. No signal from outside. How does the crew know where they are?
-
-[open.2 | normal | Wheeler et al. 2022, §I, pp. 1–2]
-There's still a box on board, with gyros and accelerometers in it. A gyro feels how fast the plane turns. If you know the start, and you add up every little turn, you know which way you're pointing. And from that, you can work out where you are.
-
+## open | Introduction
+[open.1 | normal | -]
+This lecture covers the mathematical models of the sensors for attitude determination. A filter needs an equation for every measurement and a statistical description of its error. The lecture shows how these models are built, how their parameters are measured in the laboratory, and how they decide on the selection of a sensor.
+[open.2 | normal | -]
+The extended Kalman filter of the last lecture assumed that the covariances of the noise are known. In a project, nobody supplies them in this form. Data sheets use different units, and some errors aren't noise at all. With wrong parameters the gain is wrong, and the calculated accuracy has no meaning.
 [open.3 | normal | -]
-But every gyro is a little bit wrong. And if you add up something that's a little bit wrong, for ten hours, the mistake gets added up too.
-
-[open.4 | normal | Wheeler et al. 2022, §I, p. 1]
-On many routes over the ocean, the rule is ten nautical miles. After a ten hour flight, the plane has to be inside this distance, with ninety five percent certainty. That's one nautical mile per hour. So how good does the gyro have to be?
-
+The example is an Earth observation satellite with a star tracker and a gyro. When the Sun or the Earth enters the field of view, the star tracker fails for up to ten minutes. During this time, the attitude error must stay below two hundredths of a degree per axis, as one standard deviation. Two gyros are available, a micromechanical one and a fibre optic one.
+[open.4 | normal | - | pause]
+We assume white noise, its spectral density and the random walk from module five. The scatter of a single gyro sample and the Allan variance of the two noise processes are your derivations on paper, so these formulas aren't given here.
 [open.5 | normal | - | pause]
-In the last lecture, we just said, sigma is five metres, and nobody asked why. Today we ask. Because your filter believes every number that you give it. If you tell it a fairy tale about the sensor, it'll be wrong, and it'll be proud of it.
-
-[open.6 | question | -]
-So where do these numbers come from? Can you measure them yourself?
-
-[open.7 | key | -]
-You can. And that's the plan for today. We look inside a gyro, and we write down its errors. We learn to read a datasheet. We measure the errors with a clever trick, the Allan variance. And then we meet three more sensors, that feel the ground, the magnetic field, and the stars.
-
-## table | A gyro on the table
-
-[table.1 | normal | -]
-Let's start in the kitchen. Take a scale, one of those with a digital display. There's nothing on it, and it should say zero. But it says three grams.
-
-[table.2 | normal | -]
-That's an offset. It's there all the time, and it's the same for everything that you put on it. If you know it, you can subtract it. We call this a bias.
-
-[table.3 | normal | -]
-Now look closer. The last digit isn't quiet. It jumps up and down. Three, two, three, four, three. That's noise. You can't predict the next one, and you can't subtract it.
-
-[table.4 | normal | -]
-And if you come back after an hour, the scale says five grams. Nobody touched it. Maybe the kitchen got warmer. So the bias isn't fixed for ever. It wanders, very slowly.
-
-[table.5 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)]
-A gyro does exactly the same. You put it on the table, and it doesn't turn. It should say zero. But it gives you a shaking line, a bit away from zero, and the middle of the line slowly wanders.
-
-[table.6 | normal | M&C §4.7.1, p. 143, Eq. (4.31a)]
-So we can write it down. The measured rate is the true rate, plus the bias, plus noise. The rate is called omega. The one with the little wave on top is the measured one. The bias is called beta. And the noise is called eta, with an index v.
-
-[table.7 | normal | M&C §4.7.1, p. 143, Eq. (4.31b)]
-And there's a second line, for the wandering. The change of beta is noise too. It's called eta, with an index u. So the bias gets a tiny random push, all the time. You know this from module five. That's a random walk.
-
-[table.8 | question | M&C §4.7, p. 141]
-By the way, one small trap. If you put a very good gyro on your table, it doesn't say zero, even without any error. Why not?
-
-[table.9 | normal | M&C §4.7, p. 141; M&C §4.6, p. 139]
-Because the table turns. The earth turns once per day, and that's about fifteen degrees per hour. A gyro feels every turn against the stars. A cheap one can't see it, because its noise is much larger. A good one sees it at once.
-
-[table.10 | key | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)]
-So that's the whole gyro model, and it's the one that satellites use. The truth, plus a bias that wanders, plus noise that shakes. Two numbers describe it. How strong is the shaking? And how strong is the wandering?
-
-## walk | Small errors add up
-
-[walk.1 | normal | -]
-What do these errors do to us? We don't want the rate. We want the angle. So we add up the rate, second by second.
-
-[walk.2 | normal | -]
-Let's first take only the noise. In each second, the gyro is a bit too high, or a bit too low. It's like a coin that you throw. Heads, one small step to the left. Tails, one small step to the right.
-
-[walk.3 | normal | -]
-You might think that it all cancels. And on average, it does. The average of all gyros stays at zero. But your own gyro doesn't. It walks away, and it doesn't come back on purpose. Nobody pulls it home.
-
-[walk.4 | question | -]
-Let's say that after one hundred seconds, the typical distance from zero is one. How large is it after four hundred seconds?
-
-[walk.5 | normal | Wheeler et al. 2022, §III.A, p. 4, Eq. (7)]
-It's two, and not four. The variance grows with the time. So sigma grows with the square root of the time. Four times as long, and twice as far. You can see it here, with two thousand simulated gyros.
-
-[walk.6 | normal | Wheeler et al. 2022, §II, p. 4; M&C Example 6.2, p. 261]
-That's why the strength of this noise has a strange name. It's called the angle random walk. And it has a strange unit too. Radians per square root of a second. If you multiply it with the square root of the time, you get an angle.
-
-[walk.7 | normal | -]
-Now the bias. A bias doesn't throw coins. It pushes in the same direction, again and again. So the angle error grows with the time itself. Four times as long, and four times as far. In the long run, the bias always wins.
-
-[walk.8 | normal | M&C Example 6.2, p. 261]
-And the bias itself wanders. The strength of this wandering is called the rate random walk, because now it's the rate that does the walking. Its symbol is sigma u. And the angle random walk is sigma v.
-
-[walk.9 | normal | Wheeler et al. 2022, §I, p. 2]
-Let's go back to our plane. On the ground below, one nautical mile is one sixtieth of a degree. So if a gyro drifts by only one hundredth of a degree per hour, that's a bit more than half a nautical mile, every hour. This is roughly where a gyro starts to be good enough for the ocean.
-
-[walk.10 | normal | -]
-One hundredth of a degree per hour. The hour hand of a clock moves three thousand times faster. That's how quiet such a gyro has to be.
-
-[walk.11 | key | Wheeler et al. 2022, §III.A, p. 4, Eq. (7)]
-So keep the two apart. The noise makes the angle walk, with the square root of time. The bias makes the angle run, with the time itself. For a short moment, you see the noise. For a long flight, you see the bias.
-
-## paper | How to read a datasheet
-
-[paper.1 | normal | M&C §4.7, p. 143]
-Now you want to buy a gyro. There's a large choice. The tiny ones in your phone are made like computer chips. They're cheap and light, but they aren't very precise. And there are gyros with laser light, that run around in a ring. The good ones feel a thousandth of a degree per hour.
-
-[paper.2 | normal | Wheeler et al. 2022, §II, pp. 2–4]
-And you look into the datasheet, and you find something like this. Angle random walk, in degrees per square root of an hour. In another datasheet, it says degrees per hour, per square root of hertz. And your code wants radians per square root of a second.
-
-[paper.3 | question | -]
-Are these three different things?
-
-[paper.4 | normal | -]
-No. It's always the same number, sigma v, in three different coats. Hertz is one over a second, so the second one is only a different way to write it. You only have to change the units, and you have to do it carefully.
-
-[paper.5 | normal | -]
-There's one place where almost everybody stumbles. An hour has three thousand six hundred seconds. But here, the hour is under a root. And the root of three thousand six hundred is sixty. So you divide by sixty, and not by three thousand six hundred.
-
-[paper.6 | normal | -]
-A mistake here is a factor of sixty. Your filter won't crash. The filter will simply believe that the gyro is sixty times better than it is. And you know from module five what happens then. It stops listening to all the others.
-
-[paper.7 | normal | -]
-So here's a small habit. Before you use a number from a datasheet, ask what it does in one hour. If the paper says zero point seven degrees per square root of an hour, then after one hour, the angle has typically walked away by zero point seven degrees. Can that be true for this price? If yes, go on.
-
-[paper.8 | key | M&C Example 6.2, p. 261]
-A datasheet is a promise in somebody else's units. Bring sigma v and sigma u into your own units, once, at the beginning of your code. And write the unit next to the number.
-
-## sample | From a river to a bucket
-
-[sample.1 | normal | NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 144, Eqs. (4.32)–(4.33)]
-Now we want to simulate this gyro. And there's a step that looks harmless, but it isn't. Our noise eta is a thing of pure mathematics. It jumps at every moment, infinitely fast. And its variance is infinite.
-
-[sample.2 | normal | NFBP §1.1.1, p. 2, Eq. (1.5)]
-So sigma v isn't the size of the noise. It's a density. It's like with rain. You can't say how much water is in the rain at one single moment. You can only say how much falls into a bucket, if you wait for a while.
-
-[sample.3 | normal | M&C §4.7.1, p. 144, Eq. (4.35)]
-And that's what a real gyro does. It holds a bucket into the rain, for a short time delta t. Then it looks at the average, and it gives you one number. Then the next bucket. So each sample is an average over delta t.
-
-[sample.4 | question | -]
-So here are two questions for you. First, you average the noise eta v over one bucket. How large is sigma of this average?
-
-[sample.5 | question | -]
-And second. The bias gets all the little pushes of eta u during one bucket. They add up to one step. How large is sigma of this step?
-
-[sample.6 | normal | M&C §4.7.1, pp. 144–147]
-I won't give you the answer. But I'll tell you how it looks. One of the two gets larger, if you take a longer delta t. The other one gets smaller. Both go with the square root. And if you mix them up, it's a serious mistake.
-
-[sample.7 | normal | -]
-Because then your simulated gyro depends on how often you ask it. At one hundred samples per second, it looks fine. At one thousand, it's suddenly much better, or much worse, than the real one. And the real one never changed.
-
-[sample.8 | normal | M&C §4.7.1, pp. 144–147]
-So work it out on paper, before you write the simulator. You have all the tools from module five. And when you have your answer, read the pages in the book of Markley and Crassidis. They do it in full detail, and a little more exactly than we do.
-
-[sample.9 | key | NFBP §1.1.1, p. 2, Eq. (1.5)]
-Remember the bucket. The density belongs to the sensor. The size of one sample belongs to the sensor and to your clock. If you change the clock, you have to change the size.
-
-## blocks | Cut it into blocks
-
-[blocks.1 | normal | Wheeler et al. 2022, §II, p. 3]
-So far, we trusted the datasheet. Now let's measure. You put the gyro on the table, you don't touch it, and you record. For some hours, or for a whole night.
-
-[blocks.2 | normal | -]
-In the morning, you have a long line of numbers. The noise is in there, and the wandering is in there, all mixed up. How do you get them apart?
-
-[blocks.3 | question | -]
-The first idea would be, just calculate sigma of the whole line. Why is that not enough?
-
-[blocks.4 | normal | -]
-Because you get one number for two things. You can't see who made it. And it gets worse. If the bias wanders, then a longer record gives you a larger sigma. The number never settles.
-
-[blocks.5 | normal | Malkin 2016, p. 1; §2, p. 5, Eq. (6)]
-There's a better idea, and it comes from people who had to judge clocks. Cut the line into blocks of the same length, for example ten seconds. Take the average of each block. And then, don't look at the averages. Look at how much they change, from one block to the next.
-
-[blocks.6 | normal | Malkin 2016, §2, p. 5, Eq. (6)]
-Let's do a tiny example. We have three blocks, and their averages are three, five, and four. From the first to the second, that's a change of two. From the second to the third, it's minus one.
-
-[blocks.7 | normal | Malkin 2016, §2, p. 5, Eq. (6)]
-Now square the changes. Four, and one. The average is two point five. And then we take the half. One point two five. That's the Allan variance, for this length of the block. And the root of it is the Allan deviation, about one point one.
-
-[blocks.8 | normal | -]
-Why the half? Because a difference has two shaky ends. Both averages are uncertain, so the difference carries the variance of both. With the half, we're back at one.
-
-[blocks.9 | normal | Wheeler et al. 2022, §II, p. 3, Eq. (4); Malkin 2016, §2, p. 5, Eq. (6)]
-In symbols, we call the length of a block tau. The average of a block is y bar. And sigma squared of tau is one half, times the average of the squared change. This is a function of tau. And that's the trick. We don't do it once. We do it for short blocks, and for long blocks, and for everything in between.
-
-[blocks.10 | normal | Wheeler et al. 2022, §II, p. 3, Eq. (4)]
-With long blocks, there's a small problem. In six hours, there are only six blocks of one hour. So you get five changes, and that's very little. But who says that a block has to start at the full hour? You can start at every second. Then you get more than fourteen thousand changes from the same recording. That's called overlapping.
-
-[blocks.11 | normal | -]
-These fourteen thousand aren't independent, of course. They share most of their data. But they squeeze more out of your night, and you get them for free.
-
-[blocks.12 | key | Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)]
-So the Allan variance asks one simple question. If I average for the time tau, how much does my average change to the next one? And it asks this for every tau.
-
-## curve | A curve with a valley
-
-[curve.1 | normal | -]
-Let's do it with our simulated gyro. It lay still for six hours. The noise is one degree per hour in each second. And the bias wanders between about minus two and plus two and a half.
-
-[curve.2 | normal | -]
-We take blocks of one second, two seconds, five, ten, and so on, up to one and a half hours. For each length, we get one point. And we draw them, with a special paper. Each step to the right means ten times longer. Each step up means ten times larger.
-
-[curve.3 | question | -]
-Before I show you the curve, what do you expect? Does it help to average longer?
-
-[curve.4 | normal | Wheeler et al. 2022, §II, p. 4]
-At first, yes. On the left side, the noise rules. If you average longer, the ups and downs cancel better. So the curve falls. It falls with a slope of minus one half. One hundred times longer, and ten times smaller.
-
-[curve.5 | normal | Wheeler et al. 2022, §II, p. 4]
-But then it stops falling, and it turns around. Now the blocks are so long that the bias has moved from one to the next. The longer you wait, the more it has moved. So the curve rises again. Here, the slope is plus one half.
-
-[curve.6 | normal | -]
-In between, there's a valley. For our gyro, the bottom is at about eighty seconds. That's the best time to average. Shorter, and you still have noise. Longer, and the bias has already walked away. At the bottom, the change is only zero point one five degrees per hour.
-
-[curve.7 | normal | Wheeler et al. 2022, §II, p. 4]
-And now you see why this curve is so useful. The two things that were mixed up are now in two different places. The noise is on the left, the wandering is on the right. You only have to look.
-
-[curve.8 | normal | Wheeler et al. 2022, §II, p. 4]
-And you can read off the numbers. For the noise, go to one second, on the falling line. The value there is N, and that's our sigma v. In our curve, it's one point zero. That's what we put in.
-
-[curve.9 | normal | Wheeler et al. 2022, §II, p. 4]
-For the wandering, there's a second number, and we call it K. That's our sigma u. You find it on the rising line. But not at one second. There's a special place for it, and you'll find it in your own derivation.
-
-[curve.10 | normal | Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4]
-Many real curves also have a flat piece between the two slopes. This is called flicker noise. Our simple model doesn't have it. So if your measured valley is flat and wide, don't worry. It's the sensor that is richer than the model.
-
-[curve.11 | normal | Wheeler et al. 2022, §II, p. 4; M&C §12.3.7.4, p. 469]
-And then you give the two numbers to your filter. They go into Q. That's a good start, but it's only a start. In flight, there's also vibration, and warm and cold. So you test the filter with real data, and you adjust it. You remember, that's called tuning.
-
-[curve.12 | key | Wheeler et al. 2022, §II, p. 4]
-Falling means noise. Rising means a wandering bias. The valley is the best time to average. With one quiet night and this one curve, you know your gyro better than its datasheet does.
-
-## floor | The sensor that feels the floor
-
-[floor.1 | normal | -]
-A gyro only tells you about changes. To know where down is, we need another sensor. Your phone has one. If you turn it, the picture turns too. That's the accelerometer.
-
-[floor.2 | question | -]
-The phone lies still on the table. Its speed is zero, and its acceleration is zero. What does the accelerometer say?
-
-[floor.3 | normal | Solà 2017, §5.3.1, p. 55, Eq. (231)]
-It says nine point eight one metres per second squared, straight up. That's strange, isn't it? Inside, there's a small mass on a spring. The table holds the phone up, and the spring has to hold the mass up. The sensor feels this push. It doesn't feel gravity itself. It feels the floor.
-
-[floor.4 | normal | -]
-And now let the phone fall. For a short moment, nothing holds it. The mass and the phone fall together, and the spring is relaxed. So the accelerometer says zero, although the phone gets faster and faster. An astronaut in orbit knows this feeling.
-
-[floor.5 | normal | Solà 2017, §5.3.1, p. 55, Eq. (231)]
-What the sensor really measures is called the specific force. It's the acceleration, minus gravity. And then this arrow is turned into the axes of the sensor, with the attitude matrix A. Check it with the table. The acceleration is zero, so only minus gravity is left. That's the push upwards.
-
-[floor.6 | normal | -]
-And here's the gift. If the drone stands still, or flies steadily, this arrow points up. And the sensor tells us where up is in its own axes. From that, we get the roll and the pitch.
-
-[floor.7 | question | -]
-And the yaw? If the drone stands still, and I turn it to the left, what changes in the accelerometer?
-
-[floor.8 | normal | M&C §5.1, p. 184]
-Nothing at all. Up stays up. You can turn around the arrow as much as you want, and the sensor doesn't notice. One direction gives you two of the three angles. The third one, the turn around this direction, stays unknown. We've seen this in module five. It's a blind spot.
-
-[floor.9 | normal | De Silva & Mann 2016, §2.1, p. 3]
-There's another weak point. If the drone brakes or climbs, then the push isn't straight up any more. Simple filters just treat this as extra noise. In our course, we do a small check. If the length of the arrow isn't close to nine point eight one, something else is pushing, and we trust it less.
-
-[floor.10 | normal | -]
-But the check isn't perfect. If the drone speeds up with three metres per second squared, the arrow leans by seventeen degrees. But it gets only a little longer, from nine point eight one to ten point two six. So be strict here.
-
-[floor.11 | key | Solà 2017, §5.3.1, p. 55, Eq. (231); M&C §5.1, p. 184]
-The accelerometer feels the floor, and not gravity. When you're calm, it gives you roll and pitch. It never gives you yaw.
-
-## north | The compass and its own iron
-
-[north.1 | normal | M&C §4.5, pp. 135–136]
-So for the yaw angle, we need a second arrow, and it must not point straight up. The magnetic field of the earth is a good one. A magnetometer measures it, in its own three axes. If you know from a map how the field should look here, you can compare.
-
-[north.2 | normal | M&C §4.5, p. 136]
-But a magnetometer isn't polite. It measures every magnetic field that it can find. The field of the earth, the field of the motors, the field of a steel screw next to it. And it adds them all up.
-
-[north.3 | normal | -]
-The nasty part is this. The screw is bolted to the drone. So when the drone turns, the screw turns with it. In the axes of the sensor, its field is always the same arrow. So it's a bias again. In our course, we call it hard iron.
-
-[north.4 | question | -]
-How could you find it? You can't take out all the screws.
-
-[north.5 | normal | -]
-You turn the drone around, once in a full circle, and you draw what the sensor says. Without any iron, the points lie on a circle around zero. With the iron, the whole circle is pushed to the side. And the middle of the circle, that's your bias. Subtract it, and you're done.
-
-[north.6 | normal | M&C §4.5, p. 136; De Silva & Mann 2016, §2.1, p. 3]
-That works for iron that stays the same. But the field of a motor changes with the current. On a satellite, people sometimes put the magnetometer on a long arm, far away from everything. And inside a building, with all the steel in the walls, a compass is only a weak witness.
-
-[north.7 | key | M&C §4.5, p. 136]
-A magnetometer measures the earth and your own vehicle together. So calibrate first, and only then, trust it as a compass.
-
-## stars | A camera for the stars
-
-[stars.1 | normal | M&C §4.2.1, p. 125]
-And now the best of them all. A star tracker is basically a digital camera. It takes a picture of the sky, it finds the stars in it, and it compares them with a catalogue. The stars don't move, so they're a perfect map. And the result is the full attitude, all three angles at once.
-
-[stars.2 | normal | M&C §4.2.1, p. 125; M&C §6.2.1, p. 242]
-It's precise to a few arcseconds. One arcsecond is a coin, seen from about four kilometres away. And many of them give you a finished quaternion, a few times per second.
-
-[stars.3 | normal | M&C §4.2.1, p. 125]
-But this isn't true for all directions. The camera looks along a line, and we call it the boresight. Across this line, it's excellent. Around this line, it's much worse.
-
-[stars.4 | question | -]
-Why should a camera be worse in one direction than in the others?
-
-[stars.5 | normal | M&C §4.2.3, p. 128]
-Take a photo of the stars, and tilt the camera a tiny bit. All the stars in the picture move together, by the same amount. That's easy to see. Now turn the camera around its line of sight. The star in the middle doesn't move at all. And the others move only a little, because they're close to the middle.
-
-[stars.6 | normal | M&C §4.2.3, p. 128, Eqs. (4.6)–(4.8)]
-It's like a door. If you push it far from the hinge, a small turn is a long way. If you push it close to the hinge, you hardly see it move. For a camera that sees ten by ten degrees, the turn around the boresight is about fourteen times less precise.
-
-[stars.7 | normal | M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239]
-So how do we write this error? As a small turn. The measured quaternion is a small turn delta q, after the true one. And this small turn lives in the axes of the camera, because that's where the good and the bad directions are. Its three sigmas are two small ones, and a large one.
-
-[stars.8 | normal | M&C §6.1.3, p. 239]
-If you put the small turn on the other side of the product, it's a different sensor. Then the bad direction is fixed in the sky, and not in the camera. The numbers still look fine, so you won't notice it by accident. So always test that.
-
-[stars.9 | key | M&C §4.2.3, p. 128]
-A star tracker gives you everything at once, but not everything equally well. The weak direction is the turn around its own line of sight. And it turns with the camera.
-
-## recap | What stays
-
-[recap.1 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)]
-Let's collect. A gyro tells you the truth, plus a bias, plus noise. The noise makes the angle walk. The bias makes it run, and it wanders on its own.
-
+The lecture has eight sections. We start with the role of the sensor models and with the model of a gyro. Then follow the noise densities, the discrete simulation and the Allan variance. Section six treats the accelerometer and the magnetometer, section seven the Sun sensor and the star tracker. The last section compares the two gyros in an error budget.
+[open.6 | key | -]
+After this lecture you can write the measurement model of a gyro and of a vector sensor, convert the units of data sheets, verify a sensor simulation, read an Allan deviation plot, and predict the attitude error during the failure of a star tracker.
+
+## role | 1 · Role of the sensor models
+[role.1 | normal | NFBP §1.1.2, p. 2, Eq. (1.7)]
+A sensor model has two parts. The first is a deterministic function that calculates the ideal measurement from the state. It contains the geometry, for example the mounting matrix of the sensor and the reference direction. The second part describes the error, that is, the difference between the real and the ideal measurement.
+[role.2 | normal | -]
+Errors differ in their behaviour over time. Noise changes from sample to sample, and averaging reduces it. A bias is constant or changes slowly, so averaging doesn't help. Scale factor errors and misalignments grow with the measured quantity. A delay of the time stamp acts only while the satellite is rotating.
+[role.3 | normal | -]
+Each type is treated differently. Noise is described by a covariance. A bias that can be observed becomes an additional state of the filter. Scale factors and misalignments are usually calibrated, and the time stamp is corrected in the software. If a bias is described as noise, the filter becomes overconfident after many measurements.
+[role.4 | normal | M&C §6.2.1.4, pp. 245–246]
+The gyro has a special role. Most attitude filters don't treat its data as a measurement. They use it in the prediction, in place of a model of the rotational dynamics. The noise of the gyro therefore isn't part of the measurement covariance. It determines the process noise.
+[role.5 | normal | -]
+Two models exist in every project. The model in the simulation contains all known effects, including those that the filter can't estimate. The model in the filter is simpler and contains only what is observable and relevant. If both were identical, the simulation couldn't show how the filter reacts to effects that aren't modelled.
+[role.6 | key | M&C §6.2.1.4, pp. 245–246]
+A sensor model consists of an ideal measurement and a description of the error. Noise belongs in a covariance, an observable bias in the state, scale factors in the calibration. The gyro usually replaces the dynamic model, so its noise becomes process noise.
+
+## gyro | 2 · Model of a rate gyro
+[gyro.1 | normal | M&C §4.7, pp. 141–143]
+A rate gyro measures the angular velocity relative to inertial space. Three principles are in use. Mechanical gyros use a spinning mass. Optical gyros compare light that travels around a closed path in opposite directions. Vibrating gyros measure the Coriolis force on an oscillating structure, and micromechanical gyros belong to this group.
+[gyro.2 | normal | M&C §4.7, pp. 141–143]
+The accuracy differs by orders of magnitude. The textbook of Markley and Crassidis gives a sensitivity of one thousandth of a degree per hour for ring laser gyros, and typically one tenth of a degree per hour for fibre optic gyros. Micromechanical gyros are cheap, light and need little power, but their performance is lower.
+[gyro.3 | normal | M&C §4.7.1, p. 143, Eq. (4.31a)]
+The standard model for each axis is short. The measured rate is the true rate plus the bias plus white noise. The bias is the output that remains on average when the sensor is at rest in inertial space. The noise is denoted by eta v.
+[gyro.4 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31b), (4.32)]
+The bias isn't constant. Its derivative is a second white noise, eta u, so the bias performs a random walk. The model therefore has two parameters, the density sigma v of the rate noise and the density sigma u of the bias noise. The two noise processes are independent of each other, and they are independent on the three axes.
+[gyro.5 | normal | M&C §4.7.1, p. 144, Eq. (4.34)]
+A more complete model adds a matrix with scale factors and misalignments, multiplied by the true rate. Consider a slew of thirty degrees. A scale factor error of one part in a thousand gives an attitude error of three hundredths of a degree. A misalignment of one milliradian gives almost the same error about another axis.
+[gyro.6 | normal | M&C §4.6, p. 139]
+Inertial space matters in the laboratory. A gyro at rest on the ground measures the rotation of the Earth, which is fifteen degrees per hour. At a latitude of fifty degrees, a vertical axis measures eleven and a half degrees per hour. This is a large signal compared with the bias of a good sensor, and it must be subtracted.
+[gyro.7 | normal | Malkin 2016, §2, p. 5, Eq. (7); Wheeler et al. 2022, §II, pp. 2–3]
+The model doesn't contain everything. Many sensors also show flicker noise, which lies between white noise and random walk. The drift of a real gyro remains bounded, while a random walk grows without limit. And the bias depends on the temperature. These effects are covered by larger noise parameters or by a calibration.
+[gyro.8 | key | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.34)]
+Measured rate equals true rate plus bias plus white noise, and the bias is a random walk. Two densities, sigma v and sigma u, describe one axis. For large slews, scale factors and misalignments must be added.
+
+## dens | 3 · Noise densities and angle error
+[dens.1 | normal | NFBP §1.1.1, p. 2, Eq. (1.5)]
+Sigma v isn't the standard deviation of the measured rate. Continuous white noise has no correlation between two different times, and its variance is infinite. The parameter is a density. A finite value results only after an operation that takes time, such as averaging or integration.
+[dens.2 | normal | Wheeler et al. 2022, §III.A, p. 4, Eq. (7)]
+Integration of the rate gives the angle. The variance of the angle error grows in proportion to time, and its standard deviation grows with the square root of time. The first parameter is therefore called the angle random walk. The picture shows simulated angle errors of the micromechanical gyro over ten minutes.
+[dens.3 | normal | M&C Example 6.2, p. 261]
+The unit follows from this law. An angle divided by the square root of a time gives degrees per root hour, or in the unit system of the filter, radians per root second. The micromechanical gyro has fifteen hundredths of a degree per root hour. After one hour, the standard deviation of the angle from this noise is fifteen hundredths of a degree.
+[dens.4 | normal | Wheeler et al. 2022, §II, pp. 2–4]
+Data sheets often use a second unit, degrees per hour per root hertz. Because one hour has three thousand six hundred seconds, the numerical value is larger by a factor of sixty. The micromechanical gyro has nine in this unit. The fibre optic gyro has six tenths, which is one hundredth of a degree per root hour. A comparison without conversion is wrong.
+[dens.5 | normal | -]
+A constant bias has a different law. Its angle error grows in proportion to time. The filter estimates the bias as long as the star tracker works, but a residual error remains. We assume a residual error of three tenths of a degree per hour for the micromechanical gyro. After ten minutes this gives five hundredths of a degree.
+[dens.6 | normal | M&C Example 6.2, p. 261]
+The second density, sigma u, is called the rate random walk. It moves the bias away from the last estimated value. The integral of this drift is an angle error that grows even faster than linearly. In a short failure it is hardly visible, in a long one it dominates.
+[dens.7 | normal | -]
+The diagram shows the three contributions for the micromechanical gyro. After one minute, the angle random walk is the largest by a factor of four. After ten minutes, the contributions are six, five and four hundredths of a degree. After twenty minutes, the order is reversed. The duration of the failure decides which parameter is important.
+[dens.8 | key | Wheeler et al. 2022, §III.A, p. 4, Eq. (7)]
+Gyro noise is given as a density. The angle error from white noise grows with the square root of time, the error from a constant bias grows linearly, and the error from the rate random walk grows faster. Convert all data sheets to one unit before you compare them.
+
+## disc | 4 · Discrete simulation of a gyro
+[disc.1 | normal | M&C §4.7.1, p. 144, Eq. (4.35)]
+A digital gyro delivers one value per sampling interval. This value is approximately the mean of the rate over the interval. Many sensors deliver the integral instead, called the angle increment, and the two differ only by the factor of the interval length. The simulation must therefore produce the average of the noise.
+[disc.2 | normal | M&C §4.7.1, pp. 144–147]
+Two random numbers are necessary per step. The first represents the average of the white noise over the interval. The second represents the change of the bias, which is an integral of white noise. Both standard deviations depend on the sampling interval, but in a different way. Derive the two laws before you write the program.
+[disc.3 | normal | -]
+A frequent error is a fixed scatter per sample, for example a value read from a recording. If the program later runs at another rate, the sensor in the simulation changes. We test this with ten minutes of data. The scatter was adjusted at ten hertz. At one hertz the angle error is three times too large, at one hundred hertz it is three times too small.
+[disc.4 | normal | -]
+This gives the test for the simulation. The angle error after a fixed time is a physical quantity, so it mustn't depend on the sampling rate. With the correct scaling, all three rates give six hundredths of a degree. The test needs many runs. From two thousand runs, the standard deviation is known to about one point six percent.
+[disc.5 | normal | M&C §4.7.1, pp. 145–147, Eq. (4.54)]
+Markley and Crassidis derive the exact discrete model. It uses the average of the old and the new bias, and it adds a small term to the variance of the noise. For the micromechanical gyro at ten hertz, this term is about three billionths of the total. The simpler model is sufficient in this case.
+[disc.6 | normal | -]
+A complete simulation contains further effects. Quantisation rounds the output to steps. A sensor with sixteen bits and a range of plus and minus two hundred and fifty degrees per second has a step of twenty-seven degrees per hour. The rounding error has a standard deviation of eight degrees per hour. The range, the bandwidth and the delay must also be simulated.
+[disc.7 | normal | -]
+The random numbers need a clear structure. A fixed seed makes every run repeatable. Each axis and each sensor gets its own independent sequence. Then a change to the star tracker model doesn't change the noise of the gyro, and two versions of the filter can be compared with exactly the same data.
+[disc.8 | key | M&C §4.7.1, pp. 144–147]
+A digital sample is an average over the sampling interval. The scatter per sample depends on the sampling rate, but the angle error after a fixed time doesn't. Test every simulation of a gyro with at least three rates.
+
+## allan | 5 · Allan variance
+[allan.1 | normal | Malkin 2016, abstract and §1, p. 1]
+The two densities are determined from a recording of the sensor at rest. The ordinary standard deviation isn't suitable, because it mixes all noise processes and increases with the length of the recording if the bias drifts. The Allan variance separates the processes by their time scale. It was originally developed for frequency standards.
+[allan.2 | normal | Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)]
+The recording is divided into sections of length tau, and the mean of each section is calculated. The Allan variance is half of the mean squared difference between two adjacent means. Its square root is the Allan deviation. The calculation is repeated for many values of tau, from one sample to a considerable part of the recording.
+[allan.3 | normal | -]
+The use of differences has a practical advantage. Every constant part of the signal cancels, for example the constant bias and the rotation of the Earth. The result contains only changes of the signal. The Allan variance therefore says nothing about the size of the constant bias, which must be determined separately.
+[allan.4 | normal | Wheeler et al. 2022, §II, p. 3, Eq. (4)]
+The sections can start at any sample. This is the overlapping estimate. An example shows the difference. A recording of ten hours at ten hertz and a section length of one thousand seconds give thirty-five differences without overlap. With overlap there are three hundred and forty thousand. They aren't independent, but they use all of the data.
+[allan.5 | normal | Wheeler et al. 2022, §II, p. 4]
+The diagram shows the simulated micromechanical gyro with logarithmic axes. White noise gives a straight line with slope minus one half on the left. The rate random walk gives a line with slope plus one half on the right. The minimum lies between them, here about four tenths of a degree per hour at an averaging time of a quarter of an hour.
+[allan.6 | normal | Wheeler et al. 2022, §II, p. 4]
+The angle random walk is read from the falling line at an averaging time of one second. The value is nine degrees per hour, so the density is nine degrees per hour per root hertz. The rate random walk follows from the height of the rising line. The place where you read it results from your derivation.
+[allan.7 | normal | Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4; Wheeler et al. 2022, §II, p. 4]
+Real sensors often show more. Flicker noise gives a horizontal section between the two lines. If the drift is bounded, the curve falls again at very long times. The minimum alone is a popular number, but Wheeler and colleagues show that it isn't sufficient as a measure of the drift.
+[allan.8 | normal | -]
+The estimate itself is uncertain. We simulated two hundred recordings of ten hours with the same sensor. At one second, the results scatter by three tenths of a percent. At one thousand seconds the scatter is ten percent, and at one hour it is almost a quarter. The recording must therefore be many times longer than the longest averaging time that you want to use.
+[allan.9 | normal | -]
+The measurement needs care. The sensor stands on a base without vibration, at a constant temperature, and it is recorded only after it has warmed up. A slow change of temperature looks like a rate random walk in the diagram. The raw data must be recorded without a filter, because a low-pass filter changes the left part of the curve.
+[allan.10 | key | Wheeler et al. 2022, §II, pp. 3–4]
+The Allan variance is half of the mean squared difference between adjacent averages. White noise falls with slope minus one half, the rate random walk rises with slope plus one half. The value at one second gives the angle random walk. The right part requires long recordings.
+
+## vect | 6 · Accelerometer and magnetometer
+[vect.1 | normal | M&C §5.1, p. 184]
+The gyro measures only changes of the attitude. An absolute attitude requires directions whose components are known in a reference coordinate system. The model is the same for all these sensors. The attitude matrix transforms the reference vector into body axes. One direction fixes only two of the three degrees of freedom, because the rotation about the vector itself remains unknown.
+[vect.2 | normal | Solà 2017, §5.3.1, p. 55, Eq. (231)]
+An accelerometer measures the specific force. This is the acceleration minus the gravitational acceleration, in body axes. The bias and the noise are added, as for the gyro. If the vehicle stands still, only the support force remains, and the sensor shows the direction of the vertical.
+[vect.3 | normal | -]
+In orbit, a satellite is in free fall. Apart from small forces, such as drag and thrust, the specific force is zero, so the accelerometer gives no information about the attitude. It is useful there for measuring a manoeuvre. As an attitude sensor it is suitable for drones, aircraft and launch vehicles before lift-off.
+[vect.4 | normal | De Silva and Mann 2016, §2.1, p. 3]
+An acceleration of the vehicle falsifies the direction. A drone with a horizontal acceleration of two metres per second squared has an error of eleven and a half degrees. The magnitude of the measured vector increases by only two percent, so a test of the magnitude barely detects this. Low-cost filters simply treat the acceleration as noise.
+[vect.5 | normal | M&C §4.5, pp. 135–136]
+A magnetometer measures the magnetic field at its location. The reference vector comes from a model of the Earth's field, such as the IGRF. The sensor also measures the fields of the satellite itself, and a constant part is described as an offset. The field model limits the use for attitude determination to low orbits.
+[vect.6 | normal | M&C §4.5, p. 136; M&C §11.1.1, pp. 404–405, Eq. (11.5)]
+The influence of the satellite is considerable. In a field of forty microtesla, an offset of one microtesla changes the direction by up to one point four degrees. A magnetic torquer with ten ampere square metres produces sixteen microtesla along its axis at half a metre, and two at one metre. Therefore, the torquers are switched off during the measurement.
+[vect.7 | normal | M&C §6.4, pp. 269–270]
+Offsets are calibrated in flight, even without knowledge of the attitude. The magnitude of the field is the same in every coordinate system. The difference between the measured magnitude and the magnitude of the model depends only on the errors of the sensor. The offsets, the scale factors and the non-orthogonality can be estimated from many measurements in different directions.
+[vect.8 | key | M&C §5.1, p. 184; M&C §4.5, p. 136]
+Vector sensors compare a measured direction with a reference direction, and each direction gives two degrees of freedom. Accelerometers show the vertical only without acceleration and not in orbit. Magnetometers need a field model and a calibration of the offsets.
+
+## opt | 7 · Sun sensor and star tracker
+[opt.1 | normal | M&C §4.3, pp. 133–134, Eqs. (4.18)–(4.22)]
+A coarse Sun sensor consists of photocells. The current of a cell is proportional to the cosine of the angle between its normal and the direction to the Sun. If the cell faces away, the current is zero. Six cells on opposite sides of three axes give all three components of the direction.
+[opt.2 | normal | M&C §4.3, pp. 133–134]
+A cosine is flat near zero. An error of one percent in the current causes an angle error of three point three degrees at an angle of incidence of ten degrees, but only seven tenths of a degree at sixty degrees. Light reflected from the Earth can falsify the direction by up to twenty degrees. Fine Sun sensors reach one degree to better than one arcminute.
+[opt.3 | normal | M&C §4.2.1–§4.2.2, pp. 125–127]
+A star tracker is a digital camera with a star catalogue. The image of a star is slightly defocused and covers several pixels, so its centre can be determined to about a tenth of a pixel. The software identifies the stars and calculates the complete attitude, usually as a quaternion.
+[opt.4 | normal | M&C §4.2.3, p. 128, Eqs. (4.6), (4.8)]
+The accuracy follows from the optics. We assume a field of view of twelve degrees, two thousand and forty-eight pixels per side, and nine stars. Perpendicular to the boresight, the random error is seven tenths of an arcsecond. About the boresight it is eight arcseconds, almost twelve times larger, because the stars have only a short lever arm for this rotation.
+[opt.5 | normal | M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239]
+The model describes the error as a small rotation in the axes of the sensor. The measured quaternion is the error quaternion times the true quaternion. The three standard deviations are different, and the order of the product matters. In the opposite order, the large error would lie about an axis of the reference system instead of the boresight.
+[opt.6 | normal | -]
+Two star trackers with perpendicular boresights solve this problem. Each one measures the weak axis of the other with high accuracy. In our example, the combined random error is at most seven tenths of an arcsecond about every axis. The two units also rarely lose their stars at the same time, if their directions are selected properly.
+[opt.7 | normal | M&C §4.2.5, pp. 130–133]
+Some errors are deterministic. Because of the finite speed of light, the motion of the observer shifts the apparent positions of the stars. The motion of the Earth around the Sun causes about twenty arcseconds, the motion in a low orbit about five. This aberration is calculated and corrected. It doesn't belong in the noise covariance.
+[opt.8 | normal | -]
+The time of the measurement is equally important. A satellite in a low orbit that always points to the Earth rotates by about six hundredths of a degree per second. An error of one tenth of a second in the time stamp gives twenty-three arcseconds. This is more than thirty times the random error of the star tracker.
+[opt.9 | key | M&C §4.2.3, p. 128; M&C §6.2.1, p. 242, Eq. (6.21)]
+The error of a star tracker is a small rotation in sensor axes, with a much larger part about the boresight. Aberration and time delay are systematic effects, and they can be larger than the noise. Correct them before you select a covariance.
+
+## bud | 8 · Error budget and verification
+[bud.1 | normal | -]
+We return to the failure of the star tracker. Four errors contribute to the attitude error at the end, the initial error, the angle random walk, the residual bias and the rate random walk. They are independent, so their variances are added. The initial error is three thousandths of a degree for both gyros.
+[bud.2 | normal | -]
+The micromechanical gyro reaches about nine hundredths of a degree after ten minutes. This is more than four times the limit. No contribution is negligible, so an improvement of one parameter isn't sufficient. For the fibre optic gyro, the result is six thousandths of a degree, and three quarters of the variance come from noise and residual bias.
+[bud.3 | normal | -]
+The diagram shows the development over time. The micromechanical gyro exceeds the limit after one minute. The fibre optic gyro would stay below it for three quarters of an hour. The requirement therefore demands the more accurate gyro, or a second star tracker with another viewing direction that continues to supply data.
+[bud.4 | normal | -]
+The budget is verified with a simulation. Twenty thousand random failures with the discrete gyro model give the same standard deviations, within one percent. This agreement shows that the units and the scaling are correct. It doesn't show that the parameters are correct, because both calculations use the same values.
+[bud.5 | normal | -]
+An incomplete model is dangerous. If the filter knows only the angle random walk, it predicts six hundredths of a degree for the micromechanical gyro. The real error is more than forty percent larger. The average NEES of one axis is two point one instead of one. After the failure, the filter gives the new star tracker data too little weight.
+[bud.6 | normal | M&C §12.3.7.4, p. 469]
+In practice, the measured parameters are the starting values. The process noise is then adjusted until the performance is acceptable, usually to larger values, because the model doesn't contain all effects. Record the measured value, the selected value and the reason. Otherwise nobody can later judge whether the factor is still necessary.
+[bud.7 | normal | M&C §6.3–§6.4, pp. 262–270]
+The parameters are checked in flight. The differences between the predicted attitude and the star tracker measurement show whether the noise model is correct. Slews in several directions make scale factors and misalignments visible. Such calibrations are repeated during the mission, because the properties of the sensors change with time.
+[bud.8 | key | -]
+An error budget shows which parameter limits the accuracy for a given duration. Verify it with a Monte Carlo simulation, and verify the parameters with laboratory data and flight data. Select the covariance of the filter larger than the measured one if effects are missing in the model.
+
+## recap | Summary
+[recap.1 | normal | M&C §4.7.1, pp. 143–147, Eqs. (4.31)–(4.54)]
+A gyro is described by the true rate, a bias and white noise. The bias is a random walk. The parameters are densities, so the scatter of one sample depends on the sampling rate. A simulation is correct when the angle error after a fixed time doesn't depend on this rate.
 [recap.2 | normal | Wheeler et al. 2022, §II, pp. 3–4]
-You can measure both with one quiet night. Cut the record into blocks, and look how much the average changes. The falling side is the noise, the rising side is the bias, and the valley is the best time to average.
-
-[recap.3 | normal | M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128]
-The accelerometer feels the floor, but it's blind for yaw. The magnetometer feels the earth and your own screws. And the star tracker sees everything, but it's weak around its line of sight.
-
-[recap.4 | normal | -]
-In the lesson, you build all these sensors yourself, in code. And then you let your gyro lie on the table for an hour, and you draw its curve. In module four, you recorded the sensor of the drone at rest. Now you can find out what's in it.
-
-[recap.5 | question | -]
-And now we have a new problem. The accelerometer gives us one arrow. The magnetometer gives us another one. Every star is an arrow too. And they all have errors, so they don't quite fit together. Which attitude is the best one for all of them?
-
-[recap.6 | normal | -]
-A young mathematician asked exactly this, in nineteen sixty five, in a few lines in a journal. And it turned into one of the most beautiful problems of our field. Her name is Grace Wahba, and she's waiting for us in the next lecture.
+The Allan deviation of a long recording at rest shows the angle random walk as a falling line and the rate random walk as a rising line. The recording must be much longer than the averaging times that are evaluated. A constant bias isn't visible in it.
+[recap.3 | normal | M&C §5.1, p. 184; M&C §4.2.3, p. 128]
+Vector sensors supply an absolute reference. One direction gives two degrees of freedom, a star tracker gives three, with a larger error about the boresight. Offsets, aberration and delays are systematic errors. They are calibrated or corrected and not hidden in the noise.
+[recap.4 | key | M&C §5.1–§5.2, pp. 184–187]
+The error budget connects the sensor parameters with the requirement of the mission. In our example, it decided between two gyros. The next lecture calculates a complete attitude from several measured directions at one time, with the TRIAD method and the solution of Wahba's problem.
