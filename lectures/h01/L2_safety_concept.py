@@ -1,498 +1,474 @@
-"""h01.L2 - Safety concept and failsafes: the pictures.
+"""h01.L2 Safety concept and failsafes: the slides (script: L2_safety_concept.script.md).
 
-The words are in L2_safety_concept.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). The parts are drawings (adcs_academy/lecture_hardware.py), not photos of products.
-Sources: L2_safety_concept.sources.md.
-"""
+The numbers are computed from the values that the voice says. Sources: L2_safety_concept.sources.md."""
 
-from manim import *
-import numpy as np
+from adcs_academy.lecture_hardware import *  # noqa: F403
 
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_hardware import *
-from adcs_academy.lecture_kit import *
-
-# the numbers that the voice says
-WH = .58 * 3.8
+ENERGY_WH = .580 * 3.8
 SHORT = 3.8 / .020
 TIP = np.pi * .045 * 40000 / 60
-FALL, V, E_ = np.sqrt(2 * 1.2 / 9.81), np.sqrt(2 * 1.2 * 9.81), .05 * 9.81 * 1.2
-T90 = np.sqrt(2 * np.radians(90) / 100)
-assert round(WH, 1) == 2.2 and round(WH * 3.6) == 8 and SHORT == 190 and round(TIP) == 94 and 335 < TIP * 3.6 < 342
-assert round(FALL, 1) == .5 and 4.8 < V < 5 and round(E_, 1) == .6 and .17 < T90 < .2
-assert np.isclose(.5 * .5 * .1 ** 2, .0025) and np.isclose(.5 * .5 * 1, .25)
+FALL_T, FALL_V = np.sqrt(2 * 1.2 / 9.81), np.sqrt(2 * 9.81 * 1.2)
+FALL_E = .5 * .050 * FALL_V ** 2
+FLIP = np.sqrt(2 * np.radians(90) / 100)
+assert round(ENERGY_WH, 1) == 2.2 and round(ENERGY_WH * 3.6) == 8 and round(SHORT) == 190 and round(TIP) == 94 and round(TIP * 3.6) == 339
+assert round(FALL_T, 1) == .5 and round(FALL_V, 1) == 4.9 and round(FALL_E, 1) == .6 and FLIP < .2
+assert .5 * .5 * .1 ** 2 == .0025000000000000005 and .5 * .5 == .25 and round(4.35 - 4.20, 2) == .15
 
 
-class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {}
+class Lecture(HardwareProLecture):
 
-    def layers(self, n, y=.2, names=("passive", "operator", "firmware"), x=(-2.6, 0, 2.6), h=3.0, hole=None):
-        """Barriers between a hazard and a person, seen from the side."""
-        g = VGroup()
-        for k in range(n):
-            g.add(Rectangle(width=.42, height=h, color=(GOOD, KEY, SENSE)[k % 3], fill_color=(GOOD, KEY, SENSE)[k % 3], fill_opacity=.35, stroke_width=5).move_to([x[k], y, 0]))
-            g.add(txt(names[k], 34, (GOOD, KEY, SENSE)[k % 3]).move_to([x[k], y - h / 2 - .4, 0]))
-        return ok(g)
-
-    # ============================================================ 0 - scope and method
+    # -- introduction ------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.show([FadeIn(self.title_("safety concept", 2.0, 48, WHITE))], rt=.3)
-        self.flow(t, [("First the hazards", "hazards", BAD), ("then the barriers", "barriers", KEY), ("the proof", "verification", GOOD)], 0, -5.2, 5.2, 1.4, 1.1, 42)
+        v = View(-28, 26).at((3.8, -.3), 1.65)
+        r = self.cover(2, quad3d(v, lambda: R1(180 * DEGREES)), "Hazards", "Barriers", "Proof that each barrier works")
+        self.lines(t, [("The hazards come", r[0]), ("the barriers against", r[1]), ("the proof that", r[2])])
 
     def p_open_2(self, t):
-        self.show([FadeIn(self.whoop((-3.9, .2), 1.2))], rt=.3)
-        t.at("run inside ducts", FadeIn(T("50 g, ducted", 2.6, 1.7, 44)))
-        self.points(t, [("A lithium battery", "lithium battery: fire", BAD), ("propellers driven by", "propellers: new software", BAD)], -.4, .3, 1.2, 42)
+        a, b = self.two(("Limited by the design", "Small mass, about 50 g", "Propellers inside ducts"), ("Remaining hazards", bullet("Lithium battery that can burn", ERR, mark=ERR), bullet("Propellers, driven by software under development", ERR, mark=ERR)))
+        self.show([a[0]])
+        self.lines(t, [("The vehicle is small", a[1]), ("inside ducts", a[2]), ("Two hazards remain", b[0]), ("a lithium battery", b[1]), ("a set of propellers", b[2])])
 
     def p_open_3(self, t):
-        self.top("the same reasoning in space projects")
-        self.points(t, [("the thruster valves", "thruster valves"), ("the deployment of its antennas", "deployment of antennas"), ("a hot fire test", "hot fire test")], -4.4, 1.0, 1.1, 46)
+        c = self.chain(["Single failure", "Harm"], 1.7, -5.0, 5.0, 1.1, 4.4, {1: ERR})
+        x = [-1.5, 0, 1.5]
+        bars = VGroup(*[Line([q, 1.0, 0], [q, 2.4, 0], color=CYAN, stroke_width=8) for q in x])
+        n = label("Barriers", CYAN, 25).move_to([0, .6, 0])
+        g = self.ledger((-5.0, 6.0, CY0, -.3), head("The same method in space projects"), bullet("Thruster valves of a satellite"), bullet("Deployment of the antennas"), bullet("Hot fire test"), gap=.38)
+        self.show([])
+        self.lines(t, [("which single failure", c[0]), ("cause harm", c[1]), ("which barriers stop", bars, n), ("The same reasoning", g[0]), ("the thruster valves", g[1]), ("the deployment", g[2]), ("a hot fire test", g[3])])
 
     def p_open_4(self, t):
-        self.top("contents")
-        self.points(t, [("Hazards and their severity", "hazards and severity", BAD), ("independent barriers", "independent barriers"), ("the battery", "battery"), ("the propellers", "propellers")], -6.0, 1.2, .95, 38, 5.3)
-        self.points(t, [("the kill switch", "kill switch"), ("automatic failure responses", "failure responses"), ("the test area", "test area"), ("the legal framework", "law, test procedure", GOOD)], .5, 1.2, .95, 38)
+        a, b = self.two(("Assumed", "Architecture from video 1"), ("Limits of the content", "Method and example for this vehicle", "Instructions of the manufacturers still apply", "No certification"))
+        self.show([a[0]])
+        self.lines(t, [("the architecture from", a[1]), ("a method and an example", b[0], b[1]), ("the instructions", b[2]), ("a certification", b[3])])
 
     def p_open_5(self, t):
-        self.top("objectives")
-        self.points(t, [("list the hazards", "list hazards and rate their severity"), ("what makes two barriers", "judge the independence of barriers"), ("define a failsafe", "define trigger, response and test"), ("write a procedure", "write the procedure of a session", GOOD)], -5.0, 1.2, 1.05, 42)
+        self.sections_(t, "the hazards and", "independent barriers", "the battery", "the propellers", "the kill switch", "automatic failure", "the test area", "the legal framework", "the test procedure")
 
-    # ============================================================ 1 - hazards and severity
+    def p_open_6(self, t):
+        self.objectives(t, ("list the hazards", "List the hazards of the vehicle and rate their severity"), ("what makes two barriers", "Explain what makes two barriers independent"), ("define a failsafe", "Define a failsafe by trigger, response and test"),
+                        ("write a procedure", "Write a procedure for a test session"))
+
+    # -- 1 hazards -----------------------------------------------------------------------------------
     def p_haz_1(self, t):
-        self.top("severity of the consequence")
-        self.spec(t, [("A critical consequence", "critical", "temporarily disabling injury", KEY), ("major damage to property", "", "major damage to property", KEY), ("the loss of life", "catastrophic", "loss of life", BAD), ("a permanently disabling injury", "", "permanently disabling injury", BAD)], -5.6, -1.6, 5.6, 1.2, 1.0, 42)
+        tab = self.table(["Severity", "Injury", "Other consequences"], [["Critical", "temporarily disabling", "major damage to property"], ["Catastrophic", "permanently disabling", "loss of life"]], dy=1.0, size=27, colors={0: AMBER, 1: ERR})
+        self.show([tab.head])
+        self.sev = tab
+        self.lines(t, [("A critical consequence", tab.r[0]), ("A catastrophic consequence", tab.r[1])])
 
     def p_haz_2(self, t):
-        self.top("case report, 2021")
-        self.points(t, [("an experienced racing pilot", "experienced pilot, own drone"), ("during the landing", "loss of control during the landing"), ("injured his face", "injuries of the face and one eye", BAD), ("remained impaired", "vision remained impaired", BAD)], -4.8, 1.2, 1.05, 42)
+        self.g = [callout("Racing drone, loss of control during the landing. Injury of face and eye, vision remained impaired", ERR, 24, head="Case report 2021")(6.5),
+                  callout("72 % of the drone injuries were lacerations. Fingers were affected most often.", AMBER, 24, head="Emergency rooms, United States")(6.5)]
+        for m, x in zip(self.g, (CX0, .25)):
+            m.move_to([x, -.95, 0], aligned_edge=UP + LEFT)
+        g = self.g
+        t.at("A medical case report", g[0])
 
     def p_haz_3(self, t):
-        self.top("drone injuries in US emergency rooms")
-        b = Rectangle(width=9, height=.9, color=GREY_B, stroke_width=4).move_to([0, .6, 0])
-        t.at("seventy two percent", FadeIn(b), FadeIn(ok(Rectangle(width=9 * .72, height=.9, stroke_width=0, fill_color=BAD, fill_opacity=.8).move_to([-4.5 + 4.5 * .72, .6, 0]))), FadeIn(T("lacerations: 72 %", 0, -.4, 42, BAD)))
-        t.at("the fingers", FadeIn(T("most often affected: the fingers", 0, -1.5, 42, KEY)))
+        t.at("seventy two percent", self.g[1])
 
     def p_haz_4(self, t):
-        self.show([FadeIn(T("fingers are not in the flight path", 0, .8, 44))], rt=.3)
-        t.at("In which phase", FadeIn(T("in which phase does it occur?", 0, -.4, 46, KEY)))
+        rows = [["Battery connected", "bench", "motor starts"], ["Cable corrected", "bench", "motor starts"], ["Vehicle picked up", "bench", "motor starts"], ["Flight", "test area", "loss of control"]]
+        tab = self.table(["Activity", "Place", "Fault with exposure"], rows, dy=.82, colors={3: DIM})
+        c = callout("The bench is as relevant as the flight.", AMBER)(13.5).move_to([0, -2.6, 0])
+        self.show([tab.head])
+        self.lines(t, [("connects the battery", tab.r[0]), ("corrects a cable", tab.r[1]), ("picks up the vehicle", tab.r[2]), ("the bench is therefore", c), ("covers only the flight", tab.r[3])])
 
     def p_haz_5(self, t):
-        self.show([FadeIn(self.whoop((-4.0, .1), 1.0)), FadeIn(self.desk(-.6, -6.0, -2.0))], rt=.3)
-        self.points(t, [("connects the battery", "connecting the battery"), ("corrects a cable", "correcting a cable"), ("picks up the vehicle", "picking up the vehicle"), ("a motor starts", "a motor starts", BAD)], -.9, 1.7, .95, 42)
-        t.at("the bench is as relevant", FadeIn(T("the bench counts as much as the flight", 0, -2.4, 40, KEY)))
+        rows = [["1", "Cut by a propeller", "handling", "critical"], ["2", "Impact, ejected blade", "flight", "catastrophic (eye)"], ["3", "Battery fire", "charging, storage, after a crash", "catastrophic"], ["4", "Short circuit, burns", "assembly, bench", "critical"]]
+        self.tab = tab = self.table(["", "Hazard", "Phase", "Worst case"], rows, dy=.85, colors={1: ERR, 2: ERR})
+        self.show([tab.head])
+        self.lines(t, [("a cut by", tab.r[0]), ("an impact or", tab.r[1]), ("a battery fire", tab.r[2]), ("an electrical short", tab.r[3])])
 
     def p_haz_6(self, t):
-        self.top("hazard list")
-        self.spec(t, [("A cut by a propeller", "cut", "propeller, handling", BAD), ("an ejected blade", "impact, blade", "flight, eye injury", BAD), ("A battery fire", "battery fire", "charging, storage, after a crash", BAD), ("an electrical short circuit", "short circuit", "burns", BAD)], -5.8, -2.2, 6.0, 1.2, 1.0, 40)
+        c = callout("Worst credible consequences: permanent eye injury, battery fire. Both also on the bench.", ERR)(13.5).move_to([0, -2.6, 0])
+        t.at("a permanent eye injury", c)
 
-    def p_haz_7(self, t):
-        self.show([FadeIn(T("worst credible consequence", 0, 1.8, 46, KEY))], rt=.3)
-        self.points(t, [("a permanent eye injury", "permanent eye injury", BAD), ("a battery fire", "battery fire", BAD)], -3.4, .5, 1.1, 46)
-        t.at("on the bench", FadeIn(T("on the bench and in flight", 0, -2.0, 42)))
-
-    # ============================================================ 2 - independent barriers
+    # -- 2 barriers -------------------------------------------------------------------------------------
     def p_ind_1(self, t):
-        self.top("failure tolerance")
-        self.spec(t, [("No single failure", "1 failure or error", "no critical, no catastrophic", KEY), ("no combination of two", "2 independent failures", "no catastrophic consequence", BAD)], -6.0, -.6, 6.2, .9, 1.3, 40)
+        tab = self.tab = self.table(["Consequence", "Tolerance", "Inhibits"], [["Critical", "one failure or operator error", "2"], ["Catastrophic", "two failures or errors", "3"]], dy=1.0, size=27, colors={0: AMBER, 1: ERR})
+        self.n = [tab.r[i][2] for i in (0, 1)]
+        for i in (0, 1):
+            tab.r[i].remove(self.n[i])
+        self.show([tab.head])
+        self.lines(t, [("No single failure", tab.r[0]), ("no combination of two", tab.r[1])])
 
     def p_ind_2(self, t):
-        self.top("inhibits against an inadvertent start")
-        t.at("Two independent inhibits", FadeIn(T("critical: 2 inhibits", -3.4, -1.9, 40, KEY)), FadeIn(self.gates(-3.4, 2, KEY)))
-        t.at("three if it's catastrophic", FadeIn(T("catastrophic: 3 inhibits", 3.3, -1.9, 40, BAD)), FadeIn(self.gates(3.3, 3, BAD)))
-
-    def gates(self, x, n, color, y=.2, w=4.6):
-        """Open switches in series between a source and a load."""
-        g = VGroup(Line([x - w / 2, y, 0], [x + w / 2, y, 0], color=GREY_B, stroke_width=6))
-        for k in range(n):
-            u = x - w / 2 + w * (k + 1) / (n + 1)
-            g.add(Rectangle(width=.62, height=.2, stroke_width=0, fill_color="#0b1a2e", fill_opacity=1).move_to([u, y, 0]), Line([u - .3, y, 0], [u + .22, y + .5, 0], color=color, stroke_width=8), Dot([u - .3, y, 0], radius=.08, color=color), Dot([u + .3, y, 0], radius=.08, color=color))
-        return ok(g)
+        c = callout("Inhibit: a barrier against the inadvertent start of a function")(13.5).move_to([0, -1.6, 0])
+        self.c = c
+        self.lines(t, [("the term inhibit", c), ("Two independent inhibits", self.n[0]), ("three if", self.n[1])])
 
     def p_ind_3(self, t):
-        self.top("CubeSat Design Specification")
-        self.spec(t, [("an inadvertent radio transmission", "radio transmission", "3 independent inhibits", KEY), ("an inadvertent deployment", "deployment", "3 independent inhibits", KEY), ("A timer", "a timer", "not an independent inhibit", BAD)], -5.9, -.7, 6.0, 1.1, 1.1, 42)
+        g = self.ledger((CX0, CX1, CY0, 2.3), head("CubeSat Design Specification"), bullet("Three independent inhibits against inadvertent radio transmission"), bullet("Three independent inhibits against inadvertent deployment"),
+                        callout("A timer is not considered an independent inhibit.", ERR), gap=.5)
+        self.show([g[0]])
+        self.lines(t, [("an inadvertent radio", g[1]), ("an inadvertent deployment", g[2]), ("A timer isn't", g[3])])
 
     def p_ind_4(self, t):
-        self.show([FadeIn(T("why does a timer not count?", 0, .9, 46))], rt=.3)
-        t.at("do two inhibits collapse", FadeIn(T("when do two inhibits become one?", 0, -.4, 46, KEY)))
+        a, b = node("Timer", 3.2, 1.0, at=(1.0, 2.0)), node("Mode check", 3.2, 1.0, at=(1.0, .3))
+        src = [node(s, 2.7, .75, AMBER, at=(-5.2, y)) for s, y in (("Clock", 2.2), ("Supply", 1.15), ("Memory", .1))]
+        bus = Line([-3.3, 2.2, 0], [-3.3, .1, 0], color=AMBER, stroke_width=3)
+        l = VGroup(bus, *[Line(s.box.get_right(), [-3.3, s.get_y(), 0], color=AMBER, stroke_width=3) for s in src], link((-3.3, 2.0), a, color=AMBER), link((-3.3, .3), b, color=AMBER))
+        out = node("One inhibit", 3.0, 1.0, ERR, at=(5.2, 1.15))
+        g = VGroup(link(a, out, via=[(3.2, 2.0), (3.2, 1.15)]), link(b, out, via=[(3.2, .3), (3.2, 1.15)]))
+        c = callout("Failures with a common cause are analysed as a single failure. Count independent causes.", AMBER)(13.5).move_to([0, -1.9, 0])
+        self.show([])
+        self.lines(t, [("A timer and", a), ("a mode check", b), ("the same clock", src[0], l), ("the same supply", src[1]), ("the same memory", src[2]), ("a single failure", out, g), ("the number of independent", c)])
 
     def p_ind_5(self, t):
-        self.top("common cause")
-        t.at("A timer and a mode check", FadeIn(self.block("timer", (-3.4, .9), KEY, 3.0, 1.0, 40)), FadeIn(self.block("mode check", (3.4, .9), KEY, 3.0, 1.0, 40)))
-        t.at("the same clock", FadeIn(self.block("clock, supply, memory", (0, -1.0), BAD, 5.4, 1.0, 40)), FadeIn(ok(Line([-1.6, -.48, 0], [-3.4, .38, 0], color=BAD, stroke_width=7))), FadeIn(ok(Line([1.6, -.48, 0], [3.4, .38, 0], color=BAD, stroke_width=7))))
-        t.at("a single failure", FadeIn(T("analysed as a single failure", 0, -2.3, 42, BAD)))
+        fw = RoundedRectangle(width=8.4, height=2.6, corner_radius=.1, stroke_color=CYAN, stroke_width=3).move_to([-.6, 1.1, 0])
+        n = label("Firmware", CYAN, 25).move_to([-4.6, 2.65, 0], aligned_edge=LEFT)
+        a, b, s = node("Throttle limit", 3.2, .9, at=(-2.8, .6)), node("Emergency stop", 3.2, .9, at=(1.4, .6)), node("Scheduler", 3.2, .8, AMBER, at=(-.7, 1.85))
+        c = callout("The scheduler hangs: both functions are lost. One barrier in the analysis", ERR)(13.5).move_to([0, -1.6, 0])
+        self.show([fw, n.shift([0, -.02, 0])])
+        self.lines(t, [("limits the throttle", a), ("an emergency stop", b), ("the scheduler hangs", s, link(s, a, color=AMBER), link(s, b, color=AMBER)), ("one barrier", c)])
 
     def p_ind_6(self, t):
-        self.show([FadeIn(RoundedRectangle(width=10.6, height=2.7, corner_radius=.1, color=GREY_B, stroke_width=5).move_to([0, .4, 0])), FadeIn(T("firmware", -4.0, 1.4, 34, GREY_A))], rt=.3)
-        t.at("limits the throttle", FadeIn(self.block("throttle limit", (-2.6, .1), KEY, 4.0, 1.1, 40)))
-        t.at("an emergency stop", FadeIn(self.block("emergency stop", (2.6, .1), KEY, 4.0, 1.1, 40)))
-        t.at("If the scheduler hangs", FadeIn(T("scheduler hangs: both are lost", 0, -1.7, 42, BAD)))
-        t.at("they're one barrier", FadeIn(T("= 1 barrier", 0, -2.5, 42, KEY)))
+        rows = [["1  Passive", "propellers off, stand, tether, clear zone, eye protection", "none"], ["2  Operator", "kill switch", "attention, time"], ["3  Firmware", "failure detection", "item under test"]]
+        self.tab = tab = self.table(["Layer", "Measures", "Depends on"], rows, dy=1.0, size=26)
+        self.dep = [tab.r[i][2] for i in range(3)] + [tab.head[2]]
+        for i in range(3):
+            tab.r[i].remove(self.dep[i])
+        tab.head.remove(self.dep[3])
+        self.show([tab.head])
+        self.lines(t, [("The first layer", tab.r[0]), ("The second layer", tab.r[1]), ("The third layer", tab.r[2])])
 
     def p_ind_7(self, t):
-        self.show([FadeIn(self.title_("three layers with different causes of failure", 2.4))], rt=.3)
-        a = self.layers(3, -.1)
-        t.at("The first layer is passive", FadeIn(ok(VGroup(a[0], a[1]))), FadeIn(T("hazard", -5.0, -.1, 38, BAD)), FadeIn(T("person", 5.0, -.1, 38)))
-        t.at("The second is the operator", FadeIn(ok(VGroup(a[2], a[3]))))
-        t.at("The third is failure detection", FadeIn(ok(VGroup(a[4], a[5]))))
+        self.lines(t, [("The order is", self.dep[3]), ("works without power", self.dep[0]), ("needs attention", self.dep[1]), ("the item under test", self.dep[2])])
 
     def p_ind_8(self, t):
-        self.top("properties of the layers")
-        self.spec(t, [("without power", "passive", "no power, software or attention", GOOD), ("needs attention and time", "operator", "attention and time", KEY), ("it's also the item under test", "firmware", "fast, but under test", SENSE)], -5.7, -2.4, 6.0, 1.1, 1.1, 42)
+        t.at("Two protections", callout("Count causes, not barriers. Two protections in the same firmware are one barrier.", AMBER)(13.5).move_to([0, -2.4, 0]))
 
-    def p_ind_9(self, t):
-        self.top("key points")
-        self.points(t, [("Count causes", "count causes, not barriers"), ("one barrier", "same firmware: one barrier", BAD), ("Start with passive measures", "passive, then operator, then firmware", GOOD)], -4.9, 1.4, 1.3, 46)
-
-    # ============================================================ 3 - battery
+    # -- 3 battery -----------------------------------------------------------------------------------------
     def p_bat_1(self, t):
-        self.show([FadeIn(self.cell((-4.5, .4), 1.0))], rt=.3)
-        self.eqs(t, [("five hundred and eighty", r"0.58\ \mathrm{Ah} \times 3.8\ \mathrm{V}"), ("two point two watt hours", r"= 2.2\ \mathrm{Wh}", KEY), ("eight kilojoules", r"\approx 8\ \mathrm{kJ}", KEY)], 2.4, 1.6, 1.1, 58)
-        t.at("the rate", FadeIn(T("the problem: the rate of the release", 0, -2.2, 42, BAD)))
+        g = self.g = self.ledger((CX0, -.3, CY0, 2.3), eq(r"0.58\ \mathrm{Ah}\times 3.8\ \mathrm V = 2.2\ \mathrm{Wh} \approx 8\ \mathrm{kJ}", size=38, cap="Stored energy"), eq(r"I_\mathrm{sc} \approx \frac{3.8\ \mathrm V}{20\ \mathrm{m\Omega}} = 190\ \mathrm A", size=40, color=AMBER, cap="Short circuit (resistance assumed)"),
+                                 bullet("Welded contacts, burns, fast heating", ERR, mark=ERR), callout("Check for a short circuit between the battery pads before a battery is connected.", OKAY), gap=.45)
+        self.show([])
+        self.lines(t, [("two point two watt", g[0])])
 
     def p_bat_2(self, t):
-        self.top("external short circuit")
-        t.at("twenty milliohms", FadeIn(T("assumed: 20 mΩ", 0, -.3, 34, GREY_A)))
-        self.eqs(t, [("one hundred and ninety", r"I = \frac{3.8\ \mathrm{V}}{20\ \mathrm{m\Omega}} \approx 190\ \mathrm{A}", BAD)], 0, .9)
-        t.at("the first measurement", FadeIn(self.tag("first measurement: no short between the pads", (0, -1.8), GOOD, 40)))
+        b = Rectangle(width=2.2, height=1.1, stroke_color=METAL, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([2.2, .4, 0])
+        cl = label("Cell 3.8 V", INK, 23).move_to(b)
+        r = Rectangle(width=1.3, height=.42, stroke_color=AMBER, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([4.2, 1.7, 0])
+        w = VMobject(color=INK, stroke_width=3).set_points_as_corners([[2.2, .95, 0], [2.2, 1.7, 0], [3.55, 1.7, 0]])
+        w2 = VMobject(color=INK, stroke_width=3).set_points_as_corners([[4.85, 1.7, 0], [6.0, 1.7, 0], [6.0, -.9, 0], [2.2, -.9, 0], [2.2, -.15, 0]])
+        sc = Line([6.0, .9, 0], [6.0, -.1, 0], color=ERR, stroke_width=8)
+        n = VGroup(label("20 mΩ", AMBER, 23).move_to([4.2, 2.2, 0]), label("short circuit", ERR, 23).move_to([4.9, .4, 0]))
+        self.lines(t, [("an internal resistance", b, cl, r, w, w2, n[0]), ("A short circuit across", sc, n[1]), ("one hundred and ninety", self.g[1]), ("to weld a contact", self.g[2]), ("The first measurement", self.g[3])])
 
     def p_bat_3(self, t):
-        self.show([FadeIn(self.title_("thermal runaway"))], rt=.3)
-        g, P = self.chart((-6.0, -2.3), 5.6, 3.9, (0, 1), (0, 1), "time", "temperature")
-        x = np.linspace(0, 1, 70)
-        y = .12 + .28 * x + .55 * np.maximum(0, x - .6) ** 2 / .16
-        t.at("Above a certain temperature", FadeIn(g), Create(self.curve(P, x, y, BAD)), FadeIn(ok(DashedLine(P(0, .3), P(1, .3), color=GREY_B, stroke_width=4))), rt=1.2)
-        self.points(t, [("exothermic reactions", "exothermic reactions", BAD), ("accelerates the reactions", "heat accelerates them", BAD), ("smoke or fire", "venting, smoke, fire", BAD), ("disconnecting the load", "disconnecting does not help")], .5, 1.1, .95, 36)
+        a, b, c = node("Temperature", 3.0, 1.0, AMBER, at=(-4.6, 1.2)), node("Exothermic reactions", 3.6, 1.0, ERR, at=(.4, 1.2)), node("Venting, smoke, fire", 3.2, 1.0, ERR, at=(5.1, 1.2))
+        l1, l2 = link(a, b), link(b, a, "heat", via=[(.4, -.3), (-4.6, -.3)], color=ERR, side=DOWN)
+        k = callout("Thermal runaway cannot be stopped by disconnecting the load.", ERR)(13.5).move_to([0, -2.2, 0])
+        self.show([])
+        self.lines(t, [("a certain temperature", a), ("exothermic reactions", b, l1), ("the higher temperature", l2), ("venting", c, link(b, c)), ("It can't be stopped", k)])
 
     def p_bat_4(self, t):
-        self.top("initiators")
-        self.spec(t, [("Overcharge", "overcharge", "wrong charger setting", BAD), ("an external or internal short", "short circuit", "external or internal", BAD), ("Mechanical damage has", "mechanical damage", "crash, pinch, puncture", BAD), ("hours or even days", "latency", "hours to days", KEY)], -5.8, -1.0, 5.8, 1.2, 1.0, 42)
+        rows = [["Overcharge", "charger setting, supervision"], ["Short circuit", "check before connection, protected contacts"], ["Mechanical damage", "quarantine after an impact"]]
+        self.tab = tab = self.table(["Initiator", "Control"], rows, dy=.9, size=27)
+        self.ctl = [tab.r[i][1] for i in range(3)]
+        for i in range(3):
+            tab.r[i].remove(self.ctl[i])
+        self.lat = callout("Latency: failure hours or days after a crash", ERR)(13.5).move_to([0, -1.9, 0])
+        self.show([tab.head])
+        self.lines(t, [("They are overcharge", tab.r[0]), ("internal short circuit", tab.r[1]), ("and mechanical damage", tab.r[2]), ("hours or even days", self.lat)])
 
     def p_bat_5(self, t):
-        self.show([FadeIn(T("damage now, fire hours later", 0, .8, 46, BAD))], rt=.3)
-        t.at("operational rule", FadeIn(T("which rule follows?", 0, -.4, 48, KEY)))
+        c = callout("A swollen cell is a failed cell: no charging, no puncture, no bench tests.", ERR)(13.5).move_to(self.lat)
+        self.lines(t, [("is quarantine", self.ctl[2]), ("A swollen cell", FadeOut(self.lat), c)])
 
     def p_bat_6(self, t):
-        self.top("key points")
-        t.at("Quarantine", FadeIn(T("after an impact: quarantine", 0, 2.1, 46, KEY)))
-        t.at("A swollen cell", FadeIn(self.cell((-4.6, -.3), .9, None, POWER, True)), FadeIn(T("swollen = failed", -4.4, -1.6, 36, BAD)))
-        self.points(t, [("isn't charged again", "do not charge", BAD), ("isn't punctured", "do not puncture", BAD), ("isn't used for bench tests", "do not use on the bench", BAD)], -1.0, .6, 1.05, 42)
+        a, b = self.two(("Charging", "Safety bag, fireproof surface", "No combustible material nearby", "Supervision"), ("Charger setting", "LiHV cell: 4.35 V", "Standard LiPo cell: 4.20 V", callout("Wrong setting: overcharge by 150 mV. Check before each charge.", ERR)))
+        self.b = b
+        self.show([a[0]])
+        self.lines(t, [("in a safety bag", a[1]), ("combustible material", a[2]), ("stay present", a[3])])
 
     def p_bat_7(self, t):
-        self.top("charging")
-        self.points(t, [("a safety bag", "safety bag", GOOD), ("a surface that can't burn", "surface that cannot burn", GOOD), ("keep combustible material", "no combustible material nearby", GOOD), ("stay present", "stay present", GOOD)], -4.2, 1.2, 1.05, 44)
+        b = self.b
+        self.lines(t, [("a configuration item", b[0]), ("four point three five", b[1]), ("a standard lithium polymer", b[2]), ("The wrong setting", b[3])])
 
     def p_bat_8(self, t):
-        self.top("end of charge voltage")
-        self.spec(t, [("four point three five", "high voltage LiPo", "4.35 V", KEY), ("four point two", "standard LiPo", "4.20 V"), ("one hundred and fifty", "wrong setting", "150 mV overcharge", BAD)], -5.0, .4, 5.2, 1.1, 1.1, 44)
-        t.at("before each charge", FadeIn(T("check the setting before each charge", 0, -2.3, 40, GOOD)))
+        a, b = self.c = self.two(("Storage", "About 3.8 V per cell", "Less ageing", "Less energy in a failure", "Contacts protected against metal"), ("Disposal", "Collection point", "Damaged cell: declared as damaged, hazardous waste"))
+        self.show([a[0]])
+        self.lines(t, [("three point eight", a[1]), ("ageing", a[2]), ("the energy that", a[3]), ("Protect the contacts", a[4])])
 
     def p_bat_9(self, t):
-        self.show([FadeIn(self.cell((-4.5, .3), 1.0, .5, GOOD))], rt=.3)
-        self.points(t, [("three point eight", "storage: about 3.8 V", GOOD), ("reduces both ageing", "less ageing, less energy", GOOD), ("Protect the contacts", "protect the contacts", KEY)], -1.0, 1.3, 1.1, 44)
+        b = self.c[1]
+        self.lines(t, [("Disposal is", b[0]), ("a collection point", b[1]), ("a damaged cell", b[2])])
 
     def p_bat_10(self, t):
-        self.top("disposal")
-        self.points(t, [("a collection point", "collection point for batteries"), ("a damaged cell", "declare damaged cells", BAD), ("hazardous waste", "handled as hazardous waste", BAD)], -4.2, 1.0, 1.1, 44)
+        self.results(t, ("the correct charger", "Overcharge: correct charger setting, supervised charging", CYAN), ("a fireproof surface", "Fire: fireproof surface, no combustible material", CYAN), ("storage at", "Storage at a partial charge", CYAN), ("quarantine after", "Mechanical damage: quarantine", CYAN), title="Battery controls")
 
-    def p_bat_11(self, t):
-        self.top("key points")
-        t.at("The initiators", FadeIn(T("overcharge, short circuit, damage", 0, 2.1, 42, BAD)))
-        self.points(t, [("the correct charger setting", "correct charger setting", GOOD), ("supervised charging", "supervised, on a fireproof surface", GOOD), ("a partial charge", "storage at a partial charge", GOOD), ("quarantine after an impact", "quarantine after an impact", GOOD)], -4.6, 1.0, 1.0, 42)
-
-    # ============================================================ 4 - propellers
+    # -- 4 propellers -----------------------------------------------------------------------------------------
     def p_prop_1(self, t):
-        self.show([FadeIn(self.motor((-4.4, -.2), 1.2, prop=True))], rt=.3)
-        self.spec(t, [("forty five millimetres", "diameter", "45 mm"), ("forty thousand", "speed (assumed)", "40 000 rpm"), ("ninety four metres", "blade tip", "94 m/s", BAD), ("three hundred and forty", "", "340 km/h", BAD)], -1.7, 2.1, 5.9, 1.6, 1.0, 40)
-        t.at("as a projectile", FadeIn(T("a broken piece becomes a projectile", 0, -2.4, 40, BAD)))
+        r = np.linspace(0, 22.5, 50)
+        p = Plot((CX0, .2, CY0, 2.6), (0, 25), (0, 100), "Radius, mm", "Blade speed at 40 000 rpm, m/s", [0, 5, 10, 15, 20, 25], [0, 25, 50, 75, 100])
+        g = self.ledger((.9, CX1, CY0, 2.2), eq(r"v_\mathrm{tip} = \pi\,D\,n", cap="Tip speed"), eq(r"\pi\cdot 45\ \mathrm{mm}\cdot 667\ \mathrm{s}^{-1} = 94\ \tfrac{\mathrm m}{\mathrm s} \approx 340\ \tfrac{\mathrm{km}}{\mathrm h}", size=34, color=AMBER), callout("Cuts, and broken pieces that leave the duct", ERR), gap=.5)
+        self.show([p])
+        self.lines(t, [("forty thousand", p.line(r, r * 1e-3 * 40000 / 60 * 2 * np.pi, CYAN), g[0]), ("ninety four metres", g[1], p.dots([22.5], [TIP], AMBER, .09)), ("it cuts", g[2])])
 
     def p_prop_2(self, t):
-        self.show([FadeIn(self.whoop((-3.9, .3), 1.15, props=False)), FadeIn(self.desk(-.5, -6.2, -1.6))], rt=.3)
-        t.at("elimination", FadeIn(T("elimination", 2.7, 1.5, 50, GOOD)))
-        t.at("the propellers are removed", FadeIn(T("1. remove the propellers", 2.6, .3, 38)))
-        t.at("before a battery", FadeIn(T("2. connect the battery", 2.4, -.5, 38)))
+        rows = [["1", "Eliminate", "propellers removed on the bench"], ["2", "Minimise", "ducts, small mass, limited throttle"], ["3", "Control", "stand, tether, eye protection, kill switch"]]
+        tab = self.tab = self.table(["Priority", "Principle", "This vehicle"], rows, dy=.95, size=27)
+        self.c = callout("Propellers are removed before a battery is connected.", OKAY)(13.5).move_to([0, -2.1, 0])
+        self.show([tab.head])
+        self.lines(t, [("elimination", tab.r[0]), ("the propellers are removed", self.c)])
 
     def p_prop_3(self, t):
-        self.top("order of the measures")
-        self.flow(t, [("Elimination has the first", "eliminate", GOOD), ("is minimised", "minimise", KEY), ("is controlled", "control", POWER)], .5, -5.2, 5.2, 1.3, 1.1, 42)
-        t.at("invert this order", FadeIn(T("not: software limit first", 0, -1.5, 42, BAD)))
+        c = callout("A concept that starts with a software limit inverts the order.", ERR)(13.5).move_to(self.c)
+        self.lines(t, [("is minimised", self.tab.r[1]), ("is controlled", self.tab.r[2]), ("a software limit", FadeOut(self.c), c)])
 
     def p_prop_4(self, t):
-        self.show([FadeIn(self.whoop((0, 1.2), 1.0, props=False))], rt=.3)
-        t.at("the fault analysis", FadeIn(T("effect on the fault analysis of the firmware?", 0, -.8, 42, KEY)))
+        c = self.chain(["Software fault", "Full throttle on four motors", "Consequence"], 1.6, gap=.9, h=1.15, colors={0: ERR})
+        g = self.ledger((CX0, 4.0, CY0, .3), bullet("Uninitialised variable"), bullet("Wrong timer channel"), bullet("Stack overflow"), gap=.36)
+        k = callout("Without propellers: noise. No proof of the firmware is needed for work next to it.", OKAY)(13.5).move_to([0, -2.4, 0])
+        self.show([])
+        self.lines(t, [("An uninitialised variable", c[0], g[0]), ("a wrong timer", g[1]), ("a stack overflow", g[2]), ("full throttle", c[1]), ("the consequence is", c[2], k)])
 
     def p_prop_5(self, t):
-        self.top("bench without propellers")
-        self.points(t, [("An uninitialised variable", "uninitialised variable", BAD), ("a wrong timer channel", "wrong timer channel", BAD), ("a stack overflow", "stack overflow", BAD)], -6.0, 1.1, 1.0, 38, 5.0)
-        t.at("full throttle", FadeIn(self.block("full throttle", (3.2, .8), POWER, 3.8, 1.0, 40)))
-        t.at("the consequence is noise", FadeIn(self.block("noise", (3.2, -1.0), GOOD, 3.8, 1.0, 40)), FadeIn(ok(arrow2([3.2, .25, 0], [3.2, -.45, 0], WHITE, sw=7, tip=.2))))
-        t.at("have to prove", FadeIn(T("no proof of correct firmware needed", 0, -2.4, 40, KEY)))
+        tab = self.table(["Property", "Bench test without propellers"], [["Motor number", "verified"], ["Direction of rotation", "verified"], ["Right propeller on the right motor", "not verified: inspection"]], dy=.95, size=27, colors={0: OKAY, 1: OKAY, 2: ERR})
+        k = callout("The inspection is a line in the procedure.")(13.5).move_to([0, -2.1, 0])
+        self.show([tab.head])
+        self.lines(t, [("the motor number", tab.r[0]), ("the direction of rotation", tab.r[1]), ("It can't verify", tab.r[2]), ("a line in the procedure", k)])
 
     def p_prop_6(self, t):
-        self.top("test coverage without propellers")
-        self.spec(t, [("the motor number", "motor number", "verified", GOOD), ("the direction of rotation", "direction of rotation", "verified", GOOD), ("the right propeller", "propeller on its motor", "not verified", BAD), ("closed by an inspection", "", "inspection when mounted", KEY)], -5.6, .6, 5.8, 1.2, 1.0, 42)
+        d = [hinge((-4.6, .6), 10, .8), ballstand((0, .4), 8, .8), tether((4.6, .8), -1.45, .8)]
+        n = [label(s, INK, 24).move_to([x, -1.9, 0]) for s, x in (("Hinge stand", -4.6), ("Ball joint", 0), ("Tether", 4.6))]
+        self.d = VGroup(*d, *n)
+        self.show([])
+        self.lines(t, [("on the hinge stand", d[0], n[0]), ("on the ball joint", d[1], n[1]), ("on the tether", d[2], n[2]), ("limits the throttle", self.mark("First powered tests: throttle limited, e.g. to 30 % of full thrust"))])
+
+    def mark(self, s, color=AMBER):
+        self.m = callout(s, color)(13.5).move_to([0, -2.85, 0])
+        return self.m
 
     def p_prop_7(self, t):
-        self.show([FadeIn(self.title_("propellers only on a constrained vehicle"))], rt=.3)
-        t.at("on the hinge stand", FadeIn(self.hinge((-4.2, -.1), 0, .7)), FadeIn(T("hinge", -4.2, -2.2, 34)))
-        t.at("on the ball joint", FadeIn(self.ballstand((0, -.3), 0, .7)), FadeIn(T("ball joint", 0, -2.2, 34)))
-        t.at("on the tether", FadeIn(self.floor(-1.65, 2.6, 5.9)), FadeIn(self.tether((4.2, .3), -1.65, 0, .7)), FadeIn(T("tether", 4.2, -2.2, 34)))
-        t.at("thirty percent", FadeIn(T("throttle limit: 30 %", 0, 1.55, 36, KEY)))
+        old = self.m
+        t.at("eye protection", FadeOut(old), self.mark("Mounted propellers: eye protection for everybody in the room", ERR))
 
     def p_prop_8(self, t):
-        self.top("eye protection")
-        self.points(t, [("everybody in the room", "everybody in the room", GOOD), ("the highest severity", "addresses the highest severity", KEY), ("helmets or safety goggles", "case report: helmet or goggles")], -4.4, 1.0, 1.15, 44)
+        self.results(t, ("by removing the propellers", "Bench: hazard eliminated, propellers removed", OKAY), ("the vehicle is constrained", "With propellers: vehicle constrained", CYAN), ("the throttle is limited", "Throttle limited", CYAN), ("wears eye protection", "Eye protection for everybody", CYAN), title="Propeller controls")
 
-    def p_prop_9(self, t):
-        self.top("key points")
-        self.spec(t, [("On the bench", "bench", "propellers removed", GOOD), ("the vehicle is constrained", "powered test", "vehicle constrained", KEY), ("the throttle is limited", "", "throttle limited", KEY), ("eye protection", "", "eye protection", KEY)], -5.2, -.8, 5.2, 1.5, 1.05, 44)
-
-    # ============================================================ 5 - kill switch
+    # -- 5 kill switch -------------------------------------------------------------------------------------------
     def p_kill_1(self, t):
-        self.show([FadeIn(self.remote((-4.0, -.1), 1.1, kill=True))], rt=.3)
-        t.at("stops all motor outputs", FadeIn(T("stops all motor outputs", 2.4, 1.3, 42, KEY)))
-        t.at("it will start to fall", FadeIn(self.whoop((2.4, -.2), .9)), FadeIn(arrow2([2.4, -.9, 0], [2.4, -2.2, 0], BAD, sw=12, tip=.32)))
+        x = np.linspace(0, FALL_T, 60)
+        self.p = p = Plot((CX0, .2, CY0, 2.6), (0, .6), (0, 1.4), "Time after the activation, s", "Height, m", [0, .1, .2, .3, .4, .5, .6], [0, .4, .8, 1.2])
+        self.g = self.ledger((.9, CX1, CY0, 2.2), head("Effect in flight"), bullet("All motor outputs stop, the vehicle falls"), eq(r"t = \sqrt{2h/g} = 0.5\ \mathrm s,\quad v = 4.9\ \tfrac{\mathrm m}{\mathrm s}", size=36), eq(r"E = \tfrac12 m v^2 = 0.6\ \mathrm J", size=38, color=AMBER, cap="Impact energy"),
+                             callout("Acceptable over a soft surface", OKAY), gap=.42)
+        self.show([p])
+        self.lines(t, [("Its effect in flight", self.g[0]), ("it will start to fall", self.g[1], p.line(x, 1.2 - .5 * 9.81 * x ** 2, CYAN))])
 
     def p_kill_2(self, t):
-        self.top("fall from 1.2 m, no drag")
-        self.eqs(t, [("half a second", r"t = \sqrt{2h/g} = 0.49\ \mathrm{s}"), ("five metres per second", r"v = \sqrt{2gh} = 4.9\ \mathrm{m/s}", KEY), ("zero point six joules", r"E = mgh = 0.59\ \mathrm{J}", KEY)], 0, 1.3, 1.25, 56)
+        self.lines(t, [("just under five", self.g[2]), ("The impact energy", self.g[3]), ("an acceptable outcome", self.g[4])])
 
     def p_kill_3(self, t):
-        self.top("asymmetric decision")
-        self.spec(t, [("An unnecessary activation", "unnecessary activation", "one propeller", GOOD), ("comes too late", "late activation", "possibly an eye", BAD)], -5.4, .8, 5.4, 1.0, 1.2, 44)
-        t.at("When in doubt", FadeIn(self.tag("when in doubt: activate", (0, -1.8), KEY, 46)))
+        tab = self.table(["Decision", "Consequence of the error"], [["Unnecessary activation", "a propeller"], ["Activation too late", "an eye"]], dy=1.05, size=28, colors={1: ERR})
+        k = callout("In case of doubt: activate.", AMBER, 30)(13.5).move_to([0, -1.7, 0])
+        self.show([tab.head])
+        self.lines(t, [("An unnecessary activation", tab.r[0]), ("An activation that comes", tab.r[1]), ("In case of doubt", k)])
 
     def p_kill_4(self, t):
-        self.top("test at the start of every session")
-        self.flow(t, [("the propellers removed", "propellers off", GOOD), ("the motors are armed", "arm", KEY), ("the switch is activated", "kill switch", BAD), ("must stop at once", "all four stop", GOOD)], .4, h=1.4, size=36)
-        t.at("the session ends", FadeIn(T("one motor continues: end of the session", 0, -1.6, 42, BAD)))
+        c = self.c = self.chain(["Propellers removed", "Motors armed", "Switch activated", "All four motors stop"], 1.6, h=1.15, gap=.6, colors={3: OKAY})
+        k = self.k = callout("If one motor does not stop, the session ends.", ERR)(13.5).move_to([0, .1, 0])
+        self.show([])
+        self.lines(t, [("with the propellers", c[0]), ("are armed", c[1]), ("the switch is activated", c[2]), ("must stop at once", c[3]), ("the session ends", k)])
 
     def p_kill_5(self, t):
-        self.show([FadeIn(T("passed yesterday, hardware not touched", 0, .8, 44))], rt=.3)
-        t.at("Is a new test", FadeIn(T("new test justified?", 0, -.4, 48, KEY)))
+        g = self.ledger((CX0, CX1, CY0, -.9), head("Reasons for a test in every session"), bullet("New firmware build"), bullet("Low battery of the transmitter"), bullet("Lost binding of the receiver"), gap=.36)
+        self.lines(t, [("The test is repeated", g[0]), ("been rebuilt", g[1]), ("may be low", g[2]), ("lost its binding", g[3])])
 
     def p_kill_6(self, t):
-        self.top("what may have changed")
-        self.points(t, [("may have been rebuilt", "firmware rebuilt", BAD), ("the transmitter may be low", "transmitter battery low", BAD), ("lost its binding", "receiver not bound", BAD)], -5.6, 1.2, 1.0, 42, 6.0)
-        t.at("the complete path", FadeIn(self.tag("covers the path from switch to motor", (0, -2.0), GOOD, 40)))
+        a, b = self.two(("Safety pilot", "Holds the transmitter", "No other task", "Can stop the test"), ("Test engineer", "Runs the procedure", "Analyses the data"))
+        self.show([])
+        self.lines(t, [("One person holds", a[0], a[1]), ("no other task", a[2]), ("who can stop", a[3]), ("doesn't analyse the data", *b)])
 
     def p_kill_7(self, t):
-        self.show([FadeIn(self.remote((-4.0, -.1), 1.1))], rt=.3)
-        self.points(t, [("no other task", "holds the transmitter only"), ("the safety pilot", "safety pilot", BAD), ("analyse the data", "does not analyse data")], -.9, 1.2, 1.15, 42)
+        x = np.linspace(0, .3, 80)
+        p = Plot((CX0, .2, CY0, 2.6), (0, .8), (0, 180), "Time after the fault, s", "Tilt, deg", [0, .2, .4, .6, .8], [0, 45, 90, 135, 180])
+        ytop = np.degrees(.5 * 100 * x ** 2)
+        band = Rectangle(width=p.at(.8, 0)[0] - p.at(.4, 0)[0], height=p.y1 - p.y0, stroke_width=0, fill_color=AMBER, fill_opacity=.16).move_to([(p.at(.4, 0)[0] + p.at(.8, 0)[0]) / 2, (p.y0 + p.y1) / 2, 0])
+        bn = label("operator (schematic)", AMBER, 22).move_to([(p.at(.4, 0)[0] + p.at(.8, 0)[0]) / 2, p.at(0, 157)[1], 0])
+        g = self.ledger((.9, CX1, CY0, 2.2), eq(r"\varphi = \tfrac12\,\dot\omega\,t^2", cap="Constant angular acceleration"), eq(r"t_{90^\circ} = \sqrt{\frac{\pi}{100\ \mathrm{s^{-2}}}} = 0.18\ \mathrm s", size=38, color=AMBER), callout("Too fast for an operator", ERR), gap=.5)
+        self.show([p])
+        self.lines(t, [("a good part of a second", band, bn), ("one hundred radians", g[0], p.line(x, ytop, ERR)), ("by ninety degrees", g[1], p.dots([FLIP], [90], AMBER, .09)), ("The operator can't", g[2])])
 
     def p_kill_8(self, t):
-        self.top("limit of the operator")
-        t.at("a good part of a second", FadeIn(T("perceive, decide, act: slower", 0, -1.3, 42, KEY)))
-        self.eqs(t, [("one hundred radians", r"\alpha = 100\ \mathrm{rad/s^2}"), ("ninety degrees", r"t = \sqrt{2\,\tfrac{\pi}{2}/\alpha} = 0.18\ \mathrm{s}\quad\text{for } 90^\circ", BAD)], 0, 1.2, 1.3, 56)
-        t.at("can't be the protection", FadeIn(T("needs an automatic response", 0, -2.2, 42, GOOD)))
+        self.results(t, ("removes the energy", "Removes the energy: the vehicle falls", CYAN), ("tested at the start", "Tested at the start of every session", CYAN), ("assigned to one person", "Assigned to one person", CYAN), ("too slow for faults", "Too slow for faults in the attitude loop", AMBER), title="Kill switch")
 
-    def p_kill_9(self, t):
-        self.top("key points")
-        self.points(t, [("removes the energy", "removes the energy, the vehicle falls", BAD), ("at the start of every session", "tested in every session", GOOD), ("assigned to one person", "assigned to one person", GOOD), ("it's too slow", "too slow for the attitude loop", KEY)], -4.8, 1.5, 1.1, 44)
-
-    # ============================================================ 6 - failure detection and response
+    # -- 6 FDIR -----------------------------------------------------------------------------------------------------
     def p_fdir_1(self, t):
-        self.top("key points")
-        t.at("automatic response", FadeIn(T("failsafe (drone)", -3.3, 2.0, 40, KEY)))
-        t.at("failure detection, isolation", FadeIn(T("FDIR (spacecraft)", 3.3, 2.0, 40, SENSE)))
-        self.flow(t, [("a trigger that can", "trigger", BAD), ("a defined response", "response", GOOD)], 0, -4.4, 4.4, 1.5, 1.8, 48)
+        c = self.c = self.chain([("Trigger", "measurable"), ("Threshold", "and time"), ("Response", "defined")], 1.6, -5.6, 5.6, 1.15, 1.3)
+        tab = self.table(["Field", "Name of the function"], [["Drones", "failsafe"], ["Spacecraft", "failure detection, isolation and recovery (FDIR)"]], (-5.6, .1), width=11.2, dy=.8, size=26)
+        self.show([tab.head])
+        self.lines(t, [("In drones", tab.r[0]), ("In spacecraft", tab.r[1]), ("a trigger that", c[0], c[1]), ("a defined response", c[2])])
 
     def p_fdir_2(self, t):
-        self.show([FadeIn(self.hinge((-4.4, .2), 14, .9))], rt=.3)
-        self.points(t, [("Loss of the radio link", "loss of the radio link", BAD), ("a fault of the estimator", "estimator fault", BAD), ("a tilt beyond a limit", "tilt beyond a limit", BAD)], -1.2, 1.7, 1.0, 42)
-        t.at("The motors are switched off", FadeIn(self.tag("response: motors off", (2.0, -1.8), KEY, 42)))
+        rows = [["Test stand", "link loss, estimator fault, tilt limit", "motors off"], ["Free flight", "control lost, command of the pilot", "motors off"], ["Free flight", "all other faults", "hold attitude, descend"]]
+        self.tab = tab = self.table(["Mode", "Trigger", "Response"], rows, dy=.95, size=26, colors={0: INK, 1: ERR, 2: OKAY})
+        self.show([tab.head])
+        t.at("the loss of the radio", tab.r[0])
 
     def p_fdir_3(self, t):
-        self.show([FadeIn(self.whoop((0, 1.0), 1.1)), FadeIn(self.floor(-1.2, -4.5, 4.5))], rt=.3)
-        t.at("the radio link is lost", FadeIn(T("radio link lost at 1 m", 3.9, 1.9, 34, BAD)))
-        t.at("Is switching off", FadeIn(T("is off still the safe state?", 0, -2.1, 46, KEY)))
+        k = callout("The safe state depends on the mode.", AMBER)(13.5).move_to([0, -2.2, 0])
+        self.lines(t, [("a different one", k), ("If control is lost", self.tab.r[1]), ("For all other faults", self.tab.r[2])])
 
     def p_fdir_4(self, t):
-        self.top("two classes in flight")
-        self.spec(t, [("If control is lost", "control lost", "motors off", BAD), ("if the pilot demands it", "pilot demand", "motors off", BAD), ("For all other faults", "all other faults", "attitude hold, descent", GOOD)], -5.2, -.6, 5.4, 1.1, 1.1, 44)
+        rows = [["Normal orbit", "safe mode: arrays to the Sun, receiver on", "yes"], ["Landing burn", "continue through the failure", "none"]]
+        tab = self.table(["Mode of a spacecraft", "Reaction to a failure", "Safe mode"], rows, dy=1.05, size=26, colors={1: AMBER})
+        self.show([tab.head])
+        self.lines(t, [("a safe mode that", tab.r[0]), ("During a landing burn", tab.r[1])])
 
     def p_fdir_5(self, t):
-        self.top("satellites")
-        self.spec(t, [("a safe mode", "in orbit", "safe mode: Sun, receiver on", GOOD), ("During a landing burn", "landing burn", "no safe mode: continue", BAD)], -5.4, -1.8, 5.8, .9, 1.3, 44)
+        tab = self.table(["Trigger", "Threshold"], [["No new range measurement", "100 ms"], ["Height above the ceiling", "e.g. 1.5 m"], ["Loss of the radio link", "time limit"]], (CX0, 2.3), width=6.7, dy=.8, size=24)
+        g = self.ledger((CX0, -.2, CY0, -1.2), bullet("Short time: reaction to a single lost sample"), bullet("Long time: the error grows"), gap=.35)
+        x = np.linspace(0, 1, 60)
+        self.p = Plot((.8, CX1, CY0, 2.6), (0, 1), (0, 30), "Time without measurement, s", "Position error, cm", [0, .25, .5, .75, 1], [0, 10, 20, 30])
+        self.err = self.p.line(x, 25 * x ** 2, CYAN)
+        self.show([tab.head])
+        self.lines(t, [("one hundred milliseconds", tab.r[0]), ("a height above", tab.r[1]), ("the loss of the radio", tab.r[2]), ("A short time", g[0]), ("a long time", g[1])])
 
     def p_fdir_6(self, t):
-        self.top("triggers of the controlled descent")
-        self.spec(t, [("one hundred milliseconds", "no new range", "100 ms", KEY), ("one point five metres", "height above", "1.5 m", KEY), ("loss of the radio link", "radio link", "lost", KEY)], -4.8, .4, 4.8, 1.2, 1.05, 44)
-        t.at("A short time reacts", FadeIn(T("short: reacts to one lost sample", 0, -1.9, 38, GREY_A)))
-        t.at("a long time lets", FadeIn(T("long: the error grows", 0, -2.6, 38, GREY_A)))
+        p = self.p
+        e = MathTex(r"\tfrac12\cdot 0.5\ \tfrac{\mathrm m}{\mathrm s^2}\cdot t^2", font_size=34, color=CYAN).move_to(p.at(.38, 21))
+        self.lines(t, [("An upper limit", p), ("an acceleration error", self.err, e), ("two and a half millimetres", p.dots([.1], [.25], AMBER, .09), p.tag("2.5 mm", .1, 1.2, AMBER, UP)), ("twenty five centimetres", p.dots([1], [25], ERR, .09), p.tag("25 cm", 1, 25, ERR, UP + LEFT))])
 
     def p_fdir_7(self, t):
-        self.top("position error without a measurement")
-        t.at("an acceleration error", FadeIn(tex(r"\delta h = \tfrac12\, \delta a\, t^2, \qquad \delta a = 0.5\ \mathrm{m/s^2}", size=54).move_to([0, 1.2, 0])))
-        self.spec(t, [("two and a half millimetres", "after 0.1 s", "2.5 mm", GOOD), ("twenty five centimetres", "after 1 s", "25 cm", BAD)], -3.6, .8, 3.6, -.2, 1.1, 46)
+        x = np.linspace(0, .6, 50)
+        p = Plot((CX0, .2, CY0, 2.6), (0, .6), (-6, 1), "Time, s", "Vertical speed, m/s", [0, .2, .4, .6], [-6, -4, -2, 0])
+        g = self.ledger((.9, CX1, CY0, 2.2), head("Trigger: descent too fast"), bullet("Motors off: speed increases", ERR, mark=ERR), bullet("Thrust increased by 30 %: speed decreases", OKAY, mark=OKAY), callout("Derive the response for each trigger from the dynamics.", AMBER), gap=.45)
+        self.show([p])
+        self.lines(t, [("the descent is too fast", g[0]), ("the thrust must increase", g[2], p.line(x, -1 + .3 * 9.81 * x, OKAY)), ("a reduction of power", g[1], p.line(x, -1 - 9.81 * x, ERR)), ("derived for each trigger", g[3])])
 
     def p_fdir_8(self, t):
-        self.show([FadeIn(self.whoop((-4.2, .9), .9)), FadeIn(self.floor(-1.8, -6.2, -2.2)), FadeIn(arrow2([-4.2, .1, 0], [-4.2, -1.4, 0], BAD, sw=12, tip=.3))], rt=.3)
-        t.at("If the descent is too fast", FadeIn(T("descent too fast", 2.0, 1.7, 44)))
-        t.at("the thrust must increase", FadeIn(T("more thrust", 2.0, .7, 50, GOOD)))
-        t.at("reduce power on any", FadeIn(T("general rule: reduce power", 2.0, -.5, 38, BAD)))
-        t.at("from the dynamics", FadeIn(T("derive it from the dynamics", 2.0, -1.9, 38, KEY)))
+        rows = [["Range measurement", "cover the sensor", "descent"], ["Radio link", "switch off the transmitter", "descent, or motors off on the stand"], ["Tilt limit", "tilt the vehicle by hand", "motors off"]]
+        tab = self.table(["Trigger", "Fault injection on the bench", "Expected response"], rows, dy=.95, size=25)
+        k = callout("Record the motor commands, and compare them with the expected response.", OKAY)(13.5).move_to([0, -2.2, 0])
+        self.show([tab.head])
+        self.lines(t, [("Cover the range sensor", tab.r[0]), ("switch off the transmitter", tab.r[1]), ("tilt the vehicle", tab.r[2]), ("record the motor", k)])
 
     def p_fdir_9(self, t):
-        self.top("fault injection on the bench, no propellers")
-        self.spec(t, [("Cover the range sensor", "range sensor", "cover it"), ("Switch off the transmitter", "radio link", "switch the transmitter off"), ("Tilt the vehicle", "attitude", "tilt beyond the limit")], -5.4, -1.4, 5.6, 1.2, 1.0, 42)
-        t.at("record the motor commands", FadeIn(T("record and compare with the expected response", 0, -2.2, 40, GOOD)))
+        self.results(t, ("consists of a trigger", "Failsafe: trigger, threshold, time, response", CYAN), ("The safe state depends", "The safe state depends on the mode", CYAN), ("Loss of control", "Loss of control: motors off. Other faults: controlled descent", CYAN), ("verified by fault injection", "Verification by fault injection", OKAY), title="Failure detection and response")
 
-    def p_fdir_10(self, t):
-        self.top("key points")
-        self.points(t, [("a trigger, a threshold", "trigger, threshold, time, response"), ("depends on the mode", "safe state depends on the mode"), ("Loss of control", "control lost: motors off", BAD), ("a controlled descent", "other faults: controlled descent", GOOD)], -5.0, 1.6, 1.1, 44)
-
-    # ============================================================ 7 - test area
+    # -- 7 test area ------------------------------------------------------------------------------------------------
     def p_area_1(self, t):
-        self.show([FadeIn(ok(Square(3.9, color=GOOD, stroke_width=7).move_to([-3.6, -.1, 0]))), FadeIn(self.whoop_top((-3.6, -.1), .35))], rt=.3)
-        t.at("three by three metres", FadeIn(T("3 m × 3 m", 2.6, 1.7, 48, GOOD)))
-        t.at("a soft surface", FadeIn(T("indoors, soft surface", 2.6, .6, 40)))
-        t.at("the radius of the tether", FadeIn(ok(DashedVMobject(Circle(1.3, color=BAD, stroke_width=6).move_to([-3.6, -.1, 0]), num_dashes=36))), FadeIn(T("nobody within the tether radius", 2.6, -.6, 36, BAD)))
-
-    def dome(self, x=-3.6, y=-1.7, r=2.7):
-        a = Arc(r, 0, np.pi, color=BAD, stroke_width=6).shift([x, y, 0])
-        return VGroup(self.floor(y, x - 3.0, x + 3.0), ok(DashedVMobject(a, num_dashes=40)), self.tether((x, y + 2.0), y, 0, .65))
+        c = np.array([-3.7, -.3, 0])
+        sq = Rectangle(width=5.0, height=5.0, stroke_color=CYAN, stroke_width=3).move_to(c)
+        self.sq = VGroup(sq, dimline((c[0] - 2.5, 2.42), (c[0] + 2.5, 2.42), " ", UP), label("≥ 3 m", AMBER, 23).move_to([c[0] - 1.95, 1.88, 0]))
+        self.circ = VGroup(Circle(5 / 3, stroke_color=AMBER, stroke_width=3).move_to(c), quad_top(c[:2], .16), Dot(c, radius=.05, color=AMBER))
+        self.keep = VGroup(DashedVMobject(Circle(2.48, stroke_color=ERR, stroke_width=3).move_to(c), num_dashes=40))
+        g = self.g = self.ledger((0, CX1, CY0, 2.3), head("Test area, indoors"), bullet("Clear area 3 m × 3 m, soft surface"), bullet("Tether, 1 m (amber)", AMBER, mark=AMBER), bullet("Keep-out radius 1.5 m (red)", ERR, mark=ERR), callout("The tether is independent of power, firmware and operator.", OKAY), bullet("Include the ceiling: a stuck throttle drives the vehicle upwards"), gap=.36)
+        self.show([g[0]])
+        self.lines(t, [("a clear area", self.sq, g[1])])
 
     def p_area_2(self, t):
-        self.show([FadeIn(self.dome())], rt=.3)
-        t.at("a hemisphere", FadeIn(T("hemisphere of motion", 3.0, 1.6, 42, BAD)))
-        self.points(t, [("independent of power", "independent of power", GOOD), ("firmware and operator", "of firmware and operator", GOOD)], .7, .3, 1.0, 38)
+        self.lines(t, [("The tether is a thin", self.circ, self.g[2]), ("a barrier that is", self.g[4])])
 
     def p_area_3(self, t):
-        self.show([FadeIn(self.dome(0, -1.2))], rt=.3)
-        t.at("the length", FadeIn(T("length of the tether?", 0, -2.3, 46, KEY)))
+        self.lines(t, [("a keep out radius", self.keep, self.g[3]), ("The vertical direction", self.g[5])])
 
     def p_area_4(self, t):
-        self.show([FadeIn(self.dome())], rt=.3)
-        self.points(t, [("The distance to persons", "distance to persons and walls"), ("the size of the vehicle", "minus vehicle and margin"), ("a keep out radius", "1 m tether: keep out 1.5 m", BAD), ("drives the vehicle upwards", "stuck throttle: upwards", BAD)], -.1, 1.6, 1.0, 38)
+        rows = [["White, 88 %", "2.0 m", "1.2 m"], ["Grey, 17 %", "0.8 m", "0.7 m"]]
+        self.tab = tab = self.table(["Target, reflectance", "Typical range", "Minimum range"], rows, dy=.95, size=27, colors={1: ERR})
+        self.show([tab.head])
+        self.lines(t, [("For a white target", tab.r[0]), ("For a grey target", tab.r[1])])
 
     def p_area_5(self, t):
-        self.top("range sensor: specified range indoors")
-        g, P = self.chart((-4.6, -2.2), 9.4, 3.6, (0, 9.4), (0, 2.2))
-        t.at("For a white target", FadeIn(g), FadeIn(ok(self.bar(-2.5, -2.2, 3.6 * 2 / 2.2, SENSE, None, "2.0 m", 1.6, 38))), FadeIn(T("white", -2.5, -2.65, 34)))
-        t.at("a minimum of", FadeIn(ok(DashedLine([-3.3, -2.2 + 3.6 * 1.2 / 2.2, 0], [-1.7, -2.2 + 3.6 * 1.2 / 2.2, 0], color=WHITE, stroke_width=6))), FadeIn(T("min. 1.2 m", -.45, -2.2 + 3.6 * 1.2 / 2.2, 32)))
-        t.at("eighty centimetres", FadeIn(ok(self.bar(2.8, -2.2, 3.6 * .8 / 2.2, BAD, None, "0.8 m", 1.6, 38))), FadeIn(T("grey, 17 %", 2.8, -2.65, 34)))
+        k = self.k = callout("Hover height 0.8 m: on a dark floor, the range sensor is at its limit, and the failsafe is triggered.", ERR)(13.5).move_to([0, -1.1, 0])
+        t.at("also eighty centimetres", k)
 
     def p_area_6(self, t):
-        self.top("requirement on the floor")
-        self.spec(t, [("The planned hover height", "hover height", "0.8 m", KEY), ("On a dark surface", "typical range, grey floor", "0.8 m", BAD), ("a requirement with a number", "requirement", "light surface", GOOD)], -5.4, .9, 5.2, 1.1, 1.1, 44)
+        t.at("A light surface", callout("Requirement for the floor: light surface with a pattern", OKAY)(13.5).move_to([0, -2.45, 0]))
 
     def p_area_7(self, t):
-        self.top("one floor for two sensors")
-        rng = np.random.default_rng(3)
-        f = VGroup(Rectangle(width=4.6, height=2.6, color=GREY_B, fill_color="#d8dde4", fill_opacity=1, stroke_width=4), *[Square(.28, stroke_width=0, fill_color="#4a5362", fill_opacity=1).move_to([x, y, 0]) for x, y in rng.uniform((-2, -1), (2, 1), (16, 2))]).move_to([-3.4, -.2, 0])
-        t.at("A light surface", FadeIn(ok(f)))
-        t.at("satisfies both sensors", FadeIn(T("light: range sensor", 2.9, .5, 40, SENSE)), FadeIn(T("textured: flow sensor", 2.9, -.5, 40, GOOD)))
+        tab = self.table(["Changes per flight", "Attribution of a new behaviour"], [["one parameter", "unambiguous"], ["two parameters", "impossible"]], dy=1.0, size=27, colors={0: OKAY, 1: ERR})
+        self.show([tab.head])
+        self.lines(t, [("Only one change", tab.r[0]), ("If two parameters", tab.r[1])])
 
     def p_area_8(self, t):
-        self.show([FadeIn(T("one change per flight", 0, 1.2, 54, KEY))], rt=.3)
-        t.at("If two parameters", FadeIn(T("two changes: no attribution", 0, -.2, 44, BAD)))
-        t.at("no usable result", FadeIn(T("no usable result", 0, -1.2, 44, BAD)))
+        self.results(t, ("a clear space", "Clear space 3 m × 3 m", CYAN), ("a tether that is", "Tether shorter than the distance to persons, walls and ceiling", CYAN), ("a light and textured", "Light, textured floor", CYAN), ("Only one change", "One change per flight", CYAN), title="Test area")
 
-    def p_area_9(self, t):
-        self.top("key points")
-        self.points(t, [("A clear area", "clear area, 3 m × 3 m", GOOD), ("a tether that is shorter", "tether shorter than every distance", GOOD), ("a light and textured floor", "light and textured floor", GOOD), ("one change per flight", "one change per flight", GOOD)], -4.8, 1.5, 1.1, 44)
-
-    # ============================================================ 8 - legal framework
+    # -- 8 law ---------------------------------------------------------------------------------------------------------
     def p_law_1(self, t):
-        self.top("legal framework: Germany, December 2026")
-        self.points(t, [("indoors and on a tether", "project: indoors and tethered", GOOD), ("when you leave", "relevant outside this configuration"), ("It isn't legal advice", "not legal advice", BAD)], -5.0, 1.0, 1.15, 44)
+        rows = [["Registration", "from 250 g, or with a sensor for personal data", "50 g, see below"], ["Liability insurance", "mandatory, no lower mass limit", "applies"], ["Subcategory A1, privately built", "below 250 g and below 19 m/s", "speed must be known"], ["Indoor flight", "no clear statement for Germany", "open point"]]
+        self.tab = self.table(["Subject", "Rule (Germany, December 2026)", "This vehicle"], rows, (CX0, 2.45), dy=.8, size=25, colors={3: AMBER})
+        self.k = label("Not legal advice", AMBER, 24).move_to([CX1, -2.95, 0], aligned_edge=RIGHT)
+        self.show([])
+        self.lines(t, [("The legal framework", self.tab.head), ("It isn't legal advice", self.k)])
 
     def p_law_2(self, t):
-        self.top("registration of the operator")
-        self.spec(t, [("two hundred and fifty grams", "take-off mass", "from 250 g", KEY), ("can record personal data", "sensor for personal data", "at any mass", KEY), ("This vehicle has", "this vehicle", "50 g", GOOD)], -5.4, .8, 5.2, 1.1, 1.1, 44)
+        t.at("In Germany", self.tab.r[0])
 
     def p_law_3(self, t):
-        self.show([FadeIn(self.whoop((0, 1.0), 1.1, eye=True)), FadeIn(self.floor(-1.3, -4.5, 4.5))], rt=.3)
-        t.at("personal data", FadeIn(T("does the flow camera record personal data?", 0, -2.2, 42, KEY)))
+        k = self.c = callout("Optical flow sensor: outputs a displacement, not an image. Clarify with the authority before outdoor flights.", CYAN, 24)(13.5).move_to([0, -2.1, 0])
+        t.at("a small patch", k)
 
     def p_law_4(self, t):
-        self.top("optical flow sensor")
-        self.flow(t, [("a small patch of the ground", "patch of the ground", SENSE), ("outputs a displacement", "displacement, no image", GOOD)], .6, -4.8, 4.8, 1.4, 1.6, 40)
-        t.at("clarify it with the authority", FadeIn(T("not treated on the page: ask the authority", 0, -1.6, 40, KEY)))
+        t.at("Liability insurance", self.tab.r[1])
 
     def p_law_5(self, t):
-        self.top("liability insurance, § 43 LuftVG")
-        self.points(t, [("Liability insurance is mandatory", "mandatory for the keeper", BAD), ("no lower limit", "no lower limit for the mass", BAD), ("Some private liability policies", "check your private policy")], -4.4, 1.0, 1.15, 46)
+        t.at("the subcategory A one", self.tab.r[2])
 
     def p_law_6(self, t):
-        self.top("privately built drone: subcategory A1")
-        self.spec(t, [("below two hundred and fifty", "mass", "< 250 g", KEY), ("nineteen metres per second", "maximum speed", "< 19 m/s", KEY), ("As the manufacturer", "evidence", "you are the manufacturer")], -5.0, -.2, 5.4, 1.1, 1.1, 44)
+        t.at("The Estonian authority", self.tab.r[3])
 
     def p_law_7(self, t):
-        self.top("indoor flights")
-        self.spec(t, [("The Estonian authority", "Estonia", "outside the EU drone rules", GOOD), ("For Germany", "Germany", "open, not verified", BAD)], -4.8, -1.4, 5.4, .9, 1.3, 46)
+        t.at("Rules change", FadeOut(self.c), callout("Read the official pages again before an outdoor flight.", AMBER)(13.5).move_to([0, -2.1, 0]))
 
-    def p_law_8(self, t):
-        self.top("key points")
-        self.points(t, [("Liability insurance", "insurance: no lower mass limit", BAD), ("Registration starts", "registration: 250 g or personal data"), ("read the official pages", "read the official pages again", GOOD)], -5.0, 1.3, 1.3, 46)
-
-    # ============================================================ 9 - procedure
+    # -- 9 procedure -----------------------------------------------------------------------------------------------------
     def p_proc_1(self, t):
-        self.top("procedure")
-        self.points(t, [("steps, expected results", "steps"), ("expected results", "expected results"), ("stop criteria", "stop criteria", BAD)], -3.0, 1.0, 1.15, 48)
+        rows = [["1", "Inspection", "area, tether, battery, eye protection, firmware version"], ["2", "Function test", "no propellers: arm, kill switch, all four motors stop"], ["3", "Propeller check", "type and direction of rotation for each motor"], ["4", "Prediction", "expected behaviour with numbers"], ["5", "Flight", "stop at any deviation from the prediction"], ["6", "Shutdown", "battery off, cell temperature, log saved"]]
+        self.tab = self.table(["", "Block", "Content"], rows, (CX0, 2.5), dy=.66, size=25)
+        self.show([])
+        t.at("a short document", self.tab.head)
 
     def p_proc_2(self, t):
-        self.top("1  inspection")
-        self.points(t, [("The area is clear", "area clear, tether fixed", GOOD), ("The battery is flat", "battery flat, no marks", GOOD), ("The eye protection", "eye protection worn", GOOD), ("The firmware version", "firmware version recorded", GOOD)], -4.2, 1.2, 1.05, 44)
+        t.at("The first block", self.tab.r[0])
 
     def p_proc_3(self, t):
-        self.top("2  function test without propellers")
-        self.flow(t, [("Arm, observe", "arm, observe", KEY), ("activate the kill switch", "kill switch", BAD), ("disconnect the battery", "battery off", GREY_B), ("are the propellers mounted", "mount propellers", GOOD)], .3, h=1.4, size=36)
+        t.at("The second block", self.tab.r[1])
 
     def p_proc_4(self, t):
-        self.show([FadeIn(self.whoop_top((-3.6, -.2), 1.0)), FadeIn(self.title_("3  propeller check", 2.5))], rt=.3)
-        t.at("the type of the propeller", FadeIn(T("propeller type", 2.7, .8, 42, SENSE)))
-        t.at("the direction of rotation", FadeIn(T("= direction of rotation", 2.7, 0, 42, POWER)))
-        t.at("no test without propellers", FadeIn(T("only by inspection", 2.7, -1.2, 42, KEY)))
+        t.at("The third block", self.tab.r[2])
 
     def p_proc_5(self, t):
-        self.top("4  prediction")
-        g, P = self.chart((-5.6, -2.2), 6.6, 3.6, (0, 40), (0, 1.1), "time", "height")
-        x = np.linspace(0, 40, 90)
-        t.at("a climb to eighty", FadeIn(g), Create(self.curve(P, x, .8 * (1 - np.exp(-x / 2)) * (x < 34) + .8 * np.exp(-np.maximum(0, x - 34) / 1.5) * (x >= 34), KEY)), FadeIn(T("0.8 m", -3.0, .95, 34, KEY)), rt=1.2)
-        t.at("thirty seconds", FadeIn(T("30 s", -2.4, -.3, 34)))
-        t.at("a stop criterion", FadeIn(T("deviation: stop", 3.8, .3, 44, BAD)))
+        self.lines(t, [("The fourth block", self.tab.r[3]), ("A deviation from", self.tab.r[4])])
 
     def p_proc_6(self, t):
-        self.show([FadeIn(self.whoop((0, .9), 1.1)), FadeIn(self.floor(.12, -4.0, 4.0))], rt=.3)
-        t.at("after the landing", FadeIn(T("which step after the landing?", 0, -1.4, 46, KEY)))
+        t.at("Disconnect the battery", self.tab.r[5])
 
     def p_proc_7(self, t):
-        self.top("5  after the flight")
-        self.points(t, [("Disconnect the battery", "disconnect the battery", BAD), ("the temperature of the cell", "check the cell temperature"), ("cool down before charging", "cool down before charging"), ("save the log", "save the log", GOOD)], -4.0, 1.2, 1.05, 44)
+        self.k = callout("One page. A step that is skipped twice requires a decision.")(13.5).move_to([0, -2.75, 0])
+        t.at("one page", self.k)
 
     def p_proc_8(self, t):
-        self.show([FadeIn(T("one page", 0, 1.8, 50, KEY))], rt=.3)
-        t.at("If a step is skipped", FadeIn(T("step skipped twice: decide", 0, .5, 44)))
-        self.points(t, [("the step is unnecessary", "remove the step"), ("the procedure isn't followed", "or enforce the procedure")], -3.2, -.8, 1.05, 42)
+        t.at("Any deviation", FadeOut(self.k), callout("Any deviation from the prediction stops the session.", ERR)(13.5).move_to(self.k))
 
-    def p_proc_9(self, t):
-        self.top("key points")
-        self.points(t, [("Inspection", "inspection"), ("function test", "function test, no propellers"), ("propeller check", "propeller check"), ("prediction, flight", "prediction, flight"), ("battery disconnected", "battery off, log saved", GOOD)], -4.0, 1.9, .95, 42)
-        t.at("Any deviation", FadeIn(T("any deviation stops the session", 0, -2.75, 38, BAD)))
-
-    # ============================================================ 10 - summary
+    # -- summary -----------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.top("key points")
-        t.at("cuts, eye injuries", FadeIn(T("cuts, eye injuries, battery fire", 0, 2.1, 42, BAD)))
-        t.at("different causes of failure", FadeIn(self.layers(3, .1, h=2.4)))
+        rows = [["Cuts", "critical", "propellers off, stand, tether"], ["Eye injury", "catastrophic", "eye protection, tether, clear zone"], ["Battery fire", "catastrophic", "charger setting, supervision, quarantine"]]
+        self.tab = tab = self.table(["Hazard", "Severity", "Barriers"], rows, dy=.95, size=26, colors={1: ERR, 2: ERR})
+        self.bar = [tab.r[i][2] for i in range(3)] + [tab.head[2]]
+        for i in range(3):
+            tab.r[i].remove(self.bar[i])
+        tab.head.remove(self.bar[3])
+        self.show([tab.head])
+        self.lines(t, [("are cuts", tab.r[0]), ("eye injuries", tab.r[1]), ("a battery fire", tab.r[2]), ("the number of barriers", self.bar[3])])
 
     def p_recap_2(self, t):
-        self.top("key points")
-        self.spec(t, [("the charger setting", "battery", "setting, supervision, quarantine", BAD), ("removed on the bench", "bench", "propellers removed", GOOD), ("the vehicle is constrained", "with propellers", "constrained, eye protection", KEY)], -5.8, -1.7, 6.0, 1.3, 1.2, 42)
+        self.lines(t, [("The battery is controlled", self.bar[2]), ("The propellers are removed", self.bar[0]), ("wears eye protection", self.bar[1])])
 
     def p_recap_3(self, t):
-        self.top("key points")
-        self.spec(t, [("The kill switch", "kill switch", "falls, tested every session", BAD), ("Failsafes handle", "failsafes", "faster than the operator", KEY), ("depends on the mode", "response", "depends on the mode", KEY)], -5.4, -1.6, 5.6, 1.3, 1.2, 44)
+        g = self.ledger((CX0, CX1, CY0, -1.05), callout("Kill switch: the vehicle falls. Tested in every session", size=25), callout("Failsafes: for faults faster than the operator, response depends on the mode", size=25), gap=.2)
+        self.lines(t, [("The kill switch", g[0]), ("Failsafes handle", g[1])])
 
     def p_recap_4(self, t):
-        self.top("preparation: hazard table")
-        self.points(t, [("the severity", "severity"), ("the barriers", "barriers"), ("the common causes", "common causes", BAD), ("the test that proves", "test that proves each barrier", GOOD)], -3.6, 1.2, 1.05, 44)
+        h = label("Preparation for Module 7: your own hazard table", CYAN, 27, weight="BOLD").move_to([CX0, 2.4, 0], aligned_edge=LEFT)
+        tab = self.table(["Hazard", "Severity", "Barriers", "Common causes", "Test"], [["?", "?", "?", "?", "?"], ["…", "", "", "", ""]], (CX0, 1.6), dy=.9, size=26)
+        k = callout("Derive a procedure of one page from the table.")(13.5).move_to([0, -1.8, 0])
+        self.show([h])
+        self.lines(t, [("For each hazard", tab.head, *tab.r), ("derive your procedure", k)])
 
     def p_recap_5(self, t):
-        self.top("key points")
-        t.at("the inertial measurement unit", FadeIn(T("next: IMU bring-up", 0, 1.9, 50, KEY)))
-        self.points(t, [("the serial interface", "serial interface", SENSE), ("the data ready interrupt", "data ready interrupt", SENSE), ("the time stamps", "time stamps", SENSE)], -3.0, .5, 1.1, 44)
+        g = self.ledger((-5.8, 5.8, CY0, 1.9), head("Next video: IMU bring-up"), bullet("Serial interface"), bullet("Data ready interrupt"), bullet("Time stamps"), callout("No propellers are involved.", OKAY), gap=.5)
+        self.show([g[0]])
+        self.lines(t, [("the serial interface", g[1]), ("the data ready", g[2]), ("the time stamps", g[3]), ("No propellers", g[4])])

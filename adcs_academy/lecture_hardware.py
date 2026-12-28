@@ -58,14 +58,14 @@ def quad_top(at=(0, 0), k=1.0, deg=0.0, num=False, turn=False, props=True, hi=()
     """The vehicle from above, front up (about 3.8 wide). num: motor numbers, turn: directions of rotation, hi: motors in amber."""
     g = VGroup()
     for x, y, _ in ROTORS.values():
-        g.add(_ln((0, 0), (x, y), STEEL, 9 * k))
+        g.add(_ln((0, 0), (x, y), STEEL, max(2.5, 9 * k)))
     for i, (x, y, s) in ROTORS.items():
         col = AMBER if i in hi else METAL
         g.add(Circle(0.86, stroke_color=col, stroke_width=4, fill_color="#0f1d30", fill_opacity=1).move_to([x, y, 0]))
         if props:
             for j in range(3):
                 a = np.radians(120 * j + (25 if s > 0 else 65))
-                g.add(_ln((x, y), (x + 0.72 * np.cos(a), y + 0.72 * np.sin(a)), col, 6 * k))
+                g.add(_ln((x, y), (x + 0.72 * np.cos(a), y + 0.72 * np.sin(a)), col, max(2.5, 6 * k)))
         g.add(Circle(0.15, stroke_color=DIM, stroke_width=2.5, fill_color=PANEL, fill_opacity=1).move_to([x, y, 0]))
         if turn:
             a0, da = (np.radians(200), np.radians(140) * s) if s > 0 else (np.radians(340), np.radians(140) * s)
@@ -87,7 +87,7 @@ def quad_side(at=(0, 0), k=1.0, deg=0.0, props=True, sensor=False, battery=True,
     for s in (-1, 1):
         g.add(_rect(1.14 * s, 0.16, 1.24, 0.42, "#0f1d30", METAL, 3), _rect(1.14 * s, 0.02, 0.24, 0.24, METAL, DIM, 2))
         if props:
-            g.add(_ln((1.14 * s - 0.52, 0.27), (1.14 * s + 0.52, 0.27), INK, 5 * k))
+            g.add(_ln((1.14 * s - 0.52, 0.27), (1.14 * s + 0.52, 0.27), INK, max(2.5, 5 * k)))
     if battery:
         g.add(_rect(0, -0.27, 1.05, 0.34, AMBER if hi == "battery" else METAL, DIM))
     g.add(_rect(0, 0.14, 0.86, 0.1, BOARD, DIM, 2), Polygon([-0.42, 0.22, 0], [-0.24, 0.56, 0], [0.28, 0.56, 0], [0.46, 0.22, 0], stroke_color=DIM,
