@@ -481,6 +481,20 @@ class ProLecture(ScriptedLecture):
         g.move_to([x0, y, 0], aligned_edge=UP + LEFT)
         return ms
 
+    WIDE, KEY = (-6.0, 6.2, -2.9, 2.3), (-5.8, 5.8, -2.5, 2.0)          # a slide of text and formulas, a result
+    FIG, TXT = (-6.75, 1.0, -3.2, 2.7), (1.8, 6.75, -3.0, 2.3)          # a plot and the column on its right
+
+    def steps(self, t, parts, box=None, gap=0.6, show=()):
+        """A slide that is only a ledger: parts = (("cue", item, other objects ...), ...), in the order of the ledger.
+
+        An empty cue: the part is there from the beginning, together with the objects in ``show``."""
+        led = self.ledger(box or self.WIDE, *[p[1] for p in parts], gap=gap)
+        self.show([*show, *[x for p, m in zip(parts, led) if not p[0] for x in (m, *p[2:])]])
+        for p, m in zip(parts, led):
+            if p[0]:
+                t.at(p[0], m, *p[2:])
+        return led
+
     def agenda(self, size=28):
         """The sections of the lecture as numbered rows (all of them, also in a preview of one section)."""
         names = [c.title for c in type(self).sections if " · " in c.title]
