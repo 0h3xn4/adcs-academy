@@ -47,6 +47,7 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | disc.4 | √(1000 / 100) = 3.2 | closed form |
 | disc.8 | 0.0028 · π/180 = 4.9·10⁻⁵ rad/√s | closed form, datasheet value of the ICM-42688-P (DS-000347, Table 1) |
 | disc.9 | 0.0028 · √60 = 0.022° | closed form |
+| mc.1 | realisations 10 and 11 of the 20: factor 2.5 at 18 min | simulation as below |
 | mc.5, diag.4, diag.5 | 20 realisations with N = 0.0028 °/s/√Hz and K = 2·10⁻⁵ °/s^(3/2), 3 h: spread below 3 % at 1 s, more than a factor of 2 at 18 min; without K more than 2 times lower at 18 min; with N twice as large, about 90 % of the points are outside the envelope | simulation. K is an example, not a value of the sensor |
 | mc.7 | (n − 1)/(n + 1) = 19/21 = 90.5 % | order statistics of independent values |
 | lim.6 | initial zero-rate offset ±0.5 °/s | ICM-42688-P datasheet, DS-000347, Table 1 (cited in h01.L3) |

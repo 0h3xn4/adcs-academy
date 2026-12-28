@@ -104,7 +104,7 @@ N and K are independent of the step size. The standard deviation per sample isn'
 ## mc | Monte Carlo comparison
 
 [mc.1 | normal | -]
-The model now generates a record of three hours. You compute its Allan deviation and draw it over the measured one. On the left side, the curves agree. On the right side, they differ by fifty percent.
+The model now generates a record of three hours. You compute its Allan deviation and draw it over the measured one. On the left side, the curves agree. On the right side, they differ by a factor of two point five.
 
 [mc.2 | question | -]
 Is the model wrong?
@@ -241,4 +241,4 @@ This procedure isn't limited to gyroscopes. Identify the parameters from a measu
 Now it's your turn. The lab takes four to six hours. Begin with a table of the units, and complete the test with the integrated angle before you compare anything with the measurement.
 
 [recap.6 | plain | -]
-In the next video, the filter moves to the microcontroller. It covers the port from Python to C, the numerical verification against the reference, the processing time, and the measurement of the accuracy on a turntable.
+In the next video, the filter moves to the microcontroller. It covers the port from Python to C, the numerical verification against the reference, the processing time, and the test of the accuracy against a mechanical reference.

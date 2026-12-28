@@ -19,6 +19,7 @@ TAUS = np.unique(np.geomspace(10, GYRO_T * GYRO_HZ / 10, 25).astype(int)) / GYRO
 _r = np.random.default_rng(5)
 RUNS = np.array([adev(quiet_gyro(_r), TAUS) for _ in range(20)])                    # the twenty realisations
 assert round(RUNS[:, 0].min(), 5) > .00276 and round(RUNS[:, 0].max(), 5) == .00284 and np.ptp(RUNS[:, 0]) / RUNS[:, 0].mean() < .03
+assert round(RUNS[9, -1] / RUNS[10, -1], 1) == 2.5
 assert RUNS[:, -1].max() > 2 * RUNS[:, -1].min()                                    # at 18 minutes: more than twice as high
 _q = np.random.default_rng(5)
 MANY = np.array([adev(quiet_gyro(_q), TAUS) for _ in range(60)])
@@ -120,7 +121,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def p_mod_2(self, t):
         self.show([FadeIn(self.strip(1.1, WHITE_, SENSE, "white noise", 1.8))], rt=.4)
-        t.at("no memory", FadeIn(T("no memory", -4.9, .2, 34, GREY_A)))
+        t.at("no memory", FadeIn(self.at_line(txt("no memory", 34, GREY_A), -6.0, .1)))
         t.at("a spectral density", FadeIn(tex(r"\eta_v:\ \text{density}\ N^2", size=60, color=KEY).move_to([0, -1.2, 0])))
         t.at("the angle random walk", FadeIn(T("N: angle random walk", 0, -2.2, 38, GREY_A)))
 
@@ -201,7 +202,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def p_disc_7(self, t):
         self.top("units")
-        self.spec(t, [("radians per square root second", "N", "rad/√s", SENSE), ("the power of three halves", "K", "rad/s^(3/2)", POWER), ("a rate in radians per second", "σ, increments", "rad/s", GOOD)], -4.0, .6, 4.2, 1.1, 1.1, 46)
+        self.spec(t, [("radians per square root second", "N", "rad/√s", SENSE), ("the power of three halves", "K", "rad/√s³", POWER), ("a rate in radians per second", "σ, increments", "rad/s", GOOD)], -4.0, .6, 4.2, 1.1, 1.1, 46)
         t.at("Every other combination", FadeIn(T("wrong power of Δt: wrong unit", 0, -2.2, 40, BAD)))
 
     def p_disc_8(self, t):
@@ -213,7 +214,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         g, P = self.chart((-5.6, -2.0), 6.8, 4.2, (0, 60), (-.06, .06), None, "angle (deg)")
         x = np.linspace(0, 60, 600)
         self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45))), FadeIn(T("60 s", 1.2, -2.35, 30, GREY_B))], rt=.4)
-        t.at("Over many runs", *[Create(self.curve(P, x[::6], a[::6], SENSE, 3)) for a in ANG], rt=1.2)
+        t.at("Over many runs", *[Create(self.curve(P, x[::6], a[::6], SENSE, 4)) for a in ANG], rt=1.2)
         t.at("the standard deviation", FadeIn(self.curve(P, x, N * np.sqrt(x), KEY, 7)), FadeIn(self.curve(P, x, -N * np.sqrt(x), KEY, 7)), FadeIn(tex(r"\sigma_\theta = N\sqrt{60\ \mathrm{s}}", size=52, color=KEY).move_to([4.2, .8, 0])))
         t.at("two hundredths of a degree", FadeIn(T("0.022 deg", 4.2, -.3, 44)))
 
@@ -226,7 +227,7 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
         P = self.axes_()
         t.at("You compute its Allan", Create(self.curve(P, TAUS, RUNS[9], SENSE, 7)), FadeIn(T("simulated", 4.2, 1.3, 40, SENSE)), rt=1.0)
         t.at("over the measured one", Create(self.curve(P, TAUS, RUNS[10], KEY, 7)), FadeIn(T("“measured”", 4.2, .5, 40, KEY)), rt=1.0)
-        t.at("On the right side", FadeIn(ok(DoubleArrow(P(1080, RUNS[10, -1]), P(1080, RUNS[9, -1]), buff=0, color=BAD, stroke_width=7, tip_length=.18))), FadeIn(T("difference", 4.2, -.7, 40, BAD)))
+        t.at("On the right side", FadeIn(ok(DoubleArrow(P(1080, RUNS[10, -1]), P(1080, RUNS[9, -1]), buff=0, color=BAD, stroke_width=7, tip_length=.18))), FadeIn(T("factor 2.5", 4.2, -.7, 40, BAD)))
 
     def p_mc_2(self, t):
         P = self.axes_(lambda P: self.curve(P, TAUS, RUNS[9], SENSE, 7), lambda P: self.curve(P, TAUS, RUNS[10], KEY, 7))
@@ -450,4 +451,4 @@ class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures,
 
     def p_recap_6(self, t):
         self.top("next video: MEKF on a microcontroller")
-        self.points(t, [("the port from Python", "port from Python to C"), ("the numerical verification", "numerical verification"), ("the processing time", "processing time"), ("the measurement of the accuracy", "accuracy on a turntable")], -4.0, 1.2, 1.05, 46)
+        self.points(t, [("the port from Python", "port from Python to C"), ("the numerical verification", "numerical verification"), ("the processing time", "processing time"), ("the test of the accuracy", "accuracy against a reference")], -4.0, 1.2, 1.05, 46)
