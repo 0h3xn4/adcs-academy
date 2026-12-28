@@ -1,279 +1,159 @@
 # m02.L4 Numerics and the gravity-gradient torque
 
-## open | Can you trust the computer?
-
-[open.1 | normal | Vallado §8.5.1, p. 536]
-Here is a small story about two satellites called Landsat four and Landsat six. Somebody computed their path around the Earth, once with a time step of one minute, and once with a time step of three minutes. The physics was the same. Only the step was different.
-
+## open | Introduction
+[open.1 | normal | M&C §3.3.2, p. 84]
+This lecture turns the equations of module two into an attitude simulator. The first part covers the numerical integration of the coupled attitude and rate equations. The second part adds the first external torque, the gravity gradient, which acts on every spacecraft in orbit around the Earth.
 [open.2 | normal | Vallado §8.5.1, p. 536]
-With one minute, the result was wrong by about forty seven metres. With three minutes, it was wrong by more than nine hundred metres. A step that is three times longer made the error twenty times larger. And the program with the bad step didn't complain. It printed its numbers with just as many digits as the good one.
+A simulator is used for the design of controllers, for the verification of flight software and for the analysis of flight data. All results depend on the accuracy of the integration. For the orbits of Landsat four and Landsat six, a fixed step of one minute gave an error of about forty-seven metres. With three minutes the average error was nine hundred and thirty-six metres.
+[open.3 | normal | -]
+The step was three times larger, and the error was twenty times larger. A plot of such an orbit looks correct in both cases. The size of the numerical error has to be measured, and this lecture shows the methods. They are the same for orbit and attitude.
+[open.4 | normal | - | pause]
+We assume a rigid body with a known inertia tensor, the quaternion kinematics of module one and Euler's equation. The gravity field is spherically symmetric, and the orbit is known. Other disturbance torques, for example from drag and solar radiation pressure, are not part of this lecture.
+[open.5 | normal | - | pause]
+The lecture has eight sections. We define the state vector, and we integrate it with a Runge-Kutta method. The next sections cover the step size, numerical stability, error estimation and conservation tests. The last two sections treat the gravity-gradient torque and the motion that it produces.
+[open.6 | key | -]
+After this lecture you can write a simulator for the attitude motion, select the step size from a measured error, recognise typical implementation errors, and estimate the effect of the gravity gradient on pointing and momentum.
 
-[open.3 | question | -]
-So how do you know whether you can trust a number that comes out of your simulator? In real life, nobody gives you the correct answer to compare with.
+## state | 1 · State vector
+[state.1 | normal | M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)]
+The motion of a rigid body is described by two differential equations. The first gives the derivative of the quaternion, and it contains the angular velocity. The second is Euler's equation for the angular velocity, and it contains the torque. In module one the angular velocity was a given function of time. Now it is a result.
+[state.2 | normal | M&C §3.3.2, p. 84; §3.3.6.1, p. 104, Eq. (3.155)]
+The two equations are coupled. The angular velocity changes the attitude. The attitude determines the torque, because gravity acts in a direction that is fixed relative to the Earth. The torque in turn changes the angular velocity. The equations therefore have to be integrated together.
+[state.3 | normal | M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)]
+We combine both variables in one state vector x. It has seven elements, four for the quaternion and three for the angular velocity. The simulator needs one function that returns the derivative of this vector for a given time and state. The inertia tensor and the torque model are parameters of the function.
+[state.4 | normal | -]
+This interface separates the physical model from the numerical method. The integrator doesn't know anything about spacecraft, and the model doesn't know the step size. Both parts can be tested alone. Reaction wheels add one element for the momentum of each wheel, and the integrator remains the same.
+[state.5 | normal | -]
+As an example we use a small Earth observation satellite. Its principal moments are twenty-four, thirty and twelve kilogram metres squared. After separation it rotates with seven point five degrees per second about an axis that isn't a principal axis. We use this rotation as a test case in the following sections.
+[state.6 | key | M&C §3.3.2, p. 84]
+The state vector contains the quaternion and the angular velocity. One function returns its derivative, and both equations are integrated together.
 
-[open.4 | normal | -]
-That's the first half of today's lesson. We build the complete simulator, attitude and rate together. We choose the time step, and we learn three ways to find out if the result is good. None of them needs the correct answer.
+## rk | 2 · Runge-Kutta integration
+[rk.1 | normal | Vallado §8.5, pp. 528–529, Eqs. (8-5) and (8-6)]
+The simplest integrator uses the derivative at the beginning of the step and extrapolates along a straight line. This is the Euler method. The classical Runge-Kutta method evaluates the derivative four times in every step, once at the beginning, twice in the middle and once at the end.
+[rk.2 | normal | Vallado §8.5, p. 529, Eq. (8-6)]
+Each evaluation uses a state that is built from the previous one. The new state is the old state plus the step times a weighted average of the four derivatives, and the two values in the middle have twice the weight. The method needs only the current state, so it can start at any time.
+[rk.3 | normal | Vallado §8.5, p. 529]
+The local error of one step is of fifth order in the step size. The number of steps grows when the step becomes smaller, so the error at a fixed final time is of fourth order. The method is therefore called a fourth-order method.
+[rk.4 | normal | Vallado §8.5, p. 529, Eq. (8-6)]
+The torque belongs to the derivative. It has to be evaluated for the time and the state of each stage, four times in every step. A common shortcut computes the torque once at the beginning of the step and keeps it constant. This looks harmless if the torque changes slowly.
+[rk.5 | normal | -]
+We simulate our satellite for one orbit with the gravity-gradient torque and a step of ten seconds. With the torque at every stage, the attitude error is below one millionth of a degree. With the constant torque, the error is zero point seven five degrees. The shortcut reduces the accuracy by a factor of several million.
+[rk.6 | normal | -]
+The quaternion needs a normalisation after each complete step, as in module one. The four stages inside the step are not normalised, because this would change the method. A torque from a digital controller is a different case. It is constant between two samples in reality, so the step must end at every sample time.
+[rk.7 | key | Vallado §8.5, p. 529, Eq. (8-6)]
+The classical Runge-Kutta method uses four derivatives in every step and has fourth-order accuracy. The torque is evaluated for the time and the state of each stage.
 
-[open.5 | normal | eoPortal, Transit (TRAAC, Transit-5A-3) | pause]
-The second half is about a real torque. In nineteen sixty three, a small navigation satellite, one of the Transit series, unfolded a long boom in orbit. And from then on, it kept one side towards the Earth, without any fuel. It only used gravity, and it was the first satellite that managed to do that. We'll see how it works, because the same torque acts on every satellite, whether you want it or not.
-
-[open.6 | normal | - | pause]
-From before, you need the equation for the quaternion from Module one, and Euler's equations from lesson two of this module. And you know the Runge Kutta method, which looks four times at the slope before it takes one step.
-
-[open.7 | key | -]
-By the end, you will be able to do four things. Put attitude and rate into one simulation. Choose a time step, and prove that it's small enough. Use the angular momentum as a free health check. And compute the torque of gravity, and say in which position a satellite comes to rest.
-
-## state | 1 · Seven numbers that belong together
-
-[state.1 | normal | -]
-In Module one, the turning rate came from outside. You had a list of rates, and you computed the attitude. In this module, we got an equation for the rate itself. So now we have two equations. One for the attitude, and one for the rate.
-
-[state.2 | question | -]
-Could we do this one after the other? First compute all the rates for the whole hour, and then the attitude?
-
-[state.3 | normal | M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81); §3.3.6.1, p. 104, Eq. (3.155)]
-In general, no. The rate changes the attitude. But the attitude can change the torque. Think of sunlight that falls on a solar panel. How hard it pushes depends on how the satellite is turned. And the torque changes the rate. So it's a circle, and you can't cut it open. You have to go through it together, step by step.
-
-[state.4 | normal | M&C §3.3.2, p. 84]
-So we put everything into one list of seven numbers. Four for the quaternion, and three for the rate. This list is called the state. If you know the state now, and you know the torque, then you know everything that will happen. You don't need to know anything about the past.
-
-[state.5 | normal | M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)]
-The next thing is one function. It takes the state, and it gives back the rate of change of every one of the seven numbers. The first four come from the equation of Module one. One half, times omega, times q. The last three come from Euler's equations. The torque, minus omega cross H, and then we solve with the inertia.
-
-[state.6 | normal | -]
-Let's put in some numbers. The moments are ten, fifteen and twenty. The satellite starts lined up with the reference, and the rates are zero point four, zero point zero five, and minus zero point three. Then the first three numbers of the quaternion change with half of these rates. Zero point two, zero point zero two five, and minus zero point one five. The fourth one doesn't change at this moment.
-
-[state.7 | normal | -]
-And the rates? They change as well, although there's no torque. The largest change is about axis two, with minus zero point zero eight. That's the strange part of Euler's equations, which you know from lesson two. So all in all, seven numbers go in, and seven numbers come out. That's the heart of every attitude simulator.
-
-[state.8 | key | M&C §3.3.2, p. 84]
-Attitude and rate form one state with seven numbers. One function gives the change of all seven, and they must be integrated together.
-
-## stages | 2 · Four looks per step
-
-[stages.1 | normal | Vallado §8.5, p. 529, Eq. (8-6)]
-Now we have to move the state forward in time. We use the Runge Kutta method of order four. It looks at the slope four times in every step. Once at the beginning, twice in the middle, and once at the end. Then it takes a weighted average, and makes the step.
-
-[stages.2 | normal | Vallado §8.5, p. 529, Eq. (8-6)]
-These four looks are called stages. And at every stage, the method makes a trial step first. It says, let me assume that I'm already in the middle. What would the state be there? And what would the slope be, at that time, and with that state?
-
-[stages.3 | question | -]
-Now your function calls another function, which gives the torque. The torque depends on time and on the state. Which time, and which state, do you hand over?
-
-[stages.4 | normal | Vallado §8.5, p. 529, Eq. (8-6)]
-The ones of the stage. If the method looks at the middle of the step, then the torque must also be the torque at the middle of the step. It sounds obvious. But it's a classic mistake to compute the torque once, at the beginning of the step, and to use it for all four stages.
-
-[stages.5 | normal | M&C §3.3.6.1, p. 104, Eq. (3.155)]
-Why is that bad? In orbit, a satellite moves about seven and a half kilometres in one second. So the direction to the Earth changes all the time, and with it the torque of gravity. If you freeze the torque, you compute something that doesn't exist. You throw away the advantage of the good method, and nobody warns you.
-
-[stages.6 | normal | -]
-And after the full step, there's one more thing to do. You divide the quaternion by its length, so that it stays a valid attitude. You know that from Module one. You do it once per step, after the average. The rates are not touched.
-
-[stages.7 | key | Vallado §8.5, p. 529, Eq. (8-6)]
-Every stage gets its own time and its own state, and the torque does too. After the step, the quaternion gets its length back.
-
-## step | 3 · How long may a step be?
-
-[step.1 | normal | -]
-Short steps are accurate, but slow. Long steps are fast, but wrong. Somewhere in between is a good choice. So where do you begin?
-
+## step | 3 · Step size
+[step.1 | normal | Vallado §8.5.1, p. 536]
+The step size depends on the most rapidly varying component of the motion and on the required accuracy. In an attitude simulation this component can be the rotation of the body, the nutation, a flexible mode, or the controller. The orbital motion is slower by several orders of magnitude.
 [step.2 | normal | Vallado §8.5.1, p. 536]
-The first rule is, look for the fastest motion. Imagine that you film a dancer, but you take only one picture every two seconds. You'll miss most of the dance. It's the same here. The step has to follow the part that changes most quickly.
-
-[step.3 | normal | Vallado §8.5.1, p. 536]
-In a spacecraft, that isn't always what you see first. The satellite may tumble slowly, once per minute. But on top of that, there may be a nutation that takes only a few seconds, or a controller that reacts even faster. The slow tumble looks harmless, but the fast part decides about the step.
-
+The first step size is a guess. A step of one tenth of the shortest period is a common starting value. For our tumbling satellite one revolution takes forty-eight seconds, so the guess is about five seconds. The question is which error this step causes.
+[step.3 | normal | -]
+The plot shows the attitude error after one thousand seconds. With a step of four seconds it is one point one degrees. With two seconds it is zero point zero five degrees, and with one second it is zero point zero zero three degrees. The guess of five seconds gives an error of three degrees, which isn't acceptable.
 [step.4 | normal | Vallado §8.5, p. 529]
-The second rule is about how quickly the error shrinks. The method has order four. That means, if you cut the step in half, the error doesn't get two times smaller. It gets sixteen times smaller. Two times two times two times two. So a little more computing time buys you a lot of accuracy.
-
-[step.5 | question | Vallado §8.5, p. 529]
-Suppose your error is one hundred metres, and you can only accept one tenth of a metre. By what factor do you have to shorten the step?
-
+In a logarithmic plot the points approach a straight line with the slope four. Half the step size gives one sixteenth of the error, and twice the computing time. This high order is the reason for the wide use of the method. A moderate reduction of the step is usually sufficient.
+[step.5 | normal | -]
+The error can't be reduced without limit. The lower curve uses double precision, and the upper curve uses single precision, which is common on processors without hardware for double precision. In single precision the error remains at a few thousandths of a degree for all steps below one second. The rounding errors of the individual steps then dominate.
 [step.6 | normal | -]
-The error has to become one thousand times smaller. With half the step, you get sixteen. With a quarter of the step, you get sixteen times sixteen, and that's two hundred and fifty six. With one eighth, it's four thousand and ninety six. So something between four and eight. The exact value is a small calculation, and you'll do it in the drill.
+A smaller step is therefore not always better. In single precision it increases the computing time without any gain. The useful range lies between the step that is limited by accuracy and the step that is limited by rounding, and both limits are found by a measurement.
+[step.7 | key | Vallado §8.5, p. 529; §8.5.1, p. 536]
+The fastest motion and the required accuracy determine the step size. For a fourth-order method, half the step gives about one sixteenth of the error, until rounding errors dominate.
 
-[step.7 | normal | -]
-But please be careful. This rule only holds when the step is already small enough to follow the motion. If you film the dancer once per minute, then twice per minute isn't sixteen times better. It's still useless.
+## stab | 4 · Numerical stability
+[stab.1 | normal | Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)]
+Accuracy isn't the only condition. For an oscillation, each step multiplies the amplitude by a factor that depends on the frequency and on the step size. The method is stable if the magnitude of this factor isn't larger than one. You derive the factor on paper in the lesson.
+[stab.2 | normal | -]
+The effect is important for fast modes. Suppose that a solar panel has a flexible mode with a frequency of one hertz, and that the model contains no damping. The exact solution is an oscillation with constant amplitude. We integrate it with three step sizes.
+[stab.3 | normal | -]
+With a step of half a second the amplitude grows by a factor of seventeen in two seconds. The simulation diverges, although the physical system is stable. This error is easy to detect, because the values soon become unreasonable.
+[stab.4 | normal | -]
+With a step of a quarter of a second the result looks plausible, but it is wrong as well. After ten seconds only four percent of the amplitude remain. The method has introduced an artificial damping. An engineer could conclude that the panel oscillation decays quickly, and that a slew needs no settling time.
+[stab.5 | normal | Vallado §8.5.1, p. 536]
+With one tenth of the period, the usual starting value, the amplitude is ninety-six percent after ten seconds. After one minute it is seventy-eight percent. For a study of damping this step is still too large. With one twentieth of the period more than ninety-nine percent remain after one minute.
+[stab.6 | normal | -]
+The fast mode restricts the step for the entire simulation, even if its amplitude is small. Two solutions are common. The mode is removed from the model if it isn't relevant for the question, or the simulation accepts the small step. In both cases the decision has to be documented.
+[stab.7 | key | Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)]
+A step that is too large for a fast mode causes growth or artificial damping. The model has to be checked for its fastest mode before the step size is chosen.
 
-[step.8 | key | Vallado §8.5, p. 529; §8.5.1, p. 536]
-Let the fastest motion set the step. And once the step is small enough, half the step gives about one sixteenth of the error.
+## err | 5 · Error estimation
+[err.1 | normal | -]
+In the previous sections the error was known, because we had a reference with a much smaller step. In a new simulation no reference exists. The error has to be estimated from the simulation itself.
+[err.2 | normal | Fehlberg 1969, p. 16]
+The classical method is step doubling, also called Richardson extrapolation. The same case is computed twice, first with the step h and then with half the step. If both results agree within the tolerance, the step is sufficient. The difference also gives an estimate of the remaining error.
+[err.3 | normal | -]
+The estimate uses the order of the method. If the error of the first result is sixteen times the error of the second, their difference determines both errors. You derive the factor in the lesson, and you use it to compute the step for a given tolerance.
+[err.4 | normal | -]
+The assumption behind this estimate must be verified. A third run with a quarter of the step shows whether the differences decrease with the expected ratio. If they don't, the step is outside the asymptotic range, or the model contains a discontinuity, for example a thruster that switches within a step.
+[err.5 | normal | Vallado §8.5, pp. 530–531]
+Embedded methods automate this test. The method of Runge, Kutta and Fehlberg computes two results of different order in every step and compares them. The step is reduced if the difference is too large, and increased if it is very small. This is efficient for eccentric orbits, where the speed varies strongly.
+[err.6 | normal | Vallado §8.5.1, pp. 536–537]
+In this course the simulator has a fixed step. The results are then available at regular times, and a run can be repeated exactly. The price is that the step must be verified for each type of manoeuvre. A step that is sufficient for Earth pointing isn't automatically sufficient for a tumbling satellite.
+[err.7 | key | Fehlberg 1969, p. 16]
+Step doubling estimates the error without a reference. The case is computed with h and with half of h, and the difference is compared with the tolerance.
 
-## stable | 4 · When a step is too long
+## cons | 6 · Conservation tests
+[cons.1 | normal | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eqs. (3.77) and (3.79b)]
+Physics provides an additional test. Without external torque, the angular momentum vector in the inertial frame and the kinetic energy are constant. The simulator computes both at every step. The largest relative deviation from the initial value is called the drift.
+[cons.2 | normal | -]
+For our tumbling satellite we measure the drift of the momentum in five minutes. With a step of two seconds it is twenty-one parts per million. With one second it is one point three, and with half a second it is zero point zero eight. The drift decreases at least with the order of the method, as it should.
+[cons.3 | normal | -]
+Now we introduce a small model error. A constant torque of one micronewton metre is active, although the test assumes a free motion. The drift is about seventy parts per million for all three steps. A smaller step doesn't help, so the integration can't be the cause.
+[cons.4 | normal | -]
+This behaviour separates two classes of errors. A drift that decreases with the step comes from the integration. A drift that doesn't decrease comes from the model. Typical causes are a wrong sign, an inertia tensor in the wrong frame, or a disturbance torque that is still active.
+[cons.5 | normal | M&C §3.3.2, p. 83, Eqs. (3.77) and (3.79b)]
+The two quantities detect different errors. The energy contains only the angular velocity, so an error in the attitude has no influence on it. The inertial momentum vector contains the attitude matrix as well. A simulator therefore has to monitor both.
+[cons.6 | normal | -]
+In operation the external torque isn't zero, and the momentum isn't constant. The test still works in an extended form. The change of the inertial momentum must be equal to the time integral of the external torque. This balance can run in every simulation, and it detects a wrong torque or a wrong frame immediately.
+[cons.7 | key | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)]
+In a free motion the inertial momentum vector and the energy are constant. A drift that doesn't decrease with the step size indicates an error in the model.
 
-[stable.1 | normal | -]
-What happens if you make the step much too long? You might think that the result just gets a bit worse and worse. But at some point, something very different happens. To see it, we take the simplest motion of all. A point that runs around on a circle, for ever, with a constant speed.
+## grav | 7 · Gravity-gradient torque
+[grav.1 | normal | M&C §3.3.6.1, pp. 103–104, Eqs. (3.150) and (3.153)]
+We now add the first external torque. The gravitational acceleration decreases with the square of the distance from the centre of the Earth. The part of a satellite that is closer to the Earth is attracted more strongly than the part that is farther away.
+[grav.2 | normal | -]
+The differences are small. Two masses of two kilograms are placed three metres above and three metres below the centre of mass. At an altitude of five hundred and fifty kilometres their forces differ by only twenty-nine micronewtons. The force acts permanently, however, and always in the same direction relative to the Earth.
+[grav.3 | normal | M&C §3.3.6.1, pp. 103–104, Eqs. (3.150)–(3.155)]
+For the derivation, the acceleration is expanded to first order in the distance from the centre of mass. The constant term produces no torque about the centre of mass. The linear term is the gravity gradient. The sum over all mass elements contains the same integrals as the inertia tensor.
+[grav.4 | normal | M&C §3.3.6.1, p. 104, Eq. (3.155)]
+The result is a compact equation. The torque is three mu divided by R cubed, multiplied by the cross product of n and I n. Here mu is the gravitational parameter of the Earth, and R is the distance from its centre. The unit vector n points to the nadir and is given in body components.
+[grav.5 | normal | M&C §3.3.6.1, p. 104]
+Three properties follow directly. The torque decreases with the third power of the distance. It is perpendicular to the nadir vector, so it can't produce a rotation about the vertical. And it is zero if the nadir vector is parallel to a principal axis, because I n is then parallel to n.
+[grav.6 | normal | M&C §3.3.8, p. 114, Eqs. (3.180) and (3.181)]
+In a circular orbit the factor three mu divided by R cubed is equal to three times the square of the mean motion. At an altitude of five hundred and fifty kilometres it has the value three point six times ten to the minus six per second squared. The torque is this factor times differences of the moments of inertia.
+[grav.7 | normal | -]
+We compute it for our satellite with a deviation of ten degrees in pitch from the nadir direction. The torque is seven point four micronewton metres. The maximum value of twenty-two micronewton metres occurs at a deviation of forty-five degrees. A reaction wheel for this class of satellite can compensate these values easily.
+[grav.8 | normal | -]
+The accumulated momentum is more important than the torque. If the satellite holds the ten degrees relative to the nadir, the torque always has the same direction. The wheels then store zero point six four newton metre seconds per day. The desaturation with magnetic torquers has to remove this amount continuously.
+[grav.9 | key | M&C §3.3.6.1, p. 104, Eq. (3.155)]
+The gravity-gradient torque is three mu over R cubed, times n cross I n. It is perpendicular to the nadir vector and zero if a principal axis points to the nadir.
 
-[stable.2 | normal | -]
-One turn takes about six point three seconds. We give the Runge Kutta method a step of one second. That's about six steps for one turn, and that's really coarse. The points don't stay on the circle. Slowly, they spiral inwards. After sixty steps, the radius is down to zero point six nine.
+## lib | 8 · Motion in the gravity field
+[lib.1 | normal | M&C §3.3.6.1, p. 105]
+The attitude with zero torque can be stable or unstable. The torque tends to align the axis of the minimum moment of inertia with the nadir vector. If the minor axis points to the nadir, a small deviation produces a restoring torque. If the major axis points to the nadir, the torque increases the deviation.
+[lib.2 | normal | -]
+We simulate the pitch motion for three orbits with an initial deviation of ten degrees. With the minor axis along the vertical, the satellite oscillates between plus and minus ten degrees. If the moments of the roll axis and the nadir axis are exchanged, the satellite turns over within the first orbit.
+[lib.3 | normal | M&C §3.3.8, p. 115, Eqs. (3.183) and (3.184)]
+The oscillation is called libration. For small angles its frequency is the mean motion times the square root of three times the difference of the roll and the yaw moment, divided by the pitch moment. For our satellite the period is eighty-seven minutes. One orbit takes ninety-six minutes.
+[lib.4 | normal | M&C §3.3.8, p. 115, Eq. (3.183)]
+The two periods are close to each other, and this is a design problem. In a slightly eccentric orbit the angular velocity of the nadir direction varies once per orbit, and this variation excites the libration. The amplitude becomes large if the libration frequency is close to the mean motion.
+[lib.5 | normal | M&C §3.3.8, p. 115, Eq. (3.183)]
+With an eccentricity of only zero point zero zero one, the forced oscillation of our satellite has an amplitude of zero point five seven degrees. A design with a much smaller nadir moment has ten times less. The mass distribution should therefore keep the libration frequency away from the mean motion.
+[lib.6 | normal | M&C §3.3.6.1, p. 105]
+Passive stabilisation uses these properties. A boom with a tip mass increases the moments about roll and pitch, and the satellite follows the nadir direction without fuel and without a computer. The deployment time must be selected carefully, because the inverted attitude is stable as well. Dampers remove the remaining libration.
+[lib.7 | normal | M&C §3.3.6.1, pp. 105–106; §3.3.8, pp. 114–118]
+Rotation about the vertical isn't controlled, because the torque has no component in this direction. A momentum wheel along the pitch axis is one solution. Stability of all three axes also requires a certain order of the moments. In almost all designs the nadir moment is the smallest and the pitch moment is the largest.
+[lib.8 | key | M&C §3.3.6.1, p. 105]
+The gravity gradient aligns the axis of minimum inertia with the nadir. The satellite oscillates about this attitude with a period of the same order as the orbital period.
 
-[stable.3 | normal | -]
-What does that mean for a satellite? The wobble gets smaller, although nothing is damping it. The energy goes down, all by itself. If you don't know this, you may be very happy about the good dampers of your satellite, and in truth it's only your integrator.
-
-[stable.4 | normal | -]
-How bad it is depends on the step. With steps of half a second, one hundred and twenty steps cover the same time. And now the radius is still zero point nine nine. So the effect is always there, but it soon becomes tiny.
-
-[stable.5 | question | -]
-Now we go the other way, and take three seconds. That's only about two steps for one turn. What do you expect? Does the point spiral inwards even faster?
-
-[stable.6 | normal | Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)]
-No. It flies away. After three steps, the radius is more than three. After ten steps, it's sixty. This is called instability. In each step, the method multiplies the size by a certain factor. As long as this factor is not larger than one, nothing terrible can happen. If it's larger than one, every step makes it worse.
-
-[stable.7 | normal | -]
-You'll find this factor yourself in derivation D eight. It is a short polynomial, and it only depends on the step times the speed of the motion. With it, you can compute for any motion where the border is.
-
-[stable.8 | normal | -]
-If you know the forward Euler method from Module one, you may remember that it always spirals outwards, for every step. So the two methods lie in different directions. The simple one adds energy. Runge Kutta takes a little away, as long as the step is reasonable.
-
-[stable.9 | key | Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)]
-With a reasonable step, Runge Kutta loses a little energy. With a step that is too long, the solution explodes. That isn't physics. It's the method.
-
-## double | 5 · Measure the error without the answer
-
-[double.1 | normal | -]
-So far we have rules. But rules are no proof. Your boss asks you, how accurate is this number? And you'd like to give a number as an answer. You don't have the exact solution. What now?
-
-[double.2 | normal | Fehlberg 1969, p. 16]
-There's an old and very simple trick. You compute the same thing twice. Once with your step, and once with half of it. Then you compare the two results. This is called step doubling, or Richardson's method.
-
-[double.3 | question | -]
-You now have two results, and both of them are wrong. How can two wrong results tell you how wrong they are?
-
-[double.4 | normal | -]
-Because we know how the error behaves. The second result is much closer to the truth than the first one, and we even know how many times closer. We can't see the truth. But we can see the distance between the two results. That's the part of the error that has disappeared. And if you know which part has disappeared, you can work out which part is left.
-
-[double.5 | normal | -]
-In the lesson, you do this for a method of any order. It's a short calculation, and then you'll have a formula that gives you the error of the finer result. And if you know the error, and you know how it shrinks, then you can also compute the step you need for a given accuracy. That's better than trying one step after another.
-
-[double.6 | normal | Vallado §8.5, pp. 530–531]
-There are methods that do this all by themselves. They compute two results of different order in every step, compare them, and make the step longer or shorter. They are called embedded methods, and the best known one is Runge Kutta Fehlberg. Many programs use something like it.
-
-[double.7 | normal | Vallado §8.5.1, p. 536]
-In this course, we stay with a fixed step. It's easier to understand, it's fast, and an on-board computer likes to do the same amount of work every time. But it means that you have to do the check yourself.
-
-[double.8 | key | Fehlberg 1969, p. 16]
-Don't guess the step. Compute twice, with the full step and with half the step, and use the difference to estimate the error.
-
-## health | 6 · A free health check
-
-[health.1 | normal | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)]
-There's one more check, and it costs nothing at all. In lesson two, we met two quantities that stay constant, as long as there's no torque. The energy, and the angular momentum in the inertial frame. In reality, they don't change. In your simulation, they do, a little. And everything that changes there is an error.
-
-[health.2 | normal | M&C §3.3.2, p. 83, Eq. (3.79b)]
-So you let the simulator run without a torque. At every step, you compute H in the body, and take it to the inertial frame with the attitude. Then you look at how far it has moved away from the beginning. We call this the drift. You divide by the length of H, so that you get a number without a unit.
-
-[health.3 | normal | -]
-I've done this with the satellite from the first chapter, for two minutes. With a step of zero point four seconds, the drift is about five parts in a million. That sounds very good. But one number alone doesn't tell you much. So we cut the step in half.
-
-[health.4 | question | Vallado §8.5, p. 529]
-What do you expect for the drift, if everything is right?
-
-[health.5 | normal | -]
-About sixteen times less. And that's what comes out. From four point eight parts in a million, it falls to zero point three. We cut the step in half again, and it falls to zero point zero one nine. Both times, the factor is sixteen, almost exactly. Now you can believe that your program does what it should.
-
-[health.6 | normal | -]
-Now I put a mistake into the program. A tiny torque that shouldn't be there. Half a millionth of a newton metre. In a real program, that could be a wrong sign somewhere, or an inertia matrix in the wrong frame. We do the same three runs again.
-
-[health.7 | normal | -]
-Six point one. Four point four. Four point three. The first number looks quite harmless. It's almost the same as before. But then the drift stops falling. You make the steps shorter and shorter, and it doesn't help. That's the sign. The error doesn't come from the step. It comes from the model.
-
-[health.8 | normal | -]
-So the size of the drift isn't the interesting part. The interesting part is how it changes. Engineers draw it in a diagram, the step to the right and the drift upwards, both on a logarithmic scale. Then order four is a straight line with a slope of four. And a mistake in the model is a line that bends and becomes flat.
-
-[health.9 | normal | -]
-And remember lesson two. A wrong sign in the cross product keeps the energy constant, and the length of H too. So don't be content with the energy. Look at the whole arrow in the inertial frame. In the lesson, there's a question about what the arrow sees, and the energy doesn't.
-
-[health.10 | key | M&C §3.3.1, p. 79, Eq. (3.58); Vallado §8.5, p. 529]
-Without a torque, H has to stand still in the inertial frame. With half the step, its drift has to fall by about sixteen. If it doesn't fall, look for a mistake in the model.
-
-## gravity | 7 · Gravity pulls unevenly
-
-[gravity.1 | normal | -]
-Now our simulator works, and we give it its first real torque. It comes from gravity. And maybe that surprises you. Satellites are in free fall. Gravity pulls on every part. So why should it turn anything?
-
-[gravity.2 | normal | M&C §3.3.6.1, pp. 103–104, Eq. (3.153)]
-Because it doesn't pull on every part with the same strength. Gravity gets weaker with distance. The side of the satellite that's closer to the Earth is pulled a little more strongly than the far side. The difference is tiny, but it's always there.
-
-[gravity.3 | normal | -]
-How small is it? Take a boom with a mass of five kilograms at its end, five metres below the center of the satellite, at an altitude of five hundred kilometres. The extra force on this mass is about sixty millionths of a newton. That is what six milligrams weigh on the ground. A few grains of sand.
-
-[gravity.4 | normal | -]
-Now picture two such masses, at both ends of a long rod. If the rod points straight down, the lower mass is pulled a bit more. But the pull is along the rod, so it doesn't turn anything. If the rod is horizontal, both masses are at the same distance from the Earth. Nothing turns either.
-
-[gravity.5 | question | -]
-And if the rod is tilted, halfway between the two?
-
-[gravity.6 | normal | M&C §3.3.6.1, pp. 103–105]
-Then the lower mass is pulled more strongly, and it wants to go down. The upper mass is pulled less, so compared with the center, it wants to go up. Together, they turn the rod until it stands upright. So gravity acts like a very weak hand that wants to put every long body on its end.
-
-[gravity.7 | normal | M&C §3.3.6.1, p. 104, Eq. (3.155)]
-For any body, you add this up over all the pieces of mass. And something nice happens. All the details of the shape disappear, and only the inertia matrix is left. The torque is three times mu, divided by the radius cubed. And that is multiplied by n cross the inertia times n.
-
-[gravity.8 | normal | M&C §3.3.6.1, p. 104, Eq. (3.155); Vallado §1.3.5, p. 31]
-Let's go through it slowly. Mu is a constant that says how strongly the Earth pulls. The radius is the distance from the center of the Earth, not the altitude. And n is an arrow of length one, that points down to the Earth. This direction is called nadir. And please note, n has to be written in the axes of the body. This is where the attitude comes in.
-
-[gravity.9 | normal | -]
-You've seen this pattern before. In Euler's equations, we had omega cross the inertia times omega. Here, it's n cross the inertia times n. So you can use what you know. The cross product disappears when the two arrows are parallel. And that happens when n lies along a principal axis.
-
-[gravity.10 | key | M&C §3.3.6.1, pp. 103–104, Eq. (3.155)]
-Gravity pulls more strongly on the near side than on the far side, and that makes a torque. It depends on the inertia matrix, on the direction to the Earth, and on the distance cubed.
-
-## rest | 8 · Where the satellite comes to rest
-
-[rest.1 | normal | -]
-Now let's compute it for a real shape. The satellite has the moments one hundred and forty, one hundred and sixty, and forty. So axis three is the easy one, the long axis. It flies at five hundred kilometres, and its long axis is tilted by twenty degrees away from the direction to the Earth.
-
-[rest.2 | normal | Vallado §1.3.5, p. 31]
-First, the factor in front. For the altitude, we add the radius of the Earth, and that gives six thousand eight hundred and seventy eight kilometres. Then three mu divided by the radius cubed is three point seven millionths. The unit is one over second squared.
-
-[rest.3 | normal | -]
-Next, the arrow n in the body. It has minus zero point three four along axis one, and zero point nine four along axis three. We multiply by the inertia, we take the cross product, and we multiply by the factor. The result points along axis two, and only there. It's one hundred and eighteen millionths of a newton metre.
-
-[rest.4 | normal | -]
-And the sign tells us the direction. It turns the long axis back towards the Earth. So if the tilt gets larger, there's a torque that brings it back. That's the marble in the bowl again.
-
-[rest.5 | normal | M&C §3.3.8, p. 115, Eqs. (3.183) and (3.184)]
-And just like a marble, it doesn't simply stop at the lowest point. It swings through, to the other side, and back again. This slow swinging is called libration. For our satellite, one swing forth and back takes sixty nine minutes. That's a pendulum with a lot of patience.
-
-[rest.6 | question | -]
-The torque is also zero if another principal axis points to the Earth, for example axis one. Could the satellite rest in that position, too?
-
-[rest.7 | normal | M&C §3.3.6.1, p. 105]
-On paper, yes. But not in reality. That's the marble on top of the ball. The smallest tilt makes it leave this position. Gravity always wants the axis with the smallest moment to point to the Earth. That's the axis along which the body is long.
-
-[rest.8 | normal | M&C §3.3.6.1, p. 105; Ch. 1, p. 8]
-Engineers use this on purpose. The satellite unfolds a long boom, with a small mass at its end. That makes two of the moments much larger, and the third one stays small. And then gravity holds the satellite upright, for free. You have to choose the right moment for unfolding the boom. Otherwise the satellite may settle upside down.
-
-[rest.9 | question | M&C §3.3.6.1, p. 104]
-There's one motion that gravity can never control. Which one? Think about the direction of the torque, compared with the arrow n.
-
-[rest.10 | normal | M&C §3.3.6.1, pp. 104–105]
-The torque is a cross product with n, so it's always at a right angle to n. It has no part along the line to the Earth. So the satellite can turn about this line as it likes, and gravity doesn't care. For this motion, you need something else, like a small wheel, or magnetic coils.
-
-[rest.11 | normal | -]
-And if you don't want this torque at all? Then it's a disturbance, and it's there on every orbit, day and night. For our satellite, it can be about two ten thousandths of a newton metre. If your wheels have to work against that for hours, it adds up. You'll need this in the project, and again when we choose the size of wheels in a later module.
-
-[rest.12 | key | M&C §3.3.6.1, pp. 104–105]
-Gravity turns the axis with the smallest moment towards the Earth, and lets it swing around this direction. About the line to the Earth itself, gravity can't do anything.
-
-## recap | Recap
-
-[recap.1 | normal | Vallado §8.5.1, p. 536]
-Let's return to the two Landsat satellites. The computer printed a wrong position, and it looked just as good as the correct one. You now know how to protect yourself against that.
-
-[recap.2 | normal | M&C §3.3.2, p. 84; Vallado §8.5, p. 529]
-Attitude and rate go into one state with seven numbers. Every stage of the method gets its own time, its own state and its own torque. The fastest motion sets the step.
-
-[recap.3 | normal | Vallado §8.5, p. 529; M&C §3.3.1, p. 79, Eq. (3.58)]
-And then you don't believe it, but you check it. You compute with half the step, and compare. You watch H in the inertial frame. Its drift should fall by about sixteen, each time you cut the step in half. If it stays, the mistake is in the model.
-
-[recap.4 | normal | M&C §3.3.6.1, pp. 103–105]
-And gravity pulls unevenly. It turns the axis with the smallest moment towards the Earth, and it makes the satellite swing like a very slow pendulum.
-
+## recap | Summary
+[recap.1 | normal | M&C §3.3.2, p. 84; Vallado §8.5, p. 529]
+We summarise the results. The quaternion and the angular velocity form one state vector. The Runge-Kutta method evaluates the derivative and the torque four times in each step, and its global error is of fourth order.
+[recap.2 | normal | Vallado §8.5.1, p. 536; Fehlberg 1969, p. 16]
+The fastest motion determines the step size. Step doubling estimates the error, and conservation tests separate numerical errors from model errors. A step that is too large can cause divergence or an artificial damping.
+[recap.3 | normal | M&C §3.3.6.1, pp. 104–105, Eq. (3.155)]
+The gravity-gradient torque depends on the inertia tensor and on the direction of the nadir. It aligns the axis of minimum inertia with the vertical, and it adds momentum if another attitude is held.
+[recap.4 | normal | -]
+In the lesson you implement the state derivative, the propagation, the drift, the error estimate, the step for a given tolerance and the gravity-gradient torque. The two paper derivations concern the first component of this torque and the factor of one Runge-Kutta step.
 [recap.5 | normal | -]
-Now it's your turn. In derivation D seven, you find the first component of the gravity torque. In D eight, you find the factor of the Runge Kutta method. Then you write the last functions of this module. And before you run the drift study in the notebook, write down the slope that you expect.
-
-[recap.6 | normal | -]
-With that, you have everything for the project of this module, a tumbling satellite that you simulate from start to end. After that comes the exam.
-
-[recap.7 | normal | -]
-In Module one, you learned to describe a motion. In Module two, you learned why it happens. But a satellite also has to be somewhere. In the next module, we leave the turning aside, and look at the path around the Earth. See you there.
+This completes the lectures of module two. In the project you combine the functions in a simulator for a tumbling satellite and verify it. Module three treats the orbit. It begins with the two-body problem, which gives the position vector that the gravity-gradient torque needs.

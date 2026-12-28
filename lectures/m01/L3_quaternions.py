@@ -1,1063 +1,712 @@
-"""m01.L3 - Quaternions: the pictures.
+"""m01.L3 Quaternions: the pictures (script: L3_quaternions.script.md)."""
 
-The words are in L3_quaternions.script.md. Each method ``p_<chapter>_<n>``
-draws one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
-computed here from the same values that the script speaks, and is asserted.
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-Examiner rule: this lecture does not show the elements of A(q) in symbols
-(derivation D4), the Taylor form of the small error quaternion (D5), either
-quaternion product written out or the place where the two products differ
-(exercise of the lesson), or the formulas of the way back from a matrix
-(graded function).
-
-Conventions (M&C): scalar part last, passive attitude matrix, product with
-A(q x p) = A(q) A(p). Sources: L3_quaternions.sources.md.
-"""
-
-from manim import *
-import numpy as np
-from scipy.spatial.transform import Rotation as _Rot
-
-from adcs_academy.lecture_anim import course_map
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_kit import *
-
-# ---------------------------------------------------------------------------- numbers
-E_BOOK = unit([1, -1, 1])
-Q_BOOK = Q(E_BOOK, 120 * D)
-A_13 = R3(90 * D) @ R1(90 * D)                                   # first about axis 1, then about axis 3
-A_31 = R1(90 * D) @ R3(90 * D)
-assert np.allclose(Q_BOOK, [.5, -.5, .5, .5]) and np.allclose(A_q(Q_BOOK), A_13)
-assert r2(np.sin(60 * D)) == 0.87 and r2(E_BOOK[0]) == 0.58
-QA, QB = Q([1, 0, 0], 90 * D), Q([0, 0, 1], 90 * D)
-assert np.allclose(np.round(QA, 2), [.71, 0, 0, .71]) and np.allclose(np.round(QB, 2), [0, 0, .71, .71])
-assert np.allclose(np.abs(then(QA, QB) @ Q_BOOK), 1) and np.allclose(A_q(then(QA, QB)), A_13)
-assert np.allclose(A_q(then(QB, QA)), A_31)                      # the other order: the book upright
-for _e, _a in (([2, 3, 6], 2.1), ([1, -4, 2], 5.0)):             # A(q) against the axis and angle form
-    assert np.allclose(A_q(Q(_e, _a)), A_ax(_e, _a)) and np.allclose(A_q(-Q(_e, _a)), A_ax(_e, _a))
-assert np.allclose(Q([0, 0, 1], TAU), [0, 0, 0, -1]) and np.allclose(Q([0, 0, 1], 2 * TAU), [0, 0, 0, 1])
-assert np.allclose(Q(-E_BOOK, 240 * D), -Q_BOOK)                 # the other way round, by 240 degrees
-Q_TEST = Q([0, 1, 0], 20 * D)
-assert np.allclose(np.round(Q_TEST, 2), [0, .17, 0, .98])
-Q_GEN = Q([2, 3, 6], 120 * D)                                    # a general example for the bar chart
-assert np.allclose(np.round(Q_GEN ** 2, 2), [.06, .14, .55, .25])
-# the shortcut near 180 degrees, from a matrix with six digits
-Q_180 = Q(E_BOOK, 179.9 * D)
-M6 = np.round(A_q(Q_180), 6)
-_q4 = np.sqrt(1 + np.trace(M6)) / 2
-_v = np.array([M6[1, 2] - M6[2, 1], M6[2, 0] - M6[0, 2], M6[0, 1] - M6[1, 0]]) / (4 * _q4)
-assert r2(np.linalg.norm(_v)) == 0.87 and r2(np.linalg.norm(Q_180[:3])) == 1.0
-_c = _Rot.from_matrix(np.linalg.svd(M6.T)[0] @ np.linalg.svd(M6.T)[2]).as_quat()
-assert min(np.abs(_c - Q_180).max(), np.abs(_c + Q_180).max()) < 1e-6
-# the error example: 30 degrees wanted, 50 degrees reached, about axis 3
-Q_REF, Q_NOW = Q([0, 0, 1], 30 * D), Q([0, 0, 1], 50 * D)
-DQ = then(_Rot.from_quat(Q_REF).inv().as_quat(), Q_NOW)
-assert np.allclose(DQ, Q([0, 0, 1], 20 * D)) and np.allclose(A_q(DQ), A_q(Q_NOW) @ A_q(Q_REF).T)
-assert np.allclose(np.round(DQ, 2), [0, 0, .17, .98]) and r2(2 * DQ[2]) == 0.35 and round(np.degrees(2 * DQ[2])) == 20
-assert round(np.degrees(2 * np.arccos(DQ[3]))) == 20 and round(np.degrees(2 * np.arccos(-DQ[3]))) == 340
+D = DEGREES
+AS = D / 3600
 
 
-def _settle(a, sign=False, kp=1.0, kd=2.0, dt=0.01):
-    """One axis, unit inertia, torque of M&C Eq. (7.7) or (7.12): the angle (degrees) at which it stops."""
-    a, w = a * D, 0.0
-    for _ in range(4000):
-        s = np.sign(np.cos(a / 2)) if sign else 1.0
-        w += dt * (-kp * s * np.sin(a / 2) - kd * w)
-        a += dt * w
-    return round(np.degrees(a))
+def quat(e, deg):
+    e = np.array(e, float) / np.linalg.norm(e)
+    return np.append(e * np.sin(deg * D / 2), np.cos(deg * D / 2))
 
 
-# with the opposite sign, the controller goes from the half angle 190 degrees to 360 degrees: 340 degrees of turn
-assert _settle(20) == 0 and _settle(380) == 720 and _settle(380, sign=True) == 360
+def mat(q):                                                                                 # M&C Eq. (2.125), first form
+    v, s = q[:3], q[3]
+    return (s * s - v @ v) * np.eye(3) - 2 * s * cross_m(v) + 2 * np.outer(v, v)
 
 
+def cross_m(v):
+    return np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
 
-class Lecture(AttitudePictures, ScriptedLecture):
+
+def mul(q, p):                                                                              # M&C Eq. (2.82a)
+    return np.append(q[3] * p[:3] + p[3] * q[:3] - np.cross(q[:3], p[:3]), q[3] * p[3] - q[:3] @ p[:3])
 
 
-    # ============================================================ opening
-    def sky(self, n=34, seed=5, x=(-6.4, 6.4), y=(-2.9, 2.7)):
-        rng = np.random.default_rng(seed)
-        return VGroup(*[Dot([rng.uniform(*x), rng.uniform(*y), 0], radius=rng.uniform(.015, .04), color=GREY_A) for _ in range(n)])
+def inv(q):
+    return np.append(-q[:3], q[3])
 
+
+def between(q, p):
+    """Angle between two attitudes, deg."""
+    d = mul(q, inv(p) / (p @ p)) / np.linalg.norm(q) * np.linalg.norm(p)
+    return np.degrees(2 * np.arctan2(np.linalg.norm(d[:3]), abs(d[3])))
+
+
+Q0 = mul(mul(quat([1, 0, 0], 30), quat([0, 1, 0], 10)), quat([0, 0, 1], 4))                  # roll 30, pitch 10, yaw 4 deg (lecture 1.2)
+assert np.allclose(np.round(Q0, 3), [0.255, 0.093, 0.011, 0.962]) and round(np.degrees(2 * np.arccos(Q0[3])), 1) == 31.5
+assert np.allclose(mat(Q0), R1(30 * D) @ R2(10 * D) @ R3(4 * D)) and round(2 * Q0[3], 1) == 1.9
+CAM, YAW = quat([1, 0, 0], 20), quat([0, 0, 1], 40)                                          # section 5
+RIGHT_Q, WRONG_Q = mul(CAM, YAW), mul(YAW, CAM)
+assert np.allclose(mat(RIGHT_Q), R1(20 * D) @ R3(40 * D)) and round(between(RIGHT_Q, WRONG_Q), 1) == 13.6
+assert np.sum(~np.isclose(RIGHT_Q, WRONG_Q)) == 1
+BORE = np.degrees(np.arccos(np.clip(mat(RIGHT_Q)[2] @ mat(WRONG_Q)[2], -1, 1)))
+QV = r"\mathbf q_v"
+
+
+def shortcut(M):
+    """Quaternion from a matrix, always starting with the scalar part (section 4)."""
+    s = np.sqrt(max(0, 1 + np.trace(M))) / 2
+    return np.append(np.array([M[1, 2] - M[2, 1], M[2, 0] - M[0, 2], M[0, 1] - M[1, 0]]) / (4 * s), s)
+
+
+def largest(M):
+    K = np.eye(4)
+    K[:3, :3] += M + M.T - np.trace(M) * np.eye(3)
+    K[3, 3] += np.trace(M)
+    K[:3, 3] = K[3, :3] = [M[1, 2] - M[2, 1], M[2, 0] - M[0, 2], M[0, 1] - M[1, 0]]
+    r = K[np.argmax(np.diag(K))]
+    return r / np.linalg.norm(r)
+
+
+QT = quat([2, -1, 2], 179.9)
+M6 = np.round(mat(QT), 6)
+QS, QB = shortcut(M6), largest(M6)
+assert round(np.linalg.norm(QS), 2) == 0.87 and round(between(QS, QT) * 3600) == 126 and round(between(QB, QT) * 3600, 2) == 0.15
+
+
+def axis_sim(x0, sign, kp=0.2, kd=2.0, J=10.0, T=250, dt=0.02):
+    """One axis with the law of section 6. Returns time, angle and rate in s, deg and deg/s."""
+    x, w, out = x0 * D, 0.0, [(0, x0, 0)]
+    for k in range(int(T / dt)):
+        s = np.sign(np.cos(x / 2)) if sign else 1.0
+        w += (-kp * s * np.sin(x / 2) - kd * w) / J * dt
+        x += w * dt
+        out.append(((k + 1) * dt, x / D, w / D))
+    return np.array(out).T
+
+
+def qcol(q, d=3, name=None, size=EQS, color=INK):
+    return matrix(np.array(q).reshape(4, 1), size, d=d, name=name, dy=0.5, colors=[color] * 4 if color != INK else None, by="row") if color != INK else matrix(
+        np.array(q).reshape(4, 1), size, d=d, name=name, dy=0.5)
+
+
+class Lecture(ProLecture):
+
+    # -- introduction ---------------------------------------------------------------------------------
     def p_open_1(self, t):
-        v = View(-50, 20).at((-3.6, -0.4), 1.7)
-        q = ValueTracker(0)
-        getR = lambda: A_ax([0.2, 0.3, 1], q.get_value()) @ R3(0.4)  # noqa: E731
-        sc = spacecraft(v, getR, 1.2)
-        sky = self.sky(x=(-0.6, 6.4))
-        self.show([FadeIn(sky), FadeIn(sc)])
-        self.add(sc)
-        n = txt("Magsat, 1979", 40, weight="BOLD").move_to([-3.6, 2.3, 0])
-        t.at("a satellite called Magsat", FadeIn(n), q.animate(rate_func=linear).set_value(0.3), rt=1.6)
-        T = [np.array(p) for p in ([1.2, 1.9, 0], [3.6, 0.9, 0], [5.4, 2.2, 0], [2.4, -1.4, 0], [5.6, -0.9, 0])]
-        st = VGroup(*[Star(outer_radius=0.24, color=VEC, fill_color=VEC, fill_opacity=1).move_to(p) for p in T])
-        t.at("again and again", FadeIn(st), q.animate(rate_func=linear).set_value(0.55), rt=1.4)
-        l = VGroup(*[DashedLine([-3.0, -0.3, 0], p, color=VEC, stroke_width=4) for p in T])
-        t.at("from many measurements", LaggedStart(*[Create(x) for x in l], lag_ratio=0.25), rt=1.8)
-        t.at("do it fast", FadeIn(txt("which attitude? fast!", 36, VEC).move_to([2.6, -2.6, 0])))
-        self.stop(sc)
-
-    def _cabinet(self):
-        g = VGroup()
-        for x in (-0.95, 0, 0.95):
-            g.add(Rectangle(width=0.85, height=2.4, color=GREY_B, fill_color=GREY_E, fill_opacity=1, stroke_width=4).move_to([x, 0, 0]))
-            g.add(*[Circle(0.24, color=GREY_B, stroke_width=4).move_to([x, y, 0]) for y in (0.7, 0.05)])
-            g.add(*[Line([x - .25, y, 0], [x + .25, y, 0], color=GREEN, stroke_width=4) for y in (-0.5, -0.75)])
-        return g
+        v = View(-30, 20).at((3.7, -0.2), 1.9)
+        head = VGroup(label("Module 1   Attitude representations   |   Lecture 3", CYAN, 25), label("Quaternions", INK, 46, weight="BOLD")
+                      ).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.75, 0], aligned_edge=LEFT)
+        rows = [bullet(s)(6.4) for s in ("Star tracker outputs", "Attitude filters", "Controllers", "Simulation tools")]
+        VGroup(*rows).arrange(DOWN, buff=0.24, aligned_edge=LEFT).next_to(head, DOWN, buff=0.6, aligned_edge=LEFT)
+        self.show([head, satellite(v, lambda: mat(Q0), live=False)])
+        t.at("star tracker outputs", rows[0])
+        t.at("attitude filters", rows[1])
+        t.at("in controllers", rows[2])
+        t.at("simulation tools", rows[3])
 
     def p_open_2(self, t):
-        cab = self._cabinet().move_to([-3.6, 0.5, 0])
-        self.show([FadeIn(cab), FadeIn(txt("a good method", TX).move_to([-3.6, 2.3, 0]))])
-        t.at("not practical for most", FadeIn(txt("too slow for most missions", TX, RED).move_to([-3.6, -1.5, 0])))
-        v = View(-50, 20).at((3.5, 0.4), 1.25)
-        sc = spacecraft(v, lambda: R3(0.4), 1.2, live=False)
-        chip = VGroup(Square(0.8, color=GREEN, fill_color="#123a22", fill_opacity=1, stroke_width=4),
-                      *[Line([s * .4, y, 0], [s * .6, y, 0], color=GREEN, stroke_width=4) for s in (-1, 1) for y in (-.2, 0, .2)])
-        chip.move_to([5.4, -0.9, 0])
-        t.at("Malcolm Shuster developed", FadeIn(txt("a faster method", TX).move_to([3.5, 2.3, 0])), FadeIn(sc))
-        t.at("suited to computers on board", FadeIn(chip, scale=1.4), FadeIn(txt("runs on board", TX, GREEN).move_to([3.5, -1.9, 0])))
-        t.at("still the most widely", FadeIn(txt("still the most widely used", TX, VEC).move_to([3.5, -2.7, 0])))
+        tab = Table(["Representation", "Numbers", "Constraints", "Singular points"], [["Attitude matrix", "9", "6", "none"], ["Euler angles", "3", "0", "yes"], ["Quaternion", "4", "1", "none"]],
+                    size=28, dy=0.95, width=12.6, colors={2: AMBER}).move_to([-6.3, 1.8, 0], aligned_edge=UP + LEFT)
+        self.show([tab.head])
+        t.at("nine elements", tab.r[0])
+        t.at("Euler angles need", tab.r[1])
+        t.at("The quaternion uses", tab.r[2])
 
     def p_open_3(self, t):
-        w = txt("QUEST", 72, VEC, weight="BOLD").move_to([0, 1.9, 0])
-        self.show([FadeIn(w, scale=1.2)])
-        l = txt("QUaternion ESTimator", 44).move_to([0, 0.9, 0])
-        l[:2].set_color(VEC), l[10:13].set_color(VEC)
-        t.at("short for quaternion estimator", FadeIn(l))
-        G = Grid([[r"\cdot"] * 3] * 3, size=60, dx=0.6, dy=0.5).move_to([-3.6, -0.9, 0])
-        y = VGroup(*[tex(s, size=72, color=c) for s, c in ((r"\psi", C3), (r"\theta", C2), (r"\varphi", C1))]).arrange(RIGHT, buff=0.5).move_to([3.6, -0.9, 0])
-        t.at("there is no matrix", FadeIn(G), Create(strike(G)))
-        t.at("there are no yaw", FadeIn(y), Create(strike(y)))
-        q = VGroup(*[tex(f"q_{k}", size=88, color=CS if k == 4 else VEC) for k in range(1, 5)]).arrange(RIGHT, buff=0.9).move_to([0, -2.5, 0])
-        t.at("There is a quaternion", LaggedStart(*[FadeIn(m, scale=1.4) for m in q], lag_ratio=0.25), rt=1.4)
+        g = self.ledger((-5.8, 5.8, -2.6, 2.1), callout(MathTex(r"q \ \text{ and } -q \ \text{ describe the same attitude}", font_size=EQ, color=INK), AMBER, head="Sign"),
+                        callout(MathTex(r"q \otimes p \ \text{ or } \ q \odot p", font_size=EQ, color=INK), AMBER, head="Product definition"),
+                        callout("Consequences in interfaces and control laws", ERR, 28), gap=0.5)
+        self.show([])
+        t.at("two quaternions with", g[0])
+        t.at("two different definitions", g[1])
+        t.at("have consequences", g[2])
 
     def p_open_4(self, t):
-        box = RoundedRectangle(width=6.0, height=2.6, corner_radius=0.2, color=GREY_B, fill_color="#16263d", fill_opacity=1, stroke_width=4).move_to([-3.4, 0.5, 0])
-        code = column(txt("q = library.magic(A)", 34, GREEN), txt("# never touch this", TX, GREY_B), buff=0.4).move_to(box)
-        qm = txt("?", 110, RED, weight="BOLD").move_to([-3.4, -2.0, 0])
-        self.show([FadeIn(box), FadeIn(code)])
-        t.at("never quite know", FadeIn(qm, scale=1.5))
-        v = View(25, 22).at((3.5, -0.5), 1.8)
-        e = unit([0.5, 0.3, 1.0])
-        a = ValueTracker(0)
-        N = frame3(v, lambda: np.eye(3), [None] * 3, [GREYN] * 3, live=False, sw=6)
-        B = frame3(v, lambda: A_ax(e, a.get_value()), [None] * 3, AXES)
-        ev = Vec3(v, lambda: 1.35 * e, VEC, r"\mathbf e", sw=9, tip=0.3, live=False)
-        t.at("the most important idea", FadeIn(N), FadeIn(B), FadeIn(ev))
-        self.add(B)
-        t.at("at the end of lesson one", a.animate.set_value(1.6), FadeIn(txt("one turn, one axis", TX, VEC).move_to([3.5, 2.4, 0])), rt=2.4)
-        self.stop(B)
+        L, R = self.split(0.5, 0.7)
+        a = self.ledger((L[0], L[1], -2.6, 1.9), label("From lectures 1.1 and 1.2", CYAN, 27, weight="BOLD"), bullet("Axis angle form of the matrix"), bullet("First rotation on the right"), bullet("Passive convention"))
+        b = self.ledger((R[0], R[1], -2.6, 1.9), label("Next lecture", CYAN, 27, weight="BOLD"), bullet("1.4  Attitude kinematics and integration"))
+        self.show([a[0]])
+        t.at("the axis angle form", a[1])
+        t.at("the composition rule", a[2])
+        t.at("the passive convention", a[3])
+        t.at("Kinematics", *b)
 
     def p_open_5(self, t):
-        m = course_map(self.lecture_id)
-        self.mark_small(m)
-        m.scale_to_fit_height(min(m.height, 5.5)).move_to([0, -0.15, 0])
-        self.show([FadeIn(m)])
-        les = m[2]
-        t.at("In lesson one", Indicate(les[0], color=YELLOW, scale_factor=1.1))
-        t.at("one single turn", Indicate(les[0], color=YELLOW, scale_factor=1.05))
-        t.at("In lesson two", Indicate(les[1], color=YELLOW, scale_factor=1.1))
-        t.go("but at one pitch angle")
-        y = VGroup(*[tex(s, size=100, color=c) for s, c in ((r"\psi", C3), (r"\theta", C2), (r"\varphi", C1))]).arrange(RIGHT, buff=1.2).move_to([0, 0.9, 0])
-        self.show([FadeIn(y), FadeIn(txt("pitch 90°: gimbal lock", 36, RED).move_to([0, -0.7, 0]))])
-        t.at("no set of three numbers", Create(strike(y)), FadeIn(txt("every set of 3 numbers has a bad point", 36).move_to([0, -1.9, 0])))
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("We define", "derive the attitude matrix", "the two signs", "extract the quaternion", "compare the product", "the attitude error", "the implementation"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        g = VGroup(*[VGroup(txt(n, 90, c, weight="BOLD"), txt(s, TX, GREY_B)).arrange(DOWN, buff=0.4) for n, c, s in
-                     (("3", RED, "not enough"), ("4", VEC, "today"), ("9", GREY_B, "more than we need"))])
-        for m, x in zip(g, (-4.4, 0, 4.4)):
-            m.move_to([x, 0.6, 0])
-        self.show([FadeIn(g[0])], rt=0.6)
-        t.at("nine are far more", FadeIn(g[2]))
-        t.at("Today we take four", FadeIn(g[1], scale=1.4))
-        t.at("in lesson four", FadeIn(txt("next lesson: how they change with time", TX, GREY_B).move_to([0, -2.2, 0])))
-
-    def p_open_7(self, t):
-        self.goals(t, ("write down the quaternion of a turn", "go from quaternion to matrix, and back", "combine two turns, without the trap",
-                       "compute how far off the spacecraft is"),
-                   ("Write down the quaternion", "Get from a quaternion", "Combine two turns", "And compute how far"), "After this lecture you can")
-
-    # ============================================================ 1 one turn, four numbers
-    def p_half_1(self, t):
-        self.k = [ValueTracker(0) for _ in range(3)]              # first turn, second turn, single turn
-        getR = lambda: (A_ax(E_BOOK, self.k[2].get_value() * 120 * D) if self.k[2].get_value() > 0  # noqa: E731
-                        else R3(self.k[1].get_value() * 90 * D) @ R1(self.k[0].get_value() * 90 * D))
-        v, b, ax = self.book_pic(getR)
-        self.bk = (v, b, ax)
-        s = column(txt("90° about axis 1", TX), txt("90° about axis 3", TX), buff=0.35).move_to([RX, 1.9, 0])
-        s[0][-5:].set_color(C1), s[1][-5:].set_color(C3)
-        self.show([FadeIn(b), FadeIn(ax)])
-        self.add(b, ax)
-        t.at("ninety degrees about axis one", self.k[0].animate.set_value(1), FadeIn(s[0]), rt=1.5)
-        t.at("ninety degrees about axis three", self.k[1].animate.set_value(1), FadeIn(s[1]), rt=1.5)
-        t.at("a single turn", self.k[0].animate.set_value(0), self.k[1].animate.set_value(0), rt=0.7)
-        ev = DashedLine(v.p(-1.9 * E_BOOK), v.p(2.1 * E_BOOK), color=VEC, stroke_width=6).set_z_index(5)
-        le = tex(r"\mathbf e", color=VEC, size=56).next_to(v.p(2.1 * E_BOOK), UR, buff=0.08).set_z_index(5)
-        f = tex(r"\mathbf e = \tfrac{1}{\sqrt 3}\,(1,\,-1,\,1)", size=56, color=VEC).move_to([RX, 0.0, 0])
-        g = tex(r"\varphi = 120^\circ", size=56).move_to([RX, -1.1, 0])
-        t.at("The axis was one", Create(ev), FadeIn(le), FadeIn(f))
-        t.at("The angle was", FadeIn(g), self.k[2].animate.set_value(1), rt=1.8)
-        self.stop(b, ax)
-        self.ev = VGroup(ev, le)
-
-    def p_half_2(self, t):
-        _, b, ax = self.bk
-        a = VGroup(txt("axis", 38, VEC), txt("3 numbers", TX, GREY_B)).arrange(DOWN, buff=0.3).move_to([2.0, 1.0, 0])
-        c = VGroup(txt("angle", 38, CS), txt("1 number", TX, GREY_B)).arrange(DOWN, buff=0.3).move_to([5.0, 1.0, 0])
-        self.show([], keep=[b, ax, self.ev], rt=0.4)
-        t.at("You need the axis", FadeIn(a))
-        t.at("and you need the angle", FadeIn(c))
-        t.at("four numbers would be", FadeIn(txt("3 + 1 = 4", 60).move_to([RX, -1.0, 0]), scale=1.2))
-
-    def p_half_3(self, t):
-        self.qd = f = self.q_def(84, (0, 0.3, 0))
-        self.show([FadeIn(txt("take half of the angle", 36).move_to([0, 2.3, 0]))], rt=0.6)
-        t.at("Take half of the angle", FadeIn(f[0]), FadeIn(f[1]), FadeIn(f[2][2]), FadeIn(f[3][1]))
-        t.at("The first three numbers", FadeIn(f[2][0], scale=1.4))
-        t.at("multiplied by the sine", FadeIn(f[2][1]))
-        t.at("is the cosine", FadeIn(f[3][0], scale=1.3))
-        l = VGroup(txt("3 numbers", TX, VEC).next_to(f[1], RIGHT, buff=0.6).set_y(f[2].get_y()),
-                   txt("1 number", TX, CS).next_to(f[1], RIGHT, buff=0.6).set_y(f[3].get_y()))
-        t.at("Axis times sine", FadeIn(l[0]), Indicate(f[2], color=VEC))
-        t.at("and then the cosine", FadeIn(l[1]), Indicate(f[3], color=CS))
-
-    def p_half_4(self, t):
-        f = self.q_def(60, (-3.9, 0.2, 0))
-        self.show([FadeIn(f)], rt=0.8)
-        X = 3.2
-        l = [tex(GH, r"= 60^\circ", size=60).move_to([X, 2.0, 0]), tex(r"\sin 60^\circ = 0.87", size=56, color=VEC).move_to([X, 0.9, 0]),
-             tex(r"0.58 \times 0.87 = 0.50", size=56, color=VEC).move_to([X, -0.3, 0]), tex(r"\cos 60^\circ = 0.50", size=56, color=CS).move_to([X, -1.9, 0])]
-        assert r2(E_BOOK[0] * np.sin(60 * D)) == 0.5
-        t.at("half of it is sixty", FadeIn(l[0]))
-        t.at("The sine of sixty", FadeIn(l[1]))
-        t.at("Each entry of the axis", FadeIn(l[2][0][:4]))
-        t.at("if you multiply the two", FadeIn(l[2][0][4:]))
-        t.at("The cosine of sixty", FadeIn(l[3]))
-
-    def p_half_5(self, t):
-        v, b, ax = self.book_pic(lambda: A_13, live=False)
-        q = qcol([r"\tfrac12", r"-\tfrac12", r"\tfrac12", r"\tfrac12"], size=64)
-        g = VGroup(tex("q =", size=72), q).arrange(RIGHT, buff=0.3).move_to([RX, 0.3, 0])
-        self.show([FadeIn(b), FadeIn(ax), FadeIn(g[0]), FadeIn(q.br)])
-        for k, w in enumerate(("one half", "minus one half")):
-            t.at(w, FadeIn(q.e[k][0], scale=1.4), rt=0.5)
-        t.do(FadeIn(q.e[2][0], scale=1.4), rt=0.5)
-        t.do(FadeIn(q.e[3][0], scale=1.4), rt=0.5)
-        t.at("Two turns of ninety", Indicate(b, color=WHITE, scale_factor=1.05))
-        t.at("fits into four numbers", Circumscribe(q, color=GREEN, stroke_width=5), rt=1.2)
-        self.hb = (v, b, ax, g, q)
-
-    def p_half_6(self, t):
-        v, b, ax, g, q = self.hb
-        ev = Vec3(v, lambda: 1.45 * E_BOOK, VEC, None, sw=11, tip=0.34, live=False)
-        self.show([g.animate.shift(1.0 * LEFT)], keep=[b, ax, g], rt=0.5)
-        br = Brace(VGroup(*[q.e[k][0] for k in range(3)]), RIGHT, buff=0.45, color=VEC)
-        n1 = column(txt("vector", TX, VEC), txt("part", TX, VEC), buff=0.12).next_to(br, RIGHT, buff=0.15)
-        t.at("called the vector part", FadeIn(br), FadeIn(n1))
-        t.at("That arrow lies along", GrowArrow(ev.arrow))
-        n2 = VGroup(txt("scalar part", TX, CS), tex("q_4", size=52, color=CS)).arrange(DOWN, buff=0.15)
-        n2.next_to(q.br, RIGHT, buff=0.35).align_to(q.br, DOWN)
-        t.at("the scalar part", FadeIn(n2[0]))
-        t.at("as q four", FadeIn(n2[1]))
-
-    def p_half_7(self, t):
-        f = self.q_def(84, (0, -0.4, 0))
-        self.show([FadeIn(f)], rt=0.8)
-        h = [SurroundingRectangle(m, color=RED, stroke_width=5, buff=0.1) for m in (f[2][2], f[3][1])]
-        t.at("Why on earth", *[Create(x) for x in h], FadeIn(txt("why half?", 46, RED, weight="BOLD").move_to([0, 2.1, 0])))
-        t.at("not the whole one", *[Indicate(m, color=RED, scale_factor=1.3) for m in (f[2][2], f[3][1])])
-
-    def p_half_8(self, t):
-        a, b = [VGroup(RoundedRectangle(width=2.2, height=1.6, corner_radius=0.2, color=VEC, stroke_width=5), tex(GH, size=88)) for _ in range(2)]
-        a.move_to([-4.6, 0.6, 0]), b.move_to([-1.0, 0.6, 0])
-        x = tex(r"\times", size=80).move_to([-2.8, 0.6, 0])
-        self.show([FadeIn(a), FadeIn(txt("one number", TX, GREY_B).move_to([-4.6, 1.72, 0]))])
-        t.at("multiply two of its numbers", FadeIn(x), FadeIn(b), FadeIn(txt("another one", TX, GREY_B).move_to([-1.0, 1.72, 0])))
-        e = VGroup(tex("=", size=80), VGroup(RoundedRectangle(width=2.6, height=1.6, corner_radius=0.2, color=GREEN, stroke_width=5), tex(r"\varphi", size=96)))
-        e[0].move_to([1.1, 0.6, 0]), e[1].move_to([3.6, 0.6, 0])
-        t.at("every entry of the matrix", FadeIn(e[0]), FadeIn(txt("the matrix", TX, GREY_B).next_to(e[1], UP, buff=0.25)))
-        t.at("make the whole angle", FadeIn(e[1], scale=1.3))
-        t.at("twice the turn", FadeIn(txt("with the whole angle in q: twice the turn", TX, RED).move_to([0, -1.9, 0])))
-
-    def p_half_9(self, t):
-        f = self.q_def(84, (0, 0.1, 0))
-        self.show([FadeIn(f[:2]), FadeIn(f[2][2]), FadeIn(f[3][1])])
-        t.at("axis times the sine", FadeIn(f[2][:2], scale=1.2))
-        t.at("the last one is", FadeIn(f[3][0], scale=1.2))
-
-    # ============================================================ 2 how to read a quaternion
-    def _bars2(self, a):
-        """The sizes of the two parts as bars that follow the angle."""
-        def make():
-            h = a.get_value() * D / 2
-            g = VGroup()
-            for x, s, c, n in ((0.6, abs(np.sin(h)), VEC, "vector part"), (2.9, np.cos(h), CS, "scalar part")):
-                b = Rectangle(width=0.9, height=max(0.02, 3.2 * abs(s)), color=c, fill_color=c, fill_opacity=0.85, stroke_width=2)
-                g.add(b.move_to([x, -1.9, 0], aligned_edge=DOWN), txt(n, 30, c).move_to([x, -2.35, 0]))
-            return g
-        return always_redraw(make)
-
-    def p_read_1(self, t):
-        self.a = a = ValueTracker(0)
-        v, N, B, sc = self.spin_pic(a)
-        self.sp = [N, sc, B]
-        self.show([FadeIn(N), FadeIn(sc), FadeIn(B)])
-        self.add(sc, B)
-        tr = turn_arrow(v, [0, 0, 1], radius=0.3, height=1.05)
-        t.at("about the vertical axis", FadeIn(tr))
-        self.dg = self.live_deg(a, (-4.4, -2.75, 0))
-        t.at("an angle of zero", FadeIn(self.dg))
-        self.tr = tr
-        self.add(self.dg)
-
-    def p_read_2(self, t):
-        a = self.a
-        self.br, self.qc = self._bars2(a), self.live_q(a, (5.5, 0.1, 0))
-        self.show([FadeIn(self.br)], keep=[*self.sp, self.tr, self.dg], rt=0.8)
-        self.add(*self.sp, self.dg, self.br)
-        t.at("the quaternion is zero", FadeIn(self.qc))
-        self.add(self.qc)
-        n = txt("identity: nothing has turned", TX, GREEN).move_to([3.0, 2.4, 0])
-        t.at("the identity quaternion", FadeIn(n))
-        self.idn = n
-
-    def _turn_to(self, t, cue, deg, rt=2.0):
-        keep = [*self.sp, self.tr, self.dg, self.br, self.qc]
-        self.show([], keep=keep, rt=0.4)
-        for m in (self.sp[1], self.sp[2], self.dg, self.br, self.qc):
-            self.add(m)
-        t.at(cue, self.a.animate.set_value(deg), rt=rt)
-
-    def p_read_3(self, t):
-        self._turn_to(t, "turn to ninety", 90)
-        s = tex(r"\tfrac{90^\circ}{2} = 45^\circ", size=52).move_to([1.8, 2.3, 0])
-        t.at("Half of that", FadeIn(s))
-        t.at("So we get", Indicate(self.qc, color=WHITE, scale_factor=1.12))
-
-    def p_read_4(self, t):
-        self._turn_to(t, "one hundred and eighty", 180)
-        s = tex(r"\tfrac{180^\circ}{2} = 90^\circ", size=52).move_to([1.8, 2.3, 0])
-        t.at("Half of it", FadeIn(s))
-        t.at("The quaternion is", Indicate(self.qc, color=WHITE, scale_factor=1.12))
-        w = tex("q_4 = 0", size=60, color=RED).move_to([2.9, -1.3, 0])
-        t.at("has disappeared", FadeIn(w))
-        t.at("remember this case", Indicate(w, color=RED, scale_factor=1.3))
-
-    def p_read_5(self, t):
-        self._turn_to(t, "two pointers", 0, 1.6)
-        t.at("from zero to half", self.a.animate(rate_func=linear).set_value(180), rt=3.4)
-        t.at("A quaternion with a last", self.a.animate.set_value(15), rt=1.6)
-        t.at("a small turn", FadeIn(txt("last number near 1: a small turn", TX, CS).move_to([2.6, 2.4, 0])))
-
-    def _duo(self, start=0, at=(0.7, -0.4, 0)):
-        self.a = a = ValueTracker(start)
-        v, N, B, sc = self.spin_pic(a)
-        o, R, base = self.circle_q(at, 1.65)
-        P = always_redraw(lambda: self.point(o, R, a.get_value() / 2))
-        dg = self.live_deg(a, (-4.4, -2.75, 0))
-        self.du = dict(N=N, sc=sc, B=B, base=base, P=P, dg=dg, o=o, R=R)
-        return [N, sc, B, base, P, dg]
-
-    def _keep_duo(self, *more, rt=0.4):
-        d = self.du
-        k = [d[x] for x in ("N", "sc", "B", "base", "P", "dg")]
-        self.show(list(more), keep=k, rt=rt)
-        self.add(d["sc"], d["B"], d["P"], d["dg"])
-
-    def p_read_6(self, t):
-        N, sc, B, base, P, dg = self._duo(0)
-        self.show([FadeIn(N), FadeIn(sc), FadeIn(B), FadeIn(dg)])
-        t.at("Draw a circle", Create(base[2]))
-        t.at("the scalar part to the right", FadeIn(base[0]), FadeIn(base[3]))
-        t.at("the vector part upwards", FadeIn(base[1]), FadeIn(base[4]))
-        t.at("a point on this circle", FadeIn(P))
-        self.add(sc, B, dg, P)
-        t.at("turns by ninety degrees", self.a.animate.set_value(90), rt=2.0)
-        self.h45 = VGroup(txt("half the angle", TX).move_to([4.9, -1.9, 0]), tex(GH, size=60).move_to([4.9, -1.0, 0]))
-        t.at("by forty five", FadeIn(self.h45))
-
-    def p_read_7(self, t):
-        f = tex(r"q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1", size=54).move_to([3.8, 2.4, 0])
-        self._keep_duo()
-        t.at("Square the four numbers", FadeIn(f))
-        t.at("you always get one", self.a.animate(rate_func=linear).set_value(250), rt=2.0)
-        g = column(txt("the book:", TX, GREY_B), tex(r"4 \times \tfrac14 = 1", size=56), buff=0.25).move_to([4.9, 0.2, 0])
-        t.at("For the book", FadeIn(g), self.a.animate(rate_func=linear).set_value(330), rt=1.4)
-        t.at("a unit quaternion", FadeIn(txt("unit quaternion", TX, VEC).move_to([4.9, -1.9, 0])))
-
-    def p_read_8(self, t):
-        h = [txt(s, 36, c, weight="BOLD") for s, c in (("quaternion", VEC), ("matrix", GREY_B))]
-        rows = [("4 numbers", "1 condition", "4 − 1 = 3"), ("9 numbers", "6 conditions", "9 − 6 = 3")]
-        cols = VGroup(*[VGroup(hh, *[txt(s, 34) for s in r]).arrange(DOWN, buff=0.5).move_to([x, 0.5, 0]) for hh, r, x in zip(h, rows, (-3.4, 3.4))])
-        self.level(*cols)
-        self.show([FadeIn(cols[0][:3])])
-        t.at("Four minus one", FadeIn(cols[0][3]))
-        t.at("The matrix had nine", FadeIn(cols[1]))
-        f = tex(r"q \;\leftarrow\; \frac{q}{\lVert q\rVert}", size=68, color=GREEN).move_to([0, -2.2, 0])
-        t.at("You divide the four", FadeIn(f, scale=1.2))
-
-    def p_read_9(self, t):
-        q = qcol(Q_TEST, size=68, name="q").move_to([-3.2, 0.2, 0])
-        assert np.allclose(np.round(Q_TEST, 2)[[0, 2]], 0)
-        self.show([FadeIn(q)])
-        t.at("what can you say", FadeIn(txt("about which axis?", 36).move_to([RX, 0.9, 0])), FadeIn(txt("a large or a small turn?", 36).move_to([RX, -0.3, 0])))
-        self.q9 = q
-
-    def p_read_10(self, t):
-        q = self.q9
-        g = q[1]
-        t.go("Only the second number")
-        self.show([Circumscribe(g.e[1][0], color=VEC, stroke_width=5)], keep=[q])
-        t.at("about axis two", FadeIn(txt("axis 2: pitch", 36, C2).move_to([RX, 1.9, 0])))
-        t.at("The last number is", Circumscribe(g.e[3][0], color=CS, stroke_width=5), FadeIn(txt("near 1: a small turn", 36, CS).move_to([RX, 0.7, 0])))
-        t.at("the cosine of ten degrees", FadeIn(tex(r"\cos 10^\circ = 0.98", size=56).move_to([RX, -0.7, 0])))
-        t.at("the turn is twenty", FadeIn(tex(r"\varphi = 2 \times 10^\circ = 20^\circ", size=60, color=VEC).move_to([RX, -1.9, 0])))
-        assert r2(np.cos(10 * D)) == 0.98
-
-    def p_read_11(self, t):
-        q = qcol([f"q_{k}" for k in range(1, 5)], size=68).move_to([-3.4, 0, 0])
-        l = VGroup(txt("which axis?", 38, VEC).move_to([0.9, 0.65, 0]), txt("how big?", 38, CS).move_to([0.6, -1.15, 0]))
-        self.show([FadeIn(q)], rt=0.8)
-        l[0].align_to([-0.9, 0, 0], LEFT), l[1].align_to([-0.9, 0, 0], LEFT)
-        t.at("shows you the axis", FadeIn(l[0]))
-        t.at("shows you how big", FadeIn(l[1]))
-        t.at("The four squares", FadeIn(txt("squares add up to 1", 36, GREEN).move_to([3.9, -2.6, 0])))
-
-    # ============================================================ 3 from the quaternion to the matrix
-    def p_matrix_1(self, t):
-        a, b, c = tex(r"\mathbf r_N", size=84, color=GREYN).move_to([-5.2, -0.6, 0]), tex(r"\mathbf r_B", size=84, color=C3).move_to([5.2, -0.6, 0]), \
-            VGroup(RoundedRectangle(width=2.8, height=1.7, corner_radius=0.2, color=WHITE, stroke_width=5), tex("A(q)", size=72)).move_to([0, -0.6, 0])
-        self.show([FadeIn(tex("q", size=100, color=VEC).move_to([0, 2.0, 0]))])
-        t.at("the numbers of a star", FadeIn(a), FadeIn(txt("a star in N", TX, GREY_B).next_to(a, DOWN, buff=0.35)))
-        t.at("get its numbers in B", FadeIn(b), FadeIn(txt("the same star in B", TX, C3).next_to(b, DOWN, buff=0.35).shift(0.5 * LEFT)))
-        t.at("we need the attitude matrix", FadeIn(c), GrowArrow(arrow2([-4.4, -0.6, 0], [-1.6, -0.6, 0], WHITE)), GrowArrow(arrow2([1.6, -0.6, 0], [4.4, -0.6, 0], WHITE)))
-        t.at("build it from", GrowArrow(arrow2([0, 1.5, 0], [0, 0.4, 0], VEC)))
-
-    def _axis_form(self, y, size=60):
-        f = MathTex("A", "=", r"\cos\varphi\; I", r"\;-\;\sin\varphi\,[\mathbf e\times]", r"\;+\;(1-\cos\varphi)\,\mathbf e\,\mathbf e^T", font_size=size)
-        for k, c in ((2, C1), (3, C2), (4, C3)):
-            f[k].set_color(c)
-        return f.move_to([0, y, 0])
-
-    def p_matrix_2(self, t):
-        f = self._axis_form(0.6, 64)
-        self.show([FadeIn(f[:2])], rt=0.8)
-        t.at("The cosine times", FadeIn(f[2]))
-        t.at("Minus the sine", FadeIn(f[3]))
-        t.at("And one minus the cosine", FadeIn(f[4]))
-        self.af = f
-
-    def p_matrix_3(self, t):
-        f = self.af
-        r = [tex(r"\sin\varphi \;=\; 2\,\sin", GH, r"\,\cos", GH, size=64).move_to([0, 0.2, 0]),
-             tex(r"\cos\varphi \;=\; \cos^2", GH, r"\;-\;\sin^2", GH, size=64).move_to([0, -1.5, 0])]
-        self.show([f.animate.scale(0.8).move_to([0, 2.2, 0])], keep=[f], rt=0.9)
-        t.at("our quaternion knows only", FadeIn(txt("whole angle → half angle", 34, VEC).move_to([0, 1.3, 0])))
-        t.at("The sine of an angle", FadeIn(r[0]))
-        t.at("And the cosine of", FadeIn(r[1]))
-
-    def p_matrix_4(self, t):
-        f = self._axis_form(2.2, 51)
-        L = [(r"\cos\varphi", r"q_4^2 - \lVert\mathbf q_v\rVert^2", C1), (r"\sin\varphi\,[\mathbf e\times]", r"2\,q_4\,[\mathbf q_v\times]", C2),
-             (r"(1-\cos\varphi)\,\mathbf e\,\mathbf e^T", r"2\,\mathbf q_v\,\mathbf q_v^T", C3)]
-        self.show([FadeIn(f)], rt=0.8)
-        for k, ((a, b, c), w1, w2) in enumerate(zip(L, ("The cosine in front", "In the second piece", "In the last piece"),
-                                                    ("becomes q four squared", "we get two times", "it becomes two times"))):
-            y = 0.75 - 1.35 * k
-            t.at(w1, FadeIn(tex(a, size=56, color=c).move_to([-3.4, y, 0])), Indicate(f[k + 2], color=WHITE), rt=0.8)
-            t.at(w2, GrowArrow(arrow2([-1.3, y, 0], [0.5, y, 0], WHITE, 6)), FadeIn(tex(b, size=56, color=c).move_to([3.2, y, 0])), rt=0.9)
-
-    def p_matrix_5(self, t):
-        f = self.q_form(1.3, 62)
-        self.show([FadeIn(f)])
-        a = VGroup(tex(r"\sin", size=64), tex(r"\cos", size=64)).arrange(RIGHT, buff=0.7).move_to([-3.6, -0.6, 0])
-        t.at("All the sines", FadeIn(a), rt=0.6)
-        t.do(Create(strike(a)), rt=0.7)
-        t.at("products of two", FadeIn(tex(r"q_i\,q_j", size=72, color=VEC).move_to([3.4, -0.6, 0])))
-        t.at("multiply two halves", FadeIn(txt("two halves make a whole", TX, VEC).move_to([3.4, -1.6, 0])))
-        t.at("for a computer", FadeIn(txt("only × and +", 36, GREEN).move_to([0, -2.6, 0])))
-
-    def p_matrix_6(self, t):
-        f = self.q_form(2.2, 50)
-        q = qcol([r"\tfrac12", r"-\tfrac12", r"\tfrac12", r"\tfrac12"], size=48, name="q").move_to([-5.0, -0.7, 0])
-        self.show([FadeIn(f), FadeIn(q)])
-        X = 1.6
-        t.at("so its square is", FadeIn(tex(r"q_4^2 = \tfrac14", size=56, color=CS).move_to([X - 2.2, 0.9, 0])), rt=0.7)
-        t.at("the squared length", FadeIn(tex(r"\lVert\mathbf q_v\rVert^2 = \tfrac34", size=56, color=VEC).move_to([X + 2.2, 0.9, 0])), rt=0.7)
-        a = tex(r"\tfrac14 - \tfrac34 = -\tfrac12", size=60, color=C1).move_to([X, -0.4, 0])
-        t.at("The difference is", FadeIn(a))
-        t.at("The last piece adds", FadeIn(tex(r"2 \times \tfrac14 = +\tfrac12", size=60, color=C3).move_to([X, -1.5, 0])))
-        t.at("So the diagonal", FadeIn(txt("diagonal:  0   0   0", 36).move_to([X, -2.6, 0])))
-        assert np.allclose(np.diag(A_q(Q_BOOK)), 0)
-
-    def p_matrix_7(self, t):
-        v, b, ax = self.book_pic(lambda: A_13, live=False)
-        M = Grid(A_13, size=60, d=0, dx=1.0, dy=0.85)
-        g = VGroup(tex("A =", size=64), M).arrange(RIGHT, buff=0.25).move_to([RX, 0.7, 0])
-        off = [M.e[i][j] for i in range(3) for j in range(3) if i != j]
-        self.show([FadeIn(g[0]), FadeIn(M.br), *[FadeIn(M.e[i][i]) for i in range(3)]], rt=0.8)
-        t.at("either cancel each other", *[FadeIn(m) for m in off])
-        t.at("one single entry", *[Circumscribe(M.e[i][j], color=VEC, stroke_width=5) for i, j in ((0, 2), (1, 0), (2, 1))], rt=1.4)
-        t.at("Row one says", FadeIn(b), FadeIn(ax), M.row(0).animate.set_color(C1))
-        t.at("exactly the matrix", FadeIn(txt("the same as in lesson 1", TX, GREEN).move_to([RX, -1.6, 0])))
-
-    def p_matrix_8(self, t):
-        G = Grid([["?"] * 3] * 3, size=64, dx=1.4, dy=1.0, color=VEC)
-        g = VGroup(tex("A(q) =", size=68), G).arrange(RIGHT, buff=0.3).move_to([0, 0.4, 0])
-        self.show([FadeIn(g)])
-        t.at("derivation D four", FadeIn(txt("derivation D4", 40, weight="BOLD").move_to([0, -1.9, 0])))
-        t.at("multiply it out once", *[Indicate(G.e[i][j], color=GREEN, scale_factor=1.3) for i in range(3) for j in range(3)], rt=1.4)
-
-    def p_matrix_9(self, t):
-        f = self.q_form(0.6, 62)
-        self.show([FadeIn(f)])
-        t.at("no sine in it", FadeIn(txt("no sine, no cosine", 36).move_to([-3.2, -1.5, 0])))
-        t.at("no angle at which", FadeIn(txt("no bad point", 36, GREEN).move_to([3.4, -1.5, 0])))
-
-    # ============================================================ 4 two quaternions for one attitude
-    def p_double_1(self, t):
-        ms = self._duo(0)
-        self.show([FadeIn(m) for m in ms])
-        self.add(*ms)
-        t.at("we take our simple turn", self.a.animate.set_value(90), rt=1.8)
-        t.at("we don't stop", self.a.animate.set_value(180), rt=1.6)
-        self.a.set_value(180)
-
-    def p_double_2(self, t):
-        self._keep_duo()
-        t.do(self.a.animate.set_value(0), rt=1.0)
-        t.at("On the left the spacecraft", self.a.animate(rate_func=linear).set_value(170), rt=4.0)
-        t.at("After three hundred", self.a.animate(rate_func=linear).set_value(360), rt=3.0)
-        w = txt("one full turn", TX, GREEN).move_to([-4.4, 2.4, 0])
-        t.at("back exactly where", FadeIn(w))
-        o, R = self.du["o"], self.du["R"]
-        s = VGroup(Dot(flat(o, R, 0), radius=0.14, color=GREY_B), txt("start", TS, GREY_B).move_to(o + np.array([R + 0.75, -0.55, 0])))
-        t.at("the opposite side", FadeIn(s), Indicate(self.du["P"][-1], color=RED, scale_factor=1.8))
-        self.d2 = [w, s]
-
-    def p_double_3(self, t):
-        q0, q1 = [qcol(x, size=MS, d=0) for x in ([0, 0, 0, 1], [0, 0, 0, -1])]
-        g = VGroup(VGroup(tex(r"0^\circ", size=MS), q0).arrange(DOWN, buff=0.25), VGroup(tex(r"360^\circ", size=MS), q1).arrange(DOWN, buff=0.25)).arrange(RIGHT, buff=0.45, aligned_edge=UP)
-        g.move_to([5.0, 0.0, 0])
-        self._keep_duo()
-        t.at("the cosine is minus one", FadeIn(g[1]))
-        t.at("The attitude is the same", FadeIn(g[0]))
-        t.at("the opposite sign", Indicate(q0.e[3][0], color=RED, scale_factor=1.5), Indicate(q1.e[3][0], color=RED, scale_factor=1.5))
-
-    def p_double_4(self, t):
-        t.go("Only after a second")
-        self._keep_duo(rt=0.3)
-        t.do(self.a.animate(rate_func=linear).set_value(720), rt=3.2)
-        t.at("does the point come home", Indicate(self.du["P"][-1], color=GREEN, scale_factor=2))
-        t.go("the hour hand of a clock")
-        c = np.array([-3.4, -0.1, 0])
-        face = VGroup(Circle(2.2, color=WHITE, stroke_width=5).move_to(c), *[Line(c + 1.95 * np.array([np.sin(k * TAU / 12), np.cos(k * TAU / 12), 0]),
-                      c + 2.2 * np.array([np.sin(k * TAU / 12), np.cos(k * TAU / 12), 0]), color=WHITE, stroke_width=5) for k in range(12)],
-                      tex("3", size=52).move_to(c + 1.6 * RIGHT))
-        h = ValueTracker(0)
-        hand = always_redraw(lambda: Line(c, c + 1.3 * np.array([np.sin(h.get_value() * TAU / 12), np.cos(h.get_value() * TAU / 12), 0]), color=VEC, stroke_width=12))
-        self.show([FadeIn(face), FadeIn(hand)])
-        self.add(hand)
-        t.at("goes around twice", h.animate(rate_func=linear).set_value(24), rt=2.4)
-        w = VGroup(txt("3 at night", 38, BLUE_B).move_to([RX, 0.7, 0]), txt("or 3 in the afternoon?", 38, VEC).move_to([RX, -0.5, 0]))
-        t.at("points to three", h.animate.set_value(27), rt=0.8)
-        t.at("whether it is night", FadeIn(w))
-        self.stop(hand)
-
-    def p_double_5(self, t):
-        f = tex("q", size=120, color=VEC).move_to([-3.0, 0.7, 0])
-        g = tex("-q", size=120, color=RED).move_to([3.0, 0.7, 0])
-        self.show([FadeIn(f), FadeIn(g)])
-        t.at("Is that only true", FadeIn(txt("the same attitude: always?", 40).move_to([0, -1.6, 0])))
-
-    def p_double_6(self, t):
-        f = self.q_form(1.7, 58)
-        self.show([FadeIn(f)])
-        t.at("products of two", FadeIn(tex(r"q_i\,q_j", size=80, color=VEC).move_to([-3.2, -0.6, 0])))
-        t.at("minus times minus", FadeIn(tex(r"(-q_i)(-q_j) = q_i\,q_j", size=72).move_to([2.2, -0.6, 0])))
-        t.at("Not a single entry", FadeIn(tex("A(-q) = A(q)", size=80, color=GREEN).move_to([0, -2.3, 0]), scale=1.2))
-
-    def p_double_7(self, t):
-        a = ValueTracker(0)
-        v, b, ax = self.book_pic(lambda: A_ax(E_BOOK, a.get_value() * D))
-        ev = DashedLine(v.p(-1.25 * E_BOOK), v.p(1.35 * E_BOOK), color=VEC, stroke_width=6)
-        self.show([FadeIn(b), FadeIn(ax), FadeIn(ev)])
-        self.add(b, ax)
-        h = [txt("+120°", 40, GREEN).move_to([1.9, 2.2, 0]), txt("−240°", 40, RED).move_to([5.0, 2.2, 0])]
-        t.at("Turning by one hundred", a.animate.set_value(120), FadeIn(h[0]), rt=2.0)
-        t.do(a.animate.set_value(0), rt=0.6)
-        t.at("two hundred and forty", a.animate.set_value(-240), FadeIn(h[1]), rt=2.4)
-        H = [r"\tfrac12", r"-\tfrac12", r"\tfrac12", r"\tfrac12"]
-        q0 = qcol(H, size=50).move_to([1.9, 0.1, 0])
-        q1 = qcol([x[1:] if x[0] == "-" else "-" + x for x in H], size=50).move_to([5.0, 0.1, 0])
-        t.at("the first way gives", FadeIn(q0))
-        t.at("The second way gives", FadeIn(q1))
-        t.at("one result", FadeIn(txt("one attitude", 36, GREEN).move_to([RX, -2.55, 0])))
-        self.stop(b, ax)
-
-    def p_double_8(self, t):
-        o, R, base = self.circle_q((-3.4, -0.2, 0), 2.1)
-        half = Arc(R, -PI / 2, PI, arc_center=o, color=GREEN, stroke_width=12)
-        h = ValueTracker(20)
-        P = always_redraw(lambda: self.point(o, R, h.get_value(), arms=False))
-        self.show([FadeIn(base)])
-        t.at("q four must never", Create(half), FadeIn(tex(r"q_4 \ge 0", size=60, color=GREEN).move_to([RX, 1.9, 0])))
-        t.at("when a spacecraft rotates smoothly", FadeIn(P), rt=0.5)
-        self.add(P)
-        t.do(h.animate(rate_func=linear).set_value(90), rt=2.0)
-        j = DashedLine(flat(o, R, 90 * D), flat(o, R, -90 * D), color=RED, stroke_width=6)
-        t.at("suddenly jump", h.animate(rate_func=lambda s: 1.0 if s > 0.5 else 0.0).set_value(-90), Create(j),
-             FadeIn(txt("a jump at 180°", 36, RED).move_to([RX, 0.6, 0])), rt=0.6)
-        t.at("We are back at three", h.animate(rate_func=linear).set_value(-50), FadeIn(txt("3 free numbers: trouble again", TX).move_to([RX, -0.7, 0])), rt=1.4)
-        t.at("live with the two signs", FadeIn(txt("better: accept q and −q", 34, VEC).move_to([RX, -2.0, 0])))
-        self.stop(P)
-
-    def p_double_9(self, t):
-        f = VGroup(tex("q", size=110, color=VEC), txt("and", 36, GREY_B), tex("-q", size=110, color=VEC)).arrange(RIGHT, buff=0.6).move_to([0, 1.0, 0])
-        self.show([FadeIn(f)])
-        t.at("the same attitude", FadeIn(txt("the same attitude", 42, GREEN).move_to([0, -0.5, 0])))
-        t.at("unless you have checked", FadeIn(txt("check the sign before you compare", 36).move_to([0, -1.9, 0])))
-
-    # ============================================================ 5 from the matrix to the quaternion
-    def p_back_1(self, t):
-        A = A_q(Q_GEN)
-        M = Grid(A, size=52)
-        g = VGroup(tex("A =", size=60), M).arrange(RIGHT, buff=0.25).move_to([-3.2, 0.5, 0])
-        self.show([FadeIn(g)])
-        self.gA = g
-        t.at("works with quaternions", GrowArrow(arrow2([0.3, 0.5, 0], [2.4, 0.5, 0], WHITE)),
-             FadeIn(qcol(["?"] * 4, size=60, name="q").move_to([4.6, 0.5, 0])))
-
-    def p_back_2(self, t):
-        A = A_q(Q_GEN)
-        M = Grid(A, size=48)
-        g = VGroup(tex("A =", size=56), M).arrange(RIGHT, buff=0.2).move_to([-3.45, 0.5, 0])
-        bs = self.bars(Q_GEN ** 2, x0=1.7, y0=-1.9, h=5.4)
-        self.show([FadeIn(g)], rt=0.8)
-        d = VGroup(*[M.e[i][i] for i in range(3)])
-        t.at("the sum of the diagonal", d.animate.set_color(VEC))
-        t.at("the size of q four", FadeIn(bs[3], shift=0.3 * UP))
-        t.at("And each diagonal entry", LaggedStart(*[FadeIn(b, shift=0.3 * UP) for b in bs[:3]], lag_ratio=0.35), rt=1.8)
-        off = VGroup(*[M.e[i][j] for i in range(3) for j in range(3) if i != j])
-        t.at("The entries beside", off.animate.set_color(CS), FadeIn(txt("signs", TX, CS).move_to([-3.4, -1.6, 0])))
-
-    def p_back_3(self, t):
-        g, ar = self.flow((("from the trace:", "$q_4"), ("divide by", "$q_4"), ("the other three", "$q_1,\\,q_2,\\,q_3")))
-        self.show([FadeIn(txt("the shortcut", 38, VEC).move_to([0, 2.3, 0]))], rt=0.6)
-        t.at("First compute q four", FadeIn(g[0]))
-        t.at("Then divide", GrowArrow(ar[0]), FadeIn(g[1]))
-        t.at("you have the other three", GrowArrow(ar[1]), FadeIn(g[2]))
-        t.at("it works perfectly", FadeIn(txt("fine for most attitudes", 34, GREEN).move_to([0, -1.6, 0])))
-        self.fl = (g, ar)
-
-    def p_back_4(self, t):
-        g, ar = self.fl
-        self.show([], keep=[g, ar], rt=0.4)
-        t.at("For which turns", FadeIn(txt("when does it fail?", 42, RED, weight="BOLD").move_to([0, -1.7, 0])), Indicate(g[1], color=RED))
-
-    def p_back_5(self, t):
-        ax = Axes(x_range=[0, 180, 45], y_range=[0, 30, 10], x_length=6.4, y_length=4.2, tips=False, axis_config={"color": GREY_B, "stroke_width": 4}).move_to([-2.7, 0.0, 0])
-        f = lambda x: 1 / np.cos(x * D / 2)  # noqa: E731
-        c = ax.plot(f, x_range=[0, 176.1, 0.5], color=RED, stroke_width=8)
-        tx = VGroup(*[tex(rf"{x}^\circ", size=MS).next_to(ax.c2p(x, 0), DOWN, buff=0.2) for x in (0, 90, 180)])
-        self.show([FadeIn(ax), FadeIn(tx), FadeIn(tex(r"\frac{1}{q_4}", size=60, color=RED).next_to(ax.c2p(0, 25), RIGHT, buff=0.3))])
-        z = tex(r"q_4 = 0", size=60, color=RED).move_to([4.2, 1.6, 0])
-        t.at("one hundred and eighty degrees", FadeIn(z), Create(DashedLine(ax.c2p(180, 0), ax.c2p(180, 30), color=GREY_B, stroke_width=4)))
-        t.at("divide by zero", FadeIn(tex(r"\div\,0", size=84, color=RED).move_to([4.2, 0.2, 0]), scale=1.3))
-        t.at("the trouble begins before", Create(c), rt=2.0)
-        t.at("a large error in", FadeIn(column(txt("a small error", TX), txt("grows large", TX), buff=0.2).move_to([4.2, -1.6, 0])))
-
-    def p_back_6(self, t):
-        M = Grid([[f"{r2(x, 6):.6f}" for x in r] for r in M6], size=MS, dx=2.3, dy=0.75)
-        self.show([FadeIn(tex(r"\varphi = 179.9^\circ", size=60, color=VEC).move_to([0, 2.3, 0]))])
-        t.at("with six digits", FadeIn(M.move_to([0, 0.75, 0])))
-        b = VGroup(txt("shortcut: length of the vector part", TX).move_to([-2.4, -1.25, 0]), tex("0.87", size=64, color=RED).move_to([3.4, -1.25, 0]))
-        t.at("The shortcut gives", FadeIn(b))
-        t.at("where it should be", FadeIn(txt("it should be", TX).move_to([-0.6, -2.05, 0])), FadeIn(tex("1.00", size=64, color=GREEN).move_to([3.4, -2.05, 0])))
-        t.at("thirteen percent", FadeIn(txt("13 % off", 40, RED, weight="BOLD").move_to([5.3, -1.65, 0]), scale=1.3))
-
-    def p_back_7(self, t):
-        bs = self.bars(Q_GEN ** 2, x0=-5.4, y0=-1.9, h=5.4)
-        self.show([FadeIn(bs)])
-        l = DashedLine([-6.2, -1.9 + 5.4 / 4, 0], [-0.9, -1.9 + 5.4 / 4, 0], color=WHITE, stroke_width=4)
-        t.at("the largest square is", Create(l), FadeIn(tex(r"\tfrac14", size=52).next_to(l, RIGHT, buff=0.15)))
-        X = 3.7
-        st = column(txt("1   all four squares", 34), txt("2   find the largest", 34, GREEN), txt("3   divide by it", 34), buff=0.55).move_to([X, 0.7, 0])
-        t.at("compute all four", FadeIn(st[0]))
-        t.at("look for the largest", Circumscribe(bs[2], color=GREEN, stroke_width=6), FadeIn(st[1]))
-        t.at("divide by that number", FadeIn(st[2]))
-        t.at("one part in a million", FadeIn(column(txt("our example:", TX, GREY_B), txt("error below 0.000001", 34, GREEN), buff=0.2).move_to([X, -1.9, 0])))
-
-    def p_back_8(self, t):
-        o, R, base = self.circle_q((-3.4, -0.2, 0), 2.1)
-        P, W = self.point(o, R, 60, VEC, False), self.point(o, R, 240, RED, False)
-        lp = tex("q", size=60, color=VEC).move_to(flat(o, R + 0.45, 60 * D))
-        lw = tex("-q", size=60, color=RED).move_to(flat(o, R + 0.55, 240 * D))
-        self.show([FadeIn(base), FadeIn(P), FadeIn(W), FadeIn(lp), FadeIn(lw)])
-        t.at("You are free to choose", FadeIn(txt("both are right", 36).move_to([RX, 1.8, 0])))
-        t.at("with a positive q four", FadeIn(txt("one attitude: take q₄ > 0", 34).move_to([RX, 0.6, 0])), Indicate(P[-1], color=GREEN, scale_factor=2))
-        t.at("closer to the last", FadeIn(column(txt("a moving spacecraft:", 34), txt("stay near the last one", 34, VEC), buff=0.2).move_to([RX, -1.0, 0])))
-        tr = VGroup(*[Dot(flat(o, R, x * D), radius=0.09, color=VEC) for x in (15, 26, 37, 48)])
-        t.do(LaggedStart(*[FadeIn(x) for x in tr], lag_ratio=0.3), rt=1.2)
-
-    def p_back_9(self, t):
-        bs = self.bars(Q_GEN ** 2, x0=-1.9, y0=-1.6, h=5.4)
-        self.show([FadeIn(bs)])
-        t.at("find the largest", Circumscribe(bs[2], color=GREEN, stroke_width=6))
-        t.at("divide by that one", FadeIn(txt("divide by the largest", 36, GREEN).move_to([0, -2.75, 0])))
-
-    # ============================================================ 6 combining turns
-    def p_chain_1(self, t):
-        f = tex("A", "=", r"A_{\text{next}}", r"\;A_{\text{first}}", size=80).move_to([0, 1.4, 0])
-        f[3].set_color(VEC)
-        g = tex("q", "=", r"q_{\text{next}}", r"\;?\;", r"q_{\text{first}}", size=80).move_to([0, -1.0, 0])
-        g[4].set_color(VEC), g[3].set_color(RED)
-        self.show([FadeIn(f[:2])], rt=0.6)
-        t.at("The first turn stood", FadeIn(f[3], shift=0.4 * LEFT))
-        t.at("the new one on the left", FadeIn(f[2], shift=0.4 * RIGHT))
-        t.at("a product of two", FadeIn(g[2:]))
-        t.at("again a quaternion", FadeIn(g[:2]))
-
-    def p_chain_2(self, t):
-        a = VGroup(txt("two quaternions", TX, GREY_B), txt("16 ×", 64, GREEN)).arrange(DOWN, buff=0.35).move_to([-3.4, 1.5, 0])
-        b = VGroup(txt("two matrices", TX, GREY_B), txt("27 ×", 64)).arrange(DOWN, buff=0.35).move_to([3.4, 1.5, 0])
-        t.go("only sixteen")
-        self.show([FadeIn(a)])
-        t.at("twenty seven", FadeIn(b))
-        f = tex("q", "=", r"q_{\text{next}}", r"\otimes", r"q_{\text{first}}", size=88).move_to([0, -0.9, 0])
-        f[4].set_color(VEC), f[3].set_color(GREEN)
-        t.at("a small circle", FadeIn(f[3], scale=1.6))
-        t.at("the same as for matrices", FadeIn(f[:3]), FadeIn(f[4]))
-        t.at("First turn on the right", FadeIn(txt("first turn on the right", 34, VEC).move_to([2.6, -2.3, 0])))
-
-    def p_chain_3(self, t):
-        self.k = [ValueTracker(0), ValueTracker(0)]
-        getR = lambda: R3(self.k[1].get_value() * 90 * D) @ R1(self.k[0].get_value() * 90 * D)  # noqa: E731
-        v, b, ax = self.book_pic(getR, (-4.2, -0.2), 1.55)
-        self.show([FadeIn(b), FadeIn(ax)])
-        self.add(b, ax)
-        qb, qa = qcol(QB, size=MS), qcol(QA, size=MS)
-        g = VGroup(qb, tex(r"\otimes", size=68, color=GREEN), qa).arrange(RIGHT, buff=0.35).move_to([2.6, 0.2, 0])
-        n1, n2 = txt("first", TX, GREY_B).next_to(qa, UP, buff=0.3), txt("second", TX, GREY_B).next_to(qb, UP, buff=0.3)
-        t.at("ninety degrees about axis one", self.k[0].animate.set_value(1), rt=1.6)
-        t.at("Its quaternion is", FadeIn(qa), FadeIn(n1))
-        t.at("ninety degrees about axis three", self.k[1].animate.set_value(1), rt=1.6)
-        t.at("That is zero", FadeIn(qb), FadeIn(n2))
-        t.at("Multiply them", FadeIn(g[1], scale=1.5))
-        self.stop(b, ax)
-        self.c3 = (b, ax, VGroup(g, n1, n2))
-
-    def p_chain_4(self, t):
-        b, ax, g = self.c3
-        t.go("The result is", lead=0.6)
-        self.show([g.animate.shift(0.95 * LEFT)], keep=[b, ax, g], rt=0.5)
-        r = VGroup(tex("=", size=60), qcol(Q_BOOK, size=MS)).arrange(RIGHT, buff=0.3).next_to(g[0], RIGHT, buff=0.3)
-        t.do(FadeIn(r))
-        t.at("the quaternion we wrote", Circumscribe(r[1], color=GREEN, stroke_width=6), rt=1.4)
-        t.at("the same four numbers", FadeIn(txt("one turn of 120°: the same q", TX, GREEN).move_to([2.9, -2.4, 0])))
-
-    def p_chain_5(self, t):
-        a, b = tex(r"\odot", size=150, color=BLUE_B).move_to([-3.4, 0.7, 0]), tex(r"\otimes", size=150, color=GREEN).move_to([3.4, 0.7, 0])
-        self.show([FadeIn(txt("two products!", 40, RED, weight="BOLD").move_to([0, 2.4, 0]))], rt=0.6)
-        t.at("The original one", FadeIn(a), FadeIn(txt("Hamilton, 1844", 34).move_to([-3.4, -0.9, 0])))
-        t.at("The other one is", FadeIn(b), FadeIn(txt("our book, this course", 34).move_to([3.4, -0.9, 0])))
-        t.at("one single place", FadeIn(txt("the formulas differ in one place", 34, VEC).move_to([0, -2.3, 0])))
-
-    def p_chain_6(self, t):
-        g = []
-        for x, M, s, c, w in ((-3.4, A_13, r"q_{\text{next}} \otimes q_{\text{first}}", GREEN, "right"), (3.4, A_31, r"q_{\text{next}} \odot q_{\text{first}}", RED, "wrong")):
-            v, b, ax = self.book_pic(lambda M=M: M, (x, 0.75), 1.3, labels=False, live=False)
-            g.append((VGroup(b, ax), VGroup(tex(s, size=56, color=c), txt(w, 34, c)).arrange(DOWN, buff=0.25).move_to([x, -2.1, 0])))
-        self.show([FadeIn(g[0][0]), FadeIn(g[0][1])])
-        f = tex(r"q_{\text{first}} \odot q_{\text{next}}", size=60, color=BLUE_B).move_to([3.4, 0.9, 0])
-        t.at("the order turns around", FadeIn(f))
-        t.at("If you mix up", FadeOut(f), FadeIn(g[1][1][0]))
-        t.at("the other experiment", FadeIn(g[1][0]))
-        t.at("the attitude is wrong", FadeIn(g[1][1][1], scale=1.4))
-
-    def p_chain_7(self, t):
-        q = Grid([["0"], ["0"], ["0"], ["1"]], size=68).move_to([0, 0.3, 0])
-        self.show([FadeIn(q)])
-        a = VGroup(txt("scalar last", 38, VEC), txt("(this course)", TX, GREY_B)).arrange(DOWN, buff=0.2).move_to([-4.3, 1.4, 0])
-        b = VGroup(txt("scalar first", 38, BLUE_B), tex("q_0", size=52, color=BLUE_B)).arrange(DOWN, buff=0.2).move_to([4.3, 1.4, 0])
-        t.at("as the last number", FadeIn(a), q.e[3][0].animate.set_color(VEC))
-        t.at("Other authors put", FadeIn(b))
-        t.at("nothing has turned", FadeIn(txt("no turn", 40, VEC).move_to([-4.3, -1.0, 0])))
-        t.at("half a turn about", FadeIn(txt("180° about axis 3", 40, BLUE_B).move_to([4.3, -1.0, 0])))
-        t.at("who wrote them", Indicate(q, color=RED, scale_factor=1.15))
-
-    def p_chain_8(self, t):
-        box = RoundedRectangle(width=7.0, height=2.6, corner_radius=0.2, color=GREY_B, fill_color="#16263d", fill_opacity=1, stroke_width=4).move_to([0, 0.6, 0])
-        self.show([FadeIn(box), FadeIn(txt("import quaternions", 38, GREEN).move_to([0, 1.1, 0]))])
-        t.at("The documentation says nothing", FadeIn(txt("conventions: (not documented)", TX, GREY_B).move_to([0, 0.1, 0])))
-        t.at("What do you do", FadeIn(txt("what do you do?", 42, VEC).move_to([0, -1.9, 0])))
-
-    def p_chain_9(self, t):
-        a = VGroup(txt("Test 1", 38, VEC, weight="BOLD"), txt("ask for a 90° turn", TX), txt("where is the cosine?", TX)).arrange(DOWN, buff=0.35).move_to([-3.5, 0.6, 0])
-        b = VGroup(txt("Test 2", 38, VEC, weight="BOLD"), txt("combine two turns", TX), txt("same as the matrices?", TX)).arrange(DOWN, buff=0.35).move_to([3.5, 0.6, 0])
-        t.go("You test it with")
-        self.show([FadeIn(a[0]), FadeIn(b[0])])
-        t.at("Ask the library", FadeIn(a[1]))
-        t.at("look where the cosine", FadeIn(a[2]))
-        t.at("Then let it combine", FadeIn(b[1]))
-        t.at("compare the result", FadeIn(b[2]))
-        t.at("After these two tests", FadeIn(txt("now you know the conventions", 36, GREEN).move_to([0, -1.9, 0])))
-
-    def p_chain_10(self, t):
-        a, b = tex(r"q \otimes p", size=100, color=GREEN).move_to([-3.2, 0.8, 0]), tex(r"q \odot p", size=100, color=BLUE_B).move_to([3.2, 0.8, 0])
-        self.show([FadeIn(a), FadeIn(b)])
-        t.at("I'm not going to tell", FadeIn(txt("where do they differ?", 42, VEC).move_to([0, -1.0, 0])))
-        t.at("your own numbers", FadeIn(txt("lesson 3: find it yourself", TX, GREY_B).move_to([0, -2.1, 0])))
-
-    def p_chain_11(self, t):
-        f = tex("q", "=", r"q_{\text{next}}", r"\otimes", r"q_{\text{first}}", size=88).move_to([0, 1.2, 0])
-        f[3].set_color(GREEN), f[4].set_color(VEC)
-        self.show([FadeIn(f)])
-        t.at("which product they use", FadeIn(txt("which product?", 38).move_to([-3.3, -1.1, 0])))
-        t.at("where they put", FadeIn(txt("scalar first or last?", 38).move_to([3.3, -1.1, 0])))
-
-    # ============================================================ 7 attitude error
-
-    def p_error_1(self, t):
-        o, R, ring = self.dial()
-        s = Star(outer_radius=0.28, color=VEC, fill_color=VEC, fill_opacity=1).move_to(flat(o, R + 0.4, 30 * D))
-        c = self.craft_top(o, 50)
-        self.show([FadeIn(ring), FadeIn(c), FadeIn(s)])
-        w, n = self.hand(o, R, 30, GREEN, dashed=True), self.hand(o, R, 50, WHITE)
-        t.at("it isn't quite there", GrowArrow(n))
-        l = VGroup(txt("should be", 36, GREEN).move_to([RX, 1.3, 0]), txt("is", 36).move_to([RX, 0.4, 0]))
-        t.at("that it should have", Create(w), FadeIn(l[0]))
-        t.at("that it has", FadeIn(l[1]), Indicate(n, color=WHITE))
-        arc = Arc(1.5, 30 * D, 20 * D, arc_center=o, color=RED, stroke_width=9)
-        t.at("the turn between", Create(arc), FadeIn(txt("the turn between them?", 36, RED).move_to([RX, -0.9, 0])))
-        self.e1 = [ring, c, s, w, n, arc]
-
-    def p_error_2(self, t):
-        f = tex(r"q - q_{\text{ref}}", size=96).move_to([0, 1.3, 0])
-        self.show([FadeIn(f)])
-        t.at("is not a turn", Create(strike(f)), FadeIn(txt("not a turn: its length is not 1", 34, RED).move_to([0, -0.1, 0])))
-        t.at("Which turn takes me", FadeIn(txt("Which turn leads from “should be” to “is”?", 36, VEC).move_to([0, -1.7, 0])))
-        assert abs(np.linalg.norm(Q_NOW - Q_REF) - 1) > 0.5
-
-    def p_error_3(self, t):
-        v = View(25, 22).at((-3.6, -0.3), 1.8)
-        e = unit([0.45, 0.55, 0.8])
-        k = ValueTracker(1)
-        ev = always_redraw(lambda: arrow2(v.p([0, 0, 0]), v.p(k.get_value() * 1.3 * e), VEC, 11, 0.34))
-        N = frame3(v, lambda: np.eye(3), [None] * 3, [GREYN] * 3, live=False, sw=6)
-        A = qcol(["q_1", "q_2", "q_3", "q_4"], size=56, name="q").move_to([1.7, 0.7, 0])
-        B = qcol(["-q_1", "-q_2", "-q_3", "q_4"], size=56, name="q^{-1}").move_to([4.8, 0.7, 0])
-        self.show([FadeIn(N), FadeIn(ev), FadeIn(A)])
-        self.add(ev)
-        t.at("Keep q four", FadeIn(B[0]), FadeIn(B[1].br), FadeIn(B[1].e[3][0]))
-        t.at("change the sign", *[FadeIn(B[1].e[i][0], scale=1.4) for i in range(3)])
-        t.at("That turns the axis around", k.animate.set_value(-1), rt=1.6)
-        t.at("the inverse of a unit", FadeIn(txt("undoes the turn", 36, GREEN).move_to([RX, -2.0, 0])))
-        self.stop(ev)
-
-    def err_form(self, y, size=84):
-        f = tex(r"\delta q", "=", "q", r"\otimes", r"q_{\text{ref}}^{-1}", size=size).move_to([0, y, 0])
-        f[0].set_color(RED), f[3].set_color(GREEN), f[4].set_color(VEC)
-        return f
-
-    def p_error_4(self, t):
-        f = self.err_form(1.3, 100)
-        t.go("First undo the attitude")
-        self.show([FadeIn(f[4], shift=0.4 * LEFT), FadeIn(txt("1. undo “should be”", TX, VEC).move_to([3.0, 0.0, 0]))])
-        t.at("then apply the attitude", FadeIn(f[2:4], shift=0.4 * RIGHT), FadeIn(txt("2. apply “is”", TX).move_to([-2.4, 0.0, 0])))
-        t.at("So the error quaternion", FadeIn(f[:2]))
-        q = VGroup(txt("exactly on target:", 34), qcol([0, 0, 0, 1], size=MS, d=0)).arrange(RIGHT, buff=0.5).move_to([0, -1.75, 0])
-        t.at("exactly where it should", FadeIn(q))
-
-    def p_error_5(self, t):
-        ring, c, s, w, n, arc = [m.copy() for m in self.e1]
-        o, R = np.array([-3.4, -0.2, 0]), 2.2
-        self.show([FadeIn(ring), FadeIn(s)], rt=0.7)
-        lw = tex(r"30^\circ", size=52, color=GREEN).move_to([-0.35, 1.1, 0])
-        ln = tex(r"50^\circ", size=52).move_to(flat(o, R + 0.55, 56 * D))
-        t.at("turned by thirty degrees", Create(w), FadeIn(lw))
-        t.at("turned by fifty degrees", FadeIn(c), GrowArrow(n), FadeIn(ln))
-        q = qcol(DQ, size=52, name=r"\delta q").move_to([RX + 0.2, 0.9, 0])
-        t.at("The formula gives", FadeIn(q))
-        t.at("half is ten degrees", FadeIn(tex(r"\cos 10^\circ = 0.98", size=52, color=CS).move_to([RX + 0.2, -1.2, 0])))
-        t.at("the error is twenty", Create(arc), FadeIn(tex(r"\text{error} = 20^\circ", size=60, color=RED).move_to([RX + 0.2, -2.3, 0])))
-
-    def p_error_6(self, t):
-        q = qcol(DQ, size=56, name=r"\delta q").move_to([-4.2, 0.2, 0])
-        self.show([FadeIn(q)])
-        g = q[1]
-        t.at("the sine of an angle is", FadeIn(tex(r"\sin x \approx x", size=60, color=GREY_B).move_to([2.6, 2.2, 0])))
-        t.at("take the vector part", Circumscribe(VGroup(*[g.e[i][0] for i in range(3)]), color=VEC, stroke_width=5))
-        t.at("Two times zero point", FadeIn(tex(r"2 \times 0.17 \approx 0.35\ \mathrm{rad}", size=60, color=VEC).move_to([2.6, 0.8, 0])))
-        t.at("that is twenty degrees", FadeIn(tex(r"= 20^\circ", size=60, color=VEC).move_to([2.6, -0.3, 0])))
-        f = tex(r"2\,\delta\mathbf q_v \approx \text{the small turn that is left}", size=52, color=GREEN).move_to([1.6, -2.0, 0])
-        t.at("The doubled vector part", FadeIn(f))
-
-    def p_error_7(self, t):
-        g, ar = self.flow((("error", r"$\delta\mathbf q_v"), ("gain", r"$-\,k"), ("wheels", "torque")), y=1.0, colors=[RED, WHITE, GREEN], w=3.0)
-        self.show([FadeIn(g[0])], rt=0.8)
-        t.at("multiplies them by a gain", GrowArrow(ar[0]), FadeIn(g[1]))
-        t.at("gives them to the wheels", GrowArrow(ar[1]), FadeIn(g[2]))
-        t.at("Large error", FadeIn(txt("large error: large torque", 34).move_to([0, -0.9, 0])))
-        t.at("brakes with the rotation", FadeIn(txt("plus a brake: the rotation rate", 34).move_to([0, -1.7, 0])))
-        t.at("in Module seven", FadeIn(txt("Module 7", 34, GREY_B).move_to([0, -2.6, 0])))
-
-    def p_error_8(self, t):
-        f = self.err_form(1.0, 96)
-        self.show([FadeIn(f)])
-        t.at("two times its vector", FadeIn(tex(r"\text{small error:}\quad 2\,\delta\mathbf q_v", size=64, color=VEC).move_to([0, -1.2, 0])))
-
-    # ============================================================ 8 the long way round
-    def p_long_1(self, t):
-        o, R, ring = self.dial()
-        k = ValueTracker(40)
-        c = always_redraw(lambda: self.craft_top(o, k.get_value()))
-        n = always_redraw(lambda: self.hand(o, R, k.get_value(), WHITE))
-        w = self.hand(o, R, 30, GREEN, dashed=True)
-        self.show([FadeIn(ring), FadeIn(c), FadeIn(w), FadeIn(n)])
-        self.add(c, n)
-        a = Arc(1.6, 30 * D, 10 * D, arc_center=o, color=GREEN, stroke_width=9)
-        t.at("ten degrees away", Create(a), FadeIn(tex(r"10^\circ", size=60, color=GREEN).move_to([RX, 1.4, 0])))
-        t.at("the other way", k.animate(rate_func=smooth).set_value(390), rt=4.0)
-        t.at("three hundred and fifty", FadeIn(tex(r"350^\circ\,!", size=72, color=RED).move_to([RX, 0.0, 0]), scale=1.3))
-        t.at("What has happened", FadeIn(txt("why?", 46, RED, weight="BOLD").move_to([RX, -1.6, 0])))
-        self.stop(c, n)
-
-    def p_long_2(self, t):
-        a = tex(r"\delta q", size=110, color=VEC).move_to([-3.0, 0.8, 0])
-        b = tex(r"-\delta q", size=110, color=RED).move_to([3.0, 0.8, 0])
-        self.show([FadeIn(txt("think of the two signs", 38).move_to([0, 2.4, 0]))], rt=0.6)
-        t.at("Think of the two signs", FadeIn(a), FadeIn(b))
-        t.at("What does the controller see", FadeIn(txt("what does the controller see?", 38, VEC).move_to([0, -1.4, 0])))
-
-    def p_long_3(self, t):
-        a, b = qcol(DQ, size=56, name=r"\delta q"), qcol(-DQ, size=56, name=r"-\delta q")
-        a.move_to([-3.6, 0.6, 0]), b.move_to([2.8, 0.6, 0])
-        self.show([FadeIn(a)])
-        t.at("With the opposite sign", FadeIn(b))
-        t.at("the same error", FadeIn(txt("the same attitude", TX, GREEN).move_to([0, -1.35, 0])))
-        t.at("looks only at the vector", *[Circumscribe(VGroup(*[g[1].e[i][0] for i in range(3)]), color=VEC, stroke_width=5) for g in (a, b)], rt=1.4)
-        t.at("the wrong direction", FadeIn(txt("pushes back", 36, GREEN).move_to([-3.4, -2.3, 0])), FadeIn(txt("pushes the wrong way", 36, RED).move_to([3.4, -2.3, 0])))
-
-    def _zeros(self):
-        o, R, base = self.circle_q((-3.0, -0.2, 0), 2.1)
-        z = VGroup(*[Circle(0.24, color=GREEN, stroke_width=7).move_to(flat(o, R, a)) for a in (0, PI)])
-        return o, R, base, z
-
-    def p_long_4(self, t):
-        o, R, base, z = self._zeros()
-        h = ValueTracker(190)
-        P = always_redraw(lambda: self.point(o, R, h.get_value(), RED))
-        self.show([FadeIn(base), FadeIn(P)])
-        self.add(P)
-        X = RX + 0.4
-        t.at("There are two places", Create(z), rt=1.0)
-        t.at("one on the right", Indicate(z[0], color=VEC, scale_factor=1.6), rt=0.7)
-        t.at("one on the left", Indicate(z[1], color=VEC, scale_factor=1.6), rt=0.7)
-        t.at("start close to the left", Indicate(P[-1], color=WHITE, scale_factor=1.8), FadeIn(txt("start: near the left one", 34).move_to([X, 1.2, 0])))
-        t.at("only comes to rest", FadeIn(txt("rest: only at the right one", 34, GREEN).move_to([X, 0.2, 0])))
-        t.at("it pushes away", h.animate.set_value(250), FadeOut(z[1]), rt=1.6)
-        t.at("all the way around", h.animate.set_value(360), rt=2.4)
-        t.at("three hundred and forty", FadeIn(txt("340°, not 20°", 40, VEC, weight="BOLD").move_to([X, -1.0, 0])))
-        self.stop(P)
-
-    def p_long_5(self, t):
-        o = np.array([-3.2, -0.2, 0])
-        pts = [o + (0.45 + 0.27 * q / TAU * 1.6) * np.array([np.cos(q), np.sin(q), 0]) for q in np.linspace(0, 3.6 * TAU, 160)]
-        rope = VMobject(color=VEC, stroke_width=8).set_points_smoothly(pts)
-        c = Circle(0.42, color=GREY_B, fill_color=GREY_D, fill_opacity=1, stroke_width=4).move_to(o)
-        self.show([FadeIn(c)], rt=0.6)
-        t.at("It is called unwinding", FadeIn(txt("unwinding", 56, RED, weight="BOLD").move_to([RX, 1.5, 0])))
-        t.at("unwind a rope", Create(rope), rt=2.0)
-        t.at("It costs time", FadeIn(txt("lost time", 36).move_to([RX, 0.0, 0])))
-        t.at("sweep across the Sun", FadeIn(txt("the Sun in the telescope", 36).move_to([RX, -1.0, 0])))
-
-    def p_long_6(self, t):
-        g, ar = self.flow((("look at", r"$\delta q_4"), ("negative?",), ("change the", "sign of all four")), y=1.1, colors=[CS, WHITE, GREEN], w=3.3)
-        t.go("look at its last number")
-        self.show([FadeIn(g[0])])
-        t.at("If it is negative", GrowArrow(ar[0]), FadeIn(g[1]))
-        t.at("change the sign of all", GrowArrow(ar[1]), FadeIn(g[2]))
-        t.at("the short way", FadeIn(txt("now the vector part shows the short way", 34, GREEN).move_to([0, -0.8, 0])))
-        t.at("multiplying with the sign", FadeIn(tex(r"\operatorname{sign}(\delta q_4)\;\delta\mathbf q_v", size=68, color=VEC).move_to([0, -2.1, 0])))
-
-    def p_long_7(self, t):
-        f = tex(r"2\cos^{-1}(\delta q_4)", size=76).move_to([0, 2.0, 0])
-        t.go("take the inverse cosine")
-        self.show([FadeIn(f)])
-        t.at("With plus zero point", FadeIn(tex(r"+0.98\ldots \;\to\; 20^\circ", size=64, color=GREEN).move_to([-3.4, 0.4, 0])))
-        t.at("With minus zero point", FadeIn(tex(r"-0.98\ldots \;\to\; 340^\circ", size=64, color=RED).move_to([3.4, 0.4, 0])))
-        t.at("Take the absolute value", FadeIn(tex(r"2\cos^{-1}\lvert\delta q_4\rvert = 20^\circ", size=80, color=VEC).move_to([0, -1.6, 0]), scale=1.15))
-
-    def p_long_8(self, t):
-        a = tex(r"\cos^{-1}", size=100).move_to([-3.2, 0.6, 0])
-        b = tex(r"\mathrm{atan2}", size=100).move_to([3.2, 0.6, 0])
-        self.show([FadeIn(a)])
-        t.at("a bad choice for very", FadeIn(txt("remember lesson 1", TX, GREY_B).move_to([-3.2, -0.7, 0])))
-        t.at("a second formula", FadeIn(b))
-        t.at("Decide for yourself", FadeIn(txt("which one for a telescope?", 40, VEC).move_to([0, -2.0, 0])))
-
-    def p_long_9(self, t):
-        f = tex(r"\delta q_4 < 0\;?", size=100, color=RED).move_to([-3.2, 0.5, 0])
-        g = tex(r"\delta q \;\to\; -\delta q", size=84, color=GREEN).move_to([3.2, 0.5, 0])
-        t.go("the sign of its last")
-        self.show([FadeIn(f)])
-        t.at("change all four signs", FadeIn(g))
-        t.at("the long way round", FadeIn(txt("or it may take the long way round", 36).move_to([0, -1.7, 0])))
-
-    # ============================================================ recap
+        g = self.ledger((-5.8, 5.8, -2.7, 2.2), label("Objectives", CYAN, 28, weight="BOLD"), bullet("Convert between quaternion, axis and angle, and matrix", size=28), bullet("Compose rotations in a stated convention", size=28),
+                        bullet("Compute an attitude error that is independent of the sign", size=28), bullet("Review a quaternion interface", size=28), gap=0.5)
+        self.show([g[0]])
+        t.at("convert between", g[1])
+        t.at("compose rotations", g[2])
+        t.at("an attitude error", g[3])
+        t.at("review a quaternion", g[4])
+
+    # -- 1 definition -------------------------------------------------------------------------------------
+    def p_def_1(self, t):
+        v = View(-35, 20).at((-3.6, -0.4), 2.2)
+        e = Q0[:3] / np.linalg.norm(Q0[:3])
+        o = frame3(v, lambda: np.eye(3), [r"\mathbf n_1", r"\mathbf n_2", r"\mathbf n_3"], NNN, 1.0, sw=4, size=EQS, live=False)
+        b = frame3(v, lambda: mat(Q0), [None] * 3, AXES, 1.0, sw=SW, live=False)
+        ev = Vec3(v, lambda: 1.35 * e, AMBER, r"\mathbf e,\ \varphi", size=EQ, sw=6, live=False, loff=(-0.2, -0.2, 0))
+        led = self.ledger((0.9, 6.75, -3, 2.4), eq(r"A_{BN} = A(\mathbf e,\ \varphi)", cap="Euler's theorem"),
+                          eq(r"q = \begin{bmatrix} \mathbf e\,\sin(\varphi/2)\\ \cos(\varphi/2)\end{bmatrix}", size=54, color=AMBER, cap="Unit quaternion"), gap=0.8)
+        self.show([o])
+        t.at("a single rotation", b, led[0])
+        t.at("a unit vector", ev)
+        t.at("The quaternion contains", led[1])
+
+    def p_def_2(self, t):
+        e = MathTex(r"q =", r"\begin{bmatrix} q_1\\ q_2\\ q_3\\ q_4\end{bmatrix}", r"= \begin{bmatrix}" + QV + r"\\ q_4\end{bmatrix}", font_size=50, color=INK).move_to([-3.6, 0.2, 0])
+        led = self.ledger((0.6, 6.75, -3, 2.4), callout(MathTex(r"q_1,\ q_2,\ q_3", font_size=EQ, color=INK), CYAN, head="Vector part"), callout(MathTex(r"q_4", font_size=EQ, color=INK), AMBER, head="Scalar part: here the last element"),
+                          callout(MathTex(r"(q_0,\ q_1,\ q_2,\ q_3)", font_size=EQ, color=INK), ERR, head="Other sources: scalar part first"), gap=0.45)
+        self.show([e])
+        t.at("the vector part", led[0])
+        t.at("the scalar part is", led[1])
+        t.at("Other sources", led[2])
+
+    def p_def_3(self, t):
+        g = self.ledger((-6.0, 6.2, -2.9, 2.2), eq(r"\|q\|^2 = \|\mathbf e\|^2 \sin^2(\varphi/2) + \cos^2(\varphi/2) = 1", size=50),
+                        eq(r"4 \text{ numbers} - 1 \text{ constraint} = 3 \text{ degrees of freedom}", size=44), callout("Attitude quaternions are always unit quaternions.", OKAY, 28), gap=0.75)
+        self.show([g[0]])
+        t.at("Four numbers with", g[1])
+        t.at("always unit", g[2])
+
+    def p_def_4(self, t):
+        v = View(-30, 20).at((-4.3, -0.4), 1.9)
+        e = Q0[:3] / np.linalg.norm(Q0[:3])
+        assert np.allclose(np.round(e, 2), [0.94, 0.34, 0.04])
+        sat = satellite(v, lambda: mat(Q0), live=False)
+        ax = Vec3(v, lambda: 1.5 * e, AMBER, r"\mathbf e", size=EQ, sw=6, live=False)
+        tab = Table(["Roll", "Pitch", "Yaw"], [["30°", "10°", "4°"]], size=27, dy=0.7, width=5.4).move_to([-0.2, 2.2, 0], aligned_edge=UP + LEFT)
+        ea = MathTex(r"\varphi = 31.5^\circ,\quad \mathbf e = (0.94,\ 0.34,\ 0.04)", font_size=EQ, color=AMBER).move_to([-0.2, 0.15, 0], aligned_edge=LEFT)
+        m = qcol(Q0, name="q").move_to([1.3, -1.8, 0])
+        self.show([sat, tab])
+        t.at("As a single rotation", ax, ea)
+        t.at("The quaternion is", m)
+
+    def p_def_5(self, t):
+        p = Plot((-6.75, 0.7, -3.2, 2.7), (0, 360), (-1, 1), "Rotation angle, deg", "Quaternion elements", [0, 90, 180, 270, 360], [-1, -0.5, 0, 0.5, 1])
+        x = np.linspace(0, 360, 200)
+        a, b = p.line(x, np.cos(x * D / 2), AMBER, 5), p.line(x, np.sin(x * D / 2), CYAN, 5)
+        ta, tb = p.tag("scalar part", 205, -0.55, AMBER, LEFT, 0.05, 23), p.tag("vector part (size)", 185, 0.78, CYAN, DOWN, 0.05, 21)
+        led = self.ledger((1.3, 6.75, -3, 2.5), eq(r"q_4 \approx 1:\ \text{small rotation}", size=EQS, color=AMBER), eq(r"q_4 = 0:\ \varphi = 180^\circ", size=EQS, color=AMBER),
+                          eq(QV + r" \parallel \mathbf e:\ \text{rotation axis}", size=EQS, color=CYAN), callout(MathTex(r"q_1 = 0.255 \gg q_2,\ q_3", font_size=EQS, color=INK), OKAY, head="Mainly a roll rotation"), gap=0.55)
+        self.show([p])
+        t.at("The scalar part gives", a, ta)
+        t.at("If it is close to one", led[0])
+        t.at("one hundred and eighty degrees", led[1])
+        t.at("The vector part gives", b, tb, led[2])
+        t.at("Here the first element", led[3])
+
+    def p_def_6(self, t):
+        assert round(np.degrees(0.002), 2) == 0.11
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), eq(QV + r" \approx \tfrac12\,\varphi\,\mathbf e", size=54, color=AMBER, cap="Small rotation"),
+                        eq(r"q_1 = 0.001 \;\rightarrow\; \varphi_1 = 0.002\ \mathrm{rad} = 0.11^\circ", size=46, cap="Telemetry"), callout("Error state of attitude filters", CYAN, 28), gap=0.7)
+        self.show([])
+        t.at("half of the rotation vector", g[0])
+        t.at("An element of", g[1])
+        t.at("the error state", g[2])
+
+    def p_def_7(self, t):
+        e = MathTex(r"q = \begin{bmatrix} \mathbf e\,\sin(\varphi/2)\\ \cos(\varphi/2)\end{bmatrix},\qquad \|q\| = 1", font_size=62, color=AMBER).move_to([0, 0.7, 0])
+        c = callout("Scalar part last", CYAN, 29)(8.0).move_to([0, -1.6, 0])
+        self.show([])
+        t.at("contains the axis", e)
+        t.at("the last element", c)
+
+    # -- 2 the attitude matrix -------------------------------------------------------------------------------
+    def p_mat_1(self, t):
+        e = MathTex(r"A(\mathbf e,\varphi) =", r"\cos\varphi", r"\,I -", r"\sin\varphi", r"\,[\mathbf e\times] + (1-", r"\cos\varphi", r")\,\mathbf e\,\mathbf e^T", font_size=54, color=INK).move_to([0, 0.5, 0])
+        c = callout("Replace the full angle by half angles.", CYAN, 28)(9.0).move_to([0, -1.6, 0])
+        f = MathTex(r"\mathbf v_B = A(q)\,\mathbf v_N", font_size=EQ, color=INK).move_to([0, 2.2, 0])
+        self.show([f])
+        t.at("the axis angle form", e)
+        t.at("the cosine and the sine", *[e[i].animate.set_color(AMBER) for i in (1, 3, 5)])
+        t.at("We now replace", c)
+
+    def p_mat_2(self, t):
+        g = self.ledger((-6.2, 6.4, -2.9, 2.3), eq(r"\cos\varphi = \cos^2(\varphi/2) - \sin^2(\varphi/2) = q_4^2 - \|" + QV + r"\|^2", size=46),
+                        eq(r"\sin\varphi\;\mathbf e = 2\cos(\varphi/2)\,\sin(\varphi/2)\;\mathbf e = 2\,q_4\," + QV, size=46),
+                        eq(r"(1-\cos\varphi)\;\mathbf e\,\mathbf e^T = 2\sin^2(\varphi/2)\;\mathbf e\,\mathbf e^T = 2\," + QV + QV + "^T", size=46), gap=0.8)
+        self.show([g[0]])
+        t.at("The sine of phi", g[1])
+        t.at("products of quaternion elements", g[2])
+
+    def p_mat_3(self, t):
+        e = MathTex(r"A(q) =", r"\left(q_4^2 - \|" + QV + r"\|^2\right) I", r"\;-\; 2\,q_4\,[" + QV + r"\times]", r"\;+\; 2\," + QV + QV + r"^T", font_size=58, color=INK).move_to([0, 1.2, 0])
+        w = [label(s, c, 23).next_to(m, DOWN, buff=0.4) for s, c, m in (("diagonal", C1, e[1]), ("antisymmetric", C2, e[2]), ("symmetric", C3, e[3]))]
+        c = callout("Exercise D4: one element of this matrix, written out", AMBER, 28)(11.0).move_to([0, -2.0, 0])
+        self.show([e[0]])
+        t.at("The first is", e[1].set_color(C1), w[0])
+        t.at("the second is", e[2].set_color(C2), w[1])
+        t.at("the third is", e[3].set_color(C3), w[2])
+        t.at("the first paper exercise", c)
+
+    def p_mat_4(self, t):
+        g = self.ledger((-5.8, 6.2, -2.8, 2.2), eq(r"[A(q)]_{ij} = \text{sum of products } q_k\,q_l", size=50, color=AMBER), bullet("No sine, cosine or square root", size=28), bullet("No special cases", size=28),
+                        bullet("Constant execution time", size=28), gap=0.55)
+        self.show([g[0]])
+        t.at("No sine", g[1])
+        t.at("no special cases", g[2])
+        t.at("constant execution time", g[3])
+
+    def p_mat_5(self, t):
+        r = np.array([0.3, -0.5, 0.8])
+        x = mul(mul(Q0, np.append(r, 0)), inv(Q0))
+        assert np.allclose(x, np.append(mat(Q0) @ r, 0))
+        tab = Table(["Task", "Computation"], [["One vector", r"$\begin{bmatrix}\mathbf r_B\\ 0\end{bmatrix} = q \otimes \begin{bmatrix}\mathbf r_N\\ 0\end{bmatrix} \otimes q^{*}$"], ["Many vectors", r"$A = A(q),\qquad \mathbf r_{B,k} = A\,\mathbf r_{N,k}$"]],
+                    size=28, dy=1.35, width=12.0, colors={1: OKAY}).move_to([-6.0, 1.9, 0], aligned_edge=UP + LEFT)
+        c = callout("Example: all stars of one image", CYAN, 28)(12.0).move_to([0, -2.4, 0])
+        self.show([tab.head])
+        t.at("without the matrix", tab.r[0])
+        t.at("If many vectors", c)
+        t.at("compute the matrix once", tab.r[1])
+
+    def p_mat_6(self, t):
+        A = mat(1.001 * Q0)
+        assert np.isclose(np.linalg.norm(A @ [0, 0, 1]), 1.002001) and np.allclose(A, 1.001 ** 2 * mat(Q0))
+        g = self.ledger((-6.0, 6.2, -2.9, 2.2), eq(r"A(k\,q) = k^2\,A(q)", size=54, color=AMBER), eq(r"\|q\| = 1.001 \;\rightarrow\; \|A\,\mathbf r\| = 1.002\,\|\mathbf r\|", size=46),
+                        callout("The matrix is no longer orthogonal, and every number looks plausible.", ERR, 28), gap=0.7)
+        self.show([])
+        t.at("multiplied by a factor", g[0])
+        t.at("A norm error", g[1])
+        t.at("no longer orthogonal", g[2])
+
+    def p_mat_7(self, t):
+        e = MathTex(r"A(q) = \left(q_4^2 - \|" + QV + r"\|^2\right) I - 2\,q_4\,[" + QV + r"\times] + 2\," + QV + QV + r"^T", font_size=54, color=AMBER).move_to([0, 0.9, 0])
+        c = callout(MathTex(r"A\,A^T = I \quad\text{only for}\quad \|q\| = 1", font_size=EQ, color=INK), CYAN)(8.6).move_to([0, -1.5, 0])
+        self.show([])
+        t.at("a quadratic function", e)
+        t.at("it is orthogonal", c)
+
+    # -- 3 two quaternions ------------------------------------------------------------------------------------
+    def p_sign_1(self, t):
+        assert np.allclose(mat(-Q0), mat(Q0))
+        a, b = qcol(Q0, name="q", color=OKAY).move_to([-5.6, 0.7, 0]), qcol(-Q0, name="-q", color=ERR).move_to([-2.5, 0.7, 0])
+        m = matrix(mat(Q0), EQS, name="A(q) = A(-q)", dx=1.2, dy=0.55).move_to([3.3, 0.7, 0])
+        c = callout("Double cover of the rotation group", CYAN, 28)(13.2).move_to([0, -2.4, 0])
+        self.show([a])
+        t.at("when all four elements", b)
+        t.at("the same attitude", m)
+        t.at("the double cover", c)
+
+    def p_sign_2(self, t):
+        ph = ValueTracker(0)
+        v = View(-60, 28).at((-4.6, -0.1), 1.45)
+        sat = satellite(v, lambda: R3(ph.get_value() * D))
+        p = Plot((-1.6, 6.75, -3.2, 2.7), (0, 720), (-1, 1), "Rotation about axis 3, deg", "Quaternion elements", [0, 180, 360, 540, 720], [-1, -0.5, 0, 0.5, 1])
+        x = np.linspace(0, 720, 300)
+        c3, c4 = p.line(x, np.sin(x * D / 2), C3, 3), p.line(x, np.cos(x * D / 2), AMBER, 3)
+        t3, t4 = p.tag("q₃", 180, 0.93, C3, DOWN, 0.2, 24), p.tag("q₄", 330, -0.75, AMBER, LEFT, 0.6, 24)
+        d3 = always_redraw(lambda: p.dots([ph.get_value()], [np.sin(ph.get_value() * D / 2)], C3, 0.1))
+        d4 = always_redraw(lambda: p.dots([ph.get_value()], [np.cos(ph.get_value() * D / 2)], AMBER, 0.1))
+        self.show([sat, p, c3, c4, t3, t4])
+        self.add(d3, d4)
+        t.at("Rotate the body", ph.animate.set_value(360), rt=5)
+        t.at("changed their signs", p.line([360, 360.1], [-1, 1], INK, 3), para("360°: same attitude, opposite sign", 3.6, 22).move_to([-4.6, -2.6, 0]))
+        t.at("The quaternion returns", ph.animate.set_value(720), rt=4)
+        for m in (sat, d3, d4):
+            m.clear_updaters()
+
+    def p_sign_3(self, t):
+        p = Plot((-6.75, 1.2, -3.2, 2.7), (0, 360), (-1, 1), "Rotation about axis 3, deg", "Elements with the rule: scalar part ≥ 0", [0, 90, 180, 270, 360], [-1, -0.5, 0, 0.5, 1])
+        x1, x2 = np.linspace(0, 180, 100), np.linspace(180, 360, 100)
+        a = VGroup(p.line(x1, np.sin(x1 * D / 2), C3, 5), p.line(x2, -np.sin(x2 * D / 2), C3, 5), p.line(x1, np.cos(x1 * D / 2), AMBER, 5), p.line(x2, -np.cos(x2 * D / 2), AMBER, 5))
+        j = VGroup(p.line([180, 180.1], [1, -1], ERR, 4), p.tag("jump", 180, -0.3, ERR, LEFT, 0.12, 24))
+        led = self.ledger((1.9, 6.75, -3, 2.5), callout(MathTex(r"q_4 < 0:\ \text{use } -q", font_size=EQS, color=INK), CYAN, head="Common rule"), bullet("Useful for telemetry and comparison"),
+                          bullet("Jump at a rotation of 180°", ERR, mark=ERR), gap=0.6)
+        self.show([p])
+        t.at("never negative", led[0], a)
+        t.at("The rule is common", led[1])
+        t.at("produces a jump", led[2], j)
+
+    def p_sign_4(self, t):
+        a, b = quat([0, 0, 1], 50), -quat([0, 0, 1], 60)
+        s = np.linspace(0, 1, 201)
+        n = [np.linalg.norm((1 - k) * a + k * b) for k in s]
+        assert min(n) < 0.05
+        n2 = [np.linalg.norm((1 - k) * a - k * b) for k in s]
+        p = Plot((-6.75, 1.2, -3.2, 2.7), (0, 1), (0, 1.1), "Position between the two samples", "Norm of the interpolated quaternion", [0, 0.25, 0.5, 0.75, 1], [0, 0.25, 0.5, 0.75, 1])
+        led = self.ledger((1.9, 6.75, -3, 2.5), callout("The elements cancel. The normalised result is arbitrary.", ERR, head="Opposite signs"), callout("Interpolation works.", OKAY, head="Equal signs"),
+                          bullet("Applies to interpolation, averaging and filtering"), gap=0.5)
+        self.show([p])
+        t.at("you interpolate linearly", p.line(s, n, ERR, 5))
+        t.at("the elements almost cancel", led[0])
+        t.at("Before any interpolation", led[2])
+        t.at("compare the signs", led[1], p.line(s, n2, OKAY, 5))
+
+    def p_sign_5(self, t):
+        g = self.ledger((-6.0, 6.2, -2.8, 2.2), eq(r"c = q_k \cdot q_{k+1}", size=50, cap="Scalar product of two neighbouring samples"), code("if dot(q[k], q[k+1]) < 0:\n    q[k+1] = -q[k+1]", 28, hi=(1,)),
+                        callout("Continuous elements, unchanged attitude", OKAY, 28), gap=0.65)
+        self.show([])
+        t.at("the scalar product", g[0])
+        t.at("If it is negative", g[1])
+        t.at("The sequence is then", g[2])
+
+    def p_sign_6(self, t):
+        g = self.ledger((-6.0, 6.2, -2.8, 2.2), eq(r"|q \cdot p| = \cos(\Delta\varphi/2)", size=54, color=AMBER, cap="Angle between two attitudes"),
+                        eq(r"|q \cdot (-q)| = 1 \;\rightarrow\; \Delta\varphi = 0", size=46), callout("Comparison by element: difference of up to 1.9 for the same attitude", ERR, 28), gap=0.7)
+        assert np.isclose(abs(Q0 @ CAM), np.cos(between(Q0, CAM) * D / 2))
+        self.show([])
+        t.at("The magnitude of the scalar", g[0])
+        t.at("For the two quaternions", g[1])
+        t.at("A comparison of the elements", g[2])
+
+    def p_sign_7(self, t):
+        g = self.ledger((-5.8, 5.8, -2.6, 2.0), eq(r"A(q) = A(-q)", size=60, color=AMBER), callout("Treat q and −q as equal.", CYAN, 28), callout("Check the sign before you use the elements as a continuous signal.", CYAN, 28), gap=0.5)
+        self.show([])
+        t.at("represent the same", g[0])
+        t.at("must treat them", g[1])
+        t.at("must not assume", g[2])
+
+    # -- 4 extraction ------------------------------------------------------------------------------------------
+    def p_ext_1(self, t):
+        n = [node(s, 3.1, 0.95, at=(-4.9, y), size=25) for s, y in (("TRIAD solution", 1.6), ("Sensor alignment", 0.1))]
+        a, q = node("A", 1.6, 1.3, CYAN, at=(-0.8, 0.85), size=32), node("q", 1.6, 1.3, AMBER, at=(3.4, 0.85), size=32)
+        c = callout(MathTex(r"\text{The matrix contains all products } q_i\,q_j.", font_size=EQ, color=INK), CYAN)(12.4).move_to([0, -2.2, 0])
+        self.show([a, link(a, q), q])
+        t.at("a TRIAD solution", n[0], link(n[0], a))
+        t.at("a sensor alignment", n[1], link(n[1], a))
+        t.at("all information", c)
+
+    def p_ext_2(self, t):
+        m = matrix([[r"\bullet" if i == j else r"\circ" for j in range(3)] for i in range(3)], 56, name="A", dx=1.1, dy=0.85).move_to([-4.2, 0.2, 0])
+        led = self.ledger((-0.6, 6.75, -3, 2.4), callout(MathTex(r"q_1^2,\ q_2^2,\ q_3^2,\ q_4^2", font_size=EQ, color=INK), AMBER, head="Diagonal: squares"),
+                          callout(MathTex(r"q_i\,q_j \quad (i \neq j)", font_size=EQ, color=INK), CYAN, head="Beside the diagonal: products"), callout(MathTex(r"q_j = \frac{q_i\,q_j}{q_i}", font_size=EQ, color=INK), OKAY, head="Start with one element"), gap=0.4)
+        self.show([m])
+        t.at("the squares of the four", *[m.g.e[i][i].animate.set_color(AMBER) for i in range(3)], led[0])
+        t.at("The elements beside", *[m.g.e[i][j].animate.set_color(CYAN) for i in range(3) for j in range(3) if i != j], led[1])
+        t.at("One element is therefore", led[2])
+
+    def p_ext_3(self, t):
+        x = np.linspace(90, 180, 300)
+        p = Plot((-6.75, 1.2, -3.2, 2.7), (90, 180), (0, 0.8), "Rotation angle, deg", "Scalar part = divisor of the shortcut", [90, 120, 150, 180], [0, 0.2, 0.4, 0.6, 0.8])
+        led = self.ledger((1.9, 6.75, -3, 2.5), callout(MathTex(r"\text{always divide by } q_4", font_size=EQ, color=INK), ERR, head="Shortcut"), eq(r"\varphi = 180^\circ:\ q_4 = 0", color=ERR, size=EQS),
+                          note("Near 180°: difference of nearly equal numbers, large relative error"), gap=0.6)
+        self.show([p])
+        t.at("A common shortcut", led[0], p.line(x, np.cos(x * D / 2), AMBER, 5))
+        t.at("the scalar part is zero", led[1], p.dots([180], [0], ERR, 0.1))
+        t.at("Near this angle", led[2])
+
+    def p_ext_4(self, t):
+        tab = Table(["", "Exact", "Shortcut"], [[f"$q_{i + 1}$", f"{a:.4f}".replace("-", "−"), f"{b:.4f}".replace("-", "−")] for i, (a, b) in enumerate(zip(QT, QS))] + [["norm", "1.0000", f"{np.linalg.norm(QS):.4f}"]],
+                    size=27, dy=0.72, width=6.0, align="lrr").move_to([-6.6, 2.4, 0], aligned_edge=UP + LEFT)
+        led = self.ledger((0.6, 6.75, -3, 2.4), eq(r"\varphi = 179.9^\circ", cap="Matrix rounded to six decimal places"), eq(r"\|q\| = 0.87", color=ERR, size=50), eq(r"126\ \mathrm{arcsec}", color=ERR, size=50, cap="Attitude error after normalisation"), gap=0.7)
+        self.show([tab.head, led[0], *[r[0] for r in tab.r], *[r[1] for r in tab.r]])
+        t.at("The computed quaternion", *[r[2] for r in tab.r], led[1])
+        t.at("After normalisation", led[2])
+
+    def p_ext_5(self, t):
+        x = np.linspace(0, 360, 721)
+        e = np.array([2, -1, 2]) / 3
+        q = np.array([np.append(e * np.sin(a * D / 2), np.cos(a * D / 2)) for a in x])
+        m = np.abs(q).max(axis=1)
+        assert m.min() >= 0.5
+        p = Plot((-6.75, 1.2, -3.2, 2.7), (0, 360), (0, 1.05), "Rotation angle, deg", "Divisor", [0, 90, 180, 270, 360], [0, 0.25, 0.5, 0.75, 1])
+        led = self.ledger((1.9, 6.75, -3, 2.5), eq(r"\sum q_i^2 = 1 \;\Rightarrow\; \max|q_i| \ge \tfrac12", size=EQS, color=AMBER), callout("Shortcut: 126 arcsec", ERR), callout("Largest element: 0.15 arcsec", OKAY), gap=0.6)
+        self.show([p, p.line(x, np.abs(q[:, 3]), ERR, 3, dash=True), p.tag("scalar part", 205, 0.12, ERR, RIGHT, 0.3, 22)])
+        t.at("the largest of the four", p.line(x, m, OKAY, 5), p.tag("largest element", 180, 0.67, OKAY, UP, 0.25, 22))
+        t.at("The four squares", led[0], p.line([0, 360], [0.5, 0.5], GREYN, 3, dash=True))
+        t.at("In our test", led[1], led[2])
+
+    def p_ext_6(self, t):
+        g = self.ledger((-5.8, 5.8, -2.6, 1.9), callout("1.  Largest element from its square", CYAN, 29), callout("2.  Other elements from the products", CYAN, 29), callout("3.  Overall sign by a rule or from the previous sample", AMBER, 29), gap=0.5)
+        self.show([])
+        t.at("the largest magnitude", g[0])
+        t.at("derive the others", g[1])
+        t.at("The overall sign", g[2])
+
+    # -- 5 composition --------------------------------------------------------------------------------------------
+    def p_prod_1(self, t):
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), eq(r"A(q \otimes p) = A(q)\,A(p)", size=60, color=AMBER, cap="Definition of the product in this course"), eq(r"q_{CN} = q_{CB} \otimes q_{BN}", size=50), callout("The first rotation stands on the right, as for matrices.", CYAN, 28), gap=0.7)
+        self.show([])
+        t.at("written with a circled", g[0])
+        t.at("The first rotation", g[1], g[2])
+
+    def p_prod_2(self, t):
+        tab = Table(["Composition", "Multiplications", "Constraints to restore"], [["Quaternion product", "16", "1"], ["Matrix product", "27", "6"]], size=29, dy=1.0, width=12.4, colors={0: OKAY}).move_to([-6.2, 1.7, 0], aligned_edge=UP + LEFT)
+        c = callout(MathTex(r"4 \times 4 = 16,\qquad 3 \times 3 \times 3 = 27", font_size=EQ, color=INK), CYAN)(12.4).move_to([0, -2.0, 0])
+        self.show([tab.head])
+        t.at("sixteen multiplications", tab.r[0])
+        t.at("twenty-seven", tab.r[1], c)
+
+    def p_prod_3(self, t):
+        a, b, c = node("N", 1.6, 1.1, at=(-5.2, 1.2), sub="inertial", size=28), node("S", 1.6, 1.1, at=(0, 1.2), sub="sensor", size=28), node("B", 1.6, 1.1, at=(5.2, 1.2), sub="body", size=28)
+        l1, l2 = link(a, b, "$q_{SN}$", AMBER, size=27), link(b, c, "$q_{BS}$", CYAN, size=27)
+        w = [label("star tracker measurement", AMBER, 23).move_to([-2.6, 0.45, 0]), label("alignment", CYAN, 23).move_to([2.6, 0.45, 0])]
+        e = MathTex(r"q_{BN} =", r"q_{BS}", r"\otimes", r"q_{SN}", font_size=64, color=INK).move_to([0, -1.7, 0])
+        e[1].set_color(CYAN)
+        e[3].set_color(AMBER)
+        self.show([a, b, c])
+        t.at("It delivers the attitude", l1, w[0])
+        t.at("The alignment of", l2, w[1])
+        t.at("The body attitude", e)
+
+    def p_prod_4(self, t):
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), callout("Product of Hamilton, 1844", AMBER, 28), eq(r"q \odot p = p \otimes q", size=60, color=AMBER, cap="Reversed order of the factors"), callout("The two formulas differ in a single place. Finding it is part of the lesson.", CYAN, 28), gap=0.7)
+        self.show([])
+        t.at("goes back to Hamilton", g[0])
+        t.at("in a single place", g[2])
+        t.at("the order of the factors", g[1])
+
+    def p_prod_5(self, t):
+        tab = Table(["Convention", "Mainly used in", "Scalar part"], [["Hamilton", "robotics: Eigen, ROS, Ceres", "first"], ["JPL", "aerospace", "last"]], size=28, dy=1.0, width=12.6).move_to([-6.3, 1.8, 0], aligned_edge=UP + LEFT)
+        c = callout("Flight software and analysis tools can use different conventions.", ERR, 28)(12.6).move_to([0, -2.0, 0])
+        self.show([tab.head])
+        t.at("the Hamilton convention", tab.r[0])
+        t.at("the other one", tab.r[1])
+        t.at("A satellite project", c)
+
+    def p_prod_6(self, t):
+        v = View(-50, 24).at((-3.6, 0.2), 1.5)
+        Rn = np.diag([1.0, -1, -1])                                               # axis 3 of the satellite points down
+        los = lambda q: 1.75 * (mat(q) @ Rn)[2]                                                          # noqa: E731
+        assert np.isclose(np.degrees(np.arccos(los(RIGHT_Q) @ los(WRONG_Q) / 1.75 ** 2)), BORE)
+        sat = satellite(v, lambda: mat(YAW) @ Rn, 0.8, live=False)
+        a = Vec3(v, lambda: los(RIGHT_Q), OKAY, r"\text{correct}", size=EQS, sw=6, live=False, loff=(0.55, 0.2, 0))
+        b = Vec3(v, lambda: los(WRONG_Q), ERR, r"\text{reversed}", size=EQS, sw=6, live=False, loff=(-0.65, 0.2, 0))
+        led = self.ledger((0.6, 6.75, -3, 2.4), Table(["Rotation", "Angle"], [["Satellite, yaw", "40°"], ["Camera, roll", "20°"]], size=27, dy=0.72, width=5.4),
+                          eq(r"\Delta\varphi = 13.6^\circ", size=56, color=ERR, cap="Difference of the camera attitudes"), callout("Unit norm in both cases", AMBER), gap=0.6)
+        self.show([sat, led[0]])
+        t.at("With the correct order", a)
+        t.at("with the reversed order", b)
+        t.at("thirteen point six", led[1])
+        t.at("Both quaternions have", led[2])
+
+    def p_prod_7(self, t):
+        g = self.ledger((-6.0, 6.2, -3.0, 2.3), label("Cases that do not reveal the error", ERR, 27, weight="BOLD"), bullet("Norm check", size=28, mark=ERR), bullet("One rotation is the identity", size=28, mark=ERR), bullet("Both rotations about the same axis", size=28, mark=ERR),
+                        callout(MathTex(r"A(q \otimes p) = A(q)\,A(p) \quad\text{for two large rotations, different axes}", font_size=EQS, color=INK), OKAY, head="Test"), gap=0.45)
+        self.show([g[0], g[1]])
+        t.at("is the identity", g[2])
+        t.at("have the same axis", g[3])
+        t.at("A test must", g[4])
+
+    def p_prod_8(self, t):
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), eq(r"q^{-1} = q^{*} = \begin{bmatrix} -" + QV + r"\\ q_4 \end{bmatrix}", size=54, color=AMBER, cap="Inverse of a unit quaternion"), eq(r"A(q^{-1}) = A(q)^T", size=50), eq(r"q_{NB} = q_{BN}^{-1}", size=50), gap=0.65)
+        assert np.allclose(mat(inv(Q0)), mat(Q0).T)
+        self.show([])
+        t.at("the inverse is", g[0])
+        t.at("the transpose", g[1])
+        t.at("exchanges the two frames", g[2])
+
+    def p_prod_9(self, t):
+        g = self.ledger((-5.8, 5.8, -2.8, 2.1), label("Before you use a formula", CYAN, 28, weight="BOLD"), bullet("Position of the scalar part", size=29), bullet("Product definition", size=29), bullet("The two frames", size=29), bullet("Direction of the transformation", size=29), gap=0.5)
+        self.show([g[0]])
+        t.at("the position of", g[1])
+        t.at("the product definition", g[2])
+        t.at("the frames", g[3])
+        t.at("the direction", g[4])
+
+    # -- 6 attitude error --------------------------------------------------------------------------------------------
+    def p_err_1(self, t):
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), eq(r"\delta q = q \otimes q_c^{-1}", size=62, color=AMBER, cap="Current attitude, inverse of the commanded attitude"), eq(r"A(\delta q) = A(q)\,A(q_c)^T", size=48, cap="Commanded frame to body frame"),
+                        callout(MathTex(r"q - q_c \ \text{ is not a rotation.}", font_size=EQ, color=INK), ERR), gap=0.6)
+        assert np.allclose(mat(mul(Q0, inv(CAM))), mat(Q0) @ mat(CAM).T)
+        self.show([])
+        t.at("The error quaternion is", g[0])
+        t.at("It describes", g[1])
+        t.at("A difference of", g[2])
+
+    def p_err_2(self, t):
+        assert round(4e-4 / AS) == 83
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), eq(r"\delta\boldsymbol\varphi \approx 2\,\delta" + QV, size=56, color=AMBER, cap="Small error angles about the body axes"),
+                        eq(r"\delta q_1 = 0.0002 \;\rightarrow\; 0.4\ \mathrm{mrad} = 83\ \mathrm{arcsec}", size=46, cap="Roll error"), callout("Exercise D5: the scalar part of a small error, to second order", CYAN, 28), gap=0.65)
+        self.show([])
+        t.at("twice the vector part", g[0])
+        t.at("An error quaternion with", g[1])
+        t.at("How far it deviates", g[2])
+
+    def p_err_3(self, t):
+        tab = Table(["Task", "Left factor", "Right factor (inverse)"], [["Control", "current attitude", "commanded attitude"], ["Estimation", "true attitude", "estimated attitude"]], size=28, dy=0.95, width=12.8).move_to([-6.4, 2.0, 0], aligned_edge=UP + LEFT)
+        c = self.ledger((-6.4, 6.4, -3.0, -0.9), callout("Exchanged factors give the inverse error: every correction has the wrong sign.", ERR, 28))[0]
+        self.show([tab.head, tab.r[0]])
+        t.at("the true attitude", tab.r[1])
+        t.at("If the two factors", c)
+
+    def p_err_4(self, t):
+        e = MathTex(r"\mathbf L = -", r"k_p\,\delta" + QV, r"\;-\;", r"k_d\,\boldsymbol\omega", font_size=66, color=INK).move_to([0, 1.7, 0])
+        w = [label(s, c, 25).next_to(m, DOWN, buff=0.35) for s, c, m in (("attitude: spring", AMBER, e[1]), ("rate: damper", CYAN, e[3]))]
+        w[0].shift([-0.4, 0, 0])
+        w[1].shift([0.4, 0, 0])
+        n = [node(s, 2.6, 0.95, c, at=(x, -1.7), size=24) for s, c, x in (("Error quaternion", INK, -5.2), ("Control law", CYAN, -1.2), ("Actuators", INK, 2.4), ("Spacecraft", INK, 5.4))]
+        self.show([n[0], link(n[0], n[1]), n[1], link(n[1], n[2]), n[2], link(n[2], n[3]), n[3]])
+        t.at("commands a torque", e[0])
+        t.at("the vector part of", e[1].set_color(AMBER))
+        t.at("a second gain", e[2], e[3].set_color(CYAN))
+        t.at("The first term acts", w[0])
+        t.at("the second one as", w[1])
+
+    def p_err_5(self, t):
+        c, k = np.array([-3.7, -0.3, 0]), 2.2
+        P = lambda a, r=1.0: c + k * r * np.array([np.cos(a * D), np.sin(a * D), 0])                   # noqa: E731
+        ci = Circle(radius=k, color=FAINT, stroke_width=3).move_to(c)
+        a, b = arrow2(c, P(0), OKAY, 6), arrow2(c, P(30), INK, 6)
+        ta, tb = label("command", OKAY, 24).next_to(P(0), RIGHT, buff=0.12), label("current", INK, 24).next_to(P(30), RIGHT, buff=0.12)
+        s1 = CurvedArrow(P(28, 0.62), P(3, 0.62), color=OKAY, stroke_width=5, angle=-25 * D, tip_length=0.2)
+        s2 = CurvedArrow(P(33, 0.45), P(-3, 0.45), color=ERR, stroke_width=5, angle=324 * D, tip_length=0.2)
+        led = self.ledger((1.2, 6.75, -3, 2.4), callout(MathTex(r"\delta q_4 > 0", font_size=EQ, color=INK), OKAY, head="Short way"), callout(MathTex(r"\delta q_4 < 0", font_size=EQ, color=INK), ERR, head="Long way round"),
+                          note("Same attitude error, different path"), gap=0.5)
+        self.show([ci, a, b, ta, tb, s1, led[0]])
+        t.at("If the scalar part", s2, led[1])
+        t.at("The controller still", led[2])
+
+    def p_err_6(self, t):
+        a, b = axis_sim(350, False), axis_sim(350, True)
+        ta, tb = [x[0][np.abs(x[1] - x[1][-1]) > 1][-1] for x in (a, b)]
+        assert round(ta) == 154 and round(tb) == 39 and round(np.abs(a[2]).max(), 1) == 5.6 and abs(a[1][-1]) < 0.1 and abs(b[1][-1] - 360) < 0.1
+        p = Plot((-6.75, 1.2, -3.2, 2.7), (0, 200), (0, 380), "Time, s", "Rotation angle of the error, deg", [0, 50, 100, 150, 200], [0, 90, 180, 270, 360])
+        k = slice(None, 10001, 40)
+        led = self.ledger((1.9, 6.75, -3, 2.5), callout("−10° = +350°", CYAN, head="Initial error"), eq(r"5.6\,^\circ/\mathrm s", color=ERR, cap="Peak rate"), eq(r"154\ \mathrm s", color=ERR, cap="Settling time (1°)"), note("Short way: 39 s", OKAY), gap=0.45)
+        self.show([p, led[0]])
+        t.at("The satellite rotates", Create(p.line(a[0][k], a[1][k], ERR, 5)), rt=3)
+        t.at("five point six", led[1])
+        t.at("one hundred and fifty-four", led[2])
+        t.at("thirty-nine", led[3], p.line(b[0][k], b[1][k], OKAY, 5))
+
+    def p_err_7(self, t):
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), callout("A pointing constraint can be violated, the wheels can saturate.", ERR, 28, head="Unwinding"),
+                        eq(r"\mathbf L = -k_p\,\operatorname{sign}(\delta q_4)\,\delta" + QV + r" - k_d\,\boldsymbol\omega", size=54, color=AMBER, cap="Remedy"), callout("Feedback along the shorter rotation", OKAY, 28), gap=0.7)
+        self.show([])
+        t.at("known as unwinding", g[0])
+        t.at("one factor in", g[1])
+        t.at("The feedback then", g[2])
+
+    def p_err_8(self, t):
+        rng = np.random.default_rng(5)
+        n = 160
+        x = np.linspace(0, 1, n)
+        y = 0.06 - 0.12 * x + rng.normal(size=n) * 0.012
+        h, s = [1], 1
+        for v in y[1:]:
+            s = -1 if (s > 0 and v < -0.04) else (1 if (s < 0 and v > 0.04) else s)
+            h.append(s)
+        flips = int(np.sum(np.diff(np.sign(y)) != 0))
+        assert flips > 5 and int(np.sum(np.diff(h) != 0)) == 1
+        p = Plot((-6.75, 0.9, 0.0, 2.6), (0, 1), (-0.1, 0.1), "", "Scalar part with noise, near 180°", [], [-0.1, 0, 0.1], size=20)
+        q = Plot((-6.75, 0.9, -3.2, -0.9), (0, 1), (-1.3, 1.3), "Time", "Sign used by the controller", [], [-1, 0, 1], size=20)
+        st = lambda v: (np.repeat(x, 2)[1:], np.repeat(v, 2)[:-1])                                        # noqa: E731
+        led = self.ledger((1.6, 6.75, -3, 2.5), callout("Noise switches the direction.", ERR, head="Sign function"), callout("Keep the previous sign until the scalar part has clearly crossed zero.", OKAY, head="Hysteresis"), gap=0.7)
+        self.show([p, q, p.line(x, y, INK, 3)])
+        t.at("can switch the sign", q.line(*st(np.sign(y)), ERR, 3), led[0])
+        t.at("A hysteresis", q.line(*st(np.array(h, float)), OKAY, 5), led[1])
+
+    def p_err_9(self, t):
+        g = self.ledger((-5.8, 5.8, -2.5, 1.9), eq(r"\delta q = q \otimes q_c^{-1}", size=62, color=AMBER), callout("Same result for δq and −δq: control law and monitoring", CYAN, 28), gap=0.8)
+        self.show([g[0]])
+        t.at("must give the same", g[1])
+
+    # -- 7 implementation ----------------------------------------------------------------------------------------------
+    def p_impl_1(self, t):
+        tab = Table(["Drift", "Correction", "Effort"], [["Quaternion: norm", "division by the norm", "1 square root, 4 divisions"], ["Matrix: orthogonality", "orthogonalisation", "complete matrix algorithm"]], size=26, dy=1.0, width=13.2, colors={0: OKAY}).move_to([-6.6, 1.8, 0], aligned_edge=UP + LEFT)
+        e = MathTex(r"q \leftarrow \frac{q}{\|q\|}", font_size=54, color=AMBER).move_to([0, -2.1, 0])
+        self.show([tab.head])
+        t.at("The correction is", tab.r[0], e)
+        t.at("a drifting matrix", tab.r[1])
+
+    def p_impl_2(self, t):
+        g = self.ledger((-6.0, 6.2, -3.0, 2.3), code("n = norm(q)\nif abs(n - 1) > LIMIT:\n    reject(q)\nelse:\n    q = q / n", 26, hi=(1, 2)), label("Causes of a large deviation", ERR, 26, weight="BOLD"), bullet("Corrupted data", mark=ERR), bullet("Missing update", mark=ERR), bullet("Wrong element order", mark=ERR), gap=0.35)
+        self.show([])
+        t.at("A large deviation", g[1])
+        t.at("corrupted data", g[2])
+        t.at("a missing update", g[3])
+        t.at("a wrong element order", g[4])
+        t.at("check the norm", g[0])
+
+    def p_impl_3(self, t):
+        rng = np.random.default_rng(1)
+        X = rng.normal(size=(20000, 4))
+        X /= np.linalg.norm(X, axis=1)[:, None]
+
+        def err(Y):
+            Y = Y / np.linalg.norm(Y, axis=1)[:, None]
+            d = np.linalg.norm(X - Y, axis=1)                                                             # chord; rotation = 2 x arc on the unit sphere
+            return 4 * np.arcsin(d / 2) / AS
+        i16, f32 = err(np.round(X * 32767) / 32767), err(X.astype(np.float32).astype(float))
+        assert round(i16.max()) == 12 and round(i16.mean()) == 6 and round(f32.max(), 2) == 0.02
+        p = Plot((-6.75, 0.6, -3.2, 2.7), (0, 14), (0, 0.25), "Attitude error, arcsec", "Distribution of the rounding error, 16 bit", [0, 2, 4, 6, 8, 10, 12, 14], [0, 0.1, 0.2])
+        hh, ed = np.histogram(i16, bins=28, range=(0, 14), density=True)
+        bars = VGroup()
+        for h, x0, x1 in zip(hh, ed, ed[1:]):
+            if h > 0:
+                a, b = p.at(x0, 0), p.at(x1, h)
+                bars.add(Rectangle(width=(b - a)[0] * 0.92, height=(b - a)[1], stroke_width=0, fill_color=AMBER, fill_opacity=1).move_to((a + b) / 2))
+        tab = Table(["Format", "Mean", "Maximum"], [["int16", "6″", "12″"], ["float32", "0.006″", "0.02″"]], size=26, dy=0.78, width=5.4, colors={0: AMBER}).move_to([1.3, 2.3, 0], aligned_edge=UP + LEFT)
+        c = callout("The format is part of the pointing budget.", ERR, 27)(5.45).move_to([1.3, -1.3, 0], aligned_edge=LEFT)
+        self.show([p, tab.head])
+        t.at("sixteen bit integer", bars, tab.r[0])
+        t.at("In single precision", tab.r[1])
+        t.at("For a precise payload", c)
+
+    def _lerp(self, step):
+        s = np.linspace(0, 1, 201)
+        a, b = quat([0, 0, 1], 0), quat([0, 0, 1], step)
+        return s, np.array([2 * np.arctan2(*((1 - k) * a + k * b)[[2, 3]]) / D - k * step for k in s])
+
+    def p_impl_4(self, t):
+        s, e60 = self._lerp(60)
+        _, e10 = self._lerp(10)
+        assert round(np.abs(e60).max(), 2) == 0.27 and np.abs(e10).max() * 3600 < 5
+        p = Plot((-6.75, 1.0, -3.2, 2.7), (0, 1), (-0.3, 0.3), "Position between the samples", "Error of the linear interpolation, deg", [0, 0.25, 0.5, 0.75, 1], [-0.3, -0.15, 0, 0.15, 0.3])
+        tab = Table(["Step", "Maximum error"], [["10°", "4.4 arcsec"], ["60°", "0.27°"]], size=27, dy=0.8, width=4.9).move_to([1.8, 2.2, 0], aligned_edge=UP + LEFT)
+        assert round(np.abs(e10).max() * 3600, 1) == 4.4
+        self.show([p, tab.head])
+        t.at("ten degrees apart", p.line(s, e10, OKAY, 5), tab.r[0])
+        t.at("sixty degrees apart", p.line(s, e60, ERR, 5), tab.r[1])
+
+    def p_impl_5(self, t):
+        a, b = quat([1, 2, 0], 30), quat([1, 0, 2], 80)
+        d = mul(b, inv(a))
+        ph = 2 * np.arctan2(np.linalg.norm(d[:3]), d[3])
+        f = lambda s: mul(quat(d[:3], s * ph / D), a)                                                    # noqa: E731
+        assert np.allclose(f(1), b) and np.isclose(between(f(0.3), a), 0.3 * ph / D)
+        g = self.ledger((-6.0, 6.2, -2.9, 2.3), eq(r"\delta q = q_2 \otimes q_1^{-1} = q(\mathbf e,\ \varphi)", size=48, cap="1.  Relative rotation"), eq(r"q(\mathbf e,\ s\,\varphi),\quad 0 \le s \le 1", size=48, cap="2.  Scaled angle"),
+                        eq(r"q(s) = q(\mathbf e,\ s\,\varphi) \otimes q_1", size=48, color=AMBER, cap="3.  Product with the first sample"), gap=0.6)
+        self.show([])
+        t.at("Compute the relative", g[0])
+        t.at("scale its angle", g[1])
+        t.at("multiply it with", g[2])
+        t.at("spherical linear", label("Spherical linear interpolation (SLERP)", CYAN, 26).move_to([3.4, -2.6, 0]))
+
+    def p_impl_6(self, t):
+        tab = Table(["Item", "Example"], [["Order of the elements", "vector part, then scalar part"], ["Frames", "from J2000 to body"], ["Direction", r"$\mathbf r_B = A(q)\,\mathbf r_N$"], ["Sign rule", r"$q_4 \ge 0$"],
+                    ["Numerical example", "rotation of 30° about axis 1, one test vector"]], size=26, dy=0.85, width=13.0, colors={4: AMBER}).move_to([-6.5, 2.4, 0], aligned_edge=UP + LEFT)
+        self.show([tab.head])
+        t.at("the order of", tab.r[0])
+        t.at("the two frames", tab.r[1])
+        t.at("the direction of", tab.r[2])
+        t.at("the sign rule", tab.r[3])
+        t.at("one numerical example", tab.r[4])
+
+    def p_impl_7(self, t):
+        g = self.ledger((-5.8, 5.8, -2.8, 2.0), callout("Check the norm, then normalise.", CYAN, 28), callout("Number format from the pointing budget", CYAN, 28), callout("Compare signs before interpolation.", CYAN, 28), callout("Convention with a numerical example", AMBER, 28), gap=0.4)
+        self.show([g[0]])
+        t.at("Choose the number", g[1])
+        t.at("compare signs", g[2])
+        t.at("document the convention", g[3])
+
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        v = View(25, 22).at((-3.6, -0.4), 1.8)
-        e = unit([0.5, 0.3, 1.0])
-        a = ValueTracker(0)
-        N = frame3(v, lambda: np.eye(3), [None] * 3, [GREYN] * 3, live=False, sw=6)
-        B = frame3(v, lambda: A_ax(e, a.get_value()), [None] * 3, AXES)
-        ev = Vec3(v, lambda: 1.35 * e, VEC, r"\mathbf e", sw=9, tip=0.3, live=False)
-        self.show([FadeIn(N), FadeIn(B), FadeIn(ev)])
-        self.add(B)
-        t.at("a single turn", a.animate.set_value(1.6), rt=2.0)
-        f = self.q_def(72, (RX, 0.6, 0))
-        t.at("The axis times the sine", FadeIn(f[:3]))
-        t.at("and then the cosine", FadeIn(f[3]))
-        t.at("The four squares", FadeIn(tex(r"\lVert q\rVert = 1", size=64, color=GREEN).move_to([RX, -1.9, 0])))
-        self.stop(B)
+        self.sum = self.ledger((-6.75, 6.75, -3.2, 2.5), eq(r"q = \begin{bmatrix} \mathbf e\,\sin(\varphi/2)\\ \cos(\varphi/2)\end{bmatrix},\qquad A(q) = \left(q_4^2 - \|" + QV + r"\|^2\right) I - 2\,q_4\,[" + QV + r"\times] + 2\," + QV + QV + r"^T", size=36, cap="Definition and matrix"),
+                               eq(r"A(-q) = A(q),\qquad \text{extraction: start with } \max |q_i|", size=36, cap="Sign"), eq(r"A(q \otimes p) = A(q)\,A(p),\qquad q \odot p = p \otimes q", size=36, cap="Product"),
+                               eq(r"\delta q = q \otimes q_c^{-1},\qquad \mathbf L = -k_p\,\operatorname{sign}(\delta q_4)\,\delta" + QV + r" - k_d\,\boldsymbol\omega", size=36, color=AMBER, cap="Error and control"), gap=0.5)
+        self.show([])
+        t.at("A unit quaternion", self.sum[0])
 
     def p_recap_2(self, t):
-        f = self.q_form(1.7, 58)
-        self.show([FadeIn(f)])
-        t.at("the largest of the four", FadeIn(txt("back: divide by the largest", 36, GREEN).move_to([0, 0.0, 0])))
-        t.at("two quaternions, with", FadeIn(tex("A(-q) = A(q)", size=72, color=VEC).move_to([0, -1.6, 0])))
+        t.do(self.sum[1])
 
     def p_recap_3(self, t):
-        f = tex(r"q", "=", r"q_{\text{next}}", r"\otimes", r"q_{\text{first}}", size=76).move_to([0, 1.7, 0])
-        f[3].set_color(GREEN), f[4].set_color(VEC)
-        self.show([FadeIn(f)])
-        t.at("two different products", FadeIn(tex(r"\otimes \;\neq\; \odot", size=72, color=RED).move_to([0, 0.3, 0])))
-        t.at("Then we computed the error", FadeIn(self.err_form(-1.2, 76)))
-        t.at("the short way or", FadeIn(txt("sign of the last number: short or long way", TX).move_to([0, -2.5, 0])))
+        t.at("the product has", self.sum[2])
+        t.at("The attitude error", self.sum[3])
 
     def p_recap_4(self, t):
-        l = column(txt("nobody can picture it", 34), txt("keep the length at 1", 34), txt("watch sign and conventions", 34), buff=0.5).move_to([-3.4, 0.0, 0])
-        r = column(txt("never locks", 38, GREEN), txt("cheap to compute", 38, GREEN), buff=0.6).move_to([3.8, 0.0, 0])
-        self.show([FadeIn(txt("the price", 36, GREY_B, weight="BOLD").move_to([-3.4, 2.0, 0]))], rt=0.6)
-        for m, w in zip(l, ("Nobody can look at", "keep the length", "watch the sign")):
-            t.at(w, FadeIn(m), rt=0.7)
-        t.at("For that", FadeIn(txt("what you get", 36, GREY_B, weight="BOLD").move_to([3.8, 2.0, 0])), rt=0.6)
-        t.at("never locks", FadeIn(r[0]), rt=0.7)
-        t.at("cheap to compute", FadeIn(r[1]), rt=0.7)
+        g = self.ledger((-5.8, 6.2, -2.7, 2.2), label("Work in the lesson", CYAN, 29, weight="BOLD"), bullet("Conversions, product, inverse and attitude error", size=28), bullet("Automatic tests: 180° and both signs", size=28), bullet("Derivation D4: one element of A(q)", size=28), bullet("Derivation D5: the scalar part of a small error", size=28), gap=0.5)
+        self.show([g[0]])
+        t.at("you implement", g[1])
+        t.at("The automatic tests", g[2])
+        t.at("one element of", g[3])
+        t.at("the scalar part of", g[4])
 
     def p_recap_5(self, t):
-        self.goals(t, ("notebook: turn the frame by 720°", "find where the two products differ", "derivations D4 and D5 on paper", "write the six functions"),
-                   ("turn the frame by", "Find the place", "Then write the six", "let the grader test"), "Your turn", size=36)
-
-    def p_recap_6(self, t):
-        a = ValueTracker(0)
-        v, N, B, sc = self.spin_pic(a, (-3.4, 0.0), 1.7)
-        self.show([FadeIn(N), FadeIn(sc), FadeIn(B)])
-        self.add(sc, B)
-        t.at("But a gyro tells you", a.animate(rate_func=linear).set_value(80), FadeIn(tex(r"\boldsymbol\omega", size=100, color=VEC).move_to([1.6, 0.8, 0])), rt=3.0)
-        t.at("into a new quaternion", GrowArrow(arrow2([2.4, 0.8, 0], [4.2, 0.8, 0], WHITE)), FadeIn(tex("q(t)", size=88, color=VEC).move_to([5.3, 0.8, 0])),
-             a.animate(rate_func=linear).set_value(130), rt=2.0)
-        t.at("That is lesson four", FadeIn(txt("Lesson 4: Attitude kinematics", 42, weight="BOLD").move_to([0, -2.6, 0])))
-        self.stop(sc, B)
+        g = self.ledger((-5.8, 5.8, -2.2, 1.8), label("Next lecture", CYAN, 27, weight="BOLD"), note("1.4  Attitude kinematics and integration", size=36), bullet("From body rates to the quaternion", size=28), bullet("Numerical integration", size=28), gap=0.5)
+        self.show([g[0], g[1]])
+        t.at("It connects", g[2])
+        t.at("how the equation", g[3])

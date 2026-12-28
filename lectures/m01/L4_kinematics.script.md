@@ -1,261 +1,139 @@
 # m01.L4 Attitude kinematics and integration
 
-## open | Attitude kinematics and integration
-
-[open.1 | normal | -]
-Imagine that your spacecraft is taking a long picture of a distant galaxy. In the middle of it, the star tracker goes blind, because something bright has moved into its view. For the next minute, it gives you no attitude at all. But the picture is still running, and the telescope has to stay on its target.
-
-[open.2 | normal | M&C §4.7, p. 140]
-What do you still have? You have the last good attitude, and you have the gyros. Gyros don't tell you where you are pointing. They tell you how fast you are turning. So the question is this. If you know where you started, and how fast you turned at every moment, can you work out where you are now?
-
+## open | Introduction
+[open.1 | normal | M&C Ch. 3, p. 67]
+This lecture covers attitude kinematics, the relation between the angular velocity of a spacecraft and the change of its attitude. The kinematic equation contains no forces or torques. It is purely geometric, and it applies to every rotating body in the same form.
+[open.2 | normal | M&C §6.2.2, p. 251]
+The equation is used in two places. On board, the attitude filter propagates the attitude with gyro rates between two star tracker measurements. On the ground, every attitude simulation integrates the same equation together with the dynamics. An error in its implementation affects both the flight software and the tool that is meant to verify it.
 [open.3 | normal | -]
-You know this problem from a car in a long tunnel. The navigation system loses the satellites, but it knows where you entered, and it knows your speed. So it keeps moving the little arrow along the road. That works well for a while, and then the errors add up. For attitude it is the same, only that turns are more complicated than kilometres.
-
-[open.4 | normal | M&C §6.2.2, p. 251 | pause]
-An attitude filter does this all the time, whether the star tracker is blind or not. In between two measurements, it moves the attitude forward with the gyros. So what you learn today is not an emergency plan. It is one half of the filter that you will build in Module six.
-
+The requirements follow from the time without measurements. Suppose that the star tracker is blinded by the Sun for ten minutes, and the gyro has an uncorrected bias of one degree per hour. The attitude error then grows to ten arc minutes. From an altitude of five hundred and fifty kilometres this displaces an image by one point six kilometres. The integration algorithm should add nothing of similar size.
+[open.4 | normal | - | pause]
+From the previous lectures you need the small angle form of the attitude matrix, the quaternion product, and the rule that the newest rotation stands on the left. The dynamics, which explain how torques change the angular velocity, are the subject of module two.
 [open.5 | normal | - | pause]
-Let me pick up what we need. In lesson one we built the attitude matrix, and found out that every attitude is one turn about one axis. In lesson three we packed that turn into a quaternion, with the sine and the cosine of half the angle. And we combined two turns with the quaternion product, the first one on the right and the new one on the left. Today that last rule does most of the work.
-
+The lecture has seven sections. We define the angular velocity and its measurement, derive the kinematic equation of the matrix and that of the quaternion, and solve it for a constant rate. Then we treat numerical integration for variable rates, the effect of vibrations that is known as coning, and the verification of a propagation function.
 [open.6 | key | -]
-By the end, you will be able to do four things. Explain what the three numbers of a gyro mean. Write down the equation that tells you how a quaternion changes with time. Move an attitude forward exactly when the rate is constant, and very accurately when it is not. And recognise two traps that let the attitude drift away without any warning.
+After this lecture you can derive the quaternion kinematic equation, propagate an attitude with gyro data, choose an integration method and a step size from an error requirement, and test the implementation independently.
 
-## rate | 1 · What a gyro really tells you
+## rate | 1 · Angular velocity and gyro measurements
+[rate.1 | normal | M&C §3.1.1, pp. 68–69, Eq. (3.4)]
+The angular velocity is a vector. Its direction is the instantaneous rotation axis, and its magnitude is the rotation rate in radians per second. It is defined as the limit of a small rotation vector divided by the time in which this rotation takes place.
+[rate.2 | normal | M&C §3.1.1, p. 69, Eq. (3.8); §3.2, p. 71]
+As always, two frames and one coordinate system have to be named. In this course omega is the rate of the body frame relative to the inertial frame, given in body components. If the two frames are exchanged, the vector changes its sign. If the components are given in the inertial frame, the kinematic equation has a different form.
+[rate.3 | normal | M&C §4.7, p. 140]
+Body components are the natural choice, because gyros on spacecraft are almost always mounted rigidly to the structure. Two types of output exist. A rate gyro reports the angular rate at an instant. A rate integrating gyro reports the angle that has accumulated since the last sample.
+[rate.4 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31) and (4.34)]
+The measured rate isn't the true rate. The usual model adds a slowly varying bias and white noise, and in a more detailed form also scale factor errors and misalignments. The estimation of these errors belongs to module six. Here we assume a corrected rate and concentrate on the integration.
+[rate.5 | normal | M&C §3.1.2, p. 70, Eq. (3.12)]
+Angular velocities of successive frames add as vectors, if all of them are expressed in the same components. A controller that points to the Earth uses this rule. It subtracts the rotation of the orbit frame, transformed into the body frame, from the gyro rate, and obtains the rate of the body relative to the orbit frame.
+[rate.6 | normal | -]
+Can the three rates simply be integrated separately? For a rotation about one fixed axis this is correct, and the angle is the time integral of the rate. If the axis changes its direction, the result is wrong, because finite rotations don't commute. The integral of the angular velocity vector has no geometric meaning in this case.
+[rate.7 | key | M&C §3.1.1, pp. 68–69]
+The angular velocity relates two frames and is given in the components of one of them. In this course it is the rate of the body relative to the inertial frame, in body components.
 
-[rate.1 | normal | -]
-Let's begin with the word rate. If a spacecraft turns by one degree every second about its vertical axis, its rate is one degree per second. That is easy. But a spacecraft can turn about any axis, so we need to say two things. How fast is it turning, and about which axis?
+## mat | 2 · Kinematics of the attitude matrix
+[mat.1 | normal | M&C §3.1.1, p. 68, Eqs. (3.1)–(3.2)]
+We derive the equation first for the attitude matrix. During a short time delta t the body rotates by a small angle vector, which is omega multiplied by delta t. The attitude at the end of the interval is this small rotation, multiplied from the left on the attitude at its beginning.
+[mat.2 | normal | M&C §2.10, p. 59, Eq. (2.180); §3.1.1, p. 68, Eq. (3.2)]
+The small rotation stands on the left for two reasons. It is the latest rotation in the sequence, and its components are given in the body frame. From the first lecture we know its approximation, the identity matrix minus the cross product matrix of the angle vector.
+[mat.3 | normal | M&C §3.1.1, p. 68, Eqs. (3.1)–(3.3)]
+We insert the approximation, subtract the initial attitude and divide by delta t. In the limit of a vanishing time step the neglected terms disappear. The derivative of the attitude matrix is minus the cross product matrix of omega, multiplied by the attitude matrix.
+[mat.4 | normal | M&C §3.1.1, p. 69, Eq. (3.9)]
+The equation is linear in the attitude matrix, and it preserves orthogonality, because the cross product matrix is antisymmetric. This is a property of the exact solution. A numerical integration of the nine elements preserves it only approximately, and the errors accumulate.
+[mat.5 | normal | M&C §3.1.1, p. 68, Eq. (3.3)]
+The minus sign belongs to the passive interpretation. A reference direction that is fixed in inertial space rotates in the opposite sense when it is observed from the body. In a source with the active interpretation the same equation has a plus sign, or the factors are exchanged.
+[mat.6 | key | M&C §3.1.1, p. 68, Eq. (3.3)]
+The derivative of the attitude matrix is minus omega cross times the matrix. The sign and the position of the factor depend on the convention, and a test with a known rotation has to confirm them.
 
-[rate.2 | normal | M&C §3.1.1, pp. 68–69, Eq. (3.4)]
-We put both into one arrow, and we call it omega. The arrow points along the axis of the turn, in the direction that your right thumb shows when your fingers curl with the motion. And its length is the speed of the turn. A long arrow means a fast turn. No arrow means no turn at all.
-
-[rate.3 | normal | M&C §3.1.1, pp. 68–69; §3.2, p. 71]
-Like every arrow, omega gets its numbers from the axes we choose. The gyros are bolted to the spacecraft, so they measure along b one, b two and b three. In this course, omega is always the rate of the body, seen from the reference frame, and its numbers are always body numbers. Please keep that in mind. It will decide whether we multiply from the left or from the right.
-
-[rate.4 | normal | -]
-Here is the example that we will use today. The gyros show zero point three, zero, and zero point four. The unit is radians per second, because all the formulas need radians. How fast is the spacecraft turning? The length of the arrow is the square root of zero point zero nine plus zero point one six. That is zero point five. So it turns by half a radian per second, which is about twenty nine degrees.
-
-[rate.5 | normal | -]
-And about which axis? Divide the arrow by its length, and you get zero point six, zero, zero point eight. So the axis lies between b one and b three, a little closer to b three. This is quite a fast turn. Most spacecraft turn far more slowly, but in a picture you can see it better.
-
-[rate.6 | normal | M&C §4.7, p. 140]
-There are two kinds of gyros. The first kind gives you the rate itself. The second kind adds up the turn and gives you a small angle for every time step. For our mathematics this makes little difference, because a rate times a short time is a small angle.
-
-[rate.7 | normal | M&C Ch. 3, p. 67]
-One more word, because you will meet it often. The question how a known rate changes the attitude is called kinematics. It does not ask why the spacecraft is turning. As soon as torques and masses come in, we call it dynamics, and that is Module two. Today we simply believe the gyros.
-
-[rate.8 | key | -]
-The rate is an arrow. Its direction is the axis of the turn, and its length is the speed. The gyros give you its three numbers along the body axes.
-
-## small | 2 · One very small turn
-
-[small.1 | normal | -]
-How can we get from a rate to a new attitude? A whole minute of motion looks hopeless at first, because the rate may change all the time. So we use an old trick. We cut the time into very short pieces, and look at just one of them.
-
-[small.2 | normal | M&C §3.1.1, p. 68, Eq. (3.2)]
-Take a tenth of a second. In that time, the rate has no chance to change much, so we treat it as constant. The spacecraft then makes one tiny turn. The axis is the axis of omega, and the angle is the speed times the time. For our example, that is zero point five times zero point one, so zero point zero five radians, or about three degrees.
-
-[small.3 | question | -]
-We had an attitude before this tiny turn, and we want the attitude after it. Both are matrices, and so is the tiny turn. On which side of the old attitude does the tiny turn belong?
-
-[small.4 | normal | M&C §3.1.1, p. 68, Eqs. (3.1)–(3.2)]
-It belongs on the left, because it is the newest turn. That is the rule from lesson one. And it fits the gyros too. A matrix on the left works on numbers that are already body numbers, and our rate is given in body numbers. So the new attitude is the tiny turn, times the old attitude.
-
-[small.5 | normal | M&C §2.10, p. 59, Eq. (2.180); §3.1.1, p. 68, Eq. (3.2)]
-What does the matrix of a tiny turn look like? Remember the formula with the axis and the angle. It had a cosine, a sine and one minus a cosine. For a very small angle, the cosine is almost one, and the sine is almost the angle itself. So the matrix is nearly the identity. Only a small piece is taken away, the cross product matrix of omega, times the short time.
-
-[small.6 | normal | M&C §3.1.1, p. 68, Eqs. (3.1)–(3.3)]
-Now ask how much the attitude has changed. Take the new matrix, minus the old one, and divide by the time. The identity drops out, and what remains is a wonderfully short equation. The rate of change of A is minus the cross product matrix of omega, times A.
-
-[small.7 | plain | -]
-And why the minus sign? You know it from the train. When the train starts to move to the right, the station seems to move to the left. When the spacecraft turns one way, all the stars drift the other way in its camera. The matrix describes what the spacecraft sees, so it gets the minus.
-
-[small.8 | key | M&C §3.1.1, p. 69]
-In a very short time, every motion is one tiny turn. It is the newest turn, so it goes on the left. That single idea gives us the equation of motion for the attitude.
-
-## quat | 3 · The quaternion equation
-
-[quat.1 | normal | -]
-The matrix equation is correct, but it has to update nine numbers, and you have to watch six conditions. In lesson three we saw that four numbers do the same job. So let's repeat the same steps with a quaternion. You will see that nothing new happens.
-
-[quat.2 | normal | M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eq. (3.17)]
-First, we need the quaternion of the tiny turn. The vector part is the axis times the sine of half the angle. For a tiny angle, the sine is the angle itself. So the vector part is just one half, times omega, times the short time. The scalar part is the cosine of half the angle, and for a tiny angle that is one.
-
+## quat | 3 · Quaternion kinematics
+[quat.1 | normal | M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eq. (3.17)]
+The derivation for the quaternion follows the same steps. The small rotation is now a quaternion. Its vector part is half of the small angle vector, and its scalar part is one, apart from terms of second order.
+[quat.2 | normal | M&C §3.2.1, p. 71, Eqs. (3.16)–(3.18)]
+We multiply this quaternion from the left on the attitude, subtract the initial value, divide by delta t and take the limit. The result is one half of the product of omega and q, where omega is written as a quaternion with a scalar part of zero.
 [quat.3 | normal | -]
-Let's check how good this is, with our numbers. Half of omega times a tenth of a second is zero point zero one five, zero, and zero point zero two. The exact quaternion has the same first three numbers, down to the fifth digit. And the last number is zero point nine nine nine seven, instead of one. So for a turn of three degrees, the short form is already very good.
+A numerical value helps to check the order of magnitude. At the identity attitude, with a rate of one degree per second about the first axis, the derivative of the first element is zero point zero zero eight seven per second, and the other three derivatives are zero. After one second the first element is approximately zero point zero zero eight seven, which is half of one degree in radians.
+[quat.4 | normal | M&C §3.2.1, p. 71, Eqs. (3.18) and (3.20)]
+The equation is linear in the quaternion for a given rate, and linear in the rate for a given quaternion. The second form is a matrix with four rows and three columns, multiplied by omega. You write this matrix in the exercise, and its last row is the paper derivation of this lesson.
+[quat.5 | normal | M&C §3.2.1, p. 71, Eq. (3.18); §3.2.5, p. 75]
+Compare this with the rate equation of the Euler angles. There the matrix contains trigonometric functions and has no inverse at gimbal lock. Here the right side consists of products only, and it is valid for every attitude. This is the main reason why simulations integrate the quaternion.
+[quat.6 | normal | M&C §3.2.1, p. 71, Eq. (3.19)]
+The derivative is always perpendicular to the quaternion in the space of four dimensions. The exact solution therefore stays on the unit sphere. A numerical solution moves along a tangent for a finite step and leaves the sphere, so the norm is a simple indicator for the quality of the integration.
+[quat.7 | normal | M&C §2.9.3, p. 45, Eq. (2.124)]
+The factor one half has a direct interpretation. The quaternion contains half of the rotation angle, so for a rotation about a fixed axis it moves along a circle at half of the body rate. A missing factor of one half is a frequent implementation error, and the simulated satellite then rotates twice as fast.
+[quat.8 | key | M&C §3.2.1, p. 71, Eqs. (3.18)–(3.19)]
+The derivative of the quaternion is one half omega times q, in the product convention of this course. The equation has no singular point, and its exact solution preserves the norm.
 
-[quat.4 | normal | M&C §3.2.1, p. 71, Eq. (3.17)]
-Now combine it with the old attitude, with the tiny turn on the left. The tiny quaternion has two parts, the one at the end, and the small vector part. The part with the one doesn't change anything, so it returns the old quaternion. The small part adds a little bit to it.
+## const | 4 · Propagation with a constant rate
+[const.1 | normal | M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)]
+If the angular velocity is constant during a time step, the equation has a closed solution. The body rotates about a fixed axis, the direction of omega, by the angle omega times delta t. We already know the quaternion of such a rotation from its axis and angle.
+[const.2 | normal | -]
+As an example, a satellite performs a slew with one degree per second about the roll axis, and the software runs at ten hertz. The angle per step is zero point one degrees. The step quaternion has a first element of zero point zero zero zero eight seven, and a scalar part that differs from one by less than one millionth.
+[const.3 | normal | M&C §6.2.2, p. 251, Eq. (6.60)]
+The new attitude is the product of the step quaternion on the left and the old attitude on the right. Both factors have unit norm, so the result has unit norm as well, except for rounding errors. No truncation error occurs, and the step size is limited only by the assumption of a constant rate.
+[const.4 | normal | -]
+Two details matter in the implementation. If the rate is zero, the axis is undefined, and the division by its magnitude fails. The function has to return the identity quaternion in this case. For very small angles a series for the sine divided by the angle avoids the loss of accuracy.
+[const.5 | normal | M&C §6.2.2, p. 251]
+The attitude filter in Markley and Crassidis uses exactly this step. It treats the estimated rate as constant between two gyro samples. Whether this assumption is acceptable depends on the change of the rate vector within one sample interval, and this leads to the next section.
+[const.6 | key | -]
+For a constant rate, the attitude after a step is the product of a step quaternion, built from the axis and angle of the rotation, and the previous attitude. The solution is exact and preserves the norm.
 
-[quat.5 | normal | M&C §3.2.1, p. 71, Eq. (3.18)]
-Take away the old quaternion, divide by the time, and there it is. The rate of change of q is one half, times omega, times q. Omega is written here as a quaternion, with its three numbers in the vector part and a zero at the end. And the cross in the circle is the product of our book, the one from lesson three.
+## num | 5 · Numerical integration for variable rates
+[num.1 | normal | -]
+During a slew the rate vector changes continuously. We use a manoeuvre of sixty seconds as the reference case. The roll rate increases to two degrees per second and returns to zero, a yaw rate of zero point two degrees per second is constant, and the pitch rate oscillates with zero point three degrees per second. The total rotation is about sixty-one degrees.
+[num.2 | normal | Vallado §8.5, p. 528, Eq. (8-5)]
+The simplest method evaluates the derivative at the beginning of the step and extrapolates along the tangent. It is called the Euler method and has first order. With a step of one second, the attitude error at the end of the manoeuvre is three hundred and sixty-three arc seconds, and the norm deviates by almost four parts in a thousand.
+[num.3 | normal | -]
+Is the closed solution of the previous section better? With the rate from the beginning of each step it preserves the norm, but the attitude error is practically unchanged. The error now comes from the input, because the rate at the beginning isn't representative for the whole step. During an acceleration it is always too small, and during a deceleration it is always too large. With the rate from the middle of the step the error drops to one point two arc seconds.
+[num.4 | normal | Vallado §8.5, pp. 528–529, Eq. (8-6)]
+A general method for variable rates is the classical Runge Kutta method of fourth order. It evaluates the derivative four times, at the beginning, twice in the middle and at the end of the step. The new value uses a weighted mean of these four slopes, in which the two middle slopes count twice.
+[num.5 | normal | Vallado §8.5, p. 529]
+Fourth order means that the global error decreases with the fourth power of the step size. Half the step reduces the error to about one sixteenth. In our manoeuvre a step of one second leaves an error of about one thousandth of an arc second, which is far below any pointing requirement.
+[num.6 | normal | -]
+The comparison of all four variants at the same step size shows the structure of the problem. Both variants that use the initial rate have nearly the same error, although one of them is exact for a constant rate. The variant with the rate from the middle is better by a factor of about three hundred, and the Runge Kutta method by a factor of almost three hundred thousand.
+[num.7 | normal | Solà 2017, §4.6.2, p. 52]
+Runge Kutta methods don't preserve the norm exactly, since they add slopes to the quaternion. The quaternion is therefore normalised after the step. The normalisation removes the error in the length only. An error in the attitude itself is not visible in the norm, and it isn't corrected.
+[num.8 | normal | -]
+The choice of the method depends on the available data. The Runge Kutta method needs the rate in the middle of the step, which a simulation can compute. Gyro data exist only at the sample times, so the sampling rate determines the step, and the formula has to work with the measured increments.
+[num.9 | key | Vallado §8.5, pp. 528–529]
+The error of a propagation has two sources, the integration formula and the representation of the rate within the step. A higher order helps only if the rate is known at the intermediate points.
 
-[quat.6 | normal | -]
-The one half comes from the half angle, and nothing else. If the spacecraft turns with one degree per second, the angle inside the quaternion grows with half a degree per second. You saw that on the circle, where the point moved half as fast as the spacecraft.
+## coning | 6 · Coning motion
+[coning.1 | normal | M&C §2.1, p. 18; §2.7, p. 38]
+Rate integrating gyros deliver the exact angle increments about three body axes. Even with perfect increments the attitude can be wrong, because the order of the partial rotations within the interval is lost. Rotations don't commute, so the order matters.
+[coning.2 | normal | Blaha & Gilmore 1973, §4.3.5.c, p. 4-20]
+The critical case is a vibration about two axes with a phase shift of a quarter period. The third body axis then moves along the surface of a narrow cone, and the motion is called coning. It occurs in structures with rotating equipment, for example reaction wheels or cryocoolers.
+[coning.3 | normal | -]
+Consider an amplitude of zero point zero one degrees and a frequency of ten hertz. The spacecraft returns to its initial attitude after each period. Nevertheless the gyro about the third axis measures a constant rate of zero point two degrees per hour. This is a correct measurement of the body rate, and not a sensor error.
+[coning.4 | normal | -]
+An algorithm that resolves the vibration compensates this rate with the products of the other two axes. If the software only processes sums over one tenth of a second, this information is missing, and the computed attitude drifts by zero point two degrees per hour. The effect looks exactly like a gyro bias, but no calibration at rest will find it.
+[coning.5 | normal | Blaha & Gilmore 1973, §5.2.2.a, pp. 5-15 and 5-21]
+The remaining error depends on the ratio of the update interval to the vibration period. With one hundred updates per second instead of ten, the drift in our example falls to zero point zero one three degrees per hour. Tests of a strapdown system at the Draper Laboratory in the nineteen seventies reported that the remaining error grows with the product of the coning frequency and the step size.
+[coning.6 | normal | Solà 2017, §4.6.2, p. 51, Eq. (227)]
+There are two remedies. The attitude can be updated at a higher rate than the output of the filter, inside the gyro electronics or in a fast task. Or a correction term is added, which contains the cross product of consecutive angle increments and restores the lost information about the order to leading order.
+[coning.7 | key | -]
+Coning is a real motion with a zero mean rotation and a constant measured rate. The update rate of the attitude algorithm has to be chosen from the vibration spectrum of the spacecraft, not only from the slew rate.
 
-[quat.7 | normal | M&C §3.2.1, p. 71, Eq. (3.18); §3.2.5, p. 75]
-Now compare this with lesson two. There, the speeds of yaw and roll had the cosine of the pitch angle below the line, and near ninety degrees they ran away to infinity. Here nothing is below a line. There is no sine and no cosine. There are only products of the rate with the four numbers. Whatever the attitude is, this equation behaves well.
+## test | 7 · Error budget and verification
+[test.1 | normal | -]
+We can now put the error sources in relation. For the ten minutes without star tracker data, the gyro bias of one degree per hour contributes six hundred arc seconds. A random walk of zero point zero one degrees per square root of an hour contributes fifteen. The integration should stay below one arc second, and in our manoeuvre all methods except the two that use the rate at the beginning of the step achieve this with ten steps per second.
+[test.2 | normal | -]
+A further source is the time tag. If the gyro samples are assigned to the wrong time, the attitude is correct for another instant. During a slew with one degree per second, an error of ten milliseconds corresponds to thirty-six arc seconds. No integration formula can remove it, so the time tags belong to the interface specification.
+[test.3 | normal | -]
+How do you verify a propagation function? The first test uses a constant rate, where the closed solution is known. Choose an axis that is not aligned with a body axis, and more than one revolution, so that errors in the sign and in the factor one half become visible.
+[test.4 | normal | Vallado §8.5, p. 529]
+The second test checks the order of the method. Integrate a manoeuvre with a variable axis, reduce the step by a factor of two, and compare the errors with a reference that uses a much smaller step. If the ratio doesn't agree with the theory, the implementation is wrong, even if the result looks plausible.
+[test.5 | normal | -]
+The third test is a comparison with an independent implementation. Integrate the attitude matrix instead of the quaternion, and convert the result. The two implementations share neither the product convention nor the factor one half. If they agree in a general motion, a common error is unlikely.
+[test.6 | key | -]
+Compare the integration error with the errors of the gyro and the time tags. Verify the function with a closed solution, with a test of the order, and with an independent representation.
 
-[quat.8 | normal | M&C §3.2.1, p. 71, Eq. (3.20)]
-You can also sort the same equation in another way. The numbers of q go into a table with four rows and three columns, and you multiply that table by omega. The lesson asks you to write down this table yourself. And in derivation D six, you find the rate of the last number, q four. Do it on paper. It is only a few lines, and it shows you nicely what happens to the scalar part.
-
-[quat.9 | key | -]
-A quaternion changes with one half, times omega, times q. The equation is short, it needs no sine and no cosine, and it works for every attitude.
-
-## circle | 4 · A picture of the motion
-
-[circle.1 | normal | -]
-Let's look at what this equation does. We take the simplest motion, a steady turn about the vertical axis, with half a radian per second. On the right you see our circle again. The scalar part goes to the right, and the vector part goes upwards.
-
-[circle.2 | normal | M&C §2.9.3, p. 45, Eq. (2.124); §3.2.1, p. 71, Eq. (3.18)]
-The point runs along the circle. The small green arrow at the point is the rate of change that our equation gives us. It is like the direction of a car on a round track. It always points along the track, never towards the middle and never away from it.
-
-[circle.3 | question | -]
-What does that mean for the length of the quaternion? Remember, the length is the distance of the point from the middle.
-
-[circle.4 | normal | M&C §3.2.1, p. 71, Eq. (3.19)]
-The length can't change. The arrow is perpendicular to the line from the middle to the point. So the motion is always sideways, and the distance stays exactly one. In mathematics, the dot product of q with its own rate of change is zero. That holds for every motion, also when omega jumps around wildly.
-
-[circle.5 | normal | -]
-This is good to know for two reasons. It tells you that the equation is healthy. If you start with a proper attitude, you will always have a proper attitude. And it gives you a free test for your software. If your numbers leave the circle, then the mathematics is not to blame. It is the way you compute it.
-
-[circle.6 | key | -]
-The true motion keeps the length of the quaternion at exactly one. If the length changes in your computer, you are looking at an error of the calculation.
-
-## exact | 5 · When the rate is constant
-
-[exact.1 | normal | -]
-Now we want to go forward in time. There is one case where we can do it without any error at all. That is when the rate stays constant during the step, in size and in direction.
-
-[exact.2 | normal | M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)]
-Then the motion is one single turn about one fixed axis, and we already know how to describe that. The axis is omega, divided by its length. The angle is the length of omega, times the time. Take half of that angle, put the sine and the cosine in the right places, and you have the quaternion of the step. Then multiply, with the step on the left.
-
-[exact.3 | normal | -]
-With our numbers, a tenth of a second gives an angle of zero point zero five radians. The quaternion of the step is zero point zero one five, zero, zero point zero two, and zero point nine nine nine seven. You multiply it with the old attitude, and that is the new one.
-
-[exact.4 | normal | -]
-We never said that the step has to be small. If the rate really is constant, you can take the whole minute in one single step. Sixty seconds, with half a radian per second, makes thirty radians. That is almost five full turns. One product of two quaternions, and you are there, without any error except rounding.
-
-[exact.5 | normal | Solà 2017, §4.6.2, p. 52]
-There is another advantage. The quaternion of the step has the length one, because it is a real turn. The old attitude has the length one too. And the product of two such quaternions again has the length one. So this method stays on the circle all by itself.
-
-[exact.6 | question | -]
-There is one case where this recipe breaks in your computer, and that's the most harmless motion you can think of. Can you find it?
-
-[exact.7 | normal | M&C §2.7, p. 39, Eq. (2.90)]
-It is no motion at all. If omega is zero, its length is zero, and to find the axis you divide zero by zero. The result is not a number. It spreads into the attitude, and from there into everything else. The right answer would have been so simple. No turn, so the step is the identity quaternion. Your function has to notice this case, and the grader will ask for it.
-
-[exact.8 | normal | M&C §6.2.2, p. 251, Eq. (6.60)]
-Real gyros give you a new rate many times per second, and between two readings you often treat it as constant. Then this exact step is all you need. The filter in our main book does it in just this way. In the lesson you will write this function yourself, and it needs only about ten lines.
-
-[exact.9 | key | -]
-With a constant rate, the step is one turn about a fixed axis. Build its quaternion, multiply it from the left, and take care of the case where nothing turns.
-
-## vary | 6 · When the rate changes
-
-[vary.1 | normal | -]
-But what if the rate changes during the step? In a simulation, you often want longer steps to save time, and torques change the rate while you are inside the step. Then our recipe is only an approximation. We need a method that can follow a changing rate.
-
-[vary.2 | normal | Vallado §8.5, p. 528, Eq. (8-5)]
-Let's think about a car once more. You want to know how far you will get in one hour, but you may only look at the speedometer. The simplest way is to look once, at the start, and to assume that you keep that speed for the whole hour. This is called the Euler method. If you were just leaving a car park when you looked, the answer will be terrible.
-
-[vary.3 | normal | -]
-Here is the same thing with numbers. Take a quantity that always grows as fast as it is large. It starts at one. So at the start it grows with a speed of one. If you keep that speed for one second, you end up at two. But the true answer is two point seven two, because the quantity gets larger, and so it grows faster and faster.
-
-[vary.4 | normal | Vallado §8.5, pp. 528–529, Eq. (8-6)]
-A better way is to look at the speedometer several times. A famous method of this kind was presented around nineteen hundred, by Carl Runge and Wilhelm Kutta. It looks four times in each step. Once at the start, twice in the middle, and once at the end.
-
-[vary.5 | normal | Vallado §8.5, p. 529, Eq. (8-6)]
-Of course we don't know the middle yet, because we haven't been there. So we use what we have. With the first speed, we take a trial step to the middle, and look at the speed there. With this second speed, we go back to the start, take a new trial step to the middle, and look again. With the third speed, we go all the way to the end, and look one last time. Then we take an average of the four speeds, in which the two from the middle count double.
-
-[vary.6 | normal | -]
-For our example, the four speeds are one, one point five, one point seven five, and two point seven five. The average, with the middle ones counted twice, is one point seven one. We started at one, so we end at two point seven one. The true answer was two point seven two. With four looks at the speedometer, almost the whole error is gone.
-
-[vary.7 | normal | Vallado §8.5, p. 529]
-The method is called Runge Kutta of fourth order. The order tells you how quickly the error goes down when you make the steps smaller. Fourth order means that with half the step, the error becomes about sixteen times smaller. You pay twice the work and you get sixteen times the accuracy. That is an excellent bargain.
-
-[vary.8 | normal | -]
-For our attitude, we do exactly the same. The quantity is the quaternion, and its speed is our equation, one half times omega times q. In each of the four looks, you have to use the rate at that moment, at the start, in the middle and at the end. A common mistake is to use the rate from the start four times. The program runs, and nobody complains, but most of the accuracy is lost.
-
-[vary.9 | normal | -]
-In the lesson notebook, you will measure this yourself. You cut the step in half a few times, and you draw the error against the step, on axes that both count in powers of ten. Before you run it, write down which slope you expect for each method. It is a small thing, but it is how professionals find out whether an integrator is really correct.
-
-[vary.10 | key | -]
-When the rate changes inside a step, look at it more than once. Runge Kutta looks four times, and with half the step, its error becomes about sixteen times smaller.
-
-## norm | 7 · Staying on the circle
-
-[norm.1 | normal | -]
-We said that the true motion never leaves the circle. Our exact step stays on it as well. But Runge Kutta doesn't know anything about circles. It just adds four pieces together. So let's look at the length of the quaternion after many steps.
-
-[norm.2 | normal | -]
-Here is a spacecraft whose rate changes all the time. We integrate for one minute, with steps of half a second. At the end, the length is no longer one. It is one point zero zero zero seven. That does not look dramatic. But it grows with time, and a real mission lasts longer than a minute.
-
-[norm.3 | normal | -]
-What does a wrong length do? Remember that every entry of the matrix is a product of two quaternion numbers. So if the quaternion is too long by a tiny part, the matrix stretches every vector by twice that part. It is not a pure turn any more. The first test from lesson one, the matrix times its transpose, would fail.
-
-[norm.4 | normal | Solà 2017, §4.6.2, p. 52; M&C §6.2.2, Table 6.1, p. 250]
-The repair takes one line. Compute the length, and divide the four numbers by it. This is called normalizing. In this course, we do it after every step. It costs almost nothing, and then you never have to think about it again. The filter in our main book does it too, right after a new measurement has been used.
-
-[norm.5 | question | -]
-Now be careful. Suppose the length is perfect, exactly one after every step. Does that mean that your attitude is correct?
-
-[norm.6 | normal | -]
-It doesn't. Dividing by the length brings the point back onto the circle, but not to the right place on the circle. An attitude can have a perfect length, and still be ten degrees off. So a wrong length is a warning, but a good length is not a proof. To know how accurate you are, you have to compare with something better, for example with the same calculation in much smaller steps.
-
-[norm.7 | normal | -]
-There is a nice question at the end of the lesson. When you use the simple Euler method on a quaternion, the length always grows, and it never shrinks. You have already seen everything that you need for the answer. Draw the circle, draw the arrow, and take one step.
-
-[norm.8 | key | -]
-After every step, divide the quaternion by its length. That keeps it a valid attitude. But it does not tell you whether it is the right one.
-
-## coning | 8 · The motion that fools the gyros
-
-[coning.1 | normal | -]
-We finish with something that surprises even experienced engineers. Try this with me. Let your right arm hang down, with the thumb pointing forward. Keep your wrist stiff. Now lift the arm sideways, up to the shoulder. Then swing it to the front, until it points straight ahead. And then lower it again.
-
-[coning.2 | normal | -]
-The arm is back where it started, but look at your thumb. It pointed forward before, and now it points towards your body. Your hand has turned by ninety degrees about the arm. And yet at no moment did you twist your arm. A gyro that measures only the twist would have shown zero the whole time.
-
-[coning.3 | normal | M&C §2.1, p. 18; §2.7, p. 38]
-That is no magic. It is the same thing that we saw with the book. The order of turns matters, and in general they do not cancel, even if each one is undone later. When the axis of the motion keeps changing, small turns about two axes can leave behind a turn about the third.
-
-[coning.4 | normal | Blaha & Gilmore 1973, §4.3.5.c, p. 4-20]
-On a spacecraft or a rocket, vibration can do this. Imagine that the body swings a little about b one, and also about b two, but a quarter of a period later. Then the third axis doesn't swing back and forth. It draws a small cone in space. That is why engineers call it coning.
-
-[coning.5 | normal | -]
-Let's compute it. The rate arrow has a length of half a radian per second, and it turns around in the plane of b one and b two. The rate about b three is zero, all the time. Over a full cycle, the averages of the other two are zero as well. So you might expect that nothing is left. But after four cycles, the body has turned by forty four degrees, and mostly about the third axis.
-
-[coning.6 | normal | -]
-Now think about what a careless program does. It takes the average rate over a long step. The average is zero, so it says that the spacecraft hasn't turned. The gyros worked perfectly, and the attitude is still wrong by forty four degrees. And the length of the quaternion is exactly one, so there is no warning.
-
-[coning.7 | normal | Blaha & Gilmore 1973, §3.2.3, p. 3-11; §5.2.2.a, pp. 5-15 and 5-21]
-In the nineteen seventies, the Draper Laboratory studied this in a program for NASA. They mounted body-fixed gyros inside a set of rings, and let the rings swing about two axes at the same time. In their main tests, a computer updated a quaternion a hundred times per second, and the program contained a correction for coning. What remained of the error became larger when the shaking was faster, and when the steps were longer.
-
-[coning.8 | question | -]
-Suppose you can't change the gyros, and you can't stop the vibration. What can you do in your software?
-
-[coning.9 | normal | -]
-You can take shorter steps, so that the rate arrow has hardly moved within one step. Then every small turn has the right axis, and the order is correct. Or you can keep the long steps, and add a correction that knows how the axis has moved, as the people at the Draper Laboratory did. The last test of the grader is a coning motion, so your integrator will have to prove itself there.
-
-[coning.10 | key | -]
-If the axis of a motion keeps changing, turns do not simply add up. An average rate of zero does not mean that the spacecraft has not turned.
-
-## recap | Recap
-
+## recap | Summary
 [recap.1 | normal | -]
-Let's go back to the telescope with the blind star tracker. You had the last good attitude, and the gyros told you how fast you were turning. Now you know how to get from one to the other.
-
-[recap.2 | normal | M&C §3.1.1, p. 68; §3.2.1, p. 71]
-The rate is an arrow, along the axis of the turn. In a short time, it makes one tiny turn, and this newest turn goes on the left. From that we got the equation for the quaternion. One half, times omega, times q. It keeps the length at one, and it never locks.
-
-[recap.3 | normal | M&C §6.2.2, p. 251; Vallado §8.5, p. 529]
-When the rate is constant, one single turn gives you the exact answer. When it changes, Runge Kutta looks four times per step. After each step, you divide by the length. And when the axis itself moves around quickly, you take short steps, because averages can lie.
-
+Let us summarise the results. The angular velocity is the limit of a small rotation per unit of time. In this course it describes the body relative to the inertial frame, in body components, and the newest rotation stands on the left.
+[recap.2 | normal | -]
+The derivative of the attitude matrix is minus omega cross times the matrix. The derivative of the quaternion is one half omega times q. The quaternion equation has no singular point and preserves the norm.
+[recap.3 | normal | -]
+For a constant rate the step is exact. For a variable rate a method of higher order needs the rate at intermediate points. Vibrations about two axes cause a drift, if the update rate of the attitude is too low.
 [recap.4 | normal | -]
-Now it's your turn. Do derivation D six on paper, and then write the four functions. In the notebook, you compare three methods on a coning motion. Write down your prediction first, and then look at the curves.
-
-[recap.5 | normal | -]
-With this lesson, Module one is complete. You can describe an attitude with a matrix, with angles and with a quaternion, and you can move it through time. The exam of this module will ask you about all four lessons.
-
-[recap.6 | normal | -]
-But one question is still open. Today we simply believed the gyros. Why does a spacecraft turn the way it does? Why can a body that nobody touches begin to wobble, all by itself? For that, we need its mass, and the way the mass is spread out. That is Module two. See you there.
+In the lesson you implement the derivative, the exact step and the Runge Kutta method, and you measure the order of the methods in the notebook. The last automatic test uses a coning motion. The paper derivation treats the derivative of the scalar part.
+[recap.5 | plain | -]
+This lecture completes module one. In the project of this module you combine all functions into one attitude library. Module two then adds the dynamics, beginning with the inertia tensor of the spacecraft.
