@@ -1,20 +1,10 @@
-"""h01.L1 - Hardware architecture: the pictures.
+"""h01.L1 Hardware architecture: the slides (script: L1_hardware_architecture.script.md).
 
-The words are in L1_hardware_architecture.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). The parts are drawings (adcs_academy/lecture_hardware.py), not photos of products.
-Sources: L1_hardware_architecture.sources.md.
-"""
+The parts are drawings of a generic vehicle (adcs_academy/lecture_hardware.py). Sources: L1_hardware_architecture.sources.md."""
 
-from manim import *
-import numpy as np
+from adcs_academy.lecture_hardware import *  # noqa: F403
 
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_hardware import *
-from adcs_academy.lecture_kit import *
-
-# the numbers that the voice says
+# -- the numbers of the video, computed from the values that the voice says ------------------------------
 CYCLES = 168e6 / 1000
 PHASE = np.degrees(100 * .005)
 DRIFT = .005 * 10 * 60                      # deg per minute after a change of 10 K
@@ -28,472 +18,505 @@ CG = 5 * 20 / 50                            # mm
 WIRE = 2e-7 * 9 / .03 * 1e6                 # microtesla
 TOF1, TOF_CM = 2 * 1.0 / 2.998e8 * 1e9, 2 * .01 / 2.998e8 * 1e12
 assert CYCLES == 168000 and round(PHASE, 1) == 28.6 and round(DRIFT, 1) == 3.0 and 6.9 < MINUTES < 7 and round(FRAME) == 27
-assert round(RPM) == 53200 and round(RPM / 60) == 887 and round(HOVER, 2) == .49 and round(HOVER / 4, 2) == .12 and round(AMPS, 1) == 8.7 and round(AMPS / .58) == 15
-assert round(SAG, 2) == .17 and round(CG) == 2 and round(WIRE) == 60 and round(TOF1, 1) == 6.7 and round(TOF_CM) == 67 and 2 ** 3 == 8
+assert round(RPM) == 53200 and round(RPM / 60) == 887 and round(HOVER, 2) == .49 and round(HOVER / 4, 2) == .12
+assert round(AMPS, 1) == 8.7 and round(AMPS / .58) == 15 and round(SAG, 2) == .17 and round(CG) == 2 and round(WIRE) == 60
+assert round(TOF1, 1) == 6.7 and round(TOF_CM) == 67 and 2 ** 3 == 8
+TILT = R1(180 * DEGREES)                    # body axis 3 points down
 
 
-class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {}
+class Lecture(HardwareProLecture):
 
-    # ============================================================ 0 - scope of the series
+    # -- introduction ------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.show([FadeIn(self.whoop_top((-3.7, -.1), 1.15))], rt=.3)
-        t.at("guidance, navigation and control", FadeIn(T("GNC on a real vehicle", 2.9, 1.9, 40, KEY)))
-        t.at("fifty grams", FadeIn(T("quadrotor, 50 g", 2.9, .8, 40)))
-        self.points(t, [("takes off", "autonomous take-off"), ("holds its position", "position hold"), ("lands autonomously", "autonomous landing")], .5, -.4, .85, 38)
+        v = View(-28, 26).at((3.7, -0.2), 1.75)
+        r = self.cover(1, quad3d(v, lambda: TILT), "Own guidance, navigation and control software", "Quadrotor, mass about 50 g", "Stepwise tests up to autonomous hover and landing")
+        self.lines(t, [("guidance, navigation", r[0]), ("a quadrotor", r[1]), ("step by step", r[2])])
 
     def p_open_2(self, t):
-        self.top("software written in this project")
-        self.points(t, [("the sensor drivers", "sensor drivers", SENSE), ("the state estimator", "state estimator", GOOD), ("the controllers", "controllers", KEY), ("the mode logic", "mode logic, logging", POWER)], -5.9, 1.3, .95, 42, 6.0)
-        t.at("No autopilot stack", FadeIn(self.tag("no autopilot stack", (3.2, .9), BAD, 34)))
-        t.at("realistic enough", FadeIn(T("small: one person can follow it", 3.2, -.4, 32)), FadeIn(T("real: delays, noise, vibration", 3.2, -1.2, 32)))
+        a = self.chain(["Sensor drivers", "State estimator", "Controllers", "Mode logic", "Logging"], 1.2, -6.4, 6.4, gap=0.45)
+        b = Rectangle(width=13.5, height=1.9, stroke_color=CYAN, stroke_width=2.5).move_to([0, 1.2, 0])
+        c = label("Your flight software", CYAN, 25, weight="BOLD").move_to([CX0 + 0.1, 2.5, 0], aligned_edge=LEFT)
+        g = self.ledger((-5.9, 5.9, -3, -0.5), callout("No autopilot stack runs underneath", AMBER), bullet("Small enough to be understood completely"),
+                        bullet("Realistic enough to show what a simulation hides"))
+        self.show([c, b])
+        self.lines(t, [("the sensor drivers", a[0]), ("the state estimator", a[1]), ("the controllers", a[2]), ("the mode logic", a[3]), ("the logging", a[4]),
+                       ("No autopilot stack", g[0]), ("small enough", g[1]), ("realistic enough", g[2])])
 
     def p_open_3(self, t):
-        self.top("the nine videos")
-        self.spec(t, [("the hardware architecture", "1", "hardware architecture", KEY), ("the safety concept", "2", "safety concept", BAD), ("The remaining seven", "3 to 9", "drone labs, Modules 3 to 10", GOOD)], -5.6, -2.8, 5.8, 1.2, 1.1, 42)
+        rows = [["1", "Hardware architecture", "Components, interfaces, timing"], ["2", "Safety concept", "Hazards, failsafes, regulations"], ["3 to 5", "Sensor", "Modules 3 to 5: driver, noise analysis, model"],
+                ["6 and 7", "Estimation and attitude control", "Modules 6 and 7: MEKF, test stands"], ["8 and 9", "Flight", "Modules 9 and 10: landing, autonomous hover"]]
+        tab = self.table(["Video", "Subject", "Content"], rows, dy=0.8, colors={0: AMBER})
+        self.show([tab.head])
+        self.lines(t, [("The second video", tab.r[1]), ("The remaining seven", tab.r[2], tab.r[3], tab.r[4]), ("This one provides", tab.r[0])])
 
     def p_open_4(self, t):
-        self.top("prerequisites")
-        self.points(t, [("a feedback loop", "feedback loops"), ("basic electronics", "basic electronics"), ("embedded software", "embedded software")], -5.9, 1.3, .95, 42, 6.0)
-        t.at("comes from the course", FadeIn(self.tag("theory: course modules", (3.5, .9), GREY_A, 36)))
-        t.at("what the hardware does", FadeIn(self.tag("here: hardware effects", (3.5, -.6), KEY, 36)))
+        a, b = self.two(("Assumed", "Feedback loops", "Basic electronics", "Embedded software", "Theory from the course modules"), ("Subject: effects of the hardware", "Delay", "Noise", "Limited precision", "Limited power"))
+        self.show([a[0]])
+        self.lines(t, [("feedback loops", a[1]), ("basic electronics", a[2]), ("embedded software", a[3]), ("comes from the course", a[4]), ("The subject here", b[0]),
+                       ("through delay", b[1]), ("noise", b[2]), ("limited precision", b[3]), ("limited power", b[4])])
 
     def p_open_5(self, t):
-        self.top("objectives")
-        self.points(t, [("draw the signal chain", "draw the signal chain"), ("the rate and the latency", "state rate and latency of each link"), ("the limits of each component", "name the limits of each component"), ("check an order", "check an order for incompatible variants")], -5.6, 1.3, 1.05, 42)
+        self.sections_(t, "the choice of the vehicle", "the signal chain", "the flight controller", "the speed controllers", "the propulsion", "The additional sensors", "the radio link", "the procurement", "the test sequence")
 
-    # ============================================================ 1 - why a small quadrotor
+    def p_open_6(self, t):
+        self.objectives(t, ("draw the signal chain", "Draw the signal chain from the sensors to the propellers"), ("the rate and the latency", "State the rate and the latency of each link"),
+                        ("the limits of each component", "Name the limits of each component"), ("check an order", "Check an order for incompatible variants"))
+
+    # -- 1 choice of the test vehicle --------------------------------------------------------------
     def p_why_1(self, t):
-        self.show([FadeIn(self.whoop_top((0, .3), 1.1))], rt=.3)
-        t.at("a quadrotor", FadeIn(T("test vehicle for spacecraft control?", 0, -2.4, 42, KEY)))
+        c = self.chain(["IMU", "Attitude estimator", "Attitude loop", "Rate loop", "Allocator"], 0.1, gap=0.6)
+        g = node("Guidance law", 2.6, 0.9, AMBER, at=(c[2].box.get_x(), 1.8))
+        q = label("Quadrotor: six degrees of freedom, control architecture of a lander", INK, 27).move_to([CX0, 2.5, 0], aligned_edge=LEFT)
+        u = label("Four motors: force and torque", DIM, 24).move_to([CX1, -0.95, 0], aligned_edge=RIGHT)
+        self.show([q])
+        self.lines(t, [("inertial measurement unit", c[0]), ("an attitude estimator", c[1]), ("an attitude loop", c[2]), ("a rate loop", c[3]), ("An allocator", c[4], u),
+                       ("a guidance law", g, link(g, c[2].box))])
+        self.why = u
 
     def p_why_2(self, t):
-        self.top("the same architecture as a lander")
-        self.flow(t, [("inertial measurement unit", "IMU", SENSE), ("attitude estimator", "attitude estimator", GOOD), ("an attitude loop", "attitude loop", KEY), ("a rate loop", "rate loop", KEY), ("An allocator", "allocator", POWER)], -.65)
-        t.at("a guidance law", FadeIn(self.block("guidance", (0, .95), WHITE, 2.4, .8, 34)), FadeIn(ok(arrow2([0, .52, 0], [0, .0, 0], WHITE, sw=6, tip=.16))))
+        x = np.linspace(0, 1, 90)
+        p = Plot((CX0, 0.9, CY0, 2.6), (0, 1), (0, 60), "Time, s", "Tilt, deg", [0, .25, .5, .75, 1], [0, 20, 40, 60])
+        led = self.ledger((1.6, CX1, CY0, 1.7), bullet("Sign error", ERR, mark=ERR), bullet("Wrong time stamp", ERR, mark=ERR), bullet("Unmodelled delay", ERR, mark=ERR),
+                          callout("Errors in the software cannot remain hidden.", OKAY))
+        self.show([p, self.simulated()])
+        self.lines(t, [("A sign error", led[0]), ("a wrong time stamp", led[1]), ("an unmodelled delay", led[2]), ("a small residual", p.line(x, 2 + 1.5 * np.sin(14 * x), DIM), p.tag("stable vehicle", .55, 6, DIM, UP)),
+                       ("a loss of control", p.line(x, 1.2 * np.exp(5 * x), ERR), p.tag("quadrotor", .72, 50, ERR, LEFT)), ("an advantage", led[3])])
 
     def p_why_3(self, t):
-        self.top("unstable without control")
-        tt = np.linspace(0, 1, 60)
-        g, P = self.chart((-5.8, -2.3), 6.2, 3.9, (0, 1), (0, 60), "time", "tilt")
-        self.points(t, [("A sign error", "sign error", BAD), ("a wrong time stamp", "wrong time stamp", BAD), ("a delay that nobody", "unmodelled delay", BAD)], 1.4, 1.2, .9, 38)
-        t.at("a small residual", FadeIn(g), Create(self.curve(P, tt, 2 + 1.5 * np.sin(14 * tt), GREY_B, 5)), rt=.8)
-        t.at("a loss of control", Create(self.curve(P, tt[:48], 1.2 * np.exp(5 * tt[:48]), BAD)), rt=1.2)
+        d = ingenuity((-4.3, -0.4), 1.15)
+        n = label("Ingenuity (schematic)", DIM).move_to([-4.3, -2.4, 0])
+        tab = self.table(["Function", "Ingenuity", "This vehicle"], [["Inertial sensing", "IMU", "IMU"], ["Height", "Laser altimeter", "Laser range sensor"], ["Horizontal motion", "Downward camera", "Optical flow sensor"],
+                                                                 ["Pilot in the loop", "No", "No"]], (-1.3, 1.9), width=8.0, dy=0.8, size=24)
+        self.show([d, n, tab.head])
+        self.lines(t, [("inertial measurement unit", tab.r[0]), ("a laser altimeter", tab.r[1]), ("a downward camera", tab.r[2]), ("without a pilot", tab.r[3])])
 
     def p_why_4(self, t):
-        self.show([FadeIn(self.ingenuity((-3.6, -.5), 1.4)), FadeIn(self.floor(-2.0, -6.4, -.8, MARS_)), FadeIn(self.title_("precedent: Ingenuity"))], rt=.3)
-        self.points(t, [("inertial measurement unit", "IMU", SENSE), ("a laser altimeter", "laser altimeter", BAD), ("a downward camera", "downward camera", GOOD), ("without a pilot", "no pilot in the loop")], .6, 1.2, .9, 40)
+        k = 1.3
+        q = quad_top((-4.2, -0.2), k)
+        tab = self.table(["", "75 mm ducted", "5 inch"], [["Propellers", "ducted", "open"], ["Cost", "about 375 €", "> 1000 €"], ["Injury risk", "low", "serious injuries"], ["Control problem", "same", "same"]], (-0.6, 1.9), width=7.3, dy=0.8)
+        self.show([q])
+        self.lines(t, [("seventy five millimetre", tab.head, tab.r[0]), ("eighty millimetres apart", dimline((-4.2 - k, -.2 - k), (-4.2 + k, -.2 + k), " "), label("80 mm", AMBER, 24).move_to([-6.0, -.2, 0])), ("more than a thousand", tab.r[1]),
+                       ("serious injuries", tab.r[2]), ("The control problem", tab.r[3])])
 
     def p_why_5(self, t):
-        r = 1.05 * 1.05
-        self.show([FadeIn(self.whoop_top((-3.4, 0), 1.05))], rt=.3)
-        t.at("seventy five millimetre", FadeIn(T("ducted 75 mm frame", 3.2, 1.9, 42, KEY)))
-        t.at("eighty millimetres apart", FadeIn(ok(DoubleArrow([-3.4 - r, -r, 0], [-3.4 + r, r, 0], buff=0, color=GOOD, stroke_width=9, tip_length=.28))), FadeIn(T("80 mm", 3.2, .8, 46, GOOD)))
-        t.at("five inch quadrotor", FadeIn(T("5 inch class", 3.2, -.6, 42, GREY_A)))
-        t.at("more than a thousand", FadeIn(T("> 1000 €, serious injuries", 3.2, -1.5, 36, BAD)))
+        tab = self.table(["Property", "Value", "Consequence"], [["Payload", "a few grams", "Choice of the sensors"], ["Endurance", "3 to 4 min per battery", "Short tests, several batteries"],
+                                                              ["Magnetometer", "centimetres from several amperes", "Calibration on the vehicle (Module 6)"]], dy=0.95, colors={2: AMBER})
+        self.show([tab.head])
+        self.lines(t, [("The payload", tab.r[0]), ("the endurance", tab.r[1]), ("the magnetometer", tab.r[2])])
 
     def p_why_6(self, t):
-        self.top("consequences of the size")
-        self.spec(t, [("The payload", "payload", "a few grams"), ("The endurance", "endurance", "3 to 4 min per battery"), ("the magnetometer", "magnetometer", "centimetres from several amperes", BAD)], -5.9, -2.3, 6.2, 1.2, 1.1, 40)
+        self.results(t, ("the control architecture", "Control architecture of a lander", OKAY), ("unstable in open loop", "Unstable in open loop: errors become visible", OKAY),
+                     ("its small mass", "Small mass: manageable risk", OKAY), ("The price", "Price: payload, endurance, magnetic cleanliness", AMBER), title="Choice of the vehicle")
 
-    def p_why_7(self, t):
-        self.show([FadeIn(self.whoop((-4.2, .3), 1.05))], rt=.3)
-        self.points(t, [("the control architecture", "architecture of a lander", GOOD), ("unstable in open loop", "unstable in open loop", GOOD), ("keeps the risk manageable", "manageable risk", GOOD), ("The price", "limits: payload, endurance, magnetics", BAD)], -1.6, 1.6, 1.05, 40)
+    # -- 2 signal chain and timing ----------------------------------------------------------------------
+    def loop_(self):
+        c = self.chain([("Sensors", "IMU, range, flow"), ("Microcontroller", "estimator, control"), ("Speed controllers", "4 × ESC"), ("Motors", "and propellers")], 1.5, h=1.15, gap=0.9)
+        dyn = node("Vehicle dynamics", 3.2, 0.9, at=(0, -0.2))
+        back = VGroup(link(c[3].box, dyn, via=[(c[3].box.get_x(), -0.2)]), link(dyn, c[0].box, via=[(c[0].box.get_x(), -0.2)]))
+        return c, dyn, back
 
-    # ============================================================ 2 - signal chain and timing
     def p_chain_1(self, t):
-        self.top("signal chain")
-        self.flow(t, [("there are the sensors", "sensors", SENSE), ("one microcontroller", "estimator, controllers", KEY), ("the electronic speed controllers", "speed controllers", POWER), ("four motors", "motors", POWER)], .4, h=1.4, loop="close the loop", size=32)
-        t.at("close the loop", FadeIn(T("vehicle dynamics", 0, -1.55, 34, GREY_A)), rt=.3)
+        self.c, dyn, back = self.loop_()
+        self.show([])
+        self.lines(t, [("The sensors are", self.c[0]), ("One microcontroller", self.c[1]), ("the electronic speed controllers", self.c[2]), ("four motors", self.c[3]), ("the vehicle dynamics", dyn, back)])
 
     def p_chain_2(self, t):
-        self.top("the IMU sets the pace")
-        t.at("one kilohertz", FadeIn(self.lane(.9, [(k / 5, k / 5 + .012) for k in range(5)], color=SENSE)), FadeIn(T("data ready, 1 kHz", -4.4, 1.6, 34, SENSE)))
-        t.at("triggers the processing", FadeIn(self.lane(-.6, [(k / 5 + .02, k / 5 + .1) for k in range(5)], color=KEY)), FadeIn(T("processing", -5.1, .05, 34, KEY)))
-        t.at("one millisecond", FadeIn(ok(DoubleArrow([-6.0, -1.5, 0], [-3.6, -1.5, 0], buff=0, color=WHITE, stroke_width=6, tip_length=.2))), FadeIn(T("1 ms", -4.8, -2.1, 42)))
+        y0, w = -2.6, 2.4
+        ax = VGroup(*[Line([-5.4 + w * i, y0 - 0.1, 0], [-5.4 + w * i, y0 + 1.55, 0], color=FAINT, stroke_width=2) for i in range(6)])
+        irq = VGroup(*[Rectangle(width=0.06, height=0.5, stroke_width=0, fill_color=AMBER, fill_opacity=1).move_to([-5.4 + w * i, y0 + 1.2, 0]) for i in range(6)])
+        job = VGroup(*[Rectangle(width=1.35, height=0.5, stroke_width=0, fill_color=CYAN, fill_opacity=.85).move_to([-5.32 + w * i + .675, y0 + 0.4, 0]) for i in range(5)])
+        n = VGroup(label("Interrupt", AMBER, 21).move_to([-6.7, y0 + 1.2, 0], aligned_edge=LEFT), label("Task", CYAN, 21).move_to([-6.7, y0 + 0.4, 0], aligned_edge=LEFT))
+        d = dimline((-5.4, y0 - .3), (-5.4 + w, y0 - .3), "1 ms", DOWN, INK, 21, .08)
+        t.at("one kilohertz", ax, irq, n[0])
+        t.at("triggers the processing", job, n[1])
+        t.at("one millisecond", d)
 
     def p_chain_3(self, t):
-        self.top("budget per cycle")
-        self.eqs(t, [("one hundred and sixty eight megahertz", r"168\,\mathrm{MHz} \times 1\,\mathrm{ms} = 168\,000\ \mathrm{cycles}", KEY)], 0, 1.3)
-        t.at("Reading the sensor", FadeIn(self.lane(-.7, [(0, .10), (.11, .33), (.34, .46), (.47, .52), (.53, .60)], color=SENSE, h=.7)))
-        for w, s, x in (("Reading the sensor", "read", .05), ("propagating the filter", "filter", .22), ("two control loops", "control", .40), ("mixing and logging", "mix, log", .555)):
-            t.at(w, FadeIn(T(s, -6 + 12 * x, -1.5 if s != "mix, log" else -1.95, 30)), rt=.4)
-        t.at("with margin", FadeIn(self.lane(-.7, [(.61, 1.0)], color=GREY_D, h=.7)), FadeIn(T("margin", 3.7, -1.5, 32, GOOD)))
+        parts = [("Read", .10, C3), ("Filter", .24, OKAY), ("Control", .13, CYAN), ("Mix", .06, AMBER), ("Log", .08, DIM), ("Margin", .39, FAINT)]
+        e = MathTex(r"168\ \mathrm{MHz}\times 1\ \mathrm{ms} = 168\,000\ \mathrm{cycles}", font_size=48, color=INK).move_to([0, 1.7, 0])
+        x, bars = -6.5, []
+        for s, w, c in parts:
+            b = Rectangle(width=13 * w, height=0.95, stroke_color=INK, stroke_width=2, fill_color=c, fill_opacity=.55).move_to([x + 6.5 * w, -0.3, 0])
+            bars.append(VGroup(b, label(s, INK, 22).move_to([x + 6.5 * w, -1.15 if s not in ("Mix",) else 0.5, 0])))
+            x += 13 * w
+        d = dimline((-6.5, -1.9), (6.5, -1.9), "one control cycle, 1 ms (schematic division)", DOWN, DIM, 22)
+        self.show([])
+        self.lines(t, [("one hundred and sixty eight megahertz", e), ("Reading the sensor", bars[0], d), ("propagating the filter", bars[1]), ("two control loops", bars[2]), ("mixing", bars[3]), ("logging", bars[4]), ("with margin", bars[5])])
 
     def p_chain_4(self, t):
-        self.top("delay costs phase margin")
-        t.at("A pure time delay", FadeIn(tex(r"e^{-sT} \quad\Rightarrow\quad \Delta\varphi = -\,\omega\,T", size=64, color=KEY).move_to([0, 1.1, 0])))
-        g, P = self.chart((-5.4, -2.5), 10.2, 2.5, (0, 1), (-1, 0), "frequency", None)
-        x = np.linspace(0, 1, 20)
-        t.at("in proportion to the frequency", FadeIn(g), Create(self.curve(P, x, -.9 * x, BAD)), FadeIn(T("phase", -4.4, -2.2, 30, GREY_B)), rt=.8)
+        w = np.linspace(0, 200, 60)
+        p = Plot((CX0, 0.6, CY0, 2.6), (0, 200), (-60, 0), "Frequency, rad/s", "Phase of a pure delay, deg", [0, 50, 100, 150, 200], [-60, -40, -20, 0])
+        self.led = self.ledger((1.3, CX1, CY0, 2.3), eq(r"G(s) = e^{-sT}", cap="Pure time delay"), eq(r"\Delta\varphi = -\,\omega\,T", cap="Phase", color=AMBER),
+                               eq(r"\omega_c T = 100\ \tfrac{\mathrm{rad}}{\mathrm{s}}\times 5\ \mathrm{ms} = 0.5\ \mathrm{rad}", size=36, cap="Example"), callout(f"{PHASE:.0f}° of phase margin are lost.", ERR), gap=0.42)
+        self.p = p
+        self.show([p])
+        self.lines(t, [("A pure time delay", self.led[0], p.line(w, -np.degrees(w * .005), CYAN), p.tag("5 ms", 150, -39, CYAN, UP + RIGHT)), ("in proportion to", self.led[1])])
 
     def p_chain_5(self, t):
-        self.top("example")
-        self.eqs(t, [("one hundred radians", r"\omega_c = 100\ \mathrm{rad/s}"), ("five milliseconds", r"T = 5\ \mathrm{ms}"), ("zero point five radians", r"\omega_c T = 0.5\ \mathrm{rad}", KEY), ("twenty nine degrees", r"\Delta\varphi \approx 29^\circ", BAD)], 0, 1.4, 1.2, 60)
+        self.lines(t, [("one hundred radians", self.p.dots([100], [-PHASE], AMBER, .09)), ("zero point five radians", self.led[2]), ("twenty nine degrees", self.led[3], self.p.tag(f"−{PHASE:.0f}°", 100, -PHASE, AMBER, LEFT + DOWN))])
 
     def p_chain_6(self, t):
-        self.show([FadeIn(T("which delays can be influenced?", 0, .6, 48, KEY))], rt=.3)
+        tab = self.table(["Contribution", "Determined by", "Influence"], [["Motor and propeller", "Time constant of the parts", "fixed"], ["Sampling", "Output data rate", "design"], ["Sensor filter", "Bandwidth setting", "design"],
+                                                                      ["Computation", "Code, numeric type", "design"], ["Motor command", "Protocol, order of the tasks", "design"]], dy=0.68, colors={0: AMBER})
+        c = callout("Module 7: measure the sum, and compare it with the simulation.")(13.5).move_to([0, -2.7, 0])
+        self.show([tab.head])
+        self.lines(t, [("The motor and the propeller", tab.r[0]), ("The sampling", tab.r[1]), ("the on chip filter", tab.r[2]), ("the computation time", tab.r[3]), ("the transmission", tab.r[4]), ("In Module seven", c)])
 
     def p_chain_7(self, t):
-        self.show([FadeIn(self.title_("delays in the loop", 2.75))], rt=.1)
-        self.spec(t, [("The motor and the propeller", "motor and propeller", "fixed by the parts", POWER), ("The sampling", "sampling", "design decision", GOOD), ("the on chip filter", "sensor filter", "design decision", GOOD), ("the computation time", "computation", "design decision", GOOD), ("the transmission", "transmission", "design decision", GOOD)], -5.7, .6, 6.0, 1.9, .85, 38)
-        t.at("In Module seven", FadeIn(T("Module 7: measure the sum", 0, -2.5, 38, KEY)))
+        self.results(t, ("what information", "Which information does the component add to the loop?", CYAN), ("how much delay", "How much delay and uncertainty does it add?", AMBER), title="Criteria for each component")
 
-    def p_chain_8(self, t):
-        self.top("two questions for each component")
-        self.points(t, [("What information", "What information does it add?", GOOD), ("how much delay", "How much delay and uncertainty?", BAD)], -4.9, .8, 1.4, 48)
-
-    # ============================================================ 3 - the flight controller
+    # -- 3 flight controller ------------------------------------------------------------------------------
     def p_fc_1(self, t):
-        self.show([FadeIn(self.board((-3.9, -.1), 1.1, on=()))], rt=.3)
-        t.at("about five grams", FadeIn(T("all-in-one board, 5 g", 2.9, 2.2, 40, KEY)))
-        for w, n, s, c, k in (("The microcontroller", "mcu", "microcontroller", KEY, 0), ("the inertial measurement unit", "imu", "inertial measurement unit", SENSE, 1), ("a flash memory", "log", "flash memory for logs", "#c792ea", 2), ("the radio receiver", "rx", "radio receiver", GOOD, 3), ("a speed controller", "esc", "speed controller, 4 motors", POWER, 4)):
-            t.at(w, FadeIn(self.board((-3.9, -.1), 1.1, on=("mcu", "imu", "log", "rx", "esc")[:k + 1])), FadeIn(T(s, .1, 1.2 - .85 * k, 36, c).align_to([.1, 0, 0], LEFT)), rt=.5)
+        self.pcb = pcb((-4.3, -0.3), 1.2, on=(), names=False)
+        a = self.ledger((-1.2, CX1, CY0, 2.2), head("All-in-one flight controller, about 5 g"), bullet("Microcontroller (MCU)"), bullet("Inertial measurement unit (IMU)"), bullet("Flash memory for logs"),
+                        bullet("Radio receiver (RX)"), bullet("Speed controller for four motors (ESC)"), gap=0.42)
+        on = pcb((-4.3, -0.3), 1.2)
+        self.show([self.pcb])
+        self.lines(t, [("about five grams", a[0]), ("the microcontroller", a[1], on.unit["mcu"]), ("the inertial measurement unit", a[2], on.unit["imu"]), ("a flash memory", a[3], on.unit["log"]),
+                       ("the radio receiver", a[4], on.unit["rx"]), ("a speed controller", a[5], on.unit["esc"])])
 
-    def on_board(self, *on):
-        self.show([FadeIn(self.board((-4.3, -.1), .98, on=on, names=True))], rt=.3)
+    def part(self, *on):
+        self.show([pcb((-4.3, -0.3), 1.2, on=on)])
 
     def p_fc_2(self, t):
-        self.on_board("mcu")
-        self.spec(t, [("F four oh five", "MCU", "STM32F405", KEY), ("Cortex M four", "core", "Cortex-M4"), ("one megabyte", "flash", "1 MB"), ("main memory", "SRAM", "192 KB")], -1.6, 1.4, 6.3, 1.9, .9, 38)
-        t.at("Linux system", FadeIn(T("6-state filter: yes.  Linux: no", 2.4, -2.1, 34, GREY_A)))
+        self.part("mcu")
+        tab = self.tab = self.table(["Microcontroller", ""], [["Type", "STM32F405"], ["Core", "Arm Cortex-M4"], ["Flash", "up to 1 MB"], ["Main memory", "192 KB"], ["Floating point unit", "single precision"]], (-1.2, 2.3), width=7.9, dy=0.62)
+        self.c = callout("Sufficient for a filter with six states. Too small for Linux or a large flight software framework.")(7.9).move_to([2.75, -2.5, 0])
+        self.lines(t, [("The microcontroller is", tab.head), ("F four oh five", tab.r[0]), ("an Arm Cortex", tab.r[1]), ("one megabyte", tab.r[2]), ("main memory", tab.r[3]), ("That's generous", self.c)])
 
     def p_fc_3(self, t):
-        self.on_board("mcu")
-        self.points(t, [("single precision", "FPU: single precision", GOOD), ("emulate it in software", "double: emulated in software", BAD), ("a real design decision", "numeric type: design decision"), ("Module six checks", "Module 6: check against double")], -1.5, 1.6, 1.1, 38)
+        d = callout("Double precision is emulated in software. The numeric type of the filter is a design decision (Module 6).", AMBER)(7.9).move_to(self.c)
+        self.lines(t, [("single precision", self.tab.r[4]), ("Double precision is", FadeOut(self.c), d)])
 
     def p_fc_4(self, t):
-        self.on_board("imu")
-        self.spec(t, [("four two six eight eight", "IMU", "ICM-42688-P", SENSE), ("a three axis gyroscope", "gyroscope", "3 axes"), ("a three axis accelerometer", "accelerometer", "3 axes"), ("two thousand degrees", "gyro range", "15.6 to 2000 deg/s"), ("sixteen g", "accel range", "2 to 16 g")], -1.6, 1.9, 6.3, 2.0, .9, 36)
+        self.part("imu")
+        tab = self.tab = self.table(["Inertial measurement unit", "ICM-42688-P"], [["Gyroscope", "3 axes, ±15.6 to ±2000 °/s"], ["Accelerometer", "3 axes, ±2 to ±16 g"], ["Rate noise density", "2.8 mdps/√Hz"], ["Bias over temperature", "±5 mdps/°C"]], (-1.2, 2.3), width=7.9, dy=0.68)
+        self.lines(t, [("four two six eight eight", tab.head), ("two thousand degrees", tab.r[0]), ("sixteen g", tab.r[1])])
 
     def p_fc_5(self, t):
-        self.top("two numbers for the estimator")
-        t.at("two point eight millidegrees", FadeIn(tex(r"2.8\ \frac{\mathrm{mdeg/s}}{\sqrt{\mathrm{Hz}}}", size=64, color=SENSE).move_to([-3.2, .7, 0])), FadeIn(T("rate noise density", -3.2, -.8, 38)))
-        t.at("five millidegrees", FadeIn(tex(r"\pm 5\ \frac{\mathrm{mdeg/s}}{^\circ\mathrm{C}}", size=64, color=BAD).move_to([3.2, .7, 0])), FadeIn(T("bias over temperature", 3.2, -.8, 38)))
+        self.lines(t, [("two point eight millidegrees", self.tab.r[2]), ("five millidegrees", self.tab.r[3])])
 
     def p_fc_6(self, t):
-        self.top("bias drift during warm-up")
-        self.eqs(t, [("ten degrees", r"5\,\tfrac{\mathrm{mdeg/s}}{^\circ\mathrm{C}} \times 10\,^\circ\mathrm{C} = 0.05\ \mathrm{deg/s}"), ("three degrees", r"0.05\ \mathrm{deg/s} \times 60\ \mathrm{s} = 3^\circ", BAD)], 0, 1.2, 1.4, 58)
-        t.at("a state of the filter", FadeIn(self.tag("the bias is a filter state", (0, -2.0), KEY, 40)))
+        g = self.ledger((-1.2, CX1, CY0, -1.0), eq(r"5\,\tfrac{\mathrm{mdeg/s}}{^\circ\mathrm C}\times 10\,^\circ\mathrm C = 0.05\,\tfrac{\mathrm{deg}}{\mathrm s} \;\Rightarrow\; 3\,\tfrac{\mathrm{deg}}{\mathrm{min}}", size=38, color=AMBER),
+                        callout("The gyro bias is a state of the filter.", OKAY), gap=0.4)
+        self.lines(t, [("zero point zero five", g[0]), ("a state of the filter", g[1])])
 
     def p_fc_7(self, t):
-        self.on_board("log")
-        self.spec(t, [("eight megabytes", "log memory", "8 MB", "#c792ea"), ("about twenty bytes", "one sample", "20 bytes"), ("At one kilohertz", "data rate", "20 kB/s"), ("less than seven minutes", "full after", "< 7 min", KEY)], -1.6, 1.9, 6.3, 1.7, 1.0, 40)
+        self.part("log")
+        tab = self.table(["Log memory", ""], [["Size", "8 MB"], ["Sample", "time, 6 values, counter, CRC"], ["Size of a sample", "about 20 bytes"], ["Data rate at 1 kHz", "20 kB/s"], ["Memory full after", "7.0 min"]], (-1.2, 2.3), width=7.9, dy=0.68, size=23, colors={4: AMBER})
+        c = callout("Longer than a flight. The log content has to be planned.")(7.9).move_to([2.75, -2.65, 0])
+        self.lines(t, [("eight megabytes", tab.head, tab.r[0]), ("A sample with", tab.r[1]), ("about twenty bytes", tab.r[2]), ("At one kilohertz", tab.r[3]), ("less than seven minutes", tab.r[4]), ("longer than a flight", c)])
 
     def p_fc_8(self, t):
-        self.top("diagnosis on the target")
-        self.points(t, [("no documented debug pads", "no documented debug pads", BAD), ("over U S B", "firmware upload over USB"), ("logs, counters", "logs, counters, status LED"), ("a separate evaluation board", "step debugging: evaluation board", GOOD)], -4.9, 1.2, 1.05, 42)
+        a, b = self.two(("On the vehicle", bullet("No documented debug pads", ERR, mark=ERR), "Firmware over USB", "Diagnosis: logs, counters, status LED"), ("Driver development", "Separate evaluation board", "Debugger, single steps"))
+        self.show([a[0]])
+        self.lines(t, [("no documented debug pads", a[1]), ("over U S B", a[2]), ("logs, counters", a[3]), ("To step through code", b[0], b[2]), ("a separate evaluation board", b[1])])
 
     def p_fc_9(self, t):
-        self.show([FadeIn(self.board((-4.3, -.1), .98, names=True))], rt=.3)
-        self.points(t, [("numeric precision", "numeric precision", BAD), ("bias drift", "bias drift with temperature", BAD), ("restricted debugging", "restricted debugging", BAD)], -1.0, 1.0, 1.1, 42)
+        self.results(t, ("numeric precision", "Numeric precision: single precision arithmetic", AMBER), ("bias drift", "Bias drift with temperature", AMBER), ("restricted debugging", "Restricted debugging on the vehicle", AMBER), title="Limits of the flight controller")
 
-    # ============================================================ 4 - speed controllers and DShot
+    # -- 4 speed controllers --------------------------------------------------------------------------------
     def p_esc_1(self, t):
-        self.top("electronic speed controller (ESC)")
-        self.flow(t, [("commutate them", "flight controller", KEY), ("the E S C", "ESC", POWER), ("three motor phases", "brushless motor", GREY_B)], .4, -5.6, 5.6, 1.3, 1.5, 36)
-        t.at("a throttle command", FadeIn(T("throttle", -1.95, 1.45, 32, KEY)), rt=.4)
-        t.at("the right rotor angle", FadeIn(T("3 phases, switched at the right rotor angle", 1.0, -1.4, 36, GREY_A)))
+        c = self.c = self.chain([("Flight controller", "your firmware"), ("ESC", "stock firmware"), ("Brushless motor", "3 phases")], 1.6, -6.3, 6.3, 1.2, 1.5)
+        n = [label("throttle", AMBER, 23).next_to(c[1][0], UP, buff=.15), label("phase currents", DIM, 23).move_to([(c[1].box.get_right()[0] + c[2].box.get_left()[0]) / 2, 2.35, 0])]
+        self.show([])
+        self.lines(t, [("The motors are brushless", c[2].box), ("the E S C", c[1].box), ("a throttle command", c[0], c[1][0], n[0]), ("the three motor phases", c[2][0], n[1])])
+        t.do(c[1], c[2], rt=.3)
 
     def p_esc_2(self, t):
-        self.top("key points")
-        a = self.block("your firmware", (-3.4, .6), KEY, 4.2, 1.6, 42)
-        t.at("the one place", FadeIn(a))
-        t.at("keeps the software", FadeIn(self.block("stock ESC firmware", (3.4, .6), GREY_B, 4.6, 1.6, 40)))
-        t.at("The boundary of your system", FadeIn(ok(DashedLine([-.15, 2.2, 0], [-.15, -1.4, 0], color=POWER, stroke_width=7))), FadeIn(T("interface: digital command", -.1, -2.1, 40, POWER)))
-
-    def bits(self, on=0, y=.7, x0=-5.55):
-        g = VGroup()
-        for i in range(16):
-            c = KEY if i < 11 else ("#c792ea" if i == 11 else GOOD)
-            g.add(Rectangle(width=.66, height=.95, color=c if on > (0 if i < 11 else 1 if i == 11 else 2) else GREY_D, stroke_width=6, fill_color=DARK, fill_opacity=1).move_to([x0 + .74 * i, y, 0]))
-        return ok(g)
+        x = (self.c[0].box.get_right()[0] + self.c[1].box.get_left()[0]) / 2
+        cut = DashedLine([x, 0.75, 0], [x, -0.7, 0], color=AMBER, stroke_width=4)
+        a = label("Your system", CYAN, 25).move_to([x - 0.4, -0.2, 0], aligned_edge=RIGHT)
+        b = label("Supplied component: motor commutation", DIM, 25).move_to([x + 0.4, -0.2, 0], aligned_edge=LEFT)
+        c = callout("Interface: digital command", AMBER)(6.0).move_to([0, -1.8, 0])
+        self.lines(t, [("the software that", b), ("The boundary of your system", cut, a), ("the digital command", c)])
 
     def p_esc_3(self, t):
-        self.top("DShot frame")
-        b = [self.bits(k) for k in range(4)]
-        t.at("sixteen bits", FadeIn(b[0]))
-        t.at("Eleven bits", FadeIn(b[1]), FadeIn(T("throttle, 11", -1.85, -.4, 38, KEY)))
-        t.at("one bit requests", FadeIn(b[2]), FadeIn(T("telemetry", 2.3, -.4, 30, "#c792ea")))
-        t.at("a checksum", FadeIn(b[3]), FadeIn(T("checksum, 4", 4.9, -.4, 34, GOOD)))
-        t.at("discard the frame", FadeIn(T("checksum wrong: discard", 0, -1.9, 42, BAD)))
+        x0, w = -6.4, .8
+        f = [VGroup(*[Rectangle(width=w, height=.85, stroke_color=c, stroke_width=3, fill_color=c, fill_opacity=.18).move_to([x0 + w * (i + .5), 1.5, 0]) for i in r]) for r, c in ((range(11), CYAN), ([11], C3), (range(12, 16), AMBER))]
+        n = [label(s, c, 24).next_to(g, DOWN, buff=.2) for s, c, g in (("Throttle, 11 bits", CYAN, f[0]), ("Telemetry", C3, f[1]), ("Checksum, 4 bits", AMBER, f[2]))]
+        n[1].shift([-.45, 0, 0])
+        self.cap = label("DShot frame, 16 bits", INK, 26).move_to([x0, 2.4, 0], aligned_edge=LEFT)
+        self.led = self.ledger((-6.4, 6.4, CY0, -.2), eq(r"16 \times 1.67\ \mu\mathrm s \approx 27\ \mu\mathrm s", cap="Transmission time at 600 kbit/s"), callout("Checksum error: the frame can be discarded.", OKAY), callout("Negligible compared with the control period of 1 ms", OKAY), gap=.35)
+        self.led[0].move_to([-6.4, -.9, 0], aligned_edge=LEFT)
+        self.led[1].move_to([0, -2.6, 0])
+        self.led[2].move_to(self.led[1])
+        self.show([self.cap])
+        self.lines(t, [("sixteen bits", *[Line([x0 + w * i, 1.075, 0], [x0 + w * i, 1.925, 0], color=DIM, stroke_width=2) for i in (0, 16)]), ("Eleven bits", f[0], n[0]), ("one bit requests", f[1], n[1]), ("four bits are", f[2], n[2]), ("discard the frame", self.led[1])])
 
     def p_esc_4(self, t):
-        self.top("transmission time at 600 kbit/s")
-        self.eqs(t, [("one point six seven", r"16 \times 1.67\ \mu\mathrm{s}"), ("twenty seven microseconds", r"\approx 27\ \mu\mathrm{s}", KEY)], 0, 1.3, 1.1, 60)
-        t.at("a control period", FadeIn(self.lane(-1.4, [(0, .027)], color=KEY, h=.6)), FadeIn(ok(DoubleArrow([-6, -2.1, 0], [6, -2.1, 0], buff=0, color=GREY_B, stroke_width=5, tip_length=.2))), FadeIn(T("1 ms", 0, -2.6, 34, GREY_A)))
+        self.lines(t, [("one point six seven", self.led[0]), ("the transmission delay", FadeOut(self.led[1]), self.led[2])])
 
     def p_esc_5(self, t):
-        self.top("analogue pulse and digital frame")
-        self.spec(t, [("the width of an analogue pulse", "pulse width", "analogue", GREY_A), ("a calibration", "", "calibration per ESC", BAD), ("no error detection", "", "no error detection", BAD), ("A digital protocol", "DShot", "no calibration, checksum", GOOD), ("reproducible", "", "same command for each motor", GOOD)], -5.6, -1.6, 5.9, 1.4, .85, 38)
+        tab = self.table(["", "Analogue pulse", "DShot"], [["Throttle", "Pulse width", "11-bit value"], ["Calibration", "for each ESC", "none"], ["Error detection", "none", "checksum"], ["Reproducibility", "limited by the calibration", "same command for each motor"]], dy=0.85)
+        self.show([tab.head])
+        self.lines(t, [("An older interface", tab.r[0]), ("a calibration", tab.r[1]), ("no error detection", tab.r[2]), ("it makes the command reproducible", tab.r[3])])
 
     def p_esc_6(self, t):
-        self.top("throttle values")
-        self.spec(t, [("The value zero", "0", "disarmed", BAD), ("from one to forty seven", "1 to 47", "reserved for commands", GREY_A), ("starts at forty eight", "48 to 2047", "throttle", GOOD)], -4.8, -.6, 5.2, 1.2, 1.05, 44)
-        t.at("off by one error", FadeIn(T("off by one: a different message", 0, -2.2, 42, KEY)))
+        tab = self.table(["Value", "Meaning"], [["0", "Disarmed"], ["1 to 47", "Reserved for commands"], ["48 to 2047", "Throttle"]], (-5.5, 2.2), width=11, size=28, dy=.95, colors={0: ERR, 2: OKAY})
+        c = callout("Off by one at the low end: a different message, not a small thrust error", ERR)(11).move_to([0, -2.4, 0])
+        self.show([tab.head])
+        self.lines(t, [("The value zero", tab.r[0]), ("from one to forty seven", tab.r[1]), ("starts at forty eight", tab.r[2]), ("An off by one error", c)])
 
     def p_esc_7(self, t):
-        self.show([FadeIn(T("throttle command", 0, 1.6, 48, KEY))], rt=.3)
-        self.lines(t, [("Is it thrust", T("thrust?", -3.6, -.2, 48)), ("torque", T("torque?", 0, -.2, 48)), ("or speed", T("speed?", 3.6, -.2, 48))])
+        c = self.chain([("Throttle", "share of the voltage"), ("Motor speed", "depends on load"), ("Thrust", "depends on speed")], 1.0, -6.2, 6.2, 1.2, 1.4)
+        u = node("Battery voltage", 3.0, .9, AMBER, at=(c[1].box.get_x(), -1.0))
+        k = callout("Measure the relation, and log the battery voltage with every run.", OKAY)(12.4).move_to([0, -2.6, 0])
+        self.show([])
+        self.lines(t, [("The throttle command", c[0]), ("The resulting speed", c[1]), ("on the battery", u, link(u, c[1].box, color=AMBER)), ("the thrust depends", c[2]), ("The relation is", k)])
 
     def p_esc_8(self, t):
-        self.top("from command to thrust")
-        self.flow(t, [("a share of the battery voltage", "share of battery voltage", POWER), ("The resulting speed", "motor speed", GREY_B), ("the thrust depends", "thrust", GOOD)], .6, -5.8, 5.8, 1.2, .9, 36)
-        t.at("As the battery discharges", FadeIn(self.cell((-4.5, -1.6), .7, .35, POWER)))
-        t.at("log the battery voltage", FadeIn(T("measure it, and log the voltage", 1.9, -1.6, 38, KEY)))
+        self.results(t, ("sixteen bit frame", "Interface: 16-bit frame with a checksum", CYAN), ("Zero means disarmed", "Zero means disarmed", ERR), ("not a thrust", "The command is not a thrust: measure the mapping", AMBER), title="Speed controller")
 
-    def p_esc_9(self, t):
-        self.top("key points")
-        self.points(t, [("sixteen bit frame", "16-bit frame with a checksum"), ("Zero means disarmed", "0 = disarmed", BAD), ("not a thrust", "command is not thrust: measure the mapping")], -5.4, 1.4, 1.3, 46)
-
-    # ============================================================ 5 - motors, propellers and battery
+    # -- 5 propulsion ---------------------------------------------------------------------------------------
     def p_prop_1(self, t):
-        self.show([FadeIn(self.motor((-4.2, -.1), 1.8))], rt=.3)
-        self.spec(t, [("One one oh two", "size", "1102", KEY), ("eleven millimetres", "stator diameter", "11 mm"), ("two millimetres", "stator height", "2 mm"), ("the velocity constant", "KV", "rpm per volt, no load", POWER)], -1.6, 2.0, 6.3, 1.7, 1.0, 38)
+        c = np.array([-4.6, .1, 0])
+        st = VGroup(Circle(1.75, stroke_color=METAL, stroke_width=4, fill_color=PANEL, fill_opacity=1).move_to(c), Circle(1.45, stroke_color=CYAN, stroke_width=4).move_to(c),
+                    *[Line(c + .45 * np.array([np.cos(a), np.sin(a), 0]), c + 1.35 * np.array([np.cos(a), np.sin(a), 0]), color=AMBER, stroke_width=14) for a in np.arange(9) * 2 * PI / 9],
+                    Circle(.45, stroke_color=DIM, stroke_width=3, fill_color=STEEL, fill_opacity=1).move_to(c))
+        n = label("Motor from above (schematic)", DIM, 22).move_to([-4.6, 2.35, 0])
+        self.led = self.ledger((-1.6, CX1, CY0, 2.2), head("Motor 1102"), bullet("11: stator diameter, 11 mm"), bullet("02: stator height, 2 mm"), eq(r"K_V = n_0 / U\quad [\mathrm{rpm/V}]", cap="Velocity constant (no load)"),
+                               eq(r"14\,000 \times 3.8\ \mathrm V = 53\,200\ \mathrm{rpm} \approx 890\ \mathrm{s}^{-1}", size=38, color=AMBER, cap="Example, one cell"), gap=.42)
+        self.show([st, n])
+        self.lines(t, [("One one oh two", self.led[0]), ("eleven millimetres", self.led[1], dimline((-6.05, -2.0), (-3.15, -2.0), "11 mm", DOWN)), ("two millimetres", self.led[2]), ("the velocity constant", self.led[3])])
 
     def p_prop_2(self, t):
-        self.top("speed without load")
-        self.eqs(t, [("fourteen thousand", r"14\,000\ \tfrac{\mathrm{rpm}}{\mathrm{V}} \times 3.8\ \mathrm{V}"), ("fifty three thousand", r"= 53\,200\ \mathrm{rpm}", KEY), ("nine hundred revolutions", r"\approx 890\ \mathrm{rev/s}", KEY)], 0, 1.2, 1.2, 62)
-        t.at("With a propeller", FadeIn(T("with a propeller: well below", 0, -2.4, 38, GREY_A)))
+        t.at("fifty three thousand", self.led[4])
 
     def p_prop_3(self, t):
-        self.top("the same motor size, different KV")
-        self.spec(t, [("fourteen thousand", "14 000 KV", "listed for 2 cells", SENSE), ("twenty one thousand", "21 000 KV", "used by the maker with 1 cell", POWER)], -5.4, -.9, 5.8, 1.2, 1.1, 42)
-        t.at("the maximum thrust", FadeIn(T("KV too low on 1 cell:", 0, -1.2, 40)), FadeIn(T("less maximum thrust", 0, -2.0, 42, BAD)))
-        t.at("the control authority", FadeIn(T("and less control authority", 0, -2.75, 38, BAD)))
+        tab = self.table(["Variant", "Offered for", "Speed without load, one cell"], [["14 000 KV", "two cells in series", f"{RPM:,.0f} rpm".replace(",", " ")], ["about 21 000 KV", "one cell (vehicle of the manufacturer)", f"{21000 * 3.8:,.0f} rpm".replace(",", " ")]], dy=.95)
+        g = self.ledger((CX0, CX1, CY0, -.6), callout("Low KV on one cell: less maximum thrust, less control authority", ERR))
+        self.show([tab.head])
+        self.lines(t, [("The variant with", tab.r[0]), ("twenty one thousand", tab.r[1]), ("the maximum thrust", g[0])])
 
     def p_prop_4(self, t):
-        self.top("thrust in hover")
-        self.eqs(t, [("fifty grams", r"0.050\ \mathrm{kg} \times 9.81\ \mathrm{m/s^2} = 0.49\ \mathrm{N}"), ("zero point one two", r"0.49\ \mathrm{N} / 4 = 0.12\ \mathrm{N\ per\ motor}", KEY)], 0, 1.2, 1.3, 56)
-        t.at("needs headroom", FadeIn(T("headroom for control", 0, -1.3, 40, GOOD)))
-        t.at("measure the maximum thrust", FadeIn(T("measure the maximum thrust first", 0, -2.2, 40)))
+        d = quad_side((-4.2, .2), 1.15)
+        up = VGroup(*[arrow2([-4.2 + s * 1.31, .6, 0], [-4.2 + s * 1.31, 1.7, 0], OKAY, 5) for s in (-1, 1)], label("0.12 N per motor", OKAY, 23).move_to([-4.2, 2.15, 0]))
+        dn = VGroup(arrow2([-4.2, -.35, 0], [-4.2, -1.9, 0], AMBER, 5), label("0.49 N", AMBER, 23).move_to([-3.4, -1.6, 0]))
+        g = self.ledger((-.9, CX1, CY0, 2.1), eq(r"m\,g = 0.050\ \mathrm{kg}\times 9.81\ \tfrac{\mathrm m}{\mathrm s^2} = 0.49\ \mathrm N", size=37, cap="Weight"), eq(r"T_\mathrm{hover} = m\,g/4 = 0.12\ \mathrm N", size=37, cap="Each motor in hover"),
+                        bullet("Headroom above hover for each correction"), callout("Measure the maximum thrust of one motor before you fix the limits of the allocator.", OKAY), gap=.42)
+        self.show([d])
+        self.lines(t, [("zero point four nine", dn, g[0]), ("zero point one two", up, g[1]), ("needs headroom", g[2]), ("Measure the maximum", g[3])])
 
     def p_prop_5(self, t):
-        self.show([FadeIn(self.whoop_top((-3.7, 0), 1.05))], rt=.3)
-        t.at("forty five millimetres", FadeIn(T("3 blades, 45 mm", 2.9, 2.1, 40, KEY)))
-        t.at("Two rotate clockwise", FadeIn(T("2 × CW", 1.6, 1.0, 42, SENSE)), FadeIn(T("2 × CCW", 4.4, 1.0, 42, POWER)))
-        t.at("controls yaw", FadeIn(T("torque difference: yaw", 2.9, .1, 38)))
-        t.at("A swapped propeller", FadeIn(self.motor((1.3, -1.7), .7, prop=True)), FadeIn(arrow2([1.3, -.85, 0], [1.3, -.35, 0], BAD, sw=9, tip=.22)))
-        t.at("no test with", FadeIn(T("not detectable", 4.4, -1.4, 38, BAD)), FadeIn(T("without propellers", 4.4, -2.0, 34, BAD)))
+        q, r = quad_top((-4.2, -.3), 1.2), quad_top((-4.2, -.3), 1.2, turn=True)
+        g = self.ledger((-1.0, CX1, CY0, 2.1), head("Propellers: 3 blades, 45 mm"), bullet("Two clockwise", AMBER, mark=AMBER), bullet("Two counter-clockwise", CYAN), bullet("Reaction torques cancel in hover"), bullet("Their difference controls yaw"),
+                        callout("A swapped propeller pushes air upwards. Not detectable without propellers.", ERR), gap=.38)
+        self.show([q])
+        self.lines(t, [("forty five millimetres", g[0]), ("Two rotate clockwise", FadeOut(q), r, g[1]), ("two counter clockwise", g[2]), ("their reaction torques", g[3]), ("controls yaw", g[4]), ("A swapped propeller", g[5])])
 
     def p_prop_6(self, t):
-        self.show([FadeIn(self.cell((-4.6, .3), .95))], rt=.3)
-        self.spec(t, [("five hundred and eighty", "capacity", "580 mAh", GOOD), ("in four minutes", "flight time", "4 min"), ("eight point seven", "average current", "8.7 A", KEY), ("rate of fifteen", "discharge rate", "15 C", BAD)], -1.3, 2.2, 6.3, 1.7, 1.0, 40)
+        self.tab = tab = self.table(["Battery", ""], [["Type", "one lithium polymer cell"], ["Capacity", "580 mAh"], ["Flight time", "4 min"], ["Average current", "0.58 Ah / (4/60 h) = 8.7 A"], ["Discharge rate", "15 C"]], (CX0, 2.4), width=6.6, dy=.72, size=23, colors={3: AMBER})
+        self.show([tab.head])
+        self.lines(t, [("one lithium polymer cell", tab.r[0]), ("five hundred and eighty", tab.r[1]), ("in four minutes", tab.r[2]), ("eight point seven", tab.r[3]), ("rate of fifteen", tab.r[4])])
 
     def p_prop_7(self, t):
-        self.top("voltage sag")
-        self.eqs(t, [("twenty milliohms", r"R \approx 20\ \mathrm{m\Omega}\ \text{(assumed)}"), ("zero point one seven", r"8.7\ \mathrm{A} \times 20\ \mathrm{m\Omega} \approx 0.17\ \mathrm{V}", KEY)], 0, 1.3, 1.2, 56)
-        self.points(t, [("a loss of thrust", "loss of thrust", BAD), ("a reset", "worst case: reset of the MCU", BAD)], -3.4, -1.1, 1.0, 40)
+        g = self.ledger((.5, CX1, CY0, 2.3), eq(r"R_i \approx 20\ \mathrm{m\Omega}", cap="Resistance with connector (assumed)"), eq(r"\Delta U = 8.7\ \mathrm A\times 20\ \mathrm{m\Omega} \approx 0.17\ \mathrm V", size=37, color=AMBER, cap="Voltage sag"),
+                        bullet("Loss of thrust"), callout("Worst case: reset of the microcontroller", ERR), gap=.42)
+        self.lines(t, [("twenty milliohms", g[0]), ("zero point one seven", g[1]), ("a loss of thrust", g[2]), ("a reset", g[3])])
 
     def p_prop_8(self, t):
-        d = self.whoop((-3.0, .4), 1.4)
-        self.show([FadeIn(d)], rt=.3)
-        self.spec(t, [("thirty grams", "without battery", "30 g"), ("about fifty with it", "with battery", "50 g", KEY)], .6, 4.4, 6.3, 1.9, .9, 38)
-        t.at("the centre of mass", FadeIn(ok(Dot([-3.0, .05, 0], radius=.15, color=BAD))), FadeIn(tex(r"5\ \mathrm{mm} \times \tfrac{20\ \mathrm{g}}{50\ \mathrm{g}} = 2\ \mathrm{mm}", size=52, color=BAD).move_to([3.4, -.5, 0])))
-        t.at("the integrator", FadeIn(T("the integrator compensates the offset", 0, -2.2, 38, GOOD)))
+        d = quad_side((-4.0, .4), 1.35, hi="battery")
+        cg = VGroup(Dot([-3.7, .15, 0], radius=.1, color=ERR), label("centre of mass", ERR, 22).move_to([-3.7, -1.0, 0]), Line([-3.7, -.8, 0], [-3.7, .02, 0], color=ERR, stroke_width=2))
+        g = self.ledger((-.6, CX1, CY0, 2.1), bullet("Mass without battery: 30 g"), bullet("Mass with battery: 50 g"), eq(r"\Delta x_\mathrm{CoM} = 5\ \mathrm{mm}\times \frac{20\ \mathrm g}{50\ \mathrm g} = 2\ \mathrm{mm}", size=37, color=AMBER, cap="Battery moved by 5 mm"),
+                        bullet("Different speeds of front and rear motors"), callout("The integrator of the controller compensates for the offset."), gap=.42)
+        self.show([d])
+        self.lines(t, [("thirty grams", g[0]), ("about fifty with it", g[1]), ("moves the centre of mass", g[2], cg), ("The front and rear", g[3]), ("the integrator", g[4])])
 
     def p_prop_9(self, t):
-        self.top("key points")
-        self.points(t, [("Match the K V", "KV matches the number of cells"), ("measure thrust", "thrust: measured, not assumed"), ("fix the battery", "battery in a reproducible position"), ("Voltage and centre of mass", "voltage and centre of mass: in the plant model", GOOD)], -5.6, 1.8, 1.15, 44)
+        self.results(t, ("Match the K V", "Match the KV to the number of cells", CYAN), ("measure thrust", "Measure the thrust", CYAN), ("fix the battery", "Fix the battery in a reproducible position", CYAN), ("Voltage and centre of mass", "Voltage and centre of mass belong in the plant model", AMBER), title="Propulsion")
 
-    # ============================================================ 6 - additional sensors
+    # -- 6 additional sensors ----------------------------------------------------------------------------------
     def p_sens_1(self, t):
-        self.top("observability with gyroscope and accelerometer")
-        self.spec(t, [("roll and pitch", "roll, pitch", "observable: gravity", GOOD), ("the heading remains", "heading", "unobservable", BAD), ("Height and horizontal position", "height, position", "no reference", BAD)], -5.4, -.4, 5.8, 1.2, 1.1, 44)
+        tab = self.tab = self.table(["State", "Reference", "Additional sensor", ""], [["Roll, pitch", "Gravity", "", ""], ["Heading", "None", "", ""], ["Height", "None", "", ""], ["Horiz. velocity", "None", "", ""]], dy=.9, colors={0: OKAY})
+        self.add_ = []
+        for i, s in ((1, "Magnetometer (Module 6)"), (2, "Laser range sensor (Module 9)"), (3, "Optical flow sensor (Module 9)")):
+            x = tab.head[2].get_left()[0]
+            self.add_.append(label(s, AMBER, 24).move_to([x, tab.r[i][0].get_y(), 0], aligned_edge=LEFT))
+        self.show([tab.head])
+        self.lines(t, [("a reference for roll", tab.r[0]), ("the heading remains", tab.r[1]), ("Height and horizontal", tab.r[2], tab.r[3])])
 
     def p_sens_2(self, t):
-        self.top("three additional sensors")
-        self.spec(t, [("A magnetometer", "magnetometer", "heading, Module 6", SENSE), ("A laser range sensor", "laser range", "height, Module 9", BAD), ("an optical flow sensor", "optical flow", "horizontal velocity, Module 9", GOOD)], -5.7, -1.7, 6.0, 1.2, 1.1, 42)
+        self.lines(t, [("A magnetometer", self.add_[0]), ("A laser range sensor", self.add_[1]), ("an optical flow sensor", self.add_[2])])
 
     def p_sens_3(self, t):
-        self.show([FadeIn(self.chip((0, .9), "magnetometer", 3.4, 1.1, SENSE, 38, 4))], rt=.3)
-        t.at("the field of the Earth", FadeIn(arrow2([-6.0, .9, 0], [-2.1, .9, 0], GOOD, sw=11, tip=.3)), FadeIn(T("Earth, tens of µT", -4.3, 1.6, 34, GOOD)))
-        t.at("Currents in the wires", FadeIn(arrow2([6.0, 1.3, 0], [2.1, 1.05, 0], BAD, sw=11, tip=.3)), FadeIn(T("currents", 4.3, 1.75, 34, BAD)))
-        t.at("magnetic material", FadeIn(arrow2([6.0, .3, 0], [2.1, .7, 0], BAD, sw=11, tip=.3)), FadeIn(T("motors", 4.3, 0, 34, BAD)))
-        self.spec(t, [("On a satellite", "satellite", "sensor on a boom"), ("a few centimetres", "this vehicle", "a few centimetres", BAD)], -3.9, .3, 4.3, -1.3, .95, 38)
+        m = node("Magnetometer", 2.8, 1.0, CYAN, at=(-.3, 1.0))
+        src = [node(s, 3.9, .85, c, sub, at=(-4.8, y)) for s, sub, c, y in (("Field of the Earth", "a few tens of µT", OKAY, 2.2), ("Currents in the wires", None, ERR, 1.0), ("Magnetic material", "in the motors", ERR, -.2))]
+        ls = [link(s, m, via=[(-2.2, s.get_y()), (-2.2, 1.0)] if s.get_y() != 1.0 else None, color=c) for s, c in zip(src, (OKAY, ERR, ERR))]
+        tab = self.table(["Platform", "Distance to the disturbance"], [["Satellite", "Sensor on a boom"], ["This vehicle", "A few centimetres"]], (-6.0, -1.2), width=12, dy=.66, colors={1: AMBER})
+        self.show([m])
+        self.lines(t, [("the field of the Earth", src[0], ls[0]), ("Currents in the wires", src[1], ls[1]), ("magnetic material", src[2], ls[2]), ("On a satellite", tab.head, tab.r[0]), ("a few centimetres", tab.r[1])])
 
     def p_sens_4(self, t):
-        self.top("field of a long straight wire")
-        t.at("A long straight wire", FadeIn(tex(r"B = \frac{\mu_0 I}{2\pi r}", size=64).move_to([-3.2, .8, 0])))
-        t.at("sixty microteslas", FadeIn(tex(r"\frac{\mu_0 \cdot 9\ \mathrm{A}}{2\pi \cdot 3\ \mathrm{cm}} = 60\ \mu\mathrm{T}", size=60, color=BAD).move_to([3.0, .8, 0])))
-        t.at("as large as the field", FadeIn(T("as large as the field of the Earth", 0, -.9, 40)))
-        t.at("partly cancel", FadeIn(T("supply and return close together: partial cancellation", 0, -2.0, 38, GOOD)))
+        r = np.linspace(1, 10, 120)
+        p = self.p = Plot((CX0, .5, CY0, 2.6), (0, 10), (0, 120), "Distance, cm", "Field of a straight wire with 9 A, µT", [0, 2, 4, 6, 8, 10], [0, 30, 60, 90, 120])
+        g = self.led = self.ledger((1.2, CX1, CY0, 2.3), eq(r"B = \frac{\mu_0 I}{2\pi r}", cap="Long straight wire"), eq(r"B(3\ \mathrm{cm}) = 60\ \mu\mathrm T", color=AMBER, cap="9 A"), bullet("As large as the field of the Earth", ERR, mark=ERR),
+                            callout("Route the supply and return wires close together: their fields partly cancel.", OKAY), gap=.42)
+        self.show([p])
+        self.lines(t, [("A long straight wire", g[0], p.line(r, 2e-7 * 9 / (r / 100) * 1e6, CYAN)), ("sixty microteslas", g[1], p.dots([3], [WIRE], AMBER, .09)), ("as large as", g[2]), ("partly cancel", g[3])])
 
     def p_sens_5(self, t):
-        self.top("key points")
-        g, P = self.chart((-6.1, -2.2), 5.2, 3.8, (0, 4), (0, 1.1), "distance", "dipole field")
-        x = np.linspace(.98, 4, 60)
-        t.at("a magnetic dipole", FadeIn(g), Create(self.curve(P, x, x ** -3., BAD)), rt=1.0)
-        t.at("a factor of eight", FadeIn(Dot(P(1, 1), radius=.12)), FadeIn(Dot(P(2, 1 / 8), radius=.12)), FadeIn(tex(r"2r \;\Rightarrow\; B/8", size=56, color=KEY).move_to([3.0, 2.0, 0])))
-        t.at("on top of the canopy", FadeIn(self.whoop((3.0, -.5), 1.2)), FadeIn(ok(VGroup(Line([3.0, .2, 0], [3.0, .75, 0], color=GREY_B, stroke_width=9), Square(.33, color=SENSE, fill_color=DARK, fill_opacity=1, stroke_width=6).move_to([3.0, .85, 0])))))
-        t.at("on the complete vehicle", FadeIn(T("calibrate with the battery fitted", 2.9, -2.2, 34, GOOD)))
+        r = np.linspace(.9, 4, 90)
+        p = Plot((CX0, .5, CY0, 2.6), (0, 4), (0, 1.2), "Distance, relative", "Field of a dipole, relative", [0, 1, 2, 3, 4], [0, .5, 1])
+        g = self.ledger((1.2, CX1, CY0, 2.3), eq(r"B \propto \frac{1}{r^3}", cap="Magnetic dipole"), eq(r"2r \;\Rightarrow\; B/8", color=AMBER), bullet("Mounting on top of the canopy"), callout("Calibrate on the complete vehicle with the battery fitted.", OKAY), gap=.45)
+        self.show([p])
+        self.lines(t, [("a magnetic dipole", p.line(r, r ** -3., CYAN)), ("the third power", g[0]), ("a factor of eight", g[1], p.dots([1, 2], [1, 1 / 8], AMBER, .09)), ("on top of the canopy", g[2]), ("on the complete vehicle", g[3])])
 
     def p_sens_6(self, t):
-        self.show([FadeIn(self.whoop((-4.2, 1.4), .85, eye=True)), FadeIn(self.floor(-2.3, -6.4, -1.8))], rt=.3)
-        t.at("infrared laser pulse", FadeIn(self.beam((-3.6, 1.25), 3.45, 6)))
-        self.spec(t, [("class one", "laser", "class 1, eye-safe", GOOD), ("two metres", "range", "8 cm to 2 m", KEY), ("six point seven", "1 m height", "6.7 ns"), ("sixty seven", "1 cm resolution", "67 ps")], -1.0, 2.6, 6.3, 1.7, 1.0, 38)
+        d = quad_side((-4.5, 1.5), 1.0, sensor=True)
+        o = (-3.76, 1.27)
+        fl = ground(CX0, -2.0, -2.5)
+        b, h = cone(o, 3.77, 9, CYAN), dimline((-2.4, 1.27), (-2.4, -2.5), "h", RIGHT, INK, 26)
+        tab = self.table(["Laser range sensor", ""], [["Principle", "time of flight, infrared"], ["Laser class", "1 (safe for the eyes)"], ["Range of the module", "8 cm to 2 m"], ["Time for h = 1 m", "2h/c = 6.7 ns"], ["Time for 1 cm", "67 ps"]], (-1.2, 2.2), width=7.9, dy=.78, colors={2: AMBER})
+        self.show([d, fl])
+        self.lines(t, [("infrared laser pulse", b, h, tab.head, tab.r[0]), ("class one", tab.r[1]), ("two metres", tab.r[2]), ("six point seven", tab.r[3]), ("sixty seven", tab.r[4])])
 
     def p_sens_7(self, t):
-        self.top("from optical flow to velocity")
-        t.at("an angular rate", FadeIn(tex(r"v \;=\; (\,\dot\varphi_{\mathrm{flow}} \;-\; \omega_{\mathrm{gyro}}\,)\; h", size=72, color=KEY).move_to([0, .9, 0])))
-        for w, s, x, c in (("subtract the rotation", "gyroscope", 0.0, SENSE), ("multiply by the height", "range sensor", 4.4, BAD)):
-            t.at(w, FadeIn(self.tag(s, (x, -1.1), c, 38)))
+        f = node("Flow sensor", 3.0, .95, C3, "angular rate", at=(-5.0, 1.8))
+        w = node("Gyroscope", 3.0, .95, CYAN, "rotation", at=(-5.0, .3))
+        h = node("Range sensor", 3.0, .95, AMBER, "height", at=(-5.0, -1.2))
+        su, mu, v = node("−", .8, .8, size=32, at=(-1.4, 1.8)), node("×", .8, .8, size=32, at=(1.6, 1.8)), node("Velocity", 2.6, .95, OKAY, at=(5.1, 1.8))
+        e = self.e = MathTex(r"v = (\dot\varphi_\mathrm{flow}-\omega_\mathrm{gyro})\,h", font_size=50, color=INK).move_to([4.2, .2, 0])
+        self.show([])
+        self.lines(t, [("a small camera", f), ("subtract the rotation", w, su, link(f, su), link(w, su, via=[(-1.4, .3)])), ("multiply by the height", h, mu, v, link(su, mu), link(h, mu, via=[(1.6, -1.2)]), link(mu, v), e)])
 
     def p_sens_8(self, t):
-        self.show([FadeIn(tex(r"v = (\dot\varphi - \omega)\, h", size=72).move_to([0, 1.2, 0]))], rt=.3)
-        t.at("the error budget", FadeIn(T("error budget?", 0, -.6, 50, KEY)))
+        g = MathTex(r"\frac{\delta v}{v} = \frac{\delta h}{h}", font_size=46, color=AMBER).move_to([4.2, -1.1, 0])
+        c = callout("Correlated errors: treat the three sensors as one measurement system with common time stamps.", AMBER)(13.5).move_to([0, -2.65, 0])
+        self.lines(t, [("the relative error", g), ("aren't independent", c)])
 
     def p_sens_9(self, t):
-        self.top("one measurement system")
-        t.at("the relative error", FadeIn(tex(r"\frac{\delta v}{v} = \frac{\delta h}{h}", size=72, color=KEY).move_to([-3.4, .5, 0])))
-        t.at("five percent", FadeIn(T("5 % in height: 5 % in velocity", 2.9, 1.1, 36)))
-        t.at("aren't independent", FadeIn(T("correlated errors", 2.9, .1, 38, BAD)))
-        t.at("common time stamps", FadeIn(self.tag("common time stamps", (0, -1.9), GOOD, 42)))
+        tab = self.table(["Range and flow module", ""], [["Mass", "2 g"], ["Illumination of the scene", "> 60 lux"], ["Lens to ground at take-off", "> 2 cm"]], (-5.5, 2.0), width=11, dy=.95, size=27)
+        c = callout("The mounting has to provide the distance to the ground.")(11).move_to([0, -2.4, 0])
+        self.show([tab.head])
+        self.lines(t, [("two grams", tab.r[0]), ("sixty lux", tab.r[1]), ("two centimetres", tab.r[2]), ("affects the mounting", c)])
 
     def p_sens_10(self, t):
-        self.top("range and flow module, 2 g")
-        self.spec(t, [("sixty lux", "illumination", "> 60 lux", KEY), ("two centimetres", "lens to ground at take-off", "> 2 cm", KEY)], -5.2, 1.6, 5.6, .9, 1.2, 44)
+        self.results(t, ("The magnetometer", "Magnetometer: heading. Layout, calibration on the vehicle", CYAN), ("The range sensor", "Range sensor: height", CYAN), ("optical flow", "Range, gyroscope and optical flow: horizontal velocity", CYAN), title="Additional sensors")
 
-    def p_sens_11(self, t):
-        self.top("key points")
-        self.spec(t, [("The magnetometer", "magnetometer", "heading: layout and calibration", SENSE), ("The range sensor", "range", "height", BAD), ("optical flow", "range + gyroscope + flow", "horizontal velocity", GOOD)], -6.0, -.4, 6.3, 1.4, 1.2, 38)
-
-    # ============================================================ 7 - radio link and kill switch
+    # -- 7 radio link --------------------------------------------------------------------------------------------
     def p_link_1(self, t):
-        self.show([FadeIn(self.remote((-3.6, -.2), 1.25))], rt=.3)
-        t.at("the kill switch", FadeIn(self.remote((-3.6, -.2), 1.25, kill=True)), FadeIn(T("kill switch", 2.9, 1.5, 54, BAD)))
-        t.at("stops all four motors", FadeIn(T("stops all four motors", 2.9, .4, 40)))
-        t.at("Without a working", FadeIn(self.tag("no kill switch, no test", (2.9, -1.2), KEY, 40)))
+        c = self.chain([("Kill switch", "remote control"), ("Receiver", "on the board"), ("Disarm command", "your firmware"), ("Four motors", "stop")], 1.6, colors={0: ERR}, h=1.2)
+        self.c = c
+        r = self.rule = callout("No test without a working kill switch", ERR, 29)(13.5).move_to([0, -2.6, 0])
+        self.show([])
+        self.lines(t, [("the remote control", c[0]), ("stops all four motors", c[1], c[2], c[3]), ("no test takes place", r)])
 
     def p_link_2(self, t):
-        self.show([FadeIn(T("software can also stop the motors", 0, .9, 44))], rt=.3)
-        t.at("Why isn't that enough", FadeIn(T("why is that not enough?", 0, -.4, 48, KEY)))
+        x = (self.c[1].box.get_x() + self.c[3].box.get_x()) / 2
+        n = node("Flight software", 3.6, .9, at=(self.c[2].box.get_x(), -.3), sub="item under test")
+        l = link(n, self.c[2].box, dash=True)
+        g = label("The safety function must not depend on this logic.", INK, 25).move_to([CX0, -1.45, 0], aligned_edge=LEFT)
+        self.lines(t, [("the item under test", n, l), ("must not depend", g), ("the receiver sits", SurroundingRectangle(self.c[1].box, color=AMBER, stroke_width=4, buff=.1)), ("as short as possible", FadeOut(self.rule),
+                       callout("Short path from the switch to the motors. Test at the beginning of every session.", OKAY)(13.5).move_to([0, -2.6, 0]))])
 
     def p_link_3(self, t):
-        self.top("independence of the safety function")
-        t.at("the item under test", FadeIn(self.block("estimator, controllers", (-.4, 1.0), GREY_B, 4.6, 1.0, 34)), FadeIn(T("item under test", 4.2, 1.0, 34, GREY_A)))
-        y = -.7
-        t.at("the receiver sits", FadeIn(self.block("receiver", (-4.6, y), GOOD, 2.5, 1.0, 36)))
-        t.at("the path from the switch", FadeIn(self.block("disarm", (-.4, y), BAD, 2.5, 1.0, 36)), FadeIn(self.block("motors", (3.8, y), POWER, 2.5, 1.0, 36)), FadeIn(ok(arrow2([-3.3, y, 0], [-1.7, y, 0], BAD, sw=9, tip=.25))), FadeIn(ok(arrow2([.9, y, 0], [2.5, y, 0], BAD, sw=9, tip=.25))))
-        t.at("test it at the beginning", FadeIn(T("short path, tested in every session", 0, -2.2, 40, KEY)))
+        a, b = self.two(("Binding (ExpressLRS)", "Same major firmware version", "Same regulatory domain"), ("European Union, 2.4 GHz", "Listen before transmission", "Power up to 100 mW", callout("Designation EU LBT on both sides", AMBER)))
+        self.b = b
+        self.show([a[0]])
+        self.lines(t, [("firmware version", a[1]), ("regulatory domain", a[2])])
 
     def p_link_4(self, t):
-        self.top("ExpressLRS: conditions for binding")
-        self.points(t, [("the same major firmware", "same major firmware version", GOOD), ("the same regulatory domain", "same regulatory domain", GOOD)], -4.6, .8, 1.3, 46)
+        b = self.b
+        self.lines(t, [("In the European Union", b[0]), ("listen before", b[1]), ("one hundred milliwatts", b[2]), ("the designation", b[3])])
 
     def p_link_5(self, t):
-        self.top("European Union, 2.4 GHz")
-        self.spec(t, [("listen before it transmits", "access", "listen before talk (LBT)", KEY), ("one hundred milliwatts", "power", "100 mW", KEY), ("the designation", "designation", "EU-LBT, both sides", GOOD)], -5.2, -1.2, 5.6, 1.2, 1.1, 42)
-        t.at("you may not operate", FadeIn(T("other regions: not permitted here", 0, -2.4, 38, BAD)))
+        self.results(t, ("a safety component", "The remote control is a safety component", CYAN), ("Keep the path", "Short path from the switch to the motors", CYAN), ("test it before", "Test before every session", CYAN), ("the European version", "European version (EU LBT)", CYAN), title="Radio link")
 
-    def p_link_6(self, t):
-        self.show([FadeIn(self.remote((-4.2, -.2), .95))], rt=.3)
-        self.points(t, [("a safety component", "safety component", BAD), ("Keep the path", "short path to the motors"), ("test it before", "tested before every session"), ("the European version", "EU-LBT", GOOD)], -1.0, 1.5, 1.05, 42)
-
-    # ============================================================ 8 - procurement checks
+    # -- 8 procurement --------------------------------------------------------------------------------------------
     def p_buy_1(self, t):
-        self.top("complete kit")
-        t.at("three hundred and seventy", FadeIn(T("≈ 375 € + shipping", 0, .9, 60, KEY)))
-        t.at("The buying guide", FadeIn(T("sources and prices: buying guide, December 2026", 0, -.5, 38)))
-        t.at("verify each item", FadeIn(T("verify price, stock and variant", 0, -1.6, 40, GOOD)))
-
-    def check_(self, k, s):
-        return VGroup(T(str(k), -5.7, 2.2, 56, KEY, weight="BOLD"), txt(s, 42).move_to([-5.0, 2.2, 0], aligned_edge=LEFT))
+        rows = [["1", "Flight controller", "ICM-42688, with receiver", "older MPU-6000"], ["2", "Propulsion", "KV for one cell, 1.5 mm shaft", "KV for two cells"], ["3", "Sensor module", "4.5 to 5.5 V, regulated output", "supply from the cell"],
+                ["4", "Radio", "EU LBT on both sides", "other region"], ["5", "Charger", "LiHV, 4.35 V", "4.2 V only"], ["+", "Magnetometer", "marking of the chip", "other register map"]]
+        self.tab = self.table(["", "Item", "Required", "Typical mistake"], rows, (CX0, 1.75), dy=.62, size=24)
+        c = VGroup(label("Complete kit: about 375 € plus shipping", INK, 26), label("Prices: buying guide, December 2026", DIM, 22)).arrange(RIGHT, buff=.6).move_to([CX0, 2.4, 0], aligned_edge=LEFT)
+        self.show([c])
+        t.at("verify each item", self.tab.head)
 
     def p_buy_2(self, t):
-        self.top("key points")
-        t.at("the variant of the flight", FadeIn(self.check_(1, "flight controller variant")))
-        self.spec(t, [("four two six eight eight", "ICM-42688", "required", GOOD), ("six thousand", "MPU-6000", "older variant", BAD), ("the version with the receiver", "receiver", "included", GOOD)], -5.0, .4, 5.0, .9, 1.05, 42)
+        t.at("The first one", self.tab.r[0])
 
     def p_buy_3(self, t):
-        self.top("key points")
-        t.at("Second", FadeIn(self.check_(2, "propulsion")))
-        self.spec(t, [("The K V", "KV", "suited to one cell", GOOD), ("the bore", "propeller bore", "1.5 mm, as the shaft", GOOD)], -5.0, .2, 5.4, .7, 1.1, 42)
+        t.at("the propulsion", self.tab.r[1])
 
     def p_buy_4(self, t):
-        self.top("key points")
-        t.at("Third", FadeIn(self.check_(3, "supply of the sensor module")))
-        self.spec(t, [("four point five", "module", "4.5 to 5.5 V", KEY), ("A single cell", "one cell", "less over most of the discharge", BAD), ("the regulated five volt", "supply", "regulated 5 V output", GOOD)], -5.0, -1.2, 5.8, .9, 1.05, 42)
+        t.at("The third check", self.tab.r[2])
 
     def p_buy_5(self, t):
-        self.top("key points")
-        t.at("Fourth", FadeIn(self.check_(4, "radio domain: EU-LBT on both sides")))
-        t.at("And fifth", FadeIn(self.check_(5, "charger").shift(1.6 * DOWN)))
-        self.spec(t, [("four point three five", "high voltage LiPo", "4.35 V", KEY), ("instead of four point two", "standard LiPo", "4.20 V", GREY_A)], -5.0, 1.6, 4.6, -.7, 1.0, 42)
+        self.lines(t, [("the radio domain", self.tab.r[3]), ("The fifth one", self.tab.r[4])])
 
     def p_buy_6(self, t):
-        self.top("on delivery: the magnetometer chip")
-        self.lines(t, [("two different chips", [FadeIn(self.chip((-3.0, .5), "HMC5883L", 3.4, 1.4, GREY_B, 40, 5)), FadeIn(self.chip((3.0, .5), "QMC5883L", 3.4, 1.4, SENSE, 40, 5))]), ("aren't compatible", T("different register maps", 0, -1.2, 42, BAD)), ("Read the marking", T("read the marking on the chip", 0, -2.2, 40, KEY))])
+        t.at("The common magnetometer", self.tab.r[5])
 
     def p_buy_7(self, t):
-        self.show([FadeIn(T("order everything at the beginning?", 0, .5, 48, KEY))], rt=.3)
+        mods = ["3", "4", "5", "6", "7", "9", "10"]
+        x0, w, y0 = -1.2, 1.12, 1.6
+        hd = VGroup(label("Module", DIM, 23, weight="BOLD").move_to([CX0, y0 + .5, 0], aligned_edge=LEFT), *[label(m, DIM, 23, weight="BOLD").move_to([x0 + w * (i + .5), y0 + .5, 0]) for i, m in enumerate(mods)])
+        out = []
+        for j, (s, a, c) in enumerate((("Flight controller, USB cable", 0, CYAN), ("Magnetometer", 3, CYAN), ("Propulsion, radio, test stands", 4, CYAN), ("Range and flow module", 5, AMBER))):
+            y = y0 - .25 - .72 * j
+            out.append(VGroup(label(s, INK, 24).move_to([CX0, y, 0], aligned_edge=LEFT), Rectangle(width=w * (7 - a) - .1, height=.42, stroke_width=0, fill_color=c, fill_opacity=.7).move_to([x0 + w * (a + 7) / 2, y, 0])))
+        c = callout("Range and flow module: end of life. Buy it early if you plan to complete the series.", AMBER)(13.5).move_to([0, -2.4, 0])
+        self.show([hd])
+        self.lines(t, [("only the flight controller", out[0]), ("The magnetometer follows", out[1]), ("the propulsion", out[2]), ("the range and flow module", out[3]), ("end of life", c)])
 
     def p_buy_8(self, t):
-        self.top("key points")
-        self.spec(t, [("Modules three to five", "Modules 3 to 5", "flight controller, USB cable"), ("The magnetometer follows", "Module 6", "magnetometer"), ("the propulsion", "Module 7", "propulsion, radio, test stands"), ("in Module nine", "Module 9", "range and flow module")], -5.8, -1.6, 6.1, 1.9, .95, 40)
-        t.at("end of life", FadeIn(self.tag("end of life: buy early", (0, -2.4), BAD, 40)))
+        self.results(t, ("the sensor variant", "Sensor variant and receiver; KV and shaft", CYAN), ("the five volt supply", "5 V supply, radio domain, charge voltage", CYAN), ("For the first three", "Modules 3 to 5: one board and one cable", OKAY), title="Checks before the order")
 
-    def p_buy_9(self, t):
-        self.top("checklist")
-        self.points(t, [("the sensor variant", "sensor variant and receiver"), ("the K V", "KV and shaft"), ("the five volt supply", "5 V supply"), ("the radio domain", "radio domain"), ("the charge voltage", "charge voltage")], -4.0, 1.4, .9, 42)
-
-    # ============================================================ 9 - test sequence
+    # -- 9 test sequence ---------------------------------------------------------------------------------------------
     def p_plan_1(self, t):
-        m = self.path_(0, .3)
-        self.show([FadeIn(m)], rt=.3)
-        t.at("five stages", self.lit(m, 5, .3), rt=1.0)
-        t.at("a few additional degrees", FadeIn(T("each stage releases a few degrees of freedom", 0, -1.7, 40, KEY)))
+        rows = [["1", "Bench, no propellers", "0", "drivers, logging, estimator, timing"], ["2", "Hinge", "1 rotation", "roll loop"], ["3", "Ball joint", "3 rotations", "attitude control, allocation"],
+                ["4", "Tethered hover, indoors", "6, limited range", "altitude, landing"], ["5", "Free flight", "6", "autonomous hover"]]
+        self.tab = self.table(["Stage", "Configuration", "Degrees of freedom", "Verified"], rows, dy=.78)
+        self.show([])
+        t.at("five stages", self.tab.head)
 
     def p_plan_2(self, t):
-        self.top("key points")
-        t.at("Stage one is the bench", FadeIn(self.whoop((-4.5, -.3), .7, props=False, load=False)), FadeIn(self.desk(-.8, -6.0, -3.0)), FadeIn(T("1  bench", -4.5, 1.9, 38, KEY)), FadeIn(T("no propellers, USB", -4.5, -2.2, 32)))
-        t.at("Stage two", FadeIn(self.hinge((0, .2), 0, .7)), FadeIn(T("2  hinge", 0, 1.9, 38, KEY)), FadeIn(T("1 rotation", 0, -2.2, 34)))
-        t.at("Stage three", FadeIn(self.ballstand((4.5, -.1), 8, .7)), FadeIn(T("3  ball joint", 4.5, 1.9, 38, KEY)), FadeIn(T("3 rotations", 4.5, -2.2, 34)))
+        self.lines(t, [("Stage one", self.tab.r[0]), ("Stage two", self.tab.r[1]), ("Stage three", self.tab.r[2])])
 
     def p_plan_3(self, t):
-        self.top("key points")
-        t.at("Stage four", FadeIn(self.floor(-1.4, -6.0, -.8)), FadeIn(self.tether((-3.4, .5), -1.4, 0, .75, .2)), FadeIn(T("4  tethered hover", -3.4, 1.9, 38, KEY)), FadeIn(T("6 DOF, limited range", -3.4, -2.2, 34)))
-        t.at("Stage five", FadeIn(self.floor(-1.4, .8, 6.0)), FadeIn(self.whoop((3.4, .5), .75)), FadeIn(T("5  free flight", 3.4, 1.9, 38, KEY)))
-        t.at("acceptance criteria", FadeIn(T("only after acceptance", 3.4, -2.2, 34, GOOD)))
+        c = callout("Free flight only after the acceptance criteria of all previous stages", AMBER)(13.5).move_to([0, -2.75, 0])
+        self.lines(t, [("Stage four", self.tab.r[3]), ("Stage five", self.tab.r[4]), ("the previous stages", c)])
 
     def p_plan_4(self, t):
-        self.show([FadeIn(self.ingenuity((-4.3, -.6), 1.15)), FadeIn(self.title_("tests of the Mars helicopter"))], rt=.3)
-        self.points(t, [("force and torque sensor", "force and torque sensor"), ("then on a gimbal", "gimbal"), ("a swing arm", "swing arm"), ("compared with the model", "identify, compare with the model", GOOD)], -1.3, 1.2, 1.0, 40)
+        d = ingenuity((-4.8, -.2), 1.05)
+        c = [node(s, 6.6, .9, sub=u, at=(2.6, y), size=25) for s, u, y in (("Force and torque sensor", "no motion", 1.7), ("Gimbal", "rotation", .1), ("Swing arm", "translation", -1.5))]
+        self.show([d])
+        self.lines(t, [("a force and torque sensor", c[0]), ("on a gimbal", c[1], link(c[0], c[1])), ("on a swing arm", c[2], link(c[1], c[2]))])
 
     def p_plan_5(self, t):
-        self.show([FadeIn(T("benefit compared with a careful first flight?", 0, .5, 44, KEY))], rt=.3)
+        a, b = self.two(("Free flight", "Sensor misalignment", "Wrong mixer sign", "Unstable gain", "Swapped propeller", callout("One symptom: crash in less than 1 s", ERR)), ("Hinge stand", "Only one loop is active", "The test can be repeated", "The log is long enough", callout("The cause can be isolated", OKAY)))
+        self.show([])
+        self.lines(t, [("In free flight", a[0]), ("a sensor misalignment", a[1]), ("a wrong mixer sign", a[2]), ("an unstable gain", a[3]), ("a swapped propeller", a[4]), ("in a crash", a[5]), ("On the hinge", b[0], b[1]),
+                       ("can be repeated", b[2]), ("the log is long", b[3], b[4])])
 
     def p_plan_6(self, t):
-        self.top("fault isolation")
-        self.points(t, [("a sensor misalignment", "misalignment", BAD), ("a wrong mixer sign", "mixer sign", BAD), ("an unstable gain", "unstable gain", BAD), ("a swapped propeller", "wrong propeller", BAD)], -6.1, 1.3, .85, 36, 3.6)
-        t.at("a crash after less", FadeIn(self.block("the same crash", (.1, 0), BAD, 3.4, 1.0, 34)))
-        t.at("On the hinge", FadeIn(self.hinge((4.4, .5), 10, .75)), FadeIn(T("one active loop", 4.4, -1.6, 34, GOOD)), FadeIn(T("repeatable", 4.4, -2.3, 34, GOOD)))
+        c = self.chain(["Bench", "Hinge", "Ball joint", "Tether", "Free flight"], 1.0, colors={4: AMBER}, gap=.6)
+        k = callout("Each stage validates a part of the model that the next stage relies on.")(13.5).move_to([0, -1.2, 0])
+        self.show([])
+        self.lines(t, [("The sequence is", c[0]), ("hinge", c[1]), ("ball joint", c[2]), ("tether", c[3]), ("free flight", c[4]), ("Each stage has", k)])
 
-    def p_plan_7(self, t):
-        self.show([FadeIn(self.path_(5, .8))], rt=.3)
-        t.at("acceptance criteria", FadeIn(T("acceptance criteria for each stage", 0, -1.2, 40, KEY)))
-        t.at("validates a part", FadeIn(T("each stage validates a part of the model", 0, -2.1, 40, GOOD)))
-
-    # ============================================================ 10 - summary
+    # -- summary ----------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.top("key points")
-        self.flow(t, [("a chain of sensors", "sensors", SENSE), ("one microcontroller", "MCU", KEY), ("speed controllers", "ESC", POWER), ("four motors", "motors", POWER)], .9, h=1.2, size=38)
-        t.at("one kilohertz", FadeIn(T("1 kHz", -5.0, -.4, 40, SENSE)))
-        t.at("The total delay", FadeIn(T("total delay limits the bandwidth", 0, -1.6, 44, BAD)))
+        c, dyn, back = self.loop_()
+        k = callout("Pace: IMU at 1 kHz. The total delay limits the bandwidth.")(13.5).move_to([0, -2.0, 0])
+        self.show([])
+        self.lines(t, [("a chain of sensors", c[0]), ("one microcontroller", c[1]), ("speed controllers", c[2]), ("four motors", c[3], dyn, back), ("The inertial sensor", k)])
 
     def p_recap_2(self, t):
-        self.top("known limitations")
-        self.points(t, [("Single precision arithmetic", "single precision", BAD), ("a bias that drifts", "bias drift with temperature", BAD), ("thrust that depends", "thrust depends on battery voltage", BAD), ("a magnetometer close", "magnetometer close to currents", BAD)], -4.9, 1.2, 1.05, 42)
+        tab = self.table(["Limitation", "Addressed in"], [["Single precision arithmetic", "Module 6"], ["Bias drift with temperature", "Modules 4 to 6"], ["Thrust depends on the battery voltage", "Module 7"], ["Magnetometer close to strong currents", "Module 6"]], (-5.8, 2.2), width=11.6, dy=.9, size=27)
+        self.show([tab.head])
+        self.lines(t, [("single precision arithmetic", tab.r[0]), ("a bias that drifts", tab.r[1]), ("thrust that depends", tab.r[2]), ("a magnetometer close", tab.r[3])])
 
     def p_recap_3(self, t):
-        self.top("key points")
-        self.points(t, [("Range, flow and gyroscope", "range + flow + gyroscope: velocity", SENSE), ("The remote control", "remote control: safety component", BAD), ("the test sequence", "test sequence: one stage after the other", GOOD)], -5.2, 1.4, 1.3, 44)
+        self.results(t, ("Range, flow and", "Range, flow and gyroscope: horizontal velocity", CYAN), ("a safety component", "Remote control: safety component", CYAN), ("The test sequence", "Additional degrees of freedom only after a passed stage", CYAN), title="Design rules")
 
     def p_recap_4(self, t):
-        self.top("preparation: interface list per item")
-        self.points(t, [("its interface", "interface"), ("its supply voltage", "supply voltage"), ("its rate", "rate"), ("the failure", "failure if missing or wrong")], -3.6, 1.2, 1.0, 44)
+        tab = self.table(["Item", "Interface", "Supply", "Rate", "Failure"], [["IMU", "?", "?", "?", "?"], ["Range sensor", "?", "?", "?", "?"], ["…", "", "", "", ""]], (-5.8, 1.7), width=11.6, dy=.85, size=26)
+        h = label("Preparation: your own interface document", CYAN, 27, weight="BOLD").move_to([-5.8, 2.4, 0], aligned_edge=LEFT)
+        self.show([h])
+        self.lines(t, [("the bill of materials", tab.head), ("For each item", *tab.r)])
 
     def p_recap_5(self, t):
-        self.top("key points")
-        t.at("the safety concept", FadeIn(T("next: safety concept", 0, 1.9, 50, KEY)))
-        self.points(t, [("the hazards", "hazards: propellers, lithium batteries", BAD), ("the inhibits", "inhibits and failsafes", GOOD), ("the legal framework", "legal framework in Germany")], -4.4, .6, 1.1, 42)
+        g = self.ledger((-5.8, 5.8, CY0, 1.9), head("Next video: safety concept"), bullet("Hazards of propellers and lithium batteries"), bullet("Inhibits and failsafes before the first powered test"), bullet("Legal framework in Germany"), gap=.5)
+        self.show([g[0]])
+        self.lines(t, [("the hazards", g[1]), ("the inhibits", g[2]), ("the legal framework", g[3])])
