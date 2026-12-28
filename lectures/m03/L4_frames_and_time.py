@@ -416,7 +416,7 @@ class Lecture(ProLecture):
         eqt = VGroup(Line([-6.6, o[1], 0], [0.6, o[1], 0], color=DIM, stroke_width=3), label("equator", DIM, 21).move_to([-6.1, o[1] - 0.3, 0]))
         self.show([eqt, Dot(o, 0.1, color=INK)])
         t.at("Consider a sun-synchronous", arrow2(o, o + vi, IN, 6), MathTex(r"\mathbf v_I", font_size=38, color=IN).move_to(o + vi + np.array([-0.45, 0, 0])), led[0])
-        t.at("the ground below it", arrow2(o, o + ve, GR, 6), MathTex(r"\boldsymbol\omega\times\mathbf r", font_size=34, color=GR).move_to(o + ve + np.array([0.75, 0.05, 0])), led[1], label("Rotation of the Earth drawn too large", DIM, 21).move_to([-3.6, -3.05, 0]))
+        t.at("the ground below it", arrow2(o, o + ve, GR, 6), MathTex(r"\boldsymbol\omega\times\mathbf r", font_size=34, color=GR).move_to(o + ve + np.array([0.6, 0.36, 0])), led[1], label("Rotation of the Earth drawn too large", DIM, 21).move_to([-3.6, -3.05, 0]))
 
     def p_vel_5(self, t):
         i = 97.6 * D
