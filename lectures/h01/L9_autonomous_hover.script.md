@@ -18,7 +18,7 @@ We assume that the altitude hold and the landing of the previous video work, and
 The video has seven sections. They cover the flight code on the target, the test with hardware in the loop, the thrust measurement, the position from optical flow, the modes and fault reactions, the flight sequence, and the comparison with the simulation.
 
 [open.6 | key | labs, Module 10, "Stages"]
-After this video, you can state the evidence that is necessary before an autonomous flight, plan a test with hardware in the loop, including its latency, explain the error sources of an optical flow sensor, define the reactions to faults, and compare a flight with its simulation in a verifiable form.
+After this video, you can state the evidence that is necessary before an autonomous flight, plan a test with hardware in the loop, including its latency, and explain the error sources of an optical flow sensor. You can also define the reactions to faults, and compare a flight with its simulation in a verifiable form.
 
 ## tgt | 1 · Flight code on the target
 
