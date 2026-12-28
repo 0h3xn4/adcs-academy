@@ -406,6 +406,63 @@ def globe(view, radius=1.0, getR=lambda: np.eye(3), center=(0, 0, 0), n=6, color
     return g
 
 
+class OrbitView:
+    """An orbit around the Earth in the ECI frame, drawn to scale. Angles in radians, lengths in units of the scale.
+
+    a, e: size and shape. ``pt(nu)`` is a point of the orbit in ECI, ``P, Q, W`` are the perifocal axes, ``N`` the node."""
+
+    def __init__(self, view, a=1.0, e=0.0, i=0.0, raan=0.0, argp=0.0):
+        self.v, self.a, self.e, self.i, self.raan, self.argp = view, a, e, i, raan, argp
+        self.A = R3(argp) @ R1(i) @ R3(raan)
+        self.P, self.Q, self.W = self.A
+        self.N = np.array([np.cos(raan), np.sin(raan), 0.0])
+        self.M = np.cross(self.W, self.N)                              # in the plane, 90 degrees after the node
+
+    def pt(self, nu):
+        r = self.a * (1 - self.e ** 2) / (1 + self.e * np.cos(nu))
+        return r * (np.cos(nu) * self.P + np.sin(nu) * self.Q)
+
+    def _dash(self, X, color, sw, hide):
+        """A curve in space. hide: radius of the Earth, the part behind it is left out."""
+        g, run = VGroup(), []
+        for x in [*X, None]:
+            behind = x is not None and hide and x @ self.v.toward < 0 and np.linalg.norm(self.v.raw(x)) < hide
+            if x is None or behind:
+                if len(run) > 1:
+                    g.add(VMobject(color=color, stroke_width=sw).set_points_as_corners(run))
+                run = []
+            else:
+                run.append(self.v.p(x))
+        return g
+
+    def path(self, color=AMBER, sw=5, hide=0.0, nu=(0, 2 * np.pi)):
+        return self._dash([self.pt(x) for x in np.linspace(*nu, 181)], color, sw, hide)
+
+    def disc(self, color=AMBER, op=0.10):
+        return Polygon(*[self.v.p(self.pt(x)) for x in np.linspace(0, 2 * np.pi, 120)[:-1]], stroke_width=0, fill_color=color, fill_opacity=op)
+
+    def equator(self, r=None, color=GREYN, op=0.08):
+        r = r or self.a
+        P = [self.v.p([r * np.cos(x), r * np.sin(x), 0]) for x in np.linspace(0, 2 * np.pi, 120)[:-1]]
+        return Polygon(*P, color=color, stroke_width=3, fill_color=color, fill_opacity=op)
+
+    def axes(self, r=1.2, color=GREYN, names=(r"\hat{\mathbf x}", r"\hat{\mathbf y}", r"\hat{\mathbf z}"), size=34):
+        return frame3(self.v, lambda: np.eye(3), names, [color] * 3, length=r, live=False, size=size, sw=4)
+
+    def arrow(self, x, color, name=None, size=36, sw=6, off=(0, 0, 0)):
+        return Vec3(self.v, lambda: np.asarray(x, float), color, name, size=size, sw=sw, live=False, loff=off)
+
+    def arc(self, u, w, a0, a1, r, color, name=None, size=36, sw=5, out=0.2):
+        """An angle from a0 to a1 in the plane of the unit vectors u and w, with a name next to its middle."""
+        X = [r * (np.cos(x) * u + np.sin(x) * w) for x in np.linspace(a0, a1, 40)]
+        P = [self.v.p(x) for x in X]
+        g = VGroup(VMobject(color=color, stroke_width=sw).set_points_as_corners(P[:-2]), arrow2(P[-5], P[-1], color, sw, 0.17))
+        if name:
+            m = (a0 + a1) / 2
+            g.add(MathTex(name, font_size=size, color=color).move_to(self.v.p((r + out) * (np.cos(m) * u + np.sin(m) * w))))
+        return g
+
+
 # -- the scene ---------------------------------------------------------------------------------
 
 class ProBeat(Beat):
