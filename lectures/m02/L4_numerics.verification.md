@@ -1,12 +1,12 @@
-# m02.L4 Numerics and the gravity-gradient torque: verification (v7)
+# m02.L4 Numerics and the gravity-gradient torque: verification (v8)
 
-Date: 2026-12-25. Lecture: `L4_numerics.py` with `L4_numerics.script.md`.
+Date: 2026-12-28. Lecture: `L4_numerics.py` with `L4_numerics.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of M&C and Vallado were opened as page images or in the text layer. Fehlberg 1969 p. 16 and Doehring et al. p. 4 were opened as page images for the previous version, for the same claims. All were compared with the narration and the formulas on screen. | 43 of 43 cited passages confirmed |
-| numbers | `verification/m02/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
-| drift | The simulation was written a second time without code from the lecture. | same numbers |
-| spoilers | Script and stills were searched for the answers of the lesson's derivations, exercises and questions. See the rows marked NOT in the claims table. | none shown |
+| sources | M&C pp. 79, 83, 84, 103–106, 114, 115, 117, 118 and Vallado pp. 528–531, 536, 537 were read for this version. Fehlberg 1969, p. 16, and Doehring et al. 2024, p. 4, were checked for v7 and are cited for the same statements. | confirmed |
+| illustration | The stages in rk.1 are one step of dy/dt = 1.3 − 0.9 y with h = 1.6. | drawn from the computed stages |
+| numbers | `verification/m02/L4_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.
