@@ -120,7 +120,7 @@ The J two term depends on the distance and on the latitude. It doesn't depend on
 [sym.2 | normal | -]
 This gives the reason for the simplification in section two. The acceleration can be computed directly from the inertial position. Neither the sidereal time nor a rotation matrix is needed. The only condition is that the z axis of the frame agrees with the rotation axis of the Earth.
 [sym.3 | normal | Vallado §3.7, pp. 206–207]
-This condition is an approximation. The rotation axis moves with precession and nutation. In 2027 it deviates from the z axis of the J two thousand frame by zero point one five degrees. If the J two model is used with a position in this frame, the bulge has a wrong orientation by this angle.
+This condition is an approximation. The rotation axis moves with precession and nutation. In twenty twenty-seven it deviates from the z axis of the J two thousand frame by zero point one five degrees. If the J two model is used with a position in this frame, the bulge has a wrong orientation by this angle.
 [sym.4 | normal | -]
 How large is the error? We compare two propagations of our orbit over one day, with the correct and with the inclined axis. The positions differ by seven kilometres. For a study this is acceptable, for operational predictions it isn't. The course neglects this effect and states it as an assumption.
 [sym.5 | normal | Vallado §8.6.1, pp. 548–549]
