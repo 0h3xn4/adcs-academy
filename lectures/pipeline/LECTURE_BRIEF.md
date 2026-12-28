@@ -17,7 +17,7 @@ explain a dot product, and don't spell out arithmetic.
 
 ## What a lecture is
 
-- **25 to 32 minutes**: 3,500 to 4,500 spoken words in 60 to 80 passages of 40 to 75 words, 6 to 9 sections.
+- **22 to 32 minutes**: 3,000 to 4,500 spoken words in 50 to 80 passages of 40 to 75 words, 6 to 9 sections.
 - A viewer who knows the lectures before it can follow it from the first to the last sentence.
 - The voice carries the content, and the picture is an engineering slide that is built up with it.
 

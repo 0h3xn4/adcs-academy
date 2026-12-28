@@ -1,62 +1,61 @@
-# m01.L2 Euler angles and gimbal lock: claims table (v7)
+# m01.L2 Euler angles and gimbal lock: claims table (v8)
 
-Lecture: `L2_euler_angles.py`, script: `L2_euler_angles.script.md` (69 passages, 29 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L2_euler_angles.py`, script: `L2_euler_angles.script.md` (55 passages, 27 with a source).
+v8 (28 December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
 **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
 **Vallado** = Vallado, *Fundamentals of Astrodynamics and Applications*.
 **NASA TN D-8227** = M. D. Holley and others, *Apollo Experience Report: Guidance and Control Systems, Primary
 Guidance, Navigation, and Control System Development*, May 1976 (public).
-Pages are printed page numbers. M&C writes `D` for a direction cosine matrix in §2.4 and `A` from §2.8 on.
-The lecture uses `A` everywhere, with N for the reference frame and B for the body frame.
+Pages are printed page numbers. N is the inertial frame, O the orbit frame (LVLH) and B the body frame.
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.1 | Apollo's inertial platform hung in three gimbals. | NASA TN D-8227, p. 5 |
-| open.2 | Three gimbals can lock, a four-gimbal platform cannot. Three were chosen for complexity, weight and cost. The danger was handled with procedures and a warning. | NASA TN D-8227, p. 5 |
-| open.6 | Recap of L1: simple rotations, first turn on the right. | M&C §2.4, pp. 26–27; §2.9.6, p. 55 |
-| three.2 | Yaw, pitch and roll: index 3, 2, 1. The words come from ships, then aircraft and spacecraft. | M&C §2.9.6, p. 55 |
-| three.3 | Roll axis near the direction of motion, yaw axis near the direction of gravity, pitch axis = the remaining one. | M&C §2.9.6, p. 55 |
-| three.4 | Euler angles: three successive turns, each from the frame just reached. | M&C §2.9.6, p. 52, Eq. (2.152) |
-| three.5 | The 3-2-1 sequence. | M&C §2.9.6, p. 55 |
-| three.7 | A_BN = R1(roll) R2(pitch) R3(yaw). The multiplied-out matrix is NOT shown (derivation D2). | M&C §2.9.6, p. 55, Eq. (2.164) |
-| names.3 | Twelve sequences. The second axis differs from the first, the third from the second. | M&C §2.9.6, p. 54 |
-| names.4 | Six symmetric and six asymmetric sets. 3-1-3 is often used for spinning spacecraft, and it turns orbit coordinates into inertial ones. | M&C §2.9.6, pp. 54–55; Vallado §2.6, p. 119 |
-| names.5 | The book names angles by their place in the sequence, so its φ is our yaw ψ. Many authors use φ roll, θ pitch, ψ yaw. | M&C §2.9.6, p. 55 |
-| backwards.2 | First row and third column of the product are short. The entries are NOT named (D2, drills). | M&C §2.9.6, p. 55, Eq. (2.164) |
-| backwards.3 | Pitch from one entry with an inverse sine, yaw and roll from two entries each with atan2. The entries are NOT named. | M&C §2.9.6, p. 57, Eqs. (2.171)–(2.172) |
-| backwards.7 | atan2(y, x) gives the angle of the point (x, y). | M&C §2.9.6, p. 56 |
-| backwards.10 | Pitch as principal value lies between −90° and +90°. | M&C §2.9.6, p. 57 |
-| rates.1 | Spacecraft gyros are almost always fixed to the body and give the rate in body components. | M&C §4.7, p. 140; §3.2.6, p. 77 |
-| rates.4 | The body rate is the sum of three rates, each along its own axis. | M&C §3.2.5, p. 74, Eq. (3.34) |
-| rates.5 | Each rate goes through the turns that come after it. | M&C §3.2.5, pp. 74–75, Eqs. (3.34) and (3.43) |
-| rates.8 | ω = M · angle speeds, so the angle speeds need the inverse of M. The inverse is NOT shown (derivation D3). | M&C §3.2.5, p. 74, Eqs. (3.35) and (3.38) |
-| lock.4 | At ±90° pitch the first and third axes are collinear, and only a sum or difference of yaw and roll is determined. Which one is NOT said (notebook question). | M&C §2.9.6, pp. 57–58, Eq. (2.173) |
-| lock.6 | |det M| = |cos θ| for 3-2-1 (θ0 = −90° in the book). | M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37) |
-| lock.9 | Near 90° the yaw speed grows without limit for a constant body rate. | M&C §3.2.5, p. 75 |
-| lock.12 | With body-fixed gyros only the description breaks down. On a gimbaled platform the angles are real, and infinite speeds are impossible. | M&C §3.2.5, p. 75; NASA TN D-8227, p. 5 |
-| escape.2 | All twelve sequences lock. The angles for symmetric sequences are NOT named (drill). | M&C §2.9.6, pp. 56–57 |
-| escape.3 | No three-component description of all attitudes without singular points. | M&C §2.9.2, p. 45 |
-| escape.4 | The quaternion is the parameterization of choice for estimation and control, because it avoids singularities. | M&C §7.6, p. 313 |
-| escape.5 | 3-2-1 is often used for Earth-pointing spacecraft (p. 55). Small angles give useful approximations (p. 56). | M&C §2.9.6, p. 55; p. 56 |
-| recap.2 | Recap of chapters 1 to 3. | M&C §2.9.6, pp. 55–57 |
-| recap.3 | Recap of chapters 4 and 5. | M&C §2.9.6, pp. 57–58; §3.2.5, pp. 74–75 |
+| open.2 | There are twelve sequences, and the symbols differ between authors. | M&C §2.9.6, pp. 54–55 |
+| open.3 | No representation of all attitudes by three parameters is free of singular points. | M&C §2.9.2, p. 45 |
+| seq.1 | Euler angles: three successive rotations, each about an axis of the frame reached by the previous one. | M&C §2.9.6, p. 52, Eq. (2.152) |
+| seq.2 | Roll: axis closest to the direction of motion; yaw: axis closest to the direction of gravity; pitch: the remaining axis. Indices 1, 3 and 2. | M&C §2.9.6, p. 55 |
+| seq.3 | The 3-2-1 sequence is often used for Earth pointing spacecraft. | M&C §2.9.6, p. 55 |
+| seq.4 | A_BN = R1(roll) R2(pitch) R3(yaw). The multiplied matrix is NOT shown (derivation D2). | M&C §2.9.6, p. 55, Eq. (2.164) |
+| seq.5 | LVLH frame: axis 3 points to the nadir. | M&C §2.6.4, p. 36 |
+| names.1 | Twelve sequences: the second axis differs from the first, the third from the second. | M&C §2.9.6, p. 54 |
+| names.2 | Six symmetric and six asymmetric sequences. 3-1-3 is often used for spinning spacecraft and relates the orbital plane to the inertial frame. | M&C §2.9.6, pp. 54–55; Vallado §2.6, p. 119 |
+| names.4 | Small angles: A ≈ I − [φ×], independent of the order. | M&C §2.10, p. 60, Eqs. (2.185)–(2.186) |
+| names.5 | The book names the angles by their place in the sequence; many authors use φ, θ and ψ for roll, pitch and yaw. | M&C §2.9.6, p. 55 |
+| extract.1 | One element with one angle only, pairs of elements with a common factor. The elements are NOT named (derivation D2, drills). | M&C §2.9.6, pp. 55 and 57, Eqs. (2.164) and (2.171)–(2.172) |
+| extract.2 | Pitch from one element with an inverse sine; yaw and roll from two elements each with atan2. The elements are NOT named. | M&C §2.9.6, p. 57, Eqs. (2.171)–(2.172) |
+| extract.3 | Two-argument arc tangent and the quadrant. | M&C §2.9.6, p. 56 |
+| extract.5 | Principal value of pitch between −90° and +90°; the second set of angles is asserted in the lecture file. | M&C §2.9.6, pp. 56–57 |
+| rates.1 | Gyros on spacecraft are almost always fixed to the body. The body rate is a sum of three rates along different axes. | M&C §3.2.5, p. 74, Eq. (3.34); §4.7, p. 140 |
+| rates.2 | Each rate passes through the rotations that come after it. | M&C §3.2.5, pp. 74–75, Eqs. (3.34) and (3.43) |
+| rates.3 | ω = M · angle rates; the inverse is needed for the angle rates. The inverse is NOT shown (derivation D3). | M&C §3.2.5, p. 74, Eqs. (3.35) and (3.38) |
+| rates.5 | LVLH frame: axis 2 along the negative orbit normal, axis 3 to the nadir. The rate is computed. | M&C §2.6.4, p. 36 |
+| lock.1 | |det M| = |cos θ| for 3-2-1. | M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37) |
+| lock.2 | At ±90° the first and the third rotation axis are collinear. | M&C §2.9.6, pp. 56–58 |
+| lock.3 | Only one combination of yaw and roll is determined at the singularity. Which one is NOT said (notebook question). | M&C §2.9.6, pp. 57–58, Eq. (2.173) |
+| lock.4 | The yaw rate grows without limit near ±90° for a constant body rate. | M&C §3.2.5, p. 75 |
+| lock.8 | On a platform with gimbals the angles are physical. Apollo: three gimbals instead of four because of complexity, weight and cost; procedures and a warning handled gimbal lock. | M&C §3.2.5, p. 75; NASA TN D-8227, p. 5 |
+| use.1 | All twelve sequences are singular at values of the middle angle; the values for the symmetric group are NOT named (drill). No three-parameter set is free of singular points. | M&C §2.9.6, pp. 56–57; §2.9.2, p. 45 |
+| use.2 | The quaternion is the representation of choice for attitude estimation and control, because it has no singularity. | M&C §7.6, p. 313; §6.1.2, p. 237 |
+| use.3 | 3-2-1 for Earth pointing spacecraft; small angle form of the matrix. | M&C §2.9.6, p. 55; §2.10, p. 60, Eq. (2.185) |
 
 ## Computed numbers
 
-- Worked example: yaw 40° gives (0.97, 0.23, 0.90), pitch 30° gives (0.39, 0.23, 1.27), roll 20° gives
-  (0.39, 0.65, 1.11).
-- The same three angles with roll first put the nose elsewhere.
-- atan2: yaw 150° has sine 0.50 and cosine −0.87, the divided form returns −30°. For −0.50 and −0.87 it returns
-  +30°, atan2 returns −150°.
-- Pure yaw speed of 1 °/s at 30° pitch and 20° roll: gyros show (−0.50, 0.30, 0.81) °/s, length 1.
-- Rate plot: constant body rate (0.3, 0.4, 0.5) °/s, roll 20°. Yaw speed 1.2 °/s at 60°, 3.5 °/s at 80°,
-  about 35 °/s at 89°.
-- Fly-by scene: constant turn of the true attitude, angles read back from the matrix at every frame.
-- Globe picture: longitude speed = ground speed / (radius of the circle of latitude). It is an analogy and
-  marked as one in the narration.
+- open.4, seq.6, names.3: roll 30°, pitch 10°, yaw 4°, altitude 550 km, flat ground. 3-2-1 against 1-2-3: 5.6° between the
+  attitudes, 7.7 km between the points on the ground (2.7 km across and 7.2 km along the track), so the target is outside of
+  an image of 10 km × 10 km around the received point. Line of sight 31.5° from the vertical.
+- names.4: 1° in each angle: 109 arcsec between the two sequences; 0.1°: 1.1 arcsec.
+- rates.4: pitch 30°, roll 20°, yaw rate 1 °/s: gyros show (−0.50, 0.30, 0.81) °/s.
+- rates.5, rates.6: circular orbit at 550 km (μ = 398600.4418 km³/s², R = 6378.137 km): 95.6 min, 0.063 °/s. Yaw error 5°:
+  0.0055 °/s on the roll axis.
+- lock.4: body rate (0.1, 0.1, 0.1) °/s, roll 20°: yaw rate 0.26, 7.3 and 73 °/s at 60°, 89° and 89.9° pitch.
+- lock.5: condition number of M (2-norm): 11 at 80°, 115 at 89°.
+- lock.6: 10 arcsec about each axis at 89.9° pitch: 10 arcsec / cos 89.9° = 1.6° in yaw (first order).
+- lock.7: start at 60° pitch, body rate (0, 0.5, 0.0016) °/s, Runge-Kutta of order 4 with a step of 1 s for ψ, θ, φ: closest
+  approach 0.1°, permanent attitude error 0.65° against the exact rotation.
+- use.4: 0.1° at 550 km: 960 m; 0.1° over 20 km (half of the swath): 35 m.
 
-The lecture file asserts these numbers when it is loaded. An independent script checks them again, see
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
 `L2_euler_angles.verification.md`.

@@ -88,7 +88,7 @@ def _baseline(m, s):
     return min(ys) if ys and len(chars) == len(m.submobjects) else m.get_bottom()[1]
 
 
-LOW = set("gjpqyQ,;()[]{}|/_@$'\"*-=·°²−+<>~^")          # characters that don't stand on the base line
+LOW = set("gjpqyQφψβγμρηχξζ,;()[]{}|/_@$'\"*-=·°²−+<>~^")          # characters that don't stand on the base line
 
 
 def note(s, color=INK, size=BODY):
