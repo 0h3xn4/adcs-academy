@@ -54,25 +54,31 @@ Each noise process has a characteristic slope in this diagram. Three of them mat
 [proc.2 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
 The first one is white noise of the angular rate. The samples are independent, so the average improves with the square root of the number of samples. The Allan deviation is the noise density, divided by the square root of tau. With logarithmic axes, that's a straight line with a slope of minus one half.
 
-[proc.3 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
+[proc.3 | normal | -]
+The slope follows from the integral of the white noise. The angle that accumulates over the time tau has the variance N squared, multiplied by tau. The average rate is this angle, divided by tau. Its variance is therefore N squared, divided by tau, and the square root gives the line.
+
+[proc.4 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
 The datasheet value of our sensor gives a numerical example. The noise density is two point eight thousandths of a degree per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so it's about a quarter of a thousandth of a degree per second.
 
-[proc.4 | normal | -]
+[proc.5 | normal | -]
 A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the averaged quantity has changed in the meantime.
 
-[proc.5 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
+[proc.6 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
 This is the second process, the rate random walk. The bias is the sum of many small random steps. The longer two clusters are, the more their averages differ. The Allan deviation increases with the square root of tau, so the slope is plus one half.
 
-[proc.6 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16); Greenhall 1987, Table 2]
+[proc.7 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16); Greenhall 1987, Table 2]
 Between the two, the curve has a minimum. In many sensors, it's not a sharp transition but a flat region with a slope of zero. This is called the bias instability. It's caused by flicker noise in the electronics, whose power density is proportional to one over the frequency.
 
-[proc.7 | normal | -]
+[proc.8 | normal | -]
 The variances of independent processes add up. The measured curve is therefore the root of the sum of the squares, and in each range of tau, one process dominates. This makes it possible to read several parameters from a single measurement.
 
-[proc.8 | normal | -]
+[proc.9 | normal | -]
+The minimum can be derived from the two outer processes, if the bias instability is neglected. The derivative of the variance with respect to tau is set to zero. The minimum then lies at the square root of three, multiplied by N, and divided by K. This relation is also a consistency check for fitted values of N and K.
+
+[proc.10 | normal | -]
 The minimum has a direct meaning for the design. In our simulated example, it lies at about four minutes, with three ten thousandths of a degree per second. If you determine the bias of this gyroscope at rest, an average over four minutes is the best that you can do. A longer one makes the estimate worse.
 
-[proc.9 | key | labs, Module 4, "Background"]
+[proc.11 | key | labs, Module 4, "Background"]
 White noise has a slope of minus one half, bias instability a slope of zero, and rate random walk a slope of plus one half. The minimum is the best bias estimate that averaging can provide.
 
 ## read | 3 · Extraction of the parameters
@@ -153,13 +159,16 @@ For this reason, the temperature is recorded together with the rates. The sensor
 [setup.6 | normal | labs, Module 4, task 4]
 The duration follows from the parameter that you want to identify. For the white noise, minutes are sufficient. The rate random walk appears only at long cluster times. The lab requires one hour, and it recommends three.
 
-[setup.7 | normal | labs, Module 4, task 5 and "Acceptance criteria"]
+[setup.7 | normal | -]
+The recommendation can be derived from the example. At three times the cluster time of the minimum, the variance of the random walk is nine times larger than the variance of the white noise, so its slope is visible. That's twelve minutes. If the curve is evaluated up to one tenth of the record, the log needs at least two hours.
+
+[setup.8 | normal | labs, Module 4, task 5 and "Acceptance criteria"]
 After the log, the data are checked before the analysis. Count the missing sequence numbers. At most one sample in one thousand may be lost, and each gap is listed with its time. An interpolation across a gap has to be documented.
 
-[setup.8 | normal | -]
+[setup.9 | normal | -]
 Qualification campaigns use the same elements. A thermal chamber replaces the warm-up, and a seismic block the heavy table. The test report contains the same information, which is the setup, the environment, the configuration of the unit, and all deviations from the plan.
 
-[setup.9 | key | labs, Module 4, tasks 2 to 5]
+[setup.10 | key | labs, Module 4, tasks 2 to 5]
 The measurement needs a stable surface, a supply over U S B, fifteen minutes of warm-up, a temperature channel, and three hours of data. The completeness of the data is checked before any computation.
 
 ## art | 6 · Artefacts in the curve

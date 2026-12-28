@@ -1,6 +1,6 @@
 # h01.L4 IMU logging and Allan deviation: claims table
 
-Script: `L4_allan_deviation.script.md` (72 passages, 47 with a source). Citation keys: [sources.md](sources.md).
+Script: `L4_allan_deviation.script.md` (75 passages, 47 with a source). Citation keys: [sources.md](sources.md).
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
 
@@ -16,10 +16,10 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | def.8 | Definition as above | labs, Module 4, "Background"; Malkin 2016, Eq. (6) |
 | proc.1 | Slope table | labs, Module 4, "Background" |
 | proc.2 | White rate noise: N/√τ, slope −1/2 | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3 |
-| proc.3 | Rate noise spectral density 0.0028 °/s/√Hz | ICM-42688-P datasheet, DS-000347, §3.1, Table 1 |
-| proc.5 | Rate random walk: K√(τ/3), slope +1/2 | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3 |
-| proc.6 | Flat minimum: bias instability, flicker (1/f) noise | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16); Greenhall 1987, Table 2 |
-| proc.9 | Slope table | labs, Module 4, "Background" |
+| proc.4 | Rate noise spectral density 0.0028 °/s/√Hz | ICM-42688-P datasheet, DS-000347, §3.1, Table 1 |
+| proc.6 | Rate random walk: K√(τ/3), slope +1/2 | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3 |
+| proc.7 | Flat minimum: bias instability, flicker (1/f) noise | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16); Greenhall 1987, Table 2 |
+| proc.11 | Slope table | labs, Module 4, "Background" |
 | read.1 | N: line of slope exactly −1/2, read at 1 s | labs, Module 4, "Background" and task 7 |
 | read.2 | K: line of slope +1/2, read at 3 s | labs, Module 4, "Background" and task 7 |
 | read.3 | Left open: the learner has to explain it | labs, Module 4, "Background" and "Review" |
@@ -39,8 +39,8 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | setup.4 | Zero-rate offset against temperature about ±0.005 °/s per °C | ICM-42688-P datasheet, DS-000347, comparison table |
 | setup.5 | Log the IMU temperature; on-chip temperature sensor | labs, Module 4, tasks 2 and 3; ICM-42688-P datasheet, DS-000347, §3.3.2, Table 4 |
 | setup.6 | At least one log of 1 h, 3 h is better | labs, Module 4, task 4 |
-| setup.7 | Lost samples at most 0.1 %, every gap listed, no silent interpolation | labs, Module 4, task 5 and "Acceptance criteria" |
-| setup.9 | Summary | labs, Module 4, tasks 2 to 5 |
+| setup.8 | Lost samples at most 0.1 %, every gap listed, no silent interpolation | labs, Module 4, task 5 and "Acceptance criteria" |
+| setup.10 | Summary | labs, Module 4, tasks 2 to 5 |
 | art.1 | The paper lists cases in which a σ(τ) plot misleads | Greenhall 1987, §II.B, p. 203 |
 | art.2 | A single spike in the rate mimics white noise, slope −1/2 | Greenhall 1987, §II.B, p. 203, item (iv); labs, Module 4, task 5 |
 | art.4 | Look at the raw data (residuals) first | Greenhall 1987, §II.C, p. 203 |
@@ -58,8 +58,8 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 
 | where | numbers | from |
 |---|---|---|
-| proc.3 | 0.0028 / √100 = 0.00028 °/s | closed form |
-| proc.8 | minimum 0.0003 °/s at about 4 min | simulation with N = 0.0028 °/s/√Hz and K = 2·10⁻⁵ °/s^(3/2); K is an example, not a value of the sensor |
+| proc.4 | 0.0028 / √100 = 0.00028 °/s | closed form |
+| proc.10 | minimum 0.0003 °/s at about 4 min | simulation with N = 0.0028 °/s/√Hz and K = 2·10⁻⁵ °/s^(3/2); K is an example, not a value of the sensor |
 | read.4 | (1000 s / 3 s)^0.05 = 1.34 | closed form |
 | read.7, read.8 | 0.0028 · 60 = 0.168 °/√h; 0.0028 · √600 = 0.069° after 10 min | closed form |
 | read.9 | 0.069° = 4.1 arcmin | closed form, white noise only |
@@ -70,3 +70,5 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | conf.3 | n = 10: 23.6 %; n = 3: 50 % | closed form |
 | conf.4 | 3 h / 10 = 18 min | closed form |
 | conf.5 | 12 records of 3 h with the same N and K | simulation |
+| proc.9 | minimum of N²/τ + K²τ/3 at √3 N/K = 242 s, 0.00025 °/s | closed form |
+| setup.7 | ratio of the variances (τ/τ_min)² = 9; 3 · 4 min = 12 min; ten times 12 min = 2 h | closed form |

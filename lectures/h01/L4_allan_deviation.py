@@ -40,6 +40,11 @@ def rrw(tau):
     return K * np.sqrt(np.asarray(tau) / 3)
 
 
+TMIN = np.sqrt(3) * N / K
+assert round(TMIN / 60) == 4 and round(3 * TMIN / 60) == 12 and round(30 * TMIN / 3600) == 2 and abs(rrw(3 * TMIN) ** 2 / arw(3 * TMIN) ** 2 - 9) < 1e-9
+assert abs(np.sqrt(2 * N * K / np.sqrt(3)) - np.hypot(arw(TMIN), rrw(TMIN))) < 1e-9
+
+
 class Lecture(HardwareProLecture):
 
     def mark(self, s, color=CYAN, y=-2.6, size=26):
@@ -145,7 +150,7 @@ class Lecture(HardwareProLecture):
 
     def p_proc_1(self, t):
         self.p = p = self.allan()
-        self.tab = tab = self.table(["Process", "Slope"], self.rows(), (1.6, 2.3), width=5.15, dy=.85, size=25)
+        self.tab = tab = self.table(["Process", "Slope"], self.rows(), (1.6, 2.4), width=5.15, dy=.76, size=25)
         self.x = np.geomspace(1, 1e4, 60)
         self.show([p])
         t.at("Three of them", tab.head)
@@ -156,43 +161,52 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("white noise of the angular", self.tab.r[0]), ("the noise density, divided", self.e1), ("a straight line", p.line(x[x < 780], arw(x[x < 780]), CYAN))])
 
     def p_proc_3(self, t):
+        self.v = g = VGroup(MathTex(r"\mathrm{Var}(\theta) = N^2\,\tau", font_size=36), MathTex(r"\mathrm{Var}(\bar\omega) = \frac{N^2\tau}{\tau^2} = \frac{N^2}{\tau}", font_size=36, color=AMBER)).arrange(DOWN, buff=.3, aligned_edge=LEFT).move_to([1.6, .1, 0], aligned_edge=LEFT)
+        self.lines(t, [("has the variance", g[0]), ("Its variance is", g[1])])
+
+    def p_proc_4(self, t):
         n = label("N = 0.0028 °/s/√Hz", CYAN, 23).move_to([3.7, -1.3, 0], aligned_edge=LEFT)
         d = self.p.dots([1, 100], arw(np.array([1, 100])), AMBER, .09)
         self.tg = VGroup(self.p.tag("0.0028", 1, .0028, AMBER, UP + RIGHT), self.p.tag("0.00028", 100, .00028, AMBER, UP + RIGHT))
         self.d = d
-        self.lines(t, [("two point eight", n), ("ten times smaller", d, self.tg)])
+        self.lines(t, [("two point eight", FadeOut(self.v), n), ("ten times smaller", d, self.tg)])
         self.n1 = n
 
-    def p_proc_4(self, t):
+    def p_proc_5(self, t):
         k = callout("White noise only: any accuracy by averaging. Not a real sensor", AMBER, 24)(5.15).move_to([1.6, -2.55, 0], aligned_edge=LEFT)
         self.k = k
         t.at("any accuracy", k)
 
-    def p_proc_5(self, t):
+    def p_proc_6(self, t):
         p, x = self.p, self.x
         self.e2 = MathTex(r"\sigma = K\sqrt{\frac{\tau}{3}}", font_size=40, color=AMBER).move_to([4.4, -1.3, 0], aligned_edge=LEFT)
         self.lines(t, [("the rate random walk", FadeOut(self.k), FadeOut(self.n1), FadeOut(self.tg), FadeOut(self.d), self.tab.r[2]), ("The Allan deviation increases", self.e2, p.line(x[x > 80], rrw(x[x > 80]), AMBER))])
 
-    def p_proc_6(self, t):
+    def p_proc_7(self, t):
         p = self.p
         self.fl = VGroup(p.line([30, 2000], [6e-4] * 2, C3, dash=True), p.tag("bias instability (schematic)", 250, 6e-4, C3, UP))
-        self.k = callout("Flicker noise in the electronics, power density ~ 1/f", C3, 24)(5.15).move_to([1.6, -2.6, 0], aligned_edge=LEFT)
+        self.k = callout("Flicker noise in the electronics, power density 1/f", C3, 24)(5.15).move_to([1.6, -2.6, 0], aligned_edge=LEFT)
         self.lines(t, [("a flat region", self.fl), ("the bias instability", self.tab.r[1]), ("flicker noise in", self.k)])
 
-    def p_proc_7(self, t):
+    def p_proc_8(self, t):
         p, x = self.p, self.x
         k = MathTex(r"\sigma^2 = \sigma_N^2 + \sigma_B^2 + \sigma_K^2", font_size=38).move_to([1.6, -2.6, 0], aligned_edge=LEFT)
         c = p.line(x, np.sqrt(arw(x) ** 2 + rrw(x) ** 2), INK, sw=5)
         self.lines(t, [("The variances of", FadeOut(self.k), k), ("the root of the sum", FadeOut(self.fl), c, p.tag("sum of N and K", 1500, 1.15e-3, INK, ORIGIN))])
 
-    def p_proc_8(self, t):
+    def p_proc_9(self, t):
+        g = self.ledger((CX0, CX1, CY0, 2.2), eq(r"\sigma^2(\tau) = \frac{N^2}{\tau} + \frac{K^2\tau}{3}", size=46), eq(r"\frac{d\sigma^2}{d\tau} = -\frac{N^2}{\tau^2} + \frac{K^2}{3} = 0", size=46), eq(r"\tau_\mathrm{min} = \sqrt3\,\frac{N}{K},\qquad \sigma_\mathrm{min} = \sqrt{\frac{2NK}{\sqrt3}}", size=46, color=AMBER), callout("Consistency check for fitted values of N and K", OKAY), gap=.4)
+        self.show([])
+        self.lines(t, [("the two outer processes", g[0]), ("is set to zero", g[1]), ("The minimum then lies", g[2]), ("a consistency check", g[3])])
+
+    def p_proc_10(self, t):
         p = self.allan()
         g = self.ledger((1.6, CX1, CY0, 2.2), head("Minimum of the simulated example"), eq(r"\tau \approx 4\ \mathrm{min},\quad \sigma \approx 0.0003\ \tfrac{^\circ}{\mathrm s}", size=36, color=AMBER), bullet("Best averaging time for the bias at rest"), callout("A longer average makes the estimate worse.", ERR), gap=.55)
         i = VAL.argmin()
         self.show([p, p.line(TAUS, VAL, CYAN), self.simulated((.8, 2.55))])
         self.lines(t, [("at about four minutes", g[0], g[1], p.dots([LOW], [VAL[i]], AMBER, .11)), ("the bias of this gyroscope", g[2]), ("A longer one", g[3])])
 
-    def p_proc_9(self, t):
+    def p_proc_11(self, t):
         tab = self.table(["Process", "Slope", "Allan deviation"], [["White noise", "−1/2", "N/√τ"], ["Bias instability", "0", "0.664 B"], ["Rate random walk", "+1/2", "K √(τ/3)"]], dy=.95, size=28)
         self.show([tab.head])
         self.lines(t, [("White noise has", tab.r[0]), ("bias instability a slope", tab.r[1]), ("rate random walk", tab.r[2]), ("The minimum is", self.mark("Minimum: best bias estimate that averaging can provide", AMBER, y=-1.9))])
@@ -213,7 +227,7 @@ class Lecture(HardwareProLecture):
 
     def p_read_3(self, t):
         p = self.p
-        n = VGroup(callout("K at 3 s: extrapolation", AMBER, 23)(3.6)).move_to([p.x0 + .2, -2.0, 0], aligned_edge=LEFT)
+        n = VGroup(callout("K is an extrapolation, not a point of the measured curve.", AMBER, 25)(5.15)).move_to([1.6, -.9, 0], aligned_edge=LEFT)
         assert rrw(3.) == K
         self.n = n
         self.lines(t, [("an extrapolation", n)])
@@ -251,7 +265,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("for one hour", p.line(x, N * np.sqrt(60 * x), CYAN), g[0]), ("zero point one seven", g[1]), ("After ten minutes", g[2], p.dots([10], [N * np.sqrt(600)], AMBER, .1))])
 
     def p_read_9(self, t):
-        k = label("Outage of the star tracker", AMBER, 23).move_to(self.p.at(26, .055))
+        k = label("Outage of the star tracker", AMBER, 23).move_to(self.p.at(28, .035))
         self.lines(t, [("an outage of the star", k, self.p.line([10, 10], [0, N * np.sqrt(600)], AMBER, dash=True)), ("The error of the bias", self.g[3])])
 
     def p_read_10(self, t):
@@ -330,7 +344,7 @@ class Lecture(HardwareProLecture):
         y = np.exp(-x / 6)
         p = Plot((.6, CX1, CY0, 2.6), (0, 45), (0, .055), "Time after power on, min", "Bias relative to the warm state, °/s", [0, 15, 30, 45], [0, .01, .02, .03, .04, .05])
         self.show([])
-        self.lines(t, [("The size of", p), ("warms up by ten", g[0], p.line(x, .05 * y, ERR), self.simulated((CX1 - .1, 1.75), "assumed time constant 6 min")), ("The minimum of", g[1]), ("Without the warm-up", g[2], p.line([15, 15], [0, .05], OKAY, dash=True))])
+        self.lines(t, [("The size of", p), ("warms up by ten", g[0], p.line(x, .05 * y, ERR), self.simulated((CX1 - .1, .9), "assumed time constant 6 min")), ("The minimum of", g[1]), ("Without the warm-up", g[2], p.line([15, 15], [0, .05], OKAY, dash=True))])
 
     def p_setup_5(self, t):
         self.show([self.tab.head, *self.tab.r[:4]])
@@ -345,17 +359,25 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("For the white noise", a, g[0]), ("The rate random walk", b, g[1]), ("The lab requires", g[2])])
 
     def p_setup_7(self, t):
+        p = self.allan()
+        x = np.geomspace(1, 1e4, 60)
+        q = 3 * TMIN
+        g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"\frac{\sigma_K^2}{\sigma_N^2} = \left(\frac{\tau}{\tau_\mathrm{min}}\right)^2 = 9", size=40, cap="Ratio of the variances at 3 τ_min"), eq(r"\tau = 3\cdot 4\ \mathrm{min} = 12\ \mathrm{min}", size=38, color=AMBER), callout("Limit 1/10 of the record: log ≥ 2 h", OKAY), gap=.55)
+        self.show([p, p.line(x, np.sqrt(arw(x) ** 2 + rrw(x) ** 2), CYAN)])
+        self.lines(t, [("At three times", p.dots([TMIN, q], [np.hypot(arw(v), rrw(v)) for v in (TMIN, q)], AMBER, .1)), ("nine times larger", g[0], p.line(x[x > 90], rrw(x[x > 90]), AMBER, dash=True)), ("twelve minutes", g[1]), ("at least two hours", g[2])])
+
+    def p_setup_8(self, t):
         tab = self.table(["Check before the analysis", "Criterion"], [["Missing sequence numbers", "≤ 1 in 1000"], ["Gaps", "listed with their time"], ["Interpolation across a gap", "only with documentation"]], dy=.95, size=27)
         self.show([tab.head])
         self.lines(t, [("the missing sequence", tab.r[0]), ("each gap is listed", tab.r[1]), ("An interpolation across", tab.r[2])])
 
-    def p_setup_8(self, t):
+    def p_setup_9(self, t):
         tab = self.table(["Lab", "Qualification campaign"], [["Warm-up", "thermal chamber"], ["Heavy table", "seismic block"]], (CX0, 2.35), width=8.5, dy=.8, size=26)
         k = callout("Setup, environment, configuration of the unit, deviations from the plan", CYAN, 26, head="Content of the test report")(13.5).move_to([0, -1.5, 0])
         self.show([tab.head])
         self.lines(t, [("A thermal chamber", tab.r[0]), ("a seismic block", tab.r[1]), ("The test report", k)])
 
-    def p_setup_9(self, t):
+    def p_setup_10(self, t):
         self.results(t, ("a stable surface", "Stable surface, supply over USB", CYAN), ("fifteen minutes", "15 minutes of warm-up, temperature channel", CYAN), ("three hours of data", "3 hours of data", CYAN), ("The completeness of", "Completeness checked before any computation", AMBER), title="Measurement")
 
     # -- 6 artefacts ----------------------------------------------------------------------------------------------------------------
