@@ -214,9 +214,10 @@ class Lecture(ProLecture):
 
     # -- 2 the attitude matrix -------------------------------------------------------------------------------
     def p_mat_1(self, t):
-        e = MathTex(r"A(\mathbf e,\varphi) =", r"\cos\varphi", r"\,I -", r"\sin\varphi", r"\,[\mathbf e\times] + (1-", r"\cos\varphi", r")\,\mathbf e\,\mathbf e^T", font_size=54, color=INK).move_to([0, 1.2, 0])
-        c = callout("Replace the full angle by half angles.", CYAN, 28)(9.0).move_to([0, -1.2, 0])
-        self.show([])
+        e = MathTex(r"A(\mathbf e,\varphi) =", r"\cos\varphi", r"\,I -", r"\sin\varphi", r"\,[\mathbf e\times] + (1-", r"\cos\varphi", r")\,\mathbf e\,\mathbf e^T", font_size=54, color=INK).move_to([0, 0.5, 0])
+        c = callout("Replace the full angle by half angles.", CYAN, 28)(9.0).move_to([0, -1.6, 0])
+        f = MathTex(r"\mathbf v_B = A(q)\,\mathbf v_N", font_size=EQ, color=INK).move_to([0, 2.2, 0])
+        self.show([f])
         t.at("the axis angle form", e)
         t.at("the cosine and the sine", *[e[i].animate.set_color(AMBER) for i in (1, 3, 5)])
         t.at("We now replace", c)
