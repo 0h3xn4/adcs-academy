@@ -18,7 +18,7 @@ We assume that the attitude controller has passed its tests on the stand and on 
 The video has seven sections. They cover the range sensor, the correction for the tilt, the estimation of altitude and vertical speed, the simulation campaign, the altitude hold with its fault reactions, the guided descent, and the touchdown.
 
 [open.6 | key | labs, Module 9, "Stages"]
-After this video, you can state the limits of an optical range sensor, compute the influence of the tilt, justify the fusion of range and acceleration, plan a simulation campaign with a pass criterion, and design the hand over from the guidance law to the touchdown.
+After this video, you can state the limits of an optical range sensor, compute the influence of the tilt, and justify the fusion of range and acceleration. You can also plan a simulation campaign with a pass criterion, and design the hand over from the guidance law to the touchdown.
 
 ## rng | 1 · Range sensor
 

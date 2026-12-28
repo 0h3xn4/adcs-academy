@@ -84,7 +84,7 @@ The test with hardware in the loop verifies the timing, the communication and th
 The controller computes forces, but the hardware receives motor commands. The relation between them has been an assumption, taken from a datasheet or from a similar motor. In this stage, it's measured for each motor, and the model is updated with the result.
 
 [thr.2 | normal | labs, Module 10, "Stage 3" and "Safety rules"]
-The frame is clamped to a stand, with a kitchen scale under the arm. The command is first checked without propellers. The propellers are then mounted, and nobody may be in their plane. Eye protection is mandatory, as in the test on the hinge stand.
+The frame is clamped to a stand, with a digital scale under the arm. The command is first checked without propellers. The propellers are then mounted, and nobody may be in their plane. Eye protection is mandatory, as in the test on the hinge stand.
 
 [thr.3 | normal | -]
 The set up itself can falsify the measurement. The propeller accelerates air downwards. If this flow hits the plate of the scale, it adds a force in the opposite direction, and the measured thrust is too small. The arrangement has to let the air pass beside the scale.

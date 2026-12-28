@@ -18,7 +18,7 @@ The setup is a flight controller, a U S B cable and a computer. The battery stay
 The video has nine sections. It begins with the timing requirements, the toolchain, the interface to the sensor, and the sensor configuration. It continues with the interrupt and the time stamp, the packet format, and the sensor frame. The last two sections cover the timing analysis and the static check of the sensor.
 
 [open.6 | key | labs, Module 3, "Acceptance criteria"]
-After this video, you can derive the timing requirements of an inertial sensor, describe the path from the data ready signal to the log file, design a packet format that detects lost data, and verify the sampling and the orientation of the sensor with a static test.
+After this video, you can derive the timing requirements of an inertial sensor and describe the path from the data ready signal to the log file. You can also design a packet format that detects lost data, and verify the sampling and the orientation of the sensor with a static test.
 
 ## req | 1 · Timing requirements
 

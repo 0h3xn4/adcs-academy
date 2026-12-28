@@ -204,7 +204,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("The controller computes", c[0]), ("the hardware receives", c[2][-1]), ("The relation between", c[1], c[2][:-1]), ("it's measured for", self.mark("Measured for each motor, model updated", OKAY, y=-.7))])
 
     def stand(self):
-        """The vehicle clamped, one arm on a kitchen scale."""
+        """The vehicle clamped, one arm on a scale."""
         s = VGroup(Rectangle(width=2.0, height=.28, stroke_color=METAL, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([-1.75, -1.55, 0]), Rectangle(width=2.6, height=.55, stroke_color=METAL, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([-1.75, -2.0, 0]), label("scale", CYAN, 23).move_to([-1.75, -2.0, 0]))
         c = VGroup(Rectangle(width=.3, height=2.45, stroke_color=DIM, stroke_width=2.5, fill_color=STEEL, fill_opacity=1).move_to([-4.6, -1.05, 0]), Rectangle(width=.22, height=1.45, stroke_color=DIM, stroke_width=2.5, fill_color=STEEL, fill_opacity=1).move_to([-1.75, -.65, 0]))
         return VGroup(ground(CX0, .6, -2.3, False), c, quad_side((-3.2, .2), 1.25), s)

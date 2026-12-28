@@ -246,7 +246,7 @@ The third block is the inspection of the propellers. For each motor, compare the
 The fourth block is the prediction. The expected behaviour is written down with numbers, for example a climb to eighty centimetres and a hover for thirty seconds. A deviation from the prediction is a stop criterion, and not an occasion for observation.
 
 [proc.6 | normal | -]
-The last block follows the landing, and it's often omitted. Disconnect the battery. While it's connected, the vehicle is energised, and every hazard of the bench is present, now with propellers mounted. After that, check the temperature of the cell, let it cool down before charging, and save the log.
+The last block follows the landing, and it's often omitted. Disconnect the battery. While it's connected, the vehicle is energised, and every hazard of the bench is present, now with propellers mounted. After that, check the temperature of the cell, wait until it has reached room temperature before charging, and save the log.
 
 [proc.7 | plain | -]
 Keep the procedure to one page. If a step is skipped twice, either the step is unnecessary, or the procedure isn't followed. Both cases require a decision, and not a silent exception.
