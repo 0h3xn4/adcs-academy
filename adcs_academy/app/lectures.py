@@ -39,8 +39,9 @@ _ID = re.compile(r"^[mh]\d{2}\.L\d{1,2}$")
 HARDWARE = "h01"
 HARDWARE_TITLE = "Hardware project: the drone"
 HARDWARE_VIDEOS = {         # number -> title; tests compare them with the scripts in lectures/h01/
-    1: "Meet the drone", 2: "Safety first", 3: "The first heartbeat", 4: "Three quiet hours", 5: "The forger",
-    6: "Your filter on the chip", 7: "On the hinge", 8: "The last metre", 9: "All by itself"}
+    1: "Hardware architecture", 2: "Safety concept and failsafes", 3: "IMU bring-up: interrupts and time stamps",
+    4: "IMU logging and Allan deviation", 5: "Gyro noise model", 6: "MEKF on a microcontroller",
+    7: "Attitude control on a test stand", 8: "Altitude control and landing", 9: "Autonomous hover"}
 HARDWARE_TITLES = {f"{HARDWARE}.L{n}": s for n, s in HARDWARE_VIDEOS.items()}
 _LABS = {"m02": (1, 2), "m03": (3,), "m04": (4,), "m05": (5,), "m06": (6,), "m07": (7,), "m09": (8,), "m10": (9,)}
 _downloads: dict[str, dict] = {}

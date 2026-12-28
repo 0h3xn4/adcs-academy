@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The nine videos of the drone project are new, for engineers and master's
+  students** (owner, 2026-12-28). New scripts and new slides: each video starts
+  with the topic, its purpose and its sections, then gives the theory, computed
+  examples, failure modes and acceptance criteria. The titles name the topic,
+  for example "MEKF on a microcontroller".
+
 ## [0.31.0] - 2026-12-27
 
 Learn NASA's flight software framework cFS with your own code (owner,

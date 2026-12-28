@@ -72,7 +72,7 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | est.3 | ½ · 0.01 g · (10 s)² = 4.9 m | closed form |
 | est.6 | hand motion 30 cm, range noise 3 cm at 30 Hz, filter with two states | simulation |
 | sil.3 | 5 % thrust deficit, 1.2 m: 2.2 s | closed form |
-| sil.5 | 100 landings with a thrust error up to ±5 % and 3 cm range noise: touchdown speed 7 to 14 cm/s | simulation of our example design |
+| sil.5 | 100 landings with a thrust error up to ±5 % and 3 cm range noise: 90 % of the touchdown speeds between 8 and 14 cm/s; the largest value of 100 is between 14 and 17 cm/s in repeated campaigns | simulation of our example design |
 | hold.3 | fall from 0.8 m: 4.0 m/s | closed form |
 | hold.7 | motors run 1.5 s after the reference has started: overshoot 33 cm; reference and integrator wait: 13 cm | simulation |
 | desc.4 | t_f = 6 s: thrust 0.984 to 1.010 of hovering, at most 0.27 m/s | simulation of the law |

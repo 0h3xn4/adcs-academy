@@ -1,26 +1,28 @@
 # h01: the hardware series
 
 Nine videos of about 25 minutes for the drone track, one for each drone lab after
-two that prepare them. They follow the same standard as the lectures
-(`lectures/pipeline/LECTURE_BRIEF.md`) and use the same narrator. All sources
-and the check: [sources.md](sources.md).
+two that prepare them. The audience is the same as for the lectures: engineers, software
+developers and master's students. The videos follow the same standard
+(`lectures/pipeline/LECTURE_BRIEF.md`) and use the same narrator and the same slides
+(`adcs_academy/lecture_pro.py`, with the drawings of the vehicle in
+`adcs_academy/lecture_hardware.py`). All sources and the check: [sources.md](sources.md).
 
-| id | title | lab | opens with |
+| id | title | lab | content |
 |---|---|---|---|
-| h01.L1 | Meet the drone | before Module 2 | half a bar of chocolate weighs as much as the drone |
-| h01.L2 | Safety first | before the first battery | an experienced pilot and one moment |
-| h01.L3 | The first heartbeat | Module 3 | a phone on a table that "moves" by metres |
-| h01.L4 | Three quiet hours | Module 4 | a balloon with a telescope |
-| h01.L5 | The forger | Module 5 | a forger and an old master |
-| h01.L6 | Your filter on the chip | Module 6 | a letter in a language that you cannot read |
-| h01.L7 | On the hinge | Module 7 | the Mars helicopter that could not fly away |
-| h01.L8 | The last metre | Module 9 | Apollo lets go of its clever law |
-| h01.L9 | All by itself | Module 10 | the first flight on Mars, seen three hours later |
+| h01.L1 | Hardware architecture | before Module 2 | parts, interfaces, selection, sequence of the tests |
+| h01.L2 | Safety concept and failsafes | before the first battery | hazards, inhibits, battery, kill switch, fault reactions, law |
+| h01.L3 | IMU bring-up: interrupts and time stamps | Module 3 | sensor interface, configuration, interrupt, log format, axes, timing test |
+| h01.L4 | IMU logging and Allan deviation | Module 4 | Allan deviation, long record, reading the curve, artefacts, confidence |
+| h01.L5 | Gyro noise model | Module 5 | from the curve to the model of the filter, Monte Carlo comparison |
+| h01.L6 | MEKF on a microcontroller | Module 6 | port to C, numerical precision, back-to-back test, execution time |
+| h01.L7 | Attitude control on a test stand | Module 7 | rate loop, attitude loop, polarity test, first tethered hover |
+| h01.L8 | Altitude control and landing | Module 9 | range sensor, altitude filter, campaign, descent, touchdown detection |
+| h01.L9 | Autonomous hover | Module 10 | hardware in the loop, thrust curve, optical flow, fault reactions, flight against simulation |
 
 Rules for this series:
 
 - No code, no register values and no answers to the review questions of the labs. The videos
-  say what comes first, why, and where people go wrong. The lab text stays the reference.
+  explain the theory, the order of the steps, the acceptance criteria and typical errors. The lab text stays the reference.
 - No footage of the real drone is needed. Pictures: drawn drone from the side and from above,
   block diagrams, the stands, curves from our own simulations. No photos of products.
 - Every curve that looks like a measurement is marked "simulated" on the screen.

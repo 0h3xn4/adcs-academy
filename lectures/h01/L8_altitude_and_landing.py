@@ -105,7 +105,7 @@ assert round(np.sqrt(2 * G0 * .8)) == 4 and round(1000 * .3 ** 2 / 2 / G0) == 5
 assert 98 < 100 * SLOW6[3].min() < 98.6 and 100.9 < 100 * SLOW6[3].max() < 101.2 and round(-100 * SLOW6[2].min()) == 27
 assert round(100 * FAST2[3][0]) == 83 and 2.8 < FAST2[2].min() / SLOW6[2].min() < 3.2 and WEAK[0][-1] < 3 and WEAK[2][-1] < -.5
 assert np.abs(HELD[1] - HELD[3]).max() < .05 and round(-100 * HELD[2][-1]) == 10
-assert SPEED.max() < 14.5 and SPEED.min() > 6.5
+assert 7.5 < np.percentile(SPEED, 5) < 8.5 and 12 < np.percentile(SPEED, 95) < 14.5 and 13 < SPEED.max() < 17
 assert round(100 * UP0[1].max()) == 80 + 33 and round(100 * UP1[1].max()) == 80 + 13
 
 
@@ -322,7 +322,7 @@ class Lecture(HardwareProLecture):
 
     def p_sil_4(self, t):
         p = self.p = self.axes((0, 35), (0, 30), "Touchdown speed, cm/s", "Number of landings", [0, 5, 10, 15, 20, 25, 30, 35], [0, 10, 20, 30])
-        self.g = g = self.right(bullet("100 descents, random errors"), bullet("Limit 30 cm/s in all runs", ERR, mark=ERR), bullet("Example design: 7 to 14 cm/s", CYAN, mark=CYAN), callout("Margin: largest value below half of the limit", OKAY))
+        self.g = g = self.right(bullet("100 descents, random errors"), bullet("Limit 30 cm/s in all runs", ERR, mark=ERR), bullet("Example design: 90 % between 8 and 14 cm/s", CYAN, mark=CYAN), callout("Margin: largest value about half of the limit", OKAY))
         self.show([p, self.simulated((.8, 2.55))])
         self.lines(t, [("one hundred descents", g[0]), ("below thirty centimetres", p.line([30, 30], [0, 30], ERR, dash=True), g[1])])
 
@@ -331,7 +331,7 @@ class Lecture(HardwareProLecture):
         n, e = np.histogram(SPEED, np.arange(5, 17, 1))
         w = p.at([1], [0])[0][0] - p.at([0], [0])[0][0]
         b = VGroup(*[Rectangle(width=.9 * w, height=p.at([0], [k])[0][1] - p.at([0], [0])[0][1], stroke_color=CYAN, stroke_width=2, fill_color=CYAN, fill_opacity=.4).move_to(p.at([x + .5], [0])[0], aligned_edge=DOWN) for k, x in zip(n, e) if k])
-        self.lines(t, [("The diagram shows", b), ("between seven and fourteen", self.g[2]), ("less than half", self.g[3])])
+        self.lines(t, [("The diagram shows", b), ("between eight and fourteen", self.g[2]), ("about half of the", self.g[3])])
 
     def p_sil_6(self, t):
         c = self.chain(["Violation of the criterion", "Same random numbers, repeated", "Cause found", "Design corrected"], 1.4, h=1.2, gap=.75, colors={0: ERR, 3: OKAY})
