@@ -1,271 +1,238 @@
-# h01.L8 The last metre
+# h01.L8 Altitude control and landing
 
-## open | Three feet per second
+## open | Introduction
 
-[open.1 | normal | Kraft et al. 1970, pp. 2–3]
-Above the Moon, a lander comes down with two people inside. For a long time, the computer has followed a clever law, and has calculated its push again and again. And then, ten seconds before the end of the plan, it throws the clever law away.
+[open.1 | normal | labs, Module 9, "Goal"]
+This video describes the altitude control of the vehicle, and a guided descent that ends with a landing. It's the subject of the lab in Module nine. The altitude loop is closed on a range sensor, and the reference of the descent comes from the guidance law that you've implemented in the module.
 
 [open.2 | normal | Kraft et al. 1970, pp. 2–3]
-From now on, there's only one simple order. Go straight down, with three feet per second. That's not quite one metre, so about the speed of a slow walk. No curve, no plan any more. Just down, until the feet touch the ground.
+The same sequence was flown by the Apollo lunar module. The guidance computed the approach with a polynomial law. Ten seconds before the end of this phase, the computer changed to a vertical descent with a constant rate of three feet per second, which is about ninety centimetres per second. The final phase used the simpler control, because it's insensitive to a small remaining time.
 
-[open.3 | question | -]
-You know the clever law from Module nine. You've written it yourself. Why does it need a stupid helper, exactly at the moment that matters most?
+[open.3 | normal | labs, Module 9, "Stage 5"]
+The requirement of the lab is a touchdown speed below thirty centimetres per second. If only the guidance law acts, and the thrust is five percent lower than commanded, our simulation reaches the floor after less than three seconds instead of six. The speed is more than fifty centimetres per second. This video explains the elements that reduce it to about ten.
 
-[open.4 | normal | labs, Module 9, "Goal" | pause]
-Today, you'll feel the answer in your own hands. This is the sixth drone lab, and it belongs to Module nine. Your drone will stand in the air, at a height that you've chosen. Then your own guidance law will bring it down, and a simple helper will put it on the floor.
+[open.4 | normal | labs, Module 9, "Prerequisite" and "Goal"]
+We assume that the attitude controller has passed its tests on the stand and on the tether, and that the guidance law has passed its test in the module. Only the vertical channel is guided in this lab. The attitude controller keeps the vehicle level, and the tether limits the lateral drift. The guidance law itself isn't derived here.
 
-[open.5 | normal | labs, Module 9, "Goal" | pause]
-Only the height is guided today. Your controller from the last lab keeps the drone level. And the string makes sure that it doesn't slide away too far. So we take one single direction, up and down, and we do that one properly.
+[open.5 | normal | - | pause]
+The video has seven sections. They cover the range sensor, the correction for the tilt, the estimation of altitude and vertical speed, the simulation campaign, the altitude hold with its fault reactions, the guided descent, and the touchdown.
 
 [open.6 | key | labs, Module 9, "Stages"]
-By the end, you'll know how the drone measures its height, and why it needs two sensors for that. You'll know how to hold a height, and how to fly down on a calculated path. And you'll know how to land when the eye goes blind.
+After this video, you can state the limits of an optical range sensor, compute the influence of the tilt, justify the fusion of range and acceleration, plan a simulation campaign with a pass criterion, and design the hand over from the guidance law to the touchdown.
 
-## eye | An eye that looks down
+## rng | 1 · Range sensor
 
-[eye.1 | normal | labs, Module 9, "Stage 1"; Matek 3901-L0X product page]
-On the belly of your drone, there's now a small board. It weighs two grams, and it has two eyes. One of them is a camera for movement, and we leave that one for the next video. The other one measures distance. It looks straight down.
+[rng.1 | normal | labs, Module 9, "Stage 1"; Matek 3901-L0X product page]
+The sensor is a small board with a mass of two grams, mounted on the lower side of the vehicle. It contains a camera for the optical flow and a range sensor. This lab uses only the range sensor. The camera follows in the next video.
 
-[eye.2 | normal | ST VL53L0X datasheet, DS11555, p. 1]
-How does it do that? It sends out a flash of infrared light, which you cannot see. The light hits the floor, and it comes back. And the chip measures how long that took. It's called time of flight. The same idea as with an echo in the mountains, only with light.
+[rng.2 | normal | ST VL53L0X datasheet, DS11555, p. 1]
+The range sensor measures the time of flight of light. It emits an infrared pulse, and a detector receives the part that the floor reflects. The range is the speed of light multiplied by the time, divided by two, because the light travels the distance twice.
 
-[eye.3 | question | -]
-From a height of one metre, the light has to go down and up again, so two metres. Light flies three hundred thousand kilometres in one second. How much time does the chip have to measure that?
+[rng.3 | normal | -]
+The required time resolution follows from this relation. For a range of one metre, the light needs six point seven nanoseconds. A resolution of one centimetre corresponds to sixty seven picoseconds. A single pulse doesn't provide this accuracy, so the sensor averages a large number of pulses within one measurement.
 
-[eye.4 | normal | -]
-Less than seven nanoseconds. That's seven, divided by a billion. And if you want to know the height to one centimetre, you'd have to see a difference that's another hundred times smaller. That's why one flash isn't enough. The chip sends very many of them, and collects what comes back.
+[rng.4 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
+The number of received photons therefore limits the range. The datasheet specifies the maximum range for two targets indoors. On a white target, it's at least one hundred and twenty centimetres. On a dark grey target, it's only seventy centimetres.
 
-[eye.5 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
-And that has a consequence. The more light comes back, the better it works. On a white surface, indoors, the maker promises at least one metre and twenty. On a dark grey one, it's only seventy centimetres. The same sensor, only with a different floor.
+[rng.5 | normal | labs, Module 9, "Stage 3" and "Stage 4"]
+Both values are relevant for this lab. The vehicle hovers at eighty centimetres, and the descent begins at about one hundred and twenty. Over a dark floor, the measurement would be lost during the climb. Over a bright floor, the descent begins at the specified limit, without any margin.
 
-[eye.6 | question | labs, Module 9, "Stage 3" and "Stage 4"]
-Now think of your lab. You want to hover at eighty centimetres, and later start your landing at one metre twenty. And you've put a soft, dark blanket on the floor. What will happen?
+[rng.6 | normal | labs, Module 9, "Stage 1"]
+The floor is therefore part of the system. A bright surface with a visible pattern is selected, and the range is verified by hand at the maximum altitude before the first flight. This test takes a few minutes, and it excludes a loss of the measurement in the air.
 
-[eye.7 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
-You've heard it in the second video. The drone climbs, and suddenly its eye doesn't see the floor any more. Not because something's broken. The blanket swallows the light. So you take something soft, but bright. A white sheet over the blanket, for example. And you test it before the flight, by hand, at the full height.
+[rng.7 | normal | Matek 3901-L0X product page; labs, Module 9, "Stage 1"]
+The range also has a lower limit. The manufacturer of the board specifies a minimum of eight centimetres, and there's no valid reading below it. The last part of every landing takes place without a range measurement. The software has to be designed for this case, as described in section seven.
 
-[eye.8 | normal | Matek 3901-L0X product page; labs, Module 9, "Stage 1"]
-There's a limit at the other end, too. Below about eight centimetres, the sensor gives you nothing that you may trust. Please remember this number. It sounds harmless. But it means that your drone will be blind in the last moment before the ground.
+[rng.8 | normal | labs, Module 9, "Stage 1"]
+The first test on the bench is a record of sixty seconds at a fixed height, without propellers. The standard deviation of the range is computed from it and written down. This value is used three times, in the filter, in the simulation, and in the comparison with the flight.
 
-[eye.9 | normal | labs, Module 9, "Stage 1"]
-First, you only listen. The propellers are off. You put the drone at a fixed height, for one minute, and you write down what the eye says. The numbers will dance a bit. How much they dance, that's the first result of this lab. You'll need it three more times today.
+[rng.9 | key | labs, Module 9, "Stage 1"; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
+The maximum range depends on the reflectance of the floor, and the minimum range is about eight centimetres. The noise is measured at rest, and the range is verified over the real floor before the flight.
 
-[eye.10 | key | labs, Module 9, "Stage 1"; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
-The sensor measures how long light needs to the floor and back. It likes bright floors, and it's blind very close to the ground. So check your own floor, at your own height, before you fly.
+## tilt | 2 · Tilt correction
 
-## lean | When the drone leans
+[tilt.1 | normal | labs, Module 9, "Stage 1"]
+The sensor is fixed to the body, so it measures along the vertical axis of the body, and not along the local vertical. If the vehicle tilts, the measured distance to the floor increases, although the altitude is constant.
 
-[lean.1 | normal | labs, Module 9, "Stage 1"]
-The eye is fixed to the drone. So it doesn't look down. It looks where the belly points. As long as the drone is level, that's the same thing. But a drone is never quite level.
+[tilt.2 | normal | labs, Module 9, "Stage 1"; M&C §2.9.6, p. 55]
+For a flat floor, the altitude is the measured distance, multiplied by the cosine of roll and the cosine of pitch. This product is one element of the attitude matrix, because it's the projection of the body axis on the vertical. The angles come from the attitude filter of Module six.
 
-[lean.2 | question | -]
-Take a torch in your hand, and shine it straight down at the floor. Now tilt your hand a bit. Does the beam get longer or shorter?
+[tilt.3 | normal | -]
+The size of the error follows from the inverse of the cosine. At an altitude of one metre, a tilt of ten degrees gives an error of one and a half centimetres. A tilt of twenty degrees gives six centimetres. The lab allows an average deviation of five centimetres in hover, so the correction is necessary.
 
-[lean.3 | normal | -]
-Longer. It now goes down at an angle, and the way to the floor is longer. So your drone thinks, oh, I'm higher than I should be. And it goes down. But it hasn't climbed at all. It has only leaned.
+[tilt.4 | normal | -]
+Without the correction, the error also has an unfavourable direction. The vehicle seems to be too high, so the controller reduces the thrust. This happens during a tilt, when the vertical component of the thrust is already reduced. Both effects act downwards.
 
-[lean.4 | normal | -]
-How bad is it? With ten degrees at a height of one metre, it's one and a half centimetres. You could live with that. But with twenty degrees, it's six centimetres already. And your lab allows you five on average.
+[tilt.5 | normal | labs, Module 9, "Stage 1"]
+The correction is verified on the bench. The vehicle is held at a constant height and tilted by twenty degrees. The raw distance increases, and the corrected altitude has to remain constant. If the corrected altitude changes twice as much as the raw distance, the sign or the axis of the angle is wrong.
 
-[lean.5 | normal | labs, Module 9, "Stage 1"; M&C §2.9.6, p. 55]
-Luckily, you know how far it leans. Your own attitude filter tells you. So you take the measured distance, and multiply it by the cosine of the roll, and by the cosine of the pitch. This product isn't new, by the way. It's one single element of the attitude matrix from Module two.
+[tilt.6 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22; labs, Module 9, "Stage 1"]
+The real sensor deviates from this simple model. It doesn't measure along a thin beam. The field of view is a cone of about twenty five degrees. If the vehicle tilts by twenty degrees, one edge of the cone is still within eight degrees of the vertical, so the raw distance can increase less than the cosine predicts.
 
-[lean.6 | question | labs, Module 9, "Stage 1"]
-And how do you check that you haven't made a mistake? You need a test where you know the answer before you start.
+[tilt.7 | normal | labs, Module 9, "Stage 1"]
+In this case, the correction would give an altitude that is too low. The datasheet doesn't specify the behaviour, so it's measured at ten and at twenty degrees. If the measurement contradicts the model, the measured relation is used, and it's documented in the report.
 
-[lean.7 | normal | labs, Module 9, "Stage 1"]
-You hold the drone over the floor, and you tilt it by twenty degrees, without changing its height. The raw distance goes up. The corrected height should stay where it was. If it moves in the wrong direction, or twice as far, then something is wrong with your angle. You'll see that at once.
+[tilt.8 | key | labs, Module 9, "Stage 1"]
+The distance along the body axis is converted to an altitude with the estimated attitude. The conversion is verified by a tilt at a constant height, because the wide field of view of the sensor limits the validity of the cosine.
 
-[lean.8 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
-And here's something that the simple rule doesn't tell you. The light of this sensor isn't a thin beam, like a laser pointer. It's a cone, about twenty five degrees wide. So even when the drone leans, one edge of the cone still looks almost straight down.
+## est | 3 · Vertical state estimation
 
-[lean.9 | question | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
-So what do you expect now, from the raw distance? Will it grow as much as the cosine says, or less? Write down your guess, and then measure it, at ten degrees, and at twenty. If your corrected height goes down when you tilt, you've found the reason. And then you trust the measurement, and not the rule.
+[est.1 | normal | -]
+The controller needs the altitude and the vertical speed. No sensor of this vehicle measures the vertical speed directly. It could be computed as the difference of two range measurements, divided by the time between them.
 
-[lean.10 | key | labs, Module 9, "Stage 1"]
-A sensor that's fixed to the body measures along the body. With the attitude, you turn the distance into a height. And you test it with a tilt, because the real sensor sees a cone, and not a line.
+[est.2 | normal | ST VL53L0X datasheet, DS11555, §6.3.1, Table 13, p. 23]
+The noise makes this solution unusable. The variance of the difference is twice the variance of one measurement. With a standard deviation of three centimetres and thirty measurements per second, the standard deviation of the speed is one point three metres per second. That's four times the permitted touchdown speed.
 
-## blend | Two liars, one truth
+[est.3 | normal | -]
+The accelerometer provides the complementary information. After the subtraction of gravity, its integral is the vertical speed, with little noise and a small delay. However, a constant error is integrated as well. An error of one percent of gravity gives an altitude error of five metres after ten seconds.
 
-[blend.1 | normal | -]
-Now you have a height. But to land softly, you need something else as well. You need to know how fast you're going down. And no sensor on this drone measures that.
+[est.4 | normal | labs, Module 9, "Stage 1"; m06.L2]
+The two sensors have opposite properties. The range is accurate over a long time, and it's noisy over a short time. The integrated acceleration is accurate over a short time, and it diverges. The same situation exists for the gyroscope and the star tracker, and the solution is the same. It's a Kalman filter with a prediction and a correction.
 
-[blend.2 | question | -]
-You could calculate it. Take the height now, and the height a moment ago. The difference, divided by the time, that's the speed. What's wrong with that?
+[est.5 | normal | labs, Module 9, "Stage 1"]
+The filter has two states, the altitude and the vertical speed. The accelerometer is the input of the prediction, and it runs at the high rate. Each new range measurement corrects both states. The measurement noise is the value from the test at rest, so it isn't a tuning parameter.
 
-[blend.3 | normal | ST VL53L0X datasheet, DS11555, §6.3.1, Table 13, p. 23]
-The dancing. Say that each height is wrong by three centimetres, once up, once down. And you measure thirty times per second. Then you divide this small error by a very short time. And your speed is wrong by more than one metre per second. You wanted to land with less than a third of that.
+[est.6 | normal | -]
+The diagram shows a simulation with a hand motion of thirty centimetres amplitude. The speed from the differences has a large scatter. The speed from the filter follows the true speed closely, although both use the same range data.
 
-[blend.4 | normal | -]
-There's a second sensor that knows something about it. The accelerometer. It feels each push, without any delay. If you add up its pushes, you get a speed, and it's wonderfully smooth.
+[est.7 | normal | labs, Module 9, "Stage 1"]
+On the bench, the true speed isn't known. The vehicle is moved up and down by hand for sixty seconds, and the filtered speed is compared with the numerical derivative of the range. The filtered curve has to pass through the centre of the scatter, without a visible lag.
 
-[blend.5 | normal | -]
-But you know this friend from the fourth video. It has a small, constant error. Say, one percent of gravity. You add it up twice, and after ten seconds, your height is wrong by five metres. Your drone thinks that it's flying under the roof, and it's lying on the floor.
+[est.8 | normal | -]
+A lag indicates that the filter trusts the prediction too much, or that a delay of the sensor isn't modelled. In the closed loop, a lag of the speed reduces the phase margin, exactly like a delay in the rate loop of the previous video. The altitude then oscillates, although the controller itself is designed correctly.
 
-[blend.6 | question | -]
-So one of them is right in the long run, but it's nervous. The other one is calm, but it drifts away. Does that remind you of something?
+[est.9 | key | labs, Module 9, "Stage 1"]
+Range and acceleration are fused in a Kalman filter with two states. The measurement noise comes from a test, and the vertical speed is verified against the derivative of the range. A lag isn't acceptable.
 
-[blend.7 | normal | labs, Module 9, "Stage 1"; m06.L2]
-Of the gyro, and the star tracker. It's the same story, for the third time in this course. The fast sensor carries the estimate forward, and the slow one corrects it, a little bit at a time. And the tool for that is your Kalman filter. This time, it's a really small one, with only two numbers. The height, and the speed.
+## sil | 4 · Simulation campaign
 
-[blend.8 | normal | labs, Module 9, "Stage 1"]
-And you already have the most important setting. How much does the eye dance? You've measured that at the beginning, in one quiet minute. So you don't have to guess how much the filter should trust it.
+[sil.1 | normal | labs, Module 9, "Stage 2"]
+Before the flight, the complete vertical channel is tested in a simulation on the computer. The model has one degree of freedom. The acceleration is the thrust divided by the mass, minus gravity. The motor is a first order system, with the time constant that was identified on the hinge stand.
 
-[blend.9 | question | labs, Module 9, "Stage 1"]
-Now the test. Take the drone in your hand, and move it up and down for one minute. Then look at the speed from the filter. What must it not do?
+[sil.2 | normal | labs, Module 9, "Stage 2"]
+The model contains the errors of the real vehicle. The range noise has the measured standard deviation, and the thrust has a constant error of up to five percent in both directions. This error represents the discharge of the battery and the uncertainty of the thrust curve.
 
-[blend.10 | normal | labs, Module 9, "Stage 1"]
-It must not come too late. Compare it with the speed that you calculate from the height, that nervous line. Your smooth line should run through the middle of it. If it runs behind, your filter is asleep. And a drone that learns too late that it's falling, lands hard.
+[sil.3 | normal | -]
+The effect of this error is calculated easily. If the thrust is five percent below the weight, the vehicle accelerates downwards with five percent of gravity. From one hundred and twenty centimetres, it reaches the floor after two point two seconds. A constant thrust command can't hold an altitude, even if the model is good.
 
-[blend.11 | key | labs, Module 9, "Stage 1"]
-The eye knows the height, but it's nervous. The accelerometer is calm, but it drifts. A small Kalman filter makes one good height and one good speed out of both. And it must not be late.
+[sil.4 | normal | labs, Module 9, "Stage 2"]
+The campaign consists of one hundred descents with random values of the errors. The criterion is a touchdown speed below thirty centimetres per second in all one hundred runs. A single violation means that the design isn't accepted.
 
-## desk | A hundred landings at the desk
+[sil.5 | normal | -]
+The diagram shows such a campaign for our example design. The touchdown speeds lie between seven and fourteen centimetres per second, so the largest value is less than half of the limit. The distribution is as important as the number of successes, because it shows the margin.
 
-[desk.1 | normal | labs, Module 9, "Stage 2"]
-Before the drone flies, it flies at your desk. You write a very small world. It only has up and down. Thrust pushes up, gravity pulls down, and the motor reacts a bit too slowly, as you've measured it on the hinge.
+[sil.6 | normal | -]
+A run that violates the criterion is valuable. Its random numbers are known, so it can be repeated exactly and examined step by step. The cause is then corrected in the design. Changing the criterion or the random numbers until all runs pass isn't a correction.
 
-[desk.2 | normal | labs, Module 9, "Stage 2"]
-And you don't make this world too friendly. The eye dances, just as much as the real one. And the thrust is wrong by up to five percent. Because the battery gets weaker, or because your model isn't quite right.
+[sil.7 | normal | labs, Module 9, "Stage 2"]
+The code in the simulation should be the code of the flight controller. The preferred solution is the same source file, compiled for the computer. A separate version in another language is acceptable only if a back to back test has shown that both give the same results.
 
-[desk.3 | question | -]
-Five percent, that doesn't sound like much. Let's say that your drone wants to stand in the air, and it gets five percent too little. Nobody corrects it. What happens?
+[sil.8 | key | labs, Module 9, "Stage 2"]
+The campaign uses a simple model with realistic errors, and the code of the flight. The criterion is defined in advance, and all one hundred runs have to meet it.
 
-[desk.4 | normal | -]
-It sinks. Slowly at first, then faster and faster. From one metre and twenty, it's on the floor after a bit more than two seconds. So thrust alone cannot hold a height. Not even a very good guess.
+## hold | 5 · Altitude hold and fault reactions
 
-[desk.5 | normal | labs, Module 9, "Stage 2"]
-Then you let the computer land. Not once, but a hundred times. Each time with a different error, thrown with the dice. And the rule is hard. All hundred of them have to touch down with less than thirty centimetres per second. Not ninety nine.
+[hold.1 | normal | labs, Module 9, "Safety rules"]
+The first flight is a hover on the tether, over a soft and bright surface. An area of three by three metres is clear, and nobody is within the radius of the tether. The kill switch is tested at the start of every session. Three fault reactions are tested on the bench before the propellers are mounted.
 
-[desk.6 | question | -]
-Suppose that ninety eight are good, and two are too fast. Would you say, bad luck, and go and fly?
+[hold.2 | normal | labs, Module 9, "Safety rules"]
+The first one is a ceiling. If the altitude exceeds one hundred and fifty centimetres, the vehicle descends gently. The second one concerns the sensor. If there's no new range for one hundred milliseconds, or if the value is out of range, the software changes to a fixed descent thrust and lands. It's tested by covering the sensor.
 
-[desk.7 | normal | -]
-Those two are the most valuable ones that you have. You know their dice, so you can play them again, as often as you like. You look at what was special about them. At the desk, that costs you an evening. In the air, it costs you a propeller, and you wouldn't even know why.
+[hold.3 | normal | labs, Module 9, "Safety rules"]
+The third one is a limit of the descent rate. If the vehicle descends too fast, the thrust has to be increased. Switching the motors off would be the wrong reaction, because the vehicle then falls. From eighty centimetres, a free fall ends with four metres per second, which is more than ten times the permitted touchdown speed.
 
-[desk.8 | plain | labs, Module 9, "Stage 2"]
-And here's one good habit. The code that flies at the desk should be the same code that flies in the drone. Not a similar one. The same file, if you can. Otherwise, you've only tested its cousin.
+[hold.4 | normal | labs, Module 9, "Stage 3"]
+The altitude controller has two parts. The feedforward is the hover thrust, which is known from the model or from the first hover. The feedback uses the altitude error and the vertical speed of the filter. It only has to correct the deviations, so its commands are small.
 
-[desk.9 | key | labs, Module 9, "Stage 2"]
-A small world with one direction is enough. Make it as unfriendly as the real one, and land a hundred times. When all hundred are soft, you may go outside. So, to the string.
+[hold.5 | normal | labs, Module 9, "Stage 3"; PX4 Guide, "Multicopter PID Tuning Guide"]
+An integral part is necessary, because the hover thrust isn't constant. During the flight, the battery voltage decreases, and the same command gives less thrust. The integral part compensates this slow change. Without it, the altitude would decrease during the flight.
 
-## stay | Stand still in the air
+[hold.6 | normal | m07.L2]
+The integral part causes a problem on the ground. Before the take off, the vehicle stands on the floor, and the reference is above it. The error is large and constant, so the integrator increases without any effect on the altitude. After the take off, the vehicle overshoots until the integrator has decreased again.
 
-[stay.1 | normal | labs, Module 9, "Safety rules"]
-Now the propellers go on. The drone hangs on its string, over something soft and bright. Around it, there are three metres of free space in each direction, and nobody is inside. You've tested the kill switch. And before that, without propellers, you've tested three more things.
+[hold.7 | normal | m07.L2]
+This is the windup of the integrator. The diagram shows a simulated take off with and without the countermeasure. In our example, the motors run one and a half seconds after the reference has started. With the countermeasure, the reference and the integrator wait for the motors, and the overshoot decreases from thirty three to thirteen centimetres. A limit of the integrator is an additional measure.
 
-[stay.2 | normal | labs, Module 9, "Safety rules"]
-The first one is the ceiling. If the drone climbs above one metre and fifty, it stops all its plans, and comes down gently. The second one is for the eye. If it's silent for a tenth of a second, the drone does the same. You've tested that by covering the sensor.
+[hold.8 | normal | labs, Module 9, "Stage 3"]
+The acceptance criteria refer to a hover at eighty centimetres for thirty seconds. The root mean square of the altitude error has to be below five centimetres, and the largest error below fifteen. A step to one metre has to settle in less than three seconds, and no oscillation may grow.
 
-[stay.3 | question | labs, Module 9, "Safety rules"]
-The third one is a limit for sinking, and you know it from the second video. The drone comes down too fast. Something in you calls, danger, turn it off! Is that a good idea?
+[hold.9 | key | labs, Module 9, "Stage 3" and "Safety rules"]
+The controller consists of the hover thrust, a feedback, and an integral part that is inactive on the ground. A fault of the sensor leads to a gentle descent. If the descent is too fast, the thrust is increased.
 
-[stay.4 | normal | labs, Module 9, "Safety rules"]
-No. If it's falling too fast, it needs more thrust, and not less. Turning off is right when somebody is in danger, or when the drone has lost control. But a drone that just sinks too quickly doesn't get better without motors. From eighty centimetres, it would hit the floor with four metres per second.
+## desc | 6 · Guided descent
 
-[stay.5 | normal | labs, Module 9, "Stage 3"]
-Now comes the loop itself. You already know what thrust it needs to float, roughly. That's your starting value. And on top of it, there's a controller, which looks at the height and at the speed. A bit too low, a bit more thrust. Already on the way up, a bit less.
+[desc.1 | normal | labs, Module 9, "Stage 4"]
+The descent starts in the hover at one hundred and twenty centimetres. The target of the guidance is an altitude of five centimetres, with a remaining descent rate of ten centimetres per second. The time of flight is six seconds, and the law is evaluated about fifty times per second.
 
-[stay.6 | normal | labs, Module 9, "Stage 3"; PX4 Guide, "Multicopter PID Tuning Guide"]
-And the integral part is important here. During the flight, the battery gets empty, and the same command gives less thrust. So the right starting value moves away under your feet. The integral part follows it, quietly.
+[desc.2 | normal | m09.L2]
+In each cycle, the law predicts the position and the velocity at the end, assuming that no further command is given. The differences to the target are the zero effort miss and the zero effort velocity. The acceleration command is computed from these two values and the remaining time.
 
-[stay.7 | question | -]
-Before you start, the drone sits on the floor, and the target is eighty centimetres above it. The motors are still slow. What does the integral part do during this time?
+[desc.3 | normal | labs, Module 9, "Stage 4"]
+The interface to the altitude controller needs attention. If gravity is included in the prediction, the output of the law is the complete thrust acceleration. If the hover thrust is then added as well, gravity is counted twice, and the vehicle climbs instead of descending. The interface document has to state who compensates gravity.
 
-[stay.8 | normal | m07.L2]
-It adds up. More and more. And when the drone finally takes off, it shoots up, because all of that has to come out again. You know this from the lecture. It's called windup. So you only let it add up when the drone is really in the air. Or you limit it.
+[desc.4 | normal | -]
+The required change of the thrust is small. For a time of flight of six seconds, the thrust begins two percent below the hover thrust and ends one percent above it. The largest descent rate is twenty seven centimetres per second. The thrust command is far from its limits.
 
-[stay.9 | normal | labs, Module 9, "Stage 3"]
-And then it stands. Eighty centimetres above the floor, for half a minute. On average, it should be less than five centimetres away from its height. And if you order one metre, it should be there in less than three seconds. It's a strange feeling, when you see that for the first time. Nobody is holding it.
+[desc.5 | normal | -]
+The time of flight is the main design parameter. With two seconds instead of six, the thrust begins at eighty three percent of the hover thrust, and the descent rate is three times larger. A short time needs more control authority, and a longer time increases the sensitivity to thrust errors.
 
-[stay.10 | key | labs, Module 9, "Stage 3" and "Safety rules"]
-Hover thrust as a start, and a controller on top of it. The integral part follows the empty battery, but it must not add up on the floor. And if it sinks too fast, it needs more thrust, and never less.
+[desc.6 | normal | -]
+The change of two percent has to be compared with the thrust error of five percent. The error is larger than the command. In our simulation with the law alone, the vehicle is on the floor after less than three seconds, with a speed of more than fifty centimetres per second. The law corrects the error too slowly, because the remaining time in its denominator is large.
 
-## path | Down on a calculated path
+[desc.7 | normal | labs, Module 9, "Stage 4"]
+The lab therefore keeps the altitude controller active. The guidance law provides the reference trajectory and the feedforward acceleration. The controller compares the trajectory with the estimated state and corrects the deviation. The guidance plans, and the feedback suppresses the disturbances.
 
-[path.1 | normal | labs, Module 9, "Stage 4"]
-And now, your law from the lecture. The drone stands at one metre and twenty. The target is five centimetres above the floor, and there, it should still sink with ten centimetres per second. And you give it six seconds for that.
+[desc.8 | normal | -]
+The second curve shows the same thrust error with this structure. The largest deviation from the trajectory is less than five centimetres, and the touchdown speed is ten centimetres per second. The lab requires a deviation below ten centimetres in five consecutive descents.
 
-[path.2 | normal | -]
-You remember how the law thinks. It asks, where would I end up if I did nothing from now on? How far away is that from the target? And how wrong would my speed be? Out of these two misses, it calculates the push. And it asks again, fifty times per second.
+[desc.9 | normal | labs, Module 9, "Stage 4"]
+The law can't be used until the end, because it divides by the remaining time. If this time approaches zero, a small error of the estimate gives a large command. In the lab, the command is frozen when half a second remains. The vehicle then descends with a constant rate until the contact, as in the Apollo sequence.
 
-[path.3 | question | labs, Module 9, "Stage 4"]
-Here's a trap that sounds very small. Your law gives you an acceleration. And your controller for hovering already has a thrust that balances gravity. Do you add the two?
+[desc.10 | key | labs, Module 9, "Stage 4"]
+The guidance law provides the trajectory and the feedforward, and the altitude controller holds the vehicle on it. Gravity is compensated exactly once. Half a second before the end, a descent with a constant rate replaces the law.
 
-[path.4 | normal | labs, Module 9, "Stage 4"]
-It depends on what's inside. If your law already knows about gravity, then its answer is the whole push, with the gravity in it. If you add the gravity again, you give twice as much. Then your drone doesn't land, it takes off like a rocket. So ask yourself before each flight, who pays for gravity? Exactly one of them.
+## td | 7 · Touchdown
 
-[path.5 | question | -]
-How strong is this push, compared with hovering? Six seconds for a bit more than one metre. Take a guess.
+[td.1 | normal | Matek 3901-L0X product page; labs, Module 9, "Stage 1" and "Safety rules"]
+Below eight centimetres, the range measurement isn't valid. This conflicts with the fault reaction of section five, which reacts after one hundred milliseconds without a range. The software has to distinguish the two cases. The loss at one metre is a fault, and the loss close to the floor during the landing is expected.
 
-[path.6 | normal | -]
-You'd hardly notice it. At the beginning, the thrust is less than two percent below hovering. At the end, it's one percent above. The drone never sinks faster than twenty seven centimetres per second. That's a landing for a sleeping cat.
+[td.2 | normal | -]
+The duration of this phase is known. With a descent rate of ten centimetres per second, the last eight centimetres take eight tenths of a second. During this time, the filter only predicts. The final descent is commanded as a rate, so it doesn't need the absolute altitude.
 
-[path.7 | normal | -]
-If you only give it two seconds, it has to work. Then the thrust begins at eighty three percent, and it sinks three times as fast. So the time is your knob. A short time is bold, and a long time is gentle.
+[td.3 | normal | labs, Module 9, "Stage 5"]
+The contact with the floor has to be detected without the range sensor. Several signs are available. The vehicle doesn't descend, although a descent is commanded. The thrust command is low, and the vertical speed is close to zero. The accelerometer also shows the impact.
 
-[path.8 | question | -]
-But now think of the five percent from before. The law wants to take away two percent, and your motors are wrong by five. What does that do to our gentle landing?
+[td.4 | normal | labs, Module 9, "Stage 5"; PX4 Guide, "Land Detector"]
+The P X four autopilot combines such conditions in three stages, which are ground contact, maybe landed, and landed. Each stage has additional conditions, and each one must hold for a minimum time. A single sample can't cause a transition.
 
-[path.9 | normal | -]
-I've calculated it, with a drone that uses only the law. With five percent too little, it's on the floor after less than three seconds, not after six. And it hits it with more than half a metre per second. The law does calculate again and again. But as long as there's a lot of time left, it's patient, and it corrects only a little.
+[td.5 | normal | PX4 Guide, "Land Detector"]
+The reason for this effort is the asymmetry of the errors. If the detection occurs too early, the motors stop in the air, and the vehicle falls. The documentation mentions a specific cause. If the parameter for the hover thrust is wrong, the detector can report ground contact during the flight.
 
-[path.10 | normal | labs, Module 9, "Stage 4"]
-So the lab lets both of them work together. The law draws the path, and says how much push it should need. And your controller for the height stays switched on, and holds the drone on this path. One makes the plan. The other one takes care that it comes true.
+[td.6 | normal | -]
+If the detection occurs too late, the propellers continue to run on the ground. The vehicle can bounce, slide or tip over, and the integrator accumulates an error. The thresholds are therefore determined from recorded landings, and not from an assumption.
 
-[path.11 | normal | labs, Module 9, "Stage 4"]
-And when half a second is left, you stop asking the law. You remember, there's the time to go in the fraction, and it's getting tiny. Now each dance of the eye would become a kick for the motors. So you hold the last answer, and you hand over to the simple helper. Slowly down, always with the same speed. Just like on the Moon.
+[td.7 | normal | labs, Module 9, "Stage 5"]
+The acceptance test consists of five consecutive landings. The touchdown speed is below thirty centimetres per second, there's no bounce, and the motors are off within one second after the contact. The limit corresponds to a free fall from a height of only five millimetres, so the load on the structure is small.
 
-[path.12 | key | labs, Module 9, "Stage 4"]
-The law draws the path, and the controller holds the drone on it. Count gravity exactly once. And half a second before the end, a simple, slow descent takes over.
+[td.8 | normal | labs, Module 9, "Deliverables"]
+The report compares the flights with the simulation. It contains one diagram for each stage, with the altitude, the reference and the command. The remaining differences are the most useful part, because they show which effects the model doesn't contain. The ground effect is one candidate.
 
-## touch | The blind centimetres
+[td.9 | key | labs, Module 9, "Stage 5"]
+The last eight centimetres are flown without a range measurement, and the software expects this. The touchdown is detected with several conditions that must hold for a minimum time. An early detection is more dangerous than a late one.
 
-[touch.1 | normal | Matek 3901-L0X product page; labs, Module 9, "Stage 1"]
-Now the drone is almost down. Eight centimetres, seven, six. And exactly now, its eye goes blind. That's the number that I asked you to remember.
-
-[touch.2 | question | labs, Module 9, "Safety rules"]
-And you've built in a safety rule. No measurement for a tenth of a second, that's a fault. What's your drone going to do, in the middle of a perfect landing?
-
-[touch.3 | normal | labs, Module 9, "Stage 1" and "Safety rules"]
-It'll report a fault. So your code has to know the difference. A blind eye at one metre is a problem. A blind eye just above the floor, during the landing, that's expected. You should plan this before the flight, and not find it out during the flight.
-
-[touch.4 | normal | labs, Module 9, "Stage 4" and "Stage 5"]
-And how does it know its height during these last centimetres? Your filter can go on for a moment with the accelerometer alone. That's good enough for a short time. And your slow descent doesn't even need to know the height. It only goes down, until something says, I'm here.
-
-[touch.5 | question | -]
-But what says, I'm here? How does a drone notice that it's standing on the floor? Think about what changes, and what it can feel.
-
-[touch.6 | normal | labs, Module 9, "Stage 5"; PX4 Guide, "Land Detector"]
-You give the order to sink, and it doesn't sink any more. The thrust is low, and the speed is zero. Or you see the small bump in the accelerometer. The software P X four does it in several steps. First, it says, there's ground contact. Then, maybe landed. And only then, landed. Each step has to hold for a moment.
-
-[touch.7 | question | -]
-Why so careful? What's the worst thing that could happen here?
-
-[touch.8 | normal | PX4 Guide, "Land Detector"]
-That it believes it has landed, and it's still in the air. Then it turns off the motors. The guide of P X four warns about exactly that. If the value for the hover thrust is wrong, the drone can believe in the middle of the air that it's on the ground.
-
-[touch.9 | normal | -]
-And the other way round is bad, too. If it notices the floor too late, it stands there with running propellers, it hops, and it tips over. So one mistake costs you a fall, and the other one a propeller. You have to look for a good place in between, with your own logs.
-
-[touch.10 | normal | labs, Module 9, "Stage 5"]
-And how soft is soft? Your limit is thirty centimetres per second. Do you want to know what that feels like? Lift your drone by half a centimetre, and let it fall. That's all. That's how gently it should land. Five times in a row, without a hop, and with the motors off within one second.
-
-[touch.11 | key | labs, Module 9, "Stage 5"]
-The last centimetres are blind, and that belongs to the plan. The floor is found by several signs, and each one has to hold for a moment. Too early means a fall, and too late means a hop.
-
-## recap | What stays
+## recap | Summary
 
 [recap.1 | normal | -]
-Let's go back up once more, and look at the whole way. There's an eye that looks down, and it likes bright floors. There's the attitude, which turns a distance into a height. And there's a small filter, which makes a calm speed out of two sensors.
+The altitude is measured with an optical range sensor, corrected with the attitude, and fused with the acceleration. The filter provides the vertical speed that no sensor measures.
 
 [recap.2 | normal | -]
-At the desk, you've landed a hundred times. Then the drone stood in the air, on its string. And then your law drew a path, and your controller held it there. Gravity was counted once, and not twice.
+The guidance law provides a trajectory, and the altitude controller holds the vehicle on it despite a thrust error of five percent. A constant descent rate replaces the law before the touchdown.
 
-[recap.3 | normal | Kraft et al. 1970, pp. 2–3]
-And now you know why the lander on the Moon let go of its clever law. Close to the ground, there's too little time left to be clever. You need something simple there, that cannot get nervous.
+[recap.3 | normal | -]
+Each fault has a defined reaction, and the reaction depends on the phase of the flight. The same loss of the range is a fault at one metre and an expected event at the end of the landing.
 
 [recap.4 | plain | labs, Module 9]
-Now it's your turn. The lab needs three to four sessions, of two to three hours each. Change only one thing per flight. And at the end, put the landing from your desk next to the one from the drone, and ask yourself what the model has missed.
+The lab takes three to four sessions of two to three hours. Only one parameter is changed per flight, and all data are recorded. The first flight takes place after all one hundred simulated landings have met the criterion.
 
 [recap.5 | plain | -]
-The next video is the last one of this series. Then the drone does everything by itself. It takes off, it hovers, and it lands, and you only keep your finger on the switch. I'm looking forward to it. See you there.
+The next video is the last one of this series. It covers the horizontal position with optical flow, the test with hardware in the loop, and the autonomous take off, hover and landing.
