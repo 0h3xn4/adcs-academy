@@ -1,9 +1,8 @@
-"""h01.L7 - On the hinge: the pictures.
+"""h01.L7 - Attitude control on a test stand: the pictures.
 
-The words are in L7_on_the_hinge.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). No code and no gains. The step responses are second-order curves and small simulations, and
-they are marked "simulated". Drawn propellers turn slowly, so that you can see them.
-Sources: L7_on_the_hinge.sources.md.
+The words are in L7_attitude_test_stand.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
+(see adcs_academy/lecture_kit.py). No gains and no mixer matrix are shown: the learner designs them. Curves that
+look like measurements are simulated and marked. Sources: L7_attitude_test_stand.sources.md.
 """
 
 from manim import *
@@ -11,588 +10,483 @@ import numpy as np
 
 from adcs_academy.lecture_bodies import *
 from adcs_academy.lecture_control import *
-from adcs_academy.lecture_drone import DronePictures
 from adcs_academy.lecture_estimate import *
 from adcs_academy.lecture_hardware import *
 from adcs_academy.lecture_kit import *
 
-G0 = 9.81
-assert round(100 * .15) == 15 and .05 * G0 * .005 * np.sin(np.radians(20)) < 1e-3               # degrees; newton metres
-assert .75 < .5 * G0 * np.tan(np.radians(1)) * 3 ** 2 < .8                                     # metres after 3 s
+J, TM, M_, D_ = 3e-5, .03, .05, .005                                                    # kg m^2, s, kg, m: the example of the voice
+assert round(np.degrees(1e-3 * .1 / J)) == 191 and round(np.degrees(1e-3 * .01 / J)) == 19
+assert round(np.degrees(np.arctan(20 * TM))) == 31 and 5.5 < np.degrees(20 * .005) < 6 and round(100 * .15) == 15
+assert round(.002 * 9.81 * .04 * 1e4) == 8 and round(np.degrees(.002 * 9.81 * .04 / .01), 1) == 4.5
+assert round(M_ * 9.81 * D_ * np.sin(np.radians(20)) * 1e4) == 8 and round(np.sqrt(J / (M_ * 9.81 * D_)), 1) == .1
+assert round(1 - (3.5 / 4.2) ** 2, 2) == .31 and round(9.81 * np.sin(np.radians(1)), 2) == .17 and round(.5 * 9.81 * np.radians(1) * 9, 2) == .77
 
 
-def hinge_run(ki, load=480., kp=60., kd=12., T=4., on=.5, dt=.002):
-    """Angle (deg) on the hinge under a load (deg/s^2) that starts at the time on: (t, angle)."""
-    t = np.arange(0, T, dt)
-    y, w, s, out = 0., 0., 0., []
-    for x in t:
-        u = -kp * y - kd * w - ki * s
-        w += (u + (load if x > on else 0)) * dt
-        y += w * dt
-        s += y * dt
-        out.append(y)
-    return t, np.array(out)
+def rate_loop(kp, cmd, T=.6, tm=TM, j=J, delay=0.0, dt=5e-4):
+    """The rate (deg/s) of a hinge stand with a proportional rate loop; cmd is a function of the time."""
+    n, d = int(T / dt), int(delay / dt)
+    p, m, out, u = 0., 0., np.zeros(n), np.zeros(n)
+    for i in range(n):
+        u[i] = kp * (cmd(i * dt) - p)
+        m += dt / tm * ((u[i - d] if i >= d else 0.) - m)
+        p += dt * m / j
+        out[i] = p
+    return np.arange(n) * dt, out
 
 
-TIME, SAG = hinge_run(0.)
-_, CURE = hinge_run(110.)
-assert abs(SAG[-1] - 8) < .1 and abs(CURE[-1]) < .3 and CURE.max() > 4                            # an error of 8 deg stays; the integral part removes it
+def att_loop(kr, ka, cmd, T=2.0, dist=0.0, ki=0.0, dt=1e-3, tm=TM, j=J):
+    """The attitude (deg) with a cascade: rate gain kr, attitude gain ka, integral gain ki, a torque dist from t = 0.3 s."""
+    n = int(T / dt)
+    p, m, a, z, out = 0., 0., 0., 0., np.zeros(n)
+    for i in range(n):
+        e = cmd(i * dt) - a
+        z += dt * e
+        m += dt / tm * (kr * (ka * e + ki * z - p) - m)
+        p += dt * (m + (dist if i * dt > .3 else 0.)) / j
+        a += dt * p
+        out[i] = a
+    return np.arange(n) * dt, out
 
 
-def double_push(tau=.03, h=.1, T=.5, dt=.0005):
-    """(t, torque ordered, torque that comes, rate, angle) for a doublet; all with a peak near one."""
-    t = np.arange(0, T, dt)
-    c = np.where((t > .05) & (t < .05 + h), 1., 0.) - np.where((t >= .05 + h) & (t < .05 + 2 * h), 1., 0.)
-    m = np.zeros_like(t)
-    for i in range(1, len(t)):
-        m[i] = m[i - 1] + (c[i] - m[i - 1]) * dt / tau
-    w = np.cumsum(m) * dt / h
-    a = np.cumsum(w) * dt / h
-    return t, c, m, w, a
-
-
-DP = double_push()
-assert abs(DP[3][-1]) < .01 and DP[4][-1] > .5                                                 # at the end: no rate, but another angle
-
-
-class Lecture(HardwarePictures, DronePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
-    LEADS = {"differ.6": "you have found the reason", "open.2": "first: not flying", "open.3": "why all of that?", "wake.5": "a small trap", "signs.7": "one wrong sign?", "door.3": "how to weigh the inertia?", "inner.3": "why not the full numbers?", "inner.7": "it sounds rough",
-             "hold.4": "what will it do?", "ball.3": "the pencil and the lamp", "differ.3": "always too late", "string.4": "is the controller bad?", "signs.4": "how do you see it?"}
+class Lecture(HardwarePictures, ControlPictures, EstimatePictures, BodyPictures, ScriptedLecture):
+    LEADS = {}
 
     # ------------------------------------------------------------------ helpers
-    def arrow_(self, a, b, c=WHITE, sw=9):
-        return ok(arrow2(pic(a), pic(b), c, sw=sw, tip=.3))
+    def plot(self, xr, yr, xname, yname, *curves, o=(-5.8, -2.0), w=7.0, h=4.0):
+        """Axes and curves (x, y, colour) that are there from the start."""
+        g, P = self.chart(o, w, h, xr, yr, xname, yname)
+        self.show([FadeIn(g), FadeIn(self.fake((5.0, 2.45))), *[FadeIn(self.curve(P, x, y, c, 6)) for x, y, c in curves]], rt=.4)
+        return P
 
-    def meter(self, at, s="0.0", c=WHITE, k=1.0):
-        """A multimeter with two test leads."""
-        g = VGroup(RoundedRectangle(width=1.9, height=2.8, corner_radius=.2, stroke_width=0, fill_color="#d9a441", fill_opacity=1), Rectangle(width=1.5, height=.75, stroke_width=0, fill_color="#c5d3bd", fill_opacity=1).move_to([0, .8, 0]),
-                   txt(s, 40, "#1c2530").move_to([0, .8, 0]), Circle(.45, color=DARK, stroke_width=8, fill_color="#3a424f", fill_opacity=1).move_to([0, -.35, 0]), Line([0, -.35, 0], [.2, -.05, 0], color=WHITE, stroke_width=8))
-        return ok(g.scale(k, about_point=ORIGIN).shift(pic(at)))
-
-    def stick(self, a, b):
-        return ok(Line(pic(a), pic(b), color="#c89b5a", stroke_width=20))
-
-    def two_lines(self, real, sim, xr, yr, x, names=("drone", "simulation"), o=(-6.0, -2.0), w=8.0, h=4.2, yname=None):
-        g, P = self.chart(o, w, h, xr, yr, "time", yname)
-        return g, P, self.curve(P, x, sim, SENSE, 7), self.curve(P, x, real, KEY, 7)
-
-    def swing(self, m, at, f, k=1.0, stand="hinge", **kw):
-        return self.go(m, lambda a: getattr(self, stand)(at, f(a), k, **kw))
-
-    def pencil_(self, at, deg=0.0):
-        g = VGroup(Rectangle(width=.22, height=2.2, stroke_width=0, fill_color=KEY, fill_opacity=1).move_to([0, 1.4, 0]), Polygon([-.11, .3, 0], [.11, .3, 0], [0, 0, 0], stroke_width=0, fill_color="#e9d3a8", fill_opacity=1))
-        return ok(g.rotate(-np.radians(deg), about_point=ORIGIN).shift(pic(at)))
-
-    def lamp_(self, at, deg=0.0):
-        g = VGroup(Line(ORIGIN, 1.7 * DOWN, color=GREY_B, stroke_width=6), Polygon([-.3, -1.6, 0], [.3, -1.6, 0], [.75, -2.3, 0], [-.75, -2.3, 0], stroke_width=0, fill_color=POWER, fill_opacity=1), Dot(ORIGIN, radius=.1))
-        return ok(g.rotate(np.radians(deg), about_point=ORIGIN).shift(pic(at)))
-
-    # ============================================================ 0 - a helicopter that couldn't fly away
-    def chamber(self):
-        return ok(VGroup(Circle(2.45, color=GREY_B, stroke_width=16, fill_color="#3a2016", fill_opacity=1).move_to([-3.4, -.2, 0])))
-
+    # ============================================================ 0 - scope of the lab
     def p_open_1(self, t):
-        self.show([FadeIn(self.chamber())], rt=.3)
-        t.at("twenty five feet", FadeIn(ok(DoubleArrow([-5.8, -.9, 0], [-1.0, -.9, 0], buff=0, color=WHITE, stroke_width=6, tip_length=.22))), FadeIn(T("25 feet", -3.4, -1.35, 40)))
-        t.at("almost all the air", FadeIn(T("almost no air", 3.2, 1.4, 46, MARS_)), FadeIn(T("like Mars", 3.2, .7, 46, MARS_)))
-        t.at("a small helicopter", FadeIn(self.ingenuity((-3.4, .5), .8)), FadeIn(T("the Mars helicopter", 3.2, -.8, 44)))
+        self.show([FadeIn(self.title_("Module 7: attitude control on a test stand"))], rt=.4)
+        t.at("on a hinge", FadeIn(self.hinge((-3.4, .3), 12, .9)), FadeIn(T("hinge: 1 axis", -3.4, -2.6, 38, KEY)))
+        t.at("on a ball joint", FadeIn(self.ballstand((3.4, -.1), 10, .9)), FadeIn(T("ball joint: 3 axes", 3.4, -2.6, 38, KEY)))
 
     def p_open_2(self, t):
-        self.show([], rt=.1)
-        t.at("They bolted it", FadeIn(self.block("force sensor", (-3.4, -1.6), SENSE, 3.8, .9, 40)), FadeIn(self.ingenuity((-3.4, -.1), .9)), FadeIn(T("1. bolted down", -3.4, 2.0, 44, SENSE)))
-        t.at("on a joint", FadeIn(ok(VGroup(Line([3.4, -2.05, 0], [3.4, -1.3, 0], color=GREY_B, stroke_width=16), Dot([3.4, -1.2, 0], radius=.17, color=BAD)))))
-        m = self.ingenuity((3.4, -.1), .9)
-        t.at("roll and pitch", FadeIn(m), FadeIn(T("2. on a joint", 3.4, 2.0, 44, KEY)), rt=.4)
-        t.at("they shook it", self.go(m, lambda a: self.ingenuity((3.4 + .28 * np.sin(4 * TAU * a), -.1), .9, 9 * np.sin(4 * TAU * a))), rt=3.0)
+        self.show([FadeIn(self.title_("Ingenuity, tests on the ground"))], rt=.4)
+        t.at("The engineers of", FadeIn(self.ingenuity((-3.8, -.5), .95)))
+        self.points(t, [("on a force and torque", "force and torque sensor"), ("on a gimbal", "gimbal, roll and pitch free"), ("in a vacuum chamber", "chamber at Mars density"), ("with defined commands", "defined excitation", GOOD)], -.8, 1.2, 1.0, 40)
 
     def p_open_3(self, t):
-        self.show([], rt=.1)
-        t.at("calculated everything", FadeIn(self.block("a model", (-3.0, -1.2), SENSE, 3.8, 1.3, 48)), FadeIn(self.ingenuity((3.0, -1.2), .8)))
+        self.top("one rotor coefficient")
+        self.spec(t, [("two and a half times larger", "model", "1.0", SENSE), ("than the value of the model", "measured", "≈ 2.5", BAD)], -3.4, .8, 3.4, 1.0, 1.15, 50)
+        t.at("On the stand, this", FadeIn(T("on the stand: a finding", 0, -1.4, 44, GOOD)))
+        t.at("In flight", FadeIn(T("in flight: a possible loss", 0, -2.3, 44, BAD)))
 
     def p_open_4(self, t):
-        self.show([FadeIn(T("the machine does not read the paper", 0, 2.1, 46, KEY)), FadeIn(self.floor(-1.6, -5, 5, GREY_B))], rt=.3)
-        t.at("one effect of the wind", FadeIn(self.bar(-2.4, -1.6, 1.1, SENSE, None, None, 1.5)), FadeIn(T("model: 1", -2.4, -2.1, 42, SENSE)))
-        t.at("two and a half times", FadeIn(self.bar(2.4, -1.6, 2.75, BAD, None, None, 1.5)), FadeIn(T("measured: 2.5", 2.4, -2.1, 42, BAD)))
-        t.at("on the stand", FadeIn(T("found on the stand, not in the air", 0, -2.8, 40, GOOD)))
+        self.top("contents")
+        self.points(t, [("the commissioning", "commissioning, polarity"), ("the identification", "identification of the plant"), ("the tuning", "rate loop, attitude loop"), ("the ball joint", "ball joint, comparison"), ("the first hover", "first hover on a tether")], -4.0, 1.3, .95, 44)
 
     def p_open_5(self, t):
-        self.show([FadeIn(T("lab 5 of the drone, Module 7", 0, 2.2, 48, KEY))], rt=.3)
-        a = self.hinge((-3.4, .2), 0, .95)
-        t.at("First on a hinge", FadeIn(a), FadeIn(T("hinge: only roll", -3.4, -2.5, 42)), rt=.4)
-        t.do(self.swing(a, (-3.4, .2), lambda q: 18 * np.sin(TAU * q), .95), rt=2.0)
-        b = self.ballstand((3.4, -.2), 0, .85)
-        t.at("on a small ball", FadeIn(b), FadeIn(T("ball: all directions", 3.4, -2.5, 42)), rt=.4)
-        t.do(self.swing(b, (3.4, -.2), lambda q: 12 * np.sin(TAU * q), .85, "ballstand"), rt=2.0)
+        self.show([FadeIn(self.whoop_top((-3.6, -.2), 1.1))], rt=.3)
+        t.at("the propellers are mounted", FadeIn(T("propellers mounted", 2.6, 1.0, 44, BAD)))
+        t.at("The safety concept", FadeIn(T("precondition:", 2.6, -.2, 40, GREY_A)), FadeIn(T("video 2, safety concept", 2.6, -.9, 42, KEY)))
 
     def p_open_6(self, t):
-        self.show([FadeIn(self.whoop_top((-4.0, -.2), .85))], rt=.3)
-        t.at("please stop here", FadeIn(self.alarm((3.0, 1.0), 1.4)), FadeIn(T("first: video 2, safety", 2.8, -.9, 48, KEY)))
-        t.at("with the rules", FadeIn(T("the rules first, then the fun", 2.6, -2.1, 40)))
+        self.top("objectives")
+        self.points(t, [("commission the drive", "safe commissioning sequence"), ("identify the inertia", "identify inertia and motor lag"), ("tune a cascaded", "tune a cascaded controller"), ("improve the model", "improve the model with deviations", GOOD)], -4.8, 1.2, 1.05, 44)
 
-    def p_open_7(self, t):
-        self.show([FadeIn(T("at the end you know", 0, 2.4, 42, GREY_A))], rt=.3)
-        self.steps(t, [("wake up the motors", "how to wake up the motors safely"), ("check every sign", "how to check every sign"), ("two loops", "how to tune two loops on a stand"), ("doesn't agree", "what to do when the lines differ")], -5.0, 1.4, 1.1, 46)
+    # ============================================================ 1 - commissioning
+    def p_com_1(self, t):
+        self.top("supply")
+        self.spec(t, [("the current is limited", "USB", "current limited", GOOD), ("without any limitation", "lithium battery", "not limited", BAD)], -4.4, .2, 4.6, .9, 1.25, 48)
+        t.at("A short circuit", FadeIn(T("short circuit: board destroyed, fire", 0, -1.8, 42, BAD)))
 
-    # ============================================================ 1 - the first time with a battery
-    def p_wake_1(self, t):
+    def p_com_2(self, t):
+        self.show([FadeIn(self.board((-4.2, -.1), 1.0))], rt=.3)
+        self.points(t, [("measure the resistance", "resistance between the battery pads", KEY), ("A solder bridge", "a solder bridge is sufficient", BAD), ("after every change", "after every change of the wiring", GOOD)], -1.2, 1.0, 1.2, 40)
+
+    def p_com_3(self, t):
+        self.top("first tests with battery power")
+        self.points(t, [("without propellers", "no propellers", GOOD), ("the firmware limits", "motor commands limited, e.g. 30 %", GOOD), ("independent of the controller", "limit independent of the controller", GOOD)], -5.0, 1.0, 1.2, 46)
+
+    def p_com_4(self, t):
+        self.top("shutdown functions, tested in every session")
+        self.spec(t, [("The kill switch", "kill switch", "switch on the remote control", KEY), ("The loss of the radio", "loss of the link", "remote control off", KEY), ("the tilt limit", "tilt limit", "tilt the vehicle by hand", KEY)], -5.2, -.6, 5.6, 1.0, 1.15, 44)
+        t.at("repeated and logged", FadeIn(T("logged", 0, -2.3, 42, GOOD)))
+
+    def p_com_5(self, t):
+        self.show([FadeIn(T("trigger of the shutdown", 0, 1.1, 48, WHITE))], rt=.3)
+        t.at("the total attitude error", FadeIn(T("total attitude error?", 0, -.3, 50, KEY)))
+
+    def p_com_6(self, t):
+        self.top("yaw command of 180 deg")
+        t.at("because it also contains", FadeIn(self.whoop_top((-4.0, -.5), .7)), FadeIn(ok(Arc(radius=2.15, start_angle=PI / 2, angle=PI, arc_center=[-4.0, -.5, 0], color=KEY, stroke_width=8))))
+        self.spec(t, [("the error is large", "attitude error", "180 deg", BAD), ("the vehicle is level", "tilt", "0 deg", GOOD)], -.9, 2.9, 5.8, .6, 1.15, 42)
+        t.at("has to measure the hazard", FadeIn(T("measure the hazard: tilt", 2.4, -1.9, 42, GOOD)))
+
+    def p_com_7(self, t):
+        self.top("key points")
+        self.points(t, [("Check for a short", "short circuit check"), ("remove the propellers", "no propellers, limited commands"), ("the kill switch", "kill switch, link loss, tilt limit", GOOD)], -4.6, 1.0, 1.2, 46)
+
+    # ============================================================ 2 - polarity
+    def p_pol_1(self, t):
+        self.top("allocation")
+        self.flow(t, [("from the thrust and three", "thrust, 3 torques", KEY), ("It assumes a certain", "allocation", SENSE), ("a direction of rotation", "4 motor commands", GOOD)], .8, -5.8, 5.8, 1.4, .9, 40)
+        t.at("a direction of rotation", FadeIn(T("assumes: number, position, direction", 0, -1.0, 42)))
+
+    def p_pol_2(self, t):
+        self.show([FadeIn(self.whoop_top((-3.6, -.4), 1.1, props=False))], rt=.3)
+        self.points(t, [("started individually", "one motor at a time, low command"), ("the correct motor turns", "position"), ("its direction is", "direction of rotation"), ("motor one is at", "motor 1: front right, CCW", GOOD)], -.9, 1.3, 1.0, 38)
+
+    def p_pol_3(self, t):
+        self.show([FadeIn(self.whoop((-3.4, -.2), 1.2, 18, props=False))], rt=.3)
+        t.at("you tilt the vehicle", FadeIn(T("tilted by hand", -3.4, -2.2, 36, GREY_A)))
+        t.at("The motors on the lower", FadeIn(ok(arrow2([-2.0, -.7, 0], [-2.0, 1.0, 0], GOOD, sw=12, tip=.3))), FadeIn(T("lower side: faster", 2.6, .9, 44, GOOD)))
+        t.at("for pitch and for yaw", FadeIn(T("then pitch and yaw", 2.6, -.2, 42)))
+
+    def p_pol_4(self, t):
+        self.top("polarity test, end to end")
+        self.flow(t, [("the polarity test", "sensor", SENSE), ("end to end", "software", KEY), ("sign errors in the chain", "actuator", GOOD)], .9, -5.6, 5.6, 1.2, .9, 44)
+        t.at("cancels", FadeIn(T("even number of sign errors: cancels", 0, -.7, 40, GREY_A)))
+        t.at("a test of single components", FadeIn(T("test of single components: not sufficient", 0, -1.6, 40, BAD)))
+
+    def p_pol_5(self, t):
+        self.show([FadeIn(T("one wrong sign, undetected", 0, 1.0, 50, BAD))], rt=.3)
+        t.at("remains undetected", FadeIn(T("consequence?", 0, -.4, 50, KEY)))
+
+    def p_pol_6(self, t):
+        x = np.linspace(0, .6, 120)
+        P = self.plot((0, .6), (0, 60), "s", "tilt (deg)")
+        t.at("the motion diverges", Create(self.curve(P, x, np.minimum(1.0 * np.cosh(x / .11), 60), BAD, 7)), FadeIn(T("positive feedback", 4.2, 1.2, 40, BAD)), rt=1.4)
+        t.at("the mechanical stop", FadeIn(T("stand: stop", 4.2, .2, 42)))
+        t.at("a fraction of a second", FadeIn(T("flight: no time to react", 4.0, -.8, 34, BAD)))
+
+    def p_pol_7(self, t):
+        self.show([FadeIn(self.whoop_top((-3.6, -.2), 1.15))], rt=.3)
+        t.at("of the wrong type", FadeIn(ok(Circle(.85, color=BAD, stroke_width=9).move_to([-2.35, 1.05, 0]))))
+        self.points(t, [("the thrust points", "wrong type: thrust reversed", BAD), ("inspect each propeller", "inspect each propeller", KEY), ("Document how", "document the method", GOOD)], -.6, .9, 1.2, 42)
+
+    def p_pol_8(self, t):
+        self.top("key points")
+        self.points(t, [("Verify the numbering", "numbering, direction, polarity"), ("without propellers", "without propellers, with a prediction"), ("inspect the type", "then: type of each propeller", GOOD)], -4.8, 1.0, 1.2, 46)
+
+    # ============================================================ 3 - identification
+    def p_idn_1(self, t):
+        self.show([FadeIn(self.hinge((-3.6, .4), 10, 1.0))], rt=.4)
+        self.points(t, [("three millimetres", "steel rod, 3 mm"), ("small ball bearings", "two ball bearings"), ("Only roll is free", "only roll is free", GOOD), ("are blocked", "no translation")], -.4, 1.4, 1.0, 42)
+
+    def p_idn_2(self, t):
+        self.show([FadeIn(self.hinge((-3.6, .4), 0, 1.0))], rt=.4)
+        self.points(t, [("clamped to a heavy base", "clamped to a heavy base", GOOD), ("Wear eye protection", "eye protection", GOOD), ("the plane of the propellers", "propeller plane: keep clear", GOOD)], -1.0, 1.0, 1.2, 40)
+
+    def p_idn_3(self, t):
+        self.top("plant of the roll axis")
+        t.at("the motor lag", FadeIn(self.block("motor lag", (-3.6, 1.0), POWER, 3.6, 1.0, 40)), FadeIn(tex(r"\frac{1}{\tau_m s + 1}", size=60, color=POWER).move_to([-3.6, -.5, 0])))
+        t.at("accelerates the inertia", FadeIn(self.block("inertia", (1.0, 1.0), SENSE, 3.6, 1.0, 40)), FadeIn(tex(r"\frac{1}{J s}", size=60, color=SENSE).move_to([1.0, -.5, 0])), FadeIn(ok(arrow2([-1.75, 1.0, 0], [-.85, 1.0, 0], WHITE, sw=7, tip=.2))))
+        t.at("the roll rate", FadeIn(ok(arrow2([2.85, 1.0, 0], [3.8, 1.0, 0], WHITE, sw=7, tip=.2))), FadeIn(T("roll rate", 5.0, 1.0, 38)))
+        t.at("two parameters", FadeIn(T("two parameters: inertia, time constant", 0, -2.0, 40, KEY)))
+
+    def p_idn_4(self, t):
+        x = np.linspace(0, .2, 200)
+        y = np.degrees(1e-3 / J * (x - TM * (1 - np.exp(-x / TM))))
+        P = self.plot((0, .2), (0, 340), "s", "rate (deg/s)")
+        t.at("you record the rate", Create(self.curve(P, x, y, SENSE, 7)), rt=1.2)
+        t.at("the slope of the rate", FadeIn(ok(DashedLine(P(TM, 0), P(.2, np.degrees(1e-3 / J * (.2 - TM))), color=KEY, stroke_width=6))), FadeIn(tex(r"\text{slope} = \frac{\tau}{J}", size=54, color=KEY).move_to([4.2, .9, 0])))
+        t.at("The delay at the beginning", FadeIn(Dot(P(TM, 0), radius=.15, color=POWER)), FadeIn(T("start: motor lag", 4.1, -.6, 38, POWER)))
+
+    def p_idn_5(self, t):
+        x = np.linspace(0, .35, 400)
+        u = np.where(x < .1, 1., np.where(x < .2, -1., 0.))
+        m = np.zeros(400)
+        for i in range(1, 400):
+            m[i] = m[i - 1] + (x[1] - x[0]) / TM * (u[i] - m[i - 1])
+        r = np.cumsum(m) * (x[1] - x[0])
+        a = np.cumsum(r)
+        self.show([FadeIn(self.fake((5.0, 2.45)))], rt=.3)
+        for c, y, v, s, col in (("a doublet", 1.7, u, "torque command", KEY), ("the rate returns to zero", .1, r / r.max(), "rate", SENSE), ("the angle has changed", -1.9, a / a.max(), "angle", GOOD)):
+            t.at(c, FadeIn(ok(VGroup(Line([-2.0, y, 0], [5.8, y, 0], color=GREY_D, stroke_width=3), VMobject(color=col, stroke_width=6).set_points_as_corners([[-2.0 + 7.8 * p / .35, y + .6 * q, 0] for p, q in zip(x, v)]), self.fit_(txt(s, 36, col), 3.7).move_to([-6.0, y, 0], aligned_edge=LEFT)))), rt=.7)
+
+    def p_idn_6(self, t):
+        self.top("example: J = 0.000 03 kg m², 0.001 N m, pulses of 0.1 s")
+        self.eqs(t, [("the maximum rate", r"\frac{\tau\,T}{J} = 190\ \mathrm{deg/s}", KEY), ("the final angle", r"\frac{\tau\,T^2}{J} = 19\ \mathrm{deg}", KEY)], 0, .9, 1.6, 60)
+        t.at("check the travel", FadeIn(T("check the travel of the stand", 0, -2.2, 42, GOOD)))
+
+    def p_idn_7(self, t):
+        self.top("controller during the test")
+        self.spec(t, [("a low proportional gain", "proportional part", "low gain, against drift", GOOD), ("The integral part", "integral part", "off", BAD), ("the actual motor commands", "identification", "uses the logged commands", KEY)], -5.2, -.6, 5.8, 1.0, 1.2, 44)
+
+    def p_idn_8(self, t):
+        self.show([FadeIn(T("J identified ≠ J calculated", 0, 1.0, 50, SENSE))], rt=.3)
+        t.at("differs", FadeIn(T("which value for the design?", 0, -.4, 48, KEY)))
+
+    def p_idn_9(self, t):
+        self.top("effects of the stand")
+        self.points(t, [("The rod adds inertia", "inertia of the rod"), ("the parallel axis theorem", "axis outside the centre of mass"), ("gravity acts as a spring", "gravity acts as a spring"), ("Then the measured value", "corrected: measured value has priority", GOOD)], -5.0, 1.2, 1.05, 44)
+
+    def p_idn_10(self, t):
+        self.top("key points")
+        self.points(t, [("A doublet with", "doublet: inertia and motor lag"), ("The amplitude is limited", "amplitude within the travel"), ("the effects of the stand", "correct the effects of the stand", GOOD)], -4.6, 1.0, 1.2, 46)
+
+    # ============================================================ 4 - rate loop
+    def cascade(self, y=.9, on=(1, 1)):
+        g = VGroup()
+        for i, (s, x, c) in enumerate((("attitude loop", -4.2, KEY), ("rate loop", 0, SENSE), ("vehicle", 4.2, WHITE))):
+            g.add(self.block(s, (x, y), c if i == 2 or on[i] else GREY_D, 3.4, 1.1, 40))
+        g.add(arrow2([-2.45, y, 0], [-1.75, y, 0], WHITE, sw=7, tip=.2), arrow2([1.75, y, 0], [2.45, y, 0], WHITE, sw=7, tip=.2))
+        for x, h, c, o in ((0, 1.1, SENSE, on[1]), (-4.2, 1.9, KEY, on[0])):
+            if o:
+                z = 3.9 if x == 0 else 4.7
+                g.add(Line([z, y - .55, 0], [z, y - h, 0], color=c, stroke_width=6), Line([z, y - h, 0], [x, y - h, 0], color=c, stroke_width=6), arrow2([x, y - h, 0], [x, y - .58, 0], c, sw=6, tip=.2))
+        return ok(g)
+
+    def p_rat_1(self, t):
+        self.show([FadeIn(self.title_("cascade"))], rt=.3)
+        g = self.cascade(.8)
+        t.at("The inner loop controls", FadeIn(ok(VGroup(*g[1:3], g[4], *g[5:8]))))
+        t.at("the outer loop gives", FadeIn(ok(VGroup(g[0], g[3], *g[8:]))))
+        t.at("is tuned first", FadeIn(T("inner loop first", 0, -2.2, 44, GOOD)))
+
+    def p_rat_2(self, t):
+        self.top("increase of the gain")
+        self.spec(t, [("half of the designed gain", "start", "50 % of the design", GOOD), ("twenty to thirty percent", "steps", "+20 to 30 %", KEY), ("five to ten percent", "final adjustment", "+5 to 10 %", KEY)], -4.6, .8, 4.8, 1.0, 1.15, 46)
+
+    def p_rat_3(self, t):
+        self.show([FadeIn(T("design with margins", 0, 1.0, 50, GOOD))], rt=.3)
+        t.at("the full value", FadeIn(T("why not the full gain?", 0, -.4, 50, KEY)))
+
+    def step_(self, f, T=.6):
+        """Rate response to a step of 100 deg/s with the gain f J/s."""
+        x, y = rate_loop(f * J, lambda s: 100., T)
+        return x[::6], y[::6]
+
+    def p_rat_4(self, t):
+        P = self.plot((0, .6), (0, 200), "s", "rate (deg/s)")
+        t.at("A gain that is too low", Create(self.curve(P, *self.step_(5), GOOD, 7)), FadeIn(T("too low: slow", 4.2, 1.2, 40, GOOD)), rt=1.0)
+        x, y = rate_loop(38 * J, lambda s: 100., .6, delay=.012)
+        t.at("A gain that is too high", Create(self.curve(P, x[::4], np.clip(y[::4], 0, 200), BAD, 7)), FadeIn(T("too high: oscillation", 4.0, .3, 36, BAD)), rt=1.0)
+        t.at("whether the model is valid", FadeIn(T("test of the model", 4.2, -.9, 40, KEY)))
+
+    def p_rat_5(self, t):
+        self.top("phase at the crossover, 20 rad/s")
+        self.eqs(t, [("thirty one degrees", r"\text{motor lag 30 ms:}\quad \arctan(20 \cdot 0.03) = 31^\circ", BAD), ("almost six degrees", r"\text{delay 5 ms:}\quad 20 \cdot 0.005\ \mathrm{rad} = 5.7^\circ", BAD)], 0, 1.0, 1.4, 56)
+        t.at("Both increase", FadeIn(T("both increase with the crossover frequency", 0, -1.8, 40, KEY)))
+
+    def p_rat_6(self, t):
+        x, y = rate_loop(14 * J, lambda s: 100. if s < .15 else (-100. if s < .3 else 0.), .6)
+        P = self.plot((0, .6), (-140, 140), None, "rate (deg/s)")
+        t.at("one hundred degrees per second", FadeIn(self.curve(P, [0, 0, .15, .15, .3, .3, .6], [0, 100, 100, -100, -100, 0, 0], GREY_B, 5)), Create(self.curve(P, x[::5], y[::5], SENSE, 7)), rt=1.2)
+        t.at("at most fifteen degrees", FadeIn(T("≤ 0.15 s: ≤ 15 deg", 4.1, .9, 38, KEY)))
+        t.at("the tilt limit", FadeIn(T("travel, tilt limit", 4.2, -.2, 38, GOOD)))
+
+    def p_rat_7(self, t):
+        x, y = rate_loop(14 * J, lambda s: 100., .6)
+        a, b = rate_loop(14 * J, lambda s: 100., .6, tm=.04, delay=.004)
+        r = np.random.default_rng(4)
+        P = self.plot((0, .6), (0, 160), "s", "rate (deg/s)")
+        t.at("Compare the rise time", Create(self.curve(P, x[::6], y[::6], SENSE, 7)), FadeIn(T("simulation", 4.2, 1.2, 40, SENSE)), rt=.8)
+        t.at("using the same gain", Create(self.curve(P, a[::12], b[::12] + 1.5 * r.standard_normal(len(a[::12])), KEY, 5)), FadeIn(T("“measured”", 4.2, .4, 40, KEY)), rt=.8)
+        t.at("the limit of the model", FadeIn(T("limit of the model", 4.2, -.8, 38, BAD)))
+
+    def p_rat_8(self, t):
+        self.top("indications of a gain that is too high")
+        self.points(t, [("A rough sound", "rough sound of the motors", BAD), ("motors that are hot", "hot motors after a short run", BAD), ("amplified measurement noise", "cause: amplified measurement noise"), ("reduce the gain", "stop, reduce the gain", GOOD)], -4.8, 1.2, 1.05, 46)
+
+    def p_rat_9(self, t):
+        self.top("key points")
+        self.points(t, [("the inner loop first", "inner loop first"), ("half of the design gain", "from half of the design gain, small steps"), ("compare each step", "compare each step with the simulation", GOOD), ("limit the achievable", "motor lag and delays limit the bandwidth")], -5.2, 1.2, 1.05, 44)
+
+    # ============================================================ 5 - attitude loop
+    def p_att_1(self, t):
+        x, y = att_loop(14 * J, 4.5, lambda s: 10. if s < 1 else (20. if s < 2 else 0.), 3.0)
+        P = self.plot((0, 3), (-4, 26), None, "roll (deg)")
+        t.at("ten and twenty degrees", FadeIn(self.curve(P, [0, 0, 1, 1, 2, 2, 3], [0, 10, 10, 20, 20, 0, 0], GREY_B, 5)), Create(self.curve(P, x[::10], y[::10], KEY, 7)), rt=1.6)
+        for k, (c, s) in enumerate((("the rise time", "rise time"), ("the overshoot", "overshoot"), ("the settling time", "settling time"))):
+            t.at(c, FadeIn(T(s, 4.2, 1.1 - .9 * k, 40)), rt=.4)
+
+    def p_att_2(self, t):
+        self.show([FadeIn(self.hinge((-3.2, .4), -8, 1.0))], rt=.4)
+        t.at("with a wooden stick", FadeIn(ok(arrow2([-6.4, 1.5, 0], [-5.1, .5, 0], "#b98a4e", sw=16, tip=.3))))
+        self.points(t, [("never with the hand", "never with the hand", BAD), ("return to the commanded", "return to the command", GOOD), ("a sustained oscillation", "no sustained oscillation", GOOD)], .2, 1.0, 1.2, 42)
+
+    def p_att_3(self, t):
+        self.show([FadeIn(self.hinge((-3.4, .4), 0, 1.0, spin=False))], rt=.4)
+        t.at("clamp a small known mass", FadeIn(ok(Rectangle(width=.5, height=.36, color=WHITE, stroke_width=4, fill_color=KEY, fill_opacity=1).move_to([-2.1, .05, 0]))), FadeIn(ok(arrow2([-2.1, -.2, 0], [-2.1, -1.4, 0], KEY, sw=10, tip=.28))))
+        t.at("command zero degrees", FadeIn(T("command: 0 deg", 3.0, .8, 44)))
+        t.at("a constant torque", FadeIn(T("constant torque", 3.0, -.3, 44, KEY)))
+
+    def p_att_4(self, t):
+        self.show([FadeIn(T("constant torque", 0, 1.0, 50, KEY))], rt=.3)
+        t.at("without an integral", FadeIn(T("without an integral part?", 0, -.4, 50)))
+
+    def p_att_5(self, t):
+        self.top("proportional controller: remaining error")
+        self.eqs(t, [("two grams", r"\tau_d = 2\ \mathrm{g}\cdot g \cdot 4\ \mathrm{cm} = 7.8 \times 10^{-4}\ \mathrm{N\,m}"), ("four and a half degrees", r"\Delta\varphi = \frac{\tau_d}{k} = \frac{7.8 \times 10^{-4}}{0.01}\ \mathrm{rad} = 4.5^\circ", BAD)], 0, 1.0, 1.6, 56)
+
+    def p_att_6(self, t):
+        tau = .002 * 9.81 * .04
+        kr = 14 * J
+        d = -np.degrees(tau)                                                              # the model counts in degrees
+        x, a = att_loop(kr, .01 / kr, lambda s: 0., 3.0, dist=d)
+        x, b = att_loop(kr, .01 / kr, lambda s: 0., 3.0, dist=d, ki=90.)
+        assert abs(a[-1] + 4.5) < .1 and abs(b[-1]) < .1, (a[-1], b[-1])
+        P = self.plot((0, 3), (-7, 3), None, "roll (deg)", (x[::10], a[::10], BAD))
+        t.at("the error returns to zero", Create(self.curve(P, x[::10], b[::10], GOOD, 7)), FadeIn(T("with integral part", 4.1, 1.2, 36, GOOD)), FadeIn(T("without", 4.1, .4, 36, BAD)), rt=1.4)
+        t.at("the disturbance torque", FadeIn(T("integrator =", 4.1, -.6, 36)), FadeIn(T("disturbance torque", 4.1, -1.2, 36)))
+
+    def p_att_7(self, t):
+        self.top("the same effect")
+        self.spec(t, [("a battery that isn't centred", "drone in flight", "battery not centred", KEY), ("the solar pressure", "satellite", "solar pressure, offset of the CoM", SENSE)], -5.2, -1.2, 5.6, .9, 1.3, 44)
+        t.at("absorbs them", FadeIn(T("absorbed by the integral part", 0, -1.8, 42, GOOD)))
+
+    def p_att_8(self, t):
+        self.top("three tests")
+        self.spec(t, [("Attitude steps", "attitude steps", "dynamics", SENSE), ("a push shows", "push", "disturbance rejection", KEY), ("an offset mass shows", "offset mass", "integral action, error zero", GOOD)], -4.8, -.4, 5.0, 1.0, 1.15, 46)
+
+    # ============================================================ 6 - ball joint
+    def p_bal_1(self, t):
+        self.show([FadeIn(self.ballstand((-3.6, 0), 12, 1.0))], rt=.4)
+        self.points(t, [("five millimetres", "ball joint, 5 mm"), ("All three rotations", "three rotations free", GOOD), ("a mechanical limit", "limit of the tilt"), ("an air bearing", "satellites: air bearing", SENSE)], -.4, 1.4, 1.05, 42)
+
+    def pend(self, at, up=True, k=1.0):
+        """The pivot, the centre of mass and the weight, tilted by 20 degrees."""
+        o = pic(at)
+        d = 1.7 * k * np.array([np.sin(np.radians(20)), np.cos(np.radians(20)), 0]) * (1 if up else -1)
+        return ok(VGroup(DashedLine(o + 2.0 * k * UP, o + 2.0 * k * DOWN, color=GREY_D, stroke_width=4), Line(o, o + d, color=WHITE, stroke_width=10), Dot(o, radius=.17, color=GREY_B), Dot(o + d, radius=.22, color=KEY), arrow2(o + d, o + d + 1.0 * k * DOWN, BAD, sw=10, tip=.26)))
+
+    def p_bal_2(self, t):
+        self.show([FadeIn(self.title_("pivot and centre of mass"))], rt=.3)
+        t.at("the stand itself adds", FadeIn(self.pend((-3.4, -.8))), FadeIn(T("centre of mass", -.7, 1.0, 34, KEY)), FadeIn(T("pivot", -4.4, -.8, 34, GREY_A)))
+        t.at("with a lever arm", FadeIn(tex(r"\tau_g = m\,g\,d\,\sin\varphi", size=62, color=BAD).move_to([3.2, .2, 0])))
+
+    def p_bal_3(self, t):
+        self.show([FadeIn(self.pend((-3.2, -.6)))], rt=.3)
+        t.at("stabilise", FadeIn(T("stabilising or destabilising?", 2.8, .4, 38, KEY)))
+
+    def p_bal_4(self, t):
         self.show([], rt=.1)
-        t.at("a thin straw", FadeIn(ok(Line([-6, 1.3, 0], [.4, 1.3, 0], color=SENSE, stroke_width=8))), FadeIn(T("USB: a thin straw", 3.6, 1.3, 42, SENSE)))
-        t.at("a fire hose", FadeIn(ok(Line([-6, -.3, 0], [.4, -.3, 0], color=BAD, stroke_width=60))), FadeIn(T("battery: a fire hose", 3.6, -.3, 40, BAD)))
-        t.at("The battery doesn't", FadeIn(T("the battery does not switch off", 0, -2.1, 48, BAD)))
-
-    def p_wake_2(self, t):
-        self.show([FadeIn(self.board((3.2, .2), .9, on=("esc",)))], rt=.3)
-        t.at("the multimeter", FadeIn(self.meter((-4.2, .2), "∞")))
-        t.at("between the two contacts", FadeIn(self.cord((-4.5, -1.2), (2.5, -.75), BAD, .8)), FadeIn(self.cord((-3.9, -1.2), (3.9, -.75), GREY_B, 1.3)))
-        t.at("ten seconds", FadeIn(T("a hidden connection? 10 seconds", 0, 2.4, 44, KEY)))
-
-    def p_wake_3(self, t):
-        self.show([FadeIn(self.whoop_top((-4.2, .2), .8, props=False)), FadeIn(T("no propellers", -4.2, -2.2, 42, GOOD))], rt=.3)
-        t.at("thirty percent", FadeIn(ok(VGroup(Rectangle(width=1.4, height=3.8, color=WHITE, stroke_width=5).move_to([.6, .1, 0]), Rectangle(width=1.4, height=1.14, stroke_width=0, fill_color=GOOD, fill_opacity=1).move_to([.6, -1.8, 0], aligned_edge=DOWN), DashedLine([-.4, -.66, 0], [1.7, -.66, 0], color=BAD, stroke_width=8)))), FadeIn(T("limit: 30 %", 3.9, -.66, 44, BAD)))
-        t.at("a young dog", FadeIn(T("like a young dog", 4.2, 1.4, 40, KEY)), FadeIn(T("on the leash", 4.2, .8, 40, KEY)))
-
-    def p_wake_4(self, t):
-        self.show([], rt=.1)
-        t.at("kill switch", FadeIn(self.remote((-4.4, .3), .85, kill=True)), FadeIn(T("kill switch", -4.4, -1.6, 42, BAD)))
-        t.at("Turn off the remote", FadeIn(self.remote((0, .3), .85)), FadeIn(self.cross_((0, .3), 3.0)), FadeIn(T("no radio", 0, -1.6, 42, BAD)))
-        t.at("Tilt the drone", FadeIn(self.whoop((4.4, .3), .9, 55, props=False)), FadeIn(T("too much tilt", 4.4, -1.6, 42, BAD)))
-        t.at("Do they stop", FadeIn(T("each time: all four stop?", 0, -2.6, 46, KEY)))
-
-    def p_wake_5(self, t):
-        self.show([], rt=.1)
-        t.at("the attitude error", FadeIn(self.tag("attitude error?", (0, -1.2), KEY, 50)))
-
-    def p_wake_6(self, t):
-        m = self.whoop_top((-4.0, .1), .75, 0)
-        self.show([FadeIn(m)], rt=.3)
-        t.at("in the opposite direction", FadeIn(self.arrow_((-4.0, -1.0), (-4.0, -2.6), GOOD, 12)), FadeIn(T("wanted", -2.7, -2.2, 38, GOOD)))
-        t.at("one hundred and eighty", FadeIn(T("error 180°: nothing wrong", 2.6, 2.0, 40, SENSE)))
-        t.at("you use the tilt", FadeIn(ok(DashedLine([2.8, -2.4, 0], [2.8, 1.2, 0], color=GREY_B, stroke_width=6))), FadeIn(self.whoop((2.8, -.8), 1.0, 30)), FadeIn(ok(Line([2.8, -.8, 0], [2.8 + 1.8 * np.sin(np.radians(30)), -.8 + 1.8 * np.cos(np.radians(30)), 0], color=BAD, stroke_width=8))), FadeIn(T("tilt", 4.6, .9, 46, BAD)))
-
-    def p_wake_7(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Multimeter", "multimeter, no propellers, a limit", KEY), ("Then the kill switch", "kill switch, lost radio, tilt", BAD), ("at every session", "at every session", GOOD)], 0, 1.3, 1.4, 54)
-
-    # ============================================================ 2 - which one is number one
-    def p_signs_1(self, t):
-        self.show([FadeIn(self.whoop_top((-3.4, -.2), .95, props=False))], rt=.3)
-        t.at("The signs", FadeIn(T("+ or − ?", 3.0, .2, 84, KEY)))
-
-    def p_signs_2(self, t):
-        self.show([FadeIn(self.whoop_top((3.4, -.2), .95, props=False))], rt=.3)
-        t.at("Motor one, motor two", *[FadeIn(self.block(str(i + 1), (-5.0, 1.7 - 1.2 * i), SENSE, 1.2, .9, 44)) for i in range(4)])
-        t.at("there's a wire", FadeIn(self.cord((-4.3, 1.7), (1.6, -1.3), BAD, .3)), FadeIn(self.cord((-4.3, .5), (1.6, 1.0), SENSE, .3)), FadeIn(self.cord((-4.3, -.7), (1.8, 1.4), POWER, .5)), FadeIn(self.cord((-4.3, -1.9), (2.0, -1.6), GOOD, .5)))
-        t.at("nobody guarantees", FadeIn(T("which goes where?", 0, -2.7, 46, KEY)))
-
-    def p_signs_3(self, t):
-        m = self.whoop_top((-3.2, -.2), .95, on=(), lab=True)
-        self.show([FadeIn(m)], rt=.3)
-        t.at("one after the other", FadeIn(T("one after the other", 3.2, 1.8, 44)))
-        t.at("at the front right", FadeOut(m), FadeIn(self.whoop_top((-3.2, -.2), .95, on=(1,), lab=True)), FadeIn(T("motor 1: front right", 3.2, .6, 42, POWER)))
-        c = pic((-3.2 + .95 * 1.05, -.2 + .95 * 1.05))
-        t.at("counter clockwise", FadeIn(ok(Arc(.98, .2, 1.5 * PI, arc_center=c, color=GOOD, stroke_width=9).add_tip(tip_length=.25))), FadeIn(T("counter clockwise", 3.2, -.3, 42, GOOD)))
-        t.at("You check all four", FadeIn(T("check all four, write it down", 3.1, -2.6, 36, KEY)))
-
-    def p_signs_4(self, t):
-        self.show([], rt=.1)
-        a = self.motor((-3.4, -.3), 1.5)
-        t.at("a small piece of tape", FadeIn(a), FadeIn(ok(Rectangle(width=.9, height=.35, stroke_width=0, fill_color=KEY, fill_opacity=1).move_to([-2.4, .45, 0]))), FadeIn(T("a flag of tape", -3.4, -2.2, 42, KEY)))
-        t.at("a strip of paper", FadeIn(self.motor((3.4, -.3), 1.5)), FadeIn(ok(Line([5.6, 1.7, 0], [4.3, .2, 0], color="#f3f1e8", stroke_width=22))), FadeIn(T("a strip of paper", 3.4, -2.2, 42)))
-
-    def p_signs_5(self, t):
-        self.show([], rt=.1)
-        m = self.whoop((-2.6, .2), 1.4, 0, props=False)
-        t.at("take the drone in your hand", FadeIn(m), FadeIn(T("order: stay level", 3.6, 1.8, 42, KEY)), rt=.4)
-        t.at("tilt it to the right", self.go(m, lambda a: self.whoop((-2.6, .2), 1.4, 22 * a, props=False)), rt=1.2)
-        t.at("which motors have", FadeIn(T("which motors", 3.6, .3, 44)), FadeIn(T("speed up?", 3.6, -.4, 44)))
-
-    def p_signs_6(self, t):
-        self.show([FadeIn(self.whoop((-2.6, .2), 1.4, 22, props=False))], rt=.3)
-        t.at("that should go up", FadeIn(self.arrow_((-1.0, .1), (-1.0, 1.7), GOOD, 14)), FadeIn(T("faster", .2, 1.3, 44, GOOD)))
-        t.at("the other directions", FadeIn(T("pitch and yaw too", 3.8, .6, 42)))
-        t.at("what do I expect", FadeIn(T("first: what do I expect?", 0, -1.9, 48, KEY)))
-        t.at("only then", FadeIn(T("then tilt", 0, -2.7, 42, GREY_A)))
-
-    def p_signs_7(self, t):
-        self.show([], rt=.1)
-        t.at("were wrong", FadeIn(T("+   →   −", 0, -1.0, 80, BAD)))
-
-    def p_signs_8(self, t):
-        self.show([], rt=.1)
-        m = self.hinge((-3.2, .2), 0, 1.15)
-        t.at("The drone tilts a bit", FadeIn(m), FadeIn(ok(Rectangle(width=.5, height=.5, stroke_width=0, fill_color=GREY_B, fill_opacity=1).move_to([-1.0, -2.1, 0]))), rt=.3)
-        t.at("The more it tilts", self.swing(m, (-3.2, .2), lambda a: 42 * (np.exp(4 * a) - 1) / (np.exp(4) - 1), 1.15), FadeIn(T("more tilt, more push", 3.0, 1.6, 42, BAD)), rt=2.0)
-        t.at("against the stop", FadeIn(T("stand: against the stop", 3.0, .1, 42, GOOD)))
-        t.at("half a second", FadeIn(T("in the air: half a second", 3.0, -1.1, 42, BAD)))
-
-    def p_signs_9(self, t):
-        self.show([FadeIn(self.whoop_top((-3.6, .1), .85, on=(1, 2, 3)))], rt=.3)
-        t.at("the wrong propeller", FadeIn(ok(Circle(.95, color=BAD, stroke_width=9).move_to([-3.6 + .89, .1 - .89, 0]))), FadeIn(T("wrong shape here", 3.0, 1.6, 44, BAD)))
-        t.at("blows in the wrong", FadeIn(T("it blows upwards", 3.0, .6, 44, BAD)))
-        t.at("you look at each one", FadeIn(self.eye_((3.0, -.8), .8)), FadeIn(T("compare shape and direction", 0, -2.6, 44, KEY)))
-
-    def p_signs_10(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Number, direction", "number, direction, mixer: no propellers", SENSE), ("Say what you expect", "say what you expect, then look", KEY), ("the shape of each", "at the end: the shape of each propeller", GOOD)], 0, 1.3, 1.4, 48)
-
-    # ============================================================ 3 - a drone like a door
-    def p_door_1(self, t):
-        self.show([], rt=.1)
-        t.at("a small wooden block", FadeIn(self.block("wooden block", (-4.2, 1.8), "#c89b5a", 4.0, .9, 40)))
-        t.at("two tiny ball bearings", FadeIn(self.block("2 bearings", (0, 1.8), GREY_A, 3.4, .9, 40)))
-        t.at("a thin steel rod", FadeIn(self.block("steel rod", (4.0, 1.8), SENSE, 3.4, .9, 40)))
-        m = self.hinge((0, -.3), 0, 1.1)
-        t.at("goes through the drone", FadeIn(m), rt=.4)
-        t.at("roll to the left", self.swing(m, (0, -.3), lambda a: -25 * np.sin(1.5 * TAU * a), 1.1), rt=3.0)
-        t.at("Like a door", FadeIn(T("like a door", 4.4, -.3, 44, KEY)))
-
-    def p_door_2(self, t):
-        self.show([FadeIn(self.hinge((-3.6, .3), 0, 1.05))], rt=.3)
-        t.at("screwed or clamped", FadeIn(self.desk(-2.05, -6.2, -1.0)), FadeIn(ok(VGroup(*[Rectangle(width=.28, height=.7, stroke_width=0, fill_color=BAD, fill_opacity=1).move_to([x, -1.9, 0]) for x in (-4.75, -2.45)]))), FadeIn(T("fixed, not held", 2.8, 1.9, 46, GOOD)))
-        t.at("The glasses go on", FadeIn(self.eye_((2.8, .4), .9, WHITE, True)))
-        t.at("Nobody is near", FadeIn(self.palm((1.3, -1.5), .5)), FadeIn(self.cross_((1.3, -1.5), 2.0)), FadeIn(T("no hands here", 4.6, -1.0, 38, BAD)))
-
-    def p_door_3(self, t):
-        self.show([], rt=.1)
-        t.at("the inertia of a drone", FadeIn(tex(r"J = \ ?", size=110, color=KEY).move_to([0, -1.2, 0])))
-
-    def p_door_4(self, t):
-        self.show([], rt=.1)
-        t.at("how quickly it reacts", FadeIn(tex(r"J = \frac{\text{torque}}{\text{angular acceleration}}", size=68).move_to([0, 1.6, 0])))
-        t.at("something light", FadeIn(self.block("light: fast", (-3.3, -.1), GOOD, 4.4, 1.1, 46)))
-        t.at("something heavy", FadeIn(self.block("heavy: slow", (3.3, -.1), POWER, 4.4, 1.1, 46)))
-        t.at("your code has ordered", FadeIn(T("torque: from your code", -3.3, -1.7, 40, SENSE)))
-        t.at("the gyro measures it", FadeIn(T("reaction: from the gyro", 3.3, -1.7, 40, SENSE)))
-
-    def p_door_5(self, t):
-        g, P = self.chart((-6.0, -2.0), 8.0, 4.2, (0, 1), (0, 1.15), "time", "thrust")
-        x = np.linspace(0, 1, 200)
-        self.show([FadeIn(g), FadeIn(self.fake((4.9, 2.5))), FadeIn(ok(VMobject(color=GREY_B, stroke_width=7).set_points_as_corners([P(0, 0), P(.1, 0), P(.1, 1), P(1, 1)]))), FadeIn(T("ordered", 4.2, 1.6, 40, GREY_A))], rt=.3)
-        t.at("doesn't come at once", Create(self.curve(P, x, np.where(x > .1, 1 - np.exp(-(x - .1) / .17), 0), KEY, 8)), FadeIn(T("comes", 4.2, .7, 40, KEY)), rt=1.6)
-        t.at("the time constant", FadeIn(ok(DoubleArrow(P(.1, .63), P(.27, .63), buff=0, color=BAD, stroke_width=8, tip_length=.2))), FadeIn(ok(DashedLine(P(.27, .63), P(.27, 0), color=BAD, stroke_width=6))), FadeIn(T("time constant", 4.3, -.4, 40, BAD)))
-
-    def p_door_6(self, t):
-        g, P = self.chart((-6.0, -1.9), 7.6, 4.2, (0, .5), (-1.3, 1.6), "time")
-        self.show([FadeIn(g), FadeIn(self.fake((4.9, 2.5)))], rt=.3)
-        x = DP[0][::10]
-        t.at("a double push", Create(self.curve(P, x, DP[1][::10], GREY_B, 6)), FadeIn(T("push: right, left", 4.2, 1.5, 40, GREY_A)), rt=1.4)
-        t.at("a doublet", FadeIn(T("a doublet", 4.2, .6, 48, KEY)))
-        t.at("has moved a bit", Create(self.curve(P, x, DP[4][::10], KEY, 8)), FadeIn(T("angle: moved a bit", 4.3, -.5, 38, KEY)), rt=1.4)
-        t.at("standing still again", FadeIn(T("and still again", 4.3, -1.1, 38, KEY)))
-
-    def p_door_7(self, t):
-        self.show([], rt=.1)
-        t.at("a very soft controller", FadeIn(self.block("a soft controller", (0, 1.5), SENSE, 6.0, 1.2, 48)), FadeIn(T("it cannot run away between two pushes", 0, .3, 42)))
-        t.at("without the part that adds", FadeIn(self.block("the adding part", (0, -1.1), BAD, 6.0, 1.2, 48)), FadeIn(self.cross_((4.2, -1.1), 1.4)))
-        t.at("exactly what you want", FadeIn(T("it would hide what you want to see", 0, -2.4, 42, BAD)))
-
-    def p_door_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("only one axis", "one axis", WHITE), ("the inertia", "a double push shows the inertia", KEY), ("the delay of the motor", "and the delay of the motor", POWER), ("real numbers", "now your model has real numbers", GOOD)], 0, 1.7, 1.2, 50)
-
-    # ============================================================ 4 - the inner loop first
-    def p_inner_1(self, t):
-        self.show([], rt=.1)
-        t.at("a captain and a helmsman", FadeIn(self.block("captain", (-3.3, 1.2), POWER, 4.2, 1.3, 50)), FadeIn(self.block("helmsman", (3.3, 1.2), KEY, 4.2, 1.3, 50)), FadeIn(self.arrow_((-1.1, 1.2), (1.1, 1.2))))
-        t.at("turn with this rate", FadeIn(T("“turn with this rate”", 3.3, -.1, 42, KEY)))
-        t.at("the first one that you tune", FadeIn(T("tune the inner loop first", 0, -1.7, 52, GOOD)))
-
-    def p_inner_2(self, t):
-        self.show([FadeIn(self.floor(-1.8, -5.8, 6, GREY_B)), FadeIn(ok(DashedLine([-5.8, 1.5, 0], [6, 1.5, 0], color=GREY_B, stroke_width=6))), FadeIn(T("from the simulation", 0, 1.95, 38, GREY_A))], rt=.3)
-        h = [1.65]
-        for f in (1.28, 1.25, 1.1, 1.08):
-            h.append(h[-1] * f)
-        t.at("Take half of them", FadeIn(self.bar(-4.6, -1.8, h[0], GOOD, None, None, 1.4)), FadeIn(T("half", -4.6, -2.3, 42, GOOD)))
-        t.at("in small steps", *[FadeIn(self.bar(-2.3 + 2.3 * i, -1.8, q, KEY, None, None, 1.4)) for i, q in enumerate(h[1:3])])
-        t.at("twenty or thirty percent", FadeIn(T("+ 20 to 30 %", -1.1, -2.3, 40, KEY)))
-        t.at("by five or ten", *[FadeIn(self.bar(2.3 + 2.3 * i, -1.8, q, POWER, None, None, 1.4)) for i, q in enumerate(h[3:])], FadeIn(T("+ 5 to 10 %", 3.5, -2.3, 40, POWER)))
-
-    def p_inner_3(self, t):
-        self.show([], rt=.1)
-
-    def p_inner_4(self, t):
-        x = np.linspace(0, 1, 240)
-        g, P = self.chart((-6.2, -1.6), 5.4, 3.4, (0, 1), (0, 2))
-        h, Q = self.chart((.8, -1.6), 5.4, 3.4, (0, 1), (0, 2))
-        self.show([FadeIn(g), FadeIn(h), FadeIn(self.fake((0, 2.5)))], rt=.3)
-        t.at("the drone is lazy", Create(self.curve(P, x, 1 - np.exp(-2.2 * x), GOOD, 8)), FadeIn(T("too low: lazy", -3.5, -2.2, 44, GOOD)), rt=1.2)
-        t.at("it begins to swing", Create(self.curve(Q, x, 1 + .12 * np.exp(2.0 * x) * np.sin(50 * x) - np.exp(-14 * x), BAD, 7)), FadeIn(T("too high: it swings", 3.5, -2.2, 44, BAD)), rt=1.8)
-        t.at("from the harmless side", FadeIn(T("come from the harmless side", 0, -2.9, 40, KEY)))
-
-    def p_inner_5(self, t):
-        g, P = self.chart((-6.0, -.5), 6.6, 2.5, (0, .6), (-130, 130), None, "°/s")
-        c = lambda y: ok(VMobject(color=KEY, stroke_width=8).set_points_as_corners([P(a, b) for a, b in y]))  # noqa: E731
-        self.show([FadeIn(g)], rt=.3)
-        t.at("Turn to the right", Create(c([(0, 0), (.05, 0), (.05, 100), (.2, 100), (.2, 0)])), FadeIn(T("+100 °/s, 0.15 s", 3.9, 1.8, 42, KEY)), rt=.9)
-        t.at("the same to the left", Create(c([(.2, 0), (.2, -100), (.35, -100), (.35, 0), (.6, 0)])), FadeIn(T("−100 °/s, 0.15 s", 3.9, 1.0, 42, KEY)), rt=.9)
-        t.at("fifteen degrees", FadeIn(tex(r"100 \times 0.15 = 15^\circ", size=64, color=GOOD).move_to([3.6, -.1, 0])))
-        t.at("has enough room", FadeIn(T("enough room? tilt limit far enough?", 0, -1.7, 46, BAD)))
-
-    def p_inner_6(self, t):
-        x = np.linspace(0, .5, 200)
-        r, s = 100 * second_order(.55, 26, x), 100 * second_order(.7, 32, x)
-        g, P, a, b = self.two_lines(r, s, (0, .5), (0, 130), x, yname="°/s")
-        self.show([FadeIn(g), FadeIn(self.fake((4.9, 2.5)))], rt=.3)
-        t.at("How quickly does it", Create(b), FadeIn(T("drone", 4.2, 1.5, 44, KEY)), rt=1.4)
-        t.at("How far does it go", FadeIn(ok(Circle(.35, color=BAD, stroke_width=7).move_to(P(x[r.argmax()], r.max())))), FadeIn(T("overshoot", 4.2, -.6, 42, BAD)))
-        t.at("the curve from your simulation", Create(a), FadeIn(T("simulation", 4.2, .7, 44, SENSE)), rt=1.4)
-        t.at("Two lines in one", FadeIn(T("2 lines, 1 picture", 4.2, -1.6, 40)))
-
-    def p_inner_7(self, t):
-        self.show([], rt=.1)
-        x = np.linspace(-5, 5, 260)
-        y = -1.3 + .5 * np.sin(60 * x) * (.3 + .7 * np.random.default_rng(2).random(260))
-        t.at("Rough", Create(ok(VMobject(color=BAD, stroke_width=5).set_points_as_corners([[a, b, 0] for a, b in zip(x, y)]))), rt=1.0)
-
-    def p_inner_8(self, t):
-        self.show([], rt=.1)
-        t.at("You flip the switch", FadeIn(self.remote((-4.0, .8), .95, kill=True)), FadeIn(T("kill switch, one step back", 2.4, 1.6, 44, BAD)))
-        t.at("Your ears", FadeIn(T("you hear a fast swing before you see it", 0, -1.2, 44, SENSE)))
-        t.at("feel the motors", FadeIn(T("hot motors: they fought themselves", 0, -2.3, 44, POWER)))
-
-    def p_inner_9(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Begin with half", "begin with half", GOOD), ("go up in small steps", "small steps up", KEY), ("with the simulation", "compare with the simulation", SENSE), ("sounds rough", "rough sound: go back", BAD)], 0, 1.7, 1.2, 52)
-
-    # ============================================================ 5 - hold still
-    def p_hold_1(self, t):
-        self.show([], rt=.1)
-        t.at("you add the captain", FadeIn(self.block("captain: angle", (3.2, 1.9), POWER, 5.2, 1.0, 46)))
-        m = self.hinge((-3.2, .3), 0, 1.15)
-        t.at("but an angle", FadeIn(m), rt=.4)
-        d = T("10°", 3.2, .2, 70, KEY)
-        t.at("Lean ten degrees", self.swing(m, (-3.2, .3), lambda a: 10 * second_order(.7, 7, a), 1.15), FadeIn(d), rt=1.2)
-        e = T("20°", 3.2, .2, 70, KEY)
-        t.at("Then twenty", self.swing(m, (-3.2, .3), lambda a: 10 + 10 * second_order(.7, 7, a), 1.15), FadeOut(d), FadeIn(e), rt=1.0)
-        t.at("back to zero", self.swing(m, (-3.2, .3), lambda a: 20 - 20 * second_order(.7, 7, a), 1.15), FadeOut(e), FadeIn(T("0°", 3.2, .2, 70, GOOD)), rt=1.2)
-
-    def p_hold_2(self, t):
-        m = self.hinge((-2.4, .2), 0, 1.2)
-        self.show([FadeIn(m)], rt=.3)
-        s = self.stick((-6.4, 2.4), (-4.15, .75))
-        t.at("Take a wooden stick", FadeIn(s), FadeIn(T("a stick, never a finger", 3.4, 1.8, 42, BAD)))
-        t.at("push gently", self.swing(m, (-2.4, .2), lambda a: -9 * np.sin(PI * a), 1.2), rt=1.4)
-        t.at("comes back to its place", FadeOut(s), FadeIn(T("it comes back", 3.4, .6, 46, GOOD)))
-        t.at("far away from the propellers", FadeIn(T("from outside, far from the propellers", 0, -2.8, 40, KEY)))
-
-    def loaded(self, at, deg, k=1.2):
-        """The hinge with a coin on the right arm."""
-        q = np.radians(deg)
-        c = np.array([1.75 * np.cos(q) + .2 * np.sin(q), -1.75 * np.sin(q) + .2 * np.cos(q), 0]) * k
-        return ok(VGroup(self.hinge(at, deg, k), Circle(.24, color=WHITE, stroke_width=4, fill_color=KEY, fill_opacity=1).move_to(pic(at) + c)))
-
-    def p_hold_3(self, t):
-        self.show([FadeIn(self.hinge((-2.6, .2), 0, 1.2, False))], rt=.3)
-        t.at("clamp a small weight", FadeIn(T("motors off, then the coin", 3.6, 1.8, 38, BAD)))
-        t.at("A coin", FadeIn(Circle(.24, color=WHITE, stroke_width=4, fill_color=KEY, fill_opacity=1).move_to([-2.6 + 2.1, .2 + .24, 0])), FadeIn(T("a coin", 1.0, .75, 42, KEY)))
-        t.at("you order zero", FadeIn(T("order: 0°", 3.6, -.6, 56, GOOD)))
-
-    def p_hold_4(self, t):
-        self.show([], rt=.1)
-        t.at("the present error", FadeIn(self.loaded((0, -.6), 0, .8)))
-
-    def p_hold_5(self, t):
-        m = self.loaded((-3.0, .3), 0, 1.1)
-        self.show([FadeIn(m)], rt=.3)
-        t.at("hang a bit lower", self.go(m, lambda a: self.loaded((-3.0, .3), 8 * a, 1.1)), FadeIn(T("a small error stays", 3.2, 1.8, 42, BAD)), rt=1.0)
-        t.at("only from an error", FadeIn(T("no error, no torque", 3.2, .9, 42)))
-        t.at("The integral part", FadeIn(T("cure: the integral part", 3.2, -.3, 42, GOOD)))
-        t.at("until the error is gone", self.go(m, lambda a: self.loaded((-3.0, .3), 8 * (1 - a), 1.1)), rt=2.0)
-
-    def p_hold_6(self, t):
-        g, P = self.chart((-6.0, -2.0), 8.0, 4.0, (0, 4), (-10, 3), "s", "angle, °")
-        self.show([FadeIn(g), FadeIn(self.fake((4.9, 2.5)))], rt=.3)
-        t.at("It dips for a moment", Create(self.curve(P, TIME[::12], -CURE[::12], GOOD, 8)), FadeIn(T("with the coin:", 4.3, 1.4, 40, GOOD)), FadeIn(T("back to zero", 4.3, .8, 40, GOOD)), rt=2.4)
-        t.at("If it doesn't", Create(self.curve(P, TIME[::12], -SAG[::12], BAD, 8)), FadeIn(T("no integral part", 4.3, -.5, 38, BAD)), rt=1.2)
-        t.at("But there'll be a battery", FadeIn(T("in the air: the battery is the coin", 0, -2.8, 40, KEY)))
-
-    def p_hold_7(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Order angles", "order angles", POWER), ("with a stick", "disturb it with a stick", "#c89b5a"), ("a small weight", "hang a small weight on one side", KEY), ("exactly zero", "good: exactly zero, with the weight too", GOOD)], 0, 1.7, 1.2, 50)
-
-    # ============================================================ 6 - on the ball
-    def p_ball_1(self, t):
-        self.show([], rt=.1)
-        m = self.ballstand((-3.0, -.2), 0, 1.15)
-        t.at("a small ball", FadeIn(m), FadeIn(T("ball: 5 mm", 3.0, 1.8, 46, SENSE)), rt=.4)
-        t.at("roll, pitch, and turn", self.swing(m, (-3.0, -.2), lambda a: 14 * np.sin(1.5 * TAU * a), 1.15, "ballstand"), FadeIn(T("roll, pitch and yaw", 3.0, .6, 46, KEY)), rt=3.0)
-        t.at("cannot fly away", FadeIn(T("but it cannot fly away", 3.0, -.8, 42, GOOD)))
-
-    def p_ball_2(self, t):
-        m = self.ballstand((0, .0), 0, 1.2)
-        self.show([FadeIn(m)], rt=.3)
-        t.at("behaves a bit differently", FadeIn(T("a bit different", -4.2, 1.6, 44, KEY)))
-        t.at("It leans", self.swing(m, (0, .0), lambda a: 11 * a, 1.2, "ballstand"), rt=1.4)
-        t.at("somebody was pulling", FadeIn(self.arrow_((2.8, .9), (4.6, -.1), BAD, 14)), FadeIn(T("who is pulling?", 4.2, 1.6, 42, BAD)))
-
-    def p_ball_3(self, t):
-        self.show([], rt=.1)
-        t.at("a pencil", FadeIn(self.pencil_((-3.4, -2.6))))
-        t.at("a lamp", FadeIn(self.lamp_((3.4, -.3))))
-
-    def p_ball_4(self, t):
-        p, q = self.pencil_((-4.4, -1.4)), self.lamp_((-.6, 1.6))
-        self.show([FadeIn(p), FadeIn(q)], rt=.3)
-        t.at("gravity tips it over", self.go(p, lambda a: self.pencil_((-4.4, -1.4), 60 * a * a)), FadeIn(T("tips over", -3.9, -2.1, 42, BAD)), rt=1.4)
-        t.at("gravity brings it back", self.go(q, lambda a: self.lamp_((-.6, 1.6), 28 * np.cos(2 * TAU * a) * np.exp(-2 * a))), FadeIn(T("comes back", -.6, -2.1, 42, GOOD)), rt=2.0)
-        t.at("Your ball isn't", FadeIn(self.ballstand((4.0, .4), 6, .85)), FadeIn(T("gravity plays along", 4.0, -2.1, 40, KEY)))
-
-    def p_ball_5(self, t):
-        self.show([FadeIn(self.ballstand((-3.6, -.3), 20, 1.1))], rt=.3)
-        t.at("five millimetres", FadeIn(T("5 mm, 20°", 3.0, 2.0, 46)))
-        t.at("less than zero point", FadeIn(tex(r"m g h \sin 20^\circ < 0.001\ \mathrm{N\,m}", size=60, color=KEY).move_to([2.9, .9, 0])))
-        t.at("our drone is tiny", FadeIn(T("tiny, but so is the drone", 3.0, -.3, 40)))
-        t.at("you put it into", FadeIn(T("measure it, and put it", 3.0, -1.4, 40, GOOD)), FadeIn(T("into the simulation", 3.0, -2.0, 40, GOOD)))
-
-    def p_ball_6(self, t):
-        self.show([FadeIn(self.floor(-1.6, -6, 0.2, GREY_B)), FadeIn(ok(DashedLine([-6, 1.4, 0], [.2, 1.4, 0], color=BAD, stroke_width=8))), FadeIn(T("limit", -5.4, 1.85, 40, BAD))], rt=.3)
-        t.at("a large tilt, and a turn", FadeIn(self.block("large tilt + turn", (3.6, 1.7), KEY, 5.0, 1.1, 44)), *[FadeIn(self.bar(-5.2 + 1.5 * i, -1.6, q, SENSE, None, None, 1.0)) for i, q in enumerate((3.0, .9, 2.0, 1.8))])
-        t.at("The yaw goes first", FadeIn(T("give up yaw first", 3.6, .2, 46, POWER)))
-        t.at("look at the log", FadeIn(T("did it happen like that?", 3.6, -.9, 38)))
-        t.at("beyond its limit", FadeIn(T("no motor beyond its limit?", 0, -2.5, 44, BAD)))
-
-    def p_ball_7(self, t):
-        m = self.whoop_top((-3.0, -.1), .9)
-        self.show([FadeIn(m)], rt=.3)
-        t.at("almost exactly backwards", FadeIn(self.arrow_((-3.0, -1.2), (-2.6, -2.7), GOOD, 12)), FadeIn(T("almost backwards", 3.0, 1.8, 46, KEY)))
-        t.at("two ways to get there", FadeIn(T("left or right?", 3.0, .7, 46)))
-        t.at("take the short one", self.go(m, lambda a: self.whoop_top((-3.0, -.1), .9, 166 * a)), FadeIn(T("the short way", 3.0, -.5, 46, GOOD)), rt=2.0)
-        t.at("change its mind", FadeIn(T("without changing its mind", 3.0, -1.6, 38, BAD)))
-
-    def p_ball_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("all three axes are free", "three free axes", WHITE), ("a bit of gravity", "the stand adds gravity: measure it", KEY), ("cannot do everything", "test when the motors reach the limit", BAD)], 0, 1.3, 1.4, 52)
-
-    # ============================================================ 7 - when the two lines don't agree
-    def pair(self, x, real, sim, yr=(0, 1.35), names=True):
-        g, P, a, b = self.two_lines(real, sim, (0, x[-1]), yr, x)
-        self.show([FadeIn(g), FadeIn(self.fake((4.9, 2.5)))], rt=.3)
-        return P, a, b
-
-    def p_differ_1(self, t):
-        x = np.linspace(0, .6, 220)
-        P, a, b = self.pair(x, second_order(.45, 20, np.maximum(x - .02, 0)), second_order(.7, 26, x))
-        t.at("One from the drone", Create(b), FadeIn(T("drone", 4.3, 1.4, 44, KEY)), rt=1.2)
-        t.at("one from the simulation", Create(a), FadeIn(T("simulation", 4.3, .6, 44, SENSE)), rt=1.2)
-        t.at("learn the most", FadeIn(T("here you", 4.3, -.6, 42, GOOD)), FadeIn(T("learn the most", 4.3, -1.2, 42, GOOD)))
-
-    def p_differ_2(self, t):
-        self.show([FadeIn(T("compare for each step", 0, 2.1, 46, GREY_A))], rt=.3)
-        for w, s, x, c in (("how quickly it goes up", "rise", -4.2, SENSE), ("how far it goes beyond", "overshoot", 0, POWER), ("how long it takes", "settling", 4.2, GOOD)):
-            t.at(w, FadeIn(self.block(s, (x, .7), c, 3.7, 1.3, 48)), rt=.4)
-        t.at("twenty percent", FadeIn(T("more than 20 %: explain it", 0, -1.4, 54, BAD)))
-
-    def p_differ_3(self, t):
-        self.show([], rt=.1)
-        g, P = self.chart((-4.2, -2.9), 8.4, 2.6, (0, .6), (0, 1.2))
-        x = np.linspace(0, .6, 200)
-        t.at("later than the simulated", FadeIn(g), FadeIn(self.fake((5.2, -1.6))), FadeIn(self.curve(P, x, second_order(.9, 26, x), SENSE, 7)), FadeIn(self.curve(P, x, second_order(.9, 26, np.maximum(x - .06, 0)), KEY, 7)))
-
-    def p_differ_4(self, t):
-        self.show([FadeIn(T("something costs time", 0, 2.1, 50, KEY))], rt=.3)
-        self.rows(t, [("The motor might be slower", "a slower motor?", POWER), ("a delay in the loop", "a delay in the loop?", SENSE), ("the inertia is larger", "a larger inertia?", GOOD)], 0, 1.0, .95, 48)
-        t.at("one by one", FadeIn(T("test them one by one in the simulation", 0, -2.3, 44)))
-
-    def p_differ_5(self, t):
-        g, P = self.chart((-6.0, -2.0), 7.6, 3.8, (0, 3), (0, 1.2), "minutes", "voltage")
-        x = np.linspace(0, 3, 120)
-        self.show([FadeIn(g), FadeIn(self.fake((4.9, 2.5)))], rt=.3)
-        t.at("Look at the battery", FadeIn(self.cell((4.4, 1.0), .8, .4, BAD)))
-        t.at("its voltage goes down", Create(self.curve(P, x, 1.05 - .09 * x - .02 * np.exp(1.1 * x), BAD, 8)), rt=1.6)
-        t.at("less thrust", FadeIn(T("the same order,", 4.3, -.2, 38)), FadeIn(T("less thrust", 4.3, -.8, 38)))
-        t.at("into the log as well", FadeIn(T("log the voltage", 4.3, -1.9, 42, KEY)))
-
-    def p_differ_6(self, t):
-        self.show([], rt=.1)
-        t.at("you change the model", FadeIn(T("change the model, not the gains", 0, 2.1, 48, KEY)))
-        for w, s, x in (("the real inertia", "inertia", -4.2), ("the real motor", "motor", 0), ("the real delay", "delay", 4.2)):
-            t.at(w, FadeIn(self.block("real " + s, (x, .8), SENSE, 3.7, 1.1, 42)), rt=.4)
-        x = np.linspace(0, .6, 200)
-        g, P = self.chart((-3.0, -2.7), 6.0, 2.3, (0, .6), (0, 1.3))
-        t.at("lie close together", FadeIn(g), FadeIn(self.curve(P, x, second_order(.52, 21, x), SENSE, 7)), FadeIn(self.curve(P, x, second_order(.5, 20, x), KEY, 7)))
-        t.at("it has met reality", FadeIn(T("now you", 4.8, -1.2, 40, GOOD)), FadeIn(T("may trust it", 4.8, -1.8, 40, GOOD)))
-
-    def p_differ_7(self, t):
-        self.show([FadeIn(self.knob((-3.6, .2), .4, 1.7))], rt=.3)
-        t.at("until the lines fit", FadeIn(T("turned until it fits", 2.6, 1.4, 46, BAD)))
-        t.at("only painted", FadeIn(T("only painted to look right", 2.6, .2, 42, BAD)))
-        t.at("the paint comes off", FadeIn(T("next manoeuvre: the paint is off", 2.4, -1.3, 36, GREY_A)))
-
-    def p_differ_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("A difference isn't", "a difference is no failure", GOOD), ("Find the reason", "find the reason", KEY), ("put it into the model", "put it into the model", SENSE), ("compare again", "compare again", WHITE)], 0, 1.7, 1.2, 52)
-
-    # ============================================================ 8 - the first few seconds in the air
-    def p_string_1(self, t):
-        m = self.path_(3)
-        self.show([FadeIn(m)], rt=.3)
-        d = self.whoop((-2.8, .9), 1.0)
-        t.at("on a string", self.lit(m, 4), FadeIn(d), FadeIn(ok(Line([-2.8, .45, 0], [-2.8, -1.7, 0], color="#c89b5a", stroke_width=6))), rt=.8)
-        t.at("holds itself level", FadeIn(T("level: the drone", 2.8, 1.6, 44, GOOD)))
-        t.at("You give the thrust", FadeIn(T("thrust: your thumb", 2.8, .5, 44, KEY)))
-
-    def p_string_2(self, t):
-        self.show([FadeIn(self.floor(-1.6)), FadeIn(self.whoop((0, -.5), 1.4))], rt=.3)
-        t.at("nowhere to go", *[FadeIn(self.arrow_((s * 1.55, -.7), (s * 1.75, -1.45), SENSE, 9)) for s in (-1, 1)], *[FadeIn(self.arrow_((s * 1.9, -1.4), (s * 3.6, -1.3), SENSE, 9)) for s in (-1, 1)])
-        t.at("more lift than usual", FadeIn(self.arrow_((0, .5), (0, 1.8), GOOD, 14)), FadeIn(T("more lift", 1.7, 1.4, 44, GOOD)))
-        t.at("hard to calculate", FadeIn(T("near the floor: hard to calculate", 0, -2.4, 44, BAD)))
-
-    def p_string_3(self, t):
-        self.show([FadeIn(self.floor(-2.2)), FadeIn(ok(DashedLine([-6, .8, 0], [6, .8, 0], color=KEY, stroke_width=6))), FadeIn(T("half a metre", 4.6, 1.3, 42, KEY))], rt=.3)
-        t.at("It gave a strong push", FadeIn(self.ingenuity((-4.4, -1.2), .75)), FadeIn(self.arrow_((-2.5, -1.7), (-2.5, .2), GOOD, 14)))
-        m = self.whoop((.6, -1.8), 1.0)
-        t.at("Do the same", FadeIn(m), rt=.3)
-        t.at("Go up to half a metre", self.go(m, lambda a: self.whoop((.6, -1.8 + 2.6 * a), 1.0)), rt=1.0)
-        t.do(FadeIn(T("do not creep", 4.4, -.8, 44, BAD)), rt=.4)
-
-    def p_string_4(self, t):
-        m = self.whoop((-4.0, -1.2), .9)
-        self.show([FadeIn(m), FadeIn(ok(Rectangle(width=.5, height=3.0, stroke_width=0, fill_color=GREY_D, fill_opacity=1).move_to([5.6, -1.3, 0])))], rt=.3)
-        t.at("it slides slowly", self.go(m, lambda a: self.whoop((-4.0 + 6.5 * a, -1.2), .9)), rt=3.0)
-
-    def p_string_5(self, t):
-        self.show([FadeIn(self.floor(-2.0))], rt=.3)
-        t.at("holds the attitude", FadeIn(T("it knows the attitude, not the place", 0, 2.1, 44, KEY)))
-        m = self.whoop((-3.6, .1), 1.0, 1)
-        t.at("only one degree", FadeIn(m), FadeIn(T("1°", -3.6, 1.1, 46, BAD)), rt=.3)
-        t.at("almost eighty centimetres", self.go(m, lambda a: self.whoop((-3.6 + 4.6 * a * a, .1), 1.0, 1)), FadeIn(ok(DoubleArrow([-3.6, -1.2, 0], [1.0, -1.2, 0], buff=0, color=BAD, stroke_width=8, tip_length=.25))), FadeIn(T("3 s: almost 80 cm", 3.9, -1.2, 40, BAD)), rt=2.0)
-        t.at("with your thumbs", FadeIn(T("for now, you hold the position", 0, -2.6, 42, GOOD)))
-
-    def p_string_6(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Ten seconds are enough", "10 seconds are enough", KEY), ("Then you land", "land, turn it off", SENSE), ("read the diary", "read the diary", WHITE), ("If it was calm", "calm, and close to the order: good", GOOD)], 0, 1.7, 1.2, 50)
-
-    def p_string_7(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Leave the floor quickly", "leave the floor quickly", GOOD), ("hover for ten seconds", "hover 10 seconds, and land", KEY), ("It will drift", "it drifts: that is normal", SENSE)], 0, 1.3, 1.4, 54)
-
-    # ============================================================ 9 - what stays
+        t.at("It destabilises it", FadeIn(self.pend((-3.2, -.2), True, .85)), FadeIn(T("pivot below: unstable", -3.2, -2.5, 38, BAD)))
+        t.at("above the centre of mass", FadeIn(self.pend((3.2, .4), False, .85)), FadeIn(T("pivot above: optimistic", 3.2, -2.5, 38, KEY)))
+        t.at("neither effect", FadeIn(T("free flight: none", 0, 2.3, 38, GOOD)))
+
+    def p_bal_5(self, t):
+        self.top("50 g, 5 mm, 20 deg")
+        self.eqs(t, [("eight ten thousandths", r"\tau_g = m\,g\,d\,\sin\varphi = 8 \times 10^{-4}\ \mathrm{N\,m}", BAD), ("one tenth of a second", r"T = \sqrt{\frac{J}{m\,g\,d}} \approx 0.1\ \mathrm{s}", KEY)], 0, 1.1, 1.6, 58)
+        t.at("faster than that", FadeIn(T("the loops have to be faster", 0, -2.1, 42, GOOD)))
+
+    def p_bal_6(self, t):
+        self.top("gravity torque in the model")
+        self.points(t, [("measure the distance", "stand: distance measured"), ("add the torque", "stand: torque in the model", KEY), ("optimise the controller", "otherwise: a controller for the stand", BAD), ("for the flight", "flight: torque = 0", GOOD)], -4.8, 1.2, 1.05, 46)
+
+    def p_bal_7(self, t):
+        self.top("large tilt and yaw step at the same time")
+        self.points(t, [("exceeds the capability", "demand above the capability", BAD), ("yaw is reduced first", "yaw is reduced first", KEY), ("The log must show", "priority visible in the log", GOOD), ("may exceed its limits", "all commands within the limits", GOOD)], -4.8, 1.2, 1.05, 46)
+
+    def p_bal_8(self, t):
+        o = np.array([-3.2, -.2, 0])
+        self.show([FadeIn(self.whoop_top((-3.2, -.2), .8))], rt=.3)
+        t.at("one hundred and eighty", FadeIn(T("yaw command near 180 deg", 2.6, 1.4, 40)))
+        t.at("take the shorter path", FadeIn(ok(Arc(radius=2.1, start_angle=PI / 2, angle=-np.radians(172), arc_center=o, color=GOOD, stroke_width=9))), FadeIn(T("shorter path", 2.6, .4, 42, GOOD)))
+        t.at("must not switch", FadeIn(ok(DashedVMobject(Arc(radius=2.1, start_angle=PI / 2, angle=np.radians(186), arc_center=o, color=BAD, stroke_width=6)))), FadeIn(T("no switching", 2.6, -.5, 42, BAD)))
+        t.at("the sign logic", FadeIn(T("sign of the quaternion error", 2.6, -1.6, 38, KEY)))
+
+    def p_bal_9(self, t):
+        self.top("key points")
+        self.points(t, [("all axes are active", "all axes active"), ("adds a gravity torque", "gravity torque of the stand in the model"), ("Test the priority", "priority of the allocation, shortest path", GOOD)], -5.2, 1.0, 1.2, 44)
+
+    # ============================================================ 7 - comparison
+    def two(self, T_=.6, tm=.03, j=J, delay=0., gain=1.0):
+        x, y = rate_loop(14 * J, lambda s: 100., T_)
+        a, b = rate_loop(14 * J * gain, lambda s: 100., T_, tm=tm, j=j, delay=delay)
+        return (x[::6], y[::6], SENSE), (a[::6], b[::6], KEY)
+
+    def p_cmp_1(self, t):
+        P = self.plot((0, .6), (0, 160), "s", "rate (deg/s)")
+        s, m = self.two(tm=.042, delay=.005)
+        t.at("the measurement and the", Create(self.curve(P, *s, 7)), Create(self.curve(P, *m, 7)), FadeIn(T("simulation", 4.2, 1.2, 40, SENSE)), FadeIn(T("“measured”", 4.2, .4, 40, KEY)), rt=1.4)
+        t.at("the same gains", FadeIn(T("same command, gains", 4.0, -.8, 34)))
+
+    def p_cmp_2(self, t):
+        self.top("criterion")
+        self.points(t, [("The rise time", "rise time"), ("the overshoot", "overshoot"), ("the settling time", "settling time")], -5.0, 1.1, 1.05, 46, 4.4)
+        t.at("more than twenty percent", FadeIn(T("difference > 20 %:", 3.0, .7, 44, BAD)), FadeIn(T("explain it", 3.0, -.3, 48, KEY)))
+
+    def p_cmp_3(self, t):
+        s, m = self.two(gain=.62)
+        P = self.plot((0, .6), (0, 160), "s", "rate (deg/s)", s, m)
+        t.at("slower", FadeIn(T("“measured”: slower", 4.0, 1.2, 36, KEY)))
+        t.at("Which parameters", FadeIn(T("which parameter?", 4.1, .1, 40)))
+
+    def p_cmp_4(self, t):
+        x = np.linspace(0, .2, 200)
+        f = lambda tm, j, d: np.degrees(1e-3 / j * np.where(x > d, (x - d) - tm * (1 - np.exp(-np.maximum(x - d, 0) / tm)), 0.))
+        P = self.plot((0, .2), (0, 340), "s", "rate, constant torque", (x, f(TM, J, 0.), GREY_B))
+        t.at("A delay shifts", Create(self.curve(P, x, f(TM, J, .02), GOOD, 6)), FadeIn(T("delay: shift", 4.2, 1.3, 38, GOOD)), rt=.8)
+        t.at("A larger inertia", Create(self.curve(P, x, f(TM, 1.5 * J, 0.), BAD, 6)), FadeIn(T("inertia: slope", 4.2, .5, 38, BAD)), rt=.8)
+        t.at("A larger motor lag", Create(self.curve(P, x, f(2.4 * TM, J, 0.), POWER, 6)), FadeIn(T("motor lag: start", 4.2, -.3, 38, POWER)), rt=.8)
+
+    def p_cmp_5(self, t):
+        g, P = self.chart((-5.6, -1.9), 6.4, 4.0, (3.5, 4.2), (.5, 1.05), None, "thrust, relative")
+        x = np.linspace(3.5, 4.2, 40)
+        self.show([FadeIn(g), FadeIn(T("3.5 V", -5.5, -2.25, 32, GREY_B)), FadeIn(T("4.2 V", .7, -2.25, 32, GREY_B))], rt=.4)
+        t.at("the square of the voltage", Create(self.curve(P, x, (x / 4.2) ** 2, SENSE, 8)), FadeIn(tex(r"T \propto U^2", size=60, color=SENSE).move_to([4.0, 1.3, 0])), rt=1.0)
+        t.at("about thirty percent", FadeIn(Dot(P(3.5, (3.5 / 4.2) ** 2), radius=.16, color=BAD)), FadeIn(T("−30 %", 4.0, .1, 50, BAD)))
+        t.at("the voltage is part", FadeIn(T("log the voltage", 4.0, -1.1, 42, GOOD)))
+
+    def p_cmp_6(self, t):
+        self.top("validation")
+        self.flow(t, [("update the parameter", "update the model", KEY), ("repeat the comparison", "compare again", SENSE), ("use a manoeuvre", "new manoeuvre", POWER), ("the model is validated", "validated", GOOD)], .3, -6.2, 6.2, 1.6, .6, 38)
+
+    def p_cmp_7(self, t):
+        self.show([FadeIn(T("parameter without a physical reason", 0, 1.1, 46, BAD))], rt=.3)
+        t.at("a compensation", FadeIn(T("compensates an unknown error", 0, -.1, 44)))
+        t.at("with the next manoeuvre", FadeIn(T("fails with the next manoeuvre", 0, -1.1, 44, BAD)))
+
+    def p_cmp_8(self, t):
+        self.top("key points")
+        self.points(t, [("Explain every difference", "explain differences above 20 %"), ("correct the model", "correct the model, not the gain"), ("an independent manoeuvre", "validate with an independent manoeuvre", GOOD)], -5.0, 1.0, 1.2, 46)
+
+    # ============================================================ 8 - tethered hover
+    def p_tet_1(self, t):
+        self.show([FadeIn(self.floor(-2.4, -6.2, -.8)), FadeIn(self.tether((-3.5, .6)))], rt=.4)
+        self.points(t, [("keeps it level", "attitude: controller", GOOD), ("the thrust manually", "thrust: manual", KEY), ("A thin string", "tether limits the range", GOOD)], .2, 1.0, 1.2, 44)
+
+    def p_tet_2(self, t):
+        self.show([FadeIn(self.floor(-1.9, -6.2, -.8)), FadeIn(self.whoop((-3.5, -.7), 1.0))], rt=.4)
+        t.at("the airflow of the rotors", *[FadeIn(ok(CurvedArrow([-3.5 + s * 1.2, -.9, 0], [-3.5 + s * 2.5, -1.6, 0], angle=s * .9, color=SENSE, stroke_width=7, tip_length=.22))) for s in (-1, 1)])
+        self.points(t, [("difficult to model", "difficult to model", BAD), ("for several rotors", "in particular with several rotors"), ("helpful or disturbing", "helpful or disturbing")], -.2, .9, 1.15, 42)
+
+    def p_tet_3(self, t):
+        self.top("take-off sequence of the Mars helicopter")
+        self.flow(t, [("with a fixed thrust command", "fixed thrust, rates only", KEY), ("Do the same in principle", "clear of the ground", SENSE), ("half a metre", "hover at 0.5 m", GOOD)], .3, -6.0, 6.0, 1.6, .8, 40)
+
+    def p_tet_4(self, t):
+        self.show([FadeIn(self.floor(-2.4, -6.2, 6.2)), FadeIn(self.tether((-2.5, .3), sag=.2))], rt=.4)
+        t.at("moves slowly sideways", FadeIn(ok(arrow2([-1.2, .3, 0], [.4, .3, 0], BAD, sw=11, tip=.3))))
+        t.at("Is this an error", FadeIn(T("controller error?", 3.6, .3, 44, KEY)))
+
+    def p_tet_5(self, t):
+        self.top("tilt error of 1 deg")
+        self.eqs(t, [("seventeen hundredths", r"a = g\,\sin 1^\circ = 0.17\ \mathrm{m/s^2}"), ("almost eighty centimetres", r"s = \tfrac{1}{2}\,a\,t^2 = 0.77\ \mathrm{m}\quad (t = 3\ \mathrm{s})", BAD)], 0, 1.0, 1.4, 58)
+        t.at("The position loop follows", FadeIn(T("position loop: Module 10", 0, -1.9, 42, KEY)))
+
+    def p_tet_6(self, t):
+        self.top("procedure")
+        self.points(t, [("about ten seconds", "flights of about 10 s"), ("evaluate the log", "evaluate the log after each flight"), ("the commanded with the", "attitude: commanded, measured"), ("the hover thrust", "hover thrust: measured, calculated", GOOD)], -5.0, 1.2, 1.05, 44)
+
+    def p_tet_7(self, t):
+        self.top("key points")
+        self.points(t, [("without the stand", "attitude control without the stand"), ("Pass the ground effect", "pass the ground effect quickly"), ("expect a lateral drift", "expect a lateral drift", KEY)], -4.8, 1.0, 1.2, 46)
+
+    # ============================================================ 9 - summary
     def p_recap_1(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("with a multimeter", "multimeter, limit, no propellers", KEY), ("every number, and every sign", "every number, every sign", SENSE), ("each propeller", "each propeller, with your eyes", GOOD)], 0, 1.3, 1.4, 52)
+        self.top("results of the stages")
+        self.spec(t, [("The commissioning without", "without propellers", "supply, shutdown, polarity", GOOD), ("The hinge stand", "hinge stand", "inertia, motor lag", SENSE)], -5.2, -.4, 5.4, .9, 1.25, 46)
 
     def p_recap_2(self, t):
-        a = self.hinge((-3.6, .5), 0, .95)
-        self.show([FadeIn(a)], rt=.3)
-        t.at("tuned the inner loop", self.swing(a, (-3.6, .5), lambda q: 18 * np.sin(TAU * q), .95), FadeIn(T("inertia, motor, two loops", -3.4, -2.4, 40)), rt=2.0)
-        b = self.ballstand((3.6, .1), 0, .85)
-        t.at("And on the ball", FadeIn(b), FadeIn(T("all three axes", 3.6, -2.4, 42)), rt=.4)
-        t.do(self.swing(b, (3.6, .1), lambda q: 12 * np.sin(TAU * q), .85, "ballstand"), rt=1.8)
+        self.top("order of the control tests")
+        self.flow(t, [("The rate loop is tuned", "rate loop", SENSE), ("the attitude loop is closed", "attitude loop", KEY), ("the offset mass", "integral part", POWER), ("The ball joint adds", "ball joint", GOOD)], .3, -6.2, 6.2, 1.6, .6, 40)
 
     def p_recap_3(self, t):
-        x = np.linspace(0, .6, 200)
-        g, P = self.chart((-6.0, -1.6), 5.6, 3.4, (0, .6), (0, 1.35))
-        self.show([FadeIn(g), FadeIn(self.curve(P, x, second_order(.52, 21, x), SENSE, 7)), FadeIn(self.curve(P, x, second_order(.5, 20, x), KEY, 7)), FadeIn(self.fake((-2.0, 2.5)))], rt=.3)
-        t.at("with their helicopter", FadeIn(ok(Line([1.0, -1.6, 0], [6.4, -1.6, 0], color=MARS_, stroke_width=16))), FadeIn(self.ingenuity((3.8, -.6), .9)))
-        t.at("flew on Mars", FadeIn(T("it flew on Mars", 3.8, 1.6, 46, GOOD)))
+        self.show([FadeIn(T("updated model", 0, 1.0, 54, KEY))], rt=.3)
+        t.at("It predicts", FadeIn(T("predicts tests that have not been done", 0, -.4, 44, GOOD)))
 
     def p_recap_4(self, t):
-        self.show([FadeIn(T("your turn: lab, Module 7", 0, 2.2, 50, KEY))], rt=.3)
-        self.steps(t, [("three to five sessions", "3 to 5 sessions of 2 to 3 hours"), ("late at night", "not late at night, not alone"), ("a short report", "a short report"), ("your ticket", "then: the first hover on the string")], -5.0, 1.1, 1.05, 46)
+        self.top("lab in Module 7")
+        self.points(t, [("three to five sessions", "3 to 5 sessions of 2 to 3 h"), ("the parameters before", "parameters before and after"), ("the list of open issues", "list of open issues", GOOD)], -4.4, 1.0, 1.2, 46)
 
     def p_recap_5(self, t):
-        self.show([FadeIn(T("next: the last metre", 0, 2.1, 54, KEY)), FadeIn(self.floor(-2.4))], rt=.3)
-        m = self.whoop((0, -2.0), 1.0, 0, eye=True)
-        t.at("an eye for the height", FadeIn(m), rt=.4)
-        t.at("leave the ground", self.go(m, lambda a: self.whoop((0, -2.0 + 2.6 * smooth(a)), 1.0, 0, eye=True)), rt=1.6)
-        t.at("come down on a path", self.go(m, lambda a: self.whoop((0, .6 - 2.6 * smooth(a)), 1.0, 0, eye=True)), rt=2.4)
+        self.top("next video: altitude control and landing")
+        self.points(t, [("controls its altitude", "altitude control"), ("a landing trajectory", "landing trajectory, computed on board")], -5.0, .8, 1.3, 46)

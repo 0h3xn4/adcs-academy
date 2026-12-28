@@ -1,249 +1,252 @@
-# h01.L7 On the hinge
+# h01.L7 Attitude control on a test stand
 
-## open | A helicopter that couldn't fly away
+## open | Scope of the lab
 
-[open.1 | normal | Grip et al. 2018, p. 1 and §VIII, p. 14]
-In California, there's a steel chamber, twenty five feet wide. Engineers pumped almost all the air out of it, to make it feel like Mars. And inside, they tested a small helicopter that should fly on another planet one day.
+[open.1 | normal | labs, Module 7, "Goal"]
+This video accompanies the drone lab in Module seven. For the first time, your estimator and your controller act on a real plant in a closed loop. The vehicle doesn't fly yet. First, it's mounted on a hinge with one degree of freedom, and then on a ball joint with three.
 
-[open.2 | normal | Grip et al. 2018, §VIII, p. 14]
-But before they let it fly, they didn't let it fly. They bolted it onto a sensor that measures forces. Then they put it on a joint, so that it could roll and pitch, but nothing else. And they shook it with small commands, and wrote down how it answered.
+[open.2 | normal | Grip et al. 2018, p. 1 and §VIII, p. 14]
+Tests on a restrained vehicle are standard practice. The engineers of the Mars helicopter Ingenuity mounted their vehicle on a force and torque sensor, and then on a gimbal that left roll and pitch free. The tests took place in a vacuum chamber at the density of the Martian atmosphere, and the vehicle was excited with defined commands.
 
-[open.3 | question | -]
-They had a mathematical model of the helicopter. They had calculated everything. So why did they need all of that?
+[open.3 | normal | Grip et al. 2017, §8.1.2]
+The result justified the effort. One of the measured rotor coefficients was about two and a half times larger than the value of the model. A controller that is designed with the wrong coefficient may have less stability margin than the analysis claims. On the stand, this is a finding. In flight, it can be a loss.
 
-[open.4 | normal | Grip et al. 2017, §8.1.2]
-Because the machine doesn't read the paper. In these tests, one effect of the wind was about two and a half times stronger than the model had said. With the hardware in front of you, you can measure such a thing, and repair the model. And you find it on the stand, and not in the air.
+[open.4 | normal | labs, Module 7, "Goal" | pause]
+The video follows the same logic. It covers the commissioning without propellers, the verification of the signs, the identification of the plant, the tuning of the rate loop and the attitude loop, the ball joint, the comparison with the simulation, and the first hover on a tether.
 
-[open.5 | normal | labs, Module 7, "Goal" | pause]
-Today, we do the same. This is the fifth drone lab, and it belongs to Module seven. For the first time, your own controller moves something real. First on a hinge, where the drone can only roll. And then on a small ball, where it can turn in all directions.
+[open.5 | normal | hardware guide, "Rules and safety"]
+From this lab on, the propellers are mounted during some of the tests. The safety concept of the second video is a precondition. If you haven't watched it, please do so before you continue.
 
-[open.6 | normal | hardware guide, "Rules and safety" | pause]
-And for the first time, there are propellers on it. So if you haven't seen the second video, the one about safety, please stop here, and watch it first. I mean it. This lab begins with the rules, and not with the fun.
+[open.6 | key | labs, Module 7, "Acceptance criteria"]
+After this video, you can commission the drive system in a safe sequence. You can identify the inertia and the motor lag from a step response. You can tune a cascaded controller in a defined order. And you can use a deviation from the simulation to improve the model.
 
-[open.7 | key | labs, Module 7, "Acceptance criteria"]
-By the end, you'll know how to wake up the motors safely, and how to check every sign. You'll know how to tune two loops on a stand, step by step. And you'll know what to do when the real drone doesn't agree with your simulation.
+## com | Commissioning without propellers
 
-## wake | The first time with a battery
+[com.1 | normal | -]
+Until now, the board was supplied over U S B, where the current is limited. A lithium battery delivers many times more, without any limitation. A short circuit that was harmless at the computer destroys the board now, and it can start a fire.
 
-[wake.1 | normal | -]
-Until now, the drone has lived on a U S B cable. That's a thin straw. Now it gets a battery, and that's a fire hose. If two contacts touch by mistake, the cable just switches off. The battery doesn't.
+[com.2 | normal | labs, Module 7, "Safety rules"]
+So before the first connection of the battery, measure the resistance between the two battery pads with a multimeter. A solder bridge is sufficient to cause a short circuit. This measurement takes a few seconds, and it's done after every change of the wiring.
 
-[wake.2 | normal | labs, Module 7, "Safety rules"]
-So before you plug in a battery for the very first time, you take the multimeter. You measure between the two contacts where the battery will go. Is there a connection between them that shouldn't be there? A tiny drop of solder is enough. This test takes ten seconds.
+[com.3 | normal | labs, Module 7, "Safety rules"; Betaflight docs, "Motors Tab"]
+The first tests with battery power are done without propellers. In addition, the firmware limits the motor commands, for example to thirty percent. This limit is independent of the controller, so an error in the control law can't exceed it.
 
-[wake.3 | normal | labs, Module 7, "Safety rules"; Betaflight docs, "Motors Tab"]
-The propellers are off, of course. And in your code, there's a limit for the motors. For example, thirty percent, and not more. Whatever your controller wants, it doesn't get more than that. A new controller has the manners of a young dog. You don't take it off the leash on the first day.
+[com.4 | normal | labs, Module 7, "Safety rules"]
+Then every function that stops the motors is tested, one by one. The kill switch on the remote control. The loss of the radio link, by switching the remote control off. And the tilt limit, by tilting the vehicle by hand. This sequence is repeated and logged in every session.
 
-[wake.4 | normal | labs, Module 7, "Safety rules"]
-Then comes the ritual that you know. You arm, the motors turn, you flip the kill switch, and all four stop. And today, there's more to test. Turn off the remote control. Do the motors stop? Tilt the drone in your hand, beyond the limit that you've chosen. Do they stop?
+[com.5 | question | labs, Module 7, "Safety rules"]
+For the last function, a quantity has to be selected that triggers the shutdown. Is the total attitude error suitable?
 
-[wake.5 | question | labs, Module 7, "Safety rules"]
-Here's a small trap. For this last test, you need a number that says, now it's too much. Would you take the attitude error? So the difference between where the drone is, and where it should be?
+[com.6 | normal | labs, Module 7, "Safety rules"]
+No, because it also contains the yaw error. After a command to turn by one hundred and eighty degrees, the error is large, although the vehicle is level and safe. The hazard is the tilt, the angle between the thrust axis and the vertical. A shutdown criterion has to measure the hazard, and not the control error.
 
-[wake.6 | normal | labs, Module 7, "Safety rules"]
-Better not. Imagine that you tell the drone to look in the opposite direction. The error is one hundred and eighty degrees, and nothing is wrong. The drone is level, it's calm, and it only has to turn. So you use the tilt, the angle between the drone and the vertical. That's what decides if it falls.
+[com.7 | key | labs, Module 7, "Safety rules"]
+Check for a short circuit, remove the propellers, and limit the motor commands. Then verify the kill switch, the link loss and the tilt limit, in every session.
 
-[wake.7 | key | labs, Module 7, "Safety rules"]
-Multimeter, propellers off, a limit for the motors. Then the kill switch, the lost radio, and the tilt. And you do that at every session, not only at the first one.
+## pol | Motor numbering and polarity
 
-## signs | Which one is number one?
+[pol.1 | normal | labs, Module 7, "Stage 0"]
+The next step is the verification of the signs. The allocation computes four motor commands from the thrust and three torque commands. It assumes a certain numbering of the motors, a position for each number, and a direction of rotation.
 
-[signs.1 | normal | labs, Module 7, "Stage 0"]
-Now the motors turn, without propellers. And it's time for the most boring and most important part of this lab. The signs.
+[pol.2 | normal | labs, Module 7, "Stage 0"]
+Between this model and the hardware are the pin assignment, the wiring and the assembly. So each motor is started individually, at a low command. You verify that the correct motor turns, and that its direction is the one in the model. In the course, motor one is at the front right and turns counter clockwise.
 
-[signs.2 | normal | -]
-Your code thinks in numbers. Motor one, motor two, motor three, motor four. But the drone has corners. Front right, back left. Somewhere between the code and the corner, there's a wire. And nobody guarantees that wire number one goes to corner number one.
+[pol.3 | normal | labs, Module 7, "Stage 0"]
+Then the complete chain is tested, from the sensor to the actuator. The controller holds a level attitude, and you tilt the vehicle by hand, for example to the right. The motors on the lower side must accelerate. The same test is done for pitch and for yaw.
 
-[signs.3 | normal | labs, Module 7, "Stage 0"]
-So you start them one after the other, very slowly. You say, one, and you look which one turns. Then you look at the direction. In our course, motor one is at the front right, and it turns counter clockwise. You check all four, and you write it down.
+[pol.4 | normal | -]
+Write down the expected reaction before each test, as in the third video. In a satellite project, this is the polarity test of the attitude control system. It's performed end to end, because an even number of sign errors in the chain cancels, and a test of single components doesn't show whether the remaining number is even or odd.
 
-[signs.4 | normal | -]
-How do you see the direction of something so fast? You stick a small piece of tape on it, like a flag. Or you hold a strip of paper against it, very lightly, and you see to which side it's pulled.
+[pol.5 | question | -]
+What's the consequence of a single wrong sign that remains undetected?
 
-[signs.5 | normal | labs, Module 7, "Stage 0"]
-Then comes the mixer, the matrix from the lecture. You take the drone in your hand, and you tell it, stay level. Then you tilt it to the right with your hand. The right side is now too low, so which motors have to speed up?
+[pol.6 | normal | -]
+The negative feedback becomes a positive one. A small tilt produces a torque that increases the tilt, and the motion diverges exponentially. On the stand, the vehicle hits the mechanical stop. In free flight, the time constant is a fraction of a second, so a pilot can't react in time.
 
-[signs.6 | normal | labs, Module 7, "Stage 0"]
-The ones on the side that should go up. You can hear it, and you can see it in the log. And then you do the same for the other directions, and for the yaw. Each time, you ask yourself first, what do I expect? And only then do you tilt it.
+[pol.7 | normal | labs, Module 7, "Stage 0"]
+One error can't be found without propellers. If a propeller of the wrong type is mounted, the motor turns in the correct direction, but the thrust points the wrong way. So before the first run, inspect each propeller, and compare its type with the direction of rotation. Document how each sign was verified.
 
-[signs.7 | question | -]
-What would happen, if one of these signs were wrong, and you hadn't noticed it?
+[pol.8 | key | labs, Module 7, "Stage 0"]
+Verify the numbering, the direction of rotation and the polarity of the complete chain, without propellers and with a prediction. Then inspect the type of each propeller.
 
-[signs.8 | normal | -]
-You know the story of the rocket whose sensors were mounted upside down. The drone tilts a bit to the right, and the controller pushes it even more to the right. The more it tilts, the harder it pushes. On the stand, it slams against the stop. In the air, you'd have half a second.
+## idn | Identification on the hinge stand
 
-[signs.9 | normal | labs, Module 7, "Stage 0"]
-And one mistake is still invisible. All the motors turn in the right direction, and all the signs are right. But you've put the wrong propeller on one of them. Then it blows in the wrong direction. No test without propellers can show you that. So before the first run, you look at each one, and you compare its shape with the direction.
+[idn.1 | normal | hardware guide, "Test stands before free flight"]
+The first stand is a hinge. A steel rod with a diameter of three millimetres passes through the frame along the longitudinal axis, and it runs in two small ball bearings. Only roll is free. All other motions, including the translation, are blocked.
 
-[signs.10 | key | labs, Module 7, "Stage 0"]
-Number, direction, and mixer, all without propellers. Say what you expect, and then look. And at the end, the shape of each propeller, with your eyes.
+[idn.2 | normal | labs, Module 7, "Safety rules"]
+The stand is screwed or clamped to a heavy base. Now the propellers are mounted. Wear eye protection, and keep everybody out of the plane of the propellers and out of their reach.
 
-## door | A drone like a door
+[idn.3 | normal | m07.L5]
+The plant is simple. The torque command passes the motor lag, which is modelled as a first order system. Then the torque accelerates the inertia, and the integral gives the roll rate. So the model has two parameters, the inertia and the time constant of the motor.
 
-[door.1 | normal | hardware guide, "Test stands before free flight"]
-Now the stand. You need a small wooden block, two tiny ball bearings, and a thin steel rod. The rod goes through the drone, from the front to the back. So the drone can roll to the left and to the right. Nothing else. Like a door that lies on its side.
+[idn.4 | normal | labs, Module 7, "Stage 1"]
+Both follow from the same experiment. You apply a known torque, and you record the rate. After the motor has reached its new speed, the slope of the rate is the torque, divided by the inertia. The delay at the beginning contains the time constant.
 
-[door.2 | normal | labs, Module 7, "Safety rules"]
-The block is screwed or clamped to something heavy. Really fixed, not just held. And now the propellers go on. The glasses go on. Nobody is near the propellers, not even your hand.
+[idn.5 | normal | labs, Module 7, "Stage 1"]
+A single step moves the vehicle against the stop. The usual excitation is therefore a doublet, a positive pulse followed by a negative one of the same duration. At the end, the rate returns to zero, and the angle has changed by a limited amount.
 
-[door.3 | question | -]
-Before you control anything, you want to know what you have there. How could you weigh the inertia of a drone, so the thing that resists the turning?
+[idn.6 | normal | -]
+The amplitude can be calculated in advance. Take an inertia of three times ten to the minus five kilogram square metres as an example, a torque of one thousandth of a newton metre, and pulses of one tenth of a second. Without the motor lag, the maximum rate is one hundred and ninety degrees per second, and the final angle is nineteen degrees. So check the travel of the stand before the test.
 
-[door.4 | normal | labs, Module 7, "Stage 1"]
-You push it, and you see how quickly it reacts. You remember it from Module two. A given torque gives a fast turn to something light, and a slow one to something heavy. You know the torque, because your code has ordered it. You see the reaction, because the gyro measures it. So you can calculate what's in between.
+[idn.7 | normal | labs, Module 7, "Stage 1"]
+During the test, a rate loop with a low proportional gain remains active. It prevents a slow drift against the stop. The integral part is switched off, because it would counteract the excitation. The identification uses the actual motor commands from the log, so the weak feedback doesn't falsify the result.
 
-[door.5 | normal | labs, Module 7, "Stage 1"]
-And in the same picture, you see something else. The reaction doesn't come at once. The motor needs a moment before it's faster. This moment is called the time constant of the motor, and you read it from the same curve. You know from the lecture that it decides how fast your innermost loop can be.
+[idn.8 | question | -]
+Which value should be used in the design, if the identified inertia differs from the calculated one?
 
-[door.6 | normal | labs, Module 7, "Stage 1"]
-There's a practical problem. If you give it a push, the drone turns, and it hits the stop. So you give it a double push. A short one to the right, and at once the same one to the left. The engineers call that a doublet. At the end, the drone has moved a bit, but it's standing still again.
+[idn.9 | normal | -]
+First check whether the difference is plausible. The rod adds inertia, and if the axis of the hinge doesn't pass through the centre of mass, the parallel axis theorem gives an additional term, and gravity acts as a spring. Correct for these effects. Then the measured value has priority, because it contains the real mass distribution.
 
-[door.7 | normal | labs, Module 7, "Stage 1"]
-And you do that with a very soft controller running, so that it cannot run away between two pushes. But without the part that adds up errors. That part would work against you, because it tries to remove exactly what you want to see.
+[idn.10 | key | labs, Module 7, "Stage 1"]
+A doublet with a known torque identifies the inertia and the motor lag in one experiment. The amplitude is limited by the travel of the stand, and the effects of the stand are corrected.
 
-[door.8 | key | labs, Module 7, "Stage 1"]
-On the hinge, there's only one axis. A double push shows you two things at once, the inertia, and the delay of the motor. Now your model has real numbers.
+## rat | Rate loop
 
-## inner | The inner loop first
+[rat.1 | normal | m07.L5]
+The controller is a cascade. The inner loop controls the angular rate, and the outer loop gives it a rate command that is proportional to the attitude error. The inner loop is tuned first, because the outer loop relies on it.
 
-[inner.1 | normal | m07.L5]
-Now the control. In the lecture, there was a captain and a helmsman. The helmsman is the inner loop. It gets an order, turn with this rate. And it's always the first one that you tune.
+[rat.2 | normal | labs, Module 7, "Stage 1"; PX4 Guide, "Multicopter PID Tuning Guide"]
+Begin with half of the designed gain, and increase it in small steps. The guide of the P X four autopilot recommends steps of twenty to thirty percent, and five to ten percent for the final adjustment.
 
-[inner.2 | normal | labs, Module 7, "Stage 1"; PX4 Guide, "Multicopter PID Tuning Guide"]
-You have your numbers from the simulation. Take half of them. That's the beginning. And then you go up, in small steps. The manual of P X four says it in the same way. Start low, go up by twenty or thirty percent, and near the end only by five or ten.
+[rat.3 | question | -]
+The gains come from an analysis with margins. Why not start with the full value?
 
-[inner.3 | question | -]
-Why don't you start with the full numbers? You've calculated them, after all.
+[rat.4 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
+Because the consequences are asymmetric. A gain that is too low gives a slow response. A gain that is too high gives an oscillation that grows, and it can damage the vehicle. The analysis is valid for the model, and the purpose of this test is to find out whether the model is valid.
 
-[inner.4 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
-Because the two mistakes aren't equally bad. If the gain is too low, the drone is lazy. That's boring, but harmless. If it's too high, it begins to swing, quickly, and more and more. So you come from the harmless side.
+[rat.5 | normal | -]
+The limit comes from the phase. Assume a motor lag of thirty milliseconds. At a crossover frequency of twenty radians per second, it costs thirty one degrees of phase margin. An additional delay of five milliseconds in the filter and the software costs almost six degrees more. Both increase with the crossover frequency.
 
-[inner.5 | normal | labs, Module 7, "Stage 1"]
-At each step, you give it a short order. Turn to the right with one hundred degrees per second, for a bit more than a tenth of a second. Then the same to the left. That's fifteen degrees in each direction. Before you do that, you check that the stand has enough room for it, and that your tilt limit doesn't cut it off.
+[rat.6 | normal | labs, Module 7, "Stage 1"]
+At each step, record the response to a rate doublet. For example, one hundred degrees per second in each direction, for at most fifteen hundredths of a second. The angle is then at most fifteen degrees. Verify that the stand allows this travel, and that the tilt limit isn't triggered.
 
-[inner.6 | normal | labs, Module 7, "Stage 1" and "Data analysis"]
-Then you look at the curve. How quickly does it get there? How far does it go beyond? And now you do what makes this lab special. You put the curve from your simulation on top of it, with the same gains, and the same order. Two lines in one picture.
+[rat.7 | normal | labs, Module 7, "Stage 1" and "Data analysis"]
+Compare the rise time and the overshoot with the simulation, using the same gain and the same command. As long as both agree, the next step is predictable. If they diverge at a certain gain, stop there. You've found the limit of the model, and not only of the controller.
 
-[inner.7 | question | -]
-You raise the gain once more, and suddenly the motors sound different. Rough, like a cat that doesn't want to be touched. What do you do?
+[rat.8 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
+Two observations indicate that the gain is too high, before the log shows it clearly. A rough sound of the motors, and motors that are hot after a short run. Both are caused by fast oscillations of the motor commands, usually from amplified measurement noise. Stop the motors and reduce the gain.
 
-[inner.8 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
-You flip the switch, and you go back by one step. Your ears are a good instrument here. A fast swing that you cannot see yet, you can already hear. And feel the motors afterwards. If they're hot after a short run, they've worked against themselves the whole time.
+[rat.9 | key | labs, Module 7, "Stage 1"]
+Tune the inner loop first. Start at half of the design gain, increase it in small steps, and compare each step with the simulation. The motor lag and the delays limit the achievable bandwidth.
 
-[inner.9 | key | labs, Module 7, "Stage 1"]
-Begin with half of your gains, and go up in small steps. Compare each step with the simulation. And when it sounds rough, go back.
+## att | Attitude loop and disturbances
 
-## hold | Hold still
+[att.1 | normal | labs, Module 7, "Stage 1"]
+Now the outer loop is closed. The command is an attitude, with steps of ten and twenty degrees in both directions. Again, the rise time, the overshoot and the settling time are compared with the simulation.
 
-[hold.1 | normal | labs, Module 7, "Stage 1"]
-The helmsman is good. Now you add the captain, the outer loop. From now on, you don't order a rate any more, but an angle. Lean ten degrees to the right, and stay there. Then twenty. Then back to zero.
+[att.2 | normal | labs, Module 7, "Stage 1"]
+The second test is the rejection of a disturbance. Push the frame with a wooden stick, from outside the plane of the propellers, and never with the hand. The vehicle has to return to the commanded attitude without a sustained oscillation.
 
-[hold.2 | normal | labs, Module 7, "Stage 1"]
-And then you disturb it. Take a wooden stick, and push gently against an arm of the drone. It should push back, and when you let go, it comes back to its place. You use a stick, and never your finger. It has to come from outside, far away from the propellers.
+[att.3 | normal | labs, Module 7, "Stage 1"]
+The third test is a constant disturbance. With the motors disarmed, clamp a small known mass to one arm. Then arm, and command zero degrees. The mass produces a constant torque about the roll axis.
 
-[hold.3 | normal | labs, Module 7, "Stage 1"]
-There's one more test, and it's the nicest one. Turn off the motors, and clamp a small weight to one arm. A coin, or a screw. Now one side is heavier. Then you start again, and you order zero degrees.
+[att.4 | question | -]
+How does a controller without an integral part respond to this torque?
 
-[hold.4 | question | -]
-What will the drone do, if your controller only looks at the present error?
+[att.5 | normal | m07.L2]
+With a remaining error. A proportional controller produces a torque only if an error exists. For example, a mass of two grams at a distance of four centimetres gives eight ten thousandths of a newton metre. With a stiffness of one hundredth of a newton metre per radian, the error is four and a half degrees.
 
-[hold.5 | normal | m07.L2]
-It'll hang a bit lower on the side of the coin. To hold the coin, it needs a torque. And it gets a torque only from an error. So a small error has to remain, for ever. You know the cure from the lecture. The integral part. It adds up the small error, until the error is gone.
+[att.6 | normal | labs, Module 7, "Stage 1" and "Acceptance criteria"]
+With the integral part, the error returns to zero, and the integrator then contains the disturbance torque. This is the required result. If an error remains, check the limit of the integrator, and check whether it's reset at the wrong moment.
 
-[hold.6 | normal | labs, Module 7, "Stage 1" and "Acceptance criteria"]
-And that's what you want to see in the log. It dips for a moment, then it slowly comes up, and at the end it stands at zero, with the coin. If it doesn't, your integral part doesn't work, or it hits its limit. In the air, there won't be a coin. But there'll be a battery that sits a little bit off the middle, and that's the same thing.
+[att.7 | normal | -]
+In flight, the same situation occurs with a battery that isn't centred. On a satellite, the solar pressure and an offset of the centre of mass have this effect, and the integral part of the controller absorbs them in the same way.
 
-[hold.7 | key | labs, Module 7, "Stage 1"]
-Order angles, disturb it with a stick, and hang a small weight on one side. A good controller gives you exactly zero, and with the weight, too.
+[att.8 | key | labs, Module 7, "Stage 1"]
+Attitude steps show the dynamics, a push shows the disturbance rejection, and an offset mass shows the integral action. With the offset mass, the steady state error must be zero.
 
-## ball | On the ball
+## bal | Ball joint stand
 
-[ball.1 | normal | hardware guide, "Test stands before free flight"]
-Now the second stand. A post, and on top of it, a small ball with a socket, five millimetres wide. The drone sits on it, and it can roll, pitch, and turn. All three at the same time. It just cannot fly away.
+[bal.1 | normal | hardware guide, "Test stands before free flight"]
+The second stand is a ball joint with a diameter of five millimetres, on a post, below the centre of mass. All three rotations are free, within a mechanical limit for the tilt. For satellites, the corresponding facility is an air bearing.
 
-[ball.2 | normal | labs, Module 7, "Stage 2"]
-You do the same steps again, for each axis. And you'll probably notice something. The drone that was so good on the hinge now behaves a bit differently. It leans, and it seems as if somebody was pulling at it, or pushing.
+[bal.2 | normal | labs, Module 7, "Stage 2"]
+The tests are repeated for all three axes. The behaviour will differ from the hinge, because the stand itself adds a torque. The pivot isn't at the centre of mass, so gravity acts on the vehicle with a lever arm.
 
-[ball.3 | question | -]
-Think of a pencil that you try to balance on your fingertip. And then think of a lamp that hangs from the ceiling. What's the difference?
+[bal.3 | question | -]
+The pivot is below the centre of mass. Does gravity stabilise the vehicle, or does it destabilise it?
 
-[ball.4 | normal | labs, Module 7, "Stage 2"]
-The pencil has its weight above the point where it's held, so gravity tips it over. The lamp has its weight below, so gravity brings it back. Your ball isn't exactly in the centre of mass of the drone. So gravity plays along, a little bit. In free flight, it cannot do that.
+[bal.4 | normal | labs, Module 7, "Stage 2"]
+It destabilises it. The torque acts in the direction of the tilt, as for an inverted pendulum. If the pivot were above the centre of mass, the torque would act against the tilt, and the controller would look better than it is. In free flight, neither effect exists.
 
-[ball.5 | normal | -]
-How much is it? Say that the ball is five millimetres below the centre of mass, and the drone leans by twenty degrees. Then gravity turns it with less than zero point zero zero one newton metres. That's tiny. But our drone is tiny, too. So you measure it, and you put it into your simulation. If you don't, you'll tune your controller for the stand, and not for the air.
+[bal.5 | normal | -]
+The magnitude can be estimated. For a mass of fifty grams and a distance of five millimetres, the torque at a tilt of twenty degrees is eight ten thousandths of a newton metre. With the inertia of our example, the open loop diverges with a time constant of about one tenth of a second. The rate and attitude loops have to be faster than that.
 
-[ball.6 | normal | labs, Module 7, "Stage 2"; m07.L5]
-And now a test that was impossible on the hinge. You order a large tilt, and a turn, at the same moment. That's more than the motors can do. In the lecture, you've decided what to give up in this case. The yaw goes first. Now look at the log. Did it really happen like that? And did no motor get an order beyond its limit?
+[bal.6 | normal | labs, Module 7, "Stage 2"]
+So measure the distance, and add the torque to the simulation model. If you tune the gains on the stand without this term, you optimise the controller for the stand. The model separates the two, and for the flight, the term is set to zero.
 
-[ball.7 | normal | labs, Module 7, "Stage 2"]
-If your stand can turn all the way around, there's one last test. Tell the drone to look almost exactly backwards. There are two ways to get there, and one of them is a bit shorter. It should take the short one, and it shouldn't change its mind on the way.
+[bal.7 | normal | labs, Module 7, "Stage 2"; m07.L5]
+The ball joint also allows a test of the allocation. Command a large tilt and a yaw step at the same time, so that the sum exceeds the capability of the motors. According to the design, yaw is reduced first, because roll and pitch determine the direction of the thrust. The log must show this priority, and no motor command may exceed its limits.
 
-[ball.8 | key | labs, Module 7, "Stage 2"]
-On the ball, all three axes are free. The stand itself adds a bit of gravity, so measure it. And test the moment when the motors cannot do everything.
+[bal.8 | normal | labs, Module 7, "Stage 2"]
+If the stand allows a complete rotation, test an attitude command with a yaw angle close to one hundred and eighty degrees. The vehicle must take the shorter path, and it must not switch between the two directions. This verifies the sign logic of the quaternion error.
 
-## differ | When the two lines don't agree
+[bal.9 | key | labs, Module 7, "Stage 2"]
+On the ball joint, all axes are active, and the offset of the pivot adds a gravity torque that belongs in the model. Test the priority of the allocation and the shortest path as well.
 
-[differ.1 | normal | labs, Module 7, "Data analysis"]
-You now have many pictures with two lines. One from the drone, and one from the simulation. And they won't lie on top of each other. Everybody is a bit disappointed at this point. Don't be. This is the place where you learn the most.
+## cmp | Comparison with the simulation
 
-[differ.2 | normal | labs, Module 7, "Data analysis"]
-The lab gives you a clear rule. For each step, you compare how quickly it goes up, how far it goes beyond, and how long it takes to calm down. If the difference is larger than twenty percent, you have to explain it.
+[cmp.1 | normal | labs, Module 7, "Data analysis"]
+The result of the lab isn't only a controller, but a validated model. For each step response, the measurement and the simulation are drawn in one diagram, with the same command and the same gains.
 
-[differ.3 | question | -]
-Let's try one. The real drone always gets there later than the simulated one. But at the end, both are at the same place. Whom do you suspect?
+[cmp.2 | normal | labs, Module 7, "Data analysis"]
+The criterion is quantitative. The rise time, the overshoot and the settling time are computed with the same function for both curves. A difference of more than twenty percent has to be explained.
 
-[differ.4 | normal | -]
-Something that costs time. The motor might be slower than you thought. Or there's a delay in the loop, from the filter in the sensor, or from the calculation. Or the inertia is larger. Each of these leaves a slightly different trace, and you can test them one by one in the simulation.
+[cmp.3 | question | -]
+The measured response is slower than the simulation, and the final value is the same. Which parameters come into question?
 
-[differ.5 | normal | labs, Module 7, "Data analysis" and "Safety rules"; PX4 Guide, "Multicopter PID Tuning Guide"]
-And here's one that likes to hide. In the morning, everything was fine, and after three minutes, the drone is lazy. Look at the battery. When its voltage goes down, the same command gives you less thrust. That's why you write the voltage into the log as well. Without it, you'd search for a mistake that doesn't exist.
+[cmp.4 | normal | -]
+The inertia, the motor lag, an unmodelled delay, or a lower thrust per command. Each one leaves a different signature. A delay shifts the curve, without a change of its slope. A larger inertia reduces the slope from the beginning. A larger motor lag rounds the start and increases the overshoot.
 
-[differ.6 | normal | labs, Module 7, "Data analysis"]
-When you've found the reason, you change the model, and not the gains. You put in the real inertia, the real motor, the real delay. Then you run the simulation again. And if the two lines now lie close together, you've got something precious. A simulation that you may believe, because it has met reality.
+[cmp.5 | normal | labs, Module 7, "Data analysis" and "Safety rules"; PX4 Guide, "Multicopter PID Tuning Guide"]
+The battery voltage is a frequent cause that is easily overlooked. At a constant command, the thrust increases approximately with the square of the voltage. If a cell drops from four point two to three point five volts, about thirty percent of the thrust is lost, and the loop gain decreases by the same factor. So the voltage is part of every log.
 
-[differ.7 | plain | -]
-There's a temptation here, and you should know it. It's easy to turn some number until the lines fit, without knowing why. But then the model is only painted to look right. With the next manoeuvre, the paint comes off.
+[cmp.6 | normal | labs, Module 7, "Data analysis"]
+If the cause is known, update the parameter in the simulation, and not the gain on the vehicle. Then repeat the comparison. After that, use a manoeuvre that wasn't used for the update. If the simulation predicts this one as well, the model is validated in this range.
 
-[differ.8 | key | labs, Module 7, "Data analysis"]
-A difference isn't a failure. Find the reason, put it into the model, and compare again. Then you've earned the right to trust your simulation.
+[cmp.7 | plain | -]
+A parameter that is adjusted without a physical reason may improve one curve. But it's a compensation of an unknown error, and it fails with the next manoeuvre.
 
-## string | The first few seconds in the air
+[cmp.8 | key | labs, Module 7, "Data analysis"]
+Explain every difference above twenty percent, correct the model, and validate it with an independent manoeuvre. Only then the simulation can support decisions for the flight.
 
-[string.1 | normal | hardware guide, "Test stands before free flight"; labs, Module 9, "Prerequisite"]
-Between this lab and the next one, there's a small step that's easy to overlook. The first hover, on a string. The drone leaves the stand, and it holds itself level. You give the thrust with the stick, by hand. The next lab expects that you've done this.
+## tet | First hover on a tether
 
-[string.2 | normal | Shi et al. 2019, §I, p. 1]
-There's something that no stand could show you. Close to the floor, the air has nowhere to go. It pushes back, it swirls, and the drone gets more lift than usual. Researchers write that this can help or disturb, and that it's hard to calculate, above all with several rotors.
+[tet.1 | normal | hardware guide, "Test stands before free flight"; labs, Module 9, "Prerequisite"]
+Between this lab and the next one, there's a short test that the lab in Module nine expects. The tethered hover. The vehicle leaves the stand, the attitude controller keeps it level, and you control the thrust manually. A thin string to a heavy object limits the range.
 
-[string.3 | normal | Grip et al. 2018, §III, pp. 5–6]
-The Mars helicopter had a simple answer to that. It didn't stay there. It gave a strong push, to climb quickly over the first few centimetres. And during that time, it only watched its turning, and tried nothing clever. Do the same. Don't creep off the floor. Go up to half a metre, with a clear movement.
+[tet.2 | normal | Shi et al. 2019, §I, p. 1]
+New is the influence of the ground. Close to the floor, the airflow of the rotors is deflected, and the lift changes. A publication on learned landing controllers describes this effect as difficult to model, in particular for several rotors, and as helpful or disturbing, depending on the situation.
 
-[string.4 | question | -]
-Now it's hovering, perfectly level. And it slides slowly towards the wall. Is your controller bad?
+[tet.3 | normal | Grip et al. 2018, §III, pp. 5–6]
+The Mars helicopter avoided the problem with its procedure. It climbed through the first centimetres with a fixed thrust command, and controlled only the angular rates during this phase. Do the same in principle. Leave the ground with a clear command, and go to a height of about half a metre without a stop close to the floor.
 
-[string.5 | normal | m10.L1]
-No. Your controller holds the attitude, and nothing else. Nobody on board knows where the drone is. If it leans by only one degree, then after three seconds it has moved by almost eighty centimetres. You cannot see one degree. So for now, you're the one who holds the position, with your thumbs and with the string.
+[tet.4 | question | -]
+The vehicle hovers level, and moves slowly sideways. Is this an error of the attitude controller?
 
-[string.6 | normal | hardware guide, "Test stands before free flight"]
-Keep these flights short. Ten seconds are enough. Then you land, you turn it off, and you read the diary. If it was calm, and the angles stayed close to what you ordered, the stand has done its job.
+[tet.5 | normal | m10.L1]
+No. The attitude controller doesn't know the position. A tilt error of one degree gives a lateral acceleration of seventeen hundredths of a metre per second squared. After three seconds, that's a distance of almost eighty centimetres. The position loop follows in Module ten, and until then, the pilot and the tether limit the drift.
 
-[string.7 | key | -]
-Leave the floor quickly, hover for ten seconds, and land. It will drift, and that's normal, because it doesn't know yet where it is.
+[tet.6 | normal | hardware guide, "Test stands before free flight"]
+Limit these flights to about ten seconds, and evaluate the log after each one. Compare the commanded with the measured attitude, and the hover thrust with the calculated value. Then the next flight has a reason.
 
-## recap | What stays
+[tet.7 | key | -]
+The tethered hover verifies the attitude control without the stand. Pass the ground effect quickly, keep the flight short, and expect a lateral drift.
+
+## recap | Summary
 
 [recap.1 | normal | -]
-Let's look back. You've woken up the motors, with a multimeter, a limit, and no propellers. You've checked every number, and every sign. And you've looked at each propeller with your own eyes.
+Let's summarise. The commissioning without propellers verifies the electrical system, the shutdown functions and the polarity. The hinge stand gives the inertia and the motor lag.
 
 [recap.2 | normal | -]
-On the hinge, you've measured the inertia and the motor. You've tuned the inner loop from the harmless side. Then came the outer loop, the stick, and the coin. And on the ball, all three axes together.
+The rate loop is tuned from low to high gain, then the attitude loop is closed, and the offset mass verifies the integral part. The ball joint adds the coupling, the allocation and the gravity torque of the stand.
 
 [recap.3 | normal | -]
-And at the end, you've compared the two lines, and you've repaired the model. Remember the engineers with their helicopter. They did the same, and their machine flew on Mars.
+The most valuable result is the updated model. It predicts the behaviour in tests that haven't been done yet.
 
 [recap.4 | plain | labs, Module 7]
-Now it's your turn. Plan three to five sessions, of two to three hours each. Don't do it late at night, and don't do it alone, if you can. At the end, write a short report, with a list of what's still open. That's your ticket for the first hover on the string.
+Now it's your turn. Plan three to five sessions of two to three hours. At the end, write a short report with the parameters before and after the update, the diagrams, and the list of open issues. This list decides whether the tethered hover may begin.
 
 [recap.5 | plain | -]
-In the next video, the drone gets an eye for the height. It'll leave the ground, stand in the air, and come down on a path that it has calculated itself. Almost like a lander. See you there.
+In the next video, the vehicle controls its altitude, and it follows a landing trajectory that is computed on board. The methods come from the landing guidance of Module nine.
