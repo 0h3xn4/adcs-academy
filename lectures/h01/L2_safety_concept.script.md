@@ -234,7 +234,7 @@ Liability insurance has no lower mass limit in Germany. Registration starts at t
 All of these controls become effective only through a procedure. A procedure is a short document with steps, expected results and stop criteria. It's written before the session, and it's followed during the session.
 
 [proc.2 | normal | -]
-The first block is the inspection. The area is clear, and the tether is fixed. The battery is flat, without swelling and without marks. The eye protection is worn. The firmware version is recorded, so that each log can be assigned to a build.
+The first block is the inspection. The area is clear, and the tether is fixed. The battery shows no swelling and no marks. The eye protection is worn. The firmware version is recorded, so that each log can be assigned to a build.
 
 [proc.3 | normal | labs, Module 7, "Safety rules"]
 The second block is the function test without propellers. Arm the vehicle, observe all four motors, activate the kill switch, and confirm that all four stop. Then disconnect the battery. The propellers are mounted only after this step.

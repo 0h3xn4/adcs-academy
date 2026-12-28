@@ -439,9 +439,9 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("If the ground effect", tab.r[0]), ("If the vibration", tab.r[1]), ("One experiment tests", self.mark("One experiment tests one hypothesis.", AMBER, y=-1.4))])
 
     def p_cmp_5(self, t):
-        tab = self.table(["Possible cause", "Test", "Pattern in the record"], [["Larger mass", "scale", "constant offset"], ["Lower voltage", "record of the flight", "change during the flight"]], dy=1.05, size=28)
+        tab = self.table(["Possible cause", "Test"], [["Larger mass", "scale"], ["Lower voltage", "prediction corrected with the recorded voltage"], ["Different thrust curve", "new measurement on the stand"]], dy=.95, size=28)
         self.show([tab.head])
-        self.lines(t, [("five percent higher", self.mark("Example: hover command 5 % above the prediction", AMBER, y=-1.4)), ("a larger mass", tab.r[0][0]), ("a lower voltage", tab.r[1][0]), ("The mass is verified", tab.r[0][1:]), ("The voltage is in", tab.r[1][1:])])
+        self.lines(t, [("five percent higher", self.mark("Example: hover command 5 % above the prediction", AMBER, y=-2.0)), ("a larger mass", tab.r[0][0]), ("a lower voltage", tab.r[1][0]), ("The mass is verified", tab.r[0][1:]), ("The voltage is in", tab.r[1][1:]), ("the thrust curve has", tab.r[2])])
 
     def p_cmp_6(self, t):
         g = self.ledger((-6.0, 6.0, CY0, 2.2), head("Open point in the report"), bullet("Difference with numbers"), bullet("Excluded causes"), bullet("Next measurement"), callout("Open point with a plan: acceptable", OKAY), callout("Difference not mentioned: finding of the review", ERR), gap=.38)

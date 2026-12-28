@@ -235,9 +235,9 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("seems to be too", c[1]), ("reduces the thrust", c[2]), ("the vertical component", self.mark("At the same time: vertical component of the thrust reduced by the tilt", AMBER, y=-.6)), ("Both effects act", c[3], self.mark("Both effects act downwards.", ERR, y=-1.7))])
 
     def p_tilt_5(self, t):
-        tab = self.table(["Observation at a tilt of 20°, constant height", "Conclusion"], [["Raw distance increases", "expected"], ["Corrected altitude constant", "correction verified"], ["Corrected altitude changes twice as much", "sign or axis of the angle wrong"]], dy=1.0, size=27)
+        tab = self.table(["Observation at a tilt of 20°, constant height", "Conclusion"], [["Raw distance increases", "expected"], ["Corrected altitude constant", "correction verified"], ["Corrected altitude changes twice as much", "divided by the cosine"], ["Wrong sign of the angle", "not detected: cos(−φ) = cos(φ)"]], dy=1.0, size=27)
         self.show([tab.head])
-        self.lines(t, [("The raw distance increases", tab.r[0]), ("has to remain constant", tab.r[1]), ("changes twice as much", tab.r[2])])
+        self.lines(t, [("The raw distance increases", tab.r[0]), ("has to remain constant", tab.r[1]), ("changes twice as much", tab.r[2]), ("A wrong sign", tab.r[3])])
 
     def p_tilt_6(self, t):
         o, f, d = self.tilted()

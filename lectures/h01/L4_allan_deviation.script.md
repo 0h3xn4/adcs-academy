@@ -58,7 +58,7 @@ The first one is white noise of the angular rate. The samples are independent, s
 The slope follows from the integral of the white noise. The angle that accumulates over the time tau has the variance N squared, multiplied by tau. The average rate is this angle, divided by tau. Its variance is therefore N squared, divided by tau, and the square root gives the line.
 
 [proc.4 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
-The datasheet value of our sensor gives a numerical example. The noise density is two point eight thousandths of a degree per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so it's about a quarter of a thousandth of a degree per second.
+The datasheet value of our sensor gives a numerical example. The noise density is two point eight thousandths of a degree per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so it's less than three ten thousandths of a degree per second.
 
 [proc.5 | normal | -]
 A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the averaged quantity has changed in the meantime.

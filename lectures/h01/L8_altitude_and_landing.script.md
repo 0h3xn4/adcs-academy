@@ -64,7 +64,7 @@ The size of the error follows from the inverse of the cosine. At an altitude of 
 Without the correction, the error also has an unfavourable direction. The vehicle seems to be too high, so the controller reduces the thrust. This happens during a tilt, when the vertical component of the thrust is already reduced. Both effects act downwards.
 
 [tilt.5 | normal | labs, Module 9, "Stage 1"]
-The correction is verified on the bench. The vehicle is held at a constant height and tilted by twenty degrees. The raw distance increases, and the corrected altitude has to remain constant. If the corrected altitude changes twice as much as the raw distance, the sign or the axis of the angle is wrong.
+The correction is verified on the bench. The vehicle is held at a constant height and tilted by twenty degrees. The raw distance increases, and the corrected altitude has to remain constant. If the corrected altitude changes twice as much as the raw distance, the distance was divided by the cosine, and not multiplied. A wrong sign of the angle isn't detected, because the cosine doesn't depend on it.
 
 [tilt.6 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22; labs, Module 9, "Stage 1"]
 The real sensor deviates from this simple model. It doesn't measure along a thin beam. The field of view is a cone of about twenty five degrees. If the vehicle tilts by twenty degrees, one edge of the cone is still within eight degrees of the vertical, so the raw distance can increase less than the cosine predicts.

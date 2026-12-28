@@ -119,7 +119,7 @@ In our simulation, the values at one second range from two point seven seven to 
 From these curves, an envelope is computed. For each cluster time, it's the range between the fifth and the ninety fifth percentile, and the measured curve is drawn over it. The question then becomes precise. It's whether the measured curve is compatible with a realisation of this model.
 
 [mc.6 | normal | -]
-The number of twenty can be justified. For independent values, the probability that a new value lies between the smallest and the largest of twenty is nineteen divided by twenty one, so ninety percent. The number is just large enough for an envelope of ninety percent. A narrower error probability needs more runs.
+The number of twenty can be justified. For independent values, the probability that a new value lies between the smallest and the largest of twenty is nineteen divided by twenty one, so ninety percent. The number is just large enough for an envelope of ninety percent. A smaller error probability needs more runs.
 
 [mc.7 | normal | labs, Module 5, task 6]
 One condition is essential. The measured and the simulated records are processed with the same function and the same cluster times. If the function has a small bias, for example at long cluster times, then it affects both sides equally, and the comparison remains valid.

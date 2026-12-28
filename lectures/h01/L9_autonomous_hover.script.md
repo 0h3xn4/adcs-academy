@@ -209,7 +209,7 @@ Each difference needs a physical explanation. The model of Module ten neglects s
 An explanation remains a hypothesis until a measurement supports it. If the ground effect is suspected, the flight is repeated at a larger altitude. If the vibration of the motors is suspected, the spectrum of the attitude noise is compared with the rotor speed. One experiment tests one hypothesis.
 
 [cmp.5 | normal | -]
-A numerical example shows the reasoning. A hover command that is five percent higher than predicted can be caused by a larger mass, or by a lower voltage. The mass is verified with a scale. The voltage is in the record, and it explains a change during the flight, but not a constant offset.
+A numerical example shows the reasoning. A hover command that is five percent higher than predicted can be caused by a larger mass, or by a lower voltage. The mass is verified with a scale. The voltage is in the record, so the prediction can be corrected with it. If the offset remains, and the mass is confirmed, the thrust curve has to be measured again.
 
 [cmp.6 | normal | -]
 If no explanation is found, the report states this. It lists the difference, the excluded causes, and the next measurement. In a review, an open point with a plan is acceptable. An unexplained difference that isn't mentioned is a finding.
