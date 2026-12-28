@@ -1,262 +1,232 @@
-# h01.L9 All by itself
+# h01.L9 Autonomous hover
 
-## open | Three hours of waiting
+## open | Introduction
 
-[open.1 | normal | JPL news, 19 April 2021]
-It's the nineteenth of April, two thousand twenty one. On Mars, a small helicopter turns its rotors faster and faster, and it takes off. It climbs to three metres, it hovers for thirty seconds, and it lands. Thirty nine seconds, and everything is over.
+[open.1 | normal | labs, Module 10, "Goal"]
+This video describes the autonomous flight of the vehicle, from the test of the flight code on the target to a take off, a hover and a landing without a pilot. It's the subject of the lab in Module ten. The estimator, the controller and the guidance of the previous labs operate together for the first time.
 
 [open.2 | normal | JPL news, 19 April 2021]
-And nobody sees it. On Earth, people are sitting in front of their screens, and they know nothing. Only after more than three hours, the data arrives. There's a line that goes up, stays up, and comes down again. And then they cheer.
+The first flight of the Mars helicopter Ingenuity had the same profile. In April twenty twenty one, it climbed to three metres, hovered for thirty seconds, and landed after a total of thirty nine seconds. The data reached the Earth more than three hours later, so an intervention during the flight wasn't possible.
 
-[open.3 | question | JPL news, 19 April 2021]
-Nobody could have helped. No joystick reaches as far as Mars. So whatever could go wrong had to be solved before the flight, by the machine itself. How do you get so far that you dare to let go?
+[open.3 | normal | -]
+In our lab, a safety pilot is present, but the time is also too short for a decision. In a free fall from eighty centimetres, the vehicle reaches the floor after four tenths of a second, with a speed of four metres per second. Every reaction to a fault therefore has to be defined, implemented and tested before the flight.
 
-[open.4 | normal | labs, Module 10, "Stage 4" | pause]
-Today, you do the same, at home, on a string. Your drone will take off, hover for thirty seconds, and land. All by itself, with your filter, and your controller, and your code. The same thirty seconds as on Mars. Only eighty centimetres high, and not three metres. And you may watch.
+[open.4 | normal | labs, Module 10, "Prerequisite"]
+We assume that the altitude hold and the landing of the previous video work, and that the simulation campaign of Module ten has been passed. The flights take place indoors and on the tether. The equations of the controller and the flight code aren't shown, because they're part of your project.
 
-[open.5 | normal | labs, Module 10, "Prerequisite" | pause]
-This is the last drone lab, and it belongs to Module ten. Everything that you've built comes together here. That also means that every old mistake comes back, if you've left one behind. So we don't rush. We let go of one thing at a time.
+[open.5 | normal | - | pause]
+The video has seven sections. They cover the flight code on the target, the test with hardware in the loop, the thrust measurement, the position from optical flow, the modes and fault reactions, the flight sequence, and the comparison with the simulation.
 
 [open.6 | key | labs, Module 10, "Stages"]
-By the end, you'll know how your code moves onto the chip, and how you make the chip believe that it's flying. You'll know the rules for a drone that decides for itself. And you'll know how to show that your simulation has told the truth.
+After this video, you can state the evidence that is necessary before an autonomous flight, plan a test with hardware in the loop, including its latency, explain the error sources of an optical flow sensor, define the reactions to faults, and compare a flight with its simulation in a verifiable form.
 
-## chip | Moving in
+## tgt | 1 · Flight code on the target
 
-[chip.1 | normal | labs, Module 10, "Stage 1"]
-We begin without propellers. Your flight code has worked on your computer up to now. And your computer is a palace. Now it moves into the small chip of the drone. There, everything is smaller, and slower, and nobody cleans up after you.
+[tgt.1 | normal | labs, Module 10, "Stage 1"]
+The first stage takes place on the bench, without propellers. The flight code has passed its tests on the computer. It's now compiled for the flight controller, with the same compiler warnings enabled, and it runs in the control loop at the rate that was used in the simulation.
 
-[chip.2 | question | labs, Module 10, "Stage 1"]
-The first question is simple. Is it fast enough? You can measure that with a clock on the chip. You let it run for one minute, and you get thousands of times. Which one do you write down? The average?
+[tgt.2 | normal | labs, Module 10, "Stage 1"]
+The first question is the execution time. It's measured with a hardware timer over sixty seconds, and the worst case is reported. It must be below fifty percent of the period. At one kilohertz, that's five hundred microseconds. The remaining half is the reserve for interrupts, telemetry and later changes.
 
-[chip.3 | normal | labs, Module 10, "Stage 1"]
-The longest one. A drone doesn't fall down on average. It falls in the one moment when the calculation isn't finished in time. So the rule of the lab says, even the slowest round may only use half of the time that it has. The other half is your reserve, for everything that's still to come.
+[tgt.3 | normal | labs, Module 10, "Stage 1"]
+The second question is the numerical result. Recorded samples of the inertial sensor are sent to the flight controller over U S B. It computes the outputs and returns them, and they're compared with the outputs of the Python functions. This method is called processor in the loop.
 
-[chip.4 | normal | labs, Module 10, "Stage 1"]
-The second question is, does it calculate the same? You take a recording from the last labs, real numbers from the real sensor. You send them through the cable to the chip. It calculates, and sends the answers back. And your computer calculates the same thing, next to it.
+[tgt.4 | normal | STM32F405 datasheet, DS8626, §2]
+A small difference is expected, because the floating point unit of the processor uses single precision, and Python uses double precision. The tolerance is derived from this fact and written down before the comparison. A tolerance that is selected after the comparison isn't evidence.
 
-[chip.5 | question | -]
-You compare the two, and they're not equal. At the seventh place, they're different. Is that a mistake?
+[tgt.5 | normal | labs, Module 10, "Stage 1"]
+The third question concerns invalid inputs. The same edge cases as in the module are applied on the target, for example values that aren't numbers, or values out of range. The outputs must remain finite and within their limits. An invalid number that enters an integrator remains there permanently.
 
-[chip.6 | normal | STM32F405 datasheet, DS8626, §2]
-Think of the chip. Its calculating unit works in single precision, the short numbers. Your computer uses the long ones. So a small difference is normal. But how small? You decide that before you look, and you write down why. If you decide afterwards, each difference will look fine to you.
+[tgt.6 | normal | -]
+This is a typical failure mode of recursive algorithms. If one sample of the gyroscope is invalid, the filter state becomes invalid in the same cycle, and all later outputs as well. The detection is a check of each input before it's used. The reaction is to skip the sample and to count the event.
 
-[chip.7 | normal | labs, Module 10, "Stage 1"]
-And then you send it nonsense. Values that no sensor should ever send. You did that in Module ten, on the computer. Now you do it once more, on the chip. It may refuse them, or keep the old value. But it must never pass them on to the motors.
+[tgt.7 | key | labs, Module 10, "Stage 1"]
+The worst case of the execution time is below half of the period. The outputs agree with the reference within a tolerance that was justified in advance. Invalid inputs don't propagate to the motor commands.
 
-[chip.8 | key | labs, Module 10, "Stage 1"]
-The slowest round counts, and it may use only half of the time. The chip and the computer have to agree, within a limit that you've justified before. And nonsense stays outside.
+## hil | 2 · Hardware in the loop
 
-## dream | The drone dreams
+[hil.1 | normal | labs, Module 10, "Stage 2"; PX4 Guide, "Hardware in the Loop Simulation (HITL)"]
+In the second stage, the flight controller operates in a closed loop with a simulation. The board runs its complete software, with the estimator, the controller and the allocation. The motors are off, and the vehicle exists only as a model on the computer.
 
-[dream.1 | normal | labs, Module 10, "Stage 2"; PX4 Guide, "Hardware in the Loop Simulation (HITL)"]
-Now comes my favourite part. The drone lies on the table, without propellers. It's connected to your computer with a cable. And it believes that it's flying. This is called hardware in the loop. The real board, with the real flight code, in a world that doesn't exist.
+[hil.2 | normal | labs, Module 10, "Stage 2"]
+In each step, the computer sends the simulated measurements of the gyroscope, the accelerometer, the range and the optical flow. The flight controller returns four motor commands. The model applies these commands, computes the next state, and the cycle is repeated.
 
-[dream.2 | normal | labs, Module 10, "Stage 2"]
-Your computer calculates this world. It says, now you're here, and you're leaning a bit to the left. So your gyro would say this, and your eye would say that. It sends these numbers. The drone thinks, and answers, then I want these four commands for my motors. And the computer moves the world a little bit further.
+[hil.3 | normal | -]
+The algorithms were already tested in the simulation on the computer. The new elements are the real processor, the real timing, and the communication. In the first simulation, the model waited until the controller had finished. Now, two devices run in parallel, and each message needs time.
 
-[dream.3 | question | -]
-Why do you do that? You've already flown your simulation a hundred times on the computer. What's new here?
+[hil.4 | normal | -]
+This time can be calculated. A message with all measurements has a length of about forty bytes. On a serial line, each byte needs ten bits, including the start and the stop bit. At a common rate of about one hundred fifteen thousand bits per second, the transmission takes three and a half milliseconds.
 
-[dream.4 | normal | -]
-The time, and the wires. On your computer, the world waited politely until the controller was ready. Now there are two machines, and a cable between them. A message needs time. And maybe one gets lost.
+[hil.5 | normal | -]
+At a loop rate of one kilohertz, this is three and a half periods, and the answer needs additional time. In a control loop with a crossover frequency of twenty radians per second, a round trip of seven milliseconds costs eight degrees of phase margin. The latency isn't negligible.
 
-[dream.5 | question | -]
-Let's calculate it. You pack all the sensor values into one message, forty bytes long. Your serial line sends about one hundred and fifteen thousand bits per second. That sounds like a lot. Is it?
+[hil.6 | normal | labs, Module 10, "Stage 2"]
+There are two solutions. The first one is a faster connection. The second one is a protocol that is locked to the steps. The model waits for the answer before it continues. The simulation then runs slower than real time, but the result doesn't depend on the transmission time.
 
-[dream.6 | normal | -]
-Each byte needs ten bits on the wire. So one message takes three and a half milliseconds. If your loop runs a thousand times per second, it's already over three rounds late. And the answer still has to come back. So you either need a faster line, or you do something clever.
+[hil.7 | normal | labs, Module 10, "Stage 2"]
+Each message contains a sequence number and a checksum. The sequence number shows a lost message, and the checksum shows a damaged one. The latency of the round trip is recorded for every message. The lab permits no loss without an explanation.
 
-[dream.7 | normal | labs, Module 10, "Stage 2"]
-The clever way is this. The world waits. The computer sends one step, and it only goes on when the answer is there. Then your flight takes longer than a real one, but no step gets lost. It's like a game of chess by post. Slow, but correct.
+[hil.8 | normal | labs, Module 10, "Stage 2"]
+The measured latency is then added to the simulation on the computer. The hover and the step response are repeated in both environments with the same random numbers. The results must agree within a tolerance that was predicted. If they don't, the difference is caused by the target or by the interface.
 
-[dream.8 | normal | labs, Module 10, "Stage 2"]
-In each message, there's also a number that counts up, and a checksum. With the number, you see if one is missing. With the checksum, you see if one is broken. You know both of them from your diary in the third video. One lost message that you cannot explain is one too many.
+[hil.9 | normal | labs, Module 10, "Stage 2"]
+The most important use of this set up is the test of faults. The loss of the range sensor is injected during the simulated flight, and the vehicle has to change to the gentle descent. A tilt of forty degrees is injected, and the motors have to be disarmed. These tests can't be done safely with the real vehicle.
 
-[dream.9 | normal | labs, Module 10, "Stage 2"]
-And you measure how long a message takes, there and back. You take this delay, and put it into your simulation on the computer. Then you fly the same flights in both worlds, with the same dice. If they agree, you know something new. Your code can live with the real timing.
+[hil.10 | normal | -]
+The method also has a limit. The dynamics, the noise and the aerodynamics are still models. If the simulated thrust is wrong, the test with hardware in the loop agrees with the simulation, and the flight doesn't. The next stage addresses the largest uncertainty of the model.
 
-[dream.10 | question | -]
-When the drone is dreaming, you can do things to it that you'd never do in real life. What would you try first?
+[hil.11 | key | labs, Module 10, "Stage 2"]
+The test with hardware in the loop verifies the timing, the communication and the fault reactions on the real board. The latency is measured and included in the simulation. The physical model isn't verified by this test.
 
-[dream.11 | normal | labs, Module 10, "Stage 2"]
-You make it fall. You tilt the world by forty degrees, and look if it turns off the motors. You take away its eye, in the middle of the flight, and look if it comes down gently. Nobody gets hurt, and nothing breaks. In the dream, it may crash as often as you like.
+## thr | 3 · Thrust measurement
 
-[dream.12 | key | labs, Module 10, "Stage 2"]
-The real board flies in a calculated world. That tests the timing, the cable, and all the bad days. But the air is still only a model.
+[thr.1 | normal | labs, Module 10, "Stage 3"]
+The controller computes forces, but the hardware receives motor commands. The relation between them has been an assumption, taken from a datasheet or from a similar motor. In this stage, it's measured for each motor, and the model is updated with the result.
 
-## weigh | The kitchen scale
+[thr.2 | normal | labs, Module 10, "Stage 3" and "Safety rules"]
+The frame is clamped to a stand, with a kitchen scale under the arm. The command is first checked without propellers. The propellers are then mounted, and nobody may be in their plane. Eye protection is mandatory, as in the test on the hinge stand.
 
-[weigh.1 | normal | labs, Module 10, "Stage 3"]
-And that's why we now need a kitchen scale. Your model says, with this command, a motor pushes this hard. But who has told your model that? Up to now, it was a number from a page, or a guess. Now you weigh it.
+[thr.3 | normal | -]
+The set up itself can falsify the measurement. The propeller accelerates air downwards. If this flow hits the plate of the scale, it adds a force in the opposite direction, and the measured thrust is too small. The arrangement has to let the air pass beside the scale.
 
-[weigh.2 | normal | labs, Module 10, "Stage 3" and "Safety rules"]
-The frame is clamped to a stand, so that it cannot fly away. Really clamped, with screws. Then the propellers go on, and you put on the glasses. Nobody stands beside the propellers, because that's where a broken piece would fly. And the scale shows you how hard the arm pulls or pushes.
+[thr.4 | normal | labs, Module 10, "Stage 3"; m10.L1]
+The command is increased in steps, and the thrust is recorded at each step. The relation isn't linear, because the thrust is proportional to the square of the rotor speed. If the speed is doubled, the thrust is four times larger. A curve is fitted to the points, and its inverse is used in the allocation.
 
-[weigh.3 | question | -]
-The propeller blows air down. What happens, if this wind hits the plate of your scale?
+[thr.5 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
+The battery voltage has to be recorded with every point. As an approximation, the rotor speed at a constant command is proportional to the voltage. If the voltage decreases by one seventh, about a quarter of the thrust is lost.
 
-[weigh.4 | normal | -]
-Then you weigh the wind, too. The propeller pulls up, and the air pushes down on the plate. A part of the force cancels, and you measure too little. So you build it in such a way that the air can go past the scale. It's a small thing, but it decides if your number is worth anything.
+[thr.6 | normal | -]
+The effect on the hover command follows directly. The rotor speed for the hover is constant, so the command has to increase by the inverse ratio of the voltages, which is seventeen percent in this example. A measurement without the voltage could therefore reject a correct model, or accept a wrong one.
 
-[weigh.5 | normal | labs, Module 10, "Stage 3"; m10.L1]
-You go up in small steps, and at each step you write down the command and the weight. Then you draw a curve through the points. It won't be a straight line. You know from the lecture that the thrust grows with the square of the speed. Twice as fast is four times as much.
+[thr.7 | normal | labs, Module 10, "Stage 3"]
+The criterion of the lab is the hover command. The measured value has to be within ten percent of the prediction. If it isn't, the model is updated, and the complete simulation campaign is repeated, because the previous results belong to a different vehicle.
 
-[weigh.6 | question | -]
-You do the same measurement twice. Once with a full battery, and once with a tired one. Will you get the same curve?
+[thr.8 | key | labs, Module 10, "Stage 3"]
+The relation between the command and the thrust is measured for each motor, together with the battery voltage. If the hover command deviates by more than ten percent, the model is updated and the campaign is repeated.
 
-[weigh.7 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
-No. The thrust depends strongly on the voltage of the battery. Say that the voltage goes down by one seventh, and the motor gets slower by the same part. Then about a quarter of the thrust is gone. That's a different drone. So write down the voltage next to each point.
+## flow | 4 · Position from optical flow
 
-[weigh.8 | normal | labs, Module 10, "Stage 3"]
-And now, the moment of truth. Your simulation says, for hovering, you need this command. Your curve says, no, that one. If they differ by less than ten percent, you're fine. If not, you repair the model, and you fly all your simulated flights again. Yes, all of them. The old ones belong to a drone that doesn't exist.
+[flow.1 | normal | labs, Module 10, "Stage 4"]
+In the previous lab, only the tether limited the lateral drift. Now the vehicle has to hold its position, with a root mean square error below fifteen centimetres over thirty seconds. This requires a measurement of the horizontal motion.
 
-[weigh.9 | key | labs, Module 10, "Stage 3"]
-Weigh the thrust, with the frame clamped, and the air going past the scale. Write down the voltage as well. And if the model was wrong, repair it, and fly the simulation again.
+[flow.2 | normal | PX4 Guide, "Optical Flow"]
+The measurement comes from the camera on the lower side of the vehicle. It compares consecutive images of the floor and determines their displacement. The result is an angular rate, which is called the optical flow. The camera doesn't recognise objects, and it doesn't measure a position.
 
-## place | How it knows where it is
+[flow.3 | normal | PX4 Guide, "Optical Flow"]
+The horizontal speed is derived from this angular rate. If the vehicle moves with the speed v at the altitude h, the direction to the point on the floor below it turns with the rate v divided by h. The speed is therefore the flow multiplied by the altitude. This is the reason for the range sensor on the same board.
 
-[place.1 | normal | labs, Module 10, "Stage 4"]
-In the last lab, the drone slid slowly to the side, and only the string stopped it. This time, it should stay in its place, to about fifteen centimetres. For that, it needs the second eye on its belly. The small camera.
+[flow.4 | normal | -]
+The relation also shows the influence of the altitude error. An error of ten percent in the altitude gives an error of ten percent in the speed, and the gain of the position loop changes by the same factor.
 
-[place.2 | normal | PX4 Guide, "Optical Flow"]
-This camera looks at the floor, and it doesn't look for things. It only asks, how does the picture move? It's called optical flow. You've met it in the first video, with the train and its window.
+[flow.5 | normal | PX4 Guide, "Optical Flow"]
+A rotation of the vehicle also moves the image. If the vehicle tilts at a constant position, the camera measures a flow, although the horizontal speed is zero. At an altitude of eighty centimetres, a rotation of seven degrees per second produces the same flow as a speed of ten centimetres per second.
 
-[place.3 | question | -]
-Do you remember what the camera needs, before it can turn this movement into a speed?
+[flow.6 | normal | PX4 Guide, "Optical Flow"]
+The gyroscope measures this rotation, so it can be subtracted from the flow. The correction requires the right sign, the same units, and the same time interval for both sensors. If the gyroscope data are delayed by a few milliseconds against the image, a fast rotation still produces an apparent speed.
 
-[place.4 | normal | PX4 Guide, "Optical Flow"]
-The height. The camera only sees an angle. You multiply how fast it changes by the height, and only then do you have a speed. That's why the two eyes sit next to each other on one board. If the height is wrong by ten percent, your speed is wrong by ten percent, too.
+[flow.7 | normal | PX4 Guide, "Optical Flow"]
+The correction is verified by hand. The vehicle is rotated about its horizontal axes without a displacement. The raw flow and the integral of the gyroscope have to agree, and the corrected speed has to remain close to zero. A wrong sign doubles the apparent speed, so it's detected immediately.
 
-[place.5 | question | -]
-And there's a trick that fools the camera. The drone stays exactly in its place, but it leans slowly to the side. What does the camera see?
+[flow.8 | normal | Matek 3901-L0X product page; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
+The floor has to satisfy two sensors. The range sensor needs a bright surface. The camera needs a visible texture and sufficient light, and the manufacturer specifies more than sixty lux. A white sheet alone is suitable for the range, but it has no features for the camera. A bright surface with dark tape satisfies both.
 
-[place.6 | normal | -]
-The floor moves through the picture. Just as if the drone was flying. At eighty centimetres, a speed of ten centimetres per second looks the same as a turn of seven degrees per second. The camera cannot tell the two apart.
+[flow.9 | normal | -]
+The position is the integral of the speed, so an error of the speed accumulates. A constant error of one centimetre per second gives thirty centimetres after thirty seconds, which is twice the permitted error. The estimator can't detect this drift, because no sensor measures the absolute position.
 
-[place.7 | normal | PX4 Guide, "Optical Flow"]
-But you have a gyro. It knows how fast the drone is turning. So you subtract the turning, and what's left is the real movement. For that, both have to have the right sign, and the same moment in time. You can test it by hand. Turn the drone without moving it, and the speed should stay at zero.
+[flow.10 | normal | labs, Module 10, "Stage 4"]
+The evidence therefore needs an external reference. A mark on the floor and a video of the flight are sufficient for the accuracy that is required here. The estimated position alone would show that the controller follows the estimate. It wouldn't show that the vehicle remains in place.
 
-[place.8 | normal | Matek 3901-L0X product page]
-This eye has its wishes, too. It needs light, a normal bright room, and not a cosy evening. And it needs a floor with something on it. Think of our white sheet from the last video. The first eye loves it. But for the second one, it's like looking into fog.
+[flow.11 | key | labs, Module 10, "Stage 4"]
+The speed is the flow, corrected by the rotation, and multiplied by the altitude. The position is only integrated, so it drifts. The accuracy is verified with an external reference.
 
-[place.9 | question | -]
-So one eye wants it white, and the other one wants to see a pattern. What do you put on the floor?
+## fdir | 5 · Modes and fault reactions
 
-[place.10 | plain | -]
-Something bright, with a clear pattern on it. For example, the white sheet, and on top of it, some dark tape, criss cross. Then test it by hand, before you fly. Both eyes have to be happy at the same time.
+[fdir.1 | normal | labs, Module 10, "Safety rules"]
+In an autonomous flight, the software decides about the start, the abort and the end. The rules for these decisions are defined before the flight, and they're described as a state machine. In satellites, the same function is called fault detection, isolation and recovery.
 
-[place.11 | normal | -]
-And one honest word. This eye measures a speed, and not a place. The place comes from adding up. If the speed is wrong by only one centimetre per second, you're thirty centimetres away after half a minute. And the drone won't notice. Its own diary will say, I was here the whole time.
+[fdir.2 | normal | labs, Module 10, "Safety rules"]
+The conditions for arming are strict. The vehicle has to be on the ground and level, and the estimator has to be healthy. If one of these conditions isn't satisfied, the motors don't start. A refused start has no consequences, so the rule can be conservative.
 
-[place.12 | key | labs, Module 10, "Stage 4"]
-The flow of the picture, times the height, minus the turning. That gives you a speed. The place is only added up, so it drifts. If you want to know the truth, put a mark on the floor, and film it with your phone.
+[fdir.3 | normal | labs, Module 10, "Safety rules"]
+In the air, the situation is different, because switching the motors off causes a fall. Three faults leave the attitude control intact. They're the loss of the range sensor, the loss of the radio link, and an altitude above the ceiling. In these cases, the vehicle holds its attitude, and it descends gently with a fixed thrust below the hover thrust.
 
-## rules | Who's allowed to switch off?
+[fdir.4 | normal | labs, Module 10, "Safety rules"]
+The motors are switched off in two cases only. The first one is the kill switch of the safety pilot. The second one is a tilt of more than thirty five degrees. The planned manoeuvres never reach this value, so it indicates a loss of control. In this state, running motors increase the damage.
 
-[rules.1 | normal | labs, Module 10, "Safety rules"]
-Up to now, you decided everything. Now the drone decides. So it needs rules, and they have to be clear before it takes off for the first time. When may it start? When does it give up? And how?
+[fdir.5 | normal | labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"]
+A comparison with the hinge stand is instructive. In that lab, the loss of the radio link stopped the motors. In flight, it starts a descent. Both rules are correct, because the safe state depends on the situation. On the stand, the vehicle can't fall, and in the air, it can.
 
-[rules.2 | normal | labs, Module 10, "Safety rules"]
-Starting is easy. It may only start when it stands on the floor, when it's level, and when its filter is healthy. If one of these is missing, it says no. That sounds strict. But a drone that doesn't know where up is must not turn on its motors.
+[fdir.6 | normal | -]
+Satellites have the same dependence on the mission phase. In a normal operation phase, a serious fault leads to a safe mode. During a critical manoeuvre, such as an orbit insertion, the same transition could cause the loss of the mission, so the software continues with redundant units.
 
-[rules.3 | question | -]
-Giving up is harder. Suppose that the range sensor fails, at a height of eighty centimetres. Or the radio is gone. Or the drone climbs too high. Should it turn off the motors?
+[fdir.7 | normal | labs, Module 10, "Safety rules"]
+The safety pilot has a second option besides the kill switch. A mode switch returns the vehicle to the manual attitude mode of Module seven. It's used if the behaviour is unusual, but the vehicle isn't in danger. The pilot has to know the position of both switches without looking at them.
 
-[rules.4 | normal | labs, Module 10, "Safety rules"]
-You could say, better safe than sorry. But motors off means that it falls. In all three cases, the drone still knows how to stay level. So it does something better. It holds itself level, takes a fixed thrust, a little too small for hovering, and sinks gently to the floor.
+[fdir.8 | normal | labs, Module 10, "Safety rules" and "Stage 2"]
+Every rule is tested individually, first with hardware in the loop, and then on the bench without propellers. The test report contains the condition, the expected reaction, the observed reaction and the time between them. A reaction that was never triggered in a test isn't a barrier.
 
-[rules.5 | question | labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"]
-You've heard this in the second video, too. But do you remember the lab with the hinge? There, the motors had to stop when the radio was gone. And now, they mustn't. Is that a contradiction?
+[fdir.9 | key | labs, Module 10, "Safety rules"]
+Arming requires the ground, a level attitude and a healthy estimator. The kill switch and a large tilt stop the motors, and the other faults lead to a gentle descent. Each reaction is tested before the flight.
 
-[rules.6 | normal | -]
-No. On the hinge, the drone couldn't fall. So off was the safest thing. In the air, off is a crash. The safe answer isn't always the same. It depends on where you are. That's one of the most important sentences for everybody who builds something that flies.
-
-[rules.7 | normal | labs, Module 10, "Safety rules"]
-And when is it really off? Only in two cases. When you flip the kill switch. Or when it leans by more than thirty five degrees. In our gentle flights, it never leans like that. If it does, it's lost control, and then the motors can only do more damage.
-
-[rules.8 | normal | labs, Module 10, "Safety rules"]
-There's one more switch, and it's a quiet one. It takes the drone back into the old mode, where you give the thrust by hand, and it only holds itself level. This is your way out when something looks strange, but isn't dangerous yet. So your thumb has two switches. You should find both of them with your eyes closed.
-
-[rules.9 | key | labs, Module 10, "Safety rules"]
-It starts only on the floor, level, and healthy. Motors off only for the switch, or when it leans too far. For everything else, it sinks gently. And each rule has been tested in the dream, and on the table, before it flies.
-
-## fly | Let go
+## fly | 6 · Flight sequence
 
 [fly.1 | normal | labs, Module 10, "Safety rules" and "Stage 4"]
-So. The string is fixed, the floor is soft and bright, and nobody is inside the circle. You've written down what you expect. You've got your thumb on the switch. And then you tell it, go.
+The flight is prepared like a test campaign. The tether, the surface and the clear area are checked, and the kill switch is tested. The expected result is written down before each flight. Only one parameter is changed between two flights, so each change of the behaviour can be assigned.
 
 [fly.2 | normal | Shi et al. 2019, §I, p. 1; Matek 3901-L0X product page]
-The first few centimetres are the strangest ones. The air swirls below the drone. The range sensor doesn't say anything useful yet, because the floor is too close. And the camera sees almost nothing. Exactly when it takes off, it knows the least.
+The take off is the phase with the least information. The range isn't valid below eight centimetres, and the camera is too close to the floor for a reliable flow. The airflow of the rotors is also deflected by the ground, so the thrust deviates from the model.
 
-[fly.3 | question | -]
-What would a controller for the position do, if you switched it on at this moment?
+[fly.3 | normal | Grip et al. 2018, §III, pp. 5–6]
+A position controller would react to invalid measurements in this phase. The Mars helicopter used a different control mode for it. During the first centimetres, only the angular rates were controlled, with a fixed thrust command. The other loops were activated after this phase.
 
-[fly.4 | normal | Grip et al. 2018, §III, pp. 5–6]
-It would work with all its strength on numbers that aren't true. So you do it like the helicopter on Mars. During the first moment, it only watched its turning, and it climbed with a fixed push. Only a few centimetres higher, the rest came on. Do the same, and let it come on softly, not with a kick.
+[fly.4 | normal | -]
+The same principle is applied in the lab. The vehicle leaves the ground with a defined thrust. The altitude loop starts when the range is valid, and the position loop starts when the flow is valid. At each transition, the reference is initialised with the current estimate, so that the command has no step.
 
 [fly.5 | normal | labs, Module 10, "Stage 4"]
-Then it follows a soft curve up to eighty centimetres. You don't tell it, be up there now. You tell it, for each moment, where it should be. And then it stands. Ten seconds. Twenty. Thirty. For the first time, you're not doing anything at all.
+The climb follows a smooth reference up to eighty centimetres, and not a step. The error of the controller remains small, and the thrust stays far from its limits. The hover then lasts thirty seconds. In the first flights, the safety pilot performs the landing manually.
 
-[fly.6 | normal | labs, Module 10, "Stage 4"]
-In the first flights, you still land it yourself, by hand. One new thing per flight, you know that. And when it has hovered five times in a row, within its limits, then you give away the landing, too. You've practised it in the last lab.
+[fly.6 | normal | labs, Module 10, "Stage 4" and "Stage 5"]
+The criterion for the hover is met in five consecutive flights. The altitude error is below five centimetres, and the horizontal error below fifteen, both as a root mean square. The autonomous landing is added after this result, and five complete cycles without an intervention are required.
 
-[fly.7 | question | -]
-Why five times in a row? And why not five good ones out of ten?
+[fly.7 | normal | m10.L4]
+The statistical value of five successes is limited. If the true probability of success were only fifty five percent, five consecutive successes would still occur in one of twenty cases. The five flights confirm that the simulation campaign describes the vehicle. The probability of success is derived from the hundreds of simulated flights.
 
-[fly.8 | normal | labs, Module 10, "Stage 5"; m10.L4]
-Five out of ten means that every second flight goes wrong. In a row means that you cannot pick the good ones. But stay honest. You know from the last lecture that five good flights aren't a proof. They only say that the drone isn't very bad. The hundreds of flights at your desk have to say the rest.
+[fly.8 | key | labs, Module 10, "Stage 4" and "Stage 5"]
+The loops are activated when their measurements are valid, and without a step in the command. The hover is accepted first, and then the complete cycle, each with five consecutive flights.
 
-[fly.9 | normal | labs, Module 10, "Stage 5"]
-And then the whole thing. Take off, hover, land, motors off. Five times, and you haven't touched anything. I'd like to say something wise here. But I think that you'll just stand there, and grin.
+## cmp | 7 · Comparison with the simulation
 
-[fly.10 | key | labs, Module 10, "Stage 4" and "Stage 5"]
-Get away from the floor quickly, and let the position control come on later. First only the hover, then the landing, too. Five times in a row, and your thumb stays on the switch.
+[cmp.1 | normal | labs, Module 10, "Stage 6"]
+The last stage determines the quality of the model. Each flight is repeated in the simulation, with the same reference, the same gains, the measured mass and the measured thrust curve. The records are drawn over each other.
 
-## truth | Did your simulation tell the truth?
+[cmp.2 | normal | labs, Module 10, "Stage 6"]
+The comparison is quantitative. A table contains the hover command, the noise of the attitude, the overshoot of the altitude and the settling time. For each quantity, it states the value from the simulation, the value from the flight, and the difference.
 
-[truth.1 | normal | labs, Module 10, "Stage 6"]
-You could stop here. It flies. But a hobby pilot can also make a drone hover. What makes you an engineer comes now, and it happens at the desk. You take your flight, and you fly it once more in the simulation.
+[cmp.3 | normal | labs, Module 10, "Stage 6"]
+Each difference needs a physical explanation. The model of Module ten neglects several effects on purpose. These are the aerodynamic drag, the dynamics of the motors, the gyroscopic torque of the rotors, and the ground effect. Each of them leaves a characteristic trace in the data.
 
-[truth.2 | normal | labs, Module 10, "Stage 6"]
-The same path, the same controller, the weight from the scale, and the measured thrust. And then you put the two on top of each other. It's the same idea as on the hinge. But this time, it's the whole drone.
+[cmp.4 | normal | -]
+An explanation remains a hypothesis until a measurement supports it. If the ground effect is suspected, the flight is repeated at a larger altitude. If the vibration of the motors is suspected, the spectrum of the attitude noise is compared with the rotor speed. One experiment tests one hypothesis.
 
-[truth.3 | normal | labs, Module 10, "Stage 6"]
-You make a small table. How much thrust did it need for hovering? How much did it tremble? How far did it shoot beyond the height, and how long did it take to calm down? For each line, you write down two numbers, the one from the simulation, and the one from the flight.
+[cmp.5 | normal | -]
+A numerical example shows the reasoning. A hover command that is five percent higher than predicted can be caused by a larger mass, or by a lower voltage. The mass is verified with a scale. The voltage is in the record, and it explains a change during the flight, but not a constant offset.
 
-[truth.4 | question | -]
-And now the third column. It's called, why? Suppose that the real drone trembles much more than the simulated one. What did your simulation not know?
+[cmp.6 | normal | -]
+If no explanation is found, the report states this. It lists the difference, the excluded causes, and the next measurement. In a review, an open point with a plan is acceptable. An unexplained difference that isn't mentioned is a finding.
 
-[truth.5 | normal | labs, Module 10, "Stage 6"]
-There's a list of suspects. Your model from Module ten has left some things out on purpose. The drag of the air. The motors, which need time. The spinning propellers, which are small gyroscopes. And the floor, which throws the air back. Each of them leaves its own trace.
+[cmp.7 | key | labs, Module 10, "Stage 6"]
+The flight is repeated in the simulation with the measured parameters, and the differences are listed with numbers. Each explanation is supported by a measurement, and open points are documented.
 
-[truth.6 | normal | labs, Module 10, "Stage 6"]
-But a suspicion isn't an answer. For each line, you need a measurement that supports it. If you think that it's the floor, then fly a bit higher, and see if it gets better. If you think that it's the shaking of the motors, look into the diary, at which frequency it trembles.
-
-[truth.7 | question | -]
-What if you don't find a reason for one of the differences?
-
-[truth.8 | plain | -]
-Then you write exactly that. I don't know yet. And what you'd measure next. That's not a weakness in your report. The people who read such reports for a living look for this sentence. If it's missing, they get suspicious.
-
-[truth.9 | key | labs, Module 10, "Stage 6"]
-Fly the same flight again in the simulation, and compare them line by line. Each difference gets a reason, and each reason gets a measurement. And what you don't know, you write down.
-
-## recap | What stays
+## recap | Summary
 
 [recap.1 | normal | -]
-Let's look back once more. Your code moved into the chip, and it was fast enough, even in its slowest moment. Then the drone dreamed that it was flying, and in this dream, it was allowed to crash. And a kitchen scale told your model the truth.
+The flight code was verified on the target, then in a closed loop with a simulated vehicle, and finally in flight. Each stage added one element, namely the processor, the interface, and the physical environment.
 
 [recap.2 | normal | -]
-You've given it a second eye, and rules for bad days. Then you let go, step by step. And at the end, you compared the flight with what you'd expected.
+The thrust measurement and the optical flow connect the model with the hardware. The fault reactions depend on the flight phase, and each one has been triggered in a test before the first take off.
 
 [recap.3 | plain | labs, Module 10]
-Now it's your turn. The lab needs four to six sessions, of two to three hours each. The report has four pages at most, and in your table, there's a reason behind each difference. Take your time. There's no prize for being fast.
+The lab takes four to six sessions of two to three hours. The report has at most four pages, with one diagram for each stage, the results of the safety tests, and the table of differences between the simulation and the flight.
 
-[recap.4 | normal | -]
-And with that, this series is over. Think of the first video. There was half a bar of chocolate in your hand, and that was the weight of the drone. You've been careful with a battery. You've listened to a sensor for three hours, and you've unmasked a forger. You've put a drone on a hinge, and on a ball, and on a string.
-
-[recap.5 | normal | -]
-None of these steps was spectacular. And that's the secret. The people who flew a helicopter on Mars had done all the small, boring steps before. So when the moment came, they could let go, and wait for three hours.
-
-[recap.6 | normal | -]
-I wish you a soft landing. And please, take off the propellers before you put the drone away. Goodbye, and thank you for watching.
+[recap.4 | plain | -]
+This video concludes the series. The nine videos followed the development of a flight control system, from the selection of the hardware and the safety concept to the sensor characterisation, the estimation, the control, and the autonomous flight. The same sequence of verification steps is used for the attitude control system of a satellite.
