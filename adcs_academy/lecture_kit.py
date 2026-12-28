@@ -399,6 +399,8 @@ class ScriptedLecture(LectureTools, LectureScene):
     """A lecture that plays the passages of its script file one after another."""
 
     needs_voice = False
+    BEAT = Beat
+    HEAD_FIRST = False                   # also the opening has a heading
     script = None
     _headings: list = []
     _small: set = set()
@@ -448,7 +450,7 @@ class ScriptedLecture(LectureTools, LectureScene):
     def construct(self):
         for ch in self.script.chapters:
             self.chapter(re.sub(r"^\d+ · ", "", ch.title) if ch is self.script.chapters[0] else ch.title)
-            if ch is not self.script.chapters[0]:
+            if ch is not self.script.chapters[0] or self.HEAD_FIRST:
                 self._new_head = self._make_heading(ch.title)
             for b in ch.blocks:
                 with self.passage(b.id) as t:
@@ -481,7 +483,7 @@ class ScriptedLecture(LectureTools, LectureScene):
             self._show_cite(b.cite)
         else:
             self.clear_cite()
-        yield Beat(self, p)
+        yield self.BEAT(self, p)
         left = start + p.duration - self.renderer.time
         if left > 0.02:
             self.hold(left)

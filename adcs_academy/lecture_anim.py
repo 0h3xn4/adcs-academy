@@ -954,6 +954,8 @@ class LectureTools:
     methods were copied into every lecture script (audit finding AUD-53).
     """
 
+    MIN_TEXT, MIN_TEX, MIN_STROKE = 30, 44, 4       # smallest text, formula and line of the content
+
     # -- checks -------------------------------------------------------------
     def play(self, *args, **kwargs):
         super().play(*args, **kwargs)
@@ -982,7 +984,7 @@ class LectureTools:
         from adcs_academy.visual_audit import TEXT_TYPES, _label, _visible
         HEAD_Y0, HEAD_Y1, CX0, CX1, CY0, CY1 = _layout_grid(self)
         for top in self.mobjects:
-            if top is self._cite_mob or not _visible(top):
+            if top is self._cite_mob or getattr(top, "chrome", False) or not _visible(top):
                 continue
             head = getattr(top, "is_heading", False) or any(getattr(x, "is_heading", False) for x in self._headings
                                                              if top in x.get_family())
@@ -999,7 +1001,7 @@ class LectureTools:
                     elif l < CX0 - 0.02 or r > CX1 + 0.02 or b < CY0 - 0.02 or t > CY1 + 0.02:
                         self._find(f"layout: '{_label(m)}' leaves the content area")
                     fs = m.font_size
-                    lim = 30 if isinstance(m, (Text, MarkupText)) else 44
+                    lim = self.MIN_TEXT if isinstance(m, (Text, MarkupText)) else self.MIN_TEX
                     if fs < lim - 0.6 and not small_ok and not head:
                         self._find(f"layout: '{_label(m)}' font {fs:.0f} < {lim}")
                     return
@@ -1012,8 +1014,8 @@ class LectureTools:
                                        f"(x {P_[:, 0].min():.2f}..{P_[:, 0].max():.2f}, "
                                        f"y {P_[:, 1].min():.2f}..{P_[:, 1].max():.2f})")
                     if m.get_stroke_width() > 0 and float(np.max(m.get_stroke_opacities())) > 0.05 \
-                            and m.get_stroke_width() < 3.9 and float(np.max(m.get_fill_opacities())) < 0.05:
-                        self._find(f"layout: a {type(m).__name__} has stroke {m.get_stroke_width():.1f} < 4")
+                            and m.get_stroke_width() < self.MIN_STROKE - 0.1 and float(np.max(m.get_fill_opacities())) < 0.05:
+                        self._find(f"layout: a {type(m).__name__} has stroke {m.get_stroke_width():.1f} < {self.MIN_STROKE}")
                 for s in m.submobjects:
                     walk(s, small_ok)
             walk(top)
