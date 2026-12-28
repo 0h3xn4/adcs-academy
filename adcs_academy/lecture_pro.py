@@ -502,6 +502,7 @@ class ProLecture(ScriptedLecture):
 
 __all__ = [n for n in dir() if not n.startswith("_") and n not in ("annotations", "textwrap")]
 __all__ += [n for n in ("DEGREES", "ORIGIN", "Create", "Write", "Transform", "ReplacementTransform", "ValueTracker",
-                        "SurroundingRectangle", "Arrow", "DashedLine", "TransformMatchingTex", "Indicate", "Rotate", "GrowArrow")]
-from manim import (DEGREES, ORIGIN, Arrow, Create, DashedLine, GrowArrow, Indicate, ReplacementTransform, Rotate,  # noqa: E402
-                   SurroundingRectangle, Transform, TransformMatchingTex, ValueTracker, Write)
+                        "SurroundingRectangle", "Arrow", "DashedLine", "TransformMatchingTex", "Indicate", "Rotate", "GrowArrow",
+                        "CurvedArrow", "always_redraw")]
+from manim import (DEGREES, ORIGIN, Arrow, Create, CurvedArrow, DashedLine, GrowArrow, Indicate, ReplacementTransform, Rotate,  # noqa: E402
+                   SurroundingRectangle, Transform, TransformMatchingTex, ValueTracker, Write, always_redraw)
