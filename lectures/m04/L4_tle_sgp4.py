@@ -1,106 +1,88 @@
-"""m04.L4 - TLEs, SGP4 and ground tracks: the pictures.
+"""m04.L4 TLEs, SGP4 and ground tracks: the pictures (script: L4_tle_sgp4.script.md).
 
-The words are in L4_tle_sgp4.script.md. Each method ``p_<chapter>_<n>`` draws
-one passage of it (see adcs_academy/lecture_kit.py). Every number on screen is
-computed here from the same values that the script speaks, and is asserted.
-
-The TLE is the ISS element set printed in the documentation of the sgp4 package
-(2.27, "Usage"). The lecture says so.
-
-Examiner rule: this lecture gives the checksum rule but adds up no checksum, it
-decodes only the fields of the TLE on the screen, it gives no semi-major axis
-from the mean motion and no longitude from a right ascension and GMST (drills),
-it shows neither the elevation nor the coverage formula for a round Earth
-(derivation D8), and it does not say how the difference between J2 and SGP4
-looks over time (the learner predicts that first).
-Sources: L4_tle_sgp4.sources.md.
-"""
+The element set is the one of the ISS in the documentation of the sgp4 package (2.27, "Usage"). Not shown, because they are exercises
+of the course: the sum of a checksum, a semi-major axis from the mean motion, a longitude from a right ascension and the sidereal
+angle, the elevation and the coverage for a spherical Earth, and how the difference between a J2 propagator and SGP4 develops."""
 
 from datetime import datetime, timedelta
 
-from manim import *
-import numpy as np
-from sgp4.api import WGS72, Satrec
+from sgp4.api import WGS72, WGS84, Satrec
 from sgp4.io import compute_checksum
-from sgp4.propagation import gstime
 
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_belt import *
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_kit import *
 from adcs_academy.lecture_land import LAND_OUTLINES
-from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-D = PI / 180
-WE = 7.292115e-5                                                     # rad/s
-MONO = "DejaVu Sans Mono"
-SKY, SEA, THC = "#9fd8ff", "#10233d", "#ffb454"          # the air, the oceans, the angle of the Earth
-
-# ---------------------------------------------------------------------------- the element set
+D = DEGREES
+RE, WE, DAY = 6378.137, 7.292115e-5, 86400.0                              # km, rad/s, s
+F = 1 / 298.257223563
+E2 = F * (2 - F)
 L1 = "1 25544U 98067A   19343.69339541  .00001764  00000-0  38792-4 0  9991"
 L2 = "2 25544  51.6439 211.2001 0007417  17.6667  85.6398 15.50103472202482"
 assert len(L1) == len(L2) == 69 and all(compute_checksum(q) == int(q[68]) for q in (L1, L2))
 SAT = Satrec.twoline2rv(L1, L2, WGS72)
-assert SAT.method == "n" and L1[53:61] == " 38792-4" and abs(SAT.bstar - .38792e-4) < 1e-12 and SAT.ecco == .0007417
-EPOCH = datetime(2019, 1, 1) + timedelta(days=343.69339541 - 1)
-assert EPOCH.strftime("%d %b %Y %H:%M") == "09 Dec 2019 16:38"
-assert round(1440 / 15.5) == 93 and round(1440 / 15.50103472, 1) == 92.9
 JD0 = SAT.jdsatepoch + SAT.jdsatepochF
-DAY = 86400.0
+EPOCH = datetime(2019, 1, 1) + timedelta(days=343.69339541 - 1)
+assert EPOCH.strftime("%d %b %Y %H:%M:%S") == "09 Dec 2019 16:38:29" and round(1440 / 15.50103472) == 93
 
 
 def rv(t, s=SAT):
     """Position and velocity (TEME, km and km/s) t seconds after the epoch."""
-    e, r, v = s.sgp4(s.jdsatepoch, s.jdsatepochF + t / DAY)
+    e, r, v = s.sgp4(SAT.jdsatepoch, SAT.jdsatepochF + t / DAY)
     assert e == 0
     return np.array(r), np.array(v)
 
 
 R0, V0 = rv(0)
-assert round(1e-4 * D * np.linalg.norm(R0) * 1e3) == 12 and 7.6 < np.linalg.norm(V0) < 7.7
+V = np.linalg.norm(V0)
+assert round(V, 2) == 7.66 and round(1e-4 * D * np.linalg.norm(R0) * 1e3) == 12
+
+
+def other(bstar):
+    """The same elements with another drag parameter."""
+    s = Satrec()
+    s.sgp4init(WGS72, "i", SAT.satnum, JD0 - 2433281.5, bstar, SAT.ndot, SAT.nddot, SAT.ecco, SAT.argpo, SAT.inclo, SAT.mo, SAT.no_kozai, SAT.nodeo)
+    return s
+
+
+def apart(s, days):
+    return np.linalg.norm(rv(days * DAY, s)[0] - rv(days * DAY)[0])
 
 
 def kepler_state():
-    """The mean elements used as if they were osculating (two-body formulas, WGS-72 value of mu)."""
-    mu, e = 398600.8, SAT.ecco
+    """The mean elements in the formulas of the two-body problem (mu of WGS-72)."""
+    mu, e, E = 398600.8, SAT.ecco, SAT.mo
     a = (mu / (SAT.no_kozai / 60) ** 2) ** (1 / 3)
-    E = SAT.mo
     for _ in range(30):
         E = SAT.mo + e * np.sin(E)
     r = np.array([a * (np.cos(E) - e), a * np.sqrt(1 - e * e) * np.sin(E), 0])
     return R3(SAT.nodeo).T @ R1(SAT.inclo).T @ R3(SAT.argpo).T @ r
 
 
-_h = unit(np.cross(R0, V0))
-_o = kepler_state() - R0
-OFF = np.linalg.norm(_o)
-OFF_R, OFF_I = _o @ unit(R0), _o @ np.cross(_h, unit(R0))
-assert (round(OFF, 1), round(OFF_R, 1), round(OFF_I, 1)) == (7.6, 6.8, -2.5)
-
-TS_ = np.arange(0, 3 * 5570.0, 60)
-_a = np.array([1 / (2 / np.linalg.norm(r) - v @ v / 398600.8) for r, v in map(rv, TS_)])
-OSC = _a - _a.mean()
-assert round(np.ptp(OSC)) == 12
+def osc():
+    """Osculating semi-major axis (km) over three revolutions, difference from its average."""
+    t = np.arange(0, 3 * 5570.0, 60)
+    a = np.array([1 / (2 / np.linalg.norm(r) - v @ v / 398600.8) for r, v in map(rv, t)])
+    return t / 5570, a - a.mean()
 
 
-# ---------------------------------------------------------------------------- from TEME to the ground
 def gmst(jd):
     T = (jd - 2451545) / 36525
     return (67310.54841 + (876600 * 3600 + 8640184.812866) * T + .093104 * T ** 2 - 6.2e-6 * T ** 3) % DAY / 240 * D
 
 
-TH0 = gmst(JD0)
-assert abs(TH0 - gstime(JD0)) < 1e-9 and round(TH0 / D, 1) == 327.8
-F_ = 1 / 298.257223563
-E2 = F_ * (2 - F_)
+def precession(jd):
+    """From J2000 to the mean equator and equinox of the date (IAU 1976)."""
+    T, s = (jd - 2451545) / 36525, PI / 648000
+    z, th, zz = (2306.2181 * T + .30188 * T * T) * s, (2004.3109 * T - .42665 * T * T) * s, (2306.2181 * T + 1.09468 * T * T) * s
+    return R3(-zz) @ R2(th) @ R3(-z)
 
 
-def ecef(t):
-    return R3(gmst(JD0 + t / DAY)) @ rv(t)[0]
+def ecef(t, sign=1):
+    return R3(gmst(JD0) + sign * (gmst(JD0 + t / DAY) - gmst(JD0))) @ rv(t)[0]
 
 
 def geo(r):
-    """Geodetic latitude, longitude (degrees) and height (km)."""
+    """Geodetic latitude, longitude (deg), height (km)."""
     p = np.hypot(r[0], r[1])
     q = np.arctan2(r[2], p)
     for _ in range(8):
@@ -110,7 +92,6 @@ def geo(r):
 
 
 def site(lat, lon, h):
-    """Position (km) and the direction straight up."""
     la, lo = lat * D, lon * D
     N = RE / np.sqrt(1 - E2 * np.sin(la) ** 2)
     up = np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
@@ -120,121 +101,79 @@ def site(lat, lon, h):
 POS, UPV = site(48, 11, .5)
 
 
-def elevation(t):
-    """Elevation (degrees) and distance (km) from the antenna."""
-    d = ecef(t) - POS
+def look(t, late=0.0):
+    """Elevation (deg), distance (km), direction from the station. late: error of the position along the track, in seconds."""
+    d = R3(gmst(JD0 + t / DAY)) @ rv(t + late)[0] - POS
     n = np.linalg.norm(d)
-    return np.arcsin(d @ UPV / n) / D, n
+    return np.arcsin(d @ UPV / n) / D, n, d / n
 
 
-GT = np.arange(0, DAY, 30)
-GG = np.array([geo(ecef(t)) for t in GT])
-UPX = []                                                             # crossings of the equator to the north: (s, longitude)
-for k in np.flatnonzero((GG[:-1, 0] < 0) & (GG[1:, 0] >= 0)):
-    q = -GG[k, 0] / (GG[k + 1, 0] - GG[k, 0])
-    UPX.append((GT[k] + 30 * q, GG[k, 1] + q * ((GG[k + 1, 1] - GG[k, 1] + 180) % 360 - 180)))
-X0, X1 = UPX[0], UPX[1]
-TURN = X1[0] - X0[0]
-assert (round(X0[1], 1), round(X1[1])) == (-133.4, -157) and round(X0[1] - X1[1], 1) == 23.6 and round(TURN / 60, 1) == 92.8
-assert round(TURN * WE / D, 1) == 23.3 and round(5 / 15.5, 1) == .3 and len(UPX) == 15 and round(23.6 * D * RE, -2) == 2600
-assert round(GG[:, 0].max(), 1) == 51.8 and round((53.55 - 51.8) * 111.2, -1) == 190
-assert round(np.degrees(np.max([q - np.arctan((1 - E2) * np.tan(q)) for q in np.linspace(.01, 1.5, 500)])), 2) == .19
-_t, _j = np.array([5094.18016210, 6127.64465950, 6380.34453270]), np.array([5102.5096, 6123.01152, 6378.1363])
-assert round(np.linalg.norm(_t - _j), 1) == 9.8                       # Vallado, Table 3-6: TEME and J2000
-
-PT = np.arange(-180, 540, 2.0)
-PE, PD = np.array([elevation(t) for t in PT]).T
-_on = np.flatnonzero(PE > 0)
-_c = lambda i: PT[i] - PE[i] * 2 / (PE[i + 1] - PE[i])                # the time between two samples at which the elevation is zero
-RISE, SET, TOP_ = _c(_on[0] - 1), _c(_on[-1]), PT[PE.argmax()]
-assert (EPOCH + timedelta(seconds=RISE + 30)).strftime("%H:%M") == "16:36" and 2300 < np.interp(RISE, PT, PD) < 2400
-assert round((SET - RISE) / 60, 1) == 10.8 and round(PE.max()) == 52 and round(PD.min(), -1) == 520
-assert round(np.interp(0, PT, PE)) == 13 and round(-RISE / 60, 1) == 2.5 and round(TOP_ / 60, 1) == 2.9
-MASKED = np.count_nonzero(PE > 15) * 2 / 60
-assert 5.1 < MASKED < 5.3 and MASKED < .5 * (SET - RISE) / 60
-DT = np.arange(-600, DAY - 600, 20)
-DE = np.array([elevation(t)[0] for t in DT])
+PT = np.arange(-160, 510, 1.0)                                                      # first pass
+PE, PD = np.array([look(t)[:2] for t in PT]).T
+ON = PT[PE > 0]
+assert round((ON[-1] - ON[0]) / 60, 1) == 10.8 and round(PE.max()) == 52 and round(PD.min(), -1) == 520 and round(PD[PE > 0][0], -2) == 2400
+assert round((PT[PE.argmax()] - ON[0]) / 60, 1) == 5.4 and 6.45 < np.count_nonzero(PE > 10) / 60 < 6.6
+DT = np.arange(-600, DAY - 600, 10.0)                                               # one day
+DE = np.array([look(t)[0] for t in DT])
+_on = DE > 0
+PASS = [(DT[i], DT[j], DE[i:j + 1].max()) for i, j in zip(np.flatnonzero(_on[1:] & ~_on[:-1]), np.flatnonzero(~_on[1:] & _on[:-1]))]
+assert len(PASS) == 7 and sum(p[2] > 40 for p in PASS) == 5 and sum(p[2] < 10 for p in PASS) == 2 and round((PASS[2][0] - PASS[1][1]) / 3600) == 15
+MIN0, MIN10 = np.count_nonzero(DE > 0) / 6, np.count_nonzero(DE > 10) / 6
+assert round(MIN0) == 70 and round(MIN10) == 33 and round(32.6 * 60 * 2 / 1000, 1) == 3.9
 
 
-def passes(limit):
-    on = DE > limit
-    a, b = np.flatnonzero(on[1:] & ~on[:-1]), np.flatnonzero(~on[1:] & on[:-1])
-    return [(DT[i], DT[j]) for i, j in zip(a, b)]
+class Lecture(ProLecture):
 
+    TX = (1.7, 6.75, -3.0, 2.3)
 
-ALL = passes(0)
-assert len(ALL) == 7 and round((ALL[2][0] - ALL[1][1]) / 3600) == 15 and all(5000 < b[0] - a[0] < 6200 for a, b in zip(ALL[2:], ALL[3:]))
-assert round(np.count_nonzero(DE > 0) / 3) == 70 and round(np.count_nonzero(DE > 15) / 3) == 26
+    def _table(self, *a, at=(-6.3, 1.8), **k):
+        return Table(*a, **k).move_to([*at, 0], aligned_edge=UP + LEFT)
 
-
-class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
-    LEADS = {
-        "time.10": "where does B* come from?",
-    }
-
-    # ============================================================ shared pictures
-    def tle(self, marks=(), y=(1.45, .8), both=True):
-        """The two lines, as wide as the picture. marks: (line, first column, last column, colour)."""
-        g = VGroup()
-        pos = {}
-        for k, s in ((1, L1), (2, L2)):
-            if not both and k not in [m[0] for m in marks]:
-                continue
-            m = Text(s, font=MONO, font_size=23).move_to([0, y[k - 1], 0])
-            x0, x1 = m[0].get_x(), m[-1].get_x()
-            pos[k] = lambda c, x0=x0, x1=x1: x0 + (c - 1) * (x1 - x0) / 68
-            for c, glyph in zip([c for c in range(69) if s[c] != " "], m):
-                for q in marks:
-                    if q[0] == k and q[1] <= c + 1 <= q[2]:
-                        glyph.set_color(q[3])
+    def _tle(self, marks=(), y=(1.9, 1.25), lines=(L1, L2)):
+        """The two lines over the full width. marks: (line, first column, last column, colour)."""
+        g, box = VGroup(), []
+        for k, s in enumerate(lines):
+            m = Text(s, font=MONO, font_size=24, color=INK, disable_ligatures=True).scale_to_fit_width(12.9 * len(s) / 69)
+            dx = (m[-1].get_x() - m[0].get_x()) / (len(s) - 1)
+            m.shift([-34 * dx - m[0].get_x(), y[k] - m[0].get_y(), 0])
+            if len(m) != len(s):
+                raise ValueError("one glyph for each column expected")
+            for q in marks:
+                if q[0] == k + 1:
+                    m[q[1] - 1:q[2]].set_color(q[3])
+                    box.append(Line(*[[m[0].get_x() + (c - 1) * dx, y[k] - .26, 0] for c in (q[1] - .4, q[2] + .4)], color=q[3], stroke_width=5))
             g.add(m)
-        for q in marks:
-            a, b = pos[q[0]](q[1]) - .13, pos[q[0]](q[2]) + .13
-            r = Rectangle(width=b - a, height=.46, color=q[3], stroke_width=4).move_to([(a + b) / 2, y[q[0] - 1], 0])
-            g.add(r)
-        for m in g:
-            m.audit_ok = True                                         # small on purpose: the large copy of a field is below
-        return g
+        return VGroup(g, *box)
 
-    def big(self, s, x, y, size=60, c=VEC):
-        return Text(s, font=MONO, font_size=size, color=c).move_to([x, y, 0])
+    def _fields(self, t, line, rows, note_=None):
+        """The lines with marked fields, and below a table that explains them one after another: (cue, first, last, name, colour)."""
+        tab = self._table(["Columns", "Field", "In the example"], [[f"{a}–{b}" if b > a else str(a), n, (L1, L2)[line - 1][a - 1:b].strip()] for _, a, b, n, _ in rows], align="lll", size=23, dy=.56, width=12.4, colors={i: r[4] for i, r in enumerate(rows)}, at=(-6.2, .55))
+        self.show([self._tle(), tab.head])
+        for r, x in zip(tab.r, rows):
+            t.at(x[0], r, self._tle([(line, x[1], x[2], x[4])])[1])
 
-    def field(self, t, line, a, b, cue, name, value, vcue, c=VEC, col=None):
-        """One field: marked in the lines, large with its columns, then its name and its meaning."""
-        s = (L1, L2)[line - 1][a - 1:b].strip()
-        self.show([FadeIn(self.tle([(line, a, b, c)]))], rt=.5)
-        t.at(cue, FadeIn(self.big(s, -3.4, -.7, 62, c)), FadeIn(T(f"line {line}, columns {a}–{b}", -3.4, -1.7, 34, GREY_B)), FadeIn(T(name, 3.3, -.4, 42)))
-        if value:
-            t.at(vcue, FadeIn(value if not isinstance(value, str) else T(value, 3.3, -1.4, 46, c)))
-
-    def wmap(self, lon=(-180, 180), lat=(-70, 75), w=12.6, o=(0, -.55)):
-        """A flat map (longitude to the right, latitude up). Returns the picture and a function (lon, lat) -> point."""
-        h = w * (lat[1] - lat[0]) / (lon[1] - lon[0])
-        o = np.array([o[0], o[1], 0.0])
-
-        def P(x, y):
-            return o + np.array([w * ((x - lon[0]) / (lon[1] - lon[0]) - .5), h * ((y - lat[0]) / (lat[1] - lat[0]) - .5), 0])
-        g = VGroup(Rectangle(width=w, height=h, color=LAND, fill_color=SEA, fill_opacity=1, stroke_width=3).move_to(o))
+    def _map(self, box=(-6.6, 6.6, -2.9, 2.6)):
+        """A flat map. Returns the picture and the function (lon, lat) -> point."""
+        w = box[1] - box[0]
+        h = min(box[3] - box[2], w * 150 / 360)
+        o = np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0])
+        P = lambda x, y: o + np.array([w * x / 360, h * y / 150, 0])                              # noqa: E731
+        g = VGroup(Rectangle(width=w, height=h, stroke_color=DIM, stroke_width=2, fill_color="#0f2136", fill_opacity=1).move_to(o))
         for Q in LAND_OUTLINES:
             Q = np.array(Q, float)
-            step = np.roll(Q, -1, 0) - Q
-            q = np.concatenate([a + np.linspace(0, 1, max(2, int(np.hypot(*b))), endpoint=False)[:, None] * b for a, b in zip(Q, step)])
-            if q[:, 0].max() < lon[0] or q[:, 0].min() > lon[1] or q[:, 1].max() < lat[0] or q[:, 1].min() > lat[1]:
-                continue
-            g.add(Polygon(*[P(np.clip(x, *lon), np.clip(y, *lat)) for x, y in q], color=GROUND, fill_color=GROUND, fill_opacity=.75, stroke_width=0))
-        dx = 30 if lon[1] - lon[0] > 100 else 10
-        for x in np.arange(np.ceil(lon[0] / dx) * dx, lon[1] + 1, dx):
-            g.add(Line(P(x, lat[0]), P(x, lat[1]), color=LAND, stroke_width=1.5))
-        for y in np.arange(np.ceil(lat[0] / dx) * dx, lat[1] + 1, dx):
-            g.add(Line(P(lon[0], y), P(lon[1], y), color=LAND, stroke_width=3 if y == 0 else 1.5))
+            if Q[:, 1].max() > -60:
+                g.add(Polygon(*[P(x, np.clip(y, -75, 75)) for x, y in Q], stroke_width=0, fill_color="#2b4560", fill_opacity=1))
+        for x in range(-120, 180, 60):
+            g.add(Line(P(x, -75), P(x, 75), color=FAINT, stroke_width=2))
+        for y in (-60, -30, 0, 30, 60):
+            g.add(Line(P(-180, y), P(180, y), color=DIM if y == 0 else FAINT, stroke_width=2))
+        g.audit_ok = True
         for m in g.get_family():
             m.audit_ok = True
-        g.audit_ok = True
         return g, P
 
-    def track(self, P, t0, t1, color=VC, sw=6, n=None):
-        """The ground track of the station between two times (s), cut at the edge of the map."""
-        q = [geo(ecef(x))[1::-1] for x in np.linspace(t0, t1, n or max(8, int((t1 - t0) / 45)))]
+    def _track(self, P, t0, t1, color=AMBER, sign=1):
+        q = [geo(ecef(x, sign))[1::-1] for x in np.linspace(t0, t1, max(8, int((t1 - t0) / 40)))]
         runs = [[q[0]]]
         for a, b in zip(q, q[1:]):
             if abs(b[0] - a[0]) > 180:
@@ -243,1049 +182,597 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
                 runs[-1].append((e, y))
                 runs.append([(-e, y)])
             runs[-1].append(b)
-        return VGroup(*[VMobject(color=color, stroke_width=sw).set_points_as_corners([P(*x) for x in r]) for r in runs])
+        return VGroup(*[VMobject(color=color, stroke_width=5).set_points_as_corners([P(*x) for x in r]) for r in runs if len(r) > 1])
 
-    def rows(self, t, items, x=0.0, y=1.1, dy=1.1, size=46):
-        """One line of text per cue: (cue, words, colour)."""
-        for k, (cue, s, c) in enumerate(items):
-            t.at(cue, FadeIn(T(s, x, y - dy * k, size, c)))
+    def _nodes(self):
+        """Crossings of the equator to the north: (time, longitude)."""
+        t = np.arange(0, DAY, 30.0)
+        g = np.array([geo(ecef(x)) for x in t])
+        out = []
+        for k in np.flatnonzero((g[:-1, 0] < 0) & (g[1:, 0] >= 0)):
+            q = -g[k, 0] / (g[k + 1, 0] - g[k, 0])
+            out.append((t[k] + 30 * q, g[k, 1] + q * ((g[k + 1, 1] - g[k, 1] + 180) % 360 - 180)))
+        assert round(np.abs(g[:, 0]).max(), 1) == 51.8
+        return out
 
-    def antenna(self, at, k=1.0, turn=.6):
-        dish = VGroup(Arc(.42, PI, PI, color=GREY_A, stroke_width=7), Line([-.42, 0, 0], [.42, 0, 0], color=GREY_A, stroke_width=5), Line([0, -.42, 0], [0, .3, 0], color=GREY_A, stroke_width=4)).rotate(-turn, about_point=[0, -.3, 0])
-        return VGroup(Line([-.3, -.9, 0], [0, -.35, 0], color=GREY_A, stroke_width=7), Line([.3, -.9, 0], [0, -.35, 0], color=GREY_A, stroke_width=7), dish).scale(k, about_point=[0, -.9, 0]).shift(np.array([at[0], at[1] + .9, 0]))
-
-    # ============================================================ opening
+    # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        o = np.array([-3.0, -4.3, 0])
-        self.show([FadeIn(self.horizon(o, 3.0, View(-60, 35)))], rt=.5)
-        a = ValueTracker(0)
-        c = np.array([-3.0, .3, 0])
-        s1 = always_redraw(lambda: sat(c + (1 - a.get_value()) * np.array([-3.2, 1.0, 0]), 1.5, -.3))
-        s2 = always_redraw(lambda: sat(c + (1 - a.get_value()) * np.array([2.9, 1.5, 0]), 1.5, .45))
-        self.add(s1, s2)
-        t.at("two satellites crashed", a.animate(rate_func=linear).set_value(1), rt=2.0)
-        self.stop(s1)
-        self.stop(s2)
-        self.play(FadeIn(Star(9, outer_radius=.9, inner_radius=.45, color=RED, fill_color=VEC, fill_opacity=1).move_to(c)), run_time=.3)
-        t.at("Iridium thirty three", FadeIn(T("Iridium 33", 3.7, 1.5, 46)))
-        t.at("Cosmos twenty two fifty one", FadeIn(T("Cosmos 2251", 3.7, .7, 46)))
-        t.at("the first time", FadeIn(T("the first recorded crash", 3.7, -.6, 38, RED)))
-
-    def horizon(self, o, R, v):
-        """A globe that the lower edge of the picture cuts, on purpose."""
-        g = self.globe(o, R, v, 0, land=True)
-        for m in g.get_family():
-            m.audit_ok = True
-        return g
-
-    def swarm(self, n=130, o=(0, -.4), R=1.25):
-        g = np.random.default_rng(4)
-        o = np.array([o[0], o[1], 0.0])
-        m = VGroup()
-        while len(m) < n:
-            q = np.array([g.uniform(-2.9, 2.9), g.uniform(-2.3, 2.3), 0])
-            if np.linalg.norm(q) > R * 1.08 and np.linalg.norm(q) < R * 1.08 + abs(g.normal(0, .75)):
-                m.add(Dot(o + q, radius=.045, color=GREY_A))
-        m.audit_ok = True
-        return m
+        head = VGroup(label("Module 4   Perturbations and special orbits   |   Lecture 4", CYAN, 24), para("TLEs, SGP4 and ground tracks", 12, 44, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
+        b = [node(s, 2.75, 1.15, c, at=(x, -1.9, 0), size=25) for s, c, x in (("Two-line element set", AMBER, -5.3), ("SGP4", CYAN, -1.75), ("Earth-fixed position", FAINT, 1.8), ("Pass over a station", OKAY, 5.3))]
+        self.show([head])
+        t.at("The abbreviation is", self._tle(y=(.45, -.2)))
+        t.at("It is the input", b[0], link(b[0], b[1]), b[1])
+        t.at("the way from its", link(b[1], b[2]), b[2], link(b[2], b[3]), b[3])
 
     def p_open_2(self, t):
-        o = (-2.8, -.4)
-        self.show([FadeIn(self.globe(o, 1.25, View(0, 25), 0, land=True))], rt=.5)
-        t.at("one satellite", FadeIn(Dot([-1.3, .65, 0], radius=.13, color=VC)), FadeIn(T("yours", 3.8, 1.9, 40, VC)))
-        t.at("thousands of others", LaggedStart(*[FadeIn(d) for d in self.swarm(o=o)], lag_ratio=.01), FadeIn(T("thousands of others", 3.8, .9, 40, GREY_A)), rt=1.8)
-        t.at("comes too close", FadeIn(T("Who comes too close?", 3.7, -.6, 36, RED)))
+        self.steps(t, (("", label("Applications", CYAN, 28, weight="BOLD")), ("A ground station points", callout("Predicted direction and time", AMBER, 28, head="Antenna pointing")), ("A team checks its", callout("Comparison with an independent orbit", OKAY, 28, head="Orbit determination")), ("a mission control screens", callout("First filter against the catalogue, for example ERS-2 and Envisat", ERR, 28, head="Conjunction screening"))), gap=0.45)
 
     def p_open_3(self, t):
-        self.show([HD("Who tells you where they are?")], rt=.4)
-        t.at("A broken piece", FadeIn(Polygon([-5.0, 1.4, 0], [-3.9, 1.1, 0], [-3.7, .2, 0], [-4.5, .5, 0], [-5.2, .1, 0], color=GREY_B, fill_color=GREY_D, fill_opacity=1)), FadeIn(T("no answer", -1.6, .8, 46, RED)))
-        t.at("two lines of text", FadeIn(self.tle(y=(-1.2, -1.85))))
+        off = np.linalg.norm(kepler_state() - R0)
+        j = np.linalg.norm(precession(JD0).T @ R0 - R0)
+        q = np.linspace(0, 1.57, 2000)
+        assert round(off, 1) == 7.6 and round(j) == 17 and round((q - np.arctan((1 - E2) * np.tan(q))).max() * RE) == 21
+        tab = self._table(["Error of interpretation", "Error of the position"], [["Mean elements used as osculating elements", "7.6 km"], ["TEME coordinates used as J2000", "17 km"], ["Geocentric instead of geodetic latitude", "up to 21 km"]], align="lr", size=28, dy=1.0, width=12.4, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("elements that are used", tab.r[0])
+        t.at("Coordinates in the wrong", tab.r[1])
+        t.at("the wrong definition of", tab.r[2])
+        t.at("The software reports none", callout("No error message: every number looks plausible", ERR, 28)(12.4).move_to([0, -2.4, 0]))
 
     def p_open_4(self, t):
-        self.show([HD("the European Space Agency")], rt=.4)
-        t.at("two of its satellites", FadeIn(sat([-4.4, .3, 0], 2.6)), FadeIn(sat([-1.6, .3, 0], 2.6)))
-        t.at("E R S two", FadeIn(T("ERS-2", -4.4, -.8, 44, VC)))
-        t.at("Envisat", FadeIn(T("Envisat", -1.6, -.8, 44, VC)))
-        t.at("for a first look", FadeIn(T("two lines per object:", 3.7, .5, 38)), FadeIn(T("a first look", 3.7, -.3, 46, VEC)))
+        L, R_ = self.split(0.5, 0.7)
+        a = self.ledger((L[0], L[1], -2.6, 1.9), label("Assumed", CYAN, 27, weight="BOLD"), bullet("Kepler elements"), bullet("Secular effects of J2"), bullet("Sidereal angle"))
+        b = self.ledger((R_[0], R_[1], -2.6, 1.9), label("Your tasks in the lesson", CYAN, 27, weight="BOLD"), bullet("Elevation above a spherical Earth"), bullet("Parser with checksum"), bullet("Comparison with your propagator"))
+        self.show([a[0], a[1]])
+        t.at("the secular effects of", a[2])
+        t.at("the sidereal angle", a[3])
+        t.at("The elevation above", b[0], b[1])
+        t.at("the parser with", b[2])
+        t.at("the comparison with your", b[3])
 
     def p_open_5(self, t):
-        self.show([FadeIn(self.tle(y=(1.7, 1.05)))], rt=.5)
-        self.rows(t, (("What's written", "What do they say?", WHITE), ("How do you turn them", "How do they become a place?", WHITE), ("how far can you trust", "How far can you trust it?", VEC)), y=-.2, dy=1.05, size=46)
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("The first three describe", "the fields and", "the meaning of mean", "Then we treat", "its accuracy", "The last three sections", "calculate the ground track", "the passes over a"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        self.show([HD("from before")], rt=.4)
-        t.at("The six orbital elements", FadeIn(T("six elements", -4.3, 1.2, 40, VEC)), FadeIn(tex(r"a,\ e,\ i,\ \Omega,\ \omega,\ M", size=58).move_to([-4.0, .3, 0])))
-        t.at("the angle of the Earth", FadeIn(T("the angle of the Earth", 3.6, 1.2, 40, THC)), FadeIn(tex(r"\theta", size=80, color=THC).move_to([3.6, .3, 0])))
-        t.at("the two forces", FadeIn(T("the belt", -4.0, -1.6, 44, BELT)), FadeIn(T("the air", 3.6, -1.6, 44, SKY)))
+        self.steps(t, (("", label("Objectives", CYAN, 28, weight="BOLD")), ("validate an element set", bullet("Validate an element set and state what its fields mean", size=28)), ("run the propagator", bullet("Run the propagator with the correct constants and units", size=28)), ("estimate the error", bullet("Estimate the error from the age of the set", size=28)), ("transform the position", bullet("Transform the position into geodetic coordinates", size=28)), ("calculate the passes", bullet("Calculate the passes over a station", size=28))), self.WIDE, 0.42)
 
-    def p_open_7(self, t):
-        self.goals(t, ["read the two lines and check them", "turn them into a position, with an honest error", "say where the satellite passes, and how high"], ["Read the two lines", "Turn them into", "And say where"], "after this lecture, you can", 40)
+    # -- 1 format -------------------------------------------------------------------------------------------------------------
+    def p_tle_1(self, t):
+        tab = self._table(["Element set of this lecture", ""], [["Object", "International Space Station"], ["Epoch", "9 December 2019"], ["Source", "Documentation of the sgp4 library"]], align="ll", size=26, dy=.85, width=12.4, at=(-6.2, 0.2))
+        self.show([self._tle(), tab.head])
+        for s, r in zip(("It belongs to the", "the ninth of December", "The documentation of the"), tab.r):
+            t.at(s, r)
 
-    # ============================================================ 1 punch cards
-    def p_card_1(self, t):
-        self.show([FadeIn(self.tle(y=(.9, .1)))], rt=.5)
-        t.at("International Space Station", FadeIn(T("International Space Station", 0, -1.3, 46, VC)))
-        t.at("one day in December", FadeIn(T("December 2019", 0, -2.1, 40)), FadeIn(T("example set of the sgp4 library documentation", 0, -2.85, 30, GREY_B)))
+    def p_tle_2(self, t):
+        led = self.ledger((-6.0, 6.2, -3.1, 0.6), callout("Fields defined only by column numbers", CYAN, 27, head="Format from punched cards"), callout("Line 2, columns 9 to 16", AMBER, 27, head="Inclination"), note("Never split a line at the blanks.", ERR, 27), gap=0.4)
+        self.show([self._tle()])
+        t.at("A field is defined", led[0])
+        t.at("The inclination, for example", self._tle([(2, 9, 16, AMBER)])[1], led[1])
+        t.at("A blank is therefore", led[2])
 
-    def p_card_2(self, t):
-        self.show([FadeIn(self.tle(y=(1.4, .75)))], rt=.4)
-        t.at("a two line element set", FadeIn(T("two-line element set", 0, -.6, 52)))
-        t.at("People just say", FadeIn(T("TLE", 0, -1.9, 84, VEC)))
+    def p_tle_3(self, t):
+        self._fields(t, 1, (("the catalogue number", 3, 7, "Catalogue number", CYAN), ("the international designator", 10, 17, "International designator", OKAY), ("the epoch", 19, 32, "Epoch: year, day of the year", AMBER), ("two derivatives of", 34, 52, "Derivatives of the mean motion", GREYN), ("the drag parameter B", 54, 61, "Drag parameter B*", ERR)))
 
-    def p_card_3(self, t):
-        g, ar = self.flow([("sensors", "watch"), ("Space", "Force"), ("public", "website")], .3, [GREY_A, WHITE, VEC], 3.2, 38)
-        self.show([HD("Where do they come from?")], rt=.3)
-        t.at("the United States Space Force", FadeIn(g[1]))
-        t.at("with its sensors", FadeIn(g[0]), FadeIn(ar[0]))
-        t.at("on a public website", FadeIn(g[2]), FadeIn(ar[1]))
+    def p_tle_4(self, t):
+        tab = self._table(["Columns", "Field", "Columns", "Field"], [["9–16", "Inclination", "35–42", "Argument of perigee"], ["18–25", "Right ascension of the node", "44–51", "Mean anomaly"], ["27–33", "Eccentricity", "53–63", "Mean motion"]], align="llll", size=25, dy=.8, width=12.6, at=(-6.3, .3))
+        k = VGroup(*tab.head[:2], tab.head[-1])
+        self.show([self._tle(), k])
+        cell = lambda i, a: VGroup(*tab.r[i][a:a + 2])                                             # noqa: E731
+        for s, i, a, c0, c1, c in (("come the inclination", 0, 0, 9, 16, C1), ("the right ascension of", 1, 0, 18, 25, OKAY), ("the eccentricity", 2, 0, 27, 33, C3), ("the argument of perigee", 0, 2, 35, 42, AMBER), ("the mean anomaly", 1, 2, 44, 51, CYAN), ("the mean motion", 2, 2, 53, 63, GREYN)):
+            x = cell(i, a).set_color(c)
+            t.at(s, x, self._tle([(2, c0, c1, c)])[1], *([tab.r[i][-1]] if a == 0 else []), *([VGroup(*tab.head[2:4])] if c0 == 35 else []))
 
-    def p_card_4(self, t):
-        self.show([FadeIn(self.tle(y=(1.5, .85)))], rt=.4)
-        self.rows(t, (("There are no names", "no names", RED), ("no units", "no units", RED), ("not even a decimal point", "missing decimal points", RED)), y=-.3, dy=.95, size=46)
+    def p_tle_5(self, t):
+        assert [sum(int(c) if c.isdigit() else c == "-" for c in q[:68]) % 10 for q in (L1, L2)] == [int(L1[68]), int(L2[68])]
+        led = [callout(a, c, 27, head=h)(w).move_to([x, y, 0]) for a, c, h, w, x, y in (("Digits in columns 1 to 68, modulo 10; a minus sign counts as 1", CYAN, "Sum", 12.4, 0, -.3), ("One wrong digit", OKAY, "Always detected", 6.0, -3.2, -2.1), ("Two digits in the wrong order", ERR, "Not detected", 6.0, 3.2, -2.1))]
+        self.show([self._tle([(1, 69, 69, AMBER), (2, 69, 69, AMBER)])])
+        t.at("It is the sum", led[0])
+        t.at("One wrong digit always", led[1])
+        t.at("Two digits in the", led[2])
 
-    def punch(self, s=L1, o=(0, -.35), w=12.4, h=4.4):
-        """A punch card with one hole pattern per column (a sketch of the principle)."""
-        o = np.array([o[0], o[1], 0.0])
-        a, b = o + [-w / 2, h / 2, 0], o + [w / 2, -h / 2, 0]
-        g = VGroup(Polygon(a + [.5, 0, 0], [b[0], a[1], 0], b, [a[0], b[1], 0], a + [0, -.5, 0], color=GREY_A, fill_color="#d9cba3", fill_opacity=1, stroke_width=4))
-        x = lambda c: a[0] + .45 + c * (w - .9) / 79
-        for c in range(80):
-            for r in range(10):
-                d = c < len(s) and s[c].isdigit() and int(s[c]) == r
-                g.add(Rectangle(width=.085, height=.22, color="#1b1b1b" if d else "#bfae80", fill_color="#1b1b1b", fill_opacity=1 if d else 0, stroke_width=0 if d else 1).move_to([x(c), a[1] - .95 - r * .345, 0]))
-        g.add(Text(s, font=MONO, font_size=23, color="#1b1b1b").set(width=x(68) - x(0) + .1).move_to([(x(0) + x(68)) / 2, a[1] - .4, 0]))
-        g.audit_ok = True
-        for m in g:
-            m.audit_ok = True
-        return g
+    def p_tle_6(self, t):
+        bad = L2[:16] + L2[17:]
+        assert bad[17:25] == "11.2001 " and len(bad) == 68 and L2[17:25] == "211.2001"
+        a = self._tle([(2, 18, 25, OKAY)], y=(9, 1.7))
+        b = self._tle([(2, 18, 25, ERR)], y=(9, -.4), lines=(L1, bad))
+        self.show([label("Correct line, columns 18 to 25", DIM, 23).move_to([-6.3, 2.3, 0], aligned_edge=LEFT), a[0][1], a[1]])
+        t.at("In our example one", label("One blank less in column 17", ERR, 23).move_to([-6.3, .2, 0], aligned_edge=LEFT), b[0][1])
+        t.at("makes eleven degrees out", b[1], label("211.2001°", OKAY, 26).move_to([-2.45, 1.02, 0]), label("11.2001°", ERR, 26).move_to([-2.45, -1.08, 0]))
+        t.at("The sum of the digits", callout("Unchanged", ERR, 27, head="Sum of the digits")(5.9).move_to([-3.2, -2.35, 0]))
+        t.at("The length of the line", callout("68 characters instead of 69", OKAY, 27, head="Length")(5.9).move_to([3.2, -2.35, 0]))
 
-    def p_card_5(self, t):
-        self.show([HD("history")], rt=.4)
-        t.at("the time of punch cards", FadeIn(self.punch()), rt=1.0)
-        t.at("each letter had its own column", FadeIn(T("one letter = one column", 0, -2.95, 42, VEC)))
+    def p_tle_7(self, t):
+        self.steps(t, (("", label("Checks of a reader", CYAN, 28, weight="BOLD")), ("Both lines have", bullet("Length: 69 characters", size=28)), ("They begin with", bullet("Line numbers: 1 and 2", size=28)), ("Both contain the same", bullet("The same catalogue number in both lines", size=28)), ("Both checksums are", bullet("Both checksums", size=28)), ("all values are in", bullet("Physical range of all values", size=28)), ("A set that fails", callout("Reject the set with a message, never repair it automatically", ERR, 27))), self.WIDE, 0.34)
 
-    def p_card_6(self, t):
-        self.show([FadeIn(self.tle(y=(1.3, .65)))], rt=.4)
-        t.at("sixty nine characters", FadeIn(self.span([-6.55, 0, 0], [6.55, 0, 0], VEC)), FadeIn(T("69 characters", 0, -.5, 46, VEC)))
-        t.at("people left out everything", FadeIn(T("leave out what the reader knows", 0, -1.9, 46)))
+    def p_tle_8(self, t):
+        self.steps(t, (("", callout("Five digits: the numbers will soon be used up", ERR, 28, head="Catalogue number")), ("One extension replaces", callout("First digit replaced by a letter, E8493 = 148493", AMBER, 28, head="Alpha-5")), ("The long-term replacement", callout("Orbit Mean Elements Message: named fields; CSV, JSON or XML", CYAN, 28, head="OMM")), ("It contains the same", note("The same mean elements in all formats", OKAY, 27))), gap=0.45)
 
-    def p_card_7(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 16, VEC)], y=(1.45, .8)))], rt=.4)
-        t.at("You count columns", FadeIn(T("count columns", 0, -.4, 56, VEC)))
-        t.at("The inclination is in", FadeIn(T("inclination: line 2, columns 9–16", 0, -1.7, 44)))
+    def p_tle_9(self, t):
+        self.steps(t, (("", callout("Fixed columns, weak checksum", CYAN, 28, head="Two-line element set")), ("Read it by columns", callout("Length, line and catalogue numbers, checksums, ranges", AMBER, 28, head="Checks")), ("reject a set", callout("Reject, don't repair", ERR, 28, head="Defective set"))), self.KEY, 0.5)
 
-    def p_card_8(self, t):
-        self.show([HD("copied from an email")], rt=.4)
-        a, b = L2[:25], L2[:25].replace("  ", " ", 1)
-        x = -5.4
-        A = Text(a, font=MONO, font_size=48).move_to([x, .7, 0], aligned_edge=LEFT)
-        w = (A[-1].get_x() - A[0].get_x()) / 24
-        x0 = A[0].get_x()
-        box = lambda y, c: Rectangle(width=8 * w + .1, height=.85, color=c, stroke_width=5).move_to([x0 + 20.5 * w, y, 0])
-        t.at("You copy the lines", FadeIn(A), FadeIn(box(.7, GREEN)), FadeIn(T("columns 18–25", x0 + 20.5 * w, 1.5, 32, GREEN)))
-        t.at("two spaces into one", FadeIn(Text(b, font=MONO, font_size=48).move_to([x, -.7, 0], aligned_edge=LEFT)))
-        r = box(-.7, RED)
-        t.at("moved by one column", FadeIn(r))
-        t.at("at eleven degrees", FadeIn(T(f"node: {b[17:25].strip()}°, not {a[17:25]}°", 0, -2.2, 44, RED)))
-        assert a[17:25] == "211.2001" and b[17:25].strip() == "11.2001"
+    # -- 2 fields -------------------------------------------------------------------------------------------------------------
+    def p_fld_1(self, t):
+        assert SAT.ecco == 0.0007417
+        led = self.ledger((-6.0, 6.2, -3.1, 0.6), callout("Degrees, 4 decimals: 0.0001° corresponds to 12 m", CYAN, 28, head="Angles"), callout(MathTex(r"0007417\ \rightarrow\ e = 0.0007417", font_size=42, color=INK), AMBER, head="Eccentricity: implied decimal point"), note("Without the point: e = 7417, outside of the range 0 ≤ e < 1", ERR, 25), gap=0.4)
+        self.show([self._tle([(2, 9, 16, CYAN), (2, 18, 25, CYAN)])])
+        t.at("One unit of the", led[0])
+        t.at("The eccentricity has", self._tle([(2, 27, 33, AMBER)])[1], led[1])
+        t.at("A reader that forgets", led[2])
 
-    def p_card_9(self, t):
-        self.show([FadeIn(self.tle([(1, 1, 1, SKY), (2, 1, 1, SKY)]))], rt=.5)
-        t.at("the number of the object", FadeIn(self.tle([(1, 3, 7, VEC), (2, 3, 7, VEC)])), FadeIn(self.big("25544", -3.2, -.8, 70)), FadeIn(T("catalogue number", 3.0, -.8, 44)))
-        t.at("the same in both lines", FadeIn(T("the same in both lines", 0, -2.2, 42, GREEN)))
+    def p_fld_2(self, t):
+        led = self.ledger((-6.0, 6.2, -2.9, 0.3), callout("15.5 revolutions per day, 93 min per revolution", AMBER, 28, head="Mean motion"), callout("Published value: Kozai. Equations of SGP4: Brouwer", CYAN, 28, head="Definition of the mean value"), note("The propagator converts it internally.", DIM, 26), gap=0.45)
+        self.show([self._tle([(2, 53, 63, AMBER)])])
+        t.at("The station makes about", led[0])
+        t.at("The published value is", led[1])
+        t.at("The propagator converts", led[2])
 
-    def p_card_10(self, t):
-        self.show([FadeIn(self.tle([(1, 10, 15, VEC)]))], rt=.5)
-        t.at("Ninety eight", FadeIn(self.big("98 067 A", 0, -.5, 70)))
-        t.at("the year nineteen ninety eight", FadeIn(T("year 1998", -3.8, -1.8, 42)))
-        t.at("launch number sixty seven", FadeIn(T("launch 67", 0, -1.8, 42)))
-        t.at("piece A", FadeIn(T("piece A", 3.8, -1.8, 42)))
+    def p_fld_3(self, t):
+        tab = self._table(["Part", "Text", "Meaning"], [["Year", "19", "57–99: 19xx,  00–56: 20xx"], ["Day of the year", "343", "9 December,  1 = 1 January"], ["Fraction", ".69339541", "16:38:29 UTC"]], align="lll", size=27, dy=.85, width=12.4, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-6.2, .3))
+        self.show([self._tle([(1, 19, 32, AMBER)]), tab.head])
+        t.at("The first two digits", tab.r[0])
+        t.at("Then follows the day", tab.r[1])
+        t.at("In our example day", tab.r[2])
 
-    def p_card_11(self, t):
-        self.show([HD("five places for the number")], rt=.4)
-        t.at("only five places", FadeIn(VGroup(*[Square(1.1, color=VEC, stroke_width=5).move_to([1.35 * (k - 2), .9, 0]) for k in range(5)])))
-        t.at("the numbers are running out", FadeIn(T("99999 is the last one", 0, -.6, 46, RED)))
-        t.at("the content is the same", FadeIn(T("new format, same content", 0, -1.9, 46, GREEN)))
+    def p_fld_4(self, t):
+        a, b = R0, rv(DAY)[0]
+        g = np.degrees(np.arccos(a @ b / np.linalg.norm(a) / np.linalg.norm(b)))
+        assert 170 < g <= 180
+        o = np.array([-3.4, -.35, 0])
+        R = 2.1
+        p, q = (o + R * np.array([np.cos(x), np.sin(x), 0]) for x in (40 * D, (40 + g) * D))
+        led = self.ledger(self.TX, callout("1 January counted as 0", ERR, 28, head="Defect"), callout("One day, 15.5 revolutions", AMBER, 28, head="Error of the time"), callout("Almost on the opposite side", CYAN, 28, head="Error of the position"), gap=0.6)
+        self.show([Circle(radius=1.7, stroke_color="#3d6f9e", stroke_width=3, fill_color="#12304d", fill_opacity=1).move_to(o), Circle(radius=R, color=DIM, stroke_width=3).move_to(o), Dot(p, radius=.12, color=OKAY), label("correct", OKAY, 23).move_to(o + 2.85 * unit(p - o) + .2 * RIGHT)])
+        t.at("If the first of", led[0])
+        t.at("fifteen and a half", led[1])
+        t.at("The calculated position is", Dot(q, radius=.12, color=ERR), label("calculated", ERR, 23).move_to(o + 2.85 * unit(q - o) + .25 * LEFT), led[2])
 
-    def p_card_12(self, t):
-        self.show([FadeIn(self.tle())], rt=.5)
-        self.rows(t, (("one object in two lines", "one object, two lines, 69 characters", WHITE), ("The meaning of a digit", "the column gives the meaning", VEC), ("never split the line", "never split at the spaces", RED)), y=-.35, dy=.95, size=44)
+    def p_fld_5(self, t):
+        assert abs(SAT.bstar - .38792e-4) < 1e-12
+        led = self.ledger((-6.0, 6.2, -3.15, 0.75), eq(r"B^* \sim \frac{C_D\,A}{m}", size=44, color=AMBER), callout("Large value: strong drag. The inverse of B in this course", CYAN, 27), callout(MathTex(r"38792\text{-}4\ \rightarrow\ 0.38792 \cdot 10^{-4}\ \text{per Earth radius}", font_size=38, color=INK), OKAY, head="Format"), gap=0.35)
+        self.show([self._tle([(1, 54, 61, AMBER)])])
+        t.at("It is proportional to", led[0])
+        t.at("So a large value", led[1])
+        t.at("The unit is one", led[2])
 
-    # ============================================================ 2 line two
-    def p_orbit_1(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 63, VEC)]))], rt=.5)
-        t.at("This is the orbit", FadeIn(T("line 2 is the orbit", 0, -.6, 56, VEC)))
-        t.at("you already know", FadeIn(tex(r"i\quad \Omega\quad e\quad \omega\quad M\quad n", size=70).move_to([0, -1.9, 0])))
+    def p_fld_6(self, t):
+        self.steps(t, (("", callout("Free parameter of the orbit determination", CYAN, 29, head="B*")), ("Manoeuvres, solar radiation", callout("Manoeuvres, solar radiation pressure, gravity model", AMBER, 29, head="Absorbs errors")), ("It can even be", callout("Can be negative", ERR, 29, head="Sign")), ("Don't derive the mass", note("Don't derive the mass or the area from it.", ERR, 28))), gap=0.45)
 
-    def tilted(self, extra=True, o=(3.6, -1.25), R=.85):
-        """The Earth with the orbit of the station."""
-        v = View(-20, 18).at((*o, 0), R)
-        orb = InSpace(Conic.radii(RE + 1500, RE + 1500), 51.6, 0)
-        P = orb.curve()
-        g = VGroup(self.globe(o, R, v, 0, land=True), self.space_path(v, P, VC, 6))
-        return g, v, orb
+    def p_fld_7(self, t):
+        s, d = other(0.0), np.linspace(0, 14, 57)
+        y = [apart(s, x) for x in d]
+        q = [apart(s, x) for x in (1, 3, 7, 14)]
+        assert [round(x) for x in q] == [1, 9, 47, 186] and 3.6 < q[3] / q[2] < 4.4
+        p = Plot(self.FIG, (0, 14), (0, 200), "Time after the epoch, days", "Difference of the positions with B* = 0, km", [0, 2, 4, 6, 8, 10, 12, 14], [0, 50, 100, 150, 200])
+        led = self.ledger(self.TXT, callout("9 km", CYAN, 29, head="3 days"), callout("47 km", AMBER, 29, head="7 days"), callout("186 km", ERR, 29, head="14 days"), gap=0.5)
+        self.show([p, p.line(d, y, AMBER, 5)])
+        t.at("after three days nine", p.dots([3], q[1:2], CYAN, .1), led[0])
+        t.at("after seven days", p.dots([7], q[2:3], AMBER, .1), led[1])
+        t.at("After two weeks", p.dots([14], q[3:], ERR, .1), led[2])
 
-    def p_orbit_2(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 16, VEC)]))], rt=.5)
-        t.at("fifty one point six degrees", FadeIn(self.big("51.6439", -3.4, -.7, 62)), FadeIn(tex(r"i = 51.6^\circ", size=64).move_to([-3.4, -2.0, 0])))
-        g, v, orb = self.tilted()
-        t.at("tilted against the equator", FadeIn(g), FadeIn(self.fan3(v, orb.E, np.array([0, 0, 1.0]), 51.6 * D, 1.5, VEC, 8)), FadeIn(self.ray(v, orb.E, 1.0, 1.6, GREY_A, 5)))
+    def p_fld_8(self, t):
+        self.steps(t, (("", callout("Angles in degrees, mean motion in revolutions per day", CYAN, 30, head="Units")), ("the epoch in", callout("UTC, 1 = 1 January", AMBER, 30, head="Epoch")), ("B star is a", callout("Parameter of the fit, not a property of the satellite", ERR, 30, head="B*"))), self.KEY, 0.6)
 
-    def p_orbit_3(self, t):
-        self.show([FadeIn(self.tle([(2, 18, 25, VEC)]))], rt=.5)
-        t.at("two hundred and eleven degrees", FadeIn(self.big("211.2001", -3.4, -.7, 62)), FadeIn(tex(r"\Omega = 211.2^\circ", size=64).move_to([-3.4, -2.0, 0])))
-        v = View(60, 28).at((3.6, -1.25, 0), .85)
-        orb = InSpace(Conic.radii(RE + 1500, RE + 1500), 51.6, 211.2)
-        X = np.array([1.0, 0, 0])
-        t.at("crosses the equator", FadeIn(self.globe((3.6, -1.25), .85, v, 0, land=False)), FadeIn(self.space_path(v, orb.curve(), VC, 6)), FadeIn(self.ray(v, X, 1.0, 1.75, GREY_A, 6)),
-             FadeIn(self.fan3(v, X, np.array([0, 1.0, 0]), 211.2 * D, 1.5, VEC, 7)), FadeIn(Dot(v.p(orb.N * orb.orb.rp / RE), radius=.12, color=VEC)))
-
-    def p_orbit_4(self, t):
-        self.show([FadeIn(self.tle([(2, 27, 33, VEC)]))], rt=.5)
-        t.at("zero, zero, zero", FadeIn(self.big("0007417", 0, -.6, 72)))
-        t.at("Can an ellipse", FadeIn(T("e = 7417 ?", 0, -2.0, 52, RED)))
-
-    def p_orbit_5(self, t):
-        self.show([FadeIn(self.tle([(2, 27, 33, VEC)]))], rt=.5)
-        t.at("it's always below one", FadeIn(self.big("0007417", -3.4, -.6, 58)), FadeIn(tex(r"e < 1", size=64).move_to([-3.4, -1.9, 0])))
-        t.at("put them back in front", FadeIn(self.big("0.0007417", 3.4, -.6, 58, GREEN)), FadeIn(arrow2([-1.4, -.6, 0], [.6, -.6, 0], WHITE)))
-        t.at("almost a circle", FadeIn(T("almost a circle", 3.4, -1.9, 44)))
-
-    def p_orbit_6(self, t):
-        self.show([FadeIn(self.tle([(2, 35, 42, VEC), (2, 44, 51, SKY)]))], rt=.5)
-        t.at("the argument of perigee", FadeIn(tex(r"\omega = 17.7^\circ", size=62, color=VEC).move_to([-3.4, -.6, 0])), FadeIn(T("lowest point", -3.4, -1.5, 40)))
-        t.at("the mean anomaly", FadeIn(tex(r"M = 85.6^\circ", size=62, color=SKY).move_to([3.4, -.6, 0])), FadeIn(T("the steady clock hand", 3.4, -1.5, 40)))
-
-    def p_orbit_7(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 51, GREEN)]))], rt=.4)
-        t.at("five numbers", FadeIn(tex(r"i\quad \Omega\quad e\quad \omega\quad M", size=76, color=GREEN).move_to([-1.2, -.7, 0])))
-        t.at("One is missing", FadeIn(tex(r"\text{?}", size=100, color=RED).move_to([3.9, -.7, 0])), rt=.5)
-
-    def p_orbit_8(self, t):
-        self.show([FadeIn(self.tle([(2, 53, 63, VEC)]))], rt=.4)
-        t.at("the mean motion", FadeIn(self.big("15.50103472", -3.0, -.7, 56)), FadeIn(T("mean motion n", 3.6, -.7, 44)))
-        t.at("the number of turns", FadeIn(T("turns per day", 3.6, -1.6, 44, VEC)))
-
-    def p_orbit_9(self, t):
-        self.show([HD("Why turns, and not kilometres?")], rt=.4)
-        t.at("with a ruler", FadeIn(T("size: no ruler up there", 0, 1.1, 46, RED)))
-        t.at("count turns for days", FadeIn(T("turns: count them for days", 0, 0, 46, GREEN)))
-        t.at("Kepler's third law", FadeIn(T("Kepler's third law:  n  ↔  a", 0, -1.3, 46, VEC)))
-
-    def p_orbit_10(self, t):
-        self.show([HD("Can it be right?")], rt=.4)
-        t.at("one thousand four hundred and forty", FadeIn(tex(r"\frac{1440\ \text{min}}{15.5}", size=90).move_to([-2.6, .1, 0])))
-        t.at("about ninety three minutes", FadeIn(tex(r"\approx 93\ \text{min}", size=84, color=VEC).move_to([2.4, .1, 0])))
-        t.at("a low orbit", FadeIn(T("a low orbit", 0, -1.9, 46, GREEN)))
-
-    def p_orbit_11(self, t):
-        self.show([HD("How sharp is the format?")], rt=.4)
-        t.at("The last digit of an angle", FadeIn(self.big("51.643", -3.8, .7, 70, WHITE)), FadeIn(self.big("9", -1.72, .7, 70)))
-        t.at("one ten thousandth of a degree", FadeIn(tex(r"0.0001^\circ", size=70, color=VEC).move_to([2.6, .7, 0])))
-        t.at("about twelve metres", FadeIn(T("at the station: 12 m", 0, -1.0, 56, VEC)))
-
-    def p_orbit_12(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 63, VEC)]))], rt=.5)
-        t.at("Three angles", FadeIn(tex(r"i,\ \Omega,\ \omega", size=64).move_to([-4.6, -.6, 0])), FadeIn(T("direction", -4.6, -1.5, 36, GREY_A)))
-        t.at("the eccentricity with", FadeIn(tex(r"e = 0.\ldots", size=64).move_to([-1.4, -.6, 0])), FadeIn(T("hidden point", -1.4, -1.5, 36, GREY_A)))
-        t.at("the mean anomaly", FadeIn(tex(r"M", size=64).move_to([1.6, -.6, 0])), FadeIn(T("place", 1.6, -1.5, 36, GREY_A)))
-        t.at("the turns per day", FadeIn(tex(r"n", size=64).move_to([4.6, -.6, 0])), FadeIn(T("size", 4.6, -1.5, 36, GREY_A)))
-
-    # ============================================================ 3 time, drag, check
-    def p_time_1(self, t):
-        self.show([HD("six numbers"), FadeIn(tex(r"i\quad \Omega\quad e\quad \omega\quad M\quad n", size=72, color=GREEN).move_to([0, 1.0, 0]))], rt=.4)
-        t.at("more than seven kilometres", FadeIn(T("7.7 km in every second", 0, -.5, 50, VC)))
-        t.at("what else must you know", FadeIn(T("What is missing?", 0, -1.9, 50, VEC)))
-
-    def p_time_2(self, t):
-        self.show([FadeIn(self.tle([(1, 19, 32, VEC)]))], rt=.4)
-        t.at("the epoch", FadeIn(self.big("19343.69339541", -2.8, -.7, 50)), FadeIn(T("the epoch", 3.8, -.7, 50, VEC)))
-        t.at("in U T C", FadeIn(T("in UTC", 3.8, -1.7, 44)))
-
-    def p_time_3(self, t):
-        self.show([FadeIn(self.tle([(1, 19, 20, VEC)]))], rt=.4)
-        t.at("The first two digits", FadeIn(self.big("19", -3.6, -.9, 90)), FadeIn(T("year", -3.6, -2.1, 40)))
-        t.at("From fifty seven", FadeIn(T("57–99:  19..", 2.8, -.5, 48)))
-        t.at("From zero to", FadeIn(T("00–56:  20..", 2.8, -1.6, 48)))
-
-    def p_time_4(self, t):
-        self.show([HD("the first satellite")], rt=.4)
-        c = np.array([-3.2, 0, 0])
-        t.at("Because Sputnik", FadeIn(VGroup(*[Line(c, c + [2.4 * np.cos(q), 2.4 * np.sin(q), 0], color=GREY_A, stroke_width=5) for q in (2.55, 2.85, 3.43, 3.73)], Circle(.62, color=GREY_A, fill_color=GREY_B, fill_opacity=1, stroke_width=4).move_to(c))), FadeIn(T("Sputnik, 1957", 3.2, .8, 50, VEC)))
-        t.at("the year twenty nineteen", FadeIn(T("19  →  2019", 3.2, -.9, 54, GREEN)))
-
-    def p_time_5(self, t):
-        self.show([FadeIn(self.tle([(1, 21, 32, VEC)]))], rt=.4)
-        t.at("Day three hundred and forty three", FadeIn(self.big("343", -4.4, -.6, 66)), FadeIn(T("9 December", -4.4, -1.7, 42)))
-        t.at("point six nine of a day", FadeIn(self.big(".69339541", .4, -.6, 54, SKY)), FadeIn(T("part of the day", .4, -1.7, 42, SKY)))
-        t.at("sixteen thirty eight", FadeIn(T("16:38 UTC", 4.8, -.6, 46, GREEN)))
-
-    def p_time_6(self, t):
-        self.show([HD("a trap: the count begins with one")], rt=.4)
-        a, b = [-5.4, 0, 0], [5.4, 0, 0]
-        ln = VGroup(Line(a, b, color=GREY_B, stroke_width=6), *[Line([x, -.2, 0], [x, .2, 0], color=GREY_B, stroke_width=6) for x in (-5.4, -1.8, 1.8, 5.4)])
-        t.at("Day one point zero", FadeIn(ln), FadeIn(T("1.0", -5.4, .7, 48, VEC)), FadeIn(T("2.0", -1.8, .7, 48)), FadeIn(T("3.0", 1.8, .7, 48)), FadeIn(T("4.0", 5.4, .7, 48)), FadeIn(T("1 Jan, 0 h", -5.2, -.7, 38, VEC)))
-        t.at("take one day away", FadeIn(T("time since New Year = day − 1", 0, -1.9, 50, GREEN)))
-
-    def p_time_7(self, t):
-        self.show([FadeIn(self.tle([(1, 54, 61, SKY)]))], rt=.4)
-        t.at("It's called B star", FadeIn(tex(r"B^*", size=100, color=SKY).move_to([-4.8, -.9, 0])))
-        t.at("A large B meant", FadeIn(tex(r"\text{large } B\text{:}", size=56).move_to([-1.0, -.6, 0])), FadeIn(T("little drag", 3.0, -.6, 44, GREEN)))
-        t.at("A large B star means", FadeIn(tex(r"\text{large } B^*\text{:}", size=56).move_to([-1.0, -1.8, 0])), FadeIn(T("a lot of drag", 3.0, -1.8, 44, RED)))
-
-    def p_time_8(self, t):
-        self.show([FadeIn(self.tle([(1, 54, 61, SKY)]))], rt=.4)
-        t.at("Three eight seven nine two", FadeIn(self.big("38792-4", -3.6, -.6, 64, SKY)))
-        t.at("The hidden point", FadeIn(tex(r"0.38792", size=70, color=SKY).move_to([1.4, -.6, 0])), FadeIn(arrow2([-1.6, -.6, 0], [-.3, -.6, 0], WHITE)))
-        t.at("a power of ten", FadeIn(tex(r"\times 10^{-4}", size=70, color=VEC).move_to([4.4, -.52, 0])))
-        t.at("for each radius of the Earth", FadeIn(T("per Earth radius", 2.9, -1.8, 42)))
-
-    def p_time_9(self, t):
-        self.show([HD("a strange case")], rt=.4)
-        t.at("the B star is negative", FadeIn(tex(r"B^* < 0", size=110, color=RED).move_to([0, .8, 0])))
-        t.at("pushes the satellite forward", FadeIn(T("Does the air push it forward?", 0, -1.2, 48)))
-
-    def p_time_10(self, t):
-        g, ar = self.flow([("obser-", "vations"), ("fit",), ("orbit", "and B*")], 1.0, [GREY_A, WHITE, SKY], 3.2, 38)
-        self.show([], rt=.3)
-        t.at("a free number in a calculation", FadeIn(g[1]), FadeIn(g[2]), FadeIn(ar[1]))
-        t.at("fits to the observations", FadeIn(g[0]), FadeIn(ar[0]))
-        t.at("the light of the Sun", FadeIn(T("sunlight", -3.2, -1.2, 44, GOLD_)))
-        t.at("a small push from an engine", FadeIn(T("engine", 3.2, -1.2, 44, RED)))
-        t.at("even become negative", FadeIn(T("all of it ends up in B*", 0, -2.3, 44, SKY)))
-
-    def p_time_11(self, t):
-        self.show([FadeIn(self.tle([(1, 69, 69, VEC), (2, 69, 69, VEC)]))], rt=.4)
-        self.rows(t, (("You add up all the digits", "add up the digits before it", WHITE), ("each minus sign", "each minus sign counts as 1", WHITE), ("the last digit", "keep the last digit of the sum", VEC)), y=-.35, dy=.95, size=44)
-
-    def p_time_12(self, t):
-        self.show([HD("What does the check see?")], rt=.4)
-        t.at("one digit was read wrong", FadeIn(self.big("51.6439", -4.3, 1.0, 50, WHITE)), FadeIn(arrow2([-2.5, 1.0, 0], [-1.4, 1.0, 0], WHITE)), FadeIn(self.big("51.6489", .5, 1.0, 50, WHITE)), FadeIn(T("found", 4.4, 1.0, 46, GREEN)))
-        t.at("two digits have changed places", FadeIn(self.big("51.6439", -4.3, -.4, 50, WHITE)), FadeIn(arrow2([-2.5, -.4, 0], [-1.4, -.4, 0], WHITE)), FadeIn(self.big("51.6349", .5, -.4, 50, WHITE)), FadeIn(T("not found", 4.4, -.4, 46, RED)))
-        t.at("not a proof", FadeIn(T("a good sign, not a proof", 0, -2.0, 46, VEC)))
-
-    def p_time_13(self, t):
-        self.show([FadeIn(self.tle([(1, 19, 32, VEC), (1, 54, 61, SKY), (1, 69, 69, GREEN)]))], rt=.5)
-        self.rows(t, (("gives you the epoch", "epoch: year and day, from 1.0", VEC), ("a number for the drag", "B*: drag, and hidden errors", SKY), ("the last digit", "last digit: a check", GREEN)), y=-.35, dy=.95, size=44)
-
-    # ============================================================ 4 mean elements
+    # -- 3 mean elements ------------------------------------------------------------------------------------------------------
     def p_mean_1(self, t):
-        g, ar = self.flow([("six", "elements"), ("your", "program"), ("$\\mathbf r, \\mathbf v",)], .5, [GREEN, WHITE, VC], 3.2, 40)
-        self.show([HD("Let's try it")], rt=.3)
-        t.at("six elements and a time", FadeIn(g[0]))
-        t.at("you have a program", FadeIn(g[1]), FadeIn(ar[0]))
-        t.at("put them in and look", FadeIn(g[2]), FadeIn(ar[1]), FadeIn(T("from Module 3", 0, -1.0, 36, GREY_B)))
+        L, R_ = self.split(0.5, 0.7, (-6.3, 6.3, -3, 2.2))
+        a = self.ledger((L[0], L[1], -1.0, 1.9), callout("Follow from position and velocity at one moment", CYAN, 27, head="Osculating elements"))
+        b = self.ledger((R_[0], R_[1], -1.0, 1.9), callout("Mean values, constants of an analytical theory", AMBER, 27, head="Elements of the set"))
+        self.show([a[0]])
+        t.at("The elements in the set", b[0])
+        t.at("This difference is", callout("Use the set only with its own propagator", ERR, 30, head="Rule")(12.6).move_to([0, -1.5, 0]))
 
     def p_mean_2(self, t):
-        k = .42
-        c = np.array([-3.6, -1.7, 0])
-        p = c + k * np.array([OFF_I, OFF_R, 0])
-        self.show([HD("at the epoch")], rt=.4)
-        t.at("You get a position", FadeIn(Dot(p, radius=.14, color=RED)), FadeIn(T("your program", p[0] + 1.9, p[1], 36, RED)))
-        t.at("the right answer", FadeIn(Dot(c, radius=.14, color=GREEN)), FadeIn(T("right", c[0] + 1.0, c[1], 36, GREEN)))
-        t.at("more than seven and a half", FadeIn(Line(c, p, color=VEC, stroke_width=7)), FadeIn(T(f"{OFF:.1f} km", 3.8, .3, 70, VEC)))
-        t.at("at the very first moment", FadeIn(T("after 0 seconds", 3.8, -.9, 42)))
+        x, y = osc()
+        assert round(np.ptp(y)) == 12 and np.count_nonzero((y[1:-1] > y[:-2]) & (y[1:-1] > y[2:])) == 6
+        p = Plot(self.FIG, (0, 3), (-8, 8), "Revolutions", "Osculating semi-major axis, deviation from its average, km", [0, 1, 2, 3], [-8, -4, 0, 4, 8])
+        led = self.ledger(self.TXT, callout("Osculating values from the states of SGP4", CYAN, head="Curve"), callout("Two periods per revolution", AMBER, head="Flattening of the Earth"), callout("12 km", ERR, 30, head="Highest to lowest value"), gap=0.6)
+        self.show([p])
+        t.at("The plot shows", Create(p.line(x, y, AMBER, 5)), led[0], rt=1.5)
+        t.at("The flattening of", led[1])
+        t.at("The distance between", led[2])
 
     def p_mean_3(self, t):
-        self.show([HD("How can that be?")], rt=.3)
-        t.at("read every digit correctly", FadeIn(T("every digit is right", 0, 1.0, 48, GREEN)))
-        t.at("about twelve metres", FadeIn(T("format: 12 m", -3.2, -.7, 50)), FadeIn(T(f"error: {OFF:.1f} km", 3.2, -.7, 50, RED)))
-
-    def sea(self, f=0.0, o=-.6):
-        x = np.linspace(-7.1, 7.1, 200)
-        y = o + .45 * np.sin(1.7 * x + f) + .16 * np.sin(4.1 * x + 1.7 * f)
-        m = Polygon(*[[a, b, 0] for a, b in zip(x, y)], [7.1, -3.9, 0], [-7.1, -3.9, 0], color=SKY, fill_color="#1d4d7a", fill_opacity=.85, stroke_width=4)
-        m.audit_ok = True
-        return m
+        x = np.linspace(0, 10, 400)
+        p = Plot(self.FIG, (0, 10), (0, 6), "Time", "Element, principle", [], [])
+        sec, lp = 1.2 + .28 * x, .7 * np.sin(.75 * x)
+        led = self.ledger(self.TXT, callout("Grows with time", GREYN, head="Secular"), callout("Rotation of the perigee", CYAN, head="Long-periodic"), callout("Revolution or a fraction", AMBER, head="Short-periodic"), note("Mean element: without the periodic terms", INK, 24), gap=0.4)
+        self.show([p])
+        t.at("The secular part", p.line(x, sec, GREYN, 5), led[0])
+        t.at("The long-periodic part", p.line(x, sec + lp, CYAN, 4), led[1])
+        t.at("The short-periodic part", p.line(x, sec + lp + .4 * np.sin(9 * x), AMBER, 3), led[2])
+        t.at("A mean element contains", led[3])
 
     def p_mean_4(self, t):
-        f = ValueTracker(0)
-        w = always_redraw(lambda: self.sea(f.get_value()))
-        self.show([FadeIn(w)], rt=.5)
-        self.add(w)
-        t.at("how high it is right now", f.animate(rate_func=linear).set_value(5), FadeIn(T("right now: with this wave", -3.3, 1.5, 38, VC)), rt=2.4)
-        ln = Line([-7.1, -.6, 0], [7.1, -.6, 0], color=VEC, stroke_width=7)
-        ln.audit_ok = True
-        t.at("on average", FadeIn(ln), FadeIn(T("on average", 4.0, 1.5, 42, VEC)), rt=.7)
-        self.stop(w)
-
-    def osc_chart(self, o=(-5.4, -2.5), w=7.4, h=4.4):
-        ax, P = self.chart(o, w, h, (0, 3), (-8, 8), None, "size of the orbit", 32)
-        for x in (1, 2, 3):
-            ax.add(txt(str(x), 30, GREY_B).move_to(P(x, -8) + .32 * DOWN))
-        ax.add(txt("turns", 30, GREY_B).move_to(P(3, -8) + [.9, -.32, 0]))
-        return ax, P, self.curve(P, TS_ / 5570.14, OSC, VC, 6)
+        self.steps(t, (("", callout("Definition depends on the theory", CYAN, 29, head="Mean element")), ("The definitions of Kozai", callout("Different numbers for the same orbit", AMBER, 29, head="Kozai and Brouwer")), ("Mean elements of different", callout("Can't be exchanged between theories", ERR, 29, head="Consequence")), ("It is a constant", note("A constant of a particular set of equations, not an average of data", DIM, 26))), gap=0.45)
 
     def p_mean_5(self, t):
-        ax, P, c = self.osc_chart()
-        self.show([FadeIn(ax)], rt=.5)
-        t.at("goes up and down", Create(c), rt=2)
-        t.at("the swing for our", FadeIn(T("the station", 4.7, 1.4, 42, VC)))
-        t.at("twelve kilometres", FadeIn(self.span(P(2.98, OSC.min()) + .3 * RIGHT, P(2.98, OSC.max()) + .3 * RIGHT, VEC)), FadeIn(T("12 km", 4.7, -.3, 56, VEC)))
+        d, h = kepler_state() - R0, unit(np.cross(R0, V0))
+        c = [abs(d @ unit(R0)), abs(d @ np.cross(h, unit(R0))), abs(d @ h)]
+        assert [round(x, 1) for x in (*c, np.linalg.norm(d))] == [6.8, 2.5, 2.3, 7.6]
+        tab = self._table(["Difference at the epoch", ""], [["Radial", "6.8 km"], ["Along the track", "2.5 km"], ["Across the track", "2.3 km"], ["Total", "7.6 km"]], align="lr", size=29, dy=.84, width=10.4, colors={0: ERR, 3: AMBER}, at=(-5.2, 2.2))
+        self.show([tab.head])
+        t.at("The difference is", tab.r[3])
+        t.at("Almost seven of them", tab.r[0], tab.r[1], tab.r[2])
+        t.at("This is the error", callout("Error at the time zero, before any propagation", ERR, 28)(10.4).move_to([0, -2.65, 0]))
 
     def p_mean_6(self, t):
-        ax, P, c = self.osc_chart()
-        self.show([FadeIn(ax), FadeIn(c)], rt=.5)
-        t.at("is called osculating", FadeIn(T("osculating", 4.8, 1.2, 46, VC)), FadeIn(T("this moment", 4.8, .5, 34, GREY_A)))
-        ln = Line(P(0, 0), P(3, 0), color=VEC, stroke_width=7)
-        t.at("is called mean", FadeIn(ln), FadeIn(T("mean", 4.8, -.7, 46, VEC)), FadeIn(T("without waves", 4.8, -1.4, 34, GREY_A)))
+        b = [node(s, w, 1.2, c, at=(x, 1.2, 0), size=24) for s, c, x, w in (("Element set", AMBER, -5.4, 2.4), ("SGP4 at the epoch", CYAN, -1.9, 2.6), ("Position, velocity", FAINT, 1.8, 2.6), ("Numerical propagator", OKAY, 5.4, 2.6))]
+        led = self.ledger((-6.0, 6.2, -3.1, 0.0), callout("TEME: transform it first (section 6)", AMBER, 27, head="Frame of the state"), callout("Not better than the set itself", ERR, 27, head="Accuracy"), gap=0.4)
+        self.show([b[0]])
+        t.at("run S G P", link(b[0], b[1]), b[1])
+        t.at("use its position", link(b[1], b[2]), b[2], link(b[2], b[3]), b[3])
+        t.at("It is given in", led[0])
+        t.at("The accuracy is still", led[1])
 
     def p_mean_7(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 63, VEC)]))], rt=.4)
-        t.at("all the values are mean values", FadeIn(T("all of them: mean values", 0, -.7, 54, VEC)))
-        t.at("Nobody writes it", FadeIn(T("not written anywhere on the lines", 0, -2.0, 42, RED)))
+        b = [node(s, 2.8, 1.2, c, at=(x, 1.35, 0), size=24) for s, c, x in (("Mean elements, B*", AMBER, -5.2), ("SGP4", CYAN, -1.2), ("Difference", ERR, 2.8))]
+        o = node("Observations", 2.8, 1.0, OKAY, at=(2.8, -.6, 0), size=24)
+        self.show([callout("No simple formula from a state to a set", ERR, 27)(12.4).move_to([0, -2.6, 0])])
+        t.at("A new set is", *b, link(b[0], b[1]), link(b[1], b[2]))
+        t.at("The mean elements and", o, link(o, b[2]), link(b[2], b[0], "correction, least squares", via=[(2.8, 2.45), (-5.2, 2.45)], side=DOWN, size=22))
+        t.at("For low orbits", label("about 10 days in low orbits", DIM, 22).move_to([-1.0, -.6, 0]))
 
     def p_mean_8(self, t):
-        self.show([FadeIn(self.sea(2.0))], rt=.4)
-        ln = Line([-7.1, -.6, 0], [7.1, -.6, 0], color=VEC, stroke_width=7)
-        ln.audit_ok = True
-        t.at("the calm sea level", FadeIn(ln), FadeIn(T("the TLE gives this", -3.6, 1.7, 40, VEC)))
-        t.at("the water of this moment", FadeIn(T("your program wants this", 3.4, 1.7, 40, VC)))
-
-    def p_mean_9(self, t):
-        self.show([HD("averages?")], rt=.4)
-        t.at("publish averages", FadeIn(T("average", -3.4, .3, 60, VEC)))
-        t.at("the real position", FadeIn(T("or the real position?", 3.0, .3, 48, VC)))
-
-    def p_mean_10(self, t):
-        ax, P, c = self.osc_chart()
-        ln = Line(P(0, 0), P(3, 0), color=VEC, stroke_width=7)
-        self.show([FadeIn(ax)], rt=.4)
-        t.at("A mean orbit is simple", FadeIn(ln), FadeIn(T("mean: simple", 4.7, .9, 42, VEC)))
-        t.at("with a short formula", FadeIn(T("a short formula", 4.7, .2, 36)))
-        t.at("shake up and down", Create(c), FadeIn(T("real: all forces", 4.7, -1.1, 42, VC)))
-        t.at("a big program", FadeIn(T("a big program", 4.7, -1.8, 36)))
-
-    def p_mean_11(self, t):
-        ax, P, c = self.osc_chart()
-        self.show([FadeIn(ax), FadeIn(c.set_stroke(opacity=.5))], rt=.4)
-        t.at("not only one way", FadeIn(Line(P(0, 0), P(3, 0), color=VEC, stroke_width=7)), FadeIn(T("average 1", 4.7, .9, 42, VEC)))
-        t.at("leaves out its own waves", FadeIn(Line(P(0, 1.6), P(3, 1.6), color=RED, stroke_width=7)), FadeIn(T("average 2", 4.7, .1, 42, RED)))
-        t.at("don't fit to another one", FadeIn(T("(sketch)", 4.6, -1.2, 34, GREY_A)))
-
-    def lock(self, x, y, c):
-        return VGroup(Arc(.42, 0, PI, color=c, stroke_width=12).move_to([x, y + .62, 0]), RoundedRectangle(width=1.4, height=1.1, corner_radius=.12, color=c, fill_color=c, fill_opacity=.35, stroke_width=6).move_to([x, y - .1, 0]), Dot([x, y - .05, 0], radius=.13, color=WHITE))
-
-    def key(self, x, y, c):
-        return VGroup(Circle(.36, color=c, stroke_width=11).move_to([x - .7, y, 0]), Line([x - .34, y, 0], [x + .9, y, 0], color=c, stroke_width=11), Line([x + .55, y, 0], [x + .55, y - .3, 0], color=c, stroke_width=11), Line([x + .85, y, 0], [x + .85, y - .35, 0], color=c, stroke_width=11))
-
-    def p_mean_12(self, t):
-        self.show([], rt=.2)
-        t.at("a theory called S G P four", FadeIn(self.key(-4.6, .9, VEC)), FadeIn(T("TLE", -4.6, .1, 48, VEC)), FadeIn(self.lock(-.2, .8, GREEN)), FadeIn(T("SGP4", -.2, -.3, 48, GREEN)))
-        t.at("like a key belongs", FadeIn(arrow2([-3.4, .9, 0], [-1.3, .9, 0], WHITE)), FadeIn(T("fits", -2.4, 1.5, 40, GREEN)))
-        t.at("With any other program", FadeIn(self.lock(4.4, .8, RED)), FadeIn(T("others", 4.4, -.3, 48, RED)))
-        t.at("wrong at the start", FadeIn(T(f"others: wrong from the start", 0, -1.8, 46, RED)))
-
-    def p_mean_13(self, t):
-        self.show([FadeIn(self.tle([(2, 9, 63, VEC)]))], rt=.4)
-        self.rows(t, (("are mean values", "mean values, not the moment", VEC), ("Never put them", "never into your own propagator", RED), ("Give them to", "give them to SGP4", GREEN)), y=-.35, dy=.95, size=46)
-
-    # ============================================================ 5 what SGP4 does
-    def p_engine_1(self, t):
-        self.show([FadeIn(T("SGP4", 0, 1.5, 84, GREEN))], rt=.4)
-        t.at("simplified general perturbations", FadeIn(T("simplified general perturbations 4", 0, .3, 46)))
-        t.at("the nineteen seventies", FadeIn(T("from the 1970s", 0, -.9, 44, VEC)))
-        t.at("use it every day", FadeIn(T("still in use every day", 0, -1.8, 44)))
-
-    def p_engine_2(self, t):
-        self.show([HD("lecture 1: many small steps")], rt=.4)
-        x = np.linspace(-5.6, 5.6, 29)
-        y = .2 + .5 * np.sin(x)
-        P = [np.array([a, b, 0]) for a, b in zip(x, y)]
-        t.at("we made many small steps", LaggedStart(*[FadeIn(VGroup(Line(a, b, color=GREY_B, stroke_width=5), Dot(b, radius=.07, color=VC))) for a, b in zip(P, P[1:])], lag_ratio=.06), rt=2.2)
-        t.at("between now and tomorrow", FadeIn(T("now", -5.6, -1.0, 40)), FadeIn(T("tomorrow", 5.3, -1.0, 40)))
-        t.at("it takes time", FadeIn(T("precise, but slow", 0, -2.1, 46, VEC)))
-
-    def p_engine_3(self, t):
-        g, ar = self.flow([("mean", "elements"), ("move", "them on"), ("add the", "waves"), ("$\\mathbf r, \\mathbf v",)], .6, [VEC, WHITE, SKY, VC], 2.35, 34)
-        self.show([HD("a formula, no steps")], rt=.4)
-        t.at("You put in a time", FadeIn(g[0]))
-        t.at("moves the mean elements forward", FadeIn(g[1]), FadeIn(ar[0]))
-        t.at("The node turns", FadeIn(T("node, perigee, air", -1.9, -.9, 36)))
-        t.at("puts the waves back on", FadeIn(g[2]), FadeIn(ar[1]))
-        t.at("a position and a velocity", FadeIn(g[3]), FadeIn(ar[2]))
-
-    def p_engine_4(self, t):
-        x = np.linspace(-5.6, 5.6, 120)
-        ln = VMobject(color=GREY_D, stroke_width=5).set_points_as_corners([[a, .3 + .5 * np.sin(a), 0] for a in x])
-        self.show([HD("one jump"), FadeIn(ln), FadeIn(Dot([-5.6, .3 + .5 * np.sin(-5.6), 0], radius=.12, color=VC)), FadeIn(T("now", -5.6, -.6, 40))], rt=.4)
-        t.at("next Tuesday at noon", FadeIn(CurvedArrow([-5.4, .8, 0], [4.4, .1, 0], angle=-.7, color=VEC, stroke_width=7)), FadeIn(Dot([4.6, .3 + .5 * np.sin(4.6), 0], radius=.12, color=VC)), FadeIn(T("Tuesday, noon", 4.4, -1.0, 40)))
-        t.at("one million positions", FadeIn(T("1 000 000 positions: under one second", 0, -2.2, 44, VEC)))
-
-    def p_engine_5(self, t):
-        self.show([HD("the price")], rt=.4)
-        t.at("Simplified means simplified", FadeIn(self.fat((-3.8, -.3), 1.25)))
-        t.at("the belt of the Earth", FadeIn(T("a few simple bulges", 3.0, 1.1, 42, BELT)))
-        t.at("The atmosphere stands still", FadeIn(T("air that never changes", 3.0, -.1, 42, SKY)))
-        t.at("what the Sun is doing", FadeIn(T("no solar activity", 3.0, -1.3, 42, GOLD_)))
-
-    def p_engine_6(self, t):
-        o = np.array([-3.0, -.55, 0])
-        assert round((MU * (225 * 60 / TAU) ** 2) ** (1 / 3) / RE, 1) == 1.9
-        self.show([FadeIn(self.globe(o, 1.1, View(0, 25), 0, land=True))], rt=.4)
-        t.at("the Moon and the Sun", FadeIn(Circle(.2, color=GREY_A, fill_color=GREY_A, fill_opacity=1).move_to([-6.1, 1.7, 0])), FadeIn(Circle(.6, color=GOLD_, fill_color=GOLD_, fill_opacity=1).move_to([5.7, 1.6, 0])))
-        t.at("two hundred and twenty five", FadeIn(Circle(1.1 * 1.06, color=VC, stroke_width=6).move_to(o)), FadeIn(Circle(1.1 * 1.92, color=VEC, stroke_width=6).move_to(o)), FadeIn(T("below 225 min: SGP4", 3.4, .1, 38, VC)), FadeIn(T("225 min or more: SDP4", 3.4, -.8, 36, VEC)))
-        t.at("the right part by itself", FadeIn(T("chosen by the program", 3.4, -1.9, 36)))
-
-    def p_engine_7(self, t):
-        self.show([HD("the numbers for the Earth")], rt=.4)
-        t.at("an old set of numbers", FadeIn(self.key(-4.4, 1.0, VEC)), FadeIn(self.lock(-.6, .9, GREEN)), FadeIn(T("TLE: WGS-72", -4.5, -.3, 34, VEC)), FadeIn(T("SGP4: WGS-72", -.6, -.3, 34, GREEN)))
-        t.at("There are better ones", FadeIn(self.lock(4.2, .9, RED)), FadeIn(T("WGS-84", 4.2, -.3, 34, RED)))
-        t.at("the result usually", FadeIn(T("newer numbers, worse result", 0, -1.8, 46, RED)))
-
-    def fan(self):
-        ax, P = self.chart((-5.4, -2.5), 7.4, 4.5, (0, 7), (0, 24), None, "error (km)", 32)
-        for x in range(1, 8):
-            ax.add(txt(str(x), 30, GREY_B).move_to(P(x, 0) + .32 * DOWN))
-        ax.add(txt("days", 30, GREY_B).move_to(P(7, 0) + [.75, -.32, 0]))
-        for y in (10, 20):
-            ax.add(txt(str(y), 30, GREY_B).move_to(P(0, y) + .4 * LEFT))
-        return ax, P, Polygon(P(0, 1), P(7, 8), P(7, 22), color=RED, fill_color=RED, fill_opacity=.4, stroke_width=3)
-
-    def p_engine_8(self, t):
-        ax, P, f = self.fan()
-        self.show([FadeIn(ax)], rt=.5)
-        t.at("How far is the satellite", FadeIn(T("How far off?", 4.4, 1.0, 46, VEC)))
-        t.at("right now and in one week", FadeIn(T("now?", 4.4, -.1, 44)), FadeIn(T("in a week?", 4.4, -.9, 44)))
-
-    def p_engine_9(self, t):
-        ax, P, f = self.fan()
-        self.show([FadeIn(ax)], rt=.4)
-        t.at("about one kilometre", FadeIn(Dot(P(0, 1), radius=.14, color=VEC)), FadeIn(T("at the epoch:", 4.4, .9, 42)), FadeIn(T("1 km at best", 4.4, .1, 46, VEC)))
-
-    def p_engine_10(self, t):
-        ax, P, f = self.fan()
-        self.show([FadeIn(ax), FadeIn(Dot(P(0, 1), radius=.12, color=VEC))], rt=.4)
-        t.at("one to three kilometres", FadeIn(f), FadeIn(T("+1 to 3 km", 4.5, 1.2, 44, RED)), FadeIn(T("per day", 4.5, .5, 40, RED)))
-        t.at("measured with lasers", FadeIn(Line(P(0, 1), P(7, 11.5), color=VEC, stroke_width=7)), FadeIn(T("lasers: +1.5 km", 4.6, -.6, 38, VEC)))
-        t.at("ten or twenty kilometres", FadeIn(T("week: 10–20 km", 4.55, -1.7, 34)))
-
-    def p_engine_11(self, t):
-        self.show([FadeIn(self.tle())], rt=.4)
-        t.at("a field that tells you", FadeIn(T("a field for the error?", 0, -.4, 46)))
-        t.at("No, there isn't", FadeIn(T("none", 0, -1.3, 56, RED)), rt=.5)
-        t.at("look at the epoch first", FadeIn(self.tle([(1, 19, 32, VEC)])), FadeIn(T("look at the epoch first", 0, -2.4, 46, VEC)))
-
-    def p_engine_12(self, t):
-        self.show([HD("two satellites, two TLEs")], rt=.4)
-        c = [np.array([-4.3, .1, 0]), np.array([-2.5, .3, 0])]
-        t.at("With an error of kilometres", *[FadeIn(Circle(1.25, color=k, fill_color=k, fill_opacity=.25, stroke_width=4).move_to(p)) for p, k in zip(c, (VC, RED))], *[FadeIn(sat(p, 1.1)) for p in c])
-        t.at("nearly all of them would be false", FadeIn(T("many false warnings", 3.2, 1.0, 42, RED)))
-        t.at("good for a first look", FadeIn(T("good for a first look", 3.2, -.2, 42, GREEN)))
-        t.at("nobody should fly away", FadeIn(T("not for an escape", 3.2, -1.4, 42, RED)))
-
-    def p_engine_13(self, t):
-        self.show([HD("good enough")], rt=.4)
-        t.at("rises above your house", FadeIn(T("When does it rise above my house?", 0, .9, 46)))
-        t.at("more than seven of them", FadeIn(T("1 km = 0.13 seconds of flight", 0, -.6, 50, GREEN)))
-        assert round(1 / np.linalg.norm(V0), 2) == .13
-
-    def p_engine_14(self, t):
-        ax, P, f = self.fan()
-        self.show([FadeIn(ax), FadeIn(f)], rt=.5)
-        self.rows(t, (("it's fast", "a fast formula", GREEN), ("about one kilometre", "1 km at the epoch", VEC), ("one to three kilometres", "+1 to 3 km per day", RED), ("never tells you", "the TLE is silent", GREY_A)), x=4.6, y=1.4, dy=1.05, size=32)
-
-    # ============================================================ 6 TEME
-    def p_frame_1(self, t):
-        self.show([FadeIn(T("SGP4", -4.6, .6, 60, GREEN))], rt=.4)
-        t.at("three numbers for the position", FadeIn(arrow2([-3.4, .7, 0], [-1.6, 1.1, 0], WHITE)), FadeIn(tex(r"\mathbf r = (r_x, r_y, r_z)\ \text{km}", size=52, color=RC).move_to([2.0, 1.2, 0])))
-        t.at("three for the velocity", FadeIn(arrow2([-3.4, .5, 0], [-1.6, 0, 0], WHITE)), FadeIn(tex(r"\mathbf v = (v_x, v_y, v_z)\ \text{km/s}", size=52, color=VC).move_to([2.0, 0, 0])))
-        t.at("In which frame", FadeIn(T("In which frame?", 0, -1.8, 54, VEC)))
-
-    FV = View(25, 22)
-
-    def axes3(self, v, L=1.75, labels=True, th=None):
-        g = VGroup(self.ray(v, np.array([1.0, 0, 0]), 1, L, VEC, 8), self.ray(v, np.array([0, 1.0, 0]), 1, L, WHITE, 8), self.ray(v, np.array([0, 0, 1.0]), 1, L, WHITE, 8))
-        return g
-
-    def p_frame_2(self, t):
-        a = ValueTracker(0)
-        v = self.FV.at((-3.4, -.6, 0), 1.35)
-        g = always_redraw(lambda: self.globe(v.o, v.s, v, a.get_value(), land=True))
-        self.show([FadeIn(g)], rt=.5)
-        self.add(g)
-        t.at("You can read it here", FadeIn(T("TEME", 3.4, 1.0, 80, VEC)))
-        t.at("in the centre of the Earth", FadeIn(self.axes3(v)))
-        t.at("it doesn't turn with the Earth", a.animate(rate_func=linear).set_value(1.6), FadeIn(T("does not turn", 3.4, -.3, 44)), rt=2.2)
-        t.at("a cousin of our still frame", FadeIn(T("a cousin of ECI", 3.4, -1.3, 44)))
-        self.stop(g)
-
-    def p_frame_3(self, t):
-        self.show([], rt=.2)
-        t.at("true equator", FadeIn(T("True Equator, Mean Equinox", 0, 2.3, 46, VEC)))
-        q = np.linspace(0, TAU, 400)
-        c = np.array([-3.6, -.5, 0])
-        slow = VMobject(color=VEC, stroke_width=7).set_points_as_corners([c + [2.0 * np.cos(x), .8 * np.sin(x), 0] for x in q])
-        nod = VMobject(color=SKY, stroke_width=5).set_points_as_corners([c + [(2.0 + .16 * np.cos(16 * x)) * np.cos(x), (.8 + .16 * np.cos(16 * x)) * np.sin(x), 0] for x in q])
-        t.at("goes around in a slow circle", Create(slow), rt=1.4)
-        t.at("it also nods a little", Create(nod), FadeIn(T("path of the axis (sketch)", -3.6, -2.2, 32, GREY_B)), rt=1.4)
-        t.at("you say true", FadeIn(T("both: true", 3.6, .3, 48, SKY)))
-        t.at("you say mean", FadeIn(T("circle only: mean", 3.6, -.9, 48, VEC)))
-
-    def p_frame_4(self, t):
-        v = self.FV.at((-3.4, -.6, 0), 1.35)
-        self.show([FadeIn(self.globe(v.o, v.s, v, .6, land=True))], rt=.4)
-        t.at("the z axis", FadeIn(self.ray(v, np.array([0, 0, 1.0]), 1, 1.8, SKY, 9)), FadeIn(T("z: the real axis", 3.4, 1.0, 44, SKY)))
-        t.at("the x axis", FadeIn(self.ray(v, np.array([1.0, 0, 0]), 1, 1.8, VEC, 9)), FadeIn(T("x: near the equinox", 3.4, 0, 44, VEC)))
-        t.at("It's a mix", FadeIn(T("a mix, only for SGP4", 3.4, -1.3, 40)))
-
-    def from_north(self, lab=True, c=(-3.3, -.4), R=1.35):
-        """From above the North Pole: Greenwich at theta from the x axis of TEME."""
-        c = np.array([c[0], c[1], 0.0])
-        u = np.array([np.cos(TH0), np.sin(TH0), 0])
-        g = VGroup(self.globe(c, R, View(-90, 90), TH0, land=True), Line(c, c + 2.6 * RIGHT, color=VEC, stroke_width=7), Line(c, c + 2.3 * u, color=GREEN, stroke_width=7),
-                   VMobject(color=THC, stroke_width=8).set_points_as_corners([c + 1.75 * np.array([np.cos(q), np.sin(q), 0]) for q in np.linspace(0, TH0, 80)]))
-        if lab:
-            g.add(T("x", c[0] + 2.85, c[1] + .1, 40, VEC), T("Greenwich", *(c + 2.3 * u)[:2] + np.array([.6, -.3]), 34, GREEN), tex(r"\theta", size=60, color=THC).move_to(c + [-1.5, 1.5, 0]))
-        return g
-
-    def p_frame_5(self, t):
-        self.show([HD("Why this mix?")], rt=.4)
-        t.at("you only turn about z", FadeIn(self.from_north()), rt=.8)
-        t.at("Greenwich mean sidereal time", FadeIn(T("θ = GMST", 3.8, .8, 46, THC)), FadeIn(T(f"at our epoch: {TH0 / D:.1f}°", 3.8, 0, 36)))
-        t.at("No tables", FadeIn(T("no tables", 3.8, -1.2, 44, GREEN)))
-
-    def p_frame_6(self, t):
-        self.show([HD("from the stars to the ground")], rt=.4)
-        t.at("in the frame of the ground", FadeIn(tex(r"\mathbf r_{\text{ground}} =", size=80, color=GREEN).move_to([-3.6, .5, 0])))
-        t.at("R three of theta", FadeIn(tex(r"\mathbf R_3(\theta)", size=80, color=THC).move_to([.55, .5, 0])))
-        t.at("the position in T E M E", FadeIn(tex(r"\mathbf r_{\text{TEME}}", size=80, color=VEC).move_to([3.7, .45, 0])))
-        t.at("built both parts already", FadeIn(T("you know both parts from Module 3", 0, -1.5, 42)))
-
-    def p_frame_7(self, t):
-        self.show([HD("a colleague says")], rt=.3)
-        t.at("almost the same", FadeIn(T("TEME", -3.4, .7, 70, VEC)), FadeIn(tex(r"\approx", size=90).move_to([0, .7, 0])), FadeIn(T("J2000", 3.4, .7, 70, SKY)))
-        t.at("Is that all right", FadeIn(T("All right?", 0, -1.3, 54, RED)))
-
-    def p_frame_8(self, t):
-        c = np.array([-5.4, -1.9, 0])
-        a, b = c + [5.0, 2.3, 0], c + [4.45, 3.15, 0]
-        self.show([HD("a satellite in April 2004")], rt=.4)
-        t.at("In the two frames", FadeIn(arrow2(c, a, VEC, 8)), FadeIn(arrow2(c, b, SKY, 8)), FadeIn(T("TEME", a[0] + .8, a[1] - .1, 40, VEC)), FadeIn(T("J2000", b[0] + .8, b[1] + .35, 40, SKY)), FadeIn(T("angle: far too large here", -3.0, -2.7, 30, GREY_B)))
-        t.at("almost ten kilometres", FadeIn(T("9.8 km apart", 3.7, -.6, 56, RED)))
-        t.at("only four years", FadeIn(T("after four years", 3.7, -1.6, 42)))
-
-    def p_frame_9(self, t):
-        self.show([HD("and it grows")], rt=.4)
-        t.at("the equinox moves on", FadeIn(T("the equinox moves on, every year", 0, 1.1, 46)))
-        t.at("all the errors", FadeIn(T("SGP4 at the epoch: 1 km", 0, .1, 46, GREEN)), FadeIn(T("wrong frame: 10 km and more", 0, -.9, 46, RED)))
-        t.at("doesn't complain", FadeIn(T("no error message", 0, -2.1, 46, VEC)))
-
-    def p_frame_10(self, t):
-        g, ar = self.flow([("TEME",), ("ground",), ("any other", "frame")], .5, [VEC, GREEN, SKY], 3.2, 40)
-        self.show([HD("the clean way")], rt=.3)
-        t.at("First turn to the ground", FadeIn(g[0]), FadeIn(ar[0]), FadeIn(g[1]), FadeIn(tex(r"\theta", size=60, color=THC).move_to([-2.2, 1.3, 0])))
-        t.at("a tested library", FadeIn(ar[1]), FadeIn(g[2]), FadeIn(T("library", 2.2, 1.75, 34)))
-
-    def p_frame_11(self, t):
-        self.show([FadeIn(tex(r"\mathbf r_{\text{ground}} = \mathbf R_3(\theta)\,\mathbf r_{\text{TEME}}", size=76).move_to([0, 1.3, 0]))], rt=.5)
-        self.rows(t, (("speaks T E M E", "SGP4 speaks TEME", VEC), ("One turn by theta", "one turn, and you are on the ground", GREEN), ("never treat", "TEME is not J2000", RED)), y=-.1, dy=1.0, size=46)
-
-    # ============================================================ 7 ground track
-    def p_track_1(self, t):
-        o = np.array([-3.2, -2.9, 0])
-        self.show([FadeIn(self.horizon(o, 2.2, View(5, 45)))], rt=.5)
-        s = np.array([-3.2, 1.7, 0])
-        t.at("a weight on a very long string", FadeIn(sat(s, 2.0)), FadeIn(Line(s + .3 * DOWN, [-3.2, -.45, 0], color=WHITE, stroke_width=4)), FadeIn(Dot([-3.2, -.55, 0], radius=.14, color=VEC)))
-        a = lambda q: o + 2.2 * np.array([np.sin(q), np.cos(q), 0])
-        t.at("it draws a line", Create(VMobject(color=VEC, stroke_width=9).set_points_as_corners([o + [2.2 * np.sin(q), 2.35 - .8 * (1 - np.cos(q * 2)) - .0, 0] for q in np.linspace(-.6, 0, 20)])), rt=1)
-        t.at("the ground track", FadeIn(T("ground track", 3.4, .4, 56, VEC)))
-
-    def p_track_2(self, t):
-        self.show([HD("the Earth stands still")], rt=.4)
-        v = View(-20, 18).at((-3.0, -.6, 0), 1.5)
-        orb = InSpace(Conic.radii(RE + 420, RE + 420), 51.6, 0)
-        t.at("a circle in one plane", FadeIn(self.globe(v.o, v.s, v, 0, land=True)), FadeIn(self.space_path(v, orb.curve() * 1.25, VC, 6)), FadeIn(T("orbit", 3.4, .8, 44, VC)))
-        t.at("a circle around the ball", FadeIn(self.space_path(v, orb.curve() / np.linalg.norm(orb.at(0)) * 1.005, VEC, 7)), FadeIn(T("track", 3.4, 0, 44, VEC)))
-        t.at("it meets its own beginning", FadeIn(T("closed after one turn", 3.4, -1.2, 40)))
-
-    def still(self, P, x0=-120, c=VEC, sw=7):
-        """The track over an Earth that does not turn."""
-        orb = InSpace(Conic.radii(RE + 420, RE + 420), 51.6, 0)
-        q = np.array([orb.dir(u) for u in np.linspace(0, TAU, 160)])
-        lo = np.unwrap(np.arctan2(q[:, 1], q[:, 0])) / D - 180
-        return VMobject(color=c, stroke_width=sw).set_points_as_corners([P(a, b) for a, b in zip(lo, np.arcsin(q[:, 2]) / D)])
-
-    def p_track_3(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g), HD("the same circle, on a flat map")], rt=.5)
-        t.at("looks like a wave", Create(self.still(P), rate_func=linear), rt=2.4)
-        t.at("cut open the ball", FadeIn(T("the ball, cut open", -3.7, -2.4, 40, VEC)))
-
-    HH = (10.0, 53.55)
-
-    def north(self):
-        g, P = self.wmap((-30, 45), (35, 62), 12.6, (0, -.6))
-        return g, P
-
-    def p_track_4(self, t):
-        g, P = self.north()
-        self.show([FadeIn(g)], rt=.5)
-        t.at("about fifty two degrees", FadeIn(T("inclination: about 52°", -3.2, 2.35, 40, VC)))
-        t.at("Hamburg lies", FadeIn(Dot(P(*self.HH), radius=.13, color=VEC)), FadeIn(T("Hamburg: 53.5° N", 3.4, 2.35, 40, VEC)))
-
-    def p_track_5(self, t):
-        g, P = self.north()
-        self.show([FadeIn(g), FadeIn(Dot(P(*self.HH), radius=.13, color=VEC)), FadeIn(T("Hamburg", P(*self.HH)[0] + .1, P(*self.HH)[1] + .4, 34, VEC))], rt=.4)
-        k = min(range(len(ALL)), key=lambda i: 0)
-        best = min(np.flatnonzero(GG[:, 0] > 51.75), key=lambda i: abs(GG[i, 1] - 10))
-        T0 = GT[best]
-        q = [geo(ecef(x)) for x in np.linspace(T0 - 330, T0 + 330, 60)]
-        q = [(b, a) for a, b, _ in q if -30 < b < 45 and 35 < a < 62]
-        t.at("The highest latitude", Create(VMobject(color=VC, stroke_width=8).set_points_as_corners([P(*x) for x in q])), FadeIn(T("the track turns back here", 0, 2.35, 40, VC)), rt=1.4)
-        t.at("about two hundred kilometres", FadeIn(T("about 200 km south of Hamburg", 1.2, P(0, 38)[1], 38)))
-
-    def p_track_6(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g), FadeIn(self.still(P, sw=6))], rt=.5)
-        L = Line(P(-180, 51.6), P(180, 51.6), color=VC, stroke_width=5)
-        t.at("read the inclination", FadeIn(L), FadeIn(self.span(P(-20, 0), P(-20, 51.6), VC)), FadeIn(T("height of the wave = inclination", 0, 2.4, 42, VC)))
-
-    def first(self, P, k=0, c=VEC, sw=7, back=0):
-        return self.track(P, UPX[k][0] - back, UPX[k + 1][0], c, sw)
-
-    def p_track_7(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g)], rt=.5)
-        t.at("let the Earth turn again", Create(self.track(P, X0[0], X1[0] - 1100, VEC, 7)), rt=2)       # it stops before the answer
-        t.at("crosses the equator once more", FadeIn(Dot(P(X0[1], 0), radius=.15, color=VEC)))
-        t.at("further to the east", FadeIn(T("the same place?   east?   west?", 0, 2.4, 44, VEC)))
-
-    def p_track_8(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g), FadeIn(self.first(P, sw=5)), FadeIn(Dot(P(X0[1], 0), radius=.13, color=VEC))], rt=.4)
-        t.at("Further to the west", FadeIn(Dot(P(X1[1], 0), radius=.15, color=VC)), FadeIn(T("further west", -3.6, 2.4, 44, VC)), rt=.6)
-        t.at("The Earth turns below it", FadeIn(arrow2([1.5, 2.4, 0], [3.0, 2.4, 0], GREEN, 9)), FadeIn(T("the Earth turns", 4.8, 2.4, 36, GREEN)))
-        t.at("the track lands", Create(self.first(P, 1, VC)), rt=1.6)
-
-    def p_track_9(self, t):
-        self.show([HD("How far to the west?")], rt=.4)
-        t.at("almost ninety three minutes", FadeIn(T("one turn: 92.8 min", 0, 1.1, 48, VC)))
-        t.at("about fifteen degrees", FadeIn(T("the Earth: 15° per hour", 0, 0, 48)))
-        t.at("twenty three point three", FadeIn(tex(r"23.3^\circ", size=96, color=VEC).move_to([0, -1.5, 0])))
-
-    def p_track_10(self, t):
-        g, P = self.wmap((-180, -100), (-14, 14), 12.6, (0, .1))
-        self.show([FadeIn(g)], rt=.4)
-        q = lambda k, c: self.track(P, UPX[k][0] - 200, UPX[k][0] + 200, c, 8)
-        t.at("The first crossing", FadeIn(q(0, VEC)), FadeIn(Dot(P(X0[1], 0), radius=.15, color=VEC)), FadeIn(T("133.4° west", P(X0[1], 0)[0] + 1.8, P(0, -5)[1], 38, VEC)))
-        t.at("the next one", FadeIn(q(1, VC)), FadeIn(Dot(P(X1[1], 0), radius=.15, color=VC)), FadeIn(T("157.0° west", P(X1[1], 0)[0] - 1.6, P(0, 5)[1], 38, VC)))
-        t.at("twenty three point six degrees", FadeIn(T("SGP4: 23.6°", -2.6, -2.6, 44)))
-        t.at("where does the rest come from", FadeIn(T("0.3° more?", 3.2, -2.6, 44, RED)))
-
-    def p_track_11(self, t):
-        self.show([HD("the missing part")], rt=.4)
-        t.at("five degrees per day", FadeIn(T("the belt: 5° per day, to the west", 0, 1.1, 46, BELT)))
-        t.at("fifteen and a half turns", FadeIn(T("15.5 turns per day", 0, .1, 46, VC)))
-        t.at("Five divided by", FadeIn(tex(r"\frac{5^\circ}{15.5} \approx 0.3^\circ", size=84, color=VEC).move_to([0, -1.6, 0])))
-
-    def p_track_12(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("about two thousand six hundred", FadeIn(self.first(P, sw=5)), FadeIn(self.first(P, 1, VC, 5)), FadeIn(self.span(P(X1[1], 0), P(X0[1], 0), RED)), FadeIn(T("one step: 2600 km", -3.4, 2.4, 42, RED)))
-        t.at("After about fifteen turns", *[FadeIn(self.first(P, k, GREY_B, 4)) for k in range(2, 14)], FadeIn(T("15 turns: once around", 3.4, 2.4, 42)), rt=1.6)
-
-    def p_track_13(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("the step gets bigger", FadeIn(T("higher: slower, larger steps", 0, 2.4, 42)))
-        t.at("one single point", FadeIn(Dot(P(19, 0), radius=.2, color=VEC)), FadeIn(Circle(.42, color=VEC, stroke_width=6).move_to(P(19, 0))), FadeIn(T("television satellite", P(19, 0)[0] + .4, P(0, -17)[1], 38, VEC)))
-
-    def p_track_14(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g)], rt=.4)
-        k = next(k for k, (a, b) in enumerate(zip(UPX, UPX[1:])) if 30 < a[1] < 45)
-        t.at("the longitude jumps", FadeIn(self.first(P, k)), FadeIn(T("+180° to −180°", 0, 2.4, 44)))
-        q = [geo(ecef(x))[1::-1] for x in np.linspace(UPX[k][0], UPX[k + 1][0], 120)]
-        i = next(i for i, (a, b) in enumerate(zip(q, q[1:])) if abs(a[0] - b[0]) > 180)
-        t.at("a straight line", Create(Line(P(*q[i]), P(*q[i + 1]), color=RED, stroke_width=9)), rt=.8)
-        t.at("the edge of the paper", FadeIn(T("only the edge", 4.8, 2.4, 38, RED)))
-
-    def p_track_15(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g), FadeIn(self.first(P, sw=5))], rt=.5)
-        t.at("Its height is the inclination", FadeIn(T("height: the inclination", -3.3, 2.4, 40, VEC)))
-        t.at("it steps to the west", FadeIn(self.first(P, 1, VC, 5)), FadeIn(T("each turn: a step west", 3.5, 2.4, 40, VC)))
-
-    # ============================================================ 8 which way is up
-    def scene_up(self, el=40 * D, L=5.2, o=(-4.6, -2.1)):
-        o = np.array([o[0], o[1], 0.0])
-        s = o + L * np.array([np.cos(el), np.sin(el), 0])
-        gr = Line([-6.9, o[1], 0], [6.9, o[1], 0], color=GROUND, stroke_width=8)
-        return o, s, VGroup(gr, self.antenna(o + [0, -.0, 0], .8, .4))
-
-    def p_up_1(self, t):
-        g, P = self.north()
-        self.show([FadeIn(g)], rt=.5)
-        t.at("an antenna on the ground", FadeIn(self.antenna(P(11, 48) , .7)), rt=.6)
-        t.at("how high it stands", FadeIn(T("How high in my sky?", 0, 2.35, 48, VEC)))
-
-    def p_up_2(self, t):
-        o, s, g = self.scene_up()
-        a = ValueTracker(0)
-        c = o + [0, .1, 0]
-        ang = always_redraw(lambda: VGroup(Line(c, c + 3.8 * np.array([np.cos(a.get_value()), np.sin(a.get_value()), 0]), color=VEC, stroke_width=7), sat(c + 4.1 * np.array([np.cos(a.get_value()), np.sin(a.get_value()), 0]), 1.6)))
-        self.show([FadeIn(g)], rt=.4)
-        t.at("the elevation", FadeIn(T("elevation", 4.4, 1.9, 52, VEC)), FadeIn(ang))
-        self.add(ang)
-        t.at("it's zero", FadeIn(T("horizon: 0°", 4.4, .8, 44)))
-        t.at("ninety degrees", a.animate.set_value(PI / 2 - .02), FadeIn(T("overhead: 90°", 4.4, 0, 44)), rt=1.4)
-        self.stop(ang)
-        t.at("below zero", FadeIn(T("below 0: hidden", 4.4, -.8, 40, RED)))
-
-    def p_up_3(self, t):
-        v = View(5, 0).at((-3.4, -2.0, 0), 1.9)
-        self.show([FadeIn(self.horizon(v.o, v.s, v))], rt=.4)
-        p = v.p(site(48, 11, 0)[1])
-        s = np.array([.5, 1.2, 0])
-        t.at("from you to the satellite", FadeIn(sat(s, 1.6)), FadeIn(Dot(p, radius=.12, color=VEC)), FadeIn(arrow2(p, s + [-.3, -.25, 0], VEC, 9)))
-        t.at("the position of the satellite minus", FadeIn(arrow2(v.o, s + [-.05, -.3, 0], RC, 6)), FadeIn(arrow2(v.o, p, GREEN, 6)), FadeIn(tex(r"\mathbf d = \mathbf r_{\text{sat}} - \mathbf r_{\text{antenna}}", size=54).move_to([3.9, -.3, 0])))
-        t.at("in the frame of the ground", FadeIn(T("both: frame of the ground", 3.7, -1.5, 34, GREEN)))
-
-    EO, EA, EB = np.array([-3.4, -2.3, 0]), 2.9, 2.0
-
-    def flat_earth(self):
-        q = np.linspace(-.2, PI + .2, 100)
-        g = VGroup(Polygon(*[self.EO + [self.EA * np.cos(u), self.EB * np.sin(u), 0] for u in q], color=LAND, fill_color=EARTH, fill_opacity=1, stroke_width=5), Line(self.EO + 3.1 * LEFT, self.EO + 3.1 * RIGHT, color=GREY_B, stroke_width=4),
-                   T("drawn far too flat", -3.4, 2.55, 30, GREY_B))
-        for m in g:
-            m.audit_ok = True
-        return g
-
-    def place(self, u=50 * D):
-        return self.EO + np.array([self.EA * np.cos(u), self.EB * np.sin(u), 0]), unit(np.array([self.EB * np.cos(u), self.EA * np.sin(u), 0]))
-
-    def p_up_4(self, t):
-        p, n = self.place()
-        self.show([FadeIn(self.flat_earth())], rt=.4)
-        t.at("straight up", FadeIn(Dot(p, radius=.13, color=VEC)), FadeIn(T("Which way is up?", 3.6, 1.0, 44, VEC)))
-        d = unit(p - self.EO)
-        t.at("from the centre of the Earth", FadeIn(Line(self.EO, p + 1.3 * d, color=RC, stroke_width=7)), FadeIn(T("from the centre?", 3.6, 0, 42, RC)))
-
-    def p_up_5(self, t):
-        p, n = self.place()
-        d = unit(p - self.EO)
-        self.show([FadeIn(self.flat_earth()), FadeIn(Dot(p, radius=.13, color=VEC)), FadeIn(Line(self.EO, p + 1.3 * d, color=RC, stroke_width=4))], rt=.4)
-        x = p - (p[1] - self.EO[1]) / n[1] * n
-        w = np.array([-n[1], n[0], 0])
-        t.at("at a right angle to the ground", FadeIn(Line(p - 1.1 * w, p + 1.1 * w, color=GREY_A, stroke_width=5)), Create(Line(x, p + 1.5 * n, color=VEC, stroke_width=8)))
-        t.at("misses the centre", FadeIn(Dot(self.EO, radius=.12, color=RC)), FadeIn(T("misses the centre", 3.7, 1.0, 40)))
-        t.at("the geodetic latitude", FadeIn(T("geodetic latitude", 3.7, -.1, 46, VEC)), FadeIn(T("the one on every map", 3.7, -.8, 36, GREY_A)))
-
-    def p_up_6(self, t):
-        self.show([HD("small angle, wrong town")], rt=.4)
-        t.at("a fifth of a degree", FadeIn(T("up to 0.19°", 0, .9, 60, VEC)))
-        t.at("about twenty kilometres", FadeIn(T("the antenna: about 20 km off", 0, -.8, 52, RED)))
-
-    def p_up_7(self, t):
-        o, s, g = self.scene_up()
-        c = o + [0, .1, 0]
-        e = 40 * D
-        d = np.array([np.cos(e), np.sin(e), 0])
-        self.show([FadeIn(g)], rt=.4)
-        t.at("make it one long", FadeIn(arrow2(c, c + 4 * d, VEC, 9)), FadeIn(sat(c + 5.3 * d, 1.4)), FadeIn(T("length 1", *(c + 2.2 * d + [-.7, .75, 0])[:2], 34, VEC)))
-        t.at("how much of it points up", FadeIn(arrow2(c + [4 * d[0], 0, 0], c + 4 * d, GREEN, 9)), FadeIn(T("part that points up", 2.0, c[1] + 4 * d[1] / 2 - .5, 34, GREEN)))
-        t.at("with the dot product", FadeIn(tex(r"\sin(\text{el}) = \hat{\mathbf u}\cdot\frac{\mathbf d}{\|\mathbf d\|}", size=62).move_to([3.9, 1.4, 0])))
-
-    def p_up_8(self, t):
-        self.show([HD("two tests")], rt=.4)
-        t.at("straight above", FadeIn(arrow2([-3.6, -.9, 0], [-3.6, 1.2, 0], VEC, 10)), FadeIn(T("sin = 1,  90°", -3.6, -1.8, 44, GREEN)))
-        t.at("at the horizon", FadeIn(arrow2([2.4, -.9, 0], [4.8, -.9, 0], VEC, 10)), FadeIn(T("sin = 0,  0°", 3.6, -1.8, 44, GREEN)))
-        t.at("Good", FadeIn(T("both right", 0, -2.8, 40)))
-
-    def p_up_9(self, t):
-        o, s, g = self.scene_up()
-        c = o + [0, .1, 0]
-        e = 40 * D
-        d = np.array([np.cos(e), np.sin(e), 0])
-        self.show([FadeIn(g), FadeIn(Line(c, c + 4.6 * d, color=VEC, stroke_width=8)), FadeIn(sat(c + 5.0 * d, 1.5)), FadeIn(VMobject(color=THC, stroke_width=8).set_points_as_corners([c + 1.7 * np.array([np.cos(q), np.sin(q), 0]) for q in np.linspace(0, e, 20)]))], rt=.5)
-        t.at("above your horizon", FadeIn(T("elevation", -1.7, -1.5, 40, THC)))
-        t.at("the arrow to the satellite", FadeIn(T("arrow to the satellite", 3.9, 1.4, 38, VEC)))
-        t.at("the direction straight up", FadeIn(arrow2(c + [0, .8, 0], c + [0, 3.4, 0], GREEN, 9)), FadeIn(T("up: geodetic", 3.9, .6, 38, GREEN)))
-
-    # ============================================================ 9 the pass
-    PM = (-45, 50), (22, 62)
-
-    def pass_map(self, t0=None, t1=None):
-        g, P = self.wmap(*self.PM, 11.9, (0, -.55))
-        return g, P
-
-    def p_pass_1(self, t):
-        g, P = self.pass_map()
-        self.show([FadeIn(g)], rt=.5)
-        t.at("Our antenna stands", FadeIn(self.antenna(P(11, 48), .6)), FadeIn(T("48° N, 11° E", -3.4, 2.4, 44, VEC)))
-        t.at("the ninth of December", FadeIn(T("9 December 2019", 3.4, 2.4, 44)))
-
-    def flown(self, P, t1, c=VC):
-        return self.track(P, RISE, t1, c, 8, n=40)
-
-    def p_pass_2(self, t):
-        g, P = self.pass_map()
-        self.show([FadeIn(g), FadeIn(self.antenna(P(11, 48), .6))], rt=.4)
-        la, lo, _ = geo(ecef(RISE))
-        t.at("comes up over the horizon", FadeIn(sat(P(lo, la), 1.6)), FadeIn(T("16:36  rises in the west", -3.0, 2.4, 42, VC)))
-        t.at("two thousand three hundred", FadeIn(DashedLine(P(lo, la), P(11, 49.5), color=VEC, stroke_width=5)), FadeIn(T("over 2300 km away", 3.9, 2.4, 42, VEC)))
-
-    def el_chart(self, mask=False):
-        ax, P = self.chart((-5.4, -2.5), 8.0, 4.4, (0, 11), (0, 60), None, "elevation (degrees)", 32)
-        for x in (2, 4, 6, 8, 10):
-            ax.add(txt(str(x), 30, GREY_B).move_to(P(x, 0) + .32 * DOWN))
-        ax.add(txt("minutes", 30, GREY_B).move_to(P(11, 0) + [.95, -.32, 0]))
-        for y in (20, 40, 60):
-            ax.add(txt(str(y), 30, GREY_B).move_to(P(0, y) + .4 * LEFT))
-        return ax, P
-
-    def el_curve(self, P, a=RISE, b=SET, c=VC, sw=8):
-        m = (PT >= a) & (PT <= b)
-        return self.curve(P, (PT[m] - RISE) / 60, PE[m], c, sw)
-
-    def p_pass_3(self, t):
-        ax, P = self.el_chart()
-        self.show([FadeIn(ax)], rt=.4)
-        t.at("almost the same speed", FadeIn(T("steady speed", 4.8, 1.4, 36, VC)))
-        t.at("does it also climb", FadeIn(T("steady climb?", 4.8, .4, 36, VEC)))
-
-    def p_pass_4(self, t):
-        ax, P = self.el_chart()
-        self.show([FadeIn(ax)], rt=.4)
-        t.at("first two and a half minutes", Create(self.el_curve(P, b=0)), FadeIn(T("to 13°", 5.0, -.9, 42, VC)), rt=1.6)
-        t.at("In the next three minutes", Create(self.el_curve(P, 0, TOP_, VEC)), rt=1.6)
-        t.at("goes up to fifty two", FadeIn(T("to 52°", 5.0, 1.0, 42, VEC)))
-
-    def p_pass_5(self, t):
-        ax, P = self.el_chart()
-        self.show([FadeIn(ax), FadeIn(self.el_curve(P, b=TOP_))], rt=.4)
-        t.at("five hundred and twenty kilometres", FadeIn(Dot(P((TOP_ - RISE) / 60, PE.max()), radius=.13, color=VEC)), FadeIn(T("520 km away", 4.9, 1.3, 38, VEC)))
-        t.at("it goes down again", Create(self.el_curve(P, TOP_)), rt=1.6)
-        t.at("less than eleven minutes", FadeIn(T("10.8 minutes", 4.9, .1, 42)))
-
-    def p_pass_6(self, t):
-        g, P = self.pass_map()
-        self.show([FadeIn(g), FadeIn(self.antenna(P(11, 48), .6)), FadeIn(self.flown(P, SET))], rt=.5)
-        t.at("Less than eleven minutes", FadeIn(T("one pass: less than 11 minutes", 0, 2.4, 46, VEC)))
-
-    def p_pass_7(self, t):
-        o = np.array([-4.8, -1.9, 0])
-        air = Rectangle(width=13.6, height=1.0, color=SKY, fill_color=SKY, fill_opacity=.18, stroke_width=0).move_to([0, -1.4, 0])
-        air.audit_ok = True
-        self.show([FadeIn(air), FadeIn(Line([-6.9, -1.9, 0], [6.9, -1.9, 0], color=GROUND, stroke_width=8)), FadeIn(self.antenna(o, .7, .8))], rt=.4)
-        e = np.array([np.cos(8 * D), np.sin(8 * D), 0])
-        u = np.array([np.cos(60 * D), np.sin(60 * D), 0])
-        c = o + [0, .25, 0]
-        t.at("through a lot of air", FadeIn(Line(c, c + 6.0 * e, color=RED, stroke_width=8)), FadeIn(Line(c, c + 3.6 * u, color=GREEN, stroke_width=8)), FadeIn(T("a long way through the air", 2.6, -2.55, 38, RED)))
-        t.at("trees and houses", FadeIn(VGroup(*[Triangle(color=GREEN, fill_color="#2f6b45", fill_opacity=1, stroke_width=2).scale(.32).move_to([x, -1.62, 0]) for x in (-1.6, -1.1)], Rectangle(width=.7, height=.6, color="#c98d5b", fill_color="#c98d5b", fill_opacity=1, stroke_width=0).move_to([-.2, -1.6, 0]))))
-        t.at("at fifteen degrees", FadeIn(DashedLine(c, c + 7.4 * np.array([np.cos(15 * D), np.sin(15 * D), 0]), color=VEC, stroke_width=6)), FadeIn(T("for example 15°", 4.6, .95, 38, VEC)))
-        t.at("the elevation mask", FadeIn(T("elevation mask", 2.4, 2.0, 50, VEC)))
-
-    def masked(self, P):
-        return VGroup(Line(P(0, 15), P(11, 15), color=VEC, stroke_width=6))
-
-    def p_pass_8(self, t):
-        ax, P = self.el_chart()
-        self.show([FadeIn(ax), FadeIn(self.el_curve(P))], rt=.4)
-        t.at("a mask of fifteen degrees", FadeIn(self.masked(P)), FadeIn(T("mask: 15°", 5.0, -.6, 40, VEC)))
-        t.at("How much is left", FadeIn(T("How much is left?", 4.6, 1.2, 32)))
-
-    def p_pass_9(self, t):
-        ax, P = self.el_chart()
-        m = PT[PE > 15]
-        self.show([FadeIn(ax), FadeIn(self.el_curve(P, c=GREY_B, sw=6)), FadeIn(self.masked(P))], rt=.3)
-        t.at("About five minutes", FadeIn(self.el_curve(P, m[0], m[-1], GREEN, 11)), FadeIn(T(f"{MASKED:.0f} minutes", 5.0, 1.0, 48, GREEN)), rt=.6)
-        t.at("low in the sky", FadeIn(T("the rest: too low", 4.7, -.6, 34, GREY_A)))
-
-    def day_chart(self):
-        ax, P = self.chart((-5.8, -2.3), 11.4, 3.9, (-.2, 23.8), (0, 90), None, "elevation (degrees)", 32)
-        for x in range(0, 24, 4):
-            ax.add(txt(str(x), 30, GREY_B).move_to(P(x, 0) + .32 * DOWN))
-        ax.add(txt("hours", 30, GREY_B).move_to(P(22.8, 0) + .32 * DOWN))
-        for y in (30, 60, 90):
-            ax.add(txt(str(y), 30, GREY_B).move_to(P(-.2, y) + .4 * LEFT))
-        g = VGroup()
-        for a, b in ALL:
-            m = (DT >= a) & (DT <= b + 20)
-            g.add(self.curve(P, DT[m] / 3600, np.maximum(0, DE[m]), VC, 6))
-        return ax, P, g
-
-    def p_pass_10(self, t):
-        ax, P, g = self.day_chart()
-        self.show([FadeIn(ax)], rt=.4)
-        t.at("There are seven passes", FadeIn(g), FadeIn(T("7 passes", 2.0, 2.0, 46, VC)))
-        t.at("about fifteen hours", FadeIn(self.span(P(1.9, 45), P(16.6, 45), RED)), FadeIn(T("15 hours: nothing", *(P(9.2, 57))[:2], 40, RED)))
-
-    def p_pass_11(self, t):
-        v = View(-20, 18).at((-3.2, -.5, 0), 1.6)
-        a = ValueTracker(-20 * D)
-        orb = InSpace(Conic.radii(RE + 420, RE + 420), 51.6, -70)
-        u = site(48, 0, 0)[1]
-        dot = lambda: VGroup(*([Dot(v.p(R3(a.get_value()).T @ u), radius=.15, color=VEC)] if (R3(a.get_value()).T @ u) @ v.toward > 0 else []))
-        g = always_redraw(lambda: VGroup(self.globe(v.o, v.s, v, a.get_value(), land=True), self.space_path(v, orb.curve() * 1.12, VC, 9), dot()))
-        self.show([FadeIn(g)], rt=.5)
-        self.add(g)
-        t.at("carries your antenna around", a.animate(rate_func=linear).set_value(20 * D), FadeIn(T("your antenna", 3.6, .9, 44, VEC)), rt=2)
-        t.at("the orbit comes by", FadeIn(T("the orbit", 3.6, .1, 44, VC)))
-        t.at("then it turns away", a.animate(rate_func=linear).set_value(90 * D), rt=2.4)
-        self.stop(g)
-
-    def p_pass_12(self, t):
-        ax, P, g = self.day_chart()
-        self.show([FadeIn(ax), FadeIn(g)], rt=.4)
-        t.at("about seventy minutes", FadeIn(T("70 minutes a day", 0, 1.2, 46, VC)))
-        t.at("only twenty six", FadeIn(Line(P(-.2, 15), P(23.8, 15), color=VEC, stroke_width=5)), FadeIn(T("above 15°: 26 minutes", 0, .3, 46, VEC)))
-
-    def p_pass_13(self, t):
-        self.show([HD("one chain")], rt=.3)
-        it = [("Read the columns", "TLE", VEC), ("Let S G P four", "SGP4", GREEN), ("Turn it by theta", "turn by θ", THC), ("Subtract your antenna", "− antenna", RC), ("take the angle", "angle", VC)]
-        for k, (cue, s, c) in enumerate(it):
-            x = -5.4 + 2.7 * k
-            b = VGroup(RoundedRectangle(width=2.15, height=1.3, corner_radius=.15, color=c, stroke_width=5).move_to([x, .3, 0]), T(s, x, .3, 32, c))
-            t.at(cue, FadeIn(b), *([FadeIn(arrow2([x - 1.62, .3, 0], [x - 1.1, .3, 0], WHITE, 6, .18))] if k else []))
-        t.at("has its own trap", FadeIn(T("five small steps, five traps", 0, -1.6, 46)))
-
-    def p_pass_14(self, t):
-        ax, P = self.el_chart()
-        m = PT[PE > 15]
-        self.show([FadeIn(ax), FadeIn(self.el_curve(P, c=GREY_B, sw=6))], rt=.5)
-        t.at("only about ten minutes", FadeIn(T("about 10 minutes", 4.7, 1.2, 34)))
-        t.at("An elevation mask", FadeIn(self.masked(P)), FadeIn(self.el_curve(P, m[0], m[-1], GREEN, 11)))
-        t.at("more than half", FadeIn(T("less than half left", 4.7, -.2, 34, GREEN)))
-
-    # ============================================================ recap
+        self.steps(t, (("", callout("Mean elements of a particular theory", CYAN, 30, head="Element set")), ("Used as osculating", callout("Kilometres already at the epoch", ERR, 30, head="Used as osculating elements")), ("Convert them only", callout("Run the propagator that belongs to them", OKAY, 30, head="Conversion"))), self.KEY, 0.6)
+
+    # -- 4 SGP4 ---------------------------------------------------------------------------------------------------------------
+    def p_sgp_1(self, t):
+        tab = self._table(["Year", "Step"], [["1960s", "Development of the simplified general perturbations models"], ["1980", "Spacetrack Report No. 3: equations and source code"], ["2006", "Corrected code with test cases (Vallado et al.)"], ["Today", "Basis of the common libraries"]], align="ll", size=27, dy=1.0, width=12.6, colors={3: AMBER}, at=(-6.3, 2.0))
+        self.show([tab.head, tab.r[0]])
+        for s, r in zip(("In nineteen eighty", "In two thousand and", "The common libraries"), tab.r[1:]):
+            t.at(s, r)
+
+    def p_sgp_2(self, t):
+        b = [node(s, 2.35, 1.35, c, at=(x, .7, 0), size=22) for s, c, x in (("Mean elements at the epoch", AMBER, -5.5), ("Secular rates: gravity, drag", FAINT, -2.75), ("Long-periodic terms", FAINT, 0), ("Short-periodic terms", FAINT, 2.75), ("Position, velocity", OKAY, 5.5))]
+        self.show([b[0]])
+        t.at("The mean elements are", link(b[0], b[1]), b[1])
+        t.at("Then the long-periodic", link(b[1], b[2]), b[2])
+        t.at("the short-periodic terms", link(b[2], b[3]), b[3])
+        t.at("The last step", link(b[3], b[4]), b[4])
+        t.at("There is no integration", callout("No integration: the calculation time doesn't depend on the prediction interval", CYAN, 27)(12.4).move_to([0, -1.6, 0]))
+
+    def p_sgp_3(self, t):
+        tab = self._table(["Force", "Model in SGP4"], [["Gravity of the Earth", "a few zonal terms"], ["Drag", "static density, exponential decrease"], ["Sun, Moon, resonances", "partly included"], ["Present solar activity", "no input"]], align="ll", size=28, dy=1.0, width=12.4, colors={3: ERR}, at=(-6.2, 2.0))
+        self.show([tab.head])
+        for s, r in zip(("The gravity field has", "The density of the", "The attraction of the", "The present solar activity"), tab.r):
+            t.at(s, r)
+
+    def p_sgp_4(self, t):
+        a = (398600.8 * (225 * 60 / (2 * PI)) ** 2) ** (1 / 3)
+        assert round(a - RE, -2) == 5900
+        o, k = np.array([-3.4, -.3, 0]), 1.15 / RE
+        led = self.ledger(self.TX, callout("Period below 225 min", OKAY, 28, head="SGP4"), callout("225 min and longer: Sun, Moon, resonances", AMBER, 28, head="Deep space, SDP4"), callout("Sets from both branches", CYAN, 28, head="Test"), gap=0.6)
+        self.show([Circle(radius=RE * k, stroke_color="#3d6f9e", stroke_width=3, fill_color="#12304d", fill_opacity=1).move_to(o), led[0]])
+        t.at("a second branch of", led[1])
+        t.at("The limit corresponds", Circle(radius=a * k, color=AMBER, stroke_width=5).move_to(o), label("225 min, 5900 km", AMBER, 23).move_to(o + (a * k + .3) * DOWN))
+        t.at("A complete test therefore", led[2])
+
+    def p_sgp_5(self, t):
+        g = Satrec.twoline2rv(L1, L2, WGS84)
+        q = [apart(g, x) for x in (0, 14)]
+        assert round(q[0] * 1e3) == 15 and round(q[1], 1) == .5
+        self.steps(t, (("", callout("Constants of 1972 (WGS-72)", OKAY, 29, head="Default of the library")), ("because the published", note("The published sets are most likely produced with them.", DIM, 26)), ("More modern constants make", callout("Less accurate results with these sets", ERR, 29, head="WGS-84")), ("In our example the", callout("15 m at the epoch, 0.5 km after 14 days", AMBER, 29, head="Difference in the example"))), gap=0.45)
+
+    def p_sgp_6(self, t):
+        tab = self._table(["Interface", "Property", "What to do"], [["Time", "Julian date in two numbers", "keep both parts"], ["Output", "km and km/s", "convert to m and m/s"], ["Error code", "0 = valid", "check before use"]], align="lll", size=28, dy=1.05, width=12.6, colors={0: CYAN, 1: AMBER, 2: ERR}, at=(-6.3, 2.2))
+        self.show([tab.head])
+        t.at("The time is a", tab.r[0])
+        t.at("The output is in", tab.r[1])
+        t.at("the function returns an", tab.r[2])
+        t.at("If it isn't zero", callout("Code not zero: don't use the position", ERR, 28)(12.6).move_to([0, -2.5, 0]))
+
+    def p_sgp_7(self, t):
+        e, r, _ = SAT.sgp4(2458826.5, 0.8625)
+        assert e == 0 and [round(x, 2) for x in r] == [-6088.92, -936.14, -2866.44]
+        self.steps(t, (("", eq(r"\mathbf r = [-6088.92\ \ -936.14\ \ -2866.44]^T\ \text{km}", size=46, color=AMBER, cap="Example on 9 December 2019, 20:42:00 UTC, TEME")), ("Different implementations of", callout("Agree within 0.1 mm", OKAY, 29, head="Implementations")), ("A deviation of metres", callout("Other constants, other time or other version", ERR, 29, head="Deviation of metres"))), gap=0.65)
+
+    def p_sgp_8(self, t):
+        self.steps(t, (("", callout("Closed formulas, simplified force model", CYAN, 30, head="SGP4")), ("Use it with the", callout("Constants of 1972, units, error code", AMBER, 30, head="Integration")), ("verify the integration", callout("Published test cases", OKAY, 30, head="Verification"))), self.KEY, 0.6)
+
+    # -- 5 accuracy -----------------------------------------------------------------------------------------------------------
+    def p_acc_1(self, t):
+        self.steps(t, (("", callout("No covariance, no quality flag", ERR, 29, head="Element set")), ("The user has to", note("The user has to assume the error.", DIM, 27)), ("For theories of this", callout("At best about 1 km", AMBER, 31, head="Total position error at the epoch")), ("This is a property", note("A property of the model, not of the computer", DIM, 27))), gap=0.55)
+
+    def p_acc_2(self, t):
+        x = np.array([0, 14.0])
+        p = Plot(self.FIG, (0, 14), (0, 45), "Time after the epoch, days", "Error of the position, km", [0, 2, 4, 6, 8, 10, 12, 14], [0, 10, 20, 30, 40])
+        P = [*p.at(x, x), *p.at(x[::-1], 3 * x[::-1])]
+        led = self.ledger(self.TXT, callout("1 to 3 km per day", CYAN, 28, head="Documentation"), callout("1.5 km per day", AMBER, 28, head="Four satellites, laser data"), callout("No manoeuvres", OKAY, 28, head="Valid for"), gap=0.6)
+        self.show([p])
+        t.at("The documentation of", Polygon(*P, stroke_width=0, fill_color=CYAN, fill_opacity=.25), led[0])
+        t.at("A study with four", p.line(x, 1.5 * x, AMBER, 5), led[1])
+        t.at("The spherical satellites", led[2])
+
+    def p_acc_3(self, t):
+        rows = [[f"{d} day" + "s" * (d > 1), f"{d}–{3 * d} km", f"{d / V:.1f}–{3 * d / V:.1f} s"] for d in (1, 3, 7, 14)]
+        assert rows[2] == ["7 days", "7–21 km", "0.9–2.7 s"]
+        tab = self._table(["Age", "Position", "Time along the track"], rows, align="lrr", size=29, dy=.84, width=11.6, colors={2: AMBER}, at=(-5.8, 2.1))
+        self.show([tab.head])
+        t.at("After three days", tab.r[0], tab.r[1])
+        t.at("after seven days", tab.r[2], tab.r[3])
+        t.at("If the whole error", callout(f"Orbital velocity {V:.2f} km/s", CYAN, 27)(11.6).move_to([0, -2.6, 0]))
+
+    def p_acc_4(self, t):
+        b = [node(s, 2.8, 1.25, c, at=(x, 1.1, 0), size=24) for s, c, x in (("Error of the density", ERR, -4.8), ("Error of the period", AMBER, 0), ("Growing error along the track", CYAN, 4.8))]
+        self.show([label("Low orbits: drag", CYAN, 27, weight="BOLD").move_to([-6.6, 2.35, 0], aligned_edge=LEFT)])
+        t.at("An error of the", b[0], link(b[0], b[1]), b[1])
+        t.at("the position along the", link(b[1], b[2]), b[2])
+        t.at("During a geomagnetic storm", callout("The error grows faster than in the table", ERR, 28, head="Geomagnetic storm")(12.4).move_to([0, -.9, 0]))
+        t.at("After such an event", callout("Use a new set as soon as one is available", OKAY, 28)(12.4).move_to([0, -2.45, 0]))
+
+    def p_acc_5(self, t):
+        a = np.linalg.norm(R0)
+        v = np.sqrt(398600.8 / a)
+        a2 = 1 / (2 / a - (v + 1e-3) ** 2 / 398600.8)
+        s = (1 - (a / a2) ** 1.5) * v * DAY
+        assert round(s, -1) == 260
+        self.steps(t, (("", callout("No input for thrust: the set becomes invalid", ERR, 29, head="Manoeuvre")), ("A change of only", callout("260 km along the track after one day", AMBER, 31, head="1 m/s in the direction of flight")), ("Your own planned manoeuvres", callout("Mark manoeuvres in the processing; no old set after them", OKAY, 29, head="Operation"))), gap=0.7)
+
+    def p_acc_6(self, t):
+        b = [node(s, 3.4, 1.3, c, at=(x, .9, 0), size=24) for s, c, x in (("All catalogued objects", FAINT, -4.7), ("Filter with element sets", AMBER, 0), ("Orbits with covariance", OKAY, 4.7))]
+        self.show([callout("Far too many possible collisions, each with a small probability", ERR, 28, head="Decision with element sets alone")(12.8).move_to([0, -1.6, 0])])
+        t.at("They are suitable as", b[0], link(b[0], b[1]), b[1])
+        t.at("which selects the objects", link(b[1], b[2]), b[2])
+
+    def p_acc_7(self, t):
+        o = np.array([-5.8, 1.1, 0])
+        x = lambda d: o + d * 1.55 * RIGHT                                                        # noqa: E731
+        dot = lambda d, c, s: VGroup(Dot(x(d), radius=.12, color=c), label(s, c, 23).next_to(x(d), UP, buff=.25))      # noqa: E731
+        self.show([arrow2(o + .3 * LEFT, x(7.9), DIM, 3), label("time", DIM, 22).move_to(x(7.7) + .35 * DOWN)])
+        t.at("When a new set", dot(1, CYAN, "previous epoch"), dot(5, AMBER, "new epoch"))
+        t.at("propagate the previous one", arrow2(x(1.1) + .28 * DOWN, x(4.9) + .28 * DOWN, CYAN, 5), label("propagate and compare", CYAN, 23).move_to(x(3) + .62 * DOWN))
+        t.at("A sudden increase of", callout("Manoeuvre, storm or wrong assignment", ERR, 28, head="Sudden increase of the difference")(12.4).move_to([0, -.9, 0]))
+        t.at("As a rule", callout("About two weeks before and after the epoch", AMBER, 28, head="Useful interval")(12.4).move_to([0, -2.45, 0]))
+
+    def p_acc_8(self, t):
+        self.steps(t, (("", callout("About 1 km at the epoch, plus 1 to 3 km per day", AMBER, 30, head="Error of the position")), ("Record the age", callout("Record it with every result", CYAN, 30, head="Age of the set")), ("compare consecutive sets", callout("Compare consecutive sets", OKAY, 30, head="Quality in operation"))), self.KEY, 0.6)
+
+    # -- 6 TEME ---------------------------------------------------------------------------------------------------------------
+    def _teme(self):
+        v = View(-60, 24)
+        v.s, v.o = 2.3, np.array([-3.4, -.6, 0])
+        g = globe(v, .55)
+        f = frame3(v, lambda: np.eye(3), (r"\hat{\mathbf x}", r"\hat{\mathbf y}", r"\hat{\mathbf z}"), [GREYN] * 3, length=1.25, live=False, size=34, sw=5)
+        th = np.linspace(0, 2 * PI, 120)
+        e = VMobject(color=GREYN, stroke_width=2).set_points_as_corners([v.p([1.1 * np.cos(x), 1.1 * np.sin(x), 0]) for x in th])
+        return v, VGroup(e, g, f)
+
+    def p_teme_1(self, t):
+        _, g = self._teme()
+        led = self.ledger(self.TX, callout("True axis of the Earth at the date", CYAN, 27, head="z axis"), callout("In the true equator, but no standard axis", ERR, 27, head="x axis"), callout("Centre of the Earth, not rotating", OKAY, 27, head="Origin"), gap=0.6)
+        self.show([g, label("TEME", AMBER, 28, weight="BOLD").move_to([-6.5, 2.3, 0], aligned_edge=LEFT)])
+        t.at("Its z axis", led[0])
+        t.at("Its x axis", led[1])
+        t.at("The frame has", led[2])
+
+    def p_teme_2(self, t):
+        M = precession(JD0)
+        g = np.arccos((np.trace(M) - 1) / 2)
+        assert round(g / D, 2) == .28 and round(np.linalg.norm(M.T @ R0 - R0)) == 17 and round(2 * np.sin(g / 2) * np.linalg.norm(R0)) == 33
+        self.steps(t, (("", callout("Precession of the axis of the Earth", CYAN, 29, head="Cause")), ("in twenty nineteen the", eq(r"\text{rotation between the frames: } 0.28^\circ", size=46, color=AMBER, cap="December 2019")), ("If we interpret the", callout("17 km at the epoch", ERR, 30, head="TEME vector used as J2000")), ("For another point of", note("Up to 33 km in the same orbit", DIM, 27))), gap=0.5)
+
+    def p_teme_3(self, t):
+        y = np.arange(2000, 2031)
+        q = [2 * np.sin(np.arccos(min(1, (np.trace(precession(2451545 + 365.25 * (x - 2000))) - 1) / 2)) / 2) * np.linalg.norm(R0) for x in y]
+        assert 1.6 < q[-1] - q[-2] < 1.7
+        p = Plot(self.FIG, (2000, 2030), (0, 60), "Year", "Largest error in this orbit, km", [2000, 2010, 2020, 2030], [0, 20, 40, 60])
+        led = self.ledger(self.TXT, callout("1.6 km per year", AMBER, 28, head="Growth"), callout("Magnitudes, energy, period", OKAY, 28, head="Still correct"), callout("Frame name in every message", ERR, 28, head="Interface"), gap=0.6)
+        self.show([p, p.line(y, q, AMBER, 5), led[0]])
+        t.at("The magnitudes of", led[1])
+        t.at("a message with a", led[2])
+
+    def p_teme_4(self, t):
+        self.steps(t, (("", eq(r"\mathbf r_{\text{PEF}} = \mathbf R_3(\theta_{\text{GMST}})\ \mathbf r_{\text{TEME}}", size=62, color=AMBER, cap="From TEME to the Earth-fixed frame")), ("The angle is the", callout("Greenwich mean sidereal time of 1982", CYAN, 29, head="Angle")), ("It has to be", callout("Mean angle, not the apparent one", ERR, 29, head="Equinox"))), gap=0.7)
+
+    def p_teme_5(self, t):
+        assert round(gmst(JD0) / D, 1) == 327.8 and round(.9 * WE * RE * 1e3) == 419
+        T = r"\theta = 67310.54841 + (876600 \cdot 3600 + 8640184.812866)\,T + 0.093104\,T^2 - 6.2 \cdot 10^{-6}\,T^3"
+        self.steps(t, (("", eq(T, size=33, cap="Sidereal time in seconds; T: Julian centuries of UT1 since 2000")), ("At the epoch of", eq(r"\theta = 327.8^\circ", size=56, color=AMBER, cap="Epoch of the example")), ("The argument is", callout("UTC instead of UT1: below 0.9 s, below 420 m on the ground", ERR, 28, head="Time scale"))), (-6.3, 6.5, -2.9, 2.2), gap=0.65)
+
+    def p_teme_6(self, t):
+        d = np.linalg.norm(np.subtract([-1033.47938300, 7901.29527540, 6380.35659580], [-1033.47503130, 7901.30558560, 6380.34453270])) * 1e3
+        assert round(d) == 16
+        tab = self._table(["Simplification", "Effect"], [["Motion of the pole neglected", "16 m (example of the textbook)"], ["UTC used as UT1", "below 420 m"], ["For comparison: element set", "1 km and more"]], align="ll", size=28, dy=1.0, width=12.4, colors={2: AMBER}, at=(-6.2, 2.0))
+        self.show([tab.head])
+        t.at("In the example of", tab.r[0])
+        t.at("Compared with the error", tab.r[1], tab.r[2])
+        t.at("For a precise orbit", callout("Precise orbit from GPS: complete transformation", ERR, 28)(12.4).move_to([0, -2.4, 0]))
+
+    def p_teme_7(self, t):
+        b = [node(s, w, 1.25, c, at=(x, .9, 0), size=24) for s, c, x, w in (("TEME", AMBER, -4.7, 2.8), ("Pseudo Earth-fixed", CYAN, 0, 3.0), ("Standard frame", OKAY, 4.7, 3.0))]
+        n = [callout(s, c, 28)(12.4).move_to([0, y, 0]) for s, c, y in (("No official definition of TEME exists", ERR, -1.2), ("Use an astronomy library, not an own approximation", OKAY, -2.4))]
+        self.show([b[0]])
+        t.at("first rotate into", link(b[0], b[1], r"$\theta_{\text{GMST}}$"), b[1])
+        t.at("From there use", link(b[1], b[2]), b[2])
+        t.at("because no official definition", n[0])
+        t.at("Astronomy libraries offer", n[1])
+
+    def p_teme_8(self, t):
+        self.steps(t, (("", eq(r"\mathbf r_{\text{PEF}} = \mathbf R_3(\theta_{\text{GMST}})\ \mathbf r_{\text{TEME}}", size=66, color=AMBER)), ("A direct use as", callout("Wrong by many kilometres", ERR, 30, head="TEME used as J2000"))), self.KEY, 0.9)
+
+    # -- 7 ground track -------------------------------------------------------------------------------------------------------
+    def p_trk_1(self, t):
+        o, a, b = np.array([-6.1, -2.6, 0]), 5.3, 3.7                                       # exaggerated flattening
+        q = 50 * D
+        n = a / np.sqrt(np.cos(q) ** 2 + (b / a) ** 2 * np.sin(q) ** 2)
+        P = o + np.array([n * np.cos(q), (b / a) ** 2 * n * np.sin(q), 0])
+        c = P - (P[1] - o[1]) / np.sin(q) * np.array([np.cos(q), np.sin(q), 0])
+        x = np.linspace(0, PI / 2, 60)
+        led = self.ledger(self.TX, callout("Angle at the centre of the Earth", CYAN, 27, head="Geocentric latitude"), callout("Angle of the normal of the ellipsoid", AMBER, 27, head="Geodetic latitude"), callout("Maps, station coordinates", OKAY, 27, head="Use of the geodetic latitude"), gap=0.6)
+        gc = np.arctan2(P[1] - o[1], P[0] - o[0])
+        self.show([VMobject(color=C3, stroke_width=5).set_points_as_corners([o + np.array([a * np.cos(s), b * np.sin(s), 0]) for s in x]), Line(o, o + 6.2 * RIGHT, color=GREYN, stroke_width=3), Line(o, o + 4.3 * UP, color=GREYN, stroke_width=3), label("flattening exaggerated", DIM, 20).move_to(o + np.array([5.2, -.35, 0]))])
+        t.at("The geocentric latitude is", Line(o, P, color=CYAN, stroke_width=5), Arc(1.3, 0, gc, arc_center=o, color=CYAN, stroke_width=4), led[0])
+        t.at("The geodetic latitude is", Line(c, P + .9 * unit(P - c), color=AMBER, stroke_width=5), Arc(.8, 0, q, arc_center=c, color=AMBER, stroke_width=4), led[1])
+        t.at("Maps and the coordinates", led[2])
+
+    def p_trk_2(self, t):
+        x = np.linspace(0, 90, 181)
+        y = x - np.degrees(np.arctan((1 - E2) * np.tan(np.minimum(x, 89.9999) * D)))
+        y[-1] = 0
+        g = geo(ecef(0))
+        assert round(y.max(), 2) == .19 and abs(x[y.argmax()] - 45) < 1 and round(g[2]) == 422 and round(np.linalg.norm(R0) - RE) == 409
+        p = Plot(self.FIG, (0, 90), (0, .2), "Geodetic latitude, deg", "Geodetic minus geocentric latitude, deg", [0, 15, 30, 45, 60, 75, 90], [0, .05, .1, .15, .2])
+        led = self.ledger(self.TXT, callout("0.19°, 21 km on the ground", ERR, 27, head="Largest difference"), callout("422 km", OKAY, 29, head="Height above the ellipsoid"), callout("409 km", AMBER, 29, head="r − R"), gap=0.6)
+        self.show([p, p.line(x, y, AMBER, 5)])
+        t.at("The largest difference is", p.dots([45], [y.max()], ERR, .1), led[0])
+        t.at("the height above", led[1])
+        t.at("The radius minus the", led[2])
+
+    def p_trk_3(self, t):
+        for la in (-89.9, -45, 0.0, 30, 89.9):
+            q = geo(site(la, 20, 400)[0])
+            assert abs(q[0] - la) < 1e-9 and abs(q[2] - 400) < 1e-3
+        self.steps(t, (("", eq(r"N = R\,/\sqrt{1 - e^2 \sin^2 \varphi}", size=42, color=AMBER, cap="Radius of curvature")), ("The inverse direction", callout("Iteration for the latitude", CYAN, 25, head="Cartesian to geodetic")), ("Close to the poles", callout("Special case for the height", ERR, 25, head="Poles")), ("A test converts points", callout("Forward and back, also at the poles", OKAY, 25, head="Test"))), (-6.0, 6.2, -3.15, 2.5), 0.3)
+
+    def p_trk_4(self, t):
+        m, P = self._map()
+        n = self._nodes()
+        t0, t1 = n[0][0], n[1][0]
+        q = [geo(ecef(x)) for x in np.linspace(t0, t1, 400)]
+        i = int(np.argmax([x[0] for x in q]))
+        self.show([m])
+        t.at("The map shows the", Create(self._track(P, t0, t1)), rt=2.0)
+        t.at("Here it is", DashedVMobject(Line(P(-180, 51.8), P(180, 51.8), color=ERR, stroke_width=3), num_dashes=60), Dot(P(q[i][1], q[i][0]), radius=.1, color=ERR), label("51.8°", ERR, 25, weight="BOLD").move_to(P(150, 58)))
+
+    def p_trk_5(self, t):
+        m, P = self._map((-6.6, 6.6, -1.5, 2.6))
+        n = self._nodes()
+        T = n[1][0] - n[0][0]
+        s = n[0][1] - n[1][1]
+        assert round(s, 1) == 23.6 and round(T * WE / D, 1) == 23.3 and round(T / 60, 1) == 92.8
+        self.show([m, self._track(P, n[0][0], n[1][0]), Dot(P(n[0][1], 0), radius=.09, color=AMBER)])
+        t.at("further to the west", self._track(P, n[1][0], n[2][0], CYAN), Dot(P(n[1][1], 0), radius=.09, color=CYAN))
+        box = [callout(a, c, 25, head=h)(4.15).move_to([x, -2.5, 0]) for a, c, h, x in (("23.3°", GREYN, "Rotation of the Earth", -4.4), ("23.6°", AMBER, "Calculated shift", 0), ("0.3°", ERR, "Regression of the node", 4.4))]
+        t.at("The Earth turns by", box[0])
+        t.at("The calculated shift is", box[1])
+        t.at("The additional zero", box[2])
+
+    def p_trk_6(self, t):
+        n = self._nodes()
+        assert len(n) == 15 and round((n[0][1] - n[1][1]) * D * RE, -2) == 2600
+        m, P = self._map((-6.6, 6.6, -2.3, 2.6))
+        dots = VGroup(*[Dot(P(x[1], 0), radius=.08, color=AMBER) for x in n])
+        foot = [label(x, c, 25).move_to([k, -2.8, 0], aligned_edge=LEFT) for x, c, k in (("2600 km between two crossings", AMBER, -6.6), ("one day, 15 crossings to the north", INK, .8))]
+        self.show([m, dots[:2], arrow2(P(n[0][1], -6), P(n[1][1], -6), AMBER, 4), foot[0]])
+        t.at("The station crosses the", Create(self._track(P, 0, DAY).set_stroke(width=3)), dots[2:], foot[1], rt=2.5)
+
+    def p_trk_7(self, t):
+        m, P = self._map((-6.75, 1.45, -2.0, 2.2))
+        n = self._nodes()
+        led = self.ledger((1.9, 6.75, -3.0, 2.3), callout("Equal to the inclination", CYAN, 26, head="1  Highest latitude"), callout("Rotation of the Earth in one revolution", AMBER, 26, head="2  Size of the shift"), callout("To the west", OKAY, 26, head="3  Direction"), gap=0.5)
+        g = [geo(ecef(x, -1))[1] for x in (n[0][0], n[1][0])]
+        assert 20 < (g[1] - g[0]) % 360 < 26
+        self.show([m, self._track(P, n[0][0], n[1][0])])
+        t.at("The highest latitude must", led[0])
+        t.at("The shift must agree", self._track(P, n[1][0], n[2][0], CYAN), led[1])
+        t.at("it must be directed", led[2])
+        t.at("If the rotation is", label("wrong sign: shift to the east", ERR, 24).move_to([-6.7, -2.5, 0], aligned_edge=LEFT))
+
+    def p_trk_8(self, t):
+        self.steps(t, (("", callout("Geodetic for maps and stations", CYAN, 30, head="Latitude")), ("The ground track of", callout("To the west with every revolution", AMBER, 30, head="Shift")), ("Its highest latitude and", callout("Highest latitude and shift", OKAY, 30, head="Checks of the whole chain"))), self.KEY, 0.6)
+
+    # -- 8 passes -------------------------------------------------------------------------------------------------------------
+    def p_vis_1(self, t):
+        s, up = np.array([-4.6, -1.6, 0]), 78 * D
+        n, e = np.array([np.cos(up), np.sin(up), 0]), np.array([np.sin(up), -np.cos(up), 0])
+        k = s + 4.1 * (np.cos(38 * D) * e + np.sin(38 * D) * n)
+        led = self.ledger(self.TX, eq(r"\mathbf d = \mathbf r_{\text{sat}} - \mathbf r_{\text{station}}", size=42, color=AMBER, cap="Both vectors Earth-fixed"), eq(r"\sin(\mathrm{el}) = \frac{\hat{\mathbf u} \cdot \mathbf d}{|\mathbf d|}", size=46, color=OKAY, cap="Elevation"), callout("Normal of the ellipsoid", CYAN, 27, head="Local vertical u"), gap=0.6)
+        self.show([Line(s - 1.7 * e, s + 4.7 * e, color=GREYN, stroke_width=4), label("local horizon", GREYN, 22).move_to(s + 3.6 * e + .38 * DOWN), Dot(s, radius=.12, color=INK), label("station", INK, 23).move_to(s + np.array([-.3, -.5, 0]))])
+        t.at("The result is the", arrow2(s, k, AMBER, 6), MathTex(r"\mathbf d", font_size=44, color=AMBER).move_to((s + k) / 2 + np.array([-.25, .35, 0])), Dot(k, radius=.12, color=AMBER), label("satellite", AMBER, 23).next_to(k, UP, buff=.15), led[0])
+        t.at("Its component along", arrow2(s, s + 2.6 * n, CYAN, 6), MathTex(r"\hat{\mathbf u}", font_size=44, color=CYAN).move_to(s + 2.75 * n + .3 * LEFT), Arc(1.2, up - PI / 2, 38 * D, arc_center=s, color=OKAY, stroke_width=5), label("el", OKAY, 25).move_to(s + 1.6 * (np.cos(18 * D) * e + np.sin(18 * D) * n)), led[1])
+        t.at("The vertical is", led[2])
+
+    def p_vis_2(self, t):
+        x = (PT - ON[0]) / 60
+        p = Plot(self.FIG, (0, 12), (0, 60), "Time after the rise, min", "Elevation, deg", [0, 2, 4, 6, 8, 10, 12], [0, 10, 20, 30, 40, 50, 60])
+        led = self.ledger(self.TXT, callout("In the west, distance 2400 km", CYAN, 27, head="Rise"), callout("52°, distance 520 km", AMBER, 27, head="After 5.4 min"), callout("After 10.8 min", OKAY, 27, head="Set"), gap=0.6)
+        self.pass_plot, self.pass_x = p, x
+        self.show([p, label("station 48° N, 11° E", DIM, 22).move_to(p.at(9.6, 57))])
+        t.at("The satellite rises", Create(p.line(x, PE, AMBER, 5)), led[0], rt=1.5)
+        t.at("After five point four", p.dots([5.4], [PE.max()], AMBER, .11), led[1])
+        t.at("After ten point eight", p.dots([10.8], [0], OKAY, .11), led[2])
+
+    def p_vis_3(self, t):
+        x = (PT - ON[0]) / 60
+        p = Plot(self.FIG, (0, 12), (0, 60), "Time after the rise, min", "Elevation, deg", [0, 2, 4, 6, 8, 10, 12], [0, 10, 20, 30, 40, 50, 60])
+        k = PE > 10
+        led = self.ledger(self.TXT, callout("Terrain, buildings, more atmosphere", CYAN, 27, head="Close to the horizon"), callout("Lowest elevation that is used", AMBER, 27, head="Elevation mask"), callout("6.5 of 10.8 min", ERR, 29, head="Mask 10°"), gap=0.6)
+        self.show([p, p.line(x, PE, AMBER, 5)])
+        t.at("terrain and buildings", led[0])
+        t.at("An elevation mask defines", p.line([0, 12], [10, 10], ERR, 4, dash=True), led[1])
+        t.at("With a mask of", p.line(x[k], PE[k], OKAY, 8), led[2])
+
+    def p_vis_4(self, t):
+        p = Plot((-6.75, 6.75, -1.6, 2.7), (0, 24), (0, 90), "Hours after 16:28 UTC", "Elevation, deg", [0, 4, 8, 12, 16, 20, 24], [0, 30, 60, 90])
+        assert (EPOCH + timedelta(seconds=DT[0])).strftime("%H:%M") == "16:28"
+        h = (DT - DT[0]) / 3600
+        L = lambda i: p.line(h[(DT >= PASS[i][0] + 10) & (DT <= PASS[i][1])], DE[(DT >= PASS[i][0] + 10) & (DT <= PASS[i][1])], AMBER if PASS[i][2] > 10 else ERR, 5)      # noqa: E731
+        box = [callout(a, c, 25, head=hd)(4.1).move_to([x, -2.6, 0]) for a, c, hd, x in (("5 of 7 passes", AMBER, "Above 40°", -4.55), ("2 of 7 passes", ERR, "Below 10°", 0), ("15 hours", CYAN, "Longest gap", 4.55))]
+        self.show([p, *[L(i) for i in range(7)]])
+        t.at("Five of them reach", box[0])
+        t.at("The other two stay", box[1], p.line([0, 24], [10, 10], ERR, 3, dash=True))
+        a, b = (PASS[1][1] - DT[0]) / 3600, (PASS[2][0] - DT[0]) / 3600
+        t.at("there are fifteen hours", VGroup(arrow2(p.at((a + b) / 2, 45), p.at(b, 45), CYAN, 4), arrow2(p.at((a + b) / 2, 45), p.at(a, 45), CYAN, 4)), label("no contact", CYAN, 23).move_to(p.at((a + b) / 2, 55)), box[2])
+
+    def p_vis_5(self, t):
+        tab = self._table(["Budget for one day", ""], [["Contact above the horizon", "70 min"], ["Contact above 10°", "33 min"], ["Data rate", "2 Mbit/s"], ["Data volume", "3.9 Gbit"]], align="lr", size=29, dy=.84, width=10.4, colors={3: AMBER}, at=(-5.2, 2.2))
+        self.show([tab.head, tab.r[0]])
+        t.at("With the mask of", tab.r[1])
+        t.at("A link with", tab.r[2])
+        t.at("then transfer about", tab.r[3])
+        t.at("The budget for the", callout("Repeat the calculation over several weeks", CYAN, 27)(10.4).move_to([0, -2.65, 0]))
+
+    def p_vis_6(self, t):
+        x = (PT - ON[0]) / 60
+        rr = np.gradient(PD, 1.0)
+        f = -rr / 299792.458 * 2.2e6
+        k = PE > 0
+        assert round(np.abs(rr[k]).max(), 1) == 6.9 and round(np.abs(f[k]).max()) == 50
+        p = Plot(self.FIG, (0, 12), (-60, 60), "Time after the rise, min", "Shift of the frequency at 2.2 GHz, kHz", [0, 2, 4, 6, 8, 10, 12], [-60, -40, -20, 0, 20, 40, 60])
+        led = self.ledger(self.TXT, callout("±6.9 km/s", CYAN, 29, head="Range rate"), callout("±50 kHz", AMBER, 29, head="Shift at 2.2 GHz"), callout("Compensate with the prediction", OKAY, 27, head="Receiver"), gap=0.6)
+        self.show([p])
+        t.at("During the first pass", led[0])
+        t.at("the received frequency", Create(p.line(x[k], f[k], AMBER, 5)), led[1])
+        t.at("The receiver compensates", led[2])
+
+    def p_vis_7(self, t):
+        x = (PT - ON[0]) / 60
+        g = np.array([np.degrees(np.arccos(min(1, look(s)[2] @ look(s, 10 / V)[2]))) for s in PT])
+        k = PE > 0
+        assert round(10 / V, 1) == 1.3 and round(g[k].max(), 1) == 1.1 and g[k][0] < .1
+        p = Plot(self.FIG, (0, 12), (0, 1.2), "Time after the rise, min", "Error of the direction, deg", [0, 2, 4, 6, 8, 10, 12], [0, .2, .4, .6, .8, 1, 1.2])
+        led = self.ledger(self.TXT, callout("10 km, 1.3 s", CYAN, 28, head="Error along the track"), callout("1.1° at the highest elevation", ERR, 28, head="Error of the direction"), callout("Limits the age of the set", AMBER, 28, head="Narrow beam"), gap=0.6)
+        self.show([p])
+        t.at("An error of ten", led[0])
+        t.at("At the horizon this", Create(p.line(x[k], g[k], AMBER, 5)))
+        t.at("the direction is wrong", p.dots([x[k][g[k].argmax()]], [g[k].max()], ERR, .1), led[1])
+        t.at("If the antenna has", led[2])
+
+    def p_vis_8(self, t):
+        s = 500 * np.tan(1 * D)
+        assert round(s) == 9 and round((s - 1) / 3, 1) == 2.6
+        b = [node(a, 3.0, 1.35, c, sub=u, at=(x, 1.0, 0), size=23) for a, u, c, x in (("Pointing error", "1°", CYAN, -5.1), ("Smallest distance", "500 km", FAINT, -1.7), ("Position error", "9 km", AMBER, 1.7), ("Age of the set", "2.5 days", ERR, 5.1))]
+        self.show([label("Derivation of the requirement", CYAN, 27, weight="BOLD").move_to([-6.6, 2.35, 0], aligned_edge=LEFT)])
+        t.at("The width of the", b[0])
+        t.at("The smallest distance converts", link(b[0], b[1]), b[1], link(b[1], b[2]), b[2])
+        t.at("The growth of the", link(b[2], b[3]), b[3])
+        t.at("With the largest growth", callout("1 km at the epoch and 3 km per day", ERR, 28, head="Worst case")(12.8).move_to([0, -1.5, 0]))
+
+    def p_vis_9(self, t):
+        self.steps(t, (("", eq(r"\sin(\mathrm{el}) = \frac{\hat{\mathbf u} \cdot \mathbf d}{|\mathbf d|}", size=58, color=AMBER)), ("Contact time and data", callout("Contact time, data volume", CYAN, 29, head="Depend on the mask")), ("the pointing requirement", callout("Limited by the pointing requirement", ERR, 29, head="Age of the element set"))), self.KEY, 0.6)
+
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.show([FadeIn(self.tle())], rt=.5)
-        self.rows(t, (("by their columns", "read by columns", VEC), ("the hidden points", "put the hidden points back", WHITE), ("check the last digit", "check the last digit", GREEN)), y=-.35, dy=.95, size=46)
+        self.steps(t, (("", callout("Mean elements, fixed columns", CYAN, 29, head="Two-line element set")), ("It is valid only", callout("Only with SGP4", ERR, 29, head="Use")), ("The reader has to", callout("Format, length, checksum, ranges", AMBER, 29, head="Checks")), ("B star is", note("B*: a parameter of the fit", DIM, 27))), gap=0.45)
 
     def p_recap_2(self, t):
-        ax, P, c = self.osc_chart()
-        self.show([FadeIn(ax), FadeIn(c.set_stroke(opacity=.5))], rt=.4)
-        t.at("mean values", FadeIn(Line(P(0, 0), P(3, 0), color=VEC, stroke_width=8)), FadeIn(T("mean values", 4.7, 1.0, 42, VEC)))
-        t.at("only work together", FadeIn(T("only with SGP4", 4.6, .1, 38, GREEN)))
-        t.at("an error of kilometres", FadeIn(T("else: km wrong", 4.6, -1.0, 38, RED)))
+        self.steps(t, (("", callout("1 km at the epoch, plus 1 to 3 km per day", AMBER, 29, head="Error of the position")), ("The result is given", eq(r"\text{TEME}\ \xrightarrow{\ \theta_{\text{GMST}}\ }\ \text{Earth-fixed}", size=52)), ("the ellipsoid gives", callout("Geodetic latitude, longitude, height", CYAN, 29, head="Ellipsoid"))), gap=0.7)
 
     def p_recap_3(self, t):
-        self.show([], rt=.2)
-        self.rows(t, (("about a kilometre", "SGP4: 1 km at the epoch", GREEN), ("from day to day", "then +1 to 3 km per day", RED)), y=1.6, dy=.95, size=46)
-        t.at("One turn by theta", FadeIn(tex(r"\mathbf r_{\text{ground}} = \mathbf R_3(\theta)\,\mathbf r_{\text{TEME}}", size=74, color=VEC).move_to([0, -1.2, 0])))
+        self.steps(t, (("", label("In the lesson", CYAN, 28, weight="BOLD")), ("the parser with", bullet("Parser with its checks", size=28)), ("the transformation into", bullet("Transformation into the Earth-fixed frame", size=28)), ("the geodetic conversion", bullet("Geodetic conversion and elevation", size=28)), ("You compare your own", bullet("Comparison of your propagator with SGP4", size=28)), ("On paper you derive", bullet("On paper: elevation above a spherical Earth", size=28))), self.WIDE, 0.42)
 
     def p_recap_4(self, t):
-        g, P = self.wmap()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("steps to the west", *[FadeIn(self.first(P, k, (VEC, VC, SKY)[k], 5)) for k in range(3)], FadeIn(T("the track steps west", -3.4, 2.4, 42, VC)), rt=1.2)
-        t.at("how high the satellite stands", FadeIn(T("elevation, minutes", 3.6, 2.4, 42, VEC)))
-
-    def p_recap_5(self, t):
-        self.show([HD("now you")], rt=.4)
-        self.rows(t, (("nine functions", "nine functions for you to write", WHITE), ("In derivation D eight", "D8: elevation, round Earth", VEC), ("fly against S G P four", "your program against SGP4", GREEN), ("write down what you expect", "first write down what you expect", RED)), y=1.4, dy=1.05, size=44)
-
-    def p_recap_6(self, t):
-        self.show([HD("Module 4")], rt=.4)
-        for k, (cue, s, c, m) in enumerate((("why it turns", "it turns", BELT, self.fat((-4.4, .3), .95)), ("why it sinks", "it sinks", SKY, VGroup(self.globe((0, .3), .8, View(20, 0), 0, land=True), VMobject(color=RED, stroke_width=6).set_points_as_corners([[(1.75 - .0235 * q) * np.cos(q), .3 + (1.75 - .0235 * q) * np.sin(q), 0] for q in np.linspace(0, 6 * TAU * .97, 500)]))), ("in two lines", "in two lines", VEC, T("TLE", 4.5, .3, 80, VEC)))):
-            t.at(cue, FadeIn(m), FadeIn(T(s, (-4.4, 0, 4.5)[k], -2.2, 42, c)))
-
-    def p_recap_7(self, t):
-        g = np.random.default_rng(3)
-        x = np.linspace(-5.6, 5.6, 36)
-        y = .2 + .9 * np.sin(.75 * x)
-        self.show([HD("Where do these numbers come from?")], rt=.4)
-        t.at("Radars and telescopes measure", FadeIn(VGroup(*[Dot([a, b + g.normal(0, .3), 0], radius=.08, color=GREY_A) for a, b in zip(x, y)])), FadeIn(T("ten days of measurements", 0, -1.5, 42, GREY_A)))
-        t.at("finds one orbit", Create(VMobject(color=VEC, stroke_width=8).set_points_as_corners([[a, .2 + .9 * np.sin(.75 * a), 0] for a in np.linspace(-6, 6, 100)])), rt=1.6)
-        t.at("That's Module five", FadeIn(T("Module 5: the best estimate", 0, -2.5, 46, VEC)))
+        self.steps(t, (("", callout("Perturbations and special orbits: complete", OKAY, 29, head="Module 4")), ("The next module begins", callout("Random vectors and least squares", CYAN, 29, head="Module 5, lecture 1"))), gap=0.7)
