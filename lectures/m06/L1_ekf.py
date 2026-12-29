@@ -548,8 +548,7 @@ class Lecture(ProLecture):
         rm = [np.sqrt((v[2][0, :, :2] ** 2).mean()) for v in ONE]
         sg = [np.sqrt((v[3][0, :, :2] ** 2).mean()) for v in ONE]
         assert [round(v) for v in rm] == [6, 17, 3] and [round(v) for v in sg] == [3, 17, 3], (rm, sg)
-        self.show([tab.head, tab.r[0], tab.r[1]])
-        t.at("With three iterations", tab.r[2])
+        self.show([tab.head, tab.r[0], tab.r[1], tab.r[2]])
         t.at("It doesn't help if", callout("No help if the prediction is the nonlinear part", ERR, 28)(12.8).move_to([0, -2.3, 0]))
 
     def p_ver_6(self, t):
