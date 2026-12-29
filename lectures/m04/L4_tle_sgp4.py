@@ -583,7 +583,7 @@ class Lecture(ProLecture):
 
     def p_teme_7(self, t):
         b = [node(s, w, 1.25, c, at=(x, .9, 0), size=24) for s, c, x, w in (("TEME", AMBER, -4.7, 2.8), ("Pseudo Earth-fixed", CYAN, 0, 3.0), ("Standard frame", OKAY, 4.7, 3.0))]
-        n = [callout(s, c, 28)(12.4).move_to([0, y, 0]) for s, c, y in (("No official definition of TEME exists", ERR, -1.2), ("Use an astronomy library, not an own approximation", OKAY, -2.4))]
+        n = [callout(s, c, 28)(12.4).move_to([0, y, 0]) for s, c, y in (("No official definition of TEME exists", ERR, -1.2), ("Use an astronomy library, not your own approximation", OKAY, -2.4))]
         self.show([b[0]])
         t.at("first rotate into", link(b[0], b[1], r"$\theta_{\text{GMST}}$"), b[1])
         t.at("From there use", link(b[1], b[2]), b[2])

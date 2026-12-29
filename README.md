@@ -84,7 +84,7 @@ You need C only for Module 10 and the drone labs.
 
 ## What is inside
 
-- 42 lessons, each with a video lecture (20 to 34 minutes, with subtitles)
+- 42 lessons, each with a video lecture (19 to 34 minutes, with subtitles)
 - About 400 automatic checks for your code
 - 75 derivations on paper
 - Practice problems for 123 concepts, with new numbers each time

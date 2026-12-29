@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+The video lectures are for engineers now (owner, 2026-12-28): each lecture
+states its topic, purpose and plan, derives and applies the theory with real
+numbers, and ends with verification and limits.
+
+### Changed
+
+- **Lectures 1.1 to 2.4 are new**, with a new script, new slides and a new
+  recording. They are written for engineers and software developers at a
+  satellite company and for master's students. There are no stories, riddles or
+  everyday comparisons at the start. Each lecture begins with the topic, its
+  purpose in a project, the assumptions and the plan. It continues with
+  definitions, derivations, a worked satellite example with units, numerical
+  limits and test methods.
+- The slides have a new, quiet style: tables, plots with axes and units,
+  equations with captions, and the source of each claim at the top right.
+- The other lectures follow module by module. Their new scripts and slides are
+  in `lectures/` already.
+- Lecture 2.1 is now called "The inertia tensor".
+
 ## [0.31.0] - 2026-12-27
 
 Learn NASA's flight software framework cFS with your own code (owner,

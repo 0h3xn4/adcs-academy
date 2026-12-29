@@ -303,7 +303,7 @@ class Lecture(ProLecture):
         ax = [VGroup(arrow2(p, p + 0.9 * RIGHT, GREYN, 3), arrow2(p, p + 0.9 * UP, GREYN, 3)) for p in (o, c)]
         O = VGroup(Dot(o, 0.09, color=INK), MathTex("O", font_size=EQS, color=INK).next_to(o, LEFT, buff=0.15))                                    # noqa: E741
         self.fig = VGroup(body, ax[1], mark(c), label("centre of mass", DIM, 22).next_to(body, UP, buff=0.12))
-        led = self.ledger((0.2, 6.75, -3, 2.2), eq(H + r"_O = " + H + r"_{cm} + \mathbf r \times m\,\dot{\mathbf r}", size=50), note("Rotation about the own centre of mass"), note("Motion of the total mass", AMBER), gap=0.55)
+        led = self.ledger((0.2, 6.75, -3, 2.2), eq(H + r"_O = " + H + r"_{cm} + \mathbf r \times m\,\dot{\mathbf r}", size=50), note("Rotation about its centre of mass"), note("Motion of the total mass", AMBER), gap=0.55)
         self.show([self.fig])
         t.at("The angular momentum about", O, ax[0], r, led[0])
         t.at("One is the angular", led[1])
@@ -344,7 +344,7 @@ class Lecture(ProLecture):
         g = self.ledger((-6.0, 6.2, -2.8, 2.2), eq(r"d^2 = 2.4^2 + 0.6^2 = 6.12\ \mathrm{m^2}", size=48), eq(r"I_{11} = 1.6 + 20 \cdot 6.12 = 124\ \mathrm{kg\,m^2}", size=54, color=AMBER), callout("Own inertia 1 %, mounting position 99 %", CYAN, 28), gap=0.8)
         self.show([g[0]])
         t.at("Multiplied by the mass", g[1])
-        t.at("The own inertia", g[2])
+        t.at("The panel's own inertia", g[2])
 
     def p_shift_7(self, t):
         d = np.linspace(-2, 2, 200)
@@ -468,7 +468,7 @@ class Lecture(ProLecture):
 
     # -- 5 change of frame --------------------------------------------------------------------------------------------------------------
     def p_frame_1(self, t):
-        g = self.ledger((-6.0, 6.2, -2.8, 2.2), eq(r"\mathbf v_B = A_{BN}\,\mathbf v_N", size=54, cap="Vector: one factor"), eq(r"I_B = A_{BN}\,I_N\,A_{BN}^T", size=60, color=AMBER, cap="Tensor: two factors"), gap=0.9)
+        g = self.ledger((-6.0, 6.2, -3.0, 1.7), eq(r"\mathbf v_B = A_{BN}\,\mathbf v_N", size=54, cap="Vector: one factor"), eq(r"I_B = A_{BN}\,I_N\,A_{BN}^T", size=60, color=AMBER, cap="Tensor: two factors"), gap=0.9)
         self.show([label("Components in their own frames", CYAN, 27, weight="BOLD").move_to([-5.95, 2.4, 0], aligned_edge=LEFT)])
         t.at("The transformation of a vector", g[0])
         t.at("the transformation of a tensor", g[1])
@@ -563,7 +563,7 @@ class Lecture(ProLecture):
     def p_axes_5(self, t):
         A = VEC.T
         assert np.allclose(A @ INERTIA @ A.T, np.diag(MOM))
-        g = self.ledger((-6.0, 6.2, -2.8, 2.2), eq(r"I_P = A_{PB}\,I_B\,A_{PB}^T = \operatorname{diag}(I_1,\ I_2,\ I_3)", size=52, color=AMBER, cap="Principal axis frame P"), eq(r"A_{PB} = \begin{bmatrix} \mathbf e_1^T\\ \mathbf e_2^T\\ \mathbf e_3^T \end{bmatrix}", size=50, cap="Principal axes as rows"), note("Rows of an attitude matrix: axes of the target frame", DIM, 25), gap=0.55)
+        g = self.ledger((-6.0, 6.2, -2.8, 2.2), eq(r"I_P = A_{PB}\,I_B\,A_{PB}^T = \operatorname{diag}(I_1,\ I_2,\ I_3)", size=52, color=AMBER, cap="Principal axis frame P"), eq(r"A_{PB} = \begin{bmatrix} \rule{0pt}{2.9ex}\mathbf e_1^T\\[5pt] \mathbf e_2^T\\[5pt] \mathbf e_3^T\rule[-1.4ex]{0pt}{0pt} \end{bmatrix}", size=50, cap="Principal axes as rows"), note("Rows of an attitude matrix: axes of the target frame", DIM, 25), gap=0.55)
         self.show([g[0]])
         t.at("The attitude matrix", g[1])
         t.at("the rows of an attitude", g[2])

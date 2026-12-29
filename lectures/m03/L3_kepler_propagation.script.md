@@ -2,7 +2,7 @@
 
 ## open | Introduction
 [open.1 | normal | Vallado §2.2, p. 43; §2.3, p. 79]
-This lecture connects the position in an orbit with time. The first part derives Kepler's equation and its numerical solution. The second part uses it to propagate a state vector, which means to compute position and velocity at a later or earlier time from one known state.
+This lecture connects the position in an orbit with time. The first part derives Kepler's equation and its numerical solution. The second part uses it to propagate a state vector, that is, to compute position and velocity at a later or earlier time from one known state.
 [open.2 | normal | Vallado §2.3, p. 79]
 This function is the core of mission analysis software. Ground contacts, eclipses, manoeuvre times and pointing commands all need the position at a given time. The analytical solution gives this position directly for any time, without computing the states in between. It therefore costs almost nothing.
 [open.3 | normal | -]
