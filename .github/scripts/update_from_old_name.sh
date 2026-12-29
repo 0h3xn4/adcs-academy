@@ -90,6 +90,7 @@ nb.write_text(json.dumps(data), encoding="utf-8")
 (root / ".gnclab/ui.json").write_text('{"zoom": 1.2}', encoding="utf-8")
 PY
 cp "$OLD_COURSE/progress/state.json" "$WORK/state.json"
+cp -r "$OLD_COURSE/lessons" "$WORK/old-lessons"
 
 unset GNCLAB_ROOT GNCLAB_PROGRESS_DIR
 
@@ -141,7 +142,20 @@ print("ok: code, notebook, display settings, backup")
 PY
 cd "$COURSE"
 "./.adcs-academy/bin/$NEW_COMMAND" lessons | tee "$WORK/lessons.txt"
-grep -q "up to date" "$WORK/lessons.txt" || fail "notebooks count as changed"
+# The new name alone is no change; a lesson with another text than in 0.29.0 is one.
+python - "$(native "$WORK/old-lessons")" "$(native "$COURSE/lessons")" "$(native "$WORK/lessons.txt")" <<'PY'
+import re, sys
+from pathlib import Path
+old, new, printed = map(Path, sys.argv[1:])
+def text(path):
+    return re.sub("adcs-academy|adcs_academy|gnclab", "NAME", path.read_text(encoding="utf-8"))
+both = [p.relative_to(old) for p in sorted(old.glob("m*/L*.md")) if (new / p.relative_to(old)).is_file()]
+assert len(both) > 40, both
+expected = {p.with_suffix("").as_posix() for p in both if text(old / p) != text(new / p)}
+listed = set(re.findall(r"notebooks/(m\d\d/L\w+)\.ipynb", printed.read_text(encoding="utf-8")))
+assert listed == expected, f"wrong: {sorted(listed ^ expected)}"
+print(f"ok: {len(listed)} lessons with a new text, {len(both) - len(listed)} notebooks up to date")
+PY
 "./.adcs-academy/bin/$NEW_COMMAND" status > "$WORK/status.txt"
 head -n 8 "$WORK/status.txt"
 "./.adcs-academy/bin/$NEW_COMMAND" goal | grep 95 || fail "the weekly goal is lost"
