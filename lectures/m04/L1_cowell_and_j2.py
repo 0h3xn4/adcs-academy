@@ -170,7 +170,7 @@ class Lecture(ProLecture):
             c = (AMBER, CYAN, ERR, GREYN, GREYN, GREYN)[i]
             self.pb.append(VGroup(label(n, INK, 25).move_to([-6.6, y, 0], aligned_edge=LEFT), Rectangle(width=X(v) - x0, height=0.38, stroke_width=0, fill_color=c, fill_opacity=0.85).move_to([x0, y, 0], aligned_edge=LEFT)))
         self.show([ax])
-        t.at("The flattening is about", self.pb[0])
+        t.at("The flattening reaches", self.pb[0])
         t.at("The next terms of", self.pb[1])
 
     def p_pert_3(self, t):

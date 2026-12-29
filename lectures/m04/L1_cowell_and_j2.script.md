@@ -18,7 +18,7 @@ After this lecture you can name the dominant perturbations for a given orbit, wr
 [pert.1 | normal | Vallado §8.2, p. 519]
 A perturbation is a deviation from the ideal two-body motion. Its sources are the shape of the Earth, the atmosphere, the attraction of the Sun and the Moon, the pressure of the sunlight, and the thrust of the satellite itself. Tides and relativistic effects are smaller and matter only for precise orbit determination.
 [pert.2 | normal | Vallado §8.6.1, p. 547; §8.6.2, p. 567, Table 8-4]
-The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. The flattening is about one part in a thousand. The next terms of the gravity field are about one part in one hundred thousand. For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram.
+The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. The flattening reaches almost three parts in a thousand. The next terms of the gravity field are about one part in one hundred thousand. For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram.
 [pert.3 | normal | -]
 Drag is then about two parts in one hundred million. The attraction of the Sun is about three times larger than drag, and the attraction of the Moon about six times. The solar pressure is smaller. The flattening is more than one hundred times larger than all the others. A propagator for this orbit begins with the point mass and J two.
 [pert.4 | normal | Vallado §8.6.2, p. 551]
