@@ -750,7 +750,7 @@ class Lecture(ProLecture):
     def p_recap_4(self, t):
         g = self.ledger((-5.8, 6.2, -2.7, 2.2), label("Work in the lesson", CYAN, 29, weight="BOLD"), bullet("Shift, composition, transformation, principal axes", size=28), bullet("Automatic test with a cloud of point masses", size=28), bullet("Notebook: panel on a boom", size=28), bullet("Derivations D1 and D2: cylinder, two by two block", size=28), gap=0.5)
         self.show([g[0]])
-        t.at("you implement", g[1])
+        t.at("functions for shift", g[1])
         t.at("the automatic test", g[2])
         t.at("In the notebook", g[3])
         t.at("Two derivations", g[4])

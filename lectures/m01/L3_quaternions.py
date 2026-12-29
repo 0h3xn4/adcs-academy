@@ -700,7 +700,7 @@ class Lecture(ProLecture):
     def p_recap_4(self, t):
         g = self.ledger((-5.8, 6.2, -2.7, 2.2), label("Work in the lesson", CYAN, 29, weight="BOLD"), bullet("Conversions, product, inverse and attitude error", size=28), bullet("Automatic tests: 180° and both signs", size=28), bullet("Derivation D4: one element of A(q)", size=28), bullet("Derivation D5: the scalar part of a small error", size=28), gap=0.5)
         self.show([g[0]])
-        t.at("you implement", g[1])
+        t.at("the conversions", g[1])
         t.at("The automatic tests", g[2])
         t.at("one element of", g[3])
         t.at("the scalar part of", g[4])
