@@ -58,7 +58,7 @@ The first one is white noise of the angular rate. The samples are independent, s
 The slope follows from the integral of the white noise. The angle that accumulates over the time tau has the variance N squared, multiplied by tau. The average rate is this angle, divided by tau. Its variance is therefore N squared, divided by tau, and the square root gives the line.
 
 [proc.4 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
-The datasheet value of our sensor gives a numerical example. The noise density is two point eight thousandths of a degree per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so it's less than three ten thousandths of a degree per second.
+The datasheet value of our sensor gives a numerical example. The noise density is two point eight millidegrees per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so it's zero point two eight millidegrees per second.
 
 [proc.5 | normal | -]
 A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the averaged quantity has changed in the meantime.
@@ -76,7 +76,7 @@ The variances of independent processes add up. The measured curve is therefore t
 The minimum can be derived from the two outer processes, if the bias instability is neglected. The derivative of the variance with respect to tau is set to zero. The minimum then lies at the square root of three, multiplied by N, and divided by K. This relation is also a consistency check for fitted values of N and K.
 
 [proc.10 | normal | -]
-The minimum has a direct meaning for the design. In our simulated example, it lies at about four minutes, with three ten thousandths of a degree per second. If you determine the bias of this gyroscope at rest, an average over four minutes is the best that you can do. A longer one makes the estimate worse.
+The minimum has a direct meaning for the design. In our simulated example, it lies at about four minutes, with about zero point three millidegrees per second. If you determine the bias of this gyroscope at rest, an average over four minutes is the best that you can do. A longer one makes the estimate worse.
 
 [proc.11 | key | labs, Module 4, "Background"]
 White noise has a slope of minus one half, bias instability a slope of zero, and rate random walk a slope of plus one half. The minimum is the best bias estimate that averaging can provide.
@@ -93,7 +93,7 @@ The rate random walk, with the symbol K, is determined in the same way on the ri
 The two evaluation times differ, and the lab asks you to explain why, so the answer stays open here. It needs nothing more than the two equations of the lines. The three seconds are far outside of the range in which the line was fitted. The value is an extrapolation, and not a point of the measured curve.
 
 [read.4 | normal | -]
-For this reason, the slope is prescribed and not fitted. If the slope is free, a small error in it is multiplied by the distance of the extrapolation. The range of the fit may lie at one thousand seconds. An error of five hundredths in the slope then changes K by about a third.
+For this reason, the slope is prescribed and not fitted. If the slope is free, a small error in it is multiplied by the distance of the extrapolation. The range of the fit may lie at one thousand seconds. An error of zero point zero five in the slope then changes K by about a third.
 
 [read.5 | normal | labs, Module 4, "Background"; Hu et al. 2026, §3, p. 5, Eq. (16)]
 The third parameter is the bias instability, with the symbol B. It's the minimum of the curve, divided by zero point six six four. This factor follows from the theory of flicker noise. It's valid if the curve has a flat region. If the minimum is only the intersection of the two other lines, B isn't identified by the measurement.
@@ -102,10 +102,10 @@ The third parameter is the bias instability, with the symbol B. It's the minimum
 Most of the mistakes come from the units. The calculation uses SI units. Datasheets use degrees, and frequently hours. The angle random walk is given in degrees per square root hour, and the bias instability in degrees per hour.
 
 [read.7 | normal | ICM-42688-P datasheet, DS-000347, §3.1, Table 1]
-The conversion is shown for the white noise. One hour has three thousand six hundred seconds, and the square root is sixty. Two point eight thousandths of a degree per second per square root hertz therefore correspond to zero point one seven degrees per square root hour.
+The conversion is shown for the white noise. One hour has three thousand six hundred seconds, and the square root is sixty. Two point eight millidegrees per second per square root hertz therefore correspond to zero point one seven degrees per square root hour.
 
 [read.8 | normal | -]
-The second form has a useful interpretation. If you integrate the white noise for one hour, the standard deviation of the angle is zero point one seven degrees. It increases with the square root of the time. After ten minutes, it's seven hundredths of a degree.
+The second form has a useful interpretation. If you integrate the white noise for one hour, the standard deviation of the angle is zero point one seven degrees. It increases with the square root of the time. After ten minutes, it's zero point zero seven degrees.
 
 [read.9 | normal | -]
 On a satellite, this is the attitude error during an outage of the star tracker, as far as the white noise is concerned. For this gyroscope and ten minutes, it's four minutes of arc. The error of the bias comes in addition, and it's usually larger. This separation shows which parameter limits the design.
@@ -122,7 +122,7 @@ The lab requires your own implementation of the Allan deviation. Before it proce
 Two test signals are required. The first one is white noise with a known standard deviation. The second one is a random walk with a known variance of its increments. Both have the length and the sampling rate of the planned measurement.
 
 [val.3 | normal | labs, Module 4, "Acceptance criteria"]
-The acceptance criteria are quantitative. The fitted slope must agree with the theory within five hundredths, and the recovered parameters within five percent.
+The acceptance criteria are quantitative. The fitted slope must agree with the theory within zero point zero five, and the recovered parameters within five percent.
 
 [val.4 | normal | -]
 A correct slope with a wrong parameter indicates an error in the scaling. Examples are a forgotten factor of one half, a confusion of variance and standard deviation, or a wrong relation between the density and the standard deviation of one sample. Such an error only shifts the curve. The slope alone isn't sufficient as a criterion.
@@ -151,7 +151,7 @@ The supply is U S B only. A lithium battery must never remain connected without 
 After power on, wait for at least fifteen minutes before the log starts. The board heats itself, and the bias depends on the temperature.
 
 [setup.4 | normal | ICM-42688-P datasheet, DS-000347, comparison table]
-The size of this effect can be compared with the noise. The datasheet gives a typical value of about five thousandths of a degree per second per kelvin. If the board warms up by ten kelvin, the bias changes by five hundredths of a degree per second. The minimum of our example curve is more than one hundred times smaller. Without the warm-up, the log contains the temperature, and not the noise.
+The size of this effect can be compared with the noise. The datasheet gives a typical value of about five millidegrees per second per kelvin. If the board warms up by ten kelvin, the bias changes by fifty millidegrees per second. The minimum of our example curve is more than one hundred times smaller. Without the warm-up, the log contains the temperature, and not the noise.
 
 [setup.5 | normal | labs, Module 4, tasks 2 and 3; ICM-42688-P datasheet, DS-000347, §3.3.2, Table 4]
 For this reason, the temperature is recorded together with the rates. The sensor has a thermometer on the chip. With this channel, you can decide later whether a slow change has a thermal cause.

@@ -237,7 +237,7 @@ class Lecture(HardwareProLecture):
         d = np.linspace(0, .1, 40)
         p = Plot((.6, CX1, CY0, 2.6), (0, .1), (0, 90), "Error of the slope", "Error of K, %", [0, .025, .05, .075, .1], [0, 30, 60, 90])
         self.show([g[0]])
-        self.lines(t, [("the slope is prescribed", p), ("multiplied by the distance", p.line(d, 100 * ((1000 / 3) ** d - 1), CYAN)), ("five hundredths", g[1], p.dots([.05], [100 * ((1000 / 3) ** .05 - 1)], ERR, .1)), ("changes K by", g[2])])
+        self.lines(t, [("the slope is prescribed", p), ("multiplied by the distance", p.line(d, 100 * ((1000 / 3) ** d - 1), CYAN)), ("zero point zero five", g[1], p.dots([.05], [100 * ((1000 / 3) ** .05 - 1)], ERR, .1)), ("changes K by", g[2])])
 
     def p_read_5(self, t):
         p = self.allan()

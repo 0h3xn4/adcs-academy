@@ -29,7 +29,7 @@ The lab uses two sensors that are already in operation. The gyroscope propagates
 The lab offers two options. In the first one, a magnetometer is added, and all three angles are observable. In the second one, it's omitted. The filter then has a yaw estimate that drifts with the gyroscope, and its reported variance has to increase accordingly.
 
 [mag.3 | normal | -]
-The second option tests an important property, namely that the filter reports its own uncertainty. With a residual bias of one hundredth of a degree per second, the yaw error reaches six degrees after ten minutes. If the reported standard deviation stays far below this value, the filter is inconsistent.
+The second option tests an important property, namely that the filter reports its own uncertainty. With a residual bias of ten millidegrees per second, the yaw error reaches six degrees after ten minutes. If the reported standard deviation stays far below this value, the filter is inconsistent.
 
 [mag.4 | normal | M&C §11.1, p. 405]
 If the magnetometer is selected, the disturbances on the vehicle have to be estimated first. The largest one comes from the supply line of the battery. A straight wire with a current of five amperes produces fifty microtesla at a distance of two centimetres. The field of the Earth has a magnitude of about thirty to sixty microtesla. The disturbance is as large as the signal.
@@ -61,7 +61,7 @@ The numeric type comes first. Python calculates in double precision, with about 
 Whether single precision is sufficient depends on the accumulated rounding error. We've examined it for the propagation. A simulated motion was integrated at one kilohertz, once in double and once in single precision. The diagram shows the difference between the two attitudes over two minutes.
 
 [des.4 | normal | -]
-After one hundred and twenty thousand steps, the attitudes differ by less than one hundredth of a degree. The gyroscope noise alone causes a larger error in the same time, so single precision is sufficient for the propagation.
+After one hundred and twenty thousand steps, the attitudes differ by less than ten millidegrees. The gyroscope noise alone causes a larger error in the same time, so single precision is sufficient for the propagation.
 
 [des.5 | normal | labs, Module 6, "Stage 1"]
 This result can't be transferred to every operation. Critical are the subtraction of nearly equal numbers, and the addition of a very small number to a large one. In the filter, this concerns the normalisation of the quaternion, the symmetry of the covariance matrix, and the small terms in the process noise. The lab asks you to identify the critical quantities in your own implementation.
@@ -131,7 +131,7 @@ Possible causes in the target are the compiler options, a stack overflow, a vari
 In the second case, B and C agree, and A deviates. The target is correct, and the port or the numeric type is the cause. This can be examined on the computer with a debugger. With only two implementations, a deviation is detected, but it isn't localised. That's the reason for the third one.
 
 [btb.7 | normal | labs, Module 6, "Acceptance criteria"]
-The lab specifies the tolerances. Between Python and C, the limit for the attitude is five times ten to the minus four radians, which is about three hundredths of a degree. Between the two versions in C, the limit is five times smaller, because the source code and the numeric type are the same.
+The lab specifies the tolerances. Between Python and C, the limit for the attitude is five times ten to the minus four radians, which is about thirty millidegrees. Between the two versions in C, the limit is five times smaller, because the source code and the numeric type are the same.
 
 [btb.8 | normal | -]
 In our test of the propagation, single precision used less than a third of the first tolerance. The limit can be met with a correct implementation, but the margin is small. If the difference increases steadily, a systematic term is the probable cause, for example a constant that was written with too few digits.

@@ -155,7 +155,7 @@ class Lecture(HardwareProLecture):
 
     def p_des_4(self, t):
         p, x = self.p, np.linspace(0, 120, 80)
-        self.lines(t, [("less than one hundredth", p.tag("0.008°", 120, DIFF[-1] * 1e3, CYAN, UP + LEFT)), ("The gyroscope noise", p.line(x, N_GYRO * np.sqrt(x) * 1e3, AMBER), p.tag("0.031°", 120, 30.7, AMBER, UP + LEFT), self.g[2]), ("single precision is", self.g[3])])
+        self.lines(t, [("less than ten", p.tag("0.008°", 120, DIFF[-1] * 1e3, CYAN, UP + LEFT)), ("The gyroscope noise", p.line(x, N_GYRO * np.sqrt(x) * 1e3, AMBER), p.tag("0.031°", 120, 30.7, AMBER, UP + LEFT), self.g[2]), ("single precision is", self.g[3])])
 
     def p_des_5(self, t):
         a, b = self.two(("Critical operations", "Difference of nearly equal numbers", "Very small number added to a large one"), ("In the filter", "Normalisation of the quaternion", "Symmetry of the covariance matrix", "Small terms of the process noise"))

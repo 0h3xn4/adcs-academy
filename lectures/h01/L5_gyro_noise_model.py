@@ -218,9 +218,9 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("radians per square root", tab.r[0]), ("the power of three", tab.r[1]), ("the result is a rate", tab.r[2]), ("Every other combination", self.mark("Only the correct power of the step size gives a rate.", OKAY, y=-1.7))])
 
     def p_disc_7(self, t):
-        g = self.ledger((CX0, CX1, CY0, 2.2), eq(r"0.0028\ \tfrac{^\circ}{\sqrt{\mathrm s}}\cdot\frac{\pi}{180} = 4.9\cdot10^{-5}\ \tfrac{\mathrm{rad}}{\sqrt{\mathrm s}}", size=50, color=AMBER, cap="Datasheet value in SI units"), callout("Value around 0.001: the conversion from degrees to radians is missing.", ERR), gap=.8)
+        g = self.ledger((CX0, CX1, CY0, 2.2), eq(r"0.0028\ \tfrac{^\circ}{\sqrt{\mathrm s}}\cdot\frac{\pi}{180} = 4.9\cdot10^{-5}\ \tfrac{\mathrm{rad}}{\sqrt{\mathrm s}}", size=50, color=AMBER, cap="Datasheet value in SI units"), callout("Value near 0.003, 57 times larger: the conversion from degrees to radians is missing.", ERR), gap=.8)
         self.show([])
-        self.lines(t, [("four point nine", g[0]), ("around one thousandth", g[1])])
+        self.lines(t, [("four point nine", g[0]), ("about sixty times", g[1])])
 
     def p_disc_8(self, t):
         x = np.linspace(0, 60, 601)
@@ -229,7 +229,7 @@ class Lecture(HardwareProLecture):
         s = N * np.sqrt(x)
         g = self.right(bullet("White noise only, 60 s, many runs"), eq(r"\sigma_\theta = N\sqrt{t}", size=44, color=AMBER, cap="Closed form"), eq(r"0.0028\cdot\sqrt{60} = 0.02^\circ", size=38), gap=.6)
         self.show([p, self.simulated((.8, 2.55))])
-        self.lines(t, [("integrate it for", w, g[0]), ("must be N", g[1], p.line(x, s, AMBER), p.line(x, -s, AMBER)), ("two hundredths", g[2])])
+        self.lines(t, [("integrate it for", w, g[0]), ("must be N", g[1], p.line(x, s, AMBER), p.line(x, -s, AMBER)), ("zero point zero two", g[2])])
 
     def p_disc_9(self, t):
         self.results(t, ("N and K are", "N, K: independent of the step size", CYAN), ("the standard deviation per", "Standard deviation per sample: depends on the step size", AMBER), ("The implementation is", "Verification: units, magnitudes, integrated angle", OKAY), title="Discretisation of the noise")
@@ -340,7 +340,7 @@ class Lecture(HardwareProLecture):
         p = Plot((CX0, 1.0, CY0, 2.6), (0, 60), (0, .5), "Time, s", "Attitude error during a slew of 90° in 60 s, °", [0, 15, 30, 45, 60], [0, .1, .2, .3, .4, .5])
         g = self.right(eq(r"0.5\,\%\cdot 90^\circ = 0.45^\circ", size=40, color=ERR, cap="Scale factor error (assumed)"), eq(r"N\sqrt{60\ \mathrm s} = 0.02^\circ", size=40, color=CYAN, cap="White noise, 1σ"), callout("Agile vehicle: the static noise is not the dominant term.", AMBER), gap=.6)
         self.show([p])
-        self.lines(t, [("almost half a degree", g[0], p.line(x, .005 * 1.5 * x, ERR)), ("a few hundredths", g[1], p.line(x, N * np.sqrt(x), CYAN)), ("For an agile vehicle", g[2])])
+        self.lines(t, [("almost half a degree", g[0], p.line(x, .005 * 1.5 * x, ERR)), ("about twenty", g[1], p.line(x, N * np.sqrt(x), CYAN)), ("For an agile vehicle", g[2])])
 
     def p_lim_4(self, t):
         p = Plot((CX0, .4, CY0, 2.6), (0, 3), (0, 6), " ", "Noise in units of the static value", [], [0, 1, 2, 3, 4, 5])

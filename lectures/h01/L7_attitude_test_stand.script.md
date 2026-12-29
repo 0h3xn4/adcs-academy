@@ -90,7 +90,7 @@ A single step moves the vehicle against the stop. The usual excitation is theref
 The amplitude can be derived in advance. During the first pulse, the rate increases linearly, and its maximum is the torque multiplied by the pulse duration, and divided by the inertia. The curve of the rate is a triangle, so the final angle is the maximum rate multiplied by the pulse duration.
 
 [idn.7 | normal | -]
-As an example, the inertia is three times ten to the minus five kilogram square metres, the torque is one thousandth of a newton metre, and each pulse lasts one tenth of a second. Without the motor lag, the maximum rate is one hundred and ninety degrees per second, and the final angle is nineteen degrees. The travel of the stand has to exceed this value.
+As an example, the inertia is three times ten to the minus five kilogram square metres, the torque is one millinewton metre, and each pulse lasts one tenth of a second. Without the motor lag, the maximum rate is one hundred and ninety degrees per second, and the final angle is nineteen degrees. The travel of the stand has to exceed this value.
 
 [idn.8 | normal | labs, Module 7, "Stage 1"]
 During the test, a rate loop with a low proportional gain remains active. It prevents a slow drift against the stop. The integral part is switched off, because it would counteract the excitation. The identification uses the actual motor commands from the log, so the weak feedback doesn't falsify the result.
@@ -119,7 +119,7 @@ The consequences of an error are also asymmetric. A gain that is too low gives a
 The limit comes from the phase. The motor lag costs a phase equal to the arc tangent of the frequency multiplied by the time constant. With a lag of thirty milliseconds and a crossover frequency of twenty radians per second, that's thirty one degrees of phase margin. An additional delay of five milliseconds in the filter and the software costs almost six degrees more.
 
 [rat.6 | normal | labs, Module 7, "Stage 1"]
-At each step, the response to a rate doublet is recorded. A suitable command is one hundred degrees per second in each direction, for at most fifteen hundredths of a second. The angle is then at most fifteen degrees. The stand has to allow this travel, and the tilt limit must not be triggered.
+At each step, the response to a rate doublet is recorded. A suitable command is one hundred degrees per second in each direction, for at most zero point one five seconds. The angle is then at most fifteen degrees. The stand has to allow this travel, and the tilt limit must not be triggered.
 
 [rat.7 | normal | labs, Module 7, "Stage 1" and "Data analysis"]
 The rise time and the overshoot are compared with the simulation, using the same gain and the same command. As long as both agree, the next step is predictable. If they diverge at a certain gain, the tuning stops there. This gain marks the limit of the model, and not only of the controller.
@@ -142,7 +142,7 @@ The second test is the rejection of a disturbance. The frame is pushed with a wo
 The third test is a constant disturbance. With the motors disarmed, a small known mass is clamped to one arm. The motors are then armed, and the command is zero degrees. The mass produces a constant torque about the roll axis.
 
 [att.4 | normal | m07.L2]
-A controller without an integral part responds with a remaining error, because it produces a torque only if an error exists. In equilibrium, the stiffness multiplied by the error equals the disturbance torque. A mass of two grams at a distance of four centimetres gives eight ten thousandths of a newton metre. With a stiffness of one hundredth of a newton metre per radian, the error is four and a half degrees.
+A controller without an integral part responds with a remaining error, because it produces a torque only if an error exists. In equilibrium, the stiffness multiplied by the error equals the disturbance torque. A mass of two grams at a distance of four centimetres gives zero point eight millinewton metres. With a stiffness of ten millinewton metres per radian, the error is four and a half degrees.
 
 [att.5 | normal | labs, Module 7, "Stage 1" and "Acceptance criteria"]
 With the integral part, the error returns to zero, and the integrator then contains the disturbance torque. This is the required result. If an error remains, the possible causes are the limit of the integrator, or a reset at the wrong moment.
@@ -165,7 +165,7 @@ The tests are repeated for all three axes. The behaviour differs from the hinge,
 With the pivot below the centre of mass, gravity destabilises the vehicle. The torque acts in the direction of the tilt, as for an inverted pendulum. If the pivot were above the centre of mass, the torque would act against the tilt, and the controller would seem better than it is. In free flight, neither effect exists.
 
 [bal.4 | normal | -]
-The magnitude can be estimated. For a mass of fifty grams and a distance of five millimetres, the torque at a tilt of twenty degrees is eight ten thousandths of a newton metre. For small angles, the inertia multiplied by the angular acceleration equals the weight multiplied by the distance and the angle. The solution is an exponential function with a time constant of about one tenth of a second. The control loops have to be faster than that.
+The magnitude can be estimated. For a mass of fifty grams and a distance of five millimetres, the torque at a tilt of twenty degrees is zero point eight millinewton metres. For small angles, the inertia multiplied by the angular acceleration equals the weight multiplied by the distance and the angle. The solution is an exponential function with a time constant of about one tenth of a second. The control loops have to be faster than that.
 
 [bal.5 | normal | labs, Module 7, "Stage 2"]
 The distance is therefore measured, and the torque is added to the simulation model. If the gains are tuned on the stand without this term, the controller is optimised for the stand. The model separates the two effects, and for the flight, the term is set to zero.
@@ -214,7 +214,7 @@ The new element is the influence of the ground. Close to the floor, the airflow 
 The Mars helicopter avoided the problem with its procedure. It climbed through the first centimetres with a fixed thrust command, and controlled only the angular rates during this phase. The same principle applies here. The vehicle leaves the ground with a clear command, and rises to a height of about half a metre without a stop close to the floor.
 
 [tet.4 | normal | m10.L1]
-In this hover, a slow lateral motion isn't an error of the attitude controller, because the controller doesn't know the position. A tilt error of one degree gives a lateral acceleration of seventeen hundredths of a metre per second squared. After three seconds, that's a distance of almost eighty centimetres. The position loop follows in Module ten, and until then, the pilot and the tether limit the drift.
+In this hover, a slow lateral motion isn't an error of the attitude controller, because the controller doesn't know the position. A tilt error of one degree gives a lateral acceleration of zero point one seven metres per second squared. After three seconds, that's a distance of almost eighty centimetres. The position loop follows in Module ten, and until then, the pilot and the tether limit the drift.
 
 [tet.5 | normal | hardware guide, "Test stands before free flight"]
 These flights are limited to about ten seconds, and the log is evaluated after each one. The commanded attitude is compared with the measured one, and the hover thrust with the calculated value. The next flight takes place only if both comparisons are explained.

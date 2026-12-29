@@ -32,7 +32,7 @@ The second reason is more fundamental. The covariance matrix of a Kalman filter 
 If the assumed process noise is too small, the filter becomes overconfident. It trusts its prediction too much and ignores valid measurements. If it's too large, the filter is pessimistic, and it passes the measurement noise into the estimate. In both cases, the output looks smooth and plausible.
 
 [why.5 | normal | -]
-The effect can be computed for a filter with one axis. The example uses the noise of our gyroscope, and an angle measurement of one hundredth of a degree in every second. With correct parameters, the standard deviation of the angle is five thousandths of a degree, and the filter reports the same value.
+The effect can be computed for a filter with one axis. The example uses the noise of our gyroscope, and an angle measurement in every second, with a noise of ten millidegrees. With correct parameters, the standard deviation of the angle is five millidegrees, and the filter reports the same value.
 
 [why.6 | normal | -]
 If N is ten times too small, the filter reports half of this value, and the actual error is fifty percent larger. The filter is then three times worse than its own statement. If K is ten times too small, the bias error is seven times larger than reported. No measured signal shows this difference directly.
@@ -52,7 +52,7 @@ The white noise has no memory. Its value at one instant contains no information 
 The second equation describes the bias. Its time derivative is also white noise, with the density K squared. The bias is therefore an integrated white noise, a random walk. It has no preferred value, and its variance increases without limit.
 
 [mod.4 | normal | -]
-The effect of K is shown with numbers. In our simulated example, K is two times ten to the minus five degrees per second, per square root second. After one hour, the standard deviation of the bias change is sixty times larger, so it's about one thousandth of a degree per second. If this bias isn't tracked, it alone turns the attitude by four degrees in the next hour.
+The effect of K is shown with numbers. In our simulated example, K is two times ten to the minus five degrees per second, per square root second. After one hour, the standard deviation of the bias change is sixty times larger, so it's about one millidegree per second. If this bias isn't tracked, it alone turns the attitude by four degrees in the next hour.
 
 [mod.5 | normal | labs, Module 5, "Model"; Hu et al. 2026, §3, pp. 5–6, Eqs. (16)–(17)]
 The bias instability, which is the third parameter of the Allan deviation, doesn't appear in these two equations. With N and K only, the curve has a narrow minimum. If the measured curve has a wide flat region, the model underestimates the errors there. For this case, the lab offers an optional third term.
@@ -93,10 +93,10 @@ How they follow from the continuous model is a question in the review, so the de
 The units support this check. In SI units, N has the unit radians per square root second, and K has radians per second to the power of three halves. If you multiply by the correct power of the step size, the result is a rate in radians per second. Every other combination fails this test.
 
 [disc.7 | normal | -]
-The magnitudes provide a second check. The datasheet value of our gyroscope is four point nine times ten to the minus five radians per square root second. A value around one thousandth indicates that the conversion from degrees to radians is missing.
+The magnitudes provide a second check. The datasheet value of our gyroscope is four point nine times ten to the minus five radians per square root second. A value that is about sixty times larger indicates that the conversion from degrees to radians is missing.
 
 [disc.8 | normal | -]
-The third check compares the simulation with a closed form solution. Simulate only the white noise, and integrate it for one minute. Over many runs, the standard deviation of the angle must be N, multiplied by the square root of sixty seconds. With the datasheet value, that's two hundredths of a degree.
+The third check compares the simulation with a closed form solution. Simulate only the white noise, and integrate it for one minute. Over many runs, the standard deviation of the angle must be N, multiplied by the square root of sixty seconds. With the datasheet value, that's zero point zero two degrees.
 
 [disc.9 | key | labs, Module 5, "Rules" and task 5]
 N and K are independent of the step size, but the standard deviation per sample isn't. The implementation is verified with the units, with the magnitudes, and with the integrated angle after a fixed time.
@@ -113,7 +113,7 @@ This comparison can't show whether the model is wrong. At long cluster times, on
 For this reason, the lab requires twenty independent realisations with identical parameters. Each one has the same length and the same sampling rate as the measurement. The result is a set of twenty curves, and its spread shows the statistical uncertainty.
 
 [mc.4 | normal | -]
-In our simulation, the values at one second range from two point seven seven to two point eight four thousandths of a degree per second. That's a spread below three percent. At eighteen minutes, the largest value is more than twice the smallest. The parameters are the same in all runs.
+In our simulation, the values at one second range from two point seven seven to two point eight four millidegrees per second. That's a spread below three percent. At eighteen minutes, the largest value is more than twice the smallest. The parameters are the same in all runs.
 
 [mc.5 | normal | labs, Module 5, task 6]
 From these curves, an envelope is computed. For each cluster time, it's the range between the fifth and the ninety fifth percentile, and the measured curve is drawn over it. The question then becomes precise. It's whether the measured curve is compatible with a realisation of this model.
@@ -165,7 +165,7 @@ The model is now verified for a sensor at rest, at a constant temperature. Befor
 Three effects are missing. Scale factor errors and misalignment produce an error that is proportional to the rate, so they're invisible at rest. The vibration of the motors increases the noise, and it can shift the bias. And the temperature changes in flight, while it was constant in the test.
 
 [lim.3 | normal | -]
-The effect of the scale factor can be estimated. Assume an error of half a percent. During a slew of ninety degrees, it produces an attitude error of almost half a degree. The white noise contributes only a few hundredths of a degree in the same minute. For an agile vehicle, the static noise parameters are therefore not the dominant term.
+The effect of the scale factor can be estimated. Assume an error of half a percent. During a slew of ninety degrees, it produces an attitude error of almost half a degree. The white noise contributes only about twenty millidegrees in the same minute. For an agile vehicle, the static noise parameters are therefore not the dominant term.
 
 [lim.4 | normal | -]
 The static model remains useful, because it's the lower limit of the error. If the noise in flight is five times larger, the additional part comes from the vehicle, and not from the sensor. That gives a clear direction for the investigation, for example the damping of the board or the balance of the propellers.

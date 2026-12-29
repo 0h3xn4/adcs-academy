@@ -209,7 +209,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("between about sixteen", tab.head), ("sixteen bits", g[0])])
 
     def p_conf_3(self, t):
-        self.lines(t, [("sixty one", self.tab.r[0]), ("half a thousandth", self.tab.r[1])])
+        self.lines(t, [("sixty one", self.tab.r[0]), ("half a millidegree", self.tab.r[1])])
 
     def p_conf_4(self, t):
         tx = label("N = 0.0028 °/s/√Hz (datasheet)", AMBER, 25).move_to([.8, -1.0, 0], aligned_edge=LEFT)

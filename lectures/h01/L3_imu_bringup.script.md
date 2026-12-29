@@ -29,7 +29,7 @@ A gyroscope measures the angular rate, and the estimator needs the change of the
 In inertial navigation, errors accumulate. A published experiment shows the order of magnitude. The data of a smartphone at rest were integrated for ten seconds. The computed orientation was wrong by a few degrees, and the computed position by several metres.
 
 [req.3 | normal | -]
-Two timing errors have to be distinguished. The first one is jitter, which is a variation of the time stamp by a few microseconds around the true instant. At a rate of three hundred degrees per second, an error of five microseconds corresponds to one point five thousandths of a degree.
+Two timing errors have to be distinguished. The first one is jitter, which is a variation of the time stamp by a few microseconds around the true instant. At a rate of three hundred degrees per second, an error of five microseconds corresponds to one point five millidegrees.
 
 [req.4 | normal | -]
 Jitter doesn't accumulate, as long as each interval is computed from the time stamps. The sum of the intervals is the last time stamp minus the first one, and all the errors in between cancel. What remains is a small error where the rate changes. Moderate jitter is therefore acceptable, if it's measured.
@@ -89,10 +89,10 @@ Three parameters have to be selected. They are the output data rate, the measure
 The range of the gyroscope can be selected between about sixteen and two thousand degrees per second. The output word has sixteen bits in each case. So the range determines the quantisation step.
 
 [conf.3 | normal | -]
-The step follows from the range and the word length. Two thousand degrees per second, divided by two to the power of fifteen, gives a step of sixty one thousandths of a degree per second. For the smallest range, the step is about half a thousandth. The ratio of the ranges is also the ratio of the steps.
+The step follows from the range and the word length. Two thousand degrees per second, divided by two to the power of fifteen, gives a step of sixty one millidegrees per second. For the smallest range, the step is about half a millidegree per second. The ratio of the ranges is also the ratio of the steps.
 
 [conf.4 | normal | ICM-42688-P datasheet, DS-000347, Table 1]
-Whether the step matters is decided by a comparison with the noise. The noise density of this gyroscope is two point eight thousandths of a degree per second per square root hertz. Multiplied by the square root of the noise bandwidth, that gives the standard deviation of one sample. If the step is much larger than this value, it hides the noise. If it's comparable or smaller, a finer step brings little.
+Whether the step matters is decided by a comparison with the noise. The noise density of this gyroscope is two point eight millidegrees per second per square root hertz. Multiplied by the square root of the noise bandwidth, that gives the standard deviation of one sample. If the step is much larger than this value, it hides the noise. If it's comparable or smaller, a finer step brings little.
 
 [conf.5 | normal | -]
 The lower limit of the range comes from the vehicle. If the true rate exceeds the range, the output saturates. A saturated signal is the more dangerous error, because it's smooth, and it looks valid. The design therefore starts with the maximum rate of the vehicle, adds a margin, and then checks the quantisation.
