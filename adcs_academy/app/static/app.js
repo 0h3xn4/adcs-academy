@@ -131,6 +131,15 @@ function showTab(name) {
   renderTree();
   if (name === "home") load();
   if (name === "lectures") loadLectures();
+  if (name === "lab") fitLab();
+}
+
+// JupyterLab measures itself while its frame is hidden (size 0), and lays out again only when
+// the window changes size. Without this, a lesson opened from Home could be a strip of 12 px.
+function fitLab() {
+  requestAnimationFrame(() => {
+    try { document.getElementById("lab").contentWindow.dispatchEvent(new Event("resize")); } catch (e) { /* not loaded */ }
+  });
 }
 
 // The running JupyterLab in the frame (window.jupyterapp: --LabApp.expose_app_in_browser),

@@ -10,7 +10,7 @@ the other pages to begin.
 | [Getting started](getting-started.md) | you want to install the course and do your first lesson |
 | [How the course works](how-it-works.md) | you want to know what checks, drills, reviews and exams are |
 | [Commands](commands.md) | you look for a command |
-| [Common questions](faq.md) | you wonder if the course is for you, or where something is |
+| [Common questions](faq.md) | you want to know who the course is for, how long it takes, or where something is |
 | [Setup details](setup-details.md) | you use WSL, the C compiler, Basilisk or a fork, or you want to start again from zero |
 | [Glossary](glossary.md) | you meet an abbreviation that you do not know |
 | [Conventions](conventions.md) | your result has the wrong sign, or you use a formula from another book |

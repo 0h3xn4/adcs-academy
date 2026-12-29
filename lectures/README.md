@@ -8,8 +8,9 @@ One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene.
 `lectures/h01/` is the hardware series, one video per drone lab. The
 standard for content, length and style is `pipeline/LECTURE_BRIEF.md`.
 
-Every lecture has a script file and is built on `adcs_academy/lecture_kit.py`, which
-uses `adcs_academy/lecture_anim.py`. Next to each scene:
+Every lecture has a script file and is built on `adcs_academy/lecture_pro.py` (the
+drone videos on `lecture_hardware.py`): the slide style for engineers. Below it are
+`lecture_kit.py` and `lecture_anim.py`. Next to each scene:
 
 - `LN_<slug>.script.md`: the narration, passage by passage,
   with the source of each claim. Format: `adcs_academy/lecture_script.py`.
@@ -175,8 +176,9 @@ means a problem. Fix the script wording or the lexicon in
 
 ## Credits
 
-Narration: Kokoro-82M by hexgrad (Apache-2.0) and Chatterbox Turbo by
-Resemble AI (MIT), ONNX exports. Earlier backends: Phonon 31M
+Narration: Chatterbox Turbo by Resemble AI (MIT), cleaned with DeepFilterNet by
+Hendrik Schröter (MIT or Apache-2.0). Earlier backends: Kokoro-82M by hexgrad
+(Apache-2.0); Phonon 31M
 (gradium/phonon-31m-en) by Gradium (Apache-2.0), voice "Preston";
 Qwen3-TTS-12Hz-1.7B-CustomVoice by the Qwen team, Alibaba Cloud (Apache-2.0).
 Speech check: faster-whisper with Whisper small.en

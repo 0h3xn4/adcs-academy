@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The front page, the common questions and the contributing guide are written
+  for engineers, software developers and master's students, like the new
+  videos. The module table names the topics of each module.
+- New screenshots of the desktop app and the phone app. The old ones still
+  showed the old name of the program and the old videos.
+- Newer versions of the Python packages (among them JupyterLab 4.7, CVXPY 1.10
+  and Pygments 2.21.1) and of the parts of the desktop app.
+
+### Fixed
+
+- A lesson opened again from Home could show as a very narrow strip in
+  JupyterLab, until the window changed size. It fills the window now.
+- The Lectures page said that the videos stream from a release. They stream
+  from the course's repository.
+
 ## [0.32.0] - 2026-12-29
 
 The videos are for engineers now (owner, 2026-12-28): each lecture
