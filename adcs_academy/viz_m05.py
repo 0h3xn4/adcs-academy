@@ -126,7 +126,7 @@ def discretization_demo(q=1.0):
         E = sla.expm(M)
         exact.append(E[2:, 2:].T @ E[:2, 2:])
     exact = np.array(exact)
-    fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
+    fig, ax = plt.subplots(1, 2, figsize=(10, 4.3), layout="constrained")
     ax[0].loglog(dts, exact[:, 0, 0], lw=2,
                  label=f"exact: position variance (q = {q:g} m^2/s^3, spectral density)")
     ax[0].loglog(dts, q * dts ** 4 / 4, "--",
@@ -134,7 +134,7 @@ def discretization_demo(q=1.0):
     ax[0].loglog(dts, exact[:, 1, 1], lw=2, label="exact: velocity variance")
     ax[0].set(xlabel="dt (s)", ylabel="variance (m^2, m^2/s^2)",
               title="Q_d elements: the two models\nread q in different units")
-    ax[0].legend(fontsize=8, loc="upper left", bbox_to_anchor=(0, -0.2))  # under the plot
+    fig.legend(fontsize=8, loc="outside lower left")  # under the plot
     corr = exact[:, 0, 1] / np.sqrt(exact[:, 0, 0] * exact[:, 1, 1])
     ax[1].semilogx(dts, corr, lw=2)
     ax[1].set(xlabel="dt (s)", ylim=(0, 1.05),
@@ -212,6 +212,8 @@ def consistency_demo():
             a.yaxis.set_major_locator(mticker.LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
             a.yaxis.set_major_formatter(mticker.FormatStrFormatter("%g"))
             a.yaxis.set_minor_formatter(mticker.NullFormatter())
+            bottom, top = a.get_ylim()      # always two labels or more: a full 1-2-5 step
+            a.set_ylim(min(bottom, 0.45 * dof), max(top, 2.2 * dof))
             a.legend(fontsize=8)
         plt.show()
 

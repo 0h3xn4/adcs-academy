@@ -8,7 +8,7 @@ fewer steps shown (``adcs-academy worked <lesson>``).
 Rules for these examples:
 * Use only relations that the lesson page gives, with the same source.
 * Never show a derivation target or how a grader checks something.
-* All step texts are drafts: REVIEW against the cited source before release.
+* Check every step text against the cited source (last check: 2026-12-29).
 
 Lessons without an example, and why:
 * m01.L2: the Euler extraction and rate formulas are derivation targets
@@ -52,8 +52,7 @@ def _sum(terms) -> str:
     return out
 
 
-# REVIEW (DID-06): worked example draft of 2026-12-18 (layout 2026-12-19); check it
-# against M&C Eq. 2.47 and p. 55 (as cited in lessons/m01/L1).
+# Checked against M&C Eq. 2.47 and p. 55 (as cited in lessons/m01/L1).
 def m01_l1(rng) -> Example:
     a = float(rng.integers(15, 75))
     # Inputs are printed with 4 decimals and the answer uses the printed values.
@@ -101,8 +100,7 @@ _AXES = [np.array(v, float) / n for v, n in [
     ((4, -3, 0), 5)]]
 
 
-# REVIEW (DID-06): worked example draft of 2026-12-18 (layout 2026-12-19); check it
-# against M&C Eq. 2.124 (as cited in lessons/m01/L3).
+# Checked against M&C Eq. 2.124 (as cited in lessons/m01/L3).
 def m01_l3(rng) -> Example:
     e = _AXES[int(rng.integers(0, len(_AXES)))]
     phi = float(rng.choice([40, 70, 100, 110, 130, 140, 160]))
@@ -134,8 +132,7 @@ def m01_l3(rng) -> Example:
     )
 
 
-# REVIEW (DID-06): worked example draft of 2026-12-18 (layout 2026-12-19); check it
-# against Vallado §8.5, p. 529 (as cited in lessons/m01/L4).
+# Checked against Vallado §8.5, p. 529 (as cited in lessons/m01/L4).
 def m01_l4(rng) -> Example:
     h1 = float(rng.choice([2.0, 5.0, 10.0, 20.0]))
     k = float(rng.choice([2.0, 4.0, 5.0, 10.0]))

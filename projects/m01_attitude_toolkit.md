@@ -31,7 +31,7 @@ convention, and you must document every convention difference you find.
    angle ranges). For each: how you detected it, and the adapter.
 3. **Gimbal lock note.** One plot and three sentences: your
    `euler321_rates` near 90 deg pitch, and why quaternions avoid it.
-4. **Integrator study.** From the L4 "See it" cell: error versus `dt` for
+4. **Integrator study.** From the Lesson 4 "See it" cell: error versus `dt` for
    forward Euler and RK4 (log-log), the measured slopes, and the norm
    drift. State which integrator you would fly at 100 Hz, and why.
 5. **One-page write-up** (portfolio): problem, approach, verification,

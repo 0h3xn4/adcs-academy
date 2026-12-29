@@ -75,7 +75,7 @@ def test_polhode_colours_also_differ_by_line_style(monkeypatch):
 def test_discretization_demo_names_the_unit_of_q(monkeypatch):
     monkeypatch.setattr(plt, "show", lambda: None)
     viz_m05.discretization_demo()
-    labels = [t.get_text() for t in plt.gcf().axes[0].get_legend().get_texts()]
+    labels = [t.get_text() for t in plt.gcf().legends[0].get_texts()]
     assert any("m^2/s^3" in t for t in labels) and any("m^2/s^4" in t for t in labels)
 
 

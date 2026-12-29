@@ -102,8 +102,8 @@ def g_j2_energy_term(rng) -> Problem:
                 "Total specific energy E = v^2/2 - mu/r + (J2 term). Give the J2 term in kJ/kg."),
         answer=MU * J2 * R_E ** 2 / (2 * r ** 3) * (3 * (z / r) ** 2 - 1) / 1e3, atol=0.01,
         unit="kJ/kg",
-        why=("E = v^2/2 - U with U = mu/r + U_J2 and U_J2 = -(mu J2 R^2 / (2 r^3)) (3 z^2/r^2 - 1). "
-             "The J2 term is -U_J2."),
+        why=("E = v^2/2 - U with U = mu/r + U_J2. The J2 term is your m04.D2 result with "
+             "z = r sin(lat)."),
     )
 
 
@@ -507,7 +507,6 @@ LESSONS = [
         "m04.L2", "Secular J2 effects and Sun-synchronous orbits",
         "notebooks/m04/L2_secular_j2.ipynb", "graders/m04/test_l2_secular_j2.py",
         ["m04.nodal-rates", "m04.sun-sync", "m04.critical-frozen"],
-        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
         ["Compute the mean-element rates of RAAN, argument of perigee and mean anomaly.",
          "Design a Sun-synchronous orbit and explain the critical inclination.",
          "Measure secular rates from a numerical propagation and compare."]),

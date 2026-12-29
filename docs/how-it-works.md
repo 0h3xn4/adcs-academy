@@ -48,7 +48,6 @@ that you study: `adcs-academy review`, a few minutes.
 - Mixed review: problems from different lessons in one session make you choose the method yourself, as in an exam (Rohrer and Taylor, 2007).
 - Hard is useful: gaps, recall and mixing feel slower, but they often give better results later. Bjork (1994) calls them desirable difficulties.
 
-<!-- REVIEW (DID-18): text draft of 2026-12-18 (adcs_academy/why.py); check it against the cited papers. -->
 <details>
 <summary>References</summary>
 

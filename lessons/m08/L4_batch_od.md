@@ -162,7 +162,7 @@ directions; as a general rule the longest error axis lies along-track
 ## See it
 
 Range, range rate and elevation of the passes of a LEO satellite over
-one station during 12 hours. Count the passes and note how short they are.
+one station during 24 hours. Count the passes and note how short they are.
 
 ```python
 %matplotlib inline

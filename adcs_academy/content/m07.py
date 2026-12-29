@@ -416,7 +416,10 @@ def g_hysteresis(rng) -> Problem:
 
 
 def g_gyro_term(rng) -> Problem:
-    J = np.round(rng.uniform(0.01, 0.06, 3), 3)
+    while True:
+        J = np.round(rng.uniform(0.01, 0.06, 3), 3)
+        if J.sum() > 2 * J.max():        # a real body: triangle inequality
+            break
     w = np.round(rng.uniform(-3, 3, 3), 1)
     return Problem(
         prompt=(f"J = diag({_vec(J, 3)}) kg m^2, omega = {_vec(w, 1)} rad/s.\n"
@@ -627,7 +630,6 @@ LESSONS = [
         ["m07.linearization", "m07.stability", "m07.transfer-function", "m07.step-response"],
         ["Linearise a nonlinear model about an equilibrium, analytically and by finite differences.",
          "Decide stability from eigenvalues, in continuous and discrete time.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Compute a transfer function from state space and read step-response metrics."]),
     Lesson(
         "m07.L2", "PID and loop shaping",
@@ -635,7 +637,6 @@ LESSONS = [
         ["m07.pid", "m07.margins", "m07.discretization"],
         ["Implement a discrete PID with derivative filter and anti-windup.",
          "Compute gain margin, phase margin, crossover frequencies and the sensitivity peak.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Discretise a controller with ZOH and Tustin and state what each preserves."]),
     Lesson(
         "m07.L3", "State feedback",

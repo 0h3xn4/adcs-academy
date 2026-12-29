@@ -54,7 +54,9 @@ def test_lin_var_monte_carlo():
     for _ in range(5):
         p = C.g_lin_var(rng)
         s1, s2, rho = _after(p.prompt, "s1"), _after(p.prompt, "s2"), _after(p.prompt, "rho")
-        a, b = [float(x) for x in re.findall(r"y = ([-+]?\d+)\*x1 \+ ([-+]?\d+)\*x2", p.prompt)[0]]
+        coeff = re.search(r"y = (-?\d*) ?x1 ([-+]) (\d*) ?x2", p.prompt).groups()   # "y = -x1 - 3 x2"
+        a = float(coeff[0] + "1" if coeff[0] in ("", "-") else coeff[0])
+        b = float(coeff[1] + (coeff[2] or "1"))
         P = np.array([[s1 ** 2, rho * s1 * s2], [rho * s1 * s2, s2 ** 2]])
         X = rng.multivariate_normal([0, 0], P, 400_000)
         assert np.isclose(np.var(a * X[:, 0] + b * X[:, 1]), p.answer, rtol=0.02)

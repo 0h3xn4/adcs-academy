@@ -112,7 +112,10 @@ def fmt(
     """Print an answer precisely enough that the printed value is accepted."""
     arr = np.atleast_1d(np.asarray(value, dtype=float))
     tol = np.broadcast_to(np.asarray(atol, dtype=float), arr.shape) + rtol * np.abs(arr)
-    parts = [_fmt_one(float(x), float(t)) for x, t in zip(arr, tol)]
+    if np.all(np.abs(arr - np.round(arr)) <= 1e-9 * np.abs(arr)) and np.all(np.abs(arr) < 1e6):
+        parts = [f"{x:.0f}" for x in np.round(arr) + 0.0]      # a whole number: "6", not "6.000"
+    else:
+        parts = [_fmt_one(float(x), float(t)) for x, t in zip(arr, tol)]
     return parts[0] if len(parts) == 1 else "[" + ", ".join(parts) + "]"
 
 

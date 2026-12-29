@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -23,6 +24,18 @@ class Problem:
     unit: str = ""
     # angles that wrap (e.g. 360 for deg): 180 and -179.99 are 0.01 apart
     period: float | None = None
+
+    def __post_init__(self):
+        self.prompt, self.why = no_negative_zero(self.prompt), no_negative_zero(self.why)
+
+
+_NEG_ZERO = re.compile(r"(?<=[\s\[(=,])-(0(?:\.0+)?)(?![\d.])")
+
+
+def no_negative_zero(text: str) -> str:
+    """"-0.00" -> "0.00" ("+0.00" in a matrix row, where each number has its sign)."""
+    return "\n".join(_NEG_ZERO.sub(r"+\1" if line.startswith("  [") else r"\1", line)
+                     for line in text.split("\n"))
 
 
 Generator = Callable[[np.random.Generator], Problem]

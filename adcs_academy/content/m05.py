@@ -45,6 +45,13 @@ def _rand_cov2(rng, lo=1.0, hi=4.0, rmax=0.8):
 # Lesson 1 - random vectors and least squares
 # --------------------------------------------------------------------------
 
+def _lin(a: int, b: int) -> str:
+    """-1, 2 -> "-x1 + 2 x2"."""
+    def term(c, name):
+        return name if abs(c) == 1 else f"{abs(c)} {name}"
+    return f"{'-' if a < 0 else ''}{term(a, 'x1')} {'-' if b < 0 else '+'} {term(b, 'x2')}"
+
+
 def g_lin_var(rng) -> Problem:
     s1, s2 = _r(rng.uniform(0.5, 3.0), 1), _r(rng.uniform(0.5, 3.0), 1)
     rho = _r(rng.uniform(-0.9, 0.9), 2)
@@ -53,7 +60,7 @@ def g_lin_var(rng) -> Problem:
     c = np.array([a, b], dtype=float)
     return Problem(
         prompt=(f"x1 and x2 have standard deviations s1 = {s1}, s2 = {s2} and correlation "
-                f"coefficient rho = {rho}.\ny = {a}*x1 + {b}*x2. Give var(y)."),
+                f"coefficient rho = {rho}.\ny = {_lin(a, b)}. Give var(y)."),
         answer=float(c @ P @ c),
         why=(f"Use your m05.D1 result with a = {a}, b = {b}. It is the linear-map rule "
              "var(y) = c P c^T with c = [a, b] and P12 = rho s1 s2 (NFBP sec. 2.1.1, Eq. 2.5)."),
@@ -113,7 +120,8 @@ def g_fuse_two(rng) -> Problem:
         prompt=(f"Two independent measurements of the same scalar: y1 = {y1} (sigma {s1}), "
                 f"y2 = {y2} (sigma {s2}).\nGive the weighted least-squares estimate."),
         answer=(w1 * y1 + w2 * y2) / (w1 + w2),
-        why="x_hat = (y1/s1^2 + y2/s2^2) / (1/s1^2 + 1/s2^2): weights are inverse variances.",
+        why=("Use your m05.D2 result with r1 = s1^2 and r2 = s2^2: each measurement counts with "
+             "its inverse variance, so the estimate lies nearer to the better one."),
     )
 
 
@@ -362,13 +370,14 @@ def g_riccati(rng) -> Problem:
             prompt=(f"Random walk x_(k+1) = x_k + w_k, var(w) = q = {q}; z_k = x_k + v_k, "
                     f"var(v) = r = {r}.\nGive the steady-state PRIOR variance (before the update)."),
             answer=float(p),
-            why="Steady state: p = p - p^2/(p + r) + q, so p^2 - q p - q r = 0, positive root.",
+            why=("In the steady state the update removes what the process noise adds. This prior "
+                 "variance is your m05.D7 result."),
         )
     return Problem(
         prompt=(f"Random walk x_(k+1) = x_k + w_k, var(w) = q = {q}; z_k = x_k + v_k, "
                 f"var(v) = r = {r}.\nGive the steady-state Kalman gain."),
         answer=float(p / (p + r)),
-        why="Solve p^2 - q p - q r = 0 for the prior p (positive root), then K = p / (p + r).",
+        why="Take the steady-state prior variance p from your m05.D7 result, then K = p / (p + r).",
     )
 
 
@@ -484,10 +493,8 @@ LESSONS = [
         "m05.L1", "Random vectors and least squares",
         "notebooks/m05/L1_least_squares.ipynb", "graders/m05/test_l1_least_squares.py",
         ["m05.covariance", "m05.cholesky", "m05.wls", "m05.conditioning"],
-        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
         ["Propagate a mean and a covariance through a linear map and draw correlated "
          "Gaussian samples with a Cholesky factor.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Solve weighted least squares with QR and compute its covariance (H^T W H)^-1.",
          "Explain why the normal equations lose accuracy."]),
     Lesson(
@@ -495,9 +502,7 @@ LESSONS = [
         "notebooks/m05/L2_kalman_filter.ipynb", "graders/m05/test_l2_kalman.py",
         ["m05.kf-update", "m05.kf-predict", "m05.joseph", "m05.kf-batch"],
         ["Write the predict and update equations from memory.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Update the covariance with the Joseph form and explain when the short form is wrong.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Verify that a filter without process noise equals batch least squares."]),
     Lesson(
         "m05.L3", "From continuous to discrete models",
@@ -511,7 +516,6 @@ LESSONS = [
         "notebooks/m05/L4_consistency.ipynb", "graders/m05/test_l4_consistency.py",
         ["m05.nees", "m05.observability", "m05.steady-state", "m05.smoother"],
         ["Test filter consistency with NEES and NIS and chi-square bounds.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Identify divergence from a wrong Q and from unobservable states.",
          "Smooth a trajectory with the RTS smoother."]),
 ]

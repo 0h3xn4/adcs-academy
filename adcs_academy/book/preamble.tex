@@ -39,6 +39,7 @@
   before skip=8pt plus 2pt,after skip=8pt plus 2pt,
   borderline west={2pt}{0pt}{academyaccent}}
 \usepackage{needspace}
+\usepackage{etoolbox}
 \newenvironment{academyexercise}{\par\needspace{4\baselineskip}\addvspace{6pt plus 2pt}}{\par}
 \newcommand{\academyexlabel}[1]{{\sffamily\bfseries\color{academyaccent}#1}}
 
@@ -69,6 +70,9 @@
 \titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{8pt plus 2pt}
 \titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{5pt plus 1pt}
 \titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 2pt}{3pt plus 1pt}
+% No heading alone at the foot of a page (a table after it can start a page).
+\pretocmd{\section}{\needspace{11\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{8\baselineskip}}{}{}
 
 % Contents: chapters in bold sans, sections with dot leaders.
 \setcounter{tocdepth}{1}

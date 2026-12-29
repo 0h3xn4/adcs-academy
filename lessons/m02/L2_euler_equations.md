@@ -121,12 +121,12 @@ try_it("m02.energy-momentum")   # quick check: the answer and the reason come af
 ### Spin stability
 
 Spin at rate $\Omega$ about principal axis $s$. Add small rates on the two
-other axes $j, k$. Linearise Euler's equations: products of two small
-rates are dropped. You get
+other axes. Linearise Euler's equations: products of two small rates are
+dropped. For each of the two small rates $\omega_j$ you get
 
 $$ \ddot\omega_j = -k\,\omega_j $$
 
-with a constant $k$ (derivation D3). If $k > 0$, the perturbation
+with a constant $k$, the same for both (derivation D3). If $k > 0$, the perturbation
 oscillates: **stable**. If $k < 0$, it grows exponentially: **unstable**.
 The result: spin about the **major** or the **minor** axis is stable. Spin
 about the **intermediate** axis is unstable (M&C §3.3.3.1).

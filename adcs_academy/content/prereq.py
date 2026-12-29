@@ -6,8 +6,7 @@ For each lesson: up to two drill concepts from EARLIER lessons that the lesson
 uses. The lesson starts with one problem for each ("Recall first"), before the
 Read part. A lesson that starts a new subject has none.
 
-REVIEW (DID-03): prerequisite choice draft of 2026-12-18; check each pair
-against the lesson text (it names the earlier lesson or module it uses).
+Checked against the lesson texts on 2026-12-29.
 """
 
 PREREQS: dict[str, tuple[str, ...]] = {
@@ -43,7 +42,7 @@ PREREQS: dict[str, tuple[str, ...]] = {
     "m08.L4": ("m05.wls", "m05.covariance"),
     "m08.L5": ("m03.period", "m08.hohmann"),
     "m09.L1": ("m08.rocket",),
-    "m09.L2": ("m08.rocket", "m09.lts"),
+    "m09.L2": ("m08.rocket",),
     "m09.L3": ("m09.zem-zev", "m09.descent-dv"),
     "m10.L1": ("m01.quat-kinematics", "m02.euler-equations"),
     "m10.L2": ("m10.hover", "m07.pid"),

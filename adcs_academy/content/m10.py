@@ -57,8 +57,9 @@ def g_rotor_torque(rng) -> Problem:
         prompt=(f"{_LAYOUT}\narm = {arm:.3f} m (centre to rotor), c_tau = {c:.4f} m.\n"
                 f"Rotor thrusts f = {_vec(f, 2)} N. Give the {name} (N m)."),
         answer=float((_mixer(arm, c) @ f)[k]), atol=1e-5, unit="N m",
-        why=("tau = sum r_i x [0, 0, -f_i] + c_tau s_i f_i e3. With a = arm/sqrt(2): "
-             "L = a(-f1 + f2 + f3 - f4), M = a(f1 - f2 + f3 - f4), N = c_tau(f1 + f2 - f3 - f4)."),
+        why=("tau = sum r_i x [0, 0, -f_i] + c_tau s_i f_i e3, with |x_i| = |y_i| = arm/sqrt(2). "
+             "L is your m10.D1 result; M follows from the x positions in the same way, and N from "
+             "the yaw signs s_i."),
     )
 
 
@@ -104,7 +105,7 @@ def g_tilt_for_accel(rng) -> Problem:
             prompt=(f"A quadrotor accelerates horizontally at {a:.2f} m/s^2 and holds altitude "
                     "(g = 9.81). Give the tilt angle from vertical (deg)."),
             answer=np.degrees(np.arctan2(a, G)), atol=0.02, unit="deg",
-            why="Thrust components: T sin(theta) = m a, T cos(theta) = m g, so tan(theta) = a/g.")
+            why="Thrust components: T sin(theta) = m a and T cos(theta) = m g. Divide the two.")
     return Problem(
         prompt=(f"A {m:.2f} kg quadrotor accelerates horizontally at {a:.2f} m/s^2 and holds "
                 "altitude (g = 9.81). Give the total thrust (N)."),
@@ -113,7 +114,10 @@ def g_tilt_for_accel(rng) -> Problem:
 
 
 def g_euler_equation(rng) -> Problem:
-    J = _r(rng.uniform(1.5, 6.0, 3), 1)
+    while True:
+        J = _r(rng.uniform(1.5, 6.0, 3), 1)
+        if J.sum() > 2 * J.max():        # a real body: triangle inequality
+            break
     w = _r(rng.uniform(-8, 8, 3), 1)
     tau = _r(rng.uniform(-0.02, 0.02, 3), 4)
     Jm = np.diag(J * 1e-3)
@@ -289,7 +293,7 @@ def g_success_run(rng) -> Problem:
         prompt=(f"How many Monte Carlo runs, all passing (zero failures), show a pass probability "
                 f"of at least {p} with {c:.0%} confidence?"),
         answer=float(n), atol=0.5,
-        why="Success-run: need p^n <= 1 - C, so n = ceil(ln(1 - C) / ln(p)).")
+        why="Success run: p^n <= 1 - C. Your m10.D7 result with R = p, rounded up to a whole run.")
 
 
 def g_zero_fail_bound(rng) -> Problem:

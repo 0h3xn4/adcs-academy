@@ -135,9 +135,10 @@ try_it("m03.energy", "m03.period")   # quick check: the answer and the reason co
 for you. The integrator makes errors. You cannot see them in a plot of the
 orbit, but you can see them in the invariants: $\varepsilon$, $\mathbf h$
 and $\mathbf e$ must stay constant. Their drift is your error budget. A
-constant change of $\varepsilon$ by a relative $\delta$ shifts $a$ by the same
-relative $\delta$ and the period by $1.5\,\delta$ (differentiate the
-energy–$a$ relation and Kepler's third law). Over many orbits this constant
+constant relative change $\delta$ of $\varepsilon$ gives a relative change
+$-\delta$ of $a$ and $-1.5\,\delta$ of the period (differentiate the
+energy–$a$ relation and Kepler's third law; $\varepsilon < 0$, so $\delta > 0$
+means a lower energy). Over many orbits this constant
 offset becomes an along-track error that grows linearly in time. If the
 energy error itself drifts, the mean-motion error drifts with it, and the
 along-track error is its integral over time.

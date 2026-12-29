@@ -65,10 +65,25 @@ def _away_from(rng, lo, hi, bad, margin):
 # Lesson 1 drills - two-body problem
 # --------------------------------------------------------------------------
 
+R_PERIGEE = RE + 200.0      # km: the drill orbits stay above 200 km altitude
+
+
+def _above_ground(rng, p_min, e_min, e_max):
+    """p (km) and e of an Earth orbit with its perigee above 200 km altitude."""
+    while True:
+        p = _r(rng.uniform(p_min, 20000), 0)
+        e = _r(rng.uniform(e_min, e_max), 3)
+        if p / (1 + e) >= R_PERIGEE:
+            return p, e
+
+
 def g_sma_from_rv(rng) -> Problem:
-    r = _r(rng.uniform(6700, 30000), 1)
-    v = _r(rng.uniform(0.8, 1.3) * np.sqrt(MU / r), 3)
-    a = 1.0 / (2.0 / r - v * v / MU)
+    while True:
+        r = _r(rng.uniform(6700, 30000), 1)
+        v = _r(rng.uniform(0.8, 1.3) * np.sqrt(MU / r), 3)
+        a = 1.0 / (2.0 / r - v * v / MU)
+        if min(r, 2 * a - r) >= R_PERIGEE:      # an orbit that can stay above the ground
+            break
     return Problem(
         prompt=(f"A satellite is at r = {r:.1f} km with speed v = {v:.3f} km/s.\n"
                 f"mu = {MU} km^3/s^2. Give the semi-major axis a (km). Use your m03.D1 result."),
@@ -79,10 +94,12 @@ def g_sma_from_rv(rng) -> Problem:
 
 
 def g_visviva_speed(rng) -> Problem:
-    a = _r(rng.uniform(7000, 40000), 0)
-    e = rng.uniform(0.0, 0.7)
-    r = _r(a * (1 + e * np.cos(rng.uniform(0, 2 * np.pi))), 0)
-    r = max(r, 6600.0)
+    while True:
+        a = _r(rng.uniform(7000, 40000), 0)
+        e = rng.uniform(0.0, 0.7)
+        r = _r(a * (1 + e * np.cos(rng.uniform(0, 2 * np.pi))), 0)
+        if a * (1 - e) >= R_PERIGEE:
+            break
     v = np.sqrt(MU * (2.0 / r - 1.0 / a))
     return Problem(
         prompt=(f"Orbit with a = {a:.0f} km. The satellite is at r = {r:.0f} km.\n"
@@ -138,8 +155,7 @@ def g_ecc_from_radii(rng) -> Problem:
 
 
 def g_conic_radius(rng) -> Problem:
-    p = _r(rng.uniform(7000, 20000), 0)
-    e = _r(rng.uniform(0.05, 0.8), 3)
+    p, e = _above_ground(rng, 7000, 0.05, 0.8)
     nu = float(rng.integers(0, 360))
     return Problem(
         prompt=(f"Conic with p = {p:.0f} km and e = {e:.3f}.\n"
@@ -156,7 +172,7 @@ def g_conic_radius(rng) -> Problem:
 def _h_vector(rng):
     i = _away_from(rng, 10, 170, [90], 2)
     raan = _away_from(rng, 0, 360, [0], 1)
-    hmag = rng.uniform(5e4, 1.2e5)
+    hmag = rng.uniform(5.2e4, 1.2e5)     # p > 6780 km
     w = np.array([np.sin(raan * D2R) * np.sin(i * D2R), -np.cos(raan * D2R) * np.sin(i * D2R),
                   np.cos(i * D2R)])
     return np.round(hmag * w, 0)
@@ -182,8 +198,7 @@ def g_raan(rng) -> Problem:
 
 
 def g_true_anomaly(rng) -> Problem:
-    p = _r(rng.uniform(8000, 20000), 0)
-    e = _r(rng.uniform(0.1, 0.7), 3)
+    p, e = _above_ground(rng, 8000, 0.1, 0.7)
     nu_true = _away_from(rng, 0, 360, [0, 180], 20)
     r = _r(p / (1 + e * np.cos(nu_true * D2R)), 1)
     sign = "positive" if nu_true < 180 else "negative"
@@ -321,8 +336,11 @@ def g_nu_from_E(rng) -> Problem:
 
 
 def g_tof(rng) -> Problem:
-    a = _r(rng.uniform(7000, 30000), 0)
-    e = _r(rng.uniform(0.05, 0.7), 3)
+    while True:
+        a = _r(rng.uniform(7000, 30000), 0)
+        e = _r(rng.uniform(0.05, 0.7), 3)
+        if a * (1 - e) >= R_PERIGEE:
+            break
     nu = float(rng.integers(10, 350))
     E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(nu * D2R / 2), np.sqrt(1 + e) * np.cos(nu * D2R / 2))
     E %= 2 * np.pi
@@ -336,8 +354,7 @@ def g_tof(rng) -> Problem:
 
 
 def _fg_orbit(rng):
-    p = _r(rng.uniform(8000, 20000), 0)
-    e = rng.uniform(0.05, 0.6)
+    p, e = _above_ground(rng, 8000, 0.05, 0.6)
     nu0 = rng.uniform(0, 360)
     dnu = float(rng.integers(10, 170))
     r0 = _r(p / (1 + e * np.cos(nu0 * D2R)), 1)
@@ -445,6 +462,7 @@ def g_ric_velocity(rng) -> Problem:
     el = (rng.uniform(7000, 20000), rng.uniform(0.05, 0.5), rng.uniform(0.2, 2.9),
           rng.uniform(0, 6.28), rng.uniform(0, 6.28), rng.uniform(0, 6.28))
     a, e, i, raan, argp, nu = el
+    a = max(a, R_PERIGEE / (1 - e))
     p = a * (1 - e * e)
     rp = p / (1 + e * np.cos(nu)) * np.array([np.cos(nu), np.sin(nu), 0])
     vp = np.sqrt(MU / p) * np.array([-np.sin(nu), e + np.cos(nu), 0])
@@ -578,16 +596,13 @@ LESSONS = [
         ["m03.energy", "m03.period", "m03.conics"],
         ["Write the two-body equation of motion and integrate it.",
          "Compute and use the integrals: angular momentum, energy, eccentricity vector.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Calculate radius, speed and period with the conic equation, vis-viva and Kepler's third law."]),
     Lesson(
         "m03.L2", "Classical orbital elements",
         "notebooks/m03/L2_orbital_elements.ipynb", "graders/m03/test_l2_elements.py",
         ["m03.coe-h", "m03.coe-quadrants", "m03.special-angles"],
         ["Convert a state vector to classical elements and back.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Determine the correct quadrant of every angle element.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Compute the special angles for circular and equatorial orbits."]),
     Lesson(
         "m03.L3", "Kepler's equation and propagation",

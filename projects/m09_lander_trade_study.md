@@ -11,7 +11,7 @@ minimum-fuel guidance of Lesson 3. The GNC lead wants numbers, not
 opinions: fuel, constraint margins, and robustness to dispersions in the
 initial state. You write the trade study.
 
-Use the Lesson 3 vehicle (`P` in the L3 "See it" cell) as the nominal case.
+Use the Lesson 3 vehicle (`P` in its "See it" cell) as the nominal case.
 Its masses, $I_{sp}$ and thrust bounds are from the Mars example in the
 Malyuta Tutorial (arXiv:2106.09125, Eq. 108, p. 47); gravity, initial state
 and glide slope are the course's own (sources in `sources/m09.md`).
@@ -21,7 +21,7 @@ workspace functions plus numpy, scipy, cvxpy and matplotlib.
 ## Tasks
 
 1. **Nominal comparison.** For the nominal case, find the best $t_f$ for
-   each method (L2: `select_tgo` with $a_{max}$ from $T_{max}/m_{wet}$; L3:
+   each method (Lesson 2: `select_tgo` with $a_{max}$ from $T_{max}/m_{wet}$; Lesson 3:
    `tof_search`). Report fuel, $t_f$, peak and minimum thrust, and the
    minimum glide-slope margin. Plot thrust magnitude versus time for both
    on one figure.

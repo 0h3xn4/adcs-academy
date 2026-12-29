@@ -214,8 +214,12 @@ def g_error_angle(rng) -> Problem:
     ang = float(rng.uniform(2, 120))
     dq = np.concatenate([_rand_unit(rng) * np.sin(ang * D2R / 2), [np.cos(ang * D2R / 2)]])
     q = _q_A(_A_q(dq) @ _A_q(q_ref)) * float(rng.choice([-1, 1]))
+    # six digits, and the answer from the printed numbers: four digits lose a small angle
+    q, q_ref = _round(q, 6), _round(q_ref, 6)
+    dA = _A_q(q) @ _A_q(q_ref).T
+    ang = float(np.degrees(np.linalg.norm(Rot.from_matrix(dA).as_rotvec())))
     return Problem(
-        prompt=(f"q     = {_vec(q)}\nq_ref = {_vec(q_ref)}\n"
+        prompt=(f"q     = {_vec(q, 6)}\nq_ref = {_vec(q_ref, 6)}\n"
                 "Give the attitude error angle between them (deg, 0..180)."),
         answer=ang, atol=0.05, unit="deg",
         why=("dq = q ⊗ q_ref^-1 (M&C Eq. 7.2); angle = 2 atan2(|dq_v|, |dq4|) from "
@@ -246,7 +250,8 @@ def g_quat_dot(rng) -> Problem:
         prompt=(f"q = {_vec(q)},  omega_B = {_vec(w, 2)} rad/s.\n"
                 "Give dq/dt (4 numbers)."),
         answer=0.5 * xi @ w, atol=1e-4,
-        why="dq/dt = 1/2 Xi(q) omega, Xi(q) = [q4 I + [q_v x]; -q_v^T] (M&C §3.2.1, §2.7).",
+        why=("dq/dt = 1/2 Xi(q) omega (M&C §3.2.1): write 1/2 [omega; 0] ⊗ q out row by row. "
+             "The last row is your m01.D6 result."),
     )
 
 
@@ -268,7 +273,7 @@ def g_constant_spin(rng) -> Problem:
 
 def g_integrator_order(rng) -> Problem:
     name, order = [("forward Euler", 1), ("classic RK4", 4)][int(rng.integers(0, 2))]
-    k = int(rng.choice([2, 4]))
+    k = int(rng.choice([2, 3, 4, 5, 10]))
     return Problem(
         prompt=(f"You integrate a smooth ODE over a fixed time span with {name}.\n"
                 f"You divide the step size by {k}. By what factor does the global error shrink?"),
@@ -370,7 +375,6 @@ LESSONS = [
         ["m01.elementary", "m01.composition", "m01.axis-angle"],
         ["State what A_BN does to vector components (passive convention).",
          "Write R1, R2, R3 from memory and compose rotations in the right order.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Compute the principal axis and angle of a DCM, also near 0 and 180 deg."]),
     Lesson(
         "m01.L2", "Euler angles and gimbal lock",
@@ -384,14 +388,12 @@ LESSONS = [
         "notebooks/m01/L3_quaternions.ipynb", "graders/m01/test_l3_quaternions.py",
         ["m01.quat-def", "m01.quat-product", "m01.quat-error"],
         ["Build q from axis and angle and A(q) from q.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Multiply quaternions in the M&C convention and explain how it differs from Hamilton's.",
          "Compute an attitude error that is correct for q and -q."]),
     Lesson(
         "m01.L4", "Attitude kinematics and integration",
         "notebooks/m01/L4_kinematics.ipynb", "graders/m01/test_l4_kinematics.py",
         ["m01.quat-kinematics", "m01.integration"],
-        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
         ["Derive the quaternion kinematic equation dq/dt = 1/2 Xi(q) omega and compute dq/dt with it.",
          "Propagate attitude exactly for constant rate and with RK4 for varying rate.",
          "Measure integrator order and norm drift."]),
