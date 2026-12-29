@@ -1298,65 +1298,63 @@ m05.L3 1411.6 29680331 3d8dde403cd20afbdda6dcb87e63f098c6d1def3 1bf696cd78a7fa99
   source 1323.1 NFBP §2.2.3, p. 17; §5.2.2, p. 44, Eq. (5.22)
   source 1357.0 NFBP §1.1.5, p. 6, Eq. (1.42); M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58)
 
-m05.L4 1625.167 29719944 3ffdfcd277bafa1037b98a4f81cb7c29d80bde22 fff8eacfb905960dd3b899bcb52d7903a896dfb7
-  chapter 0.0 The filter that stopped listening
-  chapter 101.033 1 · What does honest mean?
-  chapter 202.133 2 · A ruler for errors
-  chapter 369.2 3 · A hundred flights
-  chapter 528.233 4 · Too sure, or too scared
-  chapter 656.2 5 · In flight, nobody knows the truth
-  chapter 860.4 6 · How a filter gets lost
-  chapter 1009.8 7 · What you can never see
-  chapter 1190.5 8 · When the filter settles down
-  chapter 1286.033 9 · Going back
-  chapter 1504.167 What stays
-  source 0.0 NFBP §4.1, pp. 33–34
-  source 30.7 NFBP §4.1, p. 34
-  source 131.433 Chen et al. 2018, §II.A–B, p. 2, Eqs. (11)–(12)
-  source 148.733 Chen et al. 2018, §II.A–B, p. 2
-  source 273.333 Chen et al. 2023, §III.A, p. 6, Eqs. (9)–(10)
-  source 289.833 Chen et al. 2023, §III.A, p. 6, Eqs. (7)–(10)
-  source 303.733 Chen et al. 2023, §III.A, p. 6, Eq. (7)
-  source 334.933 Chen et al. 2023, §III.A, p. 6, Eqs. (10)–(11)
-  source 351.033 Chen et al. 2023, §III.A, p. 6, Eqs. (7), (11)
-  source 425.6 Chen et al. 2023, §III.B, p. 7, Eq. (12); Chen et al. 2018, §II.B, p. 2
-  source 461.3 Chen et al. 2018, §II.B, p. 3; Chen et al. 2023, §III.B, p. 7, Eq. (14)
-  source 505.2 Chen et al. 2023, §III.B, p. 7
-  source 516.9 Chen et al. 2023, §III.B, pp. 6–7
-  source 546.433 Chen et al. 2023, §III.B, p. 7; Chen et al. 2018, §II.B, p. 3
-  source 563.333 Chen et al. 2023, §III.B, p. 7; NFBP §2.3.2, p. 27
-  source 628.833 Chen et al. 2018, §II.B, p. 2
-  source 656.2 Chen et al. 2023, §III.A, p. 6
-  source 679.9 NFBP §9.1, p. 93, Eqs. (9.1)–(9.2); Chen et al. 2023, §III.A, p. 6, Eq. (8)
-  source 699.3 Chen et al. 2023, §III.A, p. 6, Eqs. (8), (11)
-  source 715.0 Chen et al. 2018, §II.B, p. 2, footnote 1
-  source 771.8 Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15)
-  source 807.3 NFBP §9.1, p. 93, Eq. (9.2)
-  source 848.0 Chen et al. 2023, §III.A, p. 6; Chen et al. 2018, §II.A–B, p. 2
-  source 882.1 M&C §12.3.3, p. 454
-  source 926.1 M&C §12.3.1, p. 450; M&C §12.3.3, p. 454
-  source 938.2 M&C §12.3.7, p. 463
-  source 999.1 NFBP §2.3.2, p. 27; M&C §12.3.3, p. 454
-  source 1035.5 M&C §5.6.1, p. 213, Eq. (5.140)
-  source 1078.8 NFBP §5.1.1, pp. 41–42; NFBP §5.2.1, pp. 43–44
-  source 1107.2 FBS §8.1, p. 8-3; NFBP §1.1.3, p. 4, Eq. (1.25)
-  source 1127.5 NFBP §1.1.3, p. 4, Eq. (1.25)
-  source 1139.7 FBS §8.1, p. 8-3, Theorem 8.1; NFBP §1.1.3, p. 4, Eq. (1.25)
-  source 1166.3 M&C §5.6.1, p. 213, Eq. (5.141)
-  source 1181.2 NFBP §1.1.3, p. 4, Eq. (1.25); FBS §8.1, p. 8-3
-  source 1190.5 M&C §12.3.7.1, p. 466
-  source 1243.8 M&C §12.3.7.1, p. 466; NFBP §1.1.3, p. 4
-  source 1273.5 NFBP §1.1.3, p. 4
-  source 1353.533 M&C §12.3.7.3, p. 468; NFBP Ch. 10, p. 95
-  source 1369.333 M&C §12.3.7.3, p. 468, Eq. (12.138)
-  source 1386.933 M&C §12.3.7.3, p. 468, Eq. (12.139)
-  source 1456.133 M&C §12.3.7.3, p. 468; NFBP Ch. 10, p. 95; M&C §6.2.2, p. 246
-  source 1477.533 NFBP Ch. 10, p. 95
-  source 1493.533 M&C §12.3.7.3, p. 468
-  source 1504.167 Chen et al. 2018, §II.A–B, p. 2, Eqs. (11)–(15)
-  source 1518.367 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14)
-  source 1533.667 M&C §12.3.3, p. 454; M&C §12.3.7, p. 463
-  source 1542.767 NFBP §1.1.3, p. 4, Eq. (1.25); M&C §12.3.7.3, p. 468
+m05.L4 1537.5 32683170 77f976032cb3c942a03140c942a7dc45ad394e81 bda0dd43b1632320a2598a77fe10441e63ea4713
+  chapter 0.0 Introduction
+  chapter 125.4 1 · Consistency
+  chapter 267.8 2 · Normalised estimation error
+  chapter 443.6 3 · Normalised innovation
+  chapter 600.5 4 · Effect of wrong noise covariances
+  chapter 794.0 5 · Tuning procedure
+  chapter 959.0 6 · Divergence
+  chapter 1095.0 7 · Observability
+  chapter 1282.5 8 · Steady state and smoothing
+  chapter 1458.0 Summary
+  source 0.0 Chen et al. 2018, §II.A, p. 2
+  source 21.2 NFBP §9.1, p. 93
+  source 125.4 Chen et al. 2018, §II.A, p. 2, Eqs. (11)–(12)
+  source 145.9 Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15)
+  source 250.7 Chen et al. 2018, §II.A, p. 2, Eqs. (11)–(15)
+  source 267.8 Chen et al. 2023, §III.A, p. 6, Eq. (7)
+  source 288.7 Chen et al. 2023, §III.A, p. 6, Eqs. (9)–(10)
+  source 311.3 Chen et al. 2023, §III.A, p. 6, Eqs. (10)–(11)
+  source 349.9 Chen et al. 2018, §II.B, pp. 2–3, Eq. (20)
+  source 371.0 Chen et al. 2023, §III.B, p. 7, Eqs. (12)–(14)
+  source 389.8 Chen et al. 2023, §III.B, p. 7, Eq. (14)
+  source 426.4 Chen et al. 2023, §III, pp. 6–7, Eqs. (7), (11)–(14)
+  source 443.6 Chen et al. 2023, §III.A, p. 6, Eq. (8); NFBP §9.1, p. 93, Eqs. (9.1)–(9.2)
+  source 465.1 Chen et al. 2023, §III.A, p. 6, Eq. (11); NFBP §9.1, p. 93
+  source 479.4 Chen et al. 2018, §II.B, p. 2, footnote 1
+  source 499.2 Chen et al. 2018, §II.A, p. 2, Eq. (15)
+  source 583.8 Chen et al. 2023, §III.A, p. 6, Eqs. (8), (11); Chen et al. 2018, §II.A, p. 2, Eq. (15)
+  source 623.7 Chen et al. 2023, §III.B, p. 7
+  source 794.0 M&C §12.3.7.4, p. 469
+  source 815.5 Chen et al. 2023, §IV.A, p. 8
+  source 836.5 M&C §12.3.7.1, p. 463; NFBP §2.2.3, p. 17
+  source 856.3 Chen et al. 2023, §IV.A, p. 8, Eq. (14)
+  source 879.7 Chen et al. 2018, §II.B, p. 2
+  source 901.1 Chen et al. 2018, §II.B, p. 3
+  source 943.2 Chen et al. 2023, §IV.A, p. 8; NFBP §2.2.3, p. 17
+  source 959.0 M&C §12.3.3, p. 454; NFBP §4.1, p. 34
+  source 978.4 NFBP §4.1, pp. 33–34
+  source 1056.8 NFBP §9.1–§9.2, p. 93
+  source 1078.7 NFBP §4.1, pp. 33–34; §9.1, p. 93
+  source 1095.0 Åström and Murray §8.1, pp. 8-2 to 8-3, Theorem 8.1
+  source 1114.8 NFBP §1.1.3, p. 4, Eq. (1.25); Åström and Murray §8.1, p. 8-3, Eq. (8.4)
+  source 1137.2 Åström and Murray §8.1, p. 8-3, proof of Theorem 8.1
+  source 1155.5 M&C §5.6.1, p. 213, Eq. (5.140)
+  source 1178.0 M&C §5.6.1, p. 213, Eq. (5.141)
+  source 1220.6 M&C §12.3.7.4, p. 469; §12.3, p. 450
+  source 1241.0 NFBP §2.3.2, p. 27
+  source 1264.9 NFBP §1.1.3, p. 4, Eq. (1.25); §2.3.2, p. 27
+  source 1282.5 M&C §12.3.7.1, p. 466, Eqs. (12.131)–(12.133)
+  source 1305.1 NFBP §1.1.3, p. 4; M&C §12.3.7.1, p. 466
+  source 1325.2 M&C §12.3.7.3, p. 468
+  source 1344.5 M&C §12.3.7.3, p. 468, Eqs. (12.138)–(12.139)
+  source 1366.6 M&C §12.3.7.3, p. 468, Eq. (12.139)
+  source 1402.8 NFBP Ch. 10, p. 95; M&C §12.3.7.3, p. 468
+  source 1419.3 NFBP Ch. 10, p. 95
+  source 1458.0 Chen et al. 2023, §III, pp. 6–7, Eqs. (7)–(14)
+  source 1480.3 NFBP §4.1, pp. 33–34; §2.3.2, p. 27
 
 m06.L1 1673.7 29082704 66141ccda404fe1281972795c6047fe41a78de2a 61ee068a6c5856e0aa1c46ebd5e16fa48107a92b
   chapter 0.0 A ship in the fog

@@ -1,1477 +1,1231 @@
 WEBVTT
 
-00:00:00.040 --> 00:00:04.040
-In the early nineteen seventies, engineers prepared the navigation for
+00:00:00.000 --> 00:00:03.740
+This lecture treats the verification and the tuning of a Kalman filter.
 
-00:00:04.000 --> 00:00:04.820
-the Space Shuttle.
+00:00:04.530 --> 00:00:09.510
+A filter always supplies an estimate and a covariance, even if its model is wrong.
 
-00:00:05.520 --> 00:00:08.273
-Their filter had very good sensors.
+00:00:10.000 --> 00:00:13.580
+We therefore need tests that compare the covariance with the real errors,
 
-00:00:09.491 --> 00:00:12.531
-And with these good sensors, it behaved in a strange way.
+00:00:13.580 --> 00:00:16.520
+a systematic way to select the noise parameters,
 
-00:00:13.200 --> 00:00:15.600
-At the beginning, the error was large.
+00:00:16.920 --> 00:00:20.520
+and a method that uses all data after a test or a flight.
 
-00:00:16.271 --> 00:00:19.831
-Then came the first few measurements, and they were very precise.
+00:00:21.187 --> 00:00:24.247
+Other functions of the spacecraft depend on this covariance.
 
-00:00:20.542 --> 00:00:24.202
-So the filter became sure of itself, very quickly.
+00:00:25.102 --> 00:00:28.662
+A collision avoidance function calculates safety distances from it.
 
-00:00:25.030 --> 00:00:26.990
-Its sigma got small.
+00:00:29.197 --> 00:00:32.937
+The filter itself uses it to reject measurements with a large error.
 
-00:00:27.690 --> 00:00:30.099
-But the real error was still large.
+00:00:33.597 --> 00:00:37.397
+If the covariance is too small, both functions make wrong decisions,
 
-00:00:30.833 --> 00:00:32.413
-And then new measurements came in.
+00:00:37.717 --> 00:00:40.437
+although every single value of the estimate looks plausible.
 
-00:00:33.133 --> 00:00:34.893
-They said clearly, you're wrong.
+00:00:41.167 --> 00:00:44.407
+The example is the approach of a servicing satellite from lecture two.
 
-00:00:35.613 --> 00:00:36.679
-And what did the filter do?
+00:00:45.057 --> 00:00:47.577
+The state consists of the distance and the velocity.
 
-00:00:37.912 --> 00:00:39.753
-It began to ignore them.
+00:00:48.097 --> 00:00:51.917
+The approach starts at two hundred metres, and a range finder with a standard
 
-00:00:40.433 --> 00:00:42.933
-It was so sure that it didn't listen any more.
+00:00:51.897 --> 00:00:54.717
+deviation of one metre measures every ten seconds.
 
-00:00:43.790 --> 00:00:44.870
-You know people like that.
+00:00:55.257 --> 00:00:59.257
+Unknown accelerations change the velocity by five millimetres per second
 
-00:00:45.421 --> 00:00:47.410
-But how do you notice it, when it's a filter?
+00:00:59.277 --> 00:00:59.977
+in each step.
 
-00:00:48.291 --> 00:00:49.323
-It doesn't look angry.
+00:01:00.533 --> 00:01:05.363
+We assume the equations of the Kalman filter and the calculation of the process
 
-00:00:49.891 --> 00:00:52.865
-It gives you a number and a sigma, and both look fine.
+00:01:05.343 --> 00:01:07.243
+noise from the previous lecture.
 
-00:00:55.900 --> 00:01:00.340
-In the last lecture, we built a clean Q from the wind.
+00:01:07.843 --> 00:01:12.103
+The steady-state variance of a random walk is your derivation on paper.
 
-00:01:00.980 --> 00:01:04.400
-But the strength of the wind was a number that somebody has chosen.
+00:01:12.843 --> 00:01:16.763
+The lecture explains the balance behind it and shows numerical results,
 
-00:01:05.070 --> 00:01:05.883
-Maybe it's right.
+00:01:17.343 --> 00:01:18.503
+but not this formula.
 
-00:01:06.390 --> 00:01:08.207
-Maybe it's ten times too small.
+00:01:20.667 --> 00:01:22.422
+The lecture has eight sections.
 
-00:01:08.720 --> 00:01:10.583
-The filter runs in both cases.
+00:01:23.037 --> 00:01:25.457
+We define consistency and then two test values,
 
-00:01:11.260 --> 00:01:13.880
-So today we ask only one question.
+00:01:25.457 --> 00:01:28.677
+one for the estimation error and one for the innovation.
 
-00:01:14.812 --> 00:01:16.072
-Is this filter honest?
+00:01:29.282 --> 00:01:32.942
+Section four shows how wrong noise parameters appear in these tests,
 
-00:01:16.890 --> 00:01:20.150
-If it says, I'm wrong by about two metres,
+00:01:33.182 --> 00:01:35.142
+and section five describes the tuning.
 
-00:01:20.770 --> 00:01:22.970
-is it then really wrong by about two metres?
+00:01:35.882 --> 00:01:38.082
+Then follow divergence and observability.
 
-00:01:24.984 --> 00:01:28.344
-By the end of this lecture, you will be able to do three things.
+00:01:38.782 --> 00:01:41.582
+The last two sections cover the steady state and smoothing.
 
-00:01:29.003 --> 00:01:32.464
-Test if a filter is honest, in a simulation and in flight.
+00:01:43.770 --> 00:01:46.650
+After this lecture you can define the consistency of a filter,
 
-00:01:33.193 --> 00:01:34.844
-Say what's wrong, if it isn't.
+00:01:47.350 --> 00:01:50.610
+evaluate a Monte Carlo simulation with statistical limits,
 
-00:01:35.583 --> 00:01:39.083
-And go back over your data, to find the best answer for the past.
+00:01:51.110 --> 00:01:53.530
+monitor a filter with its innovations in flight,
 
-00:01:41.106 --> 00:01:42.706
-Let's begin with the weather.
+00:01:53.950 --> 00:01:57.090
+and tune the noise covariances in a systematic order.
 
-00:01:43.466 --> 00:01:47.426
-A man on television says, tomorrow it rains, with seventy percent.
+00:01:57.810 --> 00:02:01.150
+You can also recognise divergence and unobservable states,
 
-00:01:48.153 --> 00:01:50.773
-And the next day, the sun is shining.
+00:02:01.450 --> 00:02:03.370
+and decide when a smoother is useful.
 
-00:01:51.443 --> 00:01:51.913
-Did he lie?
+00:02:05.553 --> 00:02:09.953
+A filter is called consistent if its statistics agree with reality.
 
-00:01:52.726 --> 00:01:53.806
-You can't say that.
+00:02:10.598 --> 00:02:13.278
+There are two conditions for the estimation error.
 
-00:01:54.252 --> 00:01:57.426
-He also said, thirty percent that it stays dry.
+00:02:14.053 --> 00:02:18.383
+Its mean is zero, so the filter has no systematic error.
 
-00:01:58.322 --> 00:02:00.742
-With one day, you'll never catch him.
+00:02:19.343 --> 00:02:24.083
+And the covariance of the real errors is equal to the covariance P that
 
-00:02:01.412 --> 00:02:02.749
-But write it down for a year.
+00:02:24.003 --> 00:02:25.283
+the filter calculates.
 
-00:02:03.565 --> 00:02:06.769
-Take all the days when he said seventy percent, and count.
+00:02:25.933 --> 00:02:28.243
+The third condition concerns the innovations,
 
-00:02:07.408 --> 00:02:10.888
-If it rained on seven out of ten of them, then he's honest.
+00:02:28.643 --> 00:02:31.623
+the differences between the measured and the predicted values.
 
-00:02:11.506 --> 00:02:12.706
-It's the same with a filter.
+00:02:32.248 --> 00:02:36.948
+They have a mean of zero, the calculated covariance S, and they are white.
 
-00:02:13.476 --> 00:02:16.736
-The estimate is its forecast, and P says how sure it is.
+00:02:37.588 --> 00:02:40.588
+The filter has then used all the information in the measurements,
 
-00:02:17.462 --> 00:02:18.862
-One error tells you nothing.
+00:02:41.178 --> 00:02:44.298
+and the next innovation can't be predicted from the previous ones.
 
-00:02:19.386 --> 00:02:21.821
-But over many errors, two things must be true.
+00:02:44.967 --> 00:02:47.422
+Consistency isn't the same as accuracy.
 
-00:02:22.496 --> 00:02:24.095
-On average, the error is zero.
+00:02:48.107 --> 00:02:52.487
+A filter with a poor sensor can have large errors and still be consistent,
 
-00:02:24.936 --> 00:02:28.116
-And the errors are really spread as wide as P says.
+00:02:52.767 --> 00:02:55.087
+because its covariance is also large.
 
-00:02:28.786 --> 00:02:31.546
-Such a filter is called consistent.
+00:02:55.862 --> 00:03:00.262
+A second filter can have small errors and a covariance that is far too small.
 
-00:02:32.088 --> 00:02:33.868
-It knows how wrong it can be.
+00:03:00.842 --> 00:03:03.782
+For the system, the first filter is the safer one,
 
-00:02:34.871 --> 00:02:37.268
-It doesn't mean that the filter is good.
+00:03:04.202 --> 00:03:06.362
+because its error budget is valid.
 
-00:02:38.034 --> 00:02:41.474
-A bad sensor gives you large errors, and that's all right,
+00:03:07.033 --> 00:03:11.983
+If the structure of the system and all four matrices, F, H, Q and R,
 
-00:02:41.814 --> 00:02:43.594
-as long as the filter tells you so.
+00:03:12.603 --> 00:03:17.003
+are known exactly, the Kalman filter is automatically consistent.
 
-00:02:44.410 --> 00:02:46.570
-So which one do you want on your spacecraft?
+00:03:17.603 --> 00:03:19.503
+In a real project this is never the case.
 
-00:02:47.700 --> 00:02:50.960
-A filter that's wrong by five metres, and says five.
+00:03:21.143 --> 00:03:24.623
+Accelerations are unknown, sensors have offsets,
 
-00:02:51.730 --> 00:02:55.810
-Or one that's wrong by three metres, and says ten centimetres?
+00:03:24.803 --> 00:03:27.063
+and nonlinear models are linearised.
 
-00:02:58.886 --> 00:02:59.666
-The first one.
+00:03:27.593 --> 00:03:30.753
+Consistency therefore has to be demonstrated by a test.
 
-00:03:00.506 --> 00:03:02.546
-You can plan with five metres.
+00:03:31.370 --> 00:03:34.050
+A single error can't provide this evidence.
 
-00:03:03.413 --> 00:03:05.553
-You keep a larger distance, and that's it.
+00:03:34.710 --> 00:03:39.570
+An error of one metre with a standard deviation of half a metre occurs in about five
 
-00:03:06.164 --> 00:03:08.573
-With the second one, you fly much too close,
+00:03:39.510 --> 00:03:42.890
+percent of all cases, also in a correct filter.
 
-00:03:08.993 --> 00:03:11.073
-because you believe the ten centimetres.
+00:03:43.375 --> 00:03:47.275
+The conditions are statements on averages, so the test needs many errors,
 
-00:03:11.890 --> 00:03:15.850
-Honest means, the real errors are as large as the filter says.
+00:03:47.515 --> 00:03:51.435
+either from many simulated runs or from a long series of measurements.
 
-00:03:16.691 --> 00:03:18.451
-And you can't see that from one number.
+00:03:52.067 --> 00:03:54.682
+The state has several components with different units,
 
-00:03:19.203 --> 00:03:20.143
-You have to count.
+00:03:55.062 --> 00:03:59.742
+in our case metres and metres per second, and their errors are correlated.
 
-00:03:22.153 --> 00:03:24.733
-To count, we need a measure for one error.
+00:04:00.262 --> 00:04:03.302
+Testing each component separately ignores the correlation.
 
-00:03:25.273 --> 00:03:27.003
-Is it large, or is it small?
+00:04:03.822 --> 00:04:06.922
+We need one number for the complete error, without units,
 
-00:03:27.852 --> 00:03:30.532
-Let's say, the error is three metres.
+00:04:07.182 --> 00:04:10.082
+whose distribution is known if the filter is correct.
 
-00:03:31.143 --> 00:03:31.943
-Is that a lot?
+00:04:11.310 --> 00:04:14.310
+A filter is consistent if the errors have a mean of zero,
 
-00:03:32.553 --> 00:03:35.273
-It depends on what the filter has promised.
+00:04:14.870 --> 00:04:17.510
+if their covariance is equal to the calculated P,
 
-00:03:36.126 --> 00:03:39.986
-If it said, sigma is six metres, then three is nothing special.
+00:04:18.010 --> 00:04:21.830
+and if the innovations are white with the calculated covariance S.
 
-00:03:40.487 --> 00:03:42.907
-If it said, one metre, then three is a lot.
+00:04:22.450 --> 00:04:25.730
+It is a property of the statistics and not of a single estimate.
 
-00:03:43.430 --> 00:03:44.990
-So we don't count in metres.
+00:04:27.767 --> 00:04:34.127
+The first test value is the normalised estimation error squared, abbreviated NEES.
 
-00:03:45.588 --> 00:03:46.682
-We count in sigmas.
+00:04:35.067 --> 00:04:37.627
+The error is the true state minus the estimate.
 
-00:03:47.520 --> 00:03:49.640
-So divide the error by sigma.
+00:04:38.387 --> 00:04:43.427
+The value is the transposed error, times the inverse of P, times the error.
 
-00:03:50.480 --> 00:03:53.680
-And because plus and minus don't matter here, we square it.
+00:04:44.087 --> 00:04:48.007
+For a single state, this is the squared error divided by the variance.
 
-00:03:54.480 --> 00:03:58.300
-Three metres with a sigma of six, that gives one quarter.
+00:04:48.720 --> 00:04:50.900
+The meaning follows from a transformation.
 
-00:03:58.980 --> 00:04:01.968
-Three metres with a sigma of one, that gives nine.
+00:04:51.440 --> 00:04:55.740
+A square root of the inverse covariance converts the error into independent
 
-00:04:02.670 --> 00:04:04.730
-But our state has more than one number.
+00:04:55.700 --> 00:04:58.340
+components, each with a variance of one.
 
-00:04:05.530 --> 00:04:07.072
-There's a place and a speed.
+00:04:58.920 --> 00:05:00.780
+This step is called whitening.
 
-00:04:07.599 --> 00:04:10.319
-And P is an ellipse, and it leans.
+00:05:01.420 --> 00:05:05.540
+The NEES is the sum of the squares of these components.
 
-00:04:11.040 --> 00:04:13.640
-How do you count in sigmas now?
+00:05:06.240 --> 00:05:10.640
+It measures the length of the error in units of the expected standard deviation.
 
-00:04:16.833 --> 00:04:18.773
-Here are two estimation errors.
+00:05:11.277 --> 00:05:16.277
+The sum of n squared independent normal variables has a chi-square distribution with
 
-00:04:19.468 --> 00:04:21.353
-They have the same length.
+00:05:16.297 --> 00:05:17.397
+n degrees of freedom.
 
-00:04:21.966 --> 00:04:25.153
-But one lies along the ellipse, and the other one lies across it.
+00:05:18.077 --> 00:05:19.197
+Its mean is n.
 
-00:04:25.720 --> 00:04:27.233
-The first one is normal.
+00:05:19.897 --> 00:05:24.677
+For a consistent filter, the average NEES is therefore equal to the
 
-00:04:27.980 --> 00:04:32.780
-The second one is strange, because the filter was very sure in this direction.
+00:05:24.677 --> 00:05:25.657
+number of states.
 
-00:04:33.300 --> 00:04:34.096
-Here's the trick.
+00:05:26.257 --> 00:05:29.917
+This result doesn't depend on the units, the sensor or the mission.
 
-00:04:34.770 --> 00:04:38.581
-We stretch and turn the picture, until the ellipse becomes a circle with a
+00:05:30.567 --> 00:05:34.212
+The figure shows this distribution for the two states of the approach.
 
-00:04:38.581 --> 00:04:39.501
-radius of one.
+00:05:34.947 --> 00:05:39.747
+Small values are most frequent, but the distribution has a long tail.
 
-00:04:40.141 --> 00:04:41.581
-This is called whitening.
+00:05:40.362 --> 00:05:43.582
+Five percent of all values are larger than six.
 
-00:04:42.260 --> 00:04:45.701
-What does the job is a square root of P, turned upside down.
+00:05:44.357 --> 00:05:49.217
+A single large value is therefore no proof of an error, and we have to average.
 
-00:04:46.410 --> 00:04:49.190
-And after that, all directions are equal.
+00:05:49.900 --> 00:05:52.445
+The true state is only known in a simulation.
 
-00:04:49.800 --> 00:04:52.660
-In this new picture, you just take a ruler.
+00:05:53.055 --> 00:05:57.275
+In a Monte Carlo simulation, the scenario is repeated many times.
 
-00:04:53.412 --> 00:04:56.560
-You measure from the middle to the point, and you square it.
+00:05:57.970 --> 00:06:02.910
+Each run has new initial errors, new process noise and new measurement noise,
 
-00:04:57.145 --> 00:05:01.700
-And if you write this with the old numbers, you get the error, times P inverse,
+00:06:03.290 --> 00:06:05.670
+with the covariances that the filter assumes.
 
-00:05:02.080 --> 00:05:03.140
-times the error again.
+00:06:06.320 --> 00:06:10.380
+At every time step, the NEES is averaged over all runs.
 
-00:05:03.913 --> 00:05:07.953
-It has a long name, the normalized estimation error squared.
+00:06:11.033 --> 00:06:14.208
+The average of a finite number of runs is still random.
 
-00:05:08.663 --> 00:05:12.323
-People write N E E S for it, and they say nees.
+00:06:14.773 --> 00:06:18.313
+The chi-square distribution gives limits for it with a chosen probability,
 
-00:05:13.113 --> 00:05:14.901
-It's just one number per moment.
+00:06:18.773 --> 00:06:20.153
+usually ninety-five percent.
 
-00:05:15.633 --> 00:05:19.833
-It says, how large is this error, if I believe what the filter says?
+00:06:20.723 --> 00:06:24.423
+For two states and two hundred runs, the limits are one point seven three and two
 
-00:05:20.350 --> 00:05:23.130
-What should come out, if the filter is honest?
+00:06:24.403 --> 00:06:25.163
+point two nine.
 
-00:05:24.180 --> 00:05:25.698
-Think of one state first.
+00:06:25.688 --> 00:06:29.228
+More runs make the interval narrower and the test more sensitive.
 
-00:05:26.130 --> 00:05:28.330
-The error is divided by its own sigma.
+00:06:29.800 --> 00:06:32.635
+This is the result for the approach with the correct filter.
 
-00:05:29.030 --> 00:05:31.610
-How large is that, squared, on average?
+00:06:33.355 --> 00:06:38.155
+The average NEES is within the limits in fifty-seven of the sixty time steps.
 
-00:05:34.980 --> 00:05:35.260
-One.
+00:06:38.955 --> 00:06:43.675
+Three values are outside, which is five percent and corresponds to the probability
 
-00:05:35.995 --> 00:05:37.315
-That's what sigma means.
+00:06:44.075 --> 00:06:45.055
+that we have chosen.
 
-00:05:38.150 --> 00:05:40.970
-The mean of the squared error is sigma squared.
+00:06:45.735 --> 00:06:48.155
+The covariance of this filter is confirmed.
 
-00:05:41.663 --> 00:05:43.463
-And now you have a place and a speed.
+00:06:48.733 --> 00:06:52.473
+In the implementation, the inverse of P isn't calculated explicitly.
 
-00:05:44.090 --> 00:05:48.250
-After the stretching, they're two independent numbers, and each one brings a one.
+00:06:53.058 --> 00:06:57.098
+A linear system of equations is solved instead, which is more accurate if P
 
-00:05:48.940 --> 00:05:50.409
-So on average, you get two.
+00:06:57.158 --> 00:06:58.258
+is badly conditioned.
 
-00:05:51.536 --> 00:05:52.476
-So here's your ruler.
+00:06:58.678 --> 00:07:01.318
+The random numbers are generated from a stored seed,
 
-00:05:53.116 --> 00:05:55.994
-The error, times P inverse, times the error.
+00:07:01.518 --> 00:07:05.718
+so every run can be repeated and a conspicuous run can be examined afterwards.
 
-00:05:56.726 --> 00:05:59.986
-And for an honest filter, the mean is the number of states.
+00:07:06.817 --> 00:07:10.822
+The NEES compares the error with the covariance P.
 
-00:06:00.726 --> 00:06:02.966
-No metres any more, no seconds.
+00:07:11.547 --> 00:07:13.347
+Its mean is the number of states.
 
-00:06:03.866 --> 00:06:07.166
-The same rule for a boat and for a Moon lander.
+00:07:14.057 --> 00:07:18.257
+Average it over many simulated runs and compare it with the limits of
 
-00:06:09.187 --> 00:06:10.087
-Now let's use it.
+00:07:18.197 --> 00:07:19.537
+the chi-square distribution.
 
-00:06:10.607 --> 00:06:14.183
-Here's one flight with an honest filter.
+00:07:20.137 --> 00:07:21.497
+It needs the true state.
 
-00:06:14.987 --> 00:06:17.767
-The state has two numbers, so we expect two.
+00:07:23.600 --> 00:07:28.065
+The second test value uses the innovation instead of the estimation error.
 
-00:06:18.327 --> 00:06:21.704
-And we get two, then zero point seven, then one point four.
+00:07:28.665 --> 00:07:34.565
+The normalised innovation squared, abbreviated NIS, is the transposed innovation,
 
-00:06:22.479 --> 00:06:24.499
-And near the end, there's even a seven.
+00:07:34.925 --> 00:07:38.705
+times the inverse of its covariance S, times the innovation.
 
-00:06:25.272 --> 00:06:26.952
-Is seven a bad value?
+00:07:39.305 --> 00:07:41.865
+All these quantities are available in the filter.
 
-00:06:28.080 --> 00:06:29.720
-Would you stop the mission?
+00:07:42.500 --> 00:07:44.460
+The true state isn't necessary.
 
-00:06:32.702 --> 00:06:33.822
-Let's see what's normal.
+00:07:45.100 --> 00:07:49.295
+For a consistent filter, the NIS also has a chi-square distribution.
 
-00:06:34.550 --> 00:06:37.370
-Here are five thousand errors of an honest filter.
+00:07:49.895 --> 00:07:52.915
+The number of degrees of freedom is the number of measured values,
 
-00:06:38.149 --> 00:06:40.269
-Most of them are small, below two.
+00:07:53.035 --> 00:07:54.155
+not the number of states.
 
-00:06:41.121 --> 00:06:42.361
-But there's a long tail.
+00:07:54.835 --> 00:07:58.735
+For our range finder it is one, so the average has to be close to one.
 
-00:06:43.020 --> 00:06:48.000
-This shape has a name, chi square, and the number of states is its number
+00:07:59.382 --> 00:08:01.362
+In flight there is only one run.
 
-00:06:48.020 --> 00:06:49.200
-of degrees of freedom.
+00:08:01.962 --> 00:08:05.522
+The average over many runs is replaced by the average over time.
 
-00:06:49.787 --> 00:06:54.047
-For two states, five percent of the values lie above six.
+00:08:06.242 --> 00:08:09.962
+This is permitted because the innovations of a consistent filter are
 
-00:06:54.709 --> 00:06:57.469
-So in fifty steps, two or three of them are that large.
+00:08:10.042 --> 00:08:11.182
+independent of each other.
 
-00:06:58.307 --> 00:07:00.167
-A seven is no reason to worry.
+00:08:12.047 --> 00:08:16.087
+For one approach with sixty measurements, the limits for ninety-five percent are
 
-00:07:00.913 --> 00:07:05.033
-One flight tells you almost nothing, just like one day of weather.
+00:08:16.167 --> 00:08:18.587
+zero point six eight and one point three nine.
 
-00:07:05.693 --> 00:07:07.933
-So we fly a hundred times.
+00:08:19.200 --> 00:08:22.800
+The average says nothing about the order of the innovations.
 
-00:07:08.803 --> 00:07:10.983
-That's called a Monte Carlo test.
+00:08:23.410 --> 00:08:26.430
+The second test is therefore their correlation in time.
 
-00:07:11.813 --> 00:07:15.833
-Same mission, but each time with new noise and a new error at the start.
+00:08:27.040 --> 00:08:30.040
+We calculate the correlation between neighbouring innovations.
 
-00:07:16.552 --> 00:07:20.972
-And then, at each moment, we take the average over all hundred flights.
+00:08:30.675 --> 00:08:35.735
+For sixty values and a correct filter, it should be between minus and plus zero
 
-00:07:21.593 --> 00:07:23.153
-Look at what the average does.
+00:08:35.755 --> 00:08:39.595
+point two five with a probability of ninety-five percent.
 
-00:07:23.738 --> 00:07:24.671
-The peaks are gone.
+00:08:40.167 --> 00:08:43.447
+The same quantity protects the filter against outliers.
 
-00:07:25.348 --> 00:07:28.408
-It stays close to two, but not exactly.
+00:08:44.117 --> 00:08:49.017
+Before each update, the NIS of the new measurement is compared with a threshold,
 
-00:07:29.154 --> 00:07:32.507
-It still wobbles a bit, because a hundred is not infinite.
+00:08:49.517 --> 00:08:52.077
+and a measurement above the threshold is rejected.
 
-00:07:33.083 --> 00:07:34.443
-How much may it wobble?
+00:08:52.662 --> 00:08:56.142
+This function is called measurement editing or gating.
 
-00:07:35.345 --> 00:07:38.205
-When would you say, no, that's not chance any more?
+00:08:56.902 --> 00:09:01.322
+A threshold of nine for one measured value corresponds to three standard deviations.
 
-00:07:41.333 --> 00:07:42.913
-We need a band.
+00:09:02.068 --> 00:09:06.568
+NASA recommends that every type of measurement has a setting that can be
 
-00:07:43.353 --> 00:07:45.434
-You know how a single value is spread.
+00:09:06.568 --> 00:09:07.648
+changed by command.
 
-00:07:45.943 --> 00:07:49.296
-So you can compute how the average of a hundred is spread.
+00:09:08.208 --> 00:09:09.468
+Accept uses the test.
 
-00:07:49.808 --> 00:07:55.156
-For two states, ninety five percent of the averages lie between one point six three
+00:09:09.928 --> 00:09:14.748
+Inhibit rejects the measurements in any case, for example after the failure
 
-00:07:55.496 --> 00:07:56.776
-and two point four one.
+00:09:14.768 --> 00:09:15.388
+of a sensor.
 
-00:07:57.427 --> 00:08:01.127
-You compute this band yourself in the lesson, with one function.
+00:09:16.058 --> 00:09:18.598
+Force uses them regardless of the test.
 
-00:08:01.847 --> 00:08:03.730
-The only thing that you have to think about is,
+00:09:19.173 --> 00:09:22.473
+We will see in section six why the third setting is necessary.
 
-00:08:04.010 --> 00:08:06.370
-how many squares are added up in total?
+00:09:23.100 --> 00:09:26.025
+The NIS has one important limitation.
 
-00:08:07.337 --> 00:08:09.435
-Then you divide by the number of flights.
+00:09:26.690 --> 00:09:29.510
+It only contains errors that are visible in the measurements.
 
-00:08:10.067 --> 00:08:13.227
-And here's our honest filter with its band.
+00:09:30.180 --> 00:09:32.520
+If the range finder has a constant offset,
 
-00:08:13.977 --> 00:08:16.357
-It's inside nearly all the time.
+00:09:32.720 --> 00:09:35.480
+the filter estimates a distance with the same offset.
 
-00:08:17.117 --> 00:08:19.617
-In fifty one steps, it's outside twice.
+00:09:35.885 --> 00:09:40.325
+The predicted and the measured values agree again, and the innovations are normal.
 
-00:08:20.337 --> 00:08:20.913
-That's fine.
+00:09:40.925 --> 00:09:43.145
+We calculate this case in the next section.
 
-00:08:21.462 --> 00:08:23.002
-Five percent may be outside.
+00:09:44.217 --> 00:09:47.782
+The NIS compares the innovation with its covariance S.
 
-00:08:23.412 --> 00:08:24.612
-That's what the band means.
+00:09:48.592 --> 00:09:50.932
+Its mean is the number of measured values.
 
-00:08:25.260 --> 00:08:29.100
-If you make more flights, the band gets tighter, and you see smaller mistakes.
+00:09:51.877 --> 00:09:56.357
+It is available in flight, and together with the correlation of the innovations it
 
-00:08:29.900 --> 00:08:33.120
-So with ten flights, you only find a filter that's terribly wrong.
+00:09:56.337 --> 00:09:58.457
+monitors the filter during operation.
 
-00:08:33.800 --> 00:08:36.256
-With a thousand, you find one that's a bit wrong.
+00:10:00.500 --> 00:10:03.510
+We now change the parameters of the filter on purpose and leave
 
-00:08:37.090 --> 00:08:38.310
-One flight is weather.
+00:10:03.450 --> 00:10:05.210
+the simulated reality unchanged.
 
-00:08:39.210 --> 00:08:40.810
-A hundred flights are climate.
+00:10:05.835 --> 00:10:08.895
+Each case is simulated with two hundred runs.
 
-00:08:42.357 --> 00:08:46.197
-Average over the flights, draw the band, and see if you stay inside.
+00:10:09.620 --> 00:10:13.000
+All averages are calculated after the first two hundred seconds,
 
-00:08:48.220 --> 00:08:49.420
-Now we do something mean.
+00:10:13.320 --> 00:10:16.280
+when the effect of the initial covariance has disappeared.
 
-00:08:49.960 --> 00:08:52.164
-We take the same boat, and the same wind.
+00:10:17.220 --> 00:10:23.100
+The reference is the correct filter with a NEES of two and a NIS of one.
 
-00:08:52.830 --> 00:08:57.090
-But we tell the filter that the wind is four times weaker than it really is.
+00:10:23.700 --> 00:10:26.660
+First, the filter assumes a process noise that is too small.
 
-00:08:57.855 --> 00:08:59.055
-All the rest is right.
+00:10:27.280 --> 00:10:31.620
+The assumed standard deviation of the velocity change is one instead of five
 
-00:08:59.803 --> 00:09:00.643
-What will happen?
+00:10:31.560 --> 00:10:32.700
+millimetres per second.
 
-00:09:01.473 --> 00:09:03.405
-Does the average go up, or down?
+00:10:33.280 --> 00:10:36.220
+The average NEES rises to twenty-five.
 
-00:09:06.493 --> 00:09:09.153
-It goes up, to about four and a half.
+00:10:36.610 --> 00:10:40.870
+The filter is overconfident, which the literature also calls optimistic.
 
-00:09:09.963 --> 00:09:12.023
-Far above the band.
+00:10:41.510 --> 00:10:44.550
+Its covariance is too small compared with the real errors.
 
-00:09:12.593 --> 00:09:17.093
-The filter thinks, there's hardly any wind, so I know well where I am.
+00:10:45.200 --> 00:10:49.580
+The calculated standard deviation of the distance is zero point three six metres,
 
-00:09:17.803 --> 00:09:18.803
-P is too small.
+00:10:50.080 --> 00:10:53.020
+and the real error is zero point eight five metres.
 
-00:09:19.683 --> 00:09:22.702
-And if you divide by something that's too small, you get too much.
+00:10:53.690 --> 00:10:58.450
+The filter with the correct process noise reaches zero point five two metres.
 
-00:09:23.406 --> 00:09:25.526
-This filter is overconfident.
+00:10:59.125 --> 00:11:01.445
+The wrong parameter has therefore two effects.
 
-00:09:26.218 --> 00:09:32.098
-Some people say optimistic, and N A S A has a nice word for it, filter smugness.
+00:11:02.070 --> 00:11:06.850
+The estimate is less accurate, and the filter reports a better accuracy than before.
 
-00:09:32.858 --> 00:09:36.798
-It happens when the filter doesn't know about something that disturbs it.
+00:11:07.600 --> 00:11:11.210
+In the opposite case, the assumed process noise is five times too large.
 
-00:09:37.326 --> 00:09:38.846
-And now the other way.
+00:11:11.855 --> 00:11:15.055
+The average NEES falls to one point zero.
 
-00:09:39.696 --> 00:09:42.018
-We tell it that the wind is four times stronger.
+00:11:15.685 --> 00:11:18.485
+The filter is underconfident or pessimistic.
 
-00:09:42.786 --> 00:09:46.506
-The average falls to one point three, and that's below the band.
+00:11:19.080 --> 00:11:23.880
+The error of the velocity increases from thirteen to twenty-two millimetres per
 
-00:09:47.196 --> 00:09:50.036
-The errors are smaller than the filter believes.
+00:11:23.860 --> 00:11:27.870
+second, because the filter follows the noise of every measurement.
 
-00:09:50.766 --> 00:09:51.719
-It's too scared.
+00:11:28.425 --> 00:11:30.925
+The calculated standard deviation is forty-three.
 
-00:09:52.266 --> 00:09:53.206
-Is that a problem?
+00:11:31.600 --> 00:11:35.185
+The innovations show the same faults with a smaller effect.
 
-00:09:54.052 --> 00:09:55.312
-It's safer than the other one.
+00:11:35.605 --> 00:11:40.005
+With too little process noise, the average NIS is one point seven,
 
-00:09:55.963 --> 00:09:56.792
-But it isn't free.
+00:11:40.245 --> 00:11:43.985
+and neighbouring innovations have a correlation of plus zero point three.
 
-00:09:57.475 --> 00:10:02.472
-This filter doesn't trust its own model, so it runs after each noisy measurement.
+00:11:44.700 --> 00:11:49.140
+The filter corrects too slowly, so the same error appears again in
 
-00:10:03.010 --> 00:10:05.251
-The estimate shakes more than it has to.
+00:11:49.060 --> 00:11:50.220
+the next innovation.
 
-00:10:05.900 --> 00:10:07.749
-And you keep more distance than you need.
+00:11:50.805 --> 00:11:53.925
+With too much process noise, the correlation is negative.
 
-00:10:08.490 --> 00:10:11.750
-If you had to choose, which side is more dangerous?
+00:11:54.647 --> 00:11:57.347
+A wrong measurement noise has a different signature.
 
-00:10:14.860 --> 00:10:16.540
-The one above the band.
+00:11:58.032 --> 00:12:02.132
+If the assumed standard deviation of the range finder is half the real one,
 
-00:10:17.220 --> 00:10:20.067
-It says, all is well, and it isn't.
+00:12:02.292 --> 00:12:06.732
+the NIS rises to three point seven, but the correlation remains small.
 
-00:10:20.695 --> 00:10:21.707
-And there's more to it.
+00:12:07.327 --> 00:12:11.607
+If it is twice the real one, the NIS falls to zero point three.
 
-00:10:22.515 --> 00:10:26.495
-An overconfident filter can get worse and worse, all by itself.
+00:12:12.342 --> 00:12:15.302
+The two test values together help to separate Q and R.
 
-00:10:27.100 --> 00:10:28.280
-We'll see that in a moment.
+00:12:16.067 --> 00:12:20.427
+The last case is the range finder with a constant offset of three metres.
 
-00:10:28.853 --> 00:10:30.013
-So this is how you tune.
+00:12:21.027 --> 00:12:26.047
+The average NEES is fifty-nine, and the calculated standard deviation is
 
-00:10:30.553 --> 00:10:33.484
-You don't turn a knob until the curve looks nice.
+00:12:26.027 --> 00:12:26.987
+still half a metre.
 
-00:10:34.053 --> 00:10:37.864
-You run the hundred flights, and you look at where the average is.
+00:12:27.482 --> 00:12:31.382
+But the NIS is one point zero, and the innovations are white.
 
-00:10:38.715 --> 00:10:41.915
-Above the band, the filter has to become more careful.
+00:12:31.922 --> 00:12:34.682
+No test with the innovations can detect this fault.
 
-00:10:42.455 --> 00:10:44.575
-Below, it may trust itself more.
+00:12:35.222 --> 00:12:37.782
+It needs an independent sensor or a calibration.
 
-00:10:45.408 --> 00:10:46.714
-And then you try again.
+00:12:38.480 --> 00:12:42.960
+A single flight has much less statistical power than two hundred simulated runs.
 
-00:10:47.843 --> 00:10:49.463
-Above the band, too sure.
+00:12:43.620 --> 00:12:47.340
+With sixty measurements, the two innovation tests detect the process noise that is
 
-00:10:50.154 --> 00:10:51.834
-Below the band, too scared.
+00:12:47.380 --> 00:12:50.160
+five times too small in only six of ten flights.
 
-00:10:52.616 --> 00:10:54.215
-Inside, it's honest.
+00:12:50.820 --> 00:12:55.080
+In-flight monitoring therefore supplements the simulation and doesn't replace it.
 
-00:10:56.220 --> 00:10:57.180
-There's a catch.
+00:12:56.202 --> 00:12:59.262
+A value above the limits means that the filter is overconfident,
 
-00:10:58.410 --> 00:11:00.909
-For the error, you need the truth.
+00:12:59.262 --> 00:13:02.382
+a value below the limits that it is pessimistic.
 
-00:11:01.590 --> 00:11:04.530
-In a simulation, you have it, because you made it up.
+00:13:03.012 --> 00:13:06.852
+The correlation of the innovations helps to separate the process noise
 
-00:11:05.389 --> 00:11:06.349
-But in orbit?
+00:13:06.912 --> 00:13:08.052
+from the measurement noise.
 
-00:11:07.210 --> 00:11:10.168
-If you knew the truth, you wouldn't need a filter.
+00:13:08.762 --> 00:13:11.942
+Constant sensor offsets remain invisible in the innovations.
 
-00:11:11.030 --> 00:11:12.790
-So what can you still see in flight?
+00:13:14.000 --> 00:13:18.160
+Tuning means that the parameters of the filter are adjusted until it
 
-00:11:13.610 --> 00:11:16.839
-What do you have on board that tells you something about your errors?
+00:13:18.140 --> 00:13:19.660
+reaches the required performance.
 
-00:11:19.953 --> 00:11:20.773
-The surprises.
+00:13:20.365 --> 00:13:24.805
+It is necessary because the noise of real systems isn't exactly known
 
-00:11:21.378 --> 00:11:23.153
-You remember them from lecture two.
+00:13:24.965 --> 00:13:26.465
+and isn't exactly white.
 
-00:11:23.938 --> 00:11:26.553
-The measurement, minus what you had expected.
+00:13:27.005 --> 00:13:31.945
+Without a procedure, it becomes a search with many parameters and no clear end.
 
-00:11:27.090 --> 00:11:31.270
-And the filter also tells you how large they may be, with the matrix S.
+00:13:32.665 --> 00:13:34.885
+We describe a sequence in four steps.
 
-00:11:32.108 --> 00:11:34.388
-So we take the same ruler again.
+00:13:35.533 --> 00:13:37.813
+Step one is the measurement noise R.
 
-00:11:35.345 --> 00:11:38.885
-The surprise, times S inverse, times the surprise.
+00:13:38.733 --> 00:13:42.653
+It is a property of the sensor and can be measured in the laboratory,
 
-00:11:39.307 --> 00:11:43.267
-This is the normalized innovation squared, N I S, or nis.
+00:13:43.053 --> 00:13:44.633
+independently of the filter.
 
-00:11:43.977 --> 00:11:47.994
-And for an honest filter, its mean is the number of measurements.
+00:13:45.358 --> 00:13:46.658
+It is then held fixed.
 
-00:11:48.767 --> 00:11:52.307
-For our radar, that's one number at a time.
+00:13:47.373 --> 00:13:51.173
+Laboratory data have limits, because the conditions in space are different.
 
-00:11:53.027 --> 00:11:54.477
-So the mean should be one.
+00:13:51.698 --> 00:13:55.858
+For example, the offset of an inertial sensor changes with its temperature.
 
-00:11:55.053 --> 00:11:57.693
-But we can't fly a hundred times.
+00:13:56.558 --> 00:13:59.378
+Step two is a first value for the process noise Q.
 
-00:11:58.190 --> 00:11:59.553
-We have this one flight.
+00:14:00.133 --> 00:14:05.133
+It is derived from the physics, for example from the expected disturbance torques or
 
-00:12:00.090 --> 00:12:02.103
-So we average over time instead.
+00:14:05.113 --> 00:14:08.953
+the drift of a gyro, and converted with the method of the previous lecture.
 
-00:12:03.000 --> 00:12:08.124
-In a long flight, there are thousands of surprises, and each one is a small test.
+00:14:09.598 --> 00:14:13.018
+The process noise also has to compensate for errors of the model,
 
-00:12:08.700 --> 00:12:11.320
-Let's look at our three filters.
+00:14:13.598 --> 00:14:15.678
+so it is usually larger than the physical noise.
 
-00:12:12.040 --> 00:12:14.241
-The honest one gets almost exactly one.
+00:14:16.277 --> 00:14:18.677
+Step three is the Monte Carlo simulation.
 
-00:12:15.257 --> 00:12:17.417
-The one that's too sure, one point four.
+00:14:19.272 --> 00:14:24.372
+The process noise is adjusted until the average NEES and the average NIS
 
-00:12:18.060 --> 00:12:20.840
-And the one that's too scared, zero point eight.
+00:14:24.792 --> 00:14:25.812
+are within their limits.
 
-00:12:21.540 --> 00:12:25.207
-The differences are smaller than before, but you can see them.
+00:14:26.457 --> 00:14:29.797
+The simulation should contain effects that the filter doesn't model,
 
-00:12:25.943 --> 00:12:26.803
-Why are they smaller?
+00:14:30.317 --> 00:14:33.477
+for example offsets, delays and nonlinear dynamics.
 
-00:12:27.903 --> 00:12:29.935
-The filter is just as wrong as before.
+00:14:34.237 --> 00:14:39.137
+If simulation and filter use identical models, the test only verifies the code.
 
-00:12:33.267 --> 00:12:35.007
-Because S has two parts.
+00:14:39.710 --> 00:14:43.590
+Step four uses real data from tests or from the flight.
 
-00:12:35.817 --> 00:12:38.817
-The uncertainty of the filter, and the noise of the radar.
+00:14:44.200 --> 00:14:48.840
+The NIS and the correlation of the innovations are calculated from recorded
 
-00:12:39.607 --> 00:12:41.785
-And the radar noise was right all the time.
+00:14:48.800 --> 00:14:51.000
+measurements, without any truth.
 
-00:12:42.417 --> 00:12:45.477
-It covers up a part of the mistake.
+00:14:51.630 --> 00:14:56.370
+If they differ from the simulation, the sensor model or the dynamics is wrong.
 
-00:12:46.173 --> 00:12:51.193
-So this test is a bit weaker, but you can do it in flight, and that's worth a lot.
+00:14:57.230 --> 00:15:00.490
+The covariance shouldn't be scaled until the cause is known.
 
-00:12:51.767 --> 00:12:53.387
-And there's a second test.
+00:15:01.110 --> 00:15:05.990
+Manual tuning needs many simulations if the filter has several noise parameters.
 
-00:12:53.918 --> 00:12:59.158
-You know that the surprises should sound like rain, and not like a melody.
+00:15:06.690 --> 00:15:10.630
+Automatic methods use an optimiser that searches for the parameters with
 
-00:12:59.874 --> 00:13:02.974
-So compare each surprise with the one before.
+00:15:10.590 --> 00:15:11.770
+the best consistency.
 
-00:13:03.677 --> 00:13:06.657
-In an honest filter, they have nothing to do with each other.
+00:15:12.420 --> 00:15:16.400
+The papers behind this lecture use Bayesian optimisation for this purpose.
 
-00:13:07.420 --> 00:13:09.920
-You multiply the neighbours, and take the average.
+00:15:17.075 --> 00:15:18.735
+The objective remains the same.
 
-00:13:10.710 --> 00:13:13.230
-For the honest filter, that's almost zero.
+00:15:19.255 --> 00:15:21.175
+Only the search is automated.
 
-00:13:13.970 --> 00:13:18.505
-If the filter thinks that the wind is ten times weaker, it's about one half.
+00:15:21.753 --> 00:15:25.193
+It is often not sufficient to look at the average over all states.
 
-00:13:19.085 --> 00:13:23.105
-So if one surprise is positive, the next one is probably positive too.
+00:15:26.018 --> 00:15:30.398
+A filter can be overconfident in the velocity and pessimistic in the distance,
 
-00:13:23.891 --> 00:13:26.845
-The filter is running behind, and it doesn't catch up.
+00:15:30.798 --> 00:15:32.838
+and both effects cancel in the sum.
 
-00:13:27.300 --> 00:13:29.380
-The same ruler has another job on board.
+00:15:33.638 --> 00:15:38.718
+In a review, the NEES should therefore also be given for groups of states,
 
-00:13:30.080 --> 00:13:32.560
-Sometimes a sensor gives you complete nonsense.
+00:15:39.078 --> 00:15:42.538
+for example position, velocity and sensor offsets.
 
-00:13:33.411 --> 00:13:37.931
-If the squared surprise is far too large, the filter throws this measurement away.
+00:15:43.650 --> 00:15:47.215
+Determine R from sensor data and a first Q from the physics.
 
-00:13:38.610 --> 00:13:39.901
-This is called editing.
+00:15:47.875 --> 00:15:51.855
+Adjust Q with Monte Carlo simulations that contain realistic model errors,
 
-00:13:40.730 --> 00:13:42.390
-Now put these two things together.
+00:15:52.215 --> 00:15:54.695
+and confirm the result with recorded measurements.
 
-00:13:43.090 --> 00:13:45.110
-The filter is much too sure of itself.
+00:15:55.240 --> 00:15:56.920
+Document the reason for every value.
 
-00:13:45.780 --> 00:13:48.520
-And it throws away all that surprises it too much.
+00:15:59.000 --> 00:16:02.600
+Divergence means that the real error grows while the calculated
 
-00:13:49.250 --> 00:13:49.827
-What happens?
+00:16:02.560 --> 00:16:04.200
+covariance stays small.
 
-00:13:53.000 --> 00:13:54.880
-It throws away the good measurements.
+00:16:04.790 --> 00:16:06.610
+The mechanism is a feedback.
 
-00:13:55.670 --> 00:13:57.362
-Exactly the ones that could help.
+00:16:07.370 --> 00:16:10.090
+A small covariance leads to a small gain.
 
-00:13:58.030 --> 00:14:02.470
-And then it only predicts, with its eyes closed, and it's still sure.
+00:16:10.560 --> 00:16:14.380
+With a small gain, the filter gives little weight to new measurements,
 
-00:14:03.420 --> 00:14:07.528
-So before you switch on such a guard, make sure that the filter is honest.
+00:16:14.280 --> 00:16:17.690
+so an error of the model isn't corrected any more.
 
-00:14:08.470 --> 00:14:10.790
-With the truth, you test the errors.
+00:16:18.433 --> 00:16:22.438
+This problem was known when the navigation of the Space Shuttle was developed.
 
-00:14:11.540 --> 00:14:14.435
-Without the truth, you test the surprises.
+00:16:23.108 --> 00:16:26.468
+Large initial errors were combined with very precise measurements,
 
-00:14:15.180 --> 00:14:18.393
-They must have the right size, and they mustn't have a memory.
+00:16:26.508 --> 00:16:28.448
+and the measurement equations were nonlinear.
 
-00:14:20.420 --> 00:14:23.500
-Let's go back to the Shuttle, and watch a filter get lost.
+00:16:29.103 --> 00:16:31.983
+The covariance decreased faster than the real error,
 
-00:14:23.939 --> 00:14:27.400
-Here's our boat again, and the filter thinks that there's almost no wind.
+00:16:32.383 --> 00:16:37.063
+and the filter began to ignore new measurements although the residuals were large.
 
-00:14:28.239 --> 00:14:30.999
-A thousand times less than there really is.
+00:16:37.767 --> 00:16:40.122
+The solution was called underweighting.
 
-00:14:31.587 --> 00:14:33.167
-In the beginning, all is well.
+00:16:40.622 --> 00:16:43.922
+The measurements get less weight than the optimal gain would give them,
 
-00:14:33.697 --> 00:14:34.766
-The errors are small.
+00:16:44.282 --> 00:16:46.442
+so the covariance decreases more slowly.
 
-00:14:35.364 --> 00:14:37.564
-And with each measurement, P gets smaller.
+00:16:46.982 --> 00:16:49.822
+The method isn't derived from an optimality criterion,
 
-00:14:38.107 --> 00:14:39.026
-That's what it's made for.
+00:16:50.102 --> 00:16:54.622
+but it was used successfully on the Space Shuttle and on the first test flight of
 
-00:14:39.728 --> 00:14:41.468
-More data, more certainty.
+00:16:54.562 --> 00:16:55.822
+the Orion spacecraft.
 
-00:14:42.100 --> 00:14:43.820
-But P isn't only a report.
+00:16:56.453 --> 00:16:59.433
+Our example shows a similar effect with a manoeuvre.
 
-00:14:44.360 --> 00:14:45.422
-It also makes the gain.
+00:17:00.213 --> 00:17:05.033
+After five minutes, a thruster changes the velocity by zero point three metres per
 
-00:14:45.940 --> 00:14:48.023
-If P gets small, the gain gets small.
+00:17:04.993 --> 00:17:07.653
+second, and the filter isn't informed.
 
-00:14:48.515 --> 00:14:51.295
-And then the filter listens a bit less to the next measurement.
+00:17:08.243 --> 00:17:12.263
+Without gating, the error of the distance rises to five metres,
 
-00:14:51.970 --> 00:14:54.710
-It trusts its old estimate more and more.
+00:17:12.643 --> 00:17:15.483
+and the following measurements correct it within a few minutes.
 
-00:14:55.420 --> 00:14:57.620
-And now the wind slowly pushes the boat away.
+00:17:16.133 --> 00:17:18.598
+With gating, the result is completely different.
 
-00:14:58.380 --> 00:15:00.491
-The radar says so, again and again.
+00:17:19.458 --> 00:17:23.458
+The NIS of the measurements after the manoeuvre is far above the threshold of nine.
 
-00:15:01.430 --> 00:15:02.298
-The surprises grow.
+00:17:24.298 --> 00:17:27.198
+The filter rejects twenty-eight of the remaining thirty measurements,
 
-00:15:03.350 --> 00:15:05.557
-And the filter says, that must be noise.
+00:17:27.698 --> 00:17:28.958
+although all of them are correct.
 
-00:15:06.220 --> 00:15:07.000
-Look at the picture.
+00:17:29.603 --> 00:17:32.343
+At the end the error is eighty-three metres,
 
-00:15:07.720 --> 00:15:12.800
-The grey band is what the filter promises, plus and minus seventy centimetres.
+00:17:32.683 --> 00:17:36.123
+and the calculated standard deviation is less than six metres.
 
-00:15:13.572 --> 00:15:15.492
-And the red line is the real error.
+00:17:36.767 --> 00:17:38.687
+Several measures prevent this failure.
 
-00:15:16.284 --> 00:15:18.224
-It goes up to more than eleven metres.
+00:17:39.417 --> 00:17:42.237
+Known manoeuvres are given to the filter as an input,
 
-00:15:18.937 --> 00:15:20.097
-Would it help to wait?
+00:17:42.497 --> 00:17:45.657
+with additional process noise for the uncertainty of the thrust.
 
-00:15:21.117 --> 00:15:23.049
-Would more measurements bring the filter back?
+00:17:46.237 --> 00:17:49.777
+The software counts consecutive rejections and raises an alarm.
 
-00:15:26.167 --> 00:15:26.347
-No.
+00:17:50.437 --> 00:17:54.597
+And the operators can force the use of measurements or initialise the filter again.
 
-00:15:27.109 --> 00:15:32.029
-Each new measurement makes P a bit smaller, so it's getting even more deaf.
+00:17:55.242 --> 00:17:58.122
+NASA recommends to plan these functions from the beginning.
 
-00:15:32.607 --> 00:15:34.969
-The more it sees, the less it listens.
+00:17:59.283 --> 00:18:02.063
+A covariance that is too small leads to a small gain,
 
-00:15:35.908 --> 00:15:37.568
-This is called divergence.
+00:18:02.423 --> 00:18:04.683
+to rejected measurements and to divergence.
 
-00:15:38.167 --> 00:15:40.327
-And now you see what Q is good for.
+00:18:05.303 --> 00:18:08.863
+Provide sufficient process noise, report manoeuvres to the filter,
 
-00:15:41.027 --> 00:15:43.207
-It isn't only there to describe the wind.
+00:18:09.283 --> 00:18:12.923
+count the rejected measurements, and plan a method to restart the filter.
 
-00:15:43.790 --> 00:15:45.287
-It keeps the filter awake.
+00:18:15.033 --> 00:18:17.463
+Tuning can't solve every problem.
 
-00:15:46.144 --> 00:15:48.407
-In each step, it adds a bit of doubt.
+00:18:18.068 --> 00:18:21.028
+Some states can't be determined from the available measurements,
 
-00:15:49.114 --> 00:15:53.827
-So old measurements slowly lose their weight, and new ones always count.
+00:18:21.288 --> 00:18:23.268
+no matter how the filter is adjusted.
 
-00:15:54.609 --> 00:15:56.527
-The book calls this a fading memory.
+00:18:23.958 --> 00:18:28.498
+A linear system is observable if its state can be calculated from the inputs and
 
-00:15:57.207 --> 00:16:00.927
-Take the simplest filter of all, for one number that hardly moves.
+00:18:28.498 --> 00:18:30.178
+outputs over a finite time.
 
-00:16:01.540 --> 00:16:04.407
-Here's how much each old measurement still counts today.
+00:18:30.798 --> 00:18:34.198
+This property depends only on F and H, not on the noise.
 
-00:16:05.437 --> 00:16:10.057
-With a good Q, the last ones count most, and the old ones fade away.
+00:18:34.833 --> 00:18:37.488
+For constant matrices there is a simple test.
 
-00:16:10.650 --> 00:16:13.471
-With almost no Q, all of them count the same.
+00:18:38.108 --> 00:18:42.888
+The rows of H, H F, H F squared and so on, up to the power n minus one,
 
-00:16:14.131 --> 00:16:17.891
-Even the one from an hour ago, when the boat was somewhere else.
+00:18:43.268 --> 00:18:45.368
+are combined in the observability matrix.
 
-00:16:18.600 --> 00:16:19.300
-And the Shuttle?
+00:18:46.013 --> 00:18:50.393
+Each block describes what one of the following measurements says about the
 
-00:16:20.490 --> 00:16:22.350
-There, the reason was a bit different.
+00:18:50.353 --> 00:18:51.653
+state at the beginning.
 
-00:16:23.000 --> 00:16:27.038
-The measurements weren't linear, and the filter treated them as if they were.
+00:18:52.503 --> 00:18:56.563
+The system is observable if this matrix has the full rank n.
 
-00:16:27.999 --> 00:16:31.679
-The cure was to take the first good measurements a bit less seriously.
+00:18:57.233 --> 00:19:01.733
+If the rank is smaller, there are directions in the state space that produce no
 
-00:16:32.272 --> 00:16:33.419
-That slows P down.
+00:19:01.813 --> 00:19:02.853
+output at all.
 
-00:16:33.952 --> 00:16:38.497
-It's called underweighting, and it flew on the Shuttle, and later on Orion.
+00:19:03.493 --> 00:19:05.433
+They form the null space of the matrix.
 
-00:16:39.317 --> 00:16:40.817
-A small P is a promise.
+00:19:06.113 --> 00:19:10.373
+Two states that differ only in such a direction give exactly the same measurements.
 
-00:16:41.397 --> 00:16:44.920
-If it's wrong, the filter stops listening, and then it gets lost.
+00:19:11.253 --> 00:19:14.813
+Better accuracy or more measurements of the same kind don't change this.
 
-00:16:45.417 --> 00:16:47.795
-And the worst thing is that it never tells you.
+00:19:15.557 --> 00:19:19.657
+A well known example from attitude determination is a single reference vector,
 
-00:16:49.840 --> 00:16:53.920
-There's another way to go wrong, and no Q in the world can help you there.
+00:19:20.117 --> 00:19:22.357
+such as the direction to the Sun.
 
-00:16:54.725 --> 00:16:58.045
-Sometimes, your sensors just can't see what you want to know.
+00:19:23.052 --> 00:19:25.632
+It determines two of the three angles.
 
-00:16:58.873 --> 00:17:01.373
-Take a pencil, and point it straight at your eye.
+00:19:26.482 --> 00:19:29.842
+A rotation about this direction leaves the measurement unchanged,
 
-00:17:02.242 --> 00:17:04.722
-Now somebody rolls it between two fingers.
+00:19:30.302 --> 00:19:32.742
+so it isn't observable at this moment.
 
-00:17:05.473 --> 00:17:07.373
-The tip stays where it is.
+00:19:33.222 --> 00:19:37.382
+The information matrix has an eigenvalue of zero in this direction.
 
-00:17:08.143 --> 00:17:12.693
-If you only see where the pencil points, you'll never notice that it's rolling.
+00:19:38.052 --> 00:19:41.352
+A second vector in a different direction makes the attitude observable.
 
-00:17:13.343 --> 00:17:14.773
-No matter how good your eyes are.
+00:19:42.012 --> 00:19:44.532
+The separation between the two vectors is important.
 
-00:17:15.620 --> 00:17:19.740
-A satellite with one sun sensor has exactly this problem.
+00:19:45.137 --> 00:19:49.397
+If they are five degrees apart, the uncertainty in the weakest direction is sixteen
 
-00:17:20.390 --> 00:17:23.310
-It measures one direction, the direction to the Sun.
+00:19:49.397 --> 00:19:51.357
+times larger than for ninety degrees.
 
-00:17:24.000 --> 00:17:26.522
-You turn the satellite about this direction,
+00:19:51.972 --> 00:19:55.112
+The rank test gives the same positive answer in both cases,
 
-00:17:26.902 --> 00:17:28.722
-and the measurement doesn't change at all.
+00:19:55.412 --> 00:19:57.432
+although the difference is large in practice.
 
-00:17:29.462 --> 00:17:31.702
-So one of the three angles is invisible.
+00:19:58.067 --> 00:20:02.942
+For this reason, the singular values of the observability matrix are more useful
 
-00:17:32.373 --> 00:17:34.133
-Do you remember the information matrix?
+00:20:03.082 --> 00:20:03.842
+than its rank.
 
-00:17:35.013 --> 00:17:37.982
-For one direction, two of its three numbers are good.
+00:20:04.362 --> 00:20:09.162
+The states should be scaled first, otherwise the result depends on the units.
 
-00:17:38.623 --> 00:17:40.203
-And the third one is zero.
+00:20:09.822 --> 00:20:13.162
+A very small singular value marks a direction that is formally
 
-00:17:40.902 --> 00:17:43.242
-Zero information about the turn around the Sun line.
+00:20:13.142 --> 00:20:15.102
+observable but practically unknown.
 
-00:17:43.982 --> 00:17:48.442
-And if you measure it a thousand times, a thousand times zero is still zero.
+00:20:15.622 --> 00:20:19.982
+The covariance from a simulation gives the same information in physical units.
 
-00:17:49.323 --> 00:17:50.543
-What does this do to P?
+00:20:20.633 --> 00:20:22.993
+Observability can change during a mission.
 
-00:17:51.673 --> 00:17:54.320
-Two directions get better with each measurement.
+00:20:23.493 --> 00:20:27.873
+It depends on the geometry of the sensors, on eclipses and on manoeuvres,
 
-00:17:54.973 --> 00:17:55.806
-And the third one?
+00:20:28.093 --> 00:20:30.733
+so it must be checked along the complete orbit.
 
-00:17:58.893 --> 00:18:00.813
-It stays as it was in the beginning.
+00:20:31.193 --> 00:20:36.433
+For attitude filters, a gyro and the motion of the satellite connect measurements
 
-00:18:01.386 --> 00:18:02.293
-That's the best case.
+00:20:36.413 --> 00:20:40.373
+from different times, and this can replace a second sensor.
 
-00:18:02.866 --> 00:18:07.455
-And if there's some Q in this direction, it even grows, further and further.
+00:20:41.088 --> 00:20:44.468
+There are three solutions for an unobservable state.
 
-00:18:08.076 --> 00:18:09.215
-The ellipse becomes a cigar.
+00:20:45.308 --> 00:20:47.308
+Add a measurement that contains it.
 
-00:18:10.306 --> 00:18:13.026
-A good filter shows you honestly that it's blind there.
+00:20:47.758 --> 00:20:51.318
+Change the motion, so that the measurements depend on it.
 
-00:18:13.836 --> 00:18:17.836
-So look at each direction of P, and not only at one number.
+00:20:51.978 --> 00:20:54.278
+Or treat it as a consider state.
 
-00:18:18.500 --> 00:18:20.740
-In this case, you could see it with a pencil.
+00:20:55.113 --> 00:21:00.213
+The filter then doesn't estimate this state, but its uncertainty is included in the
 
-00:18:21.490 --> 00:18:24.390
-But what if your state has fifteen numbers?
+00:21:00.193 --> 00:21:04.273
+covariance, so the filter doesn't become overconfident.
 
-00:18:25.473 --> 00:18:26.513
-Then you need a test.
+00:21:05.327 --> 00:21:10.087
+Observability is a property of F and H and can't be improved by tuning.
 
-00:18:27.307 --> 00:18:28.107
-Here's the idea.
+00:21:10.687 --> 00:21:13.727
+Check the rank and also the size of the singular values.
 
-00:18:28.767 --> 00:18:30.034
-You don't look only once.
+00:21:14.327 --> 00:21:17.067
+Unobservable states need an additional measurement,
 
-00:18:30.667 --> 00:18:33.749
-You look now, and you see H times the state.
+00:21:17.067 --> 00:21:20.387
+a different motion or the treatment as consider states.
 
-00:18:34.306 --> 00:18:36.886
-One step later, the state has gone through F.
+00:21:22.515 --> 00:21:26.355
+In every step, the prediction increases the covariance and the
 
-00:18:37.507 --> 00:18:39.867
-So you see H times F times the state.
+00:21:26.335 --> 00:21:27.615
+measurement decreases it.
 
-00:18:40.548 --> 00:18:41.728
-Then H, F, F.
+00:21:28.135 --> 00:21:31.295
+For constant matrices, both effects reach a balance.
 
-00:18:42.237 --> 00:18:43.037
-And so on.
+00:21:31.960 --> 00:21:36.540
+The covariance before the update is then the solution of the discrete algebraic
 
-00:18:43.557 --> 00:18:46.912
-Each look can show you something new, because the system has moved.
+00:21:36.800 --> 00:21:39.560
+Riccati equation, and the gain is constant.
 
-00:18:47.487 --> 00:18:51.447
-Write all these rows below each other, as many as you have states.
+00:21:40.045 --> 00:21:43.365
+For the approach, this state is reached after eighteen measurements,
 
-00:18:52.057 --> 00:18:53.949
-This is the observability matrix.
+00:21:43.685 --> 00:21:44.445
+or three minutes.
 
-00:18:54.527 --> 00:18:57.586
-And then you ask, how many of its rows are really different?
+00:21:45.133 --> 00:21:47.433
+The steady state is useful in the design.
 
-00:18:58.391 --> 00:18:59.271
-That's its rank.
+00:21:48.118 --> 00:21:53.058
+It shows the accuracy that can be reached with a sensor before a filter exists.
 
-00:18:59.733 --> 00:19:04.373
-If the rank is equal to the number of states, then you can find each of them,
+00:21:53.763 --> 00:21:58.203
+A small processor can store the constant gain and omit the covariance.
 
-00:19:04.733 --> 00:19:05.853
-if you wait long enough.
+00:21:58.803 --> 00:22:02.203
+This is only valid if the system doesn't change with time,
 
-00:19:06.673 --> 00:19:08.494
-The system is called observable.
+00:22:02.843 --> 00:22:04.523
+and if no measurement is missing.
 
-00:19:09.234 --> 00:19:13.774
-If the rank is smaller, then there's at least one direction that never shows up.
+00:22:05.287 --> 00:22:08.127
+A filter uses only the measurements up to the present.
 
-00:19:14.147 --> 00:19:15.600
-Not now, and not later.
+00:22:08.752 --> 00:22:12.392
+After a test or a flight, the later measurements are also available,
 
-00:19:16.430 --> 00:19:18.770
-And if you have such a direction, what do you do?
+00:22:12.892 --> 00:22:15.432
+and they contain information about the earlier states.
 
-00:19:19.685 --> 00:19:20.505
-More measurements?
+00:22:16.272 --> 00:22:17.892
+A smoother uses all of them.
 
-00:19:21.458 --> 00:19:23.298
-A better sensor of the same kind?
+00:22:18.452 --> 00:22:21.152
+The most common type is the fixed-interval smoother,
 
-00:19:26.320 --> 00:19:27.080
-Neither of them.
+00:22:21.432 --> 00:22:23.852
+which processes a complete recorded interval.
 
-00:19:27.883 --> 00:19:29.020
-You need a different look.
+00:22:24.533 --> 00:22:28.478
+The method of Rauch, Tung and Striebel has two passes.
 
-00:19:29.633 --> 00:19:34.726
-For our satellite, take a second direction, for example the magnetic field,
+00:22:29.188 --> 00:22:31.548
+The forward pass is the normal Kalman filter,
 
-00:19:34.966 --> 00:19:35.546
-or a star.
+00:22:31.988 --> 00:22:36.368
+and it stores the estimates and covariances before and after every update.
 
-00:19:36.336 --> 00:19:40.626
-If it doesn't point along the first one, all three angles are visible.
+00:22:36.923 --> 00:22:39.403
+The backward pass starts at the last estimate.
 
-00:19:41.463 --> 00:19:44.323
-So check the rank before you write the filter.
+00:22:39.873 --> 00:22:43.693
+In each step it corrects the filtered estimate with the difference between the
 
-00:19:45.083 --> 00:19:48.523
-In a direction that you can't see, there's nothing to tune.
+00:22:43.673 --> 00:22:45.933
+smoothed and the predicted next state.
 
-00:19:50.633 --> 00:19:51.873
-Now something pleasant.
+00:22:46.627 --> 00:22:49.947
+The gain of the backward pass contains the covariances of the filter,
 
-00:19:52.403 --> 00:19:58.515
-Let a healthy filter run for a while, with the same F, the same H, the same noise.
+00:22:50.267 --> 00:22:52.127
+and the measurements aren't needed again.
 
-00:19:59.093 --> 00:19:59.905
-Then look at P.
+00:22:52.707 --> 00:22:56.607
+The covariance of the smoother is never larger than the covariance of the filter.
 
-00:20:00.617 --> 00:20:02.245
-At first, it changes quickly.
+00:22:57.257 --> 00:23:01.927
+At the last time step both are equal, because there are no later measurements.
 
-00:20:02.847 --> 00:20:05.367
-And after a while, it doesn't change any more.
+00:23:02.600 --> 00:23:06.875
+For the approach, the standard deviation of the distance decreases from zero point
 
-00:20:06.147 --> 00:20:08.827
-More exactly, the saw teeth all look the same.
+00:23:06.835 --> 00:23:09.475
+five two to zero point two eight metres.
 
-00:20:09.537 --> 00:20:12.577
-In each step, the wind makes you a bit less certain.
+00:23:09.975 --> 00:23:12.335
+The standard deviation of the velocity is halved,
 
-00:20:13.277 --> 00:20:16.037
-And then the measurement makes you a bit more certain.
+00:23:12.555 --> 00:23:15.115
+from thirteen to six millimetres per second.
 
-00:20:16.757 --> 00:20:18.797
-And why does it stop at this height?
+00:23:15.815 --> 00:23:19.235
+The errors of the two hundred simulated runs confirm these values,
 
-00:20:19.850 --> 00:20:22.970
-Why doesn't P go to zero, after thousands of measurements?
+00:23:19.535 --> 00:23:22.135
+and the average NEES of the smoother is two.
 
-00:20:26.020 --> 00:20:28.160
-Because there's a balance.
+00:23:22.827 --> 00:23:26.427
+A smoother can't be used in a control loop, because it needs future measurements.
 
-00:20:28.850 --> 00:20:32.125
-If P is large, a measurement helps a lot, and P falls.
+00:23:26.972 --> 00:23:30.372
+Its applications are the reconstruction of a trajectory on the ground,
 
-00:20:32.696 --> 00:20:36.976
-If P is small, a measurement hardly helps, but the wind still adds the
+00:23:30.552 --> 00:23:33.572
+the calibration of sensors, and the tuning of the filter.
 
-00:20:36.936 --> 00:20:37.876
-same as always.
+00:23:34.167 --> 00:23:37.887
+The smoothed trajectory of a flight is often the best available substitute
 
-00:20:38.450 --> 00:20:39.392
-So P rises.
+00:23:38.007 --> 00:23:38.667
+for the truth.
 
-00:20:40.100 --> 00:20:43.060
-In between, there's one height where the two are equal.
+00:23:39.327 --> 00:23:41.307
+A smoother doesn't correct a wrong model.
 
-00:20:43.860 --> 00:20:45.480
-This is called the steady state.
+00:23:41.842 --> 00:23:45.722
+In our example, the constant offset of three metres is still three
 
-00:20:46.050 --> 00:20:49.008
-And if P doesn't change, the gain doesn't change either.
+00:23:45.722 --> 00:23:47.062
+metres after smoothing.
 
-00:20:49.510 --> 00:20:53.356
-So for a simple system, you can compute the gain once on the ground,
+00:23:47.662 --> 00:23:52.262
+For a constant state, the smoother returns only the last estimate of the filter.
 
-00:20:53.576 --> 00:20:54.516
-and use it forever.
+00:23:52.972 --> 00:23:56.372
+Only states that are influenced by process noise benefit from
 
-00:20:55.210 --> 00:20:57.970
-For a small computer, that's a gift.
+00:23:56.292 --> 00:23:57.252
+the later measurements.
 
-00:20:58.473 --> 00:21:01.353
-In derivation D seven, you find this height yourself,
+00:23:57.887 --> 00:24:00.887
+The consistency tests are therefore also necessary for the smoother.
 
-00:21:01.333 --> 00:21:04.133
-for a random walk with one measurement.
+00:24:02.050 --> 00:24:05.745
+With constant matrices, covariance and gain reach a steady state.
 
-00:21:04.753 --> 00:21:06.873
-You have all that you need.
+00:24:06.355 --> 00:24:10.675
+The smoother combines a forward and a backward pass and uses all measurements
 
-00:21:07.573 --> 00:21:10.693
-Write down what the wind adds, and what the measurement takes away.
+00:24:10.675 --> 00:24:11.295
+of an interval.
 
-00:21:11.423 --> 00:21:12.833
-And then say that they're equal.
+00:24:11.895 --> 00:24:15.875
+It is more accurate than the filter, but it is only available afterwards.
 
-00:21:13.617 --> 00:21:14.937
-But keep in mind when it's true.
+00:24:18.107 --> 00:24:21.667
+A filter has to prove that its covariance is correct.
 
-00:21:15.567 --> 00:21:19.092
-The system must stay the same, and the filter must be able to see what matters.
+00:24:22.267 --> 00:24:27.027
+The NEES tests the estimation error in Monte Carlo simulations,
 
-00:21:19.761 --> 00:21:24.052
-If the system itself changes all the time, then the gain has to change with it.
+00:24:27.487 --> 00:24:31.287
+the NIS tests the innovations, also in flight.
 
-00:21:26.186 --> 00:21:27.586
-One promise is still open.
+00:24:31.982 --> 00:24:36.842
+Both have a chi-square distribution, which gives the limits for the averages.
 
-00:21:28.406 --> 00:21:31.546
-In lecture two, I said that you can go back once more,
+00:24:37.562 --> 00:24:39.622
+The innovations must also be white.
 
-00:21:31.986 --> 00:21:34.046
-if you want the best answer for the past.
+00:24:40.400 --> 00:24:43.480
+A covariance that is too small is the more dangerous fault,
 
-00:21:34.660 --> 00:21:35.340
-Let's do it.
+00:24:43.700 --> 00:24:46.700
+because it leads to rejected measurements and divergence.
 
-00:21:36.033 --> 00:21:39.413
-You're driving, and your navigation follows you with satellites.
+00:24:47.400 --> 00:24:51.400
+R comes from sensor data, Q from the physics and from the simulation
 
-00:21:40.263 --> 00:21:44.903
-Then you go into a long tunnel, and there's no signal any more.
+00:24:51.360 --> 00:24:52.840
+with realistic model errors.
 
-00:21:45.693 --> 00:21:46.411
-Where are you now?
+00:24:53.375 --> 00:24:56.595
+Offsets and unobservable states can't be repaired by tuning.
 
-00:21:47.483 --> 00:21:51.068
-The filter can only guess, from the speed that you had at the entrance.
+00:24:57.210 --> 00:25:00.770
+In the lesson you implement both test values, the limits,
 
-00:21:51.632 --> 00:21:53.952
-And with each second, it's less certain.
+00:25:01.130 --> 00:25:03.710
+the observability matrix and the smoother.
 
-00:21:54.540 --> 00:21:58.660
-In our simulation, sigma grows to almost seven metres.
+00:25:04.380 --> 00:25:07.040
+You repeat the Monte Carlo test with your own filter.
 
-00:21:59.394 --> 00:22:02.054
-Then you come out at the other end, the signal is back,
+00:25:07.750 --> 00:25:11.070
+On paper you derive the steady-state variance for a random walk,
 
-00:22:02.314 --> 00:22:04.174
-and the estimate jumps to the right place.
+00:25:11.470 --> 00:25:14.530
+and you compare it with the converged covariance of your code.
 
-00:22:04.990 --> 00:22:09.010
-Now it's evening, and you want to know where you were in the middle of the tunnel.
+00:25:15.143 --> 00:25:17.323
+This is the end of module five.
 
-00:22:09.580 --> 00:22:11.745
-Would you still take the answer of the filter?
+00:25:17.968 --> 00:25:20.588
+You now have a complete and tested linear filter.
 
-00:22:14.866 --> 00:22:15.626
-Of course not.
+00:25:21.293 --> 00:25:24.813
+Real navigation systems are nonlinear, because they measure ranges,
 
-00:22:16.174 --> 00:22:16.894
-Now you know more.
+00:25:24.873 --> 00:25:26.033
+angles and directions.
 
-00:22:17.856 --> 00:22:21.396
-You know where you went in, and also where you came out,
+00:25:26.693 --> 00:25:29.633
+Module six starts with the extended Kalman filter,
 
-00:22:21.556 --> 00:22:22.856
-and how fast you were there.
+00:25:29.933 --> 00:25:32.513
+which linearises the model at the current estimate,
 
-00:22:23.676 --> 00:22:26.528
-So you can say much better what happened in between.
-
-00:22:27.106 --> 00:22:28.734
-It's like in a detective story.
-
-00:22:29.296 --> 00:22:32.906
-On the last page, you suddenly understand what happened on page fifty.
-
-00:22:33.613 --> 00:22:34.913
-This is called smoothing.
-
-00:22:35.693 --> 00:22:37.953
-The filter uses all measurements up to now.
-
-00:22:38.863 --> 00:22:42.467
-The smoother uses all measurements, also the ones that came later.
-
-00:22:43.193 --> 00:22:48.773
-The most common one was found by Rauch, Tung and Striebel, in nineteen sixty five.
-
-00:22:49.393 --> 00:22:51.333
-And it's surprisingly simple.
-
-00:22:51.963 --> 00:22:55.558
-First, you run your normal filter from the beginning to the end,
-
-00:22:55.778 --> 00:22:57.538
-and you store all that it says.
-
-00:22:58.080 --> 00:23:00.118
-Then you stand at the last step.
-
-00:23:00.638 --> 00:23:03.818
-There, the filter has already seen everything.
-
-00:23:04.355 --> 00:23:06.405
-So its answer is the final one.
-
-00:23:06.966 --> 00:23:09.746
-And from there, you walk back, step by step.
-
-00:23:10.406 --> 00:23:14.583
-In each step, you ask, what did the filter predict for tomorrow?
-
-00:23:15.636 --> 00:23:18.456
-And what do we know today about tomorrow?
-
-00:23:19.526 --> 00:23:23.316
-The difference is a surprise, but this time it comes from the future.
-
-00:23:24.106 --> 00:23:27.086
-And a part of it goes into the old estimate.
-
-00:23:27.686 --> 00:23:29.006
-You know this kind of line.
-
-00:23:29.546 --> 00:23:32.524
-The old estimate, plus a gain, times a difference.
-
-00:23:33.116 --> 00:23:34.568
-This gain is called C.
-
-00:23:35.396 --> 00:23:39.056
-It's made of P, and F, and the predicted P.
-
-00:23:40.400 --> 00:23:43.620
-It says how strongly today and tomorrow are tied together.
-
-00:23:43.706 --> 00:23:44.646
-Look at the tunnel now.
-
-00:23:45.436 --> 00:23:48.393
-The band of the filter opens like a trumpet.
-
-00:23:49.286 --> 00:23:52.026
-And the band of the smoother is a thin lens.
-
-00:23:52.756 --> 00:23:56.672
-In the middle, sigma is one point two metres, and not seven.
-
-00:23:57.350 --> 00:23:59.670
-And what happens at the very last point?
-
-00:24:00.600 --> 00:24:03.397
-Is the smoother better than the filter there?
-
-00:24:06.593 --> 00:24:08.353
-No, there they're the same.
-
-00:24:09.073 --> 00:24:11.449
-At the last point, there's no future that could help.
-
-00:24:12.009 --> 00:24:15.508
-But before that, the smoother is never worse than the filter.
-
-00:24:16.173 --> 00:24:17.973
-So why don't we do it all the time?
-
-00:24:19.093 --> 00:24:22.273
-Because in flight, you can't wait for the future.
-
-00:24:23.151 --> 00:24:25.451
-A control loop needs the answer now.
-
-00:24:26.153 --> 00:24:28.947
-The smoother works on the ground, after the flight.
-
-00:24:29.603 --> 00:24:32.303
-There, it tells you the best path that you flew.
-
-00:24:33.244 --> 00:24:36.904
-And you can use it to calibrate a gyro, or to check your filter.
-
-00:24:37.720 --> 00:24:38.680
-A word of caution.
-
-00:24:39.234 --> 00:24:42.054
-The version that we use is short and easy to read.
-
-00:24:42.580 --> 00:24:45.040
-But it can get into trouble with rounding errors.
-
-00:24:45.558 --> 00:24:49.518
-N A S A recommends a different form for serious work, with two filters,
-
-00:24:49.718 --> 00:24:51.298
-one forward and one backward.
-
-00:24:51.810 --> 00:24:53.000
-The idea is the same.
-
-00:24:54.043 --> 00:24:55.803
-The filter knows the past.
-
-00:24:56.473 --> 00:24:58.044
-The smoother knows the whole story.
-
-00:24:58.617 --> 00:25:02.197
-So use the filter to fly, and the smoother to understand the flight.
-
-00:25:04.260 --> 00:25:05.300
-Let's put it together.
-
-00:25:06.080 --> 00:25:08.840
-A filter gives you an answer, and a promise.
-
-00:25:09.500 --> 00:25:11.460
-Honest means that the promise is true.
-
-00:25:12.492 --> 00:25:17.760
-And you find that out by counting, over many flights, or over a long time.
-
-00:25:18.354 --> 00:25:21.334
-You measure an error with the ruler of the filter itself.
-
-00:25:21.954 --> 00:25:24.554
-With the truth, you take the error and P.
-
-00:25:25.588 --> 00:25:28.068
-In flight, you take the surprise and S.
-
-00:25:28.789 --> 00:25:30.888
-Above the band, the filter is too sure.
-
-00:25:31.579 --> 00:25:33.128
-Below, it's too scared.
-
-00:25:33.707 --> 00:25:35.587
-Too sure is the dangerous side.
-
-00:25:36.237 --> 00:25:40.524
-P gets small, the gain gets small, and the filter stops listening.
-
-00:25:41.255 --> 00:25:42.284
-Q keeps it awake.
-
-00:25:42.787 --> 00:25:46.187
-And before all that, ask if your sensors can see what you want to know.
-
-00:25:46.967 --> 00:25:48.173
-The rank tells you.
-
-00:25:49.197 --> 00:25:54.728
-And when the flight is over, go back once, and read the story with the end in mind.
-
-00:25:55.294 --> 00:25:57.894
-In the lesson, you write four small functions.
-
-00:25:58.444 --> 00:26:02.751
-The ruler, the band, the observability matrix, and the smoother.
-
-00:26:03.551 --> 00:26:06.251
-Then you can run a hundred flights with your own filter.
-
-00:26:06.831 --> 00:26:10.051
-If the average stays inside the band, that's a good feeling.
-
-00:26:10.773 --> 00:26:13.433
-You've built something that knows how wrong it can be.
-
-00:26:13.774 --> 00:26:16.214
-And with that, module five is complete.
-
-00:26:16.914 --> 00:26:22.154
-You can fit a line, you can run a filter, you can turn physics into steps,
-
-00:26:22.974 --> 00:26:24.334
-and you can test all of it.
-
-00:26:25.316 --> 00:26:27.896
-In the project, you'll need every one of these things.
-
-00:26:28.724 --> 00:26:29.864
-But we've cheated a bit.
-
-00:26:30.741 --> 00:26:33.404
-In all four lectures, the world was linear.
-
-00:26:34.044 --> 00:26:36.864
-F was a matrix, and H was a matrix.
-
-00:26:37.525 --> 00:26:41.464
-Now think of a radar that measures a distance and an angle.
-
-00:26:42.255 --> 00:26:43.911
-Or of a satellite that turns.
-
-00:26:44.775 --> 00:26:46.315
-There's no such matrix.
-
-00:26:47.075 --> 00:26:47.584
-What then?
-
-00:26:50.654 --> 00:26:54.154
-Then we bend the truth a little, and pretend that the world is straight,
-
-00:26:54.434 --> 00:26:55.814
-just around our best guess.
-
-00:26:56.554 --> 00:26:59.789
-It works surprisingly well, and it has its traps.
-
-00:27:00.615 --> 00:27:03.209
-That's module six, and the extended Kalman filter.
-
-00:27:04.005 --> 00:27:04.565
-See you there.
+00:25:32.693 --> 00:25:35.333
+and with the errors that this approximation causes.
