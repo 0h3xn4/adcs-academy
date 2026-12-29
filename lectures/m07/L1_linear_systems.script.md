@@ -1,350 +1,177 @@
 # m07.L1 Linear systems
 
-## open | Opening
-
+## open | Introduction
 [open.1 | normal | -]
-Take a broom, turn it upside down, and put the end of the stick on your open hand. Now let go with the other hand. If you don't move, the broom falls. A moment later, it's on the floor. If you move your hand a little, all the time, it stays up.
-
-[open.2 | normal | FBS §3.2, Example 3.2, p. 3-12]
-Children do this for fun. Engineers do it with rockets. A rocket has its weight high up, and it's pushed from below. So it stands on its engine like the broom stands on your hand. The engine can swivel a little to the sides. That's the hand that moves.
-
+This lecture is about linear systems. The design methods of this module, from the PID controller to state feedback, require a linear model of the plant. We derive such a model from the nonlinear equations of motion, and evaluate it with eigenvalues, transfer functions and step responses.
+[open.2 | normal | FBS §6.4, p. 6-30]
+Every real plant is nonlinear. The torque of the gravity gradient depends on the sine of the angle, and every actuator has a limit. A linear model describes the behaviour only in the neighbourhood of an operating point. An engineer must know the model and also the range in which it is valid.
 [open.3 | normal | -]
-In the last two modules, we asked where the spacecraft is, and which way it points. We measured, and we estimated. But we never touched anything. From today on, that changes. Now we push. This is called control.
-
-[open.4 | question | -]
-Before you push something, you should know what it does on its own. Does it calm down, or does it fall over? And how fast? Can you answer that without trying it out? With a rocket, you'd rather not try.
-
-[open.5 | plain | - | pause]
-Yes, you can. A few numbers tell you the whole story. They're hidden in the equations, and today we take them out. It's the same trick for a broom, a car, a rocket and a kitchen scale.
-
+Linear models are used in the whole development of a control system. The gains are calculated with them, the stability margins are verified with them, and the requirements for the speed and the accuracy of the response refer to them. The nonlinear simulation then confirms the result with the complete equations.
+[open.4 | normal | - | pause]
+We assume that you know Taylor series, matrices and eigenvalues, and the gravity gradient torque from lecture two point four. Two results are your own work. You linearise the equations of a cart with an inverted pendulum, and you derive the overshoot of a second-order system as a function of the damping ratio.
+[open.5 | normal | - | pause]
+The lecture has eight sections. The first two treat nonlinear models and their linearisation. Section three calculates the derivatives numerically. Section four treats stability, and section five discrete-time systems. Section six introduces the transfer function. The last two sections evaluate the step response, in general and for second-order systems.
 [open.6 | key | -]
-After this lecture, you can replace a curved model by a straight one, and you know where you may trust it. You can tell from a few numbers if a system is stable. You know what a transfer function is. And you can read a step response.
-
-## words | Four words
-
-[words.1 | normal | -]
-We need four words first. You know some of them already. Let's take a car on a flat road. You sit inside, and your foot is on the pedal.
-
-[words.2 | normal | -]
-The first word is input. That's what you can choose. In the car, it's the pedal. In a rocket, it's the angle of the engine. In a satellite, it's the torque of the wheels. We call the input u.
-
-[words.3 | normal | FBS §3.2, p. 3-14]
-The second word is state. That's the list of numbers that you need to predict the future. For our car, it's the speed. For the broom, it's the angle, and also how fast the angle is changing. We call the state x, as in the last two modules.
-
-[words.4 | normal | -]
-The third word is output. That's what you look at. In the car, it's the speedometer. The output is called y. Often it's a part of the state, but not always.
-
-[words.5 | normal | FBS §6.4, p. 6-29, Eq. (6.33)]
-And the fourth word is model. The model is a rule. You tell it the state and the input, and it tells you how the state is changing right now. We write x dot equals f of x and u. The dot means, how fast it changes. And f is the rule.
-
-[words.6 | normal | FBS §4.1, p. 4-3]
-Here's the rule for our car. The engine pushes it forward. The air pushes it back. If the engine is stronger, the car gets faster. If the air is stronger, it gets slower. And divided by the mass, you get the change of the speed.
-
-[words.7 | question | -]
-Now you drive at a constant speed. What does the model say then?
-
-[words.8 | normal | FBS §6.4, p. 6-30]
-It says zero. The push of the engine and the push of the air are the same, so nothing changes. A point where nothing changes has a name. It's called an equilibrium. It's a pair, a state and an input that belong together.
-
-[words.9 | key | -]
-The input is what you choose. The state is what you need to predict the future. The model tells you how the state changes. And at an equilibrium, nothing changes.
-
-## zoom | Curves that look straight
-
-[zoom.1 | normal | FBS §4.1, p. 4-3]
-Now let's look at the air. The force of the air grows with the square of the speed. For a normal car, it's about one half times the speed squared. So at twenty metres per second, that's one half times four hundred. Two hundred newtons.
-
-[zoom.2 | normal | -]
-Here's the picture. To the right, the speed. Upwards, the force of the air. It's a curve, and it gets steeper and steeper. And curves are hard. For almost every curved model, nobody can write down a formula for what happens next.
-
-[zoom.3 | normal | -]
-But look at the earth. It's round like a ball. Still, the map of your town is flat, and nobody complains. The town is so small that you don't see the bend. We can do the same with our curve. We go very close to one point, and there, it looks like a straight line.
-
-[zoom.4 | normal | FBS §6.4, p. 6-30]
-Which point do we take? The equilibrium. That's the place where we want to stay anyway. So we draw the line that touches the curve at twenty metres per second. This is called linearization. We replace the curve by its line.
-
-[zoom.5 | normal | -]
-How steep is the line? The slope of one half v squared is v. So at twenty, the slope is twenty. For each metre per second more, the air pushes with twenty newtons more. That's all you have to know near this point. One single number.
-
-[zoom.6 | normal | -]
-Let's test it. You drive at twenty one instead of twenty. The line says two hundred and twenty newtons. The curve says two hundred and twenty and a half. That's really good.
-
-[zoom.7 | question | -]
-And at forty metres per second? Do you think the line is still good?
-
-[zoom.8 | normal | -]
-The line says six hundred newtons. But the real air pushes with eight hundred. A quarter of the force is missing. You left the town, but you're still using the map of the town.
-
-[zoom.9 | plain | FBS §6.4, p. 6-30]
-So the line isn't wrong, and it isn't right. It's right here, and it's wrong over there. Every linear model has a place where it lives. When somebody gives you one, always ask for the place.
-
-[zoom.10 | key | -]
-A linear model is the line that touches the curve at the equilibrium. Close to that point, it's very good. Far away, it can be badly wrong.
-
-## boxes | A and B
-
-[boxes.1 | normal | -]
-Our car had only one number in its state. Real systems have more. So let's make the car a bit more honest. When you press the pedal, the engine doesn't answer immediately. It takes about half a second. So now the push of the engine is a second number in the state.
-
-[boxes.2 | normal | FBS §6.4, p. 6-30]
-We stay near our equilibrium, with twenty metres per second and two hundred newtons. And now comes a small trick with the names. We don't write down the speed itself. We only write down how far away we are. We put a small delta in front. Delta v is one, if you're one metre per second too fast.
-
-[boxes.3 | plain | -]
-That's how people talk anyway. In a hot shower, you don't think, I need thirty eight degrees. You think, it's a bit too cold, so a bit more. Control is almost always about the difference.
-
-[boxes.4 | normal | -]
-Now we nudge the numbers, one after the other, and we look at what happens. First, the speed. You're one metre per second too fast, and everything else is as it was. Then the air pushes with twenty newtons more. The car has one thousand kilograms. So it slows down by zero point zero two, in each second.
-
-[boxes.5 | normal | -]
-And the engine? It doesn't care about the speed. So the second number is zero. We write the two answers below each other. That's one column.
-
-[boxes.6 | normal | -]
-Second, the engine. It pushes with one newton too much. Then the car speeds up by zero point zero zero one. And the engine itself goes back to what the pedal says, quite quickly, with minus two. That's the second column.
-
-[boxes.7 | normal | FBS §6.4, p. 6-30, Eq. (6.35)]
-Put the two columns next to each other, and you have a matrix. It's called A. Each column answers one question. If I nudge this state a little, how do all the rates change? In mathematics, this is called a Jacobian matrix. You know it from the extended Kalman filter.
-
-[boxes.8 | normal | FBS §6.4, p. 6-30, Eq. (6.35)]
-Then we do the same with the input. We nudge the pedal, and we look at the rates. The speed doesn't change at first. The engine starts to follow. This column is the matrix B.
-
-[boxes.9 | normal | FBS §6.4, p. 6-30, Eq. (6.34)]
-And that's the whole model. Delta x dot equals A times delta x, plus B times delta u. A is what the system does on its own. B is what your hand can do. Every linear model in this module has this form.
-
-[boxes.10 | question | FBS §5.3, Example 5.7, p. 5-14]
-One more question. The broom has two equilibria. One is upright on your hand. Can you find the other one?
-
-[boxes.11 | normal | FBS §5.3, Example 5.7, p. 5-14]
-It's when the broom hangs down. There, nothing changes either. But if you nudge it, it comes back, and the upright broom doesn't. It's the same broom, with the same equations. But at two different points, you get two different matrices. So an A without its point is worth nothing.
-
-[boxes.12 | key | -]
-Nudge one state, write down how all the rates change, and you have one column of A. Do the same with the input, and you have B. A is the system on its own, and B is your hand.
-
-## nudge | Small, but not too small
-
-[nudge.1 | normal | -]
-In the notebook, you'll find A and B in two ways. The first is with paper and pencil. That's exact, and you see where each number comes from. The second is to let the computer do the nudging. That's perfect for checking the first one.
-
-[nudge.2 | normal | Shi et al. §1, p. 2, Eq. (1.2)]
-The computer does exactly what we did. It calls the rule f at a point. Then it goes one small step to the side, and it calls f again. The difference, divided by the step, is the slope. The step is called h.
-
-[nudge.3 | question | -]
-So how large should h be? The smaller the better, right?
-
-[nudge.4 | normal | -]
-Let's go hiking and find out. You're on a mountain path, and you want to know how steep it is, right here. You have a watch that shows the altitude. But the watch isn't perfect. It wiggles by about one metre.
-
-[nudge.5 | normal | -]
-First try. You walk for one kilometre, and you look at the watch again. But the path went over a hill, and it's already going down again. So your answer has nothing to do with the place where you started. The step was too large.
-
-[nudge.6 | normal | -]
-Second try. You make one single step. You're ten centimetres higher now. But the watch wiggles by a metre. It may even tell you that you went down. The step was too small.
-
-[nudge.7 | normal | TM-86382 pp. 1–2, Eqs. (2) and (3); Shi et al. §2, p. 4, Eq. (2.1)]
-A computer has both problems. If the step is large, the curve bends away from the line. This error shrinks with h. It's called truncation error. And the computer's numbers wiggle too, in about the sixteenth digit. This is round-off. It's divided by h, so it grows when h gets small.
-
-[nudge.8 | normal | -]
-I tried it with the sine curve. To the right, the step gets smaller. Upwards is the error. At first, it goes down, exactly as we hoped. Then, at about ten to the minus eight, it turns around. With the smallest step in the picture, the error is thirty five times larger than with a step of zero point zero zero one.
-
-[nudge.9 | normal | Shi et al. §3, p. 9, Eq. (3.11)]
-There's a better way to step. You go one step ahead, and one step back, and you take the difference between these two. Then you divide by two h. This is the central difference. Its truncation error shrinks with the square of h. So a step ten times smaller makes it one hundred times smaller.
-
-[nudge.10 | plain | -]
-It has a best step too, but it isn't the same one. I won't tell you where it is. You'll look for it in the notebook. It only takes a few minutes, and you'll never forget it.
-
-[nudge.11 | key | TM-86382 p. 3, Eq. (8)]
-Too large, and the curve bends away. Too small, and the round-off wins. The best step is in between, where the two errors are in balance.
-
-## modes | Calm down or fall over
-
-[modes.1 | normal | -]
-Now we have A. And I promised you that a few numbers tell the whole story. Let's take them out. We take our hand off, so there's no input. The car is five metres per second too fast. What happens now?
-
-[modes.2 | normal | -]
-The air slows it down. Each second, it loses two percent of what's left. Not two percent of five, but two percent of the rest. So it's fast at the beginning, and then it gets slower and slower. After fifty seconds, about thirty seven percent are left.
-
-[modes.3 | normal | FBS §5.3, p. 5-12]
-This curve is an exponential. We write e to the lambda t. Lambda is the number that says how fast. Here, lambda is minus zero point zero two. And there's a simple way to read it. One divided by zero point zero two is fifty. That's your fifty seconds.
-
-[modes.4 | normal | FBS §5.3, p. 5-12]
-Our car has two numbers in its state, so it also has two lambdas. The second one is minus two. That's the engine. After half a second, most of its error is gone. So the car has a slow part and a fast part. Each part is called a mode.
-
-[modes.5 | normal | FBS §5.3, p. 5-12]
-You know these lambdas already. They're the eigenvalues of A. For our car, you can read them directly, because one corner of the matrix is zero. Then they stand on the diagonal. For all other matrices, the computer finds them for you.
-
-[modes.6 | normal | -]
-How good is all this? I let the real car roll too, with the curved air. After fifty seconds, the straight model says twenty one point eight. The real one says twenty one point seven. For a model with so few numbers, I like that.
-
-[modes.7 | question | -]
-Now the important question. Both lambdas were negative. What happens if one of them is positive?
-
-[modes.8 | normal | FBS §9.2, p. 9-4, Fig. 9.2]
-Then the exponential grows. It starts very small, and you don't see it at first. Then it doubles, and doubles again. That's the broom on your hand. You put it there perfectly, and it still falls. A little bit of wind is enough, and the growing mode does the rest.
-
-[modes.9 | normal | FBS §9.2, p. 9-4, Fig. 9.2]
-And sometimes, there's an imaginary part in lambda. Don't be afraid of that word. It only means that the thing swings. The imaginary part says how fast it swings. And the real part still says if the swing gets smaller or larger. Think of a child on a swing, when nobody pushes.
-
-[modes.10 | normal | FBS §5.3, p. 5-13, Theorem 5.1]
-So we can draw a map. Left and right is the real part. Up and down is the imaginary part. Each lambda is a cross on this map. If all crosses are on the left side, everything dies out. Then the system is asymptotically stable. A single cross on the right side is enough, and it falls over.
-
-[modes.11 | question | -]
-And exactly on the line in the middle? The real part is zero. It doesn't grow, and it doesn't shrink. So is that good enough?
-
-[modes.12 | normal | FBS §5.3, p. 5-13; §6.2, p. 6-11, Proposition 6.3]
-Not really. At best, it swings forever. And it can be worse. Think of a satellite that turns very slowly, and nothing stops it. Both of its lambdas are zero. But the angle grows and grows, a bit more every minute. After an hour, the antenna points somewhere else.
-
-[modes.13 | key | -]
-Each eigenvalue of A gives you one mode of the system. A negative real part dies out, and a positive one grows. The system is only asymptotically stable if all of them are on the left side.
-
-## clock | Time in steps
-
-[clock.1 | normal | FBS §3.2, p. 3-14]
-There's a second world, and you'll meet it very soon. A computer doesn't know time that flows. It works in steps. It reads the sensors, it calculates, it gives a command, and then it waits for the next round. Between two rounds, it's blind.
-
-[clock.2 | normal | -]
-Take a ball that you drop on the floor. After each bounce, it comes up to only half of the height. One metre, then fifty centimetres, then twenty five. We don't ask what happens in between. We only count the bounces. And in each round, we multiply by one half.
-
-[clock.3 | normal | M&C §12.1.3, p. 436, Eq. (12.49a)]
-That's a model in steps. The next state is a matrix times the state now. We call this matrix A with a small d, for discrete. After ten rounds, you've multiplied by it ten times. So here, it isn't an exponential. It's a power.
-
-[clock.4 | question | -]
-For the ball, lambda is plus one half. It's a positive number. So does the ball jump higher and higher?
-
-[clock.5 | normal | -]
-Of course not. You've seen that it calms down. One half, a quarter, an eighth. That's the trap. The same number means two different things. In flowing time, plus one half grows. In steps, one half shrinks.
-
-[clock.6 | normal | M&C §12.1.3, p. 436]
-So in steps, the question is a different one. Is the factor smaller than one? For a complex number, we take its distance from zero. So on the map, it's no longer the left side that's good. It's the inside of a circle, with the radius one.
-
-[clock.7 | normal | M&C §12.1.3, p. 436, Example 12.1]
-Can you go from one world to the other? Yes. Markley and Crassidis have a nice little example. A system has the two lambdas minus one and zero. The computer makes a step every tenth of a second. Then the two factors are zero point nine zero, and exactly one.
-
-[clock.8 | normal | M&C §12.1.3, p. 435, Eq. (12.47a)]
-Look at how that fits. The factor is e to the lambda, times the length of the step. Minus one is on the left side, and its factor is inside the circle. Zero is exactly on the line, and its factor is exactly on the circle. So the edge becomes the edge.
-
-[clock.9 | plain | -]
-If you ever see a stable system that your program calls unstable, check this first. Maybe you've taken the test from the wrong world. That's a mistake that is easy to make.
-
-[clock.10 | key | -]
-In flowing time, all real parts must be negative. In steps, all distances from zero must be less than one. So first ask which world you're in.
-
-## scale | The kitchen scale
-
-[scale.1 | normal | -]
-So far, we took our hand off. Now we push, and we look at the answer. For this, we go to the kitchen. On the table, there's an old scale with a pointer. You put a bag of flour on it. The pointer jumps up, it swings a few times, and then it stops.
-
-[scale.2 | normal | FBS §3.2, Example 3.1, pp. 3-11 to 3-12]
-Inside, there's a spring, and a bit of friction. The push of the flour is the input. The pointer is the output. Let's take simple numbers. The mass is one, the friction is one, and the spring has four. Then the acceleration, plus the speed, plus four times the position, is the push.
-
-[scale.3 | normal | FBS §9.1, p. 9-2; §9.2, p. 9-3]
-Now comes one of the best ideas in control. We send in a special signal, an exponential, e to the s t. Why this one? Because a linear system cannot change its shape. After the start has died out, the same exponential comes out again. It's only larger or smaller.
-
-[scale.4 | plain | -]
-It's a bit like a window with coloured glass. You send in red light, and red light comes out. It may be weaker, but it's still red. So for each colour, one number is enough. How much of it comes through.
-
-[scale.5 | normal | FBS §9.2, p. 9-4, Eq. (9.4)]
-This number is called the transfer function. We write G of s. The s says which exponential you send in. And G says how much of it comes out.
-
-[scale.6 | normal | -]
-For the scale, we can find G on one line. When you take the change of an exponential, you get the same thing, times s. So the speed is s times the position. The acceleration is s times s times the position. And now it's no longer a problem with rates. It's simple school algebra.
-
-[scale.7 | normal | -]
-So s squared, plus s, plus four, all times the position, is the push. Divide, and you have it. G is one, divided by s squared plus s plus four. The whole scale is in this one small fraction.
-
-[scale.8 | normal | FBS §9.2, p. 9-4, Eq. (9.4)]
-And if you have a model with the matrices A and B, there's a formula for it. It's on the screen. You don't have to learn it by heart. In the notebook, you'll write a function that does it.
-
-[scale.9 | question | FBS §9.5, p. 9-24]
-Now look below the line. What happens if s has a value that makes the bottom zero?
-
-[scale.10 | normal | FBS §9.5, p. 9-24]
-Then you divide by zero, and G goes to infinity. Such a value is called a pole. For our scale, there are two of them. The real part is minus one half, and the imaginary parts are plus and minus one point nine four. And now calculate the eigenvalues of A. You get the same two numbers.
-
-[scale.11 | normal | -]
-That's no accident. At a pole, you get an answer without pushing. And that's exactly what a mode is. It's the motion that a system does on its own. So the poles tell you, this scale swings, and it calms down.
-
-[scale.12 | normal | FBS §6.3, p. 6-20, Eq. (6.22)]
-And there's a second value that you can read directly. Take s equals zero. That's an exponential that never changes. So it's a constant push, like the flour that stays on the scale. Put zero into G, and only the four is left. One quarter. That's where the pointer stops.
-
-[scale.13 | key | FBS §9.5, pp. 9-23 to 9-24]
-The transfer function says how much of each exponential comes out. Its poles are eigenvalues of A. And for a stable system, G at zero is the final value for a constant push of one.
-
-## step | Reading a step
-
-[step.1 | normal | -]
-What we did with the flour has a name. We went from no push to a constant push, in one moment. That's called a step. And the answer is the step response. It's the most common test in all of control. You give a sudden order, and you watch.
-
-[step.2 | normal | -]
-Think of a satellite with a camera. You tell it to turn to a new target, now. You cannot take the picture while it's still swinging. So the customer doesn't ask for your eigenvalues. The customer asks, how long do I have to wait? For this, we need three words.
-
-[step.3 | normal | FBS §6.3, p. 6-21, Fig. 6.9]
-The first is rise time. How long does it take to get there for the first time? We don't start at zero, and we don't wait for the end. We measure from ten percent to ninety percent of the final value. For our scale, that's about six tenths of a second.
-
-[step.4 | question | -]
-So can you read the scale after one second?
-
+After this lecture you can linearise a nonlinear model about an equilibrium, analytically and with finite differences. You can decide on stability in continuous and in discrete time. You can calculate a transfer function from a state space model, and read the characteristic values of a step response.
+
+## model | 1 · Nonlinear models and equilibria
+[model.1 | normal | FBS §3.2, p. 3-14; FBS §6.4, p. 6-29, Eq. (6.33)]
+The starting point is a model in state space form. The derivative of the state x is a function f of the state and of the input u. The state contains all variables that summarise the past for the prediction of the future. A second function h gives the measured output y.
+[model.2 | normal | M&C §3.3.6.1, p. 104, Eq. (3.155)]
+As an example we use the satellite of lecture two point four in an orbit at an altitude of five hundred and fifty kilometres. We consider the pitch angle, which is the rotation about the axis perpendicular to the orbital plane. The gravity gradient torque is proportional to the sine of twice the pitch angle.
+[model.3 | normal | -]
+The moments of inertia are twenty-four, thirty and twelve kilogram metres squared, and the axis with the smallest moment points to the Earth. The largest gravity gradient torque is twenty-two micronewton metres, at a pitch angle of forty-five degrees. A damper produces a torque proportional to the pitch rate. The input is an additional torque about the same axis.
+[model.4 | normal | -]
+The state vector has two components, the pitch angle and the pitch rate. The derivative of the angle is the rate. The derivative of the rate is the sum of the three torques divided by the moment of inertia. The only nonlinear term is the sine function.
+[model.5 | normal | FBS §6.4, p. 6-30]
+An equilibrium is a pair of a state and an input for which the function f is zero. The satellite then remains in this state. The input belongs to the definition, because a constant torque changes the equilibrium.
+[model.6 | normal | -]
+Without an additional torque, the pitch rate must be zero and the sine of twice the angle must be zero as well. This gives four equilibria, at zero, ninety, one hundred and eighty and two hundred and seventy degrees. With a constant torque of ten micronewton metres, the first one moves from zero to thirteen point eight degrees.
+[model.7 | key | FBS §6.4, pp. 6-29 to 6-30, Eq. (6.33)]
+A state space model calculates the derivative of the state from the state and the input. An equilibrium is a combination of both for which this derivative is zero. A nonlinear system can have several equilibria, and their position depends on the constant input.
+
+## lin | 2 · Linearisation
+[lin.1 | normal | FBS §6.4, p. 6-30]
+For the linearisation we introduce deviations. The deviation of the state is the state minus its equilibrium value, and the deviation of the input is defined in the same way. Near the equilibrium both are small. All linear models in this module calculate with such deviations, not with the absolute values.
+[lin.2 | normal | FBS §6.4, p. 6-30, Eqs. (6.34)–(6.35)]
+The function f is expanded in a Taylor series about the equilibrium. The constant term is zero by definition. We keep the terms of first order and neglect all others. The result is a linear differential equation with two constant matrices, A for the state and B for the input.
+[lin.3 | normal | FBS §6.4, p. 6-30, Eq. (6.35)]
+A and B are Jacobian matrices. A column of A contains the derivatives of all components of f with respect to one state. A column of B contains the derivatives with respect to one input. The output function gives two more matrices, C and D. All derivatives are taken at the equilibrium.
+[lin.4 | normal | -]
+For the satellite the first row of A is simple, because the derivative of the angle is the rate. The second row contains the stiffness of the gravity gradient and the damping, both divided by the moment of inertia. The stiffness has the value of forty-three micronewton metres per radian.
+[lin.5 | normal | -]
+The matrix belongs to one equilibrium. At ninety degrees, the axis with the smallest moment lies in the direction of flight. The equations are the same, but the slope of the torque has the opposite sign. The first attitude has a restoring torque, while the second one has a torque that increases the deviation.
+[lin.6 | normal | -]
+How large may the deviation be? With a constant torque of ten micronewton metres, the linear model predicts an angle of thirteen point three degrees, and the correct value is thirteen point eight. With twenty micronewton metres the prediction is twenty-six point six degrees, but the correct value is already thirty-four.
+[lin.7 | normal | -]
+Above twenty-two micronewton metres, the nonlinear model has no equilibrium near the vertical. The satellite starts to rotate and doesn't return. The linear model gives no warning. It predicts an angle of about thirty degrees for this torque, because its restoring torque increases without limit.
+[lin.8 | normal | -]
+The dynamic limit is even lower. If the torque is applied suddenly, the satellite moves beyond the new equilibrium. In the simulation it starts to rotate at eighteen and a half micronewton metres, which is only eighty-six percent of the static limit. The valid range must therefore be tested with time-dependent inputs.
+[lin.9 | normal | FBS §6.4, p. 6-31]
+The equations can only be linearised about a solution of the nonlinear model. At any other point the constant term isn't zero, and the state moves away from the point. If the solution changes with time, for example during a planned slew, the matrices also change with time.
+[lin.10 | key | FBS §6.4, p. 6-30, Eqs. (6.34)–(6.35)]
+The linear model contains the first derivatives of f and h at the equilibrium. It describes deviations. Each equilibrium has its own matrices. The model doesn't contain its own limits, so they must be determined with the nonlinear equations.
+
+## diff | 3 · Numerical derivatives
+[diff.1 | normal | -]
+Large models aren't linearised by hand. The simulation with aerodynamics, flexible parts and tables exists as a program, and the matrices are calculated from it with finite differences. Finite differences are also an independent test for derivatives that were calculated on paper.
+[diff.2 | normal | Shi et al. 2021, §1, p. 2, Eq. (1.2); §3, p. 9, Eq. (3.11)]
+The forward difference calculates the function at the operating point and at a point shifted by a step h, and divides the difference by h. The central difference uses one point on each side. For n states, the forward difference needs n plus one calls of the function, the central difference two n.
+[diff.3 | normal | Shi et al. 2021, §2, p. 4, Eq. (2.1); §3, p. 9]
+The first error is the truncation error, because the higher terms of the Taylor series are neglected. For the forward difference it is proportional to the step. For the central difference the terms of second order cancel, and the error is proportional to the square of the step.
+[diff.4 | normal | Iott et al. 1985, pp. 1–2, Eq. (3)]
+The second error comes from the computer. Two almost equal numbers are subtracted, and their rounding errors are divided by a small step. This part is inversely proportional to the step. A smaller step therefore reduces the first error and increases the second.
+[diff.5 | normal | -]
+The figure shows the relative error of the forward difference for the stiffness of our satellite, with double precision numbers. The error first decreases with the step. The smallest value is about one part in one hundred million, at a step of ten to the minus eight. With smaller steps the error increases again.
+[diff.6 | normal | Iott et al. 1985, p. 3, Eq. (7); Shi et al. 2021, §2, p. 4, Eq. (2.2)]
+The best step balances both errors. For the forward difference it is proportional to the square root of the error of the function. If the function contains an iteration that stops early, or a table with few digits, its error is much larger than the rounding error, and the step must be larger too.
+[diff.7 | normal | -]
+In our example we calculate the angular acceleration only to six decimal places, relative to its largest value. The best step is then about ten to the minus three, and the best relative error about one in a thousand. A step of ten to the minus eight gives a useless result.
+[diff.8 | normal | -]
+The states also have different magnitudes. An orbit radius in metres is a number of almost seven million. Double precision numbers of this size have a distance of about one nanometre. If the step is ten nanometres, the step itself is already wrong by up to five percent. Each state therefore needs its own step.
+[diff.9 | key | Iott et al. 1985, pp. 1–2; Shi et al. 2021, §2, p. 4]
+A large step gives a truncation error, a small step a rounding error. Select the step for each state, and check it with a second step. If both results agree, the derivative is reliable. You determine a good step for the central difference in the notebook.
+
+## stab | 4 · Stability and eigenvalues
+[stab.1 | normal | FBS §5.3, p. 5-12]
+Without an input, the derivative of the state is A times the state. If A has different eigenvalues, a change of coordinates separates the equations. Each coordinate then follows an exponential function of its eigenvalue lambda times the time. The motion of the system is a sum of these functions.
+[stab.2 | normal | FBS §9.2, p. 9-4, Fig. 9.2]
+The real part of the eigenvalue decides whether the function decays or grows. The imaginary part gives the angular frequency of an oscillation. For a real matrix, complex eigenvalues always occur in conjugate pairs, so that the sum is a real oscillation.
+[stab.3 | normal | FBS §5.3, p. 5-13, Theorem 5.1]
+A linear system is asymptotically stable if and only if all eigenvalues have a negative real part. All deviations then decay to zero. If one eigenvalue has a positive real part, the system is unstable, no matter how strongly the other eigenvalues are damped.
+[stab.4 | normal | -]
+With the smallest moment towards the Earth, our satellite has a complex pair with a negative real part. It oscillates with a period of eighty-eight minutes, and the amplitude decreases by a factor of e in one hundred minutes. At the equilibrium at ninety degrees, one eigenvalue is positive, and a deviation grows by a factor of e in sixteen minutes.
+[stab.5 | normal | FBS §5.3, p. 5-13; FBS §6.2, p. 6-11, Proposition 6.3]
+Eigenvalues on the imaginary axis need more attention. A single pair gives an oscillation with a constant amplitude. A rigid satellite without external torque has two eigenvalues at zero, and its angle grows linearly with time after the smallest rotation rate. A real part of zero is therefore not sufficient for bounded motion.
+[stab.6 | normal | FBS §5.4, p. 5-26, Theorem 5.3]
+What does this mean for the nonlinear system? If all eigenvalues of the linear model have a negative real part, the equilibrium of the nonlinear system is asymptotically stable as well, but only locally. If one real part is positive, the equilibrium is unstable. The theorem gives no information about the size of the region.
+[stab.7 | normal | -]
+With a real part of exactly zero, the linear model doesn't decide. The neglected terms can stabilise or destabilise the system. Without the damper this is the case for our satellite. In practice, small effects such as the motion of propellant then determine whether the oscillation decays or grows.
+[stab.8 | key | FBS §5.3, p. 5-13, Theorem 5.1; FBS §5.4, p. 5-26, Theorem 5.3]
+All real parts must be negative. The largest real part determines how fast the slowest motion decays. For the nonlinear system, the statement is valid only in a neighbourhood of the equilibrium, and an eigenvalue on the imaginary axis requires a separate analysis.
+
+## disc | 5 · Discrete-time systems
+[disc.1 | normal | M&C §12.1.3, pp. 435–436, Eqs. (12.48)–(12.49)]
+A flight computer calculates in cycles. The state is considered only at the sampling times, and the next state is a matrix times the present state plus the influence of the input. We call this matrix Phi. The input is usually held constant between two samples.
+[disc.2 | normal | M&C §12.1.3, p. 436]
+After k steps, the initial state has been multiplied k times by Phi. Each part of the motion is multiplied by the power of an eigenvalue. The system is stable if all eigenvalues lie inside the unit circle, which means that their magnitude is less than one.
+[disc.3 | normal | M&C §12.1.3, p. 435, Eq. (12.47a)]
+For a constant system, Phi is the matrix exponential of A times the sampling interval. An eigenvalue lambda in continuous time becomes the exponential function of lambda times this interval. The left half plane is mapped into the unit circle, so the exact conversion never changes the stability.
+[disc.4 | normal | -]
+Approximations can change it. The Euler method uses the identity matrix plus A times the step. We apply it to the satellite without the damper, with a step of one minute. The eigenvalues then have a magnitude of one point zero zero two six. The simulated amplitude grows by twenty-eight percent in each orbit, although the real one is constant.
+[disc.5 | normal | -]
+Fast modes are more critical. A wheel speed loop with an eigenvalue of minus fifteen per second is simulated with the Euler method. With a step of zero point one seconds, the discrete eigenvalue is minus zero point five. The result alternates its sign, but it decays. With zero point one five seconds it is minus one point two five, and the simulation diverges.
+[disc.6 | normal | -]
+A divergence in a simulation therefore has two possible causes, the system or the numerical method. Repeat the calculation with half the step. If the behaviour changes, the method is the cause. The eigenvalues of the discrete matrix show the same without a simulation.
+[disc.7 | key | M&C §12.1.3, p. 436; FBS §5.3, p. 5-13]
+In continuous time the real part must be negative. In discrete time the magnitude must be less than one. Before you apply one of the two tests, check whether the matrix gives a derivative or the next state. The same number can be stable in one case and unstable in the other.
+
+## tf | 6 · Transfer functions
+[tf.1 | normal | FBS §9.1, p. 9-2; FBS §9.2, p. 9-3]
+Many tasks need only the relation between one input and one output. If the input is an exponential function with the complex parameter s, the output of a linear system contains the same function, multiplied by a factor. This factor depends on s, and it is called the transfer function.
+[tf.2 | normal | FBS §9.1, p. 9-2; FBS §9.2, p. 9-4, Eq. (9.4)]
+In the state space model, the transfer function is C times the inverse of s times the identity matrix minus A, times B, plus D. It is equal to the ratio of the Laplace transforms of output and input if the initial state is zero. The initial state itself doesn't appear in it.
+[tf.3 | normal | FBS §9.5, pp. 9-23 to 9-24]
+The transfer function is a ratio of two polynomials in s. The roots of the denominator are the poles. They are eigenvalues of A, so they describe the decay and the oscillation. The roots of the numerator are the zeros. An exponential input at a zero gives no output of the same form.
+[tf.4 | normal | -]
+For the satellite with the torque as the input and the angle as the output, the denominator is of second order and the numerator is constant. If the rate is the output, the denominator remains the same, but the numerator contains a factor s. This is a zero at the origin.
+[tf.5 | normal | FBS §6.3, p. 6-20, Eq. (6.22); FBS §9.5, p. 9-23]
+For s equal to zero we get the zero frequency gain, also called DC gain. It is the ratio of the constant final values of output and input. For the angle it is one point three degrees per micronewton metre. For the rate it is zero, because the satellite stops at its new equilibrium.
+[tf.6 | normal | FBS §9.1, p. 9-2, Eq. (9.1)]
+With s equal to j times omega, the transfer function describes the response to a sine function. A disturbance torque that changes with the orbital frequency is close to the natural frequency of the satellite. Its effect is three point three times larger than that of a constant torque with the same value.
+[tf.7 | normal | FBS §9.2, p. 9-13, Example 9.7; FBS §9.5, p. 9-27]
+Sometimes a pole and a zero cancel. The transfer function then has fewer poles than the system has states. The missing motion still exists inside the system, but it isn't visible in this relation. The reason is a lack of controllability or observability, which is a topic of lecture three.
+[tf.8 | normal | -]
+An example is a satellite with one reaction wheel and no external torque. The model has two states, the rate of the satellite and the speed of the wheel. The transfer function from the motor torque to the satellite rate has only one pole. The motor can't change the total angular momentum, and the missing pole belongs to it.
+[tf.9 | normal | -]
+A state space model describes all internal variables and several inputs and outputs. A transfer function describes one path and is convenient for frequency methods. In software it is safer to calculate the poles as eigenvalues of A, because the roots of a polynomial of high order react sensitively to rounding errors.
+[tf.10 | key | FBS §9.2, p. 9-4, Eq. (9.4); FBS §9.5, pp. 9-23 to 9-24]
+The transfer function relates one input to one output for a zero initial state. The poles are eigenvalues of A. The value at zero is the ratio of the final values. If fewer poles than states appear, a part of the system is hidden.
+
+## step | 7 · Step response
+[step.1 | normal | FBS §6.3, p. 6-20]
+Requirements for a control loop are often written for the step response. The input changes suddenly from one constant value to another, and the output is recorded from the equilibrium. For a stable system the output approaches a new constant value, the final value.
+[step.2 | normal | FBS §6.3, p. 6-21, Fig. 6.9]
+Three values describe the response. The rise time is the time from ten to ninety percent of the final value. The overshoot is the largest value above the final value, in percent of the final value. The settling time is the time after which the output remains within two percent.
+[step.3 | normal | -]
+As an example we use an attitude control loop of the same satellite with a reaction wheel, whose torque follows the command with a delay of one and a half seconds. The command is a step of one degree. The rise time is sixteen seconds, the overshoot thirteen percent, and the settling time fifty-five seconds.
+[step.4 | normal | FBS §6.3, p. 6-21]
+For a linear system, these values don't depend on the size of the step. This is also a test for the valid range of the model. If a step of ten degrees gives a larger overshoot than a step of one degree, the system isn't linear, and a saturated actuator is a frequent reason.
 [step.5 | normal | -]
-Better not. After about one second, the pointer goes past the right value. But it doesn't stop there. It goes on, and it shows you too much flour. Then it comes back, and it shows you too little.
+The settling time can jump. We reduce the damping gain of the loop by six percent. The rise time and the overshoot change only slightly, but the settling time increases from fifty-five to seventy-five seconds. One more half period now leaves the band of two percent. A small margin to the requirement is therefore of little value.
+[step.6 | normal | -]
+The final value also needs attention. If the simulation ends after thirty-six seconds, the program uses the last sample as the final value. This sample is the peak itself, and the reported overshoot is zero. Calculate the final value from the zero frequency gain, or simulate much longer than the settling time.
+[step.7 | normal | -]
+In measured data, noise is added. A single noisy sample outside the band changes the settling time, and the largest sample is always larger than the true peak. The requirement should therefore define the filter, the sampling rate, and the size of the step for the test.
+[step.8 | key | FBS §6.3, p. 6-21, Fig. 6.9]
+Rise time, overshoot and settling time describe speed, damping and the end of the motion. They need a correct final value. The settling time isn't a smooth function of the parameters, so a requirement needs a clear margin.
 
-[step.6 | normal | FBS §6.3, p. 6-21, Fig. 6.9]
-That gives us the second word, overshoot. How far does it go above the final value? We say it in percent of the final value. On a scale, it doesn't hurt anybody. But when a robot arm stops in front of a window, you really want to know it.
+## second | 8 · Second-order systems
+[second.1 | normal | FBS §7.3, pp. 7-17 to 7-18, Eq. (7.22)]
+Many loops behave approximately like a system of second order. Its standard form has two parameters. The natural frequency omega n determines the speed, and the damping ratio zeta determines the shape of the response. For a unit step, the final value is one.
+[second.2 | normal | FBS §7.3, p. 7-18; p. 7-21]
+In the complex plane, the poles of an oscillating system have a distance of omega n from the origin. The real part is minus zeta times omega n. Zeta is therefore the ratio of the distance from the imaginary axis to the distance from the origin. It can be read directly from the position of the poles.
+[second.3 | normal | FBS §7.3, p. 7-18]
+The figure shows the step response for four damping ratios. For small values the output oscillates for a long time. With a damping ratio of one, the overshoot disappears, and the system is called critically damped. Above one, both poles are real, and the response becomes slower.
+[second.4 | normal | FBS §7.3]
+The overshoot depends only on zeta. The natural frequency stretches the time axis, but it doesn't change the height of the peak. You derive the formula from the time at which the derivative of the output is zero for the first time after the step.
+[second.5 | normal | FBS §7.3]
+The settling time is approximately four divided by zeta times omega n. This estimate uses only the decay of the envelope. We compare it with the exact response for damping ratios between zero point zero five and zero point nine. The exact value lies between seventy and one hundred and eight percent of the estimate.
+[second.6 | normal | -]
+For our satellite with the damper, the estimate is twenty-four thousand seconds. This is almost seven hours, or a little more than four orbits. A disturbance that returns in every orbit therefore meets a motion that hasn't decayed. Passive damping alone is slow.
+[second.7 | normal | FBS §7.3, p. 7-21]
+Systems of higher order often behave like their dominant poles, which are the poles closest to the imaginary axis. In our attitude control loop, the dominant pair has a real part of minus zero point zero six. The third pole lies nine times further to the left, and its contribution decays quickly.
+[second.8 | normal | -]
+Zeros can change the result. We keep the three poles and apply the damping to the control error instead of the measured rate. This adds a zero. The overshoot increases from thirteen to thirty-three percent, although all poles are the same. The formula for the second-order system isn't valid in this case.
+[second.9 | key | FBS §7.3, pp. 7-17 to 7-21]
+The damping ratio determines the overshoot, and the product with the natural frequency determines the decay. Use these relations for the first design. Then measure the characteristic values from the response of the complete system, with all poles, zeros and limits.
 
-[step.7 | normal | FBS §6.3, p. 6-21, Fig. 6.9]
-The third word is settling time. We draw a narrow band around the final value, two percent up and two percent down. And we ask, from when on does the pointer stay inside? Our scale needs about seven seconds. That's more than ten times longer than the rise.
-
-[step.8 | plain | -]
-And be careful with one word. It must stay inside. The pointer goes through the band many times before that. If your program stops at the first time, it's wrong. You'll write this program yourself, so remember the pointer.
-
-[step.9 | key | -]
-Rise time says how fast it gets there. Overshoot says how far it goes past. And settling time says when it stays. You can read all three from one curve.
-
-## dials | Two dials
-
-[dials.1 | normal | -]
-Our scale has a mass, a spring and some friction. A car on its springs has the same three. So does a heavy door with a door closer. They all have the same kind of equation. So it's a good idea to learn it once, and then you know all of them.
-
-[dials.2 | normal | FBS §7.3, p. 7-17, Eq. (7.22)]
-Engineers write it with two numbers. The first is omega n, the natural frequency. That's how fast it would swing without any friction. The second is zeta, the damping ratio. That's how much friction there is, compared with the swinging.
-
-[dials.3 | normal | -]
-Let's find them for our scale. In the standard form, the last number is omega n squared. We have four there, so omega n is two. The number in the middle is two times zeta times omega n. We have one there. So zeta is one quarter. That's not much damping.
-
-[dials.4 | normal | FBS §7.3, p. 7-18]
-Now take the door. If zeta is zero, there's no friction at all. The door swings back and forth, forever. If zeta is small, it still swings a few times. If zeta is one, it doesn't swing anymore. It simply closes. And if zeta is even larger, it creeps, and you stand there and wait.
-
-[dials.5 | question | -]
-Now leave zeta alone, and make omega n twice as large. Does the pointer go further past the final value?
-
-[dials.6 | normal | FBS §7.3]
-No. The curve looks exactly the same. It only happens in half the time. It's like a film that you play at double speed. The story doesn't change. So omega n is the speed, and zeta is the shape.
-
-[dials.7 | normal | FBS §7.3]
-That means that the overshoot depends only on zeta. There's a short formula for it, and it's beautiful. But I won't show it to you. It's one of your two derivations in this lesson. You have everything that you need.
-
-[dials.8 | normal | FBS §7.3, p. 7-18; p. 7-21]
-You can see both dials on our map, too. The distance of the poles from the centre is omega n. And zeta is the angle. If the poles are close to the vertical line, there's little damping. If they come down to the horizontal line, there's more. So with a little practice, you look at the crosses, and you see the curve.
-
-[dials.9 | normal | FBS §7.3]
-There's also a quick rule for the settling time. It's about four, divided by zeta times omega n. For our scale, that's four divided by one half. Eight seconds. And we measured seven. So the rule is good for a first guess, and no more than that.
-
-[dials.10 | normal | FBS §7.3, p. 7-21]
-And what about systems with more than two poles? Very often, the ones closest to the vertical line decide. Remember our car. The engine was done after a second, and after that, you only saw the slow part. Still, for a real system, don't trust the rule. Measure the curve.
-
-[dials.11 | key | -]
-Zeta sets the shape, and omega n sets the speed. The overshoot depends only on zeta. Rules help you to guess, but the curve itself decides.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-Let's put the broom away, and look at what we have. You had a curved model, and you took the line that touches it at the equilibrium. That gave you A and B. And you know that the line only lives near its point.
-
-[recap.2 | normal | -]
-Then you took the eigenvalues of A. In flowing time, they must be on the left side. In steps, they must be inside the circle. And if you let the computer find A, the step must be small, but not too small.
-
-[recap.3 | normal | -]
-Then you pushed. The transfer function tells you what comes out. Its poles are the same numbers again. And with a step, you see how fast, how far past, and how long until it stays.
-
-[recap.4 | plain | -]
-Now it's your turn. In the notebook, there's a cart with a stick on top. That's your broom, on wheels. You'll find its A and its B, first on paper, and then with the computer. And then you'll see for yourself which number makes it fall.
-
-[recap.5 | plain | -]
-But we still haven't saved the broom. We only know that it falls. In the next lecture, we close the loop. We look at the error, and we push against it. It's a very old idea, with only three letters, and it runs in almost every machine around you. See you there.
+## recap | Summary
+[recap.1 | normal | FBS §6.4, p. 6-30, Eqs. (6.34)–(6.35)]
+A nonlinear model is linearised about an equilibrium. The matrices A and B contain the derivatives of the equations of motion. They can be calculated on paper or with finite differences, where the step must balance truncation and rounding errors. The valid range must be tested with the nonlinear model.
+[recap.2 | normal | FBS §5.3, p. 5-13, Theorem 5.1; M&C §12.1.3, p. 436]
+Stability is decided with the eigenvalues. In continuous time all real parts must be negative, in discrete time all magnitudes must be less than one. For the nonlinear system this gives a local result.
+[recap.3 | normal | FBS §9.5, pp. 9-23 to 9-24; FBS §6.3, p. 6-21]
+The transfer function describes the path from one input to one output. Its poles are eigenvalues of A. The step response is evaluated with rise time, overshoot and settling time. Second-order systems give the first estimate, and zeros and additional poles change the result.
+[recap.4 | key | -]
+In the lesson you program these calculations for a cart with an inverted pendulum, and compare your derivatives with the numerical ones. The next lecture closes the loop. It treats the PID controller, the stability margins, and the implementation in a flight computer.
