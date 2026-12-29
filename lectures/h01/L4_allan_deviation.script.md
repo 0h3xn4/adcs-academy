@@ -148,7 +148,7 @@ The measurement takes hours, and a mistake costs the complete run, so it's plann
 The supply is U S B only. A lithium battery must never remain connected without supervision, and this log runs unattended. Place the board on a surface that doesn't burn, and don't cover it.
 
 [setup.3 | normal | labs, Module 4, task 3]
-After power on, wait for at least fifteen minutes before the log starts. The board heats itself, and the bias depends on the temperature.
+After power on, wait for at least fifteen minutes before the recording starts. The board heats itself, and the bias depends on the temperature.
 
 [setup.4 | normal | ICM-42688-P datasheet, DS-000347, comparison table]
 The size of this effect can be compared with the noise. The datasheet gives a typical value of about five millidegrees per second per kelvin. If the board warms up by ten kelvin, the bias changes by fifty millidegrees per second. The minimum of our example curve is more than one hundred times smaller. Without the warm-up, the log contains the temperature, and not the noise.
@@ -195,7 +195,7 @@ There are two legitimate ways to handle it. Either the measurement is repeated i
 A third effect appears at the opposite end, at very short cluster times. There, the curve lies below the line of the white noise. The reason is the low-pass filter on the chip, which was configured in the last lab. It smooths the signal, so consecutive samples aren't independent.
 
 [art.8 | normal | -]
-The fit for N therefore starts clearly above the time constant of this filter. In the example, with a bandwidth of forty two hertz, the curve follows the line from about one tenth of a second upwards. The report has to name the range of each fit.
+The fit for N therefore starts clearly above the time constant of this filter. In the example, with a bandwidth of forty two hertz, the curve follows the line from about one tenth of a second upwards. The report has to state this range for each line.
 
 [art.9 | key | labs, Module 4, task 5 and "Acceptance criteria"]
 A spike looks like white noise, a linear drift has a slope of plus one, and the filter on the chip bends the curve at short cluster times. The raw data and the temperature are therefore examined first.

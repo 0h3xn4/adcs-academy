@@ -29,7 +29,7 @@ The course is about spacecraft, and the test vehicle is a quadrotor, because it'
 A quadrotor is also unstable without control. A sign error, a wrong time stamp or an unmodelled delay doesn't appear as a small residual in a plot. It leads to a loss of control within a fraction of a second. For verification this is an advantage, because errors in the software can't remain hidden.
 
 [why.3 | normal | Grip et al. 2018, p. 4; JPL news, 19 April 2021]
-There's also a flight precedent. Ingenuity, the Mars helicopter, combined an inertial measurement unit with a laser altimeter and a downward camera, and flew without a pilot in the loop. Our sensor set follows the same concept, and the published papers on its guidance and control are a reference throughout this series.
+There's also a flight precedent. Ingenuity, the Mars helicopter, combined an inertial measurement unit with a laser altimeter and a downward camera, and flew without a pilot in the loop. We use the same combination of sensors, and the published papers on its guidance and control serve as references in this series.
 
 [why.4 | normal | hardware guide, "Why a small whoop"; BetaFPV, Meteor75 Pro product page]
 The specific class is a ducted seventy five millimetre frame, usually sold as a whoop. The motors are about eighty millimetres apart on the diagonal. An earlier version of this project used a five inch quadrotor. The price was more than a thousand euros, and its open propellers can cause serious injuries. The control problem is the same, and the risk is much lower.
