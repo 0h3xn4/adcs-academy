@@ -209,7 +209,7 @@ class Lecture(ProLecture):
     def p_guard_2(self, t):
         tab = self._table(["Comparison", "Result"], [["NaN > limit", "false"], ["NaN < limit", "false"], ["NaN == NaN", "false"]], align="ll", size=30, dy=.95, width=11.4, colors={}, at=(-5.7, .95))
         self.show([callout("Infinity (∞) and not a number (NaN)", CYAN, 28, head="Special values")(11.4).move_to([0, 2.0, 0])])
-        t.at("Every comparison with", tab.head)
+        t.at("This value has an", tab.head)
         t.at("It's neither greater", tab.r[0])
         t.at("nor smaller", tab.r[1])
         t.at("nor equal", tab.r[2])

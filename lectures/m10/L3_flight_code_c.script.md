@@ -74,7 +74,7 @@ The function has no hidden memory. The state is a structure that belongs to the 
 [guard.1 | normal | -]
 Sensors and interfaces fail sometimes. A bus error can supply a number that isn't valid, and an error in the time measurement can give an interval of zero. A function in the control loop can't stop with an error message. It must supply a usable output in every cycle, even if the inputs are wrong.
 [guard.2 | normal | N1256 §7.12.14, p. 240]
-Floating-point numbers have special values. After an overflow, the result can be infinite, and an undefined operation gives a value called not a number. This value has an unusual property. Every comparison with it is false. It's neither greater than a limit, nor smaller, nor equal.
+Floating-point numbers have special values. After an overflow, the result can be infinite, and an undefined operation gives a value called not a number. This value has an unusual property. It's neither greater than a limit, nor smaller, nor equal, not even to itself. All of these comparisons are false.
 [guard.3 | normal | -]
 A limiter without a check therefore isn't a protection. The two comparisons with the upper and the lower limit are both false, so the value passes. In our example, it's then stored in the state. One invalid command makes this output and all later outputs invalid, in our test one thousand five hundred in total.
 [guard.4 | normal | N1256 §7.12.3.2, p. 216]
@@ -114,7 +114,7 @@ A saturated actuator opens the control loop, and a simple integral part winds up
 [float.1 | normal | Benner & Liu 2026, Table 1.1, p. 3]
 C has two common types of real numbers. The type float has a significand of twenty-four bits, which corresponds to about seven decimal digits. The type double has fifty-three bits, or about sixteen digits. Some flight processors calculate quickly only with the smaller type, so the choice has consequences for the software.
 [float.2 | normal | -]
-Most decimal fractions have no exact binary form. One tenth is stored with a small error in both types. Each operation rounds its result again. The sum of one tenth, two tenths and three tenths depends on the order of the additions, even with double precision. The difference is in the seventeenth digit.
+Most decimal fractions have no exact binary form. One tenth is stored with a small error in both types. Each operation rounds its result again. The sum of one tenth, two tenths and three tenths depends on the order of the additions, even with double precision. The difference is in the sixteenth digit after the decimal point.
 [float.3 | normal | -]
 In a single calculation this is unimportant. It becomes important if errors accumulate. A typical example is a clock that adds the sampling interval in every cycle. With the type float and steps of four milliseconds, the clock is twenty-six seconds slow after one hour. After ten hours, it's thirteen minutes slow.
 [float.4 | normal | Bagnara et al. 2021b, §1.3, p. 6]
