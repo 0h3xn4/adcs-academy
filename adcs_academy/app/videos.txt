@@ -1144,91 +1144,59 @@ m04.L4 1636.6 37144798 70a0b2a238cecd3cd5a6dc0b301548a24f841525 4640b7cc08e660dc
   source 1564.4 Vallado §2.4.2, pp. 106–107; Acciarini et al. 2024, §1, p. 2
   source 1582.2 Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)
 
-m05.L1 1990.5 36815007 42f2f8aef4e3ce7f21c5c675b52a49fa89d272f5 e119b73ee474030403b6d6bd48a146b7c18b297e
-  chapter 0.0 The planet that was lost
-  chapter 106.8 1 · What's wrong with a measurement?
-  chapter 228.7 2 · A satellite that turns
-  chapter 451.9 3 · Down to the bottom of the bowl
-  chapter 660.2 4 · Not every measurement is equal
-  chapter 804.5 5 · Two errors that hold hands
-  chapter 1017.3 6 · The cloud moves with you
-  chapter 1153.7 7 · How good is the answer?
-  chapter 1382.8 8 · Clouds on demand
-  chapter 1514.6 9 · The computer forgets
-  chapter 1748.4 10 · Back to the orbit
-  chapter 1880.4 What stays
-  source 0.0 Vallado §7.1, p. 425
-  source 19.7 Vallado §7.1, p. 425; §10.1, p. 731
-  source 34.9 M&C §12.3.1, p. 451
-  source 66.5 M&C §12.3.1, p. 450
-  source 138.9 Vallado §10.2.1, p. 740; p. 743
-  source 151.8 Vallado §10.2.1, p. 744, Fig. 10-3
-  source 167.6 Vallado §10.2.1, p. 743
-  source 179.7 Vallado §10.2.1, p. 740; p. 741, Fig. 10-2
-  source 194.5 Vallado §10.2.1, p. 740
-  source 262.9 Vallado §10.2, p. 734
-  source 305.2 Vallado §10.2, p. 734; p. 750
-  source 318.0 M&C §3.3.3.1, pp. 84–85; Vallado §10.2, pp. 734–735
-  source 339.4 Vallado §10.2, p. 735
-  source 353.3 Vallado §10.2, p. 735, Eq. (10-1)
-  source 422.5 Vallado §10.2, p. 736
-  source 439.0 M&C §12.3.2, p. 452; Vallado §10.2, p. 735
-  source 468.3 Vallado §10.2, pp. 736–737
-  source 483.0 Vallado §10.2, p. 737
-  source 554.5 Vallado §10.2, pp. 737–738; M&C §12.3.2, p. 451, Eq. (12.78)
-  source 571.0 M&C §12.3.2, pp. 451–452, Eq. (12.78)
-  source 590.8 Vallado §10.2, p. 738
-  source 639.3 Vallado §10.2, p. 738; M&C §12.3.2, p. 452
-  source 683.2 Vallado §10.2.1, p. 748
-  source 696.3 Vallado §10.2.1, pp. 748–750
-  source 710.4 Vallado §10.2.2, p. 750
-  source 744.6 Vallado §10.2.2, p. 751; M&C §12.3.2, p. 452, Eq. (12.80)
-  source 763.9 Vallado §10.1, p. 732
-  source 775.6 M&C §12.3.2, p. 452, Eqs. (12.79)–(12.81); Vallado §10.3, p. 752, Eq. (10-9)
-  source 846.3 Vallado §10.3, p. 752
-  source 869.1 Vallado §10.2.1, p. 747; M&C §12.3.4, p. 456
-  source 895.7 NFBP App. A, p. 105; M&C §12.3.2, p. 452
-  source 909.5 NFBP App. A, p. 105; Vallado §10.2.1, p. 747
-  source 920.2 NFBP §2.1.1, p. 11, Eq. (2.5); Vallado §10.2.1, p. 747
-  source 956.3 Vallado §10.2.1, p. 747
-  source 973.5 Vallado §10.2.1, p. 747; NFBP App. A, p. 105
-  source 1004.9 NFBP App. A, p. 105
-  source 1046.2 Vallado §10.2.1, p. 746, Eq. (10-8); M&C Example 12.4, p. 460
-  source 1122.3 Vallado §10.2.1, pp. 745–746; M&C §12.3.2, p. 452
-  source 1141.1 M&C Example 12.4, p. 460
-  source 1153.7 M&C §12.3.2, p. 452, Eq. (12.81)
-  source 1169.6 M&C §12.3.2, p. 452, Eq. (12.83)
-  source 1182.7 M&C §12.3.2, p. 452
-  source 1195.7 M&C §12.3.4, p. 456, Eqs. (12.101)–(12.102)
-  source 1209.9 M&C §12.3.4, p. 456, Eq. (12.102)
-  source 1221.6 M&C §12.3.4, p. 456
-  source 1260.3 M&C §12.3.4, pp. 454–456, Eqs. (12.98)–(12.102)
-  source 1275.7 M&C §12.3.4, p. 456, Eq. (12.100)
-  source 1331.7 M&C §12.3.3, p. 453, Eq. (12.86)
-  source 1346.2 M&C Example 12.4, p. 461
-  source 1364.0 M&C Example 12.4, pp. 459–461
-  source 1382.8 NFBP App. A, p. 105, Eq. (A.3)
-  source 1398.5 NFBP App. A, pp. 105–106, Eq. (A.5)
-  source 1420.6 NFBP App. A, p. 105, Eq. (A.4); M&C §12.3.6, p. 462
-  source 1459.1 NFBP App. A, p. 106, Eq. (A.7)
-  source 1476.6 NFBP App. A, p. 106, Eqs. (A.7)–(A.8); Vallado §10.2.1, p. 747
-  source 1597.7 Ipsen 2025, §1.3, p. 4
-  source 1613.0 Ipsen 2025, §1, p. 1
-  source 1637.2 Ipsen 2025, §1, p. 1; §4, p. 11
-  source 1692.0 NFBP §7.1, p. 64
-  source 1709.7 NFBP §7.1, pp. 63–64
-  source 1727.1 NFBP §7.1, p. 63
-  source 1739.7 Ipsen 2025, §1, p. 1; NFBP §7.1, p. 64
-  source 1762.6 M&C §12.3.5, p. 456, Eq. (12.103)
-  source 1773.6 M&C §12.3.5, p. 456
-  source 1793.8 M&C §12.3.5, p. 457, Eqs. (12.105)–(12.107)
-  source 1811.3 M&C §12.3.5, p. 457, Eqs. (12.109)–(12.111)
-  source 1826.9 M&C §12.3.5, p. 458, Fig. 12.8
-  source 1846.9 M&C §12.3.5, p. 459; Vallado §10.2, p. 734
-  source 1865.1 M&C §12.3.5, p. 459; Example 12.4, p. 461
-  source 1880.4 M&C §12.3.1, p. 451; Vallado §10.2, p. 735
-  source 1902.1 Vallado §10.2.1, p. 746, Eq. (10-8); M&C §12.3.4, p. 456, Eq. (12.102)
-  source 1966.9 M&C §12.3.3, p. 453; NFBP p. v
+m05.L1 1508.4 31489039 c2d031d3ddca1c1538e226883256ebf23e2888eb f074940dc15609421490ee44aecf09b679e0c0d1
+  chapter 0.0 Introduction
+  chapter 131.6 1 · Measurements and errors
+  chapter 271.0 2 · Mean and covariance
+  chapter 416.3 3 · Linear transformations
+  chapter 593.4 4 · Weighted least squares
+  chapter 765.7 5 · Covariance of the estimate
+  chapter 946.9 6 · Numerical solution
+  chapter 1125.2 7 · Residuals and model validation
+  chapter 1277.2 8 · Nonlinear least squares
+  chapter 1437.5 Summary
+  source 0.0 M&C §12.3.1, p. 451
+  source 171.0 Vallado §10.2.1, p. 740
+  source 193.2 M&C §12.3.2, pp. 451–452, Eqs. (12.78)–(12.79)
+  source 254.7 M&C §12.3.1–12.3.2, pp. 451–452
+  source 271.0 M&C §12.3.2, p. 452; NFBP App. A, p. 105
+  source 290.6 NFBP App. A, p. 105; §2.1.1, p. 11, Eq. (2.5); Vallado §10.2.1, p. 747
+  source 311.1 Vallado §10.2.1, p. 747
+  source 332.3 NFBP App. A, p. 105; Vallado §10.2.1, pp. 747–748
+  source 354.6 Vallado §10.2.1, p. 745, Table 10-1
+  source 377.4 Vallado §10.2.1, p. 743, Eq. (10-5)
+  source 399.4 NFBP App. A, p. 105; Vallado §10.2.1, p. 747
+  source 438.7 M&C Example 12.4, p. 460; NFBP §2.1.1, p. 11, Eqs. (2.13)–(2.14)
+  source 459.3 M&C Example 12.4, p. 460; Vallado §10.2.1, p. 746, Eq. (10-8)
+  source 530.3 NFBP App. A, pp. 105–106, Eqs. (A.4)–(A.8)
+  source 553.1 NFBP App. A, p. 106, Eqs. (A.7)–(A.8)
+  source 577.4 Vallado §10.2.1, p. 746, Eq. (10-8); M&C Example 12.4, p. 460
+  source 593.4 M&C §12.3.2, p. 451; Vallado §10.1, p. 731
+  source 614.2 M&C §12.3.2, p. 452, Eq. (12.80); Vallado §10.2.2, p. 750
+  source 636.8 M&C §12.3.2, p. 452, Eqs. (12.80)–(12.81)
+  source 660.6 M&C §12.3.2, p. 452, Eq. (12.82)
+  source 749.4 M&C §12.3.2, p. 452, Eq. (12.81)
+  source 765.7 M&C §12.3.2, p. 452, Eqs. (12.81)–(12.83)
+  source 786.2 M&C §12.3.2, p. 452
+  source 807.5 M&C §12.3.4, p. 456, Eqs. (12.101)–(12.102)
+  source 827.2 M&C §12.3.4, p. 456
+  source 871.3 M&C §12.3.3, p. 453, Eq. (12.86); §12.3.4, p. 456, Eq. (12.100)
+  source 889.8 M&C §12.3.4, pp. 455–456, Eqs. (12.98)–(12.102)
+  source 933.4 M&C §12.3.4, p. 456, Eq. (12.102)
+  source 946.9 Ipsen 2025, §1, p. 1
+  source 1063.4 NFBP §7.1, p. 64
+  source 1109.5 Ipsen 2025, §1, p. 1; NFBP §7.1, p. 64
+  source 1125.2 Vallado §10.2.1, p. 750
+  source 1217.7 Vallado §10.2, p. 734; §10.2.1, p. 750
+  source 1238.5 Vallado §10.2.1, pp. 748–750
+  source 1277.2 M&C §12.3.5, p. 456, Eqs. (12.103)–(12.104)
+  source 1297.2 M&C §12.3.5, p. 457, Eqs. (12.105)–(12.111)
+  source 1341.6 M&C §12.3.5, p. 459
+  source 1360.2 M&C §12.3.5, p. 459; Example 12.4, p. 461
+  source 1402.8 M&C §12.3.5, pp. 461–462, Eq. (12.114)
+  source 1423.4 M&C §12.3.5, pp. 456–459
+  source 1437.5 M&C §12.3.2, p. 452, Eq. (12.81); §12.3.4, p. 456, Eq. (12.102)
+  source 1457.6 Vallado §10.2.1, p. 746, Eq. (10-8); Ipsen 2025, §1, p. 1
 
 m05.L2 1806.5 33103880 ca6fafe8a4a45864b66ad9d494cb1173c9f46081 420fba21dbdec323d27dbabcddfc04829921784a
   chapter 0.0 The satellite that has to stop
