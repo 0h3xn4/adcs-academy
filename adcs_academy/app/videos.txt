@@ -939,222 +939,210 @@ m03.L4 1469.5 30433475 13a288417913cbbdd4b7d27ddccea653acd7058c 747b3edc139d50bc
   source 1400.3 Vallado §3.5.1, pp. 180–184; §3.5.2, p. 188, Eq. (3-47)
   source 1417.4 M&C §2.6.3, p. 32, Eq. (2.67); Vallado §3.4.2, p. 167, Eq. (3-25)
 
-m04.L1 1857.167 36184438 d0aedae467aeb2d66af4cfa29d32ad6cce18455d 6a094b0a540e3b0be7c39372c6f5abcbdc0281b7
-  chapter 0.0 Eleven hundred kilometres off
-  chapter 122.133 1 · What the point leaves out
-  chapter 269.7 2 · One equation for everything
-  chapter 434.633 3 · How a computer walks
-  chapter 627.767 4 · Small steps where it's fast
-  chapter 815.1 5 · A pull is a slope
-  chapter 978.033 6 · What the belt does
-  chapter 1144.1 7 · Reading the formula
-  chapter 1321.933 8 · Why the spin doesn't matter
-  chapter 1446.033 9 · What still stays constant
-  chapter 1636.067 10 · Can I trust my own program?
-  chapter 1761.267 The whole story in two minutes
-  source 56.1 Vallado §8.2, p. 519
-  source 163.733 Vallado §8.6.2, p. 551
-  source 183.633 Vallado §3.2.2, p. 135, Fig. 3-2
-  source 257.833 Vallado §8.2, p. 519; §8.6.2, p. 551
-  source 281.2 Vallado §8.4, p. 525, Eq. (8-3)
-  source 299.2 Vallado §8.1, p. 518; §8.4, p. 526
-  source 317.6 Vallado §8.4, p. 526
-  source 347.9 Vallado §8.6.1, p. 549
-  source 380.1 Vallado §8.1, p. 518; §8.3, p. 523
-  source 403.0 Vallado §8.2, pp. 519–520
-  source 447.133 Vallado §8.2, pp. 520–521, Examples 8-1 and 8-2
-  source 466.533 Vallado §8.2, p. 521, Example 8-2
-  source 506.633 Vallado §8.2, pp. 520–521
-  source 524.633 Vallado §8.5, pp. 528–529, Eq. (8-6), Fig. 8-2
-  source 541.633 Vallado §8.5, p. 536
-  source 594.033 Vallado §8.5, p. 527 and p. 536
-  source 640.467 Vallado §8.5, p. 530
-  source 675.867 SciPy 1.18 documentation, solve_ivp
-  source 802.767 Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp
-  source 831.0 Vallado §8.2, p. 522
-  source 863.3 Vallado §8.2, pp. 522–523
-  source 951.2 Vallado §8.6.1, p. 538
-  source 965.3 Vallado §8.2, pp. 522–523, Eqs. (8-1) and (8-2)
-  source 1061.233 Vallado §8.6.1, p. 545, Eq. (8-21); p. 540
-  source 1144.1 Vallado §8.6.1, p. 545, Eq. (8-21)
-  source 1164.9 Vallado §8.6.1, pp. 545–547, Eqs. (8-20) and (8-23); constants table
-  source 1196.5 Vallado §8.6.1, p. 540 and p. 545
-  source 1213.5 Vallado §8.6.1, p. 540, Eq. (8-11)
-  source 1240.4 Vallado §8.6.1, p. 545 and p. 547
-  source 1259.1 Vallado, constants table, inside back cover
-  source 1341.933 Vallado §8.6.1, p. 547
-  source 1374.533 Vallado §3.7, pp. 206–207
-  source 1405.533 Vallado §8.6.1, pp. 548–549
-  source 1485.633 Vallado §8.2, pp. 521–522
-  source 1575.533 Vallado §8.6.1, p. 550, Eq. (8-25)
-  source 1606.033 Vallado §8.2, pp. 521–522; §8.6.2, p. 551
+m04.L1 1244.4 26716680 451cb25dca50b7f237c68107017a8c46f26b0a81 a3b34e602e64ded5f01890acc0a2ff2bf7f7ffdf
+  chapter 0.0 Introduction
+  chapter 117.1 1 · Orbit perturbations
+  chapter 258.8 2 · Cowell's formulation
+  chapter 395.4 3 · Numerical integration
+  chapter 525.0 4 · Error control
+  chapter 666.5 5 · Gravitational potential
+  chapter 775.4 6 · The J2 term
+  chapter 932.6 7 · Reference frame and symmetry
+  chapter 1034.5 8 · Conserved quantities and verification
+  chapter 1177.4 Summary
+  source 0.0 Vallado §8.2, p. 519
+  source 137.6 Vallado §8.6.1, p. 547; §8.6.2, p. 567, Table 8-4
+  source 182.4 Vallado §8.6.2, p. 551
+  source 226.9 Vallado §8.2, pp. 519–520
+  source 248.0 Vallado §8.2, p. 519; §8.6.2, p. 551
+  source 258.8 Vallado §8.4, p. 525, Eq. (8-3)
+  source 282.7 Vallado §8.4, p. 526
+  source 327.6 Vallado §8.6.1, p. 549
+  source 346.7 Vallado §8.1, p. 518; §8.3, p. 523
+  source 395.4 Vallado §8.5, pp. 528–529, Eq. (8-6)
+  source 413.2 Vallado §8.2, p. 520
+  source 454.1 Vallado §8.5, p. 536
+  source 492.9 Vallado §8.5, pp. 527 and 536
+  source 514.0 Vallado §8.5, pp. 527–529
+  source 525.0 Vallado §8.5, p. 530
+  source 566.2 SciPy 1.18 documentation, solve_ivp
+  source 654.3 Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp
+  source 666.5 Vallado §8.2, p. 522
+  source 687.1 Vallado §8.2, pp. 522–523
+  source 730.0 Vallado §8.6.1, p. 538
+  source 775.4 Vallado §3.2.2, pp. 134–135; §8.6.1, p. 547
+  source 791.5 Vallado §8.6.1, p. 545, Eq. (8-21)
+  source 810.6 Vallado §8.6.1, p. 547, Eq. (8-23)
+  source 829.7 Vallado §8.6.1, p. 540
+  source 901.2 Vallado §8.6.1, pp. 545–547; constants table
+  source 932.6 Vallado §8.6.1, p. 547
+  source 967.7 Vallado §3.7, pp. 206–207
+  source 1005.6 Vallado §8.6.1, pp. 548–549
+  source 1034.5 Vallado §8.2, pp. 521–522
+  source 1069.9 Vallado §8.6.1, p. 550, Eq. (8-25)
+  source 1165.0 Vallado §8.2, pp. 521–522; §8.6.1, p. 550
+  source 1177.4 Vallado §8.4, p. 525, Eq. (8-3); §8.6.2, p. 551
 
-m04.L2 1695.833 33012774 fbbfcb4c4ba7fbcdc63a7ece37014860c1a37509 c0d9c3ccb2cd4bdc69a6169a5fc2c1b21b919f95
-  chapter 0.0 Always at half past ten
-  chapter 120.033 1 · An orbit that changes all the time
-  chapter 241.733 2 · Wobble and drift
-  chapter 385.667 3 · Why the plane turns
-  chapter 547.367 4 · How fast it turns
-  chapter 732.067 5 · What the Sun needs
-  chapter 876.733 6 · Choosing the orbit
-  chapter 1037.9 7 · Keeping the appointment
-  chapter 1164.7 8 · The lowest point walks too
-  chapter 1327.733 9 · A frozen orbit
-  chapter 1478.3 10 · Finding the drift in the data
-  chapter 1610.133 The whole story in two minutes
-  source 16.0 Vallado §11.4.1, p. 862
-  source 65.1 Vallado §11.4.1, p. 863
-  source 135.533 Vallado §9.2, p. 616
-  source 211.733 Vallado §9.2, p. 615
-  source 256.533 Vallado §9.2, pp. 614–615, Fig. 9-1
-  source 283.933 Vallado §9.2, pp. 614–615
-  source 320.433 Vallado §9.2, p. 616; §9.9, p. 708
-  source 338.033 Vallado §9.9, p. 708
-  source 374.733 Vallado §9.2, pp. 614–616
-  source 400.167 Vallado §9.6.1, pp. 658–659, Fig. 9-3
-  source 430.067 Vallado §9.6.1, p. 659
-  source 516.367 Vallado §9.6.1, p. 656 and p. 660
-  source 531.567 Vallado §9.6.1, pp. 658–660
-  source 566.067 Vallado §9.6.1, pp. 647–649
-  source 579.467 Vallado §9.6.1, p. 649, Eq. (9-36)
-  source 600.867 Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, p. 656
-  source 617.867 Vallado §9.6.1, p. 656
-  source 630.367 Vallado §9.6.1, p. 649
-  source 649.867 Vallado §9.6.1, p. 660, Fig. 9-4
-  source 718.767 Vallado §9.6.1, p. 649 and p. 656
-  source 778.567 Vallado §11.4.1, p. 864, Fig. 11-11
-  source 836.567 Vallado §11.4.1, pp. 862–863
-  source 847.967 Vallado §11.4.1, p. 862; p. 864
-  source 890.433 Vallado §11.4.1, p. 863; §9.6.1, p. 660, Fig. 9-4
-  source 959.833 Vallado §11.4.1, pp. 864–865, Example 11-2
-  source 994.633 Vallado §11.4.1, p. 864
-  source 1022.533 Vallado §11.4.1, p. 863; §9.6.1, Fig. 9-4
-  source 1049.2 Vallado §11.4.1, pp. 865–866, Eq. (11-17)
-  source 1066.1 Vallado §11.4.1, p. 866
-  source 1119.3 Vallado §11.4.1, pp. 866–867
-  source 1137.2 Vallado §11.4.1, pp. 867–868, Fig. 11-13
-  source 1152.9 Vallado §11.4.1, pp. 865–867
-  source 1164.7 Vallado §9.6.1, p. 647
-  source 1178.1 Vallado §9.6.1, pp. 651–652, Eq. (9-39)
-  source 1225.8 Vallado §9.6.1, p. 660
-  source 1250.5 Vallado §9.9.2, pp. 714–715
-  source 1285.1 Vallado §9.9.2, pp. 714–715; §9.6.1, p. 660
-  source 1298.8 Vallado §9.6.1, pp. 651–652
-  source 1314.0 Vallado §9.6.1, p. 647 and p. 660
-  source 1372.933 Vallado §8.6.1, p. 548, Fig. 8-4; §11.4.4, p. 886
-  source 1389.933 Vallado §11.4.4, p. 886
-  source 1406.733 Vallado §11.4.4, pp. 886–887
-  source 1545.7 Vallado §9.2, p. 614; §9.6.1, p. 660
-  source 1623.633 Vallado §9.6.1, pp. 656–660
-  source 1649.433 Vallado §9.6.1, p. 660; §11.4.4, p. 886
+m04.L2 1580.5 35385227 7f1f00ec3ac08f0ff1836221aa9df888b16b9669 907a25f979788151435309dbc89c1c98e4b32912
+  chapter 0.0 Introduction
+  chapter 128.9 1 · Osculating and mean elements
+  chapter 309.7 2 · Averaging the J2 potential
+  chapter 477.1 3 · Motion of the ascending node
+  chapter 651.6 4 · Sun-synchronous orbits
+  chapter 811.6 5 · Choice and maintenance of the inclination
+  chapter 998.4 6 · Perigee, mean anomaly and critical inclination
+  chapter 1194.9 7 · Frozen orbits
+  chapter 1356.4 8 · Measurement of secular rates
+  chapter 1505.0 Summary
+  source 0.0 Vallado §9.6.1, p. 647
+  source 128.9 Vallado §9.2, p. 616
+  source 173.5 Vallado §9.2, pp. 614–615, Fig. 9-1
+  source 197.3 Vallado §9.2, p. 616, Eq. (9-1)
+  source 237.2 Vallado §9.2, p. 616; §9.9, p. 708
+  source 256.7 Vallado §9.9, p. 708
+  source 297.7 Vallado §9.2, pp. 614–616
+  source 325.6 Vallado §9.6.1, p. 648
+  source 343.9 Vallado §9.6.1, pp. 648–649
+  source 360.4 Vallado §9.6.1, p. 649, Eq. (9-36)
+  source 380.8 Vallado §9.3.1, p. 626, Eq. (9-12)
+  source 401.1 Vallado §9.6.1, p. 656
+  source 421.3 Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, p. 647
+  source 440.7 Vallado §9.6.1, pp. 649–650; §9.3.1, p. 626
+  source 461.5 Vallado §9.6.1, pp. 649 and 656
+  source 477.1 Vallado §9.6.1, pp. 658–659, Fig. 9-3
+  source 496.8 Vallado §9.6.1, p. 659
+  source 516.1 Vallado §9.6.1, pp. 659–660
+  source 535.4 Vallado §9.6.1, p. 649
+  source 555.2 Vallado §9.6.1, p. 660, Fig. 9-4
+  source 638.6 Vallado §9.6.1, pp. 658–660
+  source 651.6 Vallado §11.4.1, p. 862
+  source 671.2 Vallado §11.4.1, p. 863
+  source 692.3 Vallado §11.4.1, p. 864, Fig. 11-11
+  source 713.9 Vallado §3.5, p. 178; §11.4.1, p. 864
+  source 734.6 Vallado §11.4.1, p. 864
+  source 811.6 Vallado §11.4.1, pp. 863–864
+  source 832.8 Vallado §11.4.1, p. 863; §9.6.1, p. 660
+  source 873.3 Vallado §11.4.1, pp. 865–866, Eq. (11-17)
+  source 895.6 Vallado §11.4.1, p. 866
+  source 917.9 Vallado §11.4.1, pp. 867–868, Eq. (11-21)
+  source 938.0 Vallado §11.4.1, pp. 866–868, Fig. 11-13
+  source 962.6 Vallado §11.4.1, pp. 866–867, Eq. (11-18)
+  source 982.6 Vallado §11.4.1, pp. 863 and 865–867
+  source 998.4 Vallado §9.6.1, p. 650
+  source 1015.8 Vallado §9.6.1, p. 651, Eq. (9-39)
+  source 1036.2 Vallado §9.6.1, p. 660
+  source 1074.9 Vallado §9.9.2, pp. 714–715
+  source 1117.7 Vallado §9.9.2, p. 714
+  source 1137.1 Vallado §9.6.1, pp. 651–652, Eq. (9-41)
+  source 1178.4 Vallado §9.6.1, pp. 651–652 and 660
+  source 1194.9 Vallado §11.4.4, p. 886
+  source 1217.5 Vallado §8.6.1, p. 548, Fig. 8-4; §11.4.4, p. 886
+  source 1260.2 Vallado §11.4.4, pp. 886–887
+  source 1505.0 Vallado §9.2, p. 616; §9.6.1, pp. 649 and 656
 
-m04.L3 1594.767 31428748 5a253a24b1e5928e244f907d45ca5b9b0763bf73 2b92b094ceac002c4c4777ac7ecc528c1e0042c1
-  chapter 0.0 The falling station
-  chapter 107.033 1 · Wind in space
-  chapter 298.233 2 · The air turns too
-  chapter 434.733 3 · How thin is the air?
-  chapter 636.7 4 · The air breathes
-  chapter 763.467 5 · Where the energy goes
-  chapter 879.633 6 · Braked, and yet faster
-  chapter 1060.633 7 · The long ellipse gets round
-  chapter 1157.0 8 · How long does it stay up?
-  chapter 1353.867 9 · An honest answer
-  chapter 1514.167 The whole story in two minutes
-  source 0.0 Vallado §10.10.2, p. 833
-  source 14.4 Vallado §9.6.2, p. 678
-  source 107.033 Vallado §9.6.2, p. 675
-  source 118.833 Vallado §8.6.2, p. 551
-  source 153.633 Vallado §8.6.2, p. 551, Eq. (8-28)
-  source 163.033 Vallado §8.6.2, pp. 551–552, Eq. (8-28)
-  source 218.533 Vallado §8.6.2, p. 552
-  source 232.833 Vallado §8.6.2, pp. 551–552
-  source 423.433 Vallado §8.6.2, p. 552; §9.6.2, p. 675
-  source 463.133 Vallado §8.6.2, p. 565, Eq. (8-33)
-  source 490.533 Vallado §8.6.2, pp. 565–566, Eq. (8-33)
-  source 530.733 Vallado §8.6.2, p. 567, Table 8-4
-  source 546.833 Vallado §8.6.2, pp. 566–567, Table 8-4
-  source 610.533 Vallado §8.6.2, pp. 565–567, Table 8-4
-  source 648.2 Vallado §8.6.2, p. 553
-  source 662.6 Vallado §8.6.2, p. 554
-  source 692.4 Vallado §8.6.2, p. 553 and p. 555
-  source 708.0 Vallado §8.6.2, pp. 553–556
-  source 722.1 Vallado §8.6.2, pp. 565–566, Fig. 8-16
-  source 750.7 Vallado §8.6.2, pp. 553–555
-  source 776.967 Vallado §9.6.2, p. 676, Eq. (9-51)
-  source 821.567 Vallado §9.6.2, p. 676
-  source 933.633 Vallado §9.6.2, pp. 676–677, Table 9-3
-  source 944.933 Vallado §9.6.2, p. 676, Eq. (9-52)
-  source 1001.433 Vallado §9.6.2, p. 677
-  source 1104.633 Vallado §9.6.2, pp. 676–677, Fig. 9-10
-  source 1147.133 Vallado §9.6.2, pp. 676–677
-  source 1398.067 Vallado §9.6.2, pp. 678–679
-  source 1410.367 Vallado §9.6.2, p. 679
-  source 1424.067 Vallado §8.6.2, p. 552; §9.6.2, p. 678
-  source 1440.567 Shukla & Sawant 2024, abstract, p. 1
-  source 1527.267 Vallado §8.6.2, pp. 553–565
+m04.L3 1413.1 31233700 c0e748f0438e29837671a8025fb663fecfe0ce70 3ac54438b010cc21ee5de856a522a91eed20e683
+  chapter 0.0 Introduction
+  chapter 123.4 1 · Drag acceleration
+  chapter 251.6 2 · Velocity relative to the atmosphere
+  chapter 363.0 3 · Density models
+  chapter 537.3 4 · Variability of the density
+  chapter 714.4 5 · Energy and decay of a circular orbit
+  chapter 890.1 6 · Eccentric orbits
+  chapter 1003.1 7 · Orbit lifetime
+  chapter 1162.7 8 · Uncertainty and mission design
+  chapter 1337.6 Summary
+  source 0.0 Vallado §8.6.2, p. 551
+  source 123.4 Vallado §8.6.2, p. 551, Eq. (8-28)
+  source 139.6 Vallado §8.6.2, pp. 551–552
+  source 157.6 Vallado §8.6.2, p. 552
+  source 237.8 Vallado §8.6.2, pp. 551–552, Eq. (8-28)
+  source 291.0 Vallado §9.6.2, p. 675
+  source 363.0 Vallado §8.6.2, pp. 553 and 565, Eq. (8-33)
+  source 381.1 Vallado §8.6.2, p. 565, Eq. (8-33)
+  source 400.0 Vallado §8.6.2, p. 567, Table 8-4
+  source 419.9 Vallado §8.6.2, pp. 566–567, Table 8-4
+  source 502.3 Vallado §8.6.2, pp. 565 and 567
+  source 537.3 Vallado §8.6.2, p. 553
+  source 557.9 Vallado §8.6.2, p. 560
+  source 580.2 NRLMSIS 2.1 (Emmert et al., 2022)
+  source 620.2 Vallado §8.6.2, p. 555
+  source 639.1 Vallado §8.6.2, p. 554; NRLMSIS 2.1 (Emmert et al., 2022)
+  source 659.6 Fang et al. (2022), Space Weather 20
+  source 682.2 Vallado §8.6.2, pp. 553 and 565
+  source 701.3 Vallado §8.6.2, pp. 553–555
+  source 714.4 Vallado §9.6.2, p. 676, Eq. (9-51)
+  source 735.5 Vallado §9.6.2, p. 676
+  source 777.2 Vallado §9.6.2, pp. 676–677, Table 9-3
+  source 795.7 Vallado §9.6.2, p. 676, Eq. (9-52)
+  source 911.0 Vallado §9.6.2, pp. 676–677, Fig. 9-10
+  source 948.8 Vallado §9.6.2, p. 678
+  source 992.8 Vallado §9.6.2, pp. 676–677
+  source 1162.7 Vallado §10.10.2, p. 833; §9.6.2, pp. 678–679
+  source 1201.5 FCC (2024), 89 FR 65217, §25.283(e)
+  source 1260.7 Shukla and Sawant (2024), arXiv:2408.13562
+  source 1302.5 Vallado §9.6.2, p. 679
+  source 1324.2 Vallado §10.10.2, p. 833
+  source 1337.6 Vallado §8.6.2, pp. 551–552 and 565
 
-m04.L4 1870.4 39009710 b36a7ff3940cf05703bbbe46e8777e8581a9acec 4616eb943cb58440334f9edbcac2f510f4abd7f8
-  chapter 0.0 Two satellites meet
-  chapter 107.667 1 · A message from the age of punch cards
-  chapter 270.933 2 · The orbit in line two
-  chapter 436.533 3 · A time, a drag and a check
-  chapter 646.733 4 · The numbers are not what they seem
-  chapter 825.767 5 · What SGP4 does
-  chapter 1036.767 6 · Which frame is it in?
-  chapter 1193.267 7 · The line on the map
-  chapter 1427.867 8 · How high in your sky?
-  chapter 1551.733 9 · Eleven minutes over your antenna
-  chapter 1751.4 The whole story in two minutes
-  source 0.0 Levit & Marshall 2010, §1, p. 2
-  source 45.1 Levit & Marshall 2010, §2, p. 3
-  source 107.667 sgp4 2.27 documentation, Usage
-  source 118.067 Vallado §2.4.2, p. 105
-  source 132.467 Acciarini et al. 2024, §1, p. 2
-  source 152.067 sgp4 2.27 documentation, Double-checking your TLE lines
-  source 178.567 sgp4/io.py, twoline2rv
-  source 215.467 Vallado §2.4.2, p. 107, Fig. 2-19
-  source 242.767 sgp4 2.27 documentation, Using OMM elements instead of TLE
-  source 279.133 Vallado §2.4.2, pp. 106–107, Fig. 2-19
-  source 360.933 Vallado §2.4.2, p. 106, Eq. (2-97)
-  source 424.133 Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19
-  source 450.933 Vallado §2.4.2, p. 106
-  source 576.033 Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2
-  source 595.933 sgp4/io.py, compute_checksum
-  source 631.033 Vallado §2.4.2, pp. 106–107; sgp4/io.py, compute_checksum
-  source 721.433 Vallado §9.7.2, pp. 692–693
-  source 781.733 Vallado §9.7.4, p. 698
-  source 811.633 Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 106
-  source 825.767 Vallado §9.7.4, p. 696
-  source 849.367 Vallado §9.7.2, pp. 692–693; Acciarini et al. 2024, §1, p. 2
-  source 898.167 sgp4 2.27 documentation, introduction; Acciarini et al. 2024, §1, p. 2
-  source 912.867 sgp4 2.27 documentation, Gravity
-  source 951.467 Vallado §9.7.2, p. 692
-  source 956.667 sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5
-  source 1020.567 Vallado §9.7.2, p. 692; sgp4 2.27 documentation, introduction
-  source 1048.167 Vallado §3.7.4, p. 231; sgp4 2.27 documentation, introduction
-  source 1062.267 Vallado §3.7.4, p. 231
-  source 1094.267 Vallado §3.7.4, pp. 231–233
-  source 1111.267 Vallado §3.7.4, p. 233, Eq. (3-90)
-  source 1138.467 Vallado §3.7.4, p. 232, Table 3-6
-  source 1168.067 Vallado §3.7.4, p. 233
-  source 1177.867 Vallado §3.7.4, pp. 231–233, Eq. (3-90)
-  source 1193.267 Vallado §2.7, p. 120
-  source 1207.767 Vallado §2.7, pp. 120–121
-  source 1252.067 Vallado §2.7, p. 123
-  source 1295.667 Vallado §2.7, pp. 121–122
-  source 1309.867 Vallado §2.7, p. 122
-  source 1340.767 Vallado §9.6.1, p. 659
-  source 1379.367 Vallado §2.7, p. 121, footnote
-  source 1411.567 Vallado §2.7, pp. 121–123
-  source 1440.367 Vallado §4.4.3, pp. 262–263
-  source 1454.967 Vallado §4.4.3, p. 262, Eq. (4-6)
-  source 1481.467 Vallado §3.2.2, pp. 134–136, Fig. 3-3
-  source 1499.067 Vallado §3.4.4, p. 170
-  source 1630.633 Vallado §4.2.1, p. 247
-  source 1739.233 Vallado §4.2.1, p. 247; §4.4.3, pp. 262–263
-  source 1779.2 Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)
-  source 1794.8 Vallado §2.7, pp. 121–123; §4.4.3, pp. 262–263
-  source 1846.8 Levit & Marshall 2010, §2, p. 3; Acciarini et al. 2024, §1, p. 2
+m04.L4 1636.6 37144798 70a0b2a238cecd3cd5a6dc0b301548a24f841525 4640b7cc08e660dc132281b5b527fcfe4ff8f911
+  chapter 0.0 Introduction
+  chapter 131.4 1 · Two-line element set
+  chapter 314.5 2 · Fields of the element set
+  chapter 487.2 3 · Mean elements
+  chapter 659.5 4 · The SGP4 propagator
+  chapter 843.8 5 · Accuracy and age
+  chapter 1014.7 6 · TEME and Earth-fixed coordinates
+  chapter 1195.5 7 · Geodetic coordinates and ground track
+  chapter 1368.5 8 · Passes over a ground station
+  chapter 1564.4 Summary
+  source 0.0 Acciarini et al. 2024, §1, p. 2
+  source 23.4 Levit & Marshall 2010, §1–2, pp. 2–3
+  source 131.4 Acciarini et al. 2024, §1, p. 2; sgp4 2.27 documentation, Usage
+  source 152.5 sgp4 2.27 documentation, Double-checking your TLE lines; sgp4/io.py, twoline2rv
+  source 173.0 Vallado §2.4.2, p. 107, Fig. 2-19
+  source 210.1 sgp4/io.py, compute_checksum
+  source 231.3 sgp4 2.27 documentation, Double-checking your TLE lines
+  source 273.7 CelesTrak GP data; sgp4 2.27 documentation, Using OMM elements instead of TLE
+  source 300.0 sgp4/io.py, twoline2rv and compute_checksum
+  source 314.5 Vallado §2.4.2, pp. 106–107, Fig. 2-19
+  source 339.3 Vallado §2.4.2, p. 106, Eq. (2-97)
+  source 360.8 Vallado §2.4.2, p. 106; sgp4/io.py, twoline2rv
+  source 406.6 Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19
+  source 429.0 Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2
+  source 473.1 Vallado §2.4.2, pp. 106–107
+  source 487.2 Vallado §2.4.2, p. 106
+  source 530.0 Vallado §9.7.2, pp. 692–693
+  source 554.3 Vallado §9.7.4, p. 698
+  source 620.5 Acciarini et al. 2024, §1, p. 2; Levit & Marshall 2010, §2, p. 3
+  source 659.5 Vallado §9.7.4, pp. 696–697
+  source 682.4 Vallado §9.7.2, pp. 692–693; §9.7.4, p. 698
+  source 727.6 sgp4 2.27 documentation, introduction; Vallado §9.7.4, p. 697
+  source 751.8 sgp4 2.27 documentation, Gravity
+  source 775.3 sgp4 2.27 documentation, Usage
+  source 800.6 Vallado §9.7.4, p. 697; sgp4 2.27 documentation, introduction
+  source 826.0 Vallado §9.7.4, pp. 696–698
+  source 843.8 Vallado §2.4.2, p. 107, Fig. 2-19; §9.7.2, p. 692
+  source 865.6 sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5
+  source 956.3 Levit & Marshall 2010, §1, p. 2
+  source 978.9 sgp4 2.27 documentation, Epoch
+  source 1000.1 Vallado §9.7.2, p. 692; Levit & Marshall 2010, §3, p. 5
+  source 1014.7 Vallado §3.7.4, p. 231
+  source 1061.0 Vallado §3.7.4, pp. 232–233, Table 3-6
+  source 1084.4 Vallado §3.7.4, p. 233, Eq. (3-90)
+  source 1107.8 Vallado §3.5.2, p. 188, Eq. (3-47); §3.5.1, p. 180
+  source 1154.0 Vallado §3.7.4, p. 233
+  source 1176.3 Vallado §3.7.4, pp. 231–233, Eq. (3-90)
+  source 1195.5 Vallado §3.2.2, pp. 134–136, Fig. 3-3
+  source 1219.1 Vallado §3.4.4, p. 170
+  source 1246.1 Vallado §3.2.2, p. 138, Eq. (3-7); §3.4.4, pp. 170–173
+  source 1270.5 Vallado §2.7, pp. 120–123
+  source 1290.5 Vallado §2.7, pp. 121–122; §9.6.1, p. 659
+  source 1354.5 Vallado §2.7, pp. 120–123; §3.4.4, p. 170
+  source 1368.5 Vallado §4.4.3, pp. 262–263, Eq. (4-6)
+  source 1412.8 Vallado §4.2.1, p. 247
+  source 1548.5 Vallado §4.4.3, pp. 262–263
+  source 1564.4 Vallado §2.4.2, pp. 106–107; Acciarini et al. 2024, §1, p. 2
+  source 1582.2 Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)
 
 m05.L1 1990.5 36815007 42f2f8aef4e3ce7f21c5c675b52a49fa89d272f5 e119b73ee474030403b6d6bd48a146b7c18b297e
   chapter 0.0 The planet that was lost

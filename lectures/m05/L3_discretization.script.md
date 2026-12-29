@@ -140,7 +140,7 @@ The first test divides the step. One step of ten seconds and ten steps of one se
 [ver.3 | normal | -]
 The second test compares the matrices with a numerical integration of the definition. The third test checks the limits. For a step of zero, F must be the identity and Q d must be zero. For a stable system and a very long step, Q d must approach the stationary covariance of the continuous system.
 [ver.4 | normal | -]
-The fourth test is a simulation. Random samples with the covariance Q d drive the discrete model, and the statistics of many runs are compared with the calculated covariance. For four hundred runs, the standard deviation has a statistical error of about three and a half percent. Larger differences indicate an error in the code.
+The fourth test is a simulation. Random samples with the covariance Q d drive the discrete model, and the statistics of many runs are compared with the calculated covariance. For four hundred runs, the standard deviation has a statistical error of about three and a half percent. Differences of more than three times this value indicate an error in the code.
 [ver.5 | normal | -]
 Three rules help in projects. The configuration contains spectral densities and time constants with their units, not discrete variances. The time step is a variable that is read from the clock, because real steps vary and measurements are missing. And simulation and filter use the same conversion function, but different and documented parameters.
 [ver.6 | normal | NFBP §2.2.3, p. 17]

@@ -170,14 +170,17 @@ class Lecture(ProLecture):
             c = (AMBER, CYAN, ERR, GREYN, GREYN, GREYN)[i]
             self.pb.append(VGroup(label(n, INK, 25).move_to([-6.6, y, 0], aligned_edge=LEFT), Rectangle(width=X(v) - x0, height=0.38, stroke_width=0, fill_color=c, fill_opacity=0.85).move_to([x0, y, 0], aligned_edge=LEFT)))
         self.show([ax])
-        t.at("The flattening is about", self.pb[0])
+        t.at("The flattening reaches", self.pb[0])
         t.at("The next terms of", self.pb[1])
 
     def p_pert_3(self, t):
         assert self.sz[0] > 100 * self.sz[1]
         t.at("Drag is then about", self.pb[2])
-        t.at("the Moon, the Sun", *self.pb[3:])
-        t.at("The flattening is more", label("more than 100 times larger", AMBER, 24).move_to([4.3, 0.86, 0]))
+        assert round(self.sz[4] / self.sz[2]) == 3 and round(self.sz[3] / self.sz[2]) == 6 and self.sz[5] < self.sz[2]
+        t.at("The attraction of the Sun", self.pb[4])
+        t.at("the attraction of the Moon", self.pb[3])
+        t.at("The solar pressure is", self.pb[5])
+        t.at("The flattening is more", label("J2: > 100 × all others", AMBER, 22).move_to([2.9, 0.86, 0], aligned_edge=LEFT))
 
     def p_pert_4(self, t):
         tab = Table(["Region", "Order of the perturbations"], [["Low orbit", "Flattening, drag"], ["Shortly before re-entry", "Drag, flattening"], ["Geostationary orbit", "Flattening, Moon, Sun"], ["Farther out", "Moon and Sun, flattening"]], align="ll", size=28, dy=1.05, width=13.0, colors={0: CYAN, 1: ERR, 2: AMBER, 3: AMBER}).move_to([-6.5, 2.0, 0], aligned_edge=UP + LEFT)
@@ -385,7 +388,7 @@ class Lecture(ProLecture):
         tab = Table(["Convention", "Point mass", "Acceleration"], [["Physics", r"$U = -\mu/r$", r"$\mathbf a = -\nabla U$"], ["Geodesy, Vallado, this course", r"$U = +\mu/r$", r"$\mathbf a = +\nabla U$"]], align="lll", size=29, dy=1.15, width=12.8, colors={1: AMBER}).move_to([-6.4, 1.7, 0], aligned_edge=UP + LEFT)
         self.show([tab.head])
         t.at("In physics the", tab.r[0])
-        t.at("We follow geodesy", tab.r[1])
+        t.at("This lecture uses the", tab.r[1])
         t.at("a mixture of formulas", callout("Mixture of both conventions: wrong sign", ERR, 28)(12.8).move_to([0, -2.1, 0]))
 
     def p_pot_4(self, t):

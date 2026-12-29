@@ -344,10 +344,10 @@ class Lecture(ProLecture):
         for s, (i, j), c in (("The upper left block", (0, 0), CYAN), ("the upper right block", (0, 1), AMBER), ("the lower left block", (1, 0), DIM), ("the lower right block", (1, 1), CYAN)):
             t.at(s, g.e[i][j].animate.set_opacity(1).set_color(c))
         t.at("Everything is multiplied", MathTex(r"\cdot\ \Delta t", font_size=54, color=INK).next_to(q, RIGHT, buff=.3))
-        t.at("Then the matrix exponential", MathTex(r"e^{\mathbf M\,\Delta t}", font_size=62, color=OKAY).move_to([-4.4, -2.2, 0]), label("size 2n × 2n", DIM, 26).move_to([-1.6, -2.2, 0]))
+        t.at("Then the matrix exponential", MathTex(r"e^{\mathbf M}", font_size=62, color=OKAY).move_to([-4.4, -2.2, 0]), label("size 2n × 2n", DIM, 26).move_to([-1.6, -2.2, 0]))
 
     def p_loan_3(self, t):
-        q = matrix([[r"\mathbf E_{11}", r"\mathbf E_{12}"], [r"\mathbf 0", r"\mathbf E_{22}"]], size=50, name=r"e^{\mathbf M\,\Delta t}", dx=1.6, dy=1.2).move_to([-3.6, .4, 0])
+        q = matrix([[r"\mathbf E_{11}", r"\mathbf E_{12}"], [r"\mathbf 0", r"\mathbf E_{22}"]], size=50, name=r"e^{\mathbf M}", dx=1.6, dy=1.2).move_to([-3.6, .4, 0])
         led = self.ledger(self.TX, callout(MathTex(r"\mathbf F^T", font_size=46, color=INK), CYAN, head="One block"), callout(MathTex(r"\mathbf F^{-1}\,\mathbf Q_d", font_size=46, color=INK), AMBER, head="Another block"), callout("Product of the two suitable blocks, no inverse", OKAY, 27, head="Result"), gap=0.5)
         self.show([q])
         t.at("One block is the", led[0])
@@ -440,7 +440,7 @@ class Lecture(ProLecture):
     def p_ver_4(self, t):
         e = 1 / np.sqrt(2 * 400)
         assert round(100 * e, 1) == 3.5
-        self.steps(t, (("", callout("Simulation with random samples", CYAN, 28, head="Test 4")), ("the statistics of many", callout("Statistics of many runs against the calculated covariance", AMBER, 28)), ("For four hundred runs", eq(r"\frac{1}{\sqrt{2 \cdot 400}} = 3.5\,\%", size=52, cap="Statistical error of the standard deviation")), ("Larger differences indicate", note("Larger differences: error in the code", ERR, 27))), gap=0.55)
+        self.steps(t, (("", callout("Simulation with random samples", CYAN, 28, head="Test 4")), ("the statistics of many", callout("Statistics of many runs against the calculated covariance", AMBER, 28)), ("For four hundred runs", eq(r"\frac{1}{\sqrt{2 \cdot 400}} = 3.5\,\%", size=52, cap="Statistical error of the standard deviation")), ("Differences of more than", note("More than three times this value: error in the code", ERR, 27))), gap=0.55)
 
     def p_ver_5(self, t):
         self.steps(t, (("", label("Rules for projects", CYAN, 28, weight="BOLD")), ("The configuration contains", callout("Densities and time constants with units", CYAN, 28, head="Configuration")), ("The time step is", callout("Variable, read from the clock", AMBER, 28, head="Time step")), ("simulation and filter use", callout("Same function, documented own parameters", OKAY, 28, head="Simulation and filter"))), gap=0.42)

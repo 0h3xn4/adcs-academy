@@ -112,7 +112,7 @@ With a good initial estimate, more than six or seven iterations are seldom neces
 [iter.6 | normal | -]
 More data can make the start more difficult. If all four passes are used at once with our initial estimate, the iteration diverges. Until the third pass after thirteen hours, the error of our initial estimate has grown to about one thousand kilometres. At this distance, the linear model is meaningless.
 [iter.7 | normal | -]
-The solution is to extend the arc in steps. We fit the first two passes, use the result as the initial estimate for three passes, and then for all four. Each step converges after at most three corrections. This procedure is simple, and it also shows immediately when a new pass doesn't fit to the old ones.
+The solution is to extend the arc in steps. We fit the first two passes, use the result as the initial estimate for three passes, and then for all four. Each of the two further steps converges after at most three corrections. This procedure is simple, and it also shows immediately when a new pass doesn't fit to the old ones.
 [iter.8 | normal | -]
 With the first pass alone, the iteration diverges even for a good initial estimate. The pass supplies thirty numbers for six unknowns, but they come from seven minutes and one station. Some combinations of the unknowns have almost no influence on them. The formal uncertainty of the position would be more than four hundred kilometres.
 [iter.9 | key | Vallado §10.3, pp. 756–757]

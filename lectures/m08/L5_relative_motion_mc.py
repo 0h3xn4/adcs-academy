@@ -188,7 +188,7 @@ class Lecture(ProLecture):
         self.show([P, VGroup(c[0], label("chief", INK, 24).next_to(P.at(0, 0), DOWN, .15))])
         t.at("The deputy is four", P.dots([-4], [0], CYAN, .12), P.tag("start, + 0.5 m/s forward", -4, 0, CYAN, DOWN, .2, 23))
         t.at("At first it approaches", P.line(y[:70] / 1e3, x[:70] / 1e3, CYAN, 5))
-        t.at("After one revolution", P.line(y[69:] / 1e3, x[69:] / 1e3, CYAN, 5), P.dots([y[-1] / 1e3], [x[-1] / 1e3], ERR, .12), P.tag("8.5 km further away", y[-1] / 1e3, 0, ERR, DOWN, .2, 23).shift(RIGHT * 1.1))
+        t.at("After one revolution", P.line(y[69:] / 1e3, x[69:] / 1e3, CYAN, 5), P.dots([y[-1] / 1e3], [x[-1] / 1e3], ERR, .12), P.tag("8.5 km further away", y[-1] / 1e3, 0, ERR, DOWN, .2, 23).shift(RIGHT * 1.4))
 
     def p_sol_4(self, t):
         b = [node(s, 3.8, 1.2, c, sub=u, at=(x, 1.2, 0), size=24) for s, u, c, x in (("Forward manoeuvre", "more energy", CYAN, -4.6), ("Higher orbit", "longer period", AMBER, 0), ("Falls behind", None, ERR, 4.6))]

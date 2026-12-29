@@ -511,7 +511,7 @@ class Lecture(ProLecture):
     # -- 8 steady state and smoothing -----------------------------------------------------------------------------------------
     def p_smooth_1(self, t):
         p = Plot(self.FIG, (0, 10), (0, 1.2), "Time, min", "σ of the distance after the update, m", [0, 2, 4, 6, 8, 10], [0, .5, 1])
-        led = self.ledger(self.TXT, callout("Prediction + Q, measurement −", CYAN, 27, head="Balance"), callout("Riccati equation, constant gain", AMBER, 27, head="Steady state"), callout("After 18 measurements, 3 min", OKAY, 27, head="Approach"), gap=0.6)
+        led = self.ledger(self.TXT, callout("Increase equals decrease of P", CYAN, 27, head="Balance"), callout("Riccati equation, constant gain", AMBER, 27, head="Steady state"), callout("After 18 measurements, 3 min", OKAY, 27, head="Approach"), gap=0.6)
         self.show([p, led[0]])
         t.at("both effects reach", Create(p.line(TIME, SIG[:, 0], AMBER, 5)))
         t.at("the solution of the", led[1])

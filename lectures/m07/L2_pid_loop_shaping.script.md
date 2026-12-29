@@ -74,7 +74,7 @@ We simulate a step of thirty degrees with a wheel limit of twenty millinewton me
 [wind.4 | normal | -]
 With a step of sixty degrees the result is worse. The satellite never reaches a steady state. It rotates several times, changes its direction, and each oscillation is larger than the one before. A controller that is stable in the linear analysis becomes unstable because of the limited torque and the integral.
 [wind.5 | normal | FBS §11.4, pp. 11-16 to 11-17, Fig. 11.11]
-A common solution is back-calculation. The software contains a model of the limit and calculates the difference between the limited and the original command. This difference, multiplied by a gain, is added to the input of the integrator. The command then stays close to the limit, and it leaves the limit as soon as the error changes its sign.
+A common solution is back-calculation. The software contains a model of the limit and calculates the difference between the limited and the original command. This difference, multiplied by a gain, is added to the input of the integrator. The command then stays close to the limit, and it leaves the limit without a long delay.
 [wind.6 | normal | -]
 With this correction, the step of thirty degrees ends without a visible overshoot, and the step of sixty degrees is stable. The gain has a unit of one divided by time. We used zero point one per second. Its inverse gives the time in which the integral follows the limit.
 [wind.7 | normal | -]

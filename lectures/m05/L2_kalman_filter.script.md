@@ -2,7 +2,7 @@
 
 ## open | Introduction
 [open.1 | normal | M&C §12.3.7, pp. 462–463]
-This lecture develops the Kalman filter for linear systems. It estimates quantities that change with time, for example position and velocity or attitude and gyro bias, from measurements that arrive one after the other. Nearly every satellite uses such a filter for attitude determination or navigation, because the control needs a current estimate and not the evaluation of a completed test.
+This lecture develops the Kalman filter for linear systems. It estimates quantities that change with time, for example position and velocity or attitude and gyro bias, from measurements that arrive one after the other. Many satellites use such a filter for attitude determination or navigation, because the control needs a current estimate and not the evaluation of a completed test.
 [open.2 | normal | -]
 The previous lecture treated constant unknowns and a complete set of measurements. Two restrictions have to be removed. The processing of all data at once isn't practical on board, so we first make least squares recursive. Then we add a model for the motion of the system between the measurements. The result is the Kalman filter.
 [open.3 | normal | -]

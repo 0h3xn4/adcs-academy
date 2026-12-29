@@ -55,7 +55,7 @@ SPELL = ("dash", "plain", "dots")                 # ways to write a symbol for t
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another take: this cost and this share of all sounds
 # Words where every sound counts: a wrong one turns the meaning around ("can") or gives another word of the course ("arrows").
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
-    "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "ˈɪnklɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
+    "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "klɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
     "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn",                               # cone, hole, tenths, coat, nan
     "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
@@ -108,7 +108,7 @@ RESPELL = {
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
     "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Izzo": ("Eetso", "Izzo"),
     "Cowell": ("Cowwell", "Cow-ell"), "RADARSAT": ("Radar-sat", "Radar sat"),
-    "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"),
+    "osculating": ("os-cue-lating", "oss-kew-lating"), "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
 
@@ -345,7 +345,7 @@ class Studio:
         files = [self.cache / f"{hashlib.sha1(f'{self.tag}|{k}|{t}'.encode()).hexdigest()[:16]}.npy" for t, k in spoken]
         new = [i for i, f in enumerate(files) if not f.exists()]
         tokens = self.together([spoken[i] for i in new], lambda x: len(x[0]), READ,
-                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]), ROOM)
+                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]), int(ROOM * self.reader.room))
         good = [(i, t) for i, t in zip(new, tokens) if t is not None and len(t) > 5]
         for i in set(new) - {i for i, _ in good}:
             np.save(files[i], np.zeros(0, np.int16))         # no end, or no speech

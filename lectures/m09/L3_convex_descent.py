@@ -501,7 +501,7 @@ class Lecture(ProLecture):
 
     def p_sol_4(self, t):
         assert abs(used(4) - 228.6) < .1 and abs(margin(4) + 118) < 1 and case(4)[3].min() > LOW and case(4)[3].max() < HIGH and abs(used(4) - used(1) - 5.2) < .1, (used(4), margin(4))
-        tab = self._table(["", "Minimum energy", "Optimisation"], [["Propellant", "229 kg", "223 kg"], ["Thrust limits", "satisfied", "guaranteed"], ["Glide slope", "almost 120 m too low", "guaranteed"]], align="lll", size=30, dy=1.05, width=12.4, colors={}, at=(-6.2, 2.0))
+        tab = self._table(["", "Minimum energy", "Optimisation"], [["Propellant", "228.6 kg", "223.4 kg"], ["Thrust limits", "satisfied", "guaranteed"], ["Glide slope", "almost 120 m too low", "guaranteed"]], align="lll", size=30, dy=1.05, width=12.4, colors={}, at=(-6.2, 2.0))
         self.show([tab.head])
         t.at("It needs two hundred", tab.r[0])
         t.at("Its thrust remains", tab.r[1])

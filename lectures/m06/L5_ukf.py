@@ -575,7 +575,7 @@ class Lecture(ProLecture):
         r = lambda v: float(np.sqrt((v[0] ** 2).mean()))                                           # noqa: E731
         v = {k: (r(flyby(k)[1]), r(flyby(k)[2])) for k in ("ekf", "ukf", "iterated")}
         assert round(v["ekf"][0]) == 8 and round(v["ukf"][0]) == 8 and round(v["ekf"][1], 1) == 3.7 and round(v["ukf"][1], 1) == 9.5 and round(v["iterated"][0], 1) == 3.6 and round(v["iterated"][1], 1) == 3.7, v
-        tab = self._table(["Position after the first measurement", "Real error", "Calculated σ"], [["Extended filter", "8.5 m", "3.7 m"], ["Unscented filter", "8.1 m", "9.5 m"], ["Iterated extended filter", "3.6 m", "3.7 m"]], align="lrr", size=28, dy=.95, width=12.8, colors={0: ERR, 2: OKAY}, at=(-6.4, 2.2))
+        tab = self._table(["Total position error, first update", "Real error", "Calculated σ"], [["Extended filter", "8.5 m", "3.7 m"], ["Unscented filter", "8.1 m", "9.5 m"], ["Iterated extended filter", "3.6 m", "3.7 m"]], align="lrr", size=28, dy=.95, width=12.8, colors={0: ERR, 2: OKAY}, at=(-6.4, 2.2))
         assert round(v["ekf"][0], 2) in (8.45, 8.46) and round(v["ukf"][0], 1) == 8.1, v
         self.show([tab.head])
         t.at("both filters have a", tab.r[0], tab.r[1])

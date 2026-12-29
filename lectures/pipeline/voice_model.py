@@ -1,4 +1,4 @@
-"""The voice model of narrate.py: Chatterbox Turbo (MIT) in PyTorch, for a CPU with bfloat16.
+"""The voice model of narrate.py: Chatterbox Turbo (MIT) in PyTorch, for a CPU.
 
 Two networks work one after the other:
 
@@ -28,6 +28,14 @@ WIDTH, LAYERS, HEADS = 1024, 24, 16
 TEMPERATURE, TOP_P, TOP_K, REPEAT = 0.7, 0.95, 1000, 1.2
 
 
+def has_bfloat16() -> bool:
+    """Can this processor calculate with bfloat16? Without it, float32 is two to four times faster."""
+    try:
+        return bool({"amx_bf16", "avx512_bf16"} & set(Path("/proc/cpuinfo").read_text().split()))
+    except OSError:
+        return False
+
+
 class Reader:
     """Text to speech tokens."""
 
@@ -35,26 +43,38 @@ class Reader:
         from tokenizers import Tokenizer
         self.text_ids = Tokenizer.from_file(str(folder / "tokenizer.json"))
         w = load_file(folder / "t3_turbo_v1.safetensors")
-        half = lambda k: w[k].to(torch.bfloat16)                                                 # noqa: E731
-        pair = lambda n, turn=False: ((half(n + ".weight").T if turn else half(n + ".weight")).contiguous(), half(n + ".bias"))   # noqa: E731
+        self.native = has_bfloat16()
+        self.kind = torch.bfloat16 if self.native else torch.float32
+        self.room = 1.0 if self.native else 0.5              # float32 needs twice the memory for the cache
+
+        def pair(n, _=False):
+            return w[n + ".weight"].to(self.kind), w[n + ".bias"].to(self.kind)
+
+        def matrix(n, turn=False):
+            a, b = pair(n)
+            a = (a.T if turn else a).contiguous()            # packed once, and not again for every token
+            return (a, b) if self.native else torch.ops.quantized.linear_prepack_fp16(a, b)
         self.text, self.speech, self.place = w["text_emb.weight"], w["speech_emb.weight"], w["tfmr.wpe.weight"]
-        self.head, self.norm = pair("speech_head"), pair("tfmr.ln_f")
-        self.layers = [[pair(f"tfmr.h.{i}.{n}", turn) for n, turn in (
-            ("ln_1", False), ("attn.c_attn", True), ("attn.c_proj", True), ("ln_2", False), ("mlp.c_fc", True), ("mlp.c_proj", True))]
+        self.head, self.norm = matrix("speech_head"), pair("tfmr.ln_f")
+        self.layers = [[make(f"tfmr.h.{i}.{n}", True) for n, make in (
+            ("ln_1", pair), ("attn.c_attn", matrix), ("attn.c_proj", matrix), ("ln_2", pair), ("mlp.c_fc", matrix), ("mlp.c_proj", matrix))]
             for i in range(LAYERS)]
         self.conditions = torch.as_tensor(conditions)[0]
+
+    def _times(self, x, m):
+        return F.linear(x, *m) if self.native else torch.ops.quantized.linear_dynamic_fp16(x, m)
 
     def _step(self, x, at, mask, keys, values):
         """Next-token scores. ``at``: place in the cache where x (batch, time, width) goes."""
         b, t, _ = x.shape
         end = at + t
         for k, v, (n1, qkv, out, n2, up, down) in zip(keys, values, self.layers):
-            q, kk, vv = F.linear(F.layer_norm(x, (WIDTH,), *n1), *qkv).view(b, t, 3, HEADS, -1).transpose(1, 3).unbind(2)
+            q, kk, vv = self._times(F.layer_norm(x, (WIDTH,), *n1), qkv).view(b, t, 3, HEADS, -1).transpose(1, 3).unbind(2)
             k[:, :, at:end], v[:, :, at:end] = kk, vv
             a = F.scaled_dot_product_attention(q, k[:, :, :end], v[:, :, :end], attn_mask=mask)
-            x = x + F.linear(a.transpose(1, 2).reshape(b, t, WIDTH), *out)
-            x = x + F.linear(F.gelu(F.linear(F.layer_norm(x, (WIDTH,), *n2), *up), approximate="tanh"), *down)
-        return F.linear(F.layer_norm(x[:, -1:], (WIDTH,), *self.norm), *self.head)[:, 0].float()
+            x = x + self._times(a.transpose(1, 2).reshape(b, t, WIDTH), out)
+            x = x + self._times(F.gelu(self._times(F.layer_norm(x, (WIDTH,), *n2), up), approximate="tanh"), down)
+        return self._times(F.layer_norm(x[:, -1:], (WIDTH,), *self.norm), self.head)[:, 0].float()
 
     @torch.inference_mode()
     def read(self, texts: list[str], seeds: list[int]) -> list[np.ndarray | None]:
@@ -71,10 +91,10 @@ class Reader:
             x[i, n - m:] = torch.cat([c, self.text[torch.tensor(t)], self.speech[START:START + 1]])
             place[i, n - m:], used[i, n - m:] = torch.arange(m), True
         rng = [np.random.default_rng(s) for s in seeds]
-        keys = [torch.zeros(b, HEADS, n + most, WIDTH // HEADS, dtype=torch.bfloat16) for _ in self.layers]
+        keys = [torch.zeros(b, HEADS, n + most, WIDTH // HEADS, dtype=self.kind) for _ in self.layers]
         values = [torch.zeros_like(k) for k in keys]
         mask = (torch.ones(n, n, dtype=torch.bool).tril()[None] & used[:, None, :n]) | torch.eye(n, dtype=torch.bool)[None]
-        score = self._step((x + self.place[place]).to(torch.bfloat16), 0, mask[:, None], keys, values)
+        score = self._step((x + self.place[place]).to(self.kind), 0, mask[:, None], keys, values)
         place = place[:, -1] + 1
         said, done, rows = [[] for _ in ids], [None] * b, list(range(b))
         seen = torch.zeros(b, STOP + 1, dtype=torch.bool)
@@ -103,7 +123,7 @@ class Reader:
                 used, place, seen = used[alive], place[alive], seen[alive]
             t = torch.tensor(new)
             seen[torch.arange(len(rows)), t] = True
-            score = self._step((self.speech[t] + self.place[place])[:, None].to(torch.bfloat16), n + i,
+            score = self._step((self.speech[t] + self.place[place])[:, None].to(self.kind), n + i,
                                used[:, None, None, :n + i + 1], keys, values)
             place = place + 1
         return done
@@ -180,7 +200,7 @@ class Sound:
         for i, t in enumerate(strips):
             x[i, :len(t)] = torch.as_tensor(t)
         noise = torch.randn(len(strips), 80, 2 * x.shape[1], generator=torch.Generator().manual_seed(0))
-        with torch.autocast("cpu", torch.bfloat16):
+        with torch.autocast("cpu", torch.bfloat16, enabled=has_bfloat16()):
             mel, _ = self.flow.inference(
                 token=x, token_len=torch.tensor([len(t) for t in strips]), finalize=True, n_timesteps=2, noised_mels=noise,
                 meanflow=True, prompt_token=self.voice["tokens"], prompt_token_len=torch.tensor([self.voice["tokens"].shape[1]]),

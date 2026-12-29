@@ -86,7 +86,7 @@ With constant mass flow, the least propellant means the shortest burn. The optim
 [law.1 | normal | Mahajan & Condon 2025, Eq. (22), p. 6; Hanson et al. 1995, p. 319]
 The result is remarkably simple. The tangent of the pitch angle is a linear function of time. It begins with an initial value and decreases with a constant rate. This is the linear tangent law. It's optimal for a flight in vacuum over a flat planet.
 [law.2 | normal | -]
-For our vehicle, the pitch angle begins at forty-one degrees and ends at three degrees. The tangent is a straight line, but the angle itself isn't. It decreases by seven degrees in the first hundred seconds and by ten and a half degrees between the third and the fourth hundred.
+For our vehicle, the pitch angle begins at forty-one degrees and ends at three degrees. The tangent is a straight line, but the angle itself isn't. It decreases by seven degrees in the first hundred seconds and by ten and a half degrees between three hundred and four hundred seconds.
 [law.3 | normal | -]
 The burn takes four hundred and nineteen and a half seconds and consumes two thousand six hundred and seventy-three kilograms of propellant. This is twenty-five kilograms less than the simple plan with two directions. The saving is one percent of the propellant, but for a payload of a few hundred kilograms it's significant.
 [law.4 | normal | -]

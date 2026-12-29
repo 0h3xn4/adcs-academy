@@ -100,7 +100,7 @@ The same result follows from the forces. The path is a very flat spiral and poin
 [ene.7 | normal | -]
 For the prediction, the position along the track matters more than the altitude. A lower orbit has a shorter period, so the satellite moves ahead of the position without drag. This deviation grows with the square of the time. At four hundred kilometres it is twelve kilometres after one day and six hundred kilometres after one week.
 [ene.8 | normal | -]
-The energy is also the test of the implementation. The change of the total energy between two times must be equal to the integral of the power of the drag. The test contains the direction of the drag, the relative velocity and the units. It fails if the acceleration has the wrong sign, or if the energy lacks the J two part.
+The energy is also the test of the implementation. The change of the total energy between two times must be equal to the integral of the power of the drag. The test needs an independent calculation of this power, otherwise an error of the acceleration appears on both sides. It then finds a wrong sign, a wrong relative velocity and a wrong unit. It also fails if the energy lacks the J two part.
 [ene.9 | key | Vallado §9.6.2, p. 676]
 Drag removes energy, so the semi-major axis decreases and the velocity of a circular orbit increases. The deviation along the track grows with the square of the time.
 
