@@ -1,10 +1,13 @@
-# m08.L3 Initial orbit determination: verification (v7)
+# m08.L3 Initial orbit determination: verification (v8)
 
-Date: 2026-12-25. Lecture: `L3_initial_od.py` with `L3_initial_od.script.md`.
+Date: 2026-12-29. Lecture: `L3_initial_od.py` with `L3_initial_od.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | All cited pages were read again as text. Vallado pp. 434, 439, 441, 460 and 466 were also opened as page images and compared with the narration and the formulas on screen. | 36 of 36 cited passages confirmed |
-| numbers | `verification/m08/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | the cited pages of Vallado were read for this version on 29 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m08/L3_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.
