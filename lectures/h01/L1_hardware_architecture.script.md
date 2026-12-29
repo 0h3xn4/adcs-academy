@@ -32,7 +32,7 @@ A quadrotor is also unstable without control. A sign error, a wrong time stamp o
 There's also a flight precedent. Ingenuity, the Mars helicopter, combined an inertial measurement unit with a laser altimeter and a downward camera, and flew without a pilot in the loop. Our sensor set follows the same concept, and the published papers on its guidance and control are a reference throughout this series.
 
 [why.4 | normal | hardware guide, "Why a small whoop"; BetaFPV, Meteor75 Pro product page]
-The specific class is a ducted seventy five millimetre frame, usually sold as a whoop. The motors are about eighty millimetres apart on the diagonal. An earlier version of this project used a five inch quadrotor. It cost more than a thousand euros, and its open propellers can cause serious injuries. The control problem is the same, and the risk is much lower.
+The specific class is a ducted seventy five millimetre frame, usually sold as a whoop. The motors are about eighty millimetres apart on the diagonal. An earlier version of this project used a five inch quadrotor. The price was more than a thousand euros, and its open propellers can cause serious injuries. The control problem is the same, and the risk is much lower.
 
 [why.5 | normal | hardware guide, "Why a small whoop"]
 The small size has three consequences for the design. The payload is limited to a few grams, and the endurance is three to four minutes per battery. The third one concerns the magnetometer, which sits within centimetres of conductors that carry several amperes. It drives a large part of the calibration work in Module six.
@@ -90,7 +90,7 @@ The flash memory has eight megabytes, and in flight, it's your only complete rec
 One limitation affects the development process. The small boards of this class have no documented debug pads. The firmware is loaded over U S B, and most of the diagnosis relies on logs, counters and a status L E D. To step through code with a debugger, develop the drivers on a separate evaluation board first.
 
 [fc.9 | key | -]
-The flight controller combines a single precision microcontroller, a consumer grade inertial sensor, eight megabytes of log memory, the receiver and the motor drivers. Its limits are numeric precision, bias drift with temperature, and restricted debugging.
+The flight controller combines a single precision microcontroller, a consumer grade inertial sensor, eight megabytes of flash memory, the receiver and the motor drivers. Its limits are numeric precision, bias drift with temperature, and restricted debugging.
 
 ## esc | 4 · Speed controllers and DShot
 
@@ -133,7 +133,7 @@ The same mechanical motor is sold with very different values of K V. The variant
 The required thrust follows from the mass. At fifty grams, the weight is about zero point four nine newtons, so each motor carries zero point one two newtons in hover. A controller needs headroom above that for every correction. Measure the maximum thrust of one motor before you fix the limits in your allocator.
 
 [prop.5 | normal | m07.L5; hardware guide, "Test stands before free flight"]
-The propellers have three blades and a diameter of forty five millimetres. Two rotate clockwise and two counter clockwise, so their reaction torques cancel in hover, and the difference controls yaw. The two directions need different propellers. A swapped propeller pushes air upwards, and no test with the propellers removed can detect that.
+The propellers have three blades and a diameter of forty five millimetres. Two rotate clockwise and two counter clockwise, so their reaction torques cancel in hover, and the difference controls yaw. The two directions need different propellers. A swapped propeller pushes air upwards, and a test without propellers does not detect this.
 
 [prop.6 | normal | hardware guide, "Bill of materials"]
 The battery is one lithium polymer cell with a capacity of five hundred and eighty milliampere hours. If a flight empties it in four minutes, the average current is eight point seven amperes. In relation to the capacity, that's a discharge rate of fifteen.
