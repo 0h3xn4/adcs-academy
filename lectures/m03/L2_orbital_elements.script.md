@@ -126,7 +126,7 @@ The program needs a convention. In this course the undefined angles are set to z
 [sing.4 | normal | Vallado §2.4.1, p. 98, footnote; p. 101]
 Real orbits are never exactly circular, so the more frequent problem is the vicinity of the singularity. The formulas still work, but the direction of the periapsis becomes very sensitive. Vallado warns that some angles change rapidly near the boundary.
 [sing.5 | normal | -]
-We compute this sensitivity for a satellite at five hundred and fifty kilometres. The velocity changes by one centimetre per second in the orbital plane. With an eccentricity of one hundredth the argument of periapsis changes by about one hundredth of a degree. With one ten-thousandth it changes by more than one degree, and with ten to the minus five by fourteen degrees.
+We compute this sensitivity for a satellite at five hundred and fifty kilometres. The velocity changes by one centimetre per second in the orbital plane. With an eccentricity of zero point zero one the argument of periapsis changes by about zero point zero one degrees. With zero point zero zero zero one it changes by more than one degree, and with ten to the minus five by fourteen degrees.
 [sing.6 | normal | -]
 The argument of latitude doesn't change at all in the same test, because it depends only on the position and on the orbital plane. The true anomaly changes by the same amount as the argument of periapsis, in the opposite direction. The satellite hasn't moved. Only the two parts of the angle were exchanged.
 [sing.7 | normal | Vallado §2.4.1, p. 98, footnote; §2.4.3, p. 108]

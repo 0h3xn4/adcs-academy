@@ -466,7 +466,7 @@ class Lecture(ProLecture):
         self.gl = led = self.ledger(self.TXT, callout("0.01°", OKAY, 28, head="e = 0.01"), callout("more than 1°", AMBER, 28, head="e = 0.0001"), callout("14°", ERR, 28, head="e = 0.00001"), callout("no change", CYAN, 28, head="Argument of latitude"), gap=0.3)
         self.show([p])
         t.at("With an eccentricity", p.dots([es[0]], [w[0]], OKAY, 0.11), led[0])
-        t.at("With one ten-thousandth", Create(p.line(es[:3], w[:3], AMBER, 4)), p.dots(es[1:3], w[1:3], AMBER, 0.11), led[1])
+        t.at("With zero point zero zero zero one", Create(p.line(es[:3], w[:3], AMBER, 4)), p.dots(es[1:3], w[1:3], AMBER, 0.11), led[1])
         t.at("with ten to the minus five", p.line(es[2:], w[2:], AMBER, 4), p.dots([es[3]], [w[3]], ERR, 0.11), led[2])
 
     def p_sing_6(self, t):

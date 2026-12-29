@@ -92,7 +92,7 @@ The Earth-fixed position is R three of the sidereal angle times the inertial pos
 
 ## vel | 5 · Transformation of the velocity
 [vel.1 | normal | Vallado §3.4.2, p. 167, Eq. (3-25)]
-The velocity needs more than a rotation. The Earth-fixed frame rotates, so an object at rest in this frame has a velocity in the inertial frame. The transport theorem from module one connects the two time derivatives. The difference is the cross product of the angular velocity of the Earth and the position.
+The velocity needs more than a rotation. The Earth-fixed frame rotates, so an object at rest in this frame has a velocity in the inertial frame. The transport theorem from module two connects the two time derivatives. The difference is the cross product of the angular velocity of the Earth and the position.
 [vel.2 | normal | Vallado §3.2, p. 132]
 The angular velocity of the Earth is seven point two nine two times ten to the minus five radians per second. It is parallel to the z axis of both frames. At the altitude of five hundred and fifty kilometres the cross product has a magnitude of up to five hundred and five metres per second.
 [vel.3 | normal | -]
