@@ -26,7 +26,7 @@ After this video, you can state the limits of an optical range sensor, compute t
 The sensor is a small board with a mass of two grams, mounted on the lower side of the vehicle. It contains a camera for the optical flow and a range sensor. This lab uses only the range sensor. The camera follows in the next video.
 
 [rng.2 | normal | ST VL53L0X datasheet, DS11555, p. 1]
-The range sensor measures the time of flight of light. It emits an infrared pulse, and a detector receives the part that the floor reflects. The range is the speed of light multiplied by the time, divided by two, because the light travels the distance twice.
+The range sensor measures the time of flight of light. It emits a short flash of infrared light, and a detector receives the part that the floor reflects. The range is the speed of light multiplied by the time, divided by two, because the light travels the distance twice.
 
 [rng.3 | normal | -]
 The required time resolution follows from this relation. For a range of one metre, the light needs six point seven nanoseconds. A resolution of one centimetre corresponds to sixty seven picoseconds. A single pulse doesn't provide this accuracy, so the sensor averages a large number of pulses within one measurement.
@@ -226,7 +226,7 @@ The last eight centimetres are flown without a range measurement, and the softwa
 The altitude is measured with an optical range sensor, corrected with the attitude, and fused with the acceleration. The filter provides the vertical speed that no sensor measures.
 
 [recap.2 | normal | -]
-The guidance law provides a trajectory, and the altitude controller holds the vehicle on it despite a thrust error of five percent. A constant descent rate replaces the law before the touchdown.
+The guidance law provides a trajectory, and the altitude controller holds the vehicle on it despite a thrust error of five percent. A constant descent rate replaces the guidance law before the touchdown.
 
 [recap.3 | normal | -]
 Each fault has a defined reaction, and the reaction depends on the phase of the flight. The same loss of the range is a fault at one metre and an expected event at the end of the landing.

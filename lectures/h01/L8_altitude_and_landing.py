@@ -161,7 +161,7 @@ class Lecture(HardwareProLecture):
         s = node("Range sensor", 3.4, .9, CYAN, at=(-3.7, 2.0))
         g = self.g = self.right(bullet("Infrared pulse"), bullet("Reflection at the floor"), eq(r"d = \frac{c\,t}{2}", size=50, color=CYAN))
         self.show([ground(CX0, -.6, -2.2), s])
-        self.lines(t, [("an infrared pulse", arrow2([-4.3, 1.5, 0], [-4.0, -2.1, 0], AMBER, 5), g[0]), ("a detector receives", arrow2([-3.6, -2.1, 0], [-3.1, 1.5, 0], ERR, 5), g[1]), ("the speed of light", g[2])])
+        self.lines(t, [("a short flash of", arrow2([-4.3, 1.5, 0], [-4.0, -2.1, 0], AMBER, 5), g[0]), ("a detector receives", arrow2([-3.6, -2.1, 0], [-3.1, 1.5, 0], ERR, 5), g[1]), ("the speed of light", g[2])])
 
     def p_rng_3(self, t):
         g = self.ledger((CX0, CX1, CY0, 2.3), eq(r"t = \frac{2\,d}{c} = \frac{2\ \mathrm m}{3\cdot10^{8}\ \mathrm{m/s}} = 6.7\ \mathrm{ns}", size=46, cap="Range 1 m"), eq(r"\Delta t = \frac{2\,\Delta d}{c} = 67\ \mathrm{ps}", size=46, color=AMBER, cap="Resolution 1 cm"), callout("Averaging of a large number of pulses in each measurement"), gap=.5)
