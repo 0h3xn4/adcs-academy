@@ -705,65 +705,54 @@ m02.L4 1243.2 24380692 7f1faf8bf8875fd8ee564c34bd5df82ae67dbcd0 b6272bd6e294c443
   source 1177.5 Vallado §8.5.1, p. 536; Fehlberg 1969, p. 16
   source 1192.6 M&C §3.3.6.1, pp. 104–105, Eq. (3.155)
 
-m03.L1 1868.933 34532839 74bf3538f5a80c941f89fac1ea3f94e15452920f fb13bc7866327e29d8604ac4f9c5e616d59c05b1
-  chapter 0.0 Why doesn't the station fall?
-  chapter 135.867 1 · Falling around the Earth
-  chapter 316.633 2 · One equation for all orbits
-  chapter 545.667 3 · The first constant, a flat path
-  chapter 748.933 4 · What an ellipse is
-  chapter 925.1 5 · The second constant, an arrow to the lowest point
-  chapter 1168.833 6 · The third constant, the energy
-  chapter 1414.033 7 · How long is one round?
-  chapter 1570.433 8 · Traps, and a free health check
-  chapter 1776.333 The whole story in two minutes
-  source 0.0 Vallado §9.10, p. 726, Table 9-4
-  source 57.4 Vallado §9.10, p. 726, Table 9-4 and p. 725, Fig. 9-28
-  source 253.567 Vallado §1.3, pp. 21–23, Eqs. (1-12) and (1-14)
-  source 316.633 Vallado §1.3, p. 22, Fig. 1-12 and §1.3.1, p. 23
-  source 339.033 Vallado §1.3, p. 22, Fig. 1-12
-  source 358.133 Vallado §1.3, pp. 21–23, Eqs. (1-12)–(1-14)
-  source 371.833 Vallado §1.3, p. 23, Eq. (1-14)
-  source 406.233 Vallado §1.3, p. 23, Eqs. (1-13) and (1-14)
-  source 424.333 Vallado §1.3, p. 23, Eq. (1-13); §1.3.5, p. 31, Eq. (1-28) and Example 1-1
-  source 472.733 Vallado §8.4, p. 526
-  source 510.733 Vallado §1.3.1, p. 23; §8.4, p. 525, Eq. (8-3)
-  source 564.467 Vallado §1.3.2, p. 24, Eq. (1-15)
-  source 581.967 Vallado §1.3.2, pp. 23–24
-  source 617.067 Vallado §1.3.2, p. 24
-  source 634.567 Vallado §1.3.2, p. 24, Eq. (1-17)
-  source 711.467 Vallado §1.3.5, pp. 29–30
-  source 733.767 Vallado §1.3.2, p. 24, Eqs. (1-15) and (1-17)
-  source 748.933 Vallado §1.2.1, p. 14, Fig. 1-4 and Eq. (1-1)
-  source 771.433 Vallado §1.2.1, pp. 13–14, Fig. 1-4
-  source 786.433 Vallado §1.2.1, pp. 17–19, Fig. 1-9
-  source 806.233 Vallado §1.2.1, p. 13
-  source 840.533 Vallado §1.2.1, pp. 14–15, Eq. (1-2) and Fig. 1-5
-  source 855.033 Vallado §1.2.1, pp. 14–16, Fig. 1-6
-  source 883.733 Vallado §1.2.1, p. 15, Eq. (1-4)
-  source 908.033 Vallado §1.2.1, pp. 13–17
-  source 925.1 Vallado §1.3.4, p. 27
-  source 938.4 Vallado §2.4.1, p. 97; §1.3.4, p. 28, Eq. (1-23)
-  source 956.3 Vallado §2.4.1, pp. 97–98
-  source 1039.0 Vallado §2.4.1, p. 98
-  source 1054.4 Vallado §1.2.1, pp. 18–19, Fig. 1-9
-  source 1073.8 Vallado §1.3.4, pp. 28–29, Eq. (1-24); §1.3.2, p. 25, Eq. (1-19)
-  source 1090.8 Vallado §1.2.1, p. 17
-  source 1128.4 Vallado §1.2, pp. 12–14; Table 1-1, p. 20; §1.3.4, p. 29
-  source 1156.0 Vallado §2.4.1, p. 98; §1.3.4, p. 29, Eq. (1-24)
-  source 1186.833 Vallado §1.3.3, p. 26, Eq. (1-20)
-  source 1277.333 Vallado §1.3.3, p. 27, Eq. (1-21)
-  source 1314.133 Vallado §1.3.3, pp. 25–27, Eqs. (1-20)–(1-22)
-  source 1333.833 Vallado §1.3.6, p. 33, Eqs. (1-33) and (1-34)
-  source 1375.033 Vallado §1.2.1, p. 13 and p. 20, Table 1-1; §1.3.3, p. 27, Eq. (1-21); §1.3.6, p. 33
-  source 1398.633 Vallado §1.3.3, pp. 26–27, Eqs. (1-20) and (1-21)
-  source 1414.033 Vallado §1.3.5, p. 30, Eq. (1-26)
-  source 1429.833 Vallado §1.3.5, p. 30
-  source 1508.433 Vallado §1.3.5, pp. 30–31, Example 1-1
-  source 1581.633 Vallado §1.2.1, p. 18
-  source 1666.633 Vallado §8.2, p. 520; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98
-  source 1704.933 Vallado §1.3.3, p. 27, Eq. (1-21); §1.3.5, p. 30, Eq. (1-26)
-  source 1743.033 Vallado §9.6.1, p. 660
-  source 1800.533 Vallado §1.3.2, p. 24; §2.4.1, p. 98; §1.3.3, pp. 26–27
+m03.L1 1267.5 25123938 bcf2f1d1f6fadda876fd1cf8c6decd99cbe5d32f f9cff8397a9c2925909d9f5963c64e8f45f867db
+  chapter 0.0 Introduction
+  chapter 117.0 1 · Equation of motion
+  chapter 262.3 2 · Angular momentum
+  chapter 405.4 3 · Specific energy
+  chapter 569.0 4 · Eccentricity vector and orbit equation
+  chapter 730.5 5 · Types of orbits
+  chapter 874.7 6 · Orbital period
+  chapter 1025.7 7 · Verification of a propagator
+  chapter 1200.1 Summary
+  source 0.0 Vallado §1.3, p. 20
+  source 59.4 Vallado §1.3.1, p. 23
+  source 117.0 Vallado §1.3, pp. 21–22, Fig. 1-12
+  source 136.3 Vallado §1.3, pp. 21–23, Eqs. (1-12) and (1-13)
+  source 152.5 Vallado §1.3, p. 23, Eqs. (1-13) and (1-14)
+  source 171.2 Vallado §1.3, p. 23, Eq. (1-14)
+  source 189.4 Vallado §8.4, p. 526
+  source 229.1 Vallado §8.4, p. 525, Eq. (8-3)
+  source 262.3 Vallado §1.3.2, pp. 23–24
+  source 276.3 Vallado §1.3.2, p. 24, Eq. (1-15)
+  source 315.3 Vallado §1.3.2, p. 24, Eqs. (1-16) and (1-17)
+  source 355.4 Vallado §1.3.5, pp. 29–30
+  source 405.4 Vallado §1.3.3, pp. 25–26
+  source 423.5 Vallado §1.3.3, p. 26, Eq. (1-20)
+  source 458.0 Vallado §1.3.3, p. 27, Eq. (1-21)
+  source 513.6 Vallado §1.3.3, p. 27, Eqs. (1-21) and (1-22)
+  source 555.7 Vallado §1.3.3, pp. 26–27, Eqs. (1-20) and (1-21)
+  source 569.0 Vallado §1.3.4, pp. 27–28, Eq. (1-23)
+  source 586.5 Vallado §2.4.1, p. 98
+  source 605.9 Vallado §1.3.4, p. 28
+  source 623.7 Vallado §1.3.4, pp. 28–29, Eq. (1-24)
+  source 643.6 Vallado §1.3.4, p. 29, Eq. (1-24); §1.2.1, p. 13
+  source 659.4 Vallado §2.4, p. 97, Eq. (2-75)
+  source 697.8 Vallado §1.3.3, p. 26, Eq. (1-20); §9.6.1, p. 660
+  source 716.4 Vallado §1.3.4, p. 29, Eq. (1-24); §2.4.1, p. 98
+  source 730.5 Vallado §1.3, p. 20, Table 1-1; §1.3.6, p. 33
+  source 753.5 Vallado §1.2.1, p. 13; §1.3, p. 20, Table 1-1
+  source 775.9 Vallado §1.3.6, p. 33, Eq. (1-33)
+  source 793.2 Vallado §1.3.6, p. 33, Eq. (1-34)
+  source 833.8 Vallado §9.10, p. 726, Table 9-4
+  source 874.7 Vallado §1.3.5, p. 30
+  source 895.2 Vallado §1.3.5, p. 30, Eq. (1-26)
+  source 914.6 Vallado §1.3.5, p. 31, Eq. (1-27)
+  source 934.0 Vallado §1.3.5, pp. 30–31, Example 1-1
+  source 1025.7 Vallado §8.2, p. 520
+  source 1200.1 Vallado §1.3, p. 23, Eq. (1-14); §1.3.2, p. 24, Eq. (1-15)
+  source 1218.9 Vallado §1.3.4, p. 29, Eq. (1-24); §1.3.5, p. 30, Eq. (1-26)
+  source 1252.9 Vallado §2.4.1, p. 95
 
 m03.L2 1548.767 31554432 92d082cf46ed836d1c69ba3794cf9b5f9d2e0416 b3a1b2d86e53db8972dc7f6fb2cc0aca2863ba7f
   chapter 0.0 Where exactly is it?
