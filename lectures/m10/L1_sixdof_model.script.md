@@ -1,365 +1,163 @@
-# m10.L1 The 6-DOF quadrotor model
+# m10.L1 Quadrotor model with six degrees of freedom
 
-## open | A rocket that turned over
+## open | Introduction
+[open.1 | normal | -]
+This lecture is about the simulation model of a complete vehicle. The previous modules treated the rotation, the control loops and the motion of a point mass separately. Flight software has to work with all of them at the same time. It's therefore developed and tested against a model with six degrees of freedom.
+[open.2 | normal | -]
+The vehicle is a quadrotor. It has four fixed rotors and no other actuators. The equations are short, but translation and rotation are coupled, and the vehicle is unstable without control. The same model structure is used for landers, launch vehicles and satellites with thrusters. Only the forces and torques differ.
+[open.3 | normal | -]
+Most errors in such models aren't errors of physics. They're errors of convention, for example a wrong sign or a rotation in the wrong direction. A model with such an error often looks plausible. The second main topic of this lecture is therefore the systematic verification of a simulator.
+[open.4 | normal | - | pause]
+We assume that you know quaternions and attitude matrices from the first module, Euler's equation from the second, and numerical integration. Two derivations are left to you. These are one row of the mixer matrix, and the horizontal acceleration of an inclined vehicle.
+[open.5 | normal | - | pause]
+The lecture has eight sections. Section one defines the reference frames, and section two the state vector. Sections three and four describe the translation and the rotation. Section five examines their coupling. Section six covers the rotors and the mixer. Section seven is about the numerical integration, and section eight about the verification.
+[open.6 | key | -]
+After this lecture you can write the equations of motion of a quadrotor with a quaternion. You can describe how four rotor thrusts produce a force and three torques. You can name five tests for a simulator, and you can explain which errors each of them detects.
 
-[open.1 | normal | RIA Novosti, 18 July 2013; FlightGlobal, July 2013]
-In July two thousand thirteen, a Proton rocket takes off with three satellites on board. A few seconds later, it starts to lean. It tips over, and it rolls. It doesn't get far. It falls down close to the launch pad, and it explodes.
+## frames | 1 · Reference frames
+[frames.1 | normal | -]
+Two reference frames are needed. The first is the world frame. It's fixed to the ground, and we use the aeronautical convention. The first axis points north, the second axis east, and the third axis down. The frame is called N E D, or north, east, down.
+[frames.2 | normal | -]
+The third axis has consequences for the signs. Gravity acts in the positive direction. The altitude is the negative of the third coordinate. A vehicle at an altitude of ten metres has a vertical coordinate of minus ten metres, and a climb means a negative vertical velocity.
+[frames.3 | normal | M&C §2.9.6, p. 55]
+The second frame is fixed to the vehicle. Its origin is the centre of mass. The first axis points forward, the second to the right, and the third down. Rotations about these axes are called roll, pitch and yaw. The positive direction follows from the right-hand rule.
+[frames.4 | normal | -]
+With these axes, positive roll lowers the right side. Positive pitch raises the nose, and positive yaw turns the nose to the right. You should derive these statements once and write them down. They're the reference for every sign check in this module.
+[frames.5 | normal | Faessler et al. 2018, §§II–III, p. 2]
+Other sources use other conventions. A frequently cited paper on quadrotors uses a world frame whose third axis points up. Gravity then has a negative sign, and the thrust a positive one. Many robotics programs also use a body frame with the second axis to the left. Every convention is correct in itself.
+[frames.6 | normal | M&C §2.9.6, p. 55]
+Problems arise when equations from two conventions are combined. Read the definitions of each source before you use an equation from it. In software, state the frame and the units of every input and output in the interface. A conversion belongs to one place, and not into many functions.
+[frames.7 | key | -]
+The world frame has the axes north, east and down. The body frame has the axes forward, right and down. Altitude is the negative vertical coordinate. The attitude describes the transformation from the world frame into the body frame, as in the first module.
 
-[open.2 | normal | RIA Novosti, 18 July 2013]
-The investigators found something very small. The rocket had six sensors that measure how fast it yaws. Three of them were mounted upside down. They even had marks, because somebody had forced them into their place.
-
-[open.3 | question | -]
-Think about it for a moment. The sensors weren't broken. They measured the right number, every time. So why is an upside down sensor so dangerous?
-
-[open.4 | normal | -]
-Because it says left when it means right. Only the sign is wrong. A normal controller sees a turn, and pushes against it. With a wrong sign, it pushes in the same direction as the turn. So the more it helps, the worse it gets.
-
-[open.5 | normal | -]
-A plus and a minus. That's the kind of mistake that this lecture is about. We're going to build a complete model of a flying machine, and the hard part isn't the mathematics. The hard part is to know what each number means, and in which direction it counts.
-
-[open.6 | normal | -]
-You already have the pieces. In Module two, you had things that turn. In Module seven, you had controllers. In Module nine, you had a lander that was only a point. Now all the pieces have to live in one vehicle, at the same time.
-
-[open.7 | normal | -]
-Our vehicle is a quadrotor, so a small drone with four propellers. It's cheap, it's simple, and it cannot hide anything. If your signs are wrong, it's on the ground in one second.
-
-[open.8 | normal | - | pause]
-This lecture builds the model. In the next one, we put a controller around it, and let it fly. Then we write the controller again, for a small chip. And at the end, we prove that the whole thing works.
-
-[open.9 | key | -]
-By the end of this lecture, you'll know the thirteen numbers that describe a flying drone. You'll know how four propellers become one push and three turning forces. And you'll know five ways to check a simulator that nobody has ever compared with a real flight.
-
-## axes | Six arrows
-
-[axes.1 | normal | -]
-Before we write any equation, we draw arrows. We need two sets of three. One set belongs to the world, and it stays where it is. The other set belongs to the drone, and it moves with it.
-
-[axes.2 | normal | -]
-First, the world. The first arrow points north. The second one points east. And the third one points down, into the ground. North, east, down. That's the usual choice in aviation.
-
-[axes.3 | question | -]
-Down? That feels strange. Everybody else draws the third arrow up. Why would you do that to yourself?
-
-[axes.4 | normal | -]
-There are two good reasons. Gravity pulls down, so with this choice it's positive. And look at a compass from above. From north to east, you turn clockwise, and a heading grows in the same way. With the third arrow down, that's a positive turn.
-
-[axes.5 | normal | Leake et al. 2024, p. 14, Fig. 9]
-But there's a price. The height gets a minus sign. A drone that hovers one metre above the ground has a z of minus one. And that isn't only our habit. The simulator of the Mars helicopter does the same, and its authors remind you of it, right next to the plot.
-
-[axes.6 | question | -]
-So here's a quick one. Your drone hovers at one metre, and now it climbs by two more metres. What does z do?
-
-[axes.7 | normal | -]
-It goes from minus one to minus three. The drone goes up, and the number goes down. Say it once out loud, because you'll look at such plots for the whole module.
-
-[axes.8 | normal | M&C §2.9.6, p. 55]
-Now the drone. Its first arrow points forward. The second one points to the right, and the third one points down, through the belly. They meet in the centre of mass. A turn around the first arrow is a roll. Around the second one, it's a pitch. And around the third one, it's a yaw.
-
-[axes.9 | normal | -]
-How do you know which way is plus? Take your right hand, and point the thumb along the arrow. Your fingers show the positive turn. So a positive roll means right side down. A positive pitch means nose up. And a positive yaw means that the nose goes to the right.
-
-[axes.10 | normal | Faessler et al. 2018, §II and Eq. (2), p. 2]
-And now the trap. You find a good paper about quadrotors, from Zurich. You copy one line of it into your program. But in this paper, the third arrow of the world points up. So its gravity has a minus sign, and yours has a plus sign. Each of the two is right. Only the mixture is wrong.
-
-[axes.11 | normal | M&C §2.9.6, p. 55]
-Our book has the best advice for that. Whoever reads a source has to understand its conventions first. So for each function that you write, note down the arrows. Which world, which body, and which turn is positive.
-
-[axes.12 | key | -]
-North, east, down for the world. Forward, right, down for the drone. And up is minus z.
-
-## state | Thirteen numbers
-
-[state.1 | question | -]
-Now imagine that you take a photo of a flying drone. You want to give it to a computer, and the computer shall tell you where the drone is one second later. What does it have to know?
-
-[state.2 | normal | -]
-Where the drone is. That's three numbers. But a photo isn't enough. A drone that stands in the air and a drone that shoots through the picture look the same. So we also need the speed. That's three more.
-
+## state | 2 · State vector
+[state.1 | normal | -]
+The state contains all quantities that are needed to predict the future motion from given inputs. For a rigid body, these are the position and the velocity of the centre of mass, the attitude, and the angular velocity. The inputs are the thrusts of the four rotors.
+[state.2 | normal | M&C §3.2, p. 71]
+Each quantity is expressed in a particular frame. Position and velocity are expressed in the world frame. The quaternion transforms from the world frame into the body frame. The angular velocity describes the rotation of the body relative to the world, and its components are given in the body frame.
 [state.3 | normal | -]
-Then, which way the drone points. In Module one, we learned to say that with a quaternion. That's four numbers. And how fast it's turning, around each of its three arrows. That's three again.
-
+The last choice corresponds to the sensors. A rate gyro is fixed to the vehicle and measures exactly these components. The first choice corresponds to navigation, which reports the position relative to the ground. The state vector therefore matches the quantities that the flight software will receive later.
 [state.4 | normal | -]
-Three, and three, and four, and three. That's thirteen. We call them the state. If you know the state now, and you know what the propellers do, you know everything that comes next.
-
-[state.5 | normal | M&C §3.2, p. 71]
-Let's be careful with the names. The place p and the speed v are counted along the arrows of the world. The quaternion takes you from the world to the body. And the turning rate, omega, is the rate of the body with respect to the world, but counted along the arrows of the body. That's also what a gyro on the drone would measure.
-
-[state.6 | question | -]
-You often read that such a model has six degrees of freedom. But we have thirteen numbers. How does that fit together?
-
-[state.7 | normal | -]
-Six is the number of ways in which the drone can move. Three to shift it, and three to turn it. For each of these, you need a position and a speed. That would be twelve. And the quaternion has one number more than it needs, because its length always has to be one.
-
-[state.8 | plain | -]
-So a state is like a complete note for a colleague who takes over. Where are we, how fast are we, which way do we look, and how are we turning. If one of these is missing, the colleague has to guess.
-
-## push | Newton stands on the ground
-
-[push.1 | normal | -]
-Now we let things move. We begin with the easy half, so with the place and the speed. The place changes because of the speed. And the speed changes because of forces. That's Newton's law, and you know it from school.
-
-[push.2 | normal | -]
-How many forces do we have? In our model, only two. Gravity pulls the drone down. That's the weight. And the four propellers push. We add up their four pushes, and we call the sum the thrust, capital T.
-
-[push.3 | normal | -]
-And here comes the most important property of a drone. The propellers are screwed to the frame. So the thrust always points out of the roof of the drone. Not up. Out of the roof. If the drone leans, the thrust leans with it.
-
-[push.4 | normal | -]
-In the arrows of the body, that's wonderful. The third arrow points down through the belly, so the thrust is always zero, zero, minus T. Whatever the drone does, this line never changes.
-
-[push.5 | question | -]
-But Newton's law wants to be written in another set of arrows. Which one? And why?
-
-[push.6 | normal | M&C §3.3.1, p. 79]
-In the world. Newton's law holds in a frame that doesn't turn. If you sit in a car that goes around a corner, you feel pushed to the door, and nobody pushes you. That's what happens to Newton's law when your arrows turn. You get forces that nobody makes. The arrows of the drone turn all the time, so we stay on the ground.
-
-[push.7 | normal | M&C §3.1.3, Eq. (3.15), p. 70]
-Wait, you may say. The ground turns, too, once a day. That's true, and it does give small extra terms. For a drone with ten metres per second, that's about one and a half millimetres per second squared. Gravity is almost seven thousand times stronger. So we treat the ground as if it stood still, and we write that down as a choice.
-
-[push.8 | normal | -]
-Now we have the thrust in the arrows of the body, and we need it in the arrows of the world. That's exactly what the attitude matrix is for. It turns components from one set of arrows into the other. But only in one direction. For the way back, you need its transpose.
-
-[push.9 | question | -]
-So which one do you need here? The matrix, or its transpose?
-
-[push.10 | normal | -]
-This answer, I'll leave to you, and I mean it. It's a mistake that you can make in two seconds. The nasty part is that the wrong choice looks fine, as long as the drone is level. So your test has to lean. The grader knows that, too.
-
-[push.11 | key | -]
-Newton stands on the ground. Gravity is constant there. The thrust comes from the body, and you have to turn it into the world before you add the two.
-
-## turn | Euler rides along
-
-[turn.1 | normal | -]
-Now the second half, the turning. You had all of it in Module two, so we only bring it back. For turning, the role of the mass is played by the inertia, J. It says how hard it is to turn a thing, and that depends on the direction.
-
-[turn.2 | normal | M&C §3.3.2, pp. 80–81]
-And here's the reason why we change the seat. Seen from the drone, the battery is always at the same place, and so are the motors. So in the arrows of the body, J is constant. Seen from the ground, the battery flies around, and you'd have to calculate J again and again. So Newton stands on the ground, but Euler rides along.
-
-[turn.3 | normal | M&C §3.3.2, Eqs. (3.79d)–(3.81), p. 84]
-But the arrows of the body turn. And we've just heard what happens then. You get an extra term. Here, it's omega cross J omega. The turning force tau has to do two jobs. It changes the rate, and it pays for this extra term.
-
-[turn.4 | normal | -]
-You know what this term can do. In Module two, a turning thing began to tumble, and nobody had touched it. That was this term, all alone. A slow drone hardly feels it. But a fast flip does, so it stays in.
-
-[turn.5 | normal | M&C §3.2.1, Eq. (3.18), p. 71]
-One piece is missing. The rate has to change the quaternion. That's the line from Module one. The change of q is one half, times omega, times q. We write omega as a quaternion with a zero at the end.
-
-[turn.6 | normal | -]
-And that's it. Four lines. The speed changes the place. The forces change the speed. The turning forces change the rate. And the rate changes the attitude. All the thirteen numbers have their rule now.
-
-[turn.7 | question | -]
-Two of these lines are about moving, and two are about turning. Do they know about each other? Or do we really have two separate problems?
-
-[turn.8 | plain | -]
-They're connected at one single point. The attitude decides where the thrust points. So the turning half steers the moving half. The other way round, nothing comes back. In our model, a drone turns in the same way, no matter how fast it flies.
-
-## slide | It cannot go sideways
-
-[slide.1 | normal | -]
-Let's look at this one point, because it explains almost everything about drones. A car has wheels, and a boat has a rudder. What does a drone have, if it wants to go to the right?
-
-[slide.2 | normal | Grip et al. 2018, §II.A, p. 4]
-Nothing. There's no propeller that pushes sideways. So it has to lean first. The thrust leans with it, and a small part of the thrust points to the side now. The helicopter on Mars did it in the same way. Its engineers say that the sideways motion is controlled indirectly, through roll and pitch.
-
-[slide.3 | question | -]
-Now a small experiment, before we build any controller. The drone hangs in the air. The propellers carry exactly its weight. And then we lean it to the right by one single degree, and we let go. What do you think happens in the next three seconds?
-
-[slide.4 | normal | -]
-Let's calculate it. After one second, it has moved by not even nine centimetres. You'd hardly see it. After three seconds, it's seventy seven centimetres. After five seconds, more than two metres. And it's getting faster and faster.
-
-[slide.5 | normal | -]
-And the height? After three seconds, it has lost seven millimetres. So that's the sneaky thing. It looks as if it was hovering perfectly, and at the same time it slides into the wall.
-
-[slide.6 | question | -]
-A ball in a bowl rolls back to the middle. Does anything pull our drone back?
-
-[slide.7 | normal | -]
-No. Nothing in our four lines cares about one degree. No force and no turning force brings it back to level. A marble on a table does the same. If you push it, it just goes. That's why the next lecture is about controllers.
-
-[slide.8 | normal | Faessler et al. 2018, Eqs. (2) and (4), p. 2]
-Before we go on, let's be honest about what we left out. The air doesn't slow our drone down. Our motors change their thrust at once. And the spinning propellers don't act like small gyroscopes. The paper from Zurich, for example, has the drag of the rotors in it, and the gyroscopes, too.
-
-[slide.9 | normal | -]
-Is our model wrong, then? It's simple, and it's wrong in places that we know. That's the difference. You write the list down, and later you check what it costs. That's what happens in lecture four, and with your own drone.
-
-[slide.10 | key | -]
-A drone can only push through its roof. So it leans first, and it moves second. And without a controller, nothing brings it back.
-
-## rotors | Four propellers and a spare hand
-
-[rotors.1 | normal | -]
-Up to now, we've said thrust and turning force, as if we could just order them. But a drone only has four motors. So how do four propellers make all of that?
-
-[rotors.2 | normal | PX4 airframe 4001_quad_x]
-Look at the drone from above. It has the shape of an X, so the nose points between two arms. We number the propellers in the same way as P X four, a well known open autopilot. One is front right. Two is rear left. Three is front left, and four is rear right.
-
-[rotors.3 | normal | PX4 airframe 4001_quad_x]
-That order looks funny. But it has a pattern. One and two sit across from each other, and they spin in the same direction. In our course, that's counter-clockwise, seen from above. Three and four are the other pair, and they spin clockwise.
-
-[rotors.4 | question | -]
-Why don't they all spin in the same direction? That would be cheaper. You'd need only one kind of propeller.
-
-[rotors.5 | normal | -]
-Imagine that you sit on an office chair, and you hold a heavy fan over your head. You push its blades to the left. Then the chair turns to the right. The motor has the same problem. It pushes the propeller against the air, and the air pushes back. So the motor turns the body in the other direction.
-
-[rotors.6 | normal | -]
-If all four spun in the same direction, the drone would start to turn, and it would never stop. With two of each kind, the pairs cancel. It's like two people on two chairs who push against each other.
-
-[rotors.7 | question | -]
-And here comes a nice idea. This turning force is a problem, but we can also use it. How could you turn the nose of a drone, without any tail rotor?
-
-[rotors.8 | normal | -]
-You make one pair a bit stronger, and the other pair a bit weaker. The sum stays the same, so the drone stays at its height. But the pairs don't cancel any more, and the drone turns. That's the whole secret of the yaw.
-
-[rotors.9 | normal | -]
-Now the signs. Propeller one spins counter-clockwise, seen from above. So the body wants to go clockwise, and the nose goes to the right. Our third arrow points down, so that's a positive yaw. Propellers one and two have a plus here, and three and four have a minus.
-
-[rotors.10 | normal | -]
-But a propeller has a second way to turn the body, and it's much stronger. It sits at the end of an arm. If it pushes, that corner goes up. A push, times the length of a lever. That's the turning force from Module two, r cross f.
-
-[rotors.11 | question | -]
-Let's test our signs with that. Only propeller one is running, front right. Which way does the drone tip? Think of the corner first, and of the signs second.
-
-[rotors.12 | normal | -]
-The front right corner goes up. So the drone rolls to the left. A roll to the right was positive, so this roll is negative. And the nose goes up, so the pitch is positive. If your program says anything else here, stop, and look for the sign. This test costs you one minute.
-
-[rotors.13 | plain | -]
-So each propeller does three things at once. It lifts, it tips, and it twists. You never get only one of them.
-
-## mixer | Four in, four out
-
-[mixer.1 | normal | -]
-Three things at once, for four propellers. That sounds like a mess. But there's a tidy way to write it. Because everything is proportional. If a propeller pushes twice as hard, it also tips twice as hard, and it twists twice as hard.
-
-[mixer.2 | normal | -]
-So we can put it into a table. Four numbers go in, the thrusts of the four propellers. And four numbers come out. The total thrust, and the three turning forces, for roll, for pitch and for yaw. In between sits a matrix with four rows and four columns. It's called the mixer, B.
-
-[mixer.3 | question | -]
-Sixteen numbers, and each of them with a sign. How do you fill in such a table, without getting lost?
-
-[mixer.4 | normal | -]
-One column at a time. Because a column has a meaning. The first column says what propeller one does, if it runs all alone, with one newton. We've just done exactly that in our heads. Lift, tip left, nose up, and twist to the right.
-
-[mixer.5 | normal | -]
-Then you do the same for propeller two, and so on. Each time, it's one cross product, and one twist. You don't have to understand the whole table at once. You only have to understand one propeller, four times. The formulas are yours. One row is your derivation, D one.
-
-[mixer.6 | question | -]
-Then you check the table as a whole. What has to come out, if all four propellers push equally strong?
-
-[mixer.7 | normal | -]
-Only thrust. The left side and the right side cancel. The front and the back cancel. And the two pairs of spins cancel. So you put in one, one, one, one, and you want to see four, zero, zero, zero. If there's a number in the wrong place, you know at once in which row.
-
-[mixer.8 | normal | -]
-And now the other direction. A controller doesn't think in propellers. It says, I want this thrust, and this roll, and no yaw. Then somebody has to say what each propeller has to do. That's the table backwards, so the inverse of B.
-
-[mixer.9 | normal | -]
-For our drone, this works, because four numbers go in and four come out, and no propeller is superfluous. It has a name, allocation. In the next lecture, it's the last step before the motors.
-
-[mixer.10 | question | -]
-But the table backwards doesn't know everything. It could tell a propeller to push with minus two newtons. Can it do that?
-
-[mixer.11 | normal | -]
-No. A propeller can only push, never pull. And at the top, it has a limit, too. The mathematics doesn't know that. So you have to remember it, and it's going to come back in the next lecture.
-
-[mixer.12 | key | -]
-The mixer turns four thrusts into one push and three turning forces. You build it column by column, and you use it backwards to fly.
-
-## step | From one moment to the next
-
-[step.1 | normal | -]
-So now we have the rules. They tell us how the thirteen numbers change at this moment. But we want to know where the drone is in one second. So we have to go forward in time, in small steps.
-
-[step.2 | question | -]
-The simplest way is this. You look at the speed now, and you walk with it for one step. Then you look again. What's wrong with that?
-
-[step.3 | normal | -]
-You walk with old information. It's like driving with your eyes closed, and opening them once per second. In a curve, you always end up a bit too far outside. Smaller steps help, but slowly. Half the step, half the error.
-
-[step.4 | normal | Vallado §8.5, Eq. (8-6), p. 529]
-You know the better way from Module two. Runge Kutta. You look four times within one step. At the start, twice in the middle, and at the end. Then you mix the four answers. The two in the middle count double.
-
-[step.5 | normal | -]
-During the step, we hold the four thrusts constant. A real controller works like that, too. It gives a command, and then nothing changes until the next one. We had this in the last lecture, it's called a zero order hold.
-
-[step.6 | normal | -]
-And after each step, there's one small repair. The length of the quaternion has to be one. The steps don't know that, so it drifts away a tiny bit. So we divide it by its length, and it's clean again.
-
-[step.7 | normal | -]
-In this module, one step is four milliseconds. So that's two hundred and fifty steps for each second of flight. The grader checks that this is fine enough. And it's also a hint for you. Your function runs four times per step, so it shouldn't be slow.
-
-[step.8 | plain | -]
-So a simulator is quite a simple machine. You give it a state and four thrusts. It thinks for a moment, and it gives you the state four milliseconds later. And then you give it that one.
-
-## trust | Can you believe it?
-
-[trust.1 | question | -]
-And now it runs. It draws nice curves. And here comes the question that a good engineer asks at this point. How do you know that the curves are right?
-
-[trust.2 | normal | Grip et al. 2018, §I.A, p. 2]
-You'd like to compare them with a real flight. But maybe there isn't one yet. Before the helicopter flew on Mars, nothing with propellers had ever flown there. And you cannot rebuild Mars completely on the Earth. The engineers had to trust their simulation, at least in part.
-
-[trust.3 | normal | -]
-But you're not helpless. There are special cases where you know the answer without any computer. The trick is to put these cases in, and to see if the known answer comes out. We take five of them.
-
-[trust.4 | normal | -]
-The first one is, do nothing. The drone is level, and each propeller carries one quarter of the weight. A drone with eight hundred grams needs about two newtons from each. Then nothing may change. Not one of the thirteen numbers. And it has to work for each heading, not only for north.
-
-[trust.5 | normal | -]
-The second one is, let it fall. You switch off all the propellers. Then the drone has to fall like a stone, with exactly g. After two seconds, it's almost twenty metres lower. And now lean it, or turn it upside down. It has to fall in the same way. Gravity doesn't care how you hold a stone.
-
-[trust.6 | question | -]
-For the third one, you need a quantity that never changes. You had two of them in Module two. Do you remember what stays constant, when nothing turns a body from outside?
-
-[trust.7 | normal | M&C §3.3.1–3.3.2, pp. 79–84]
-The angular momentum, seen from the world, and the energy of the turning. So you give all the propellers the same thrust, and then nothing turns the drone from outside. You throw it into a wild tumble, and you watch. The three rates swing up and down. But these two lines have to stay flat.
-
-[trust.8 | normal | -]
-That's a very strong test. In our example, the rates change by several radians per second, and the two lines stay flat to more than eight digits. A wrong sign in Euler's equation cannot hide there.
-
-[trust.9 | normal | -]
-With the propellers off, there's one more. The whole energy stays constant. The energy of the motion, the energy of the turning, and the energy of the height. Look at the last term. There's a minus in front of m g z.
-
-[trust.10 | question | -]
-Is that a mistake? Why is there a minus?
-
-[trust.11 | normal | -]
-It's right. Our z counts down. If the drone climbs, z gets smaller, and minus z gets larger. So the energy grows when it climbs, as it has to. The third arrow is back.
-
-[trust.12 | normal | Vallado §8.5, p. 529]
-The fourth test asks about the steps. Runge Kutta makes an error, but we know how this error shrinks. If you make the step half as long, the error gets sixteen times smaller. Two times two times two times two.
-
-[trust.13 | normal | -]
-So you calculate the same tumble three times. With sixteen, with eight and with four milliseconds. Each time, the error gets sixteen times smaller. With the simple method, it only gets two times smaller. If you see something like two here, and you wanted sixteen, there's a mistake in one of the four looks.
-
-[trust.14 | normal | Leake et al. 2024, p. 11]
-And the fifth one is a second opinion. You write the model again, in another way. For example with a matrix, where you had a quaternion, and with another method for the steps. Two programs that make the same mistake are rare. The people with the Mars helicopter did that, too. They compared their simulator with a second program for helicopters.
-
-[trust.15 | question | -]
-So your simulator passes all of the five tests. Is it right now?
-
-[trust.16 | normal | Gundy-Burlet 2013, §III, p. 3]
-It solves your equations correctly. That's called verification. But maybe your equations aren't the ones of the real drone. Nobody has asked the air yet. How well the model fits reality, that's called validation. And for this, you need the real vehicle.
-
-[trust.17 | key | -]
-Verification asks, do I solve my equations correctly? Validation asks, are these the equations of the real world? For the first one, you need known answers. For the second one, you need a flight.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-Let's put it together. We began with six arrows. North, east, down, and forward, right, down. The rocket at the beginning had three small sensors with the wrong direction, and that was enough.
-
+Together this gives thirteen numbers. There are three for the position, three for the velocity, four for the quaternion and three for the angular velocity. But a rigid body has only six degrees of freedom, so one would expect twelve numbers. The quaternion contains one redundant component, because its magnitude must be one.
+[state.5 | normal | -]
+The magnitude of one is a constraint that the simulation has to maintain. The equations preserve it exactly, but a numerical integration doesn't. The quaternion is therefore normalised after each step. The order of the thirteen numbers and the position of the scalar component must be the same in the complete program.
+[state.6 | key | -]
+The state has thirteen components. Position and velocity are given in the world frame, and the angular velocity is given in the body frame. The quaternion connects the two frames. It has four components and one constraint.
+
+## trans | 3 · Translational dynamics
+[trans.1 | normal | -]
+The first equation is purely kinematic. The derivative of the position is the velocity. Because both are expressed in the world frame, no transformation is necessary. The second equation is Newton's law, with the sum of all forces divided by the mass.
+[trans.2 | normal | M&C §3.3.1, p. 79]
+Newton's law has its simple form only in an inertial frame. In a rotating frame, additional terms appear. The body frame rotates with the vehicle, sometimes rapidly. We therefore write the translation in the world frame, although the thrust is known in the body frame.
+[trans.3 | normal | M&C §3.1.3, Eq. (3.15), p. 70]
+Strictly speaking, the world frame rotates too, because it's fixed to the Earth. The Coriolis acceleration at fifteen metres per second is about two millimetres per second squared. That's more than four thousand times smaller than gravity. We neglect it and document this decision as an assumption of the model.
+[trans.4 | normal | Faessler et al. 2018, Eq. (2), p. 2]
+Two forces act on the vehicle. Gravity is constant in the world frame and points along the positive third axis. The thrust is the sum of the four rotor thrusts. The rotors are fixed to the vehicle, so the direction of the thrust is constant in the body frame, along the negative third axis.
+[trans.5 | normal | -]
+The thrust has to be transformed into the world frame before the two forces are added. The attitude matrix from the first module transforms from the world into the body frame. You have to decide whether this matrix or its transpose is needed here. This decision is part of the exercise.
+[trans.6 | normal | -]
+An error at this point is hard to see. If the vehicle is level, both matrices give the same force, for every heading. The hover test therefore passes with the wrong matrix. Only a test with an inclined vehicle and a known direction of motion shows the difference.
+[trans.7 | key | -]
+Translation is written in the world frame, because Newton's law requires an inertial frame. Gravity is constant there. The thrust is constant in direction in the body frame and must be transformed with the current attitude. This transformation is the coupling between rotation and translation.
+
+## rot | 4 · Rotational dynamics
+[rot.1 | normal | M&C §3.3.2, pp. 80–81]
+For the rotation, the body frame is the better choice. The inertia tensor describes the distribution of the mass. Expressed in the body frame, it's constant, because the vehicle is rigid. In the world frame it would change with every rotation, and it would have to be calculated again at every step.
+[rot.2 | normal | M&C §3.3.2, Eq. (3.81), p. 84]
+The equation of motion is Euler's equation from the second module. The derivative of the angular momentum in the body frame is the torque minus the gyroscopic term. This term is the cross product of the angular velocity and the angular momentum. It exists because the body frame rotates.
+[rot.3 | normal | -]
+How important is the gyroscopic term? In slow flight it's small, because it contains products of two rates. In a fast manoeuvre it couples the three axes. If the rotors are stopped and the vehicle rotates about its intermediate axis of inertia, this term alone turns the axis over again and again.
+[rot.4 | normal | -]
+The diagram shows this case for our example vehicle. At the start, it rotates with eight radians per second about the pitch axis, with a small disturbance in the other axes. There's no torque. The pitch rate changes its sign twice within ten seconds. The simulator must reproduce such a motion without an artificial loss of energy.
+[rot.5 | normal | M&C §3.2.1, Eq. (3.18), p. 71]
+The attitude follows from the kinematic equation of the quaternion. Its derivative is one half of the product of the angular velocity and the quaternion. The angular velocity is written as a quaternion with a zero scalar component. The order of the two factors depends on the product convention, so take it from the first module.
+[rot.6 | normal | M&C §3.3.2, p. 84]
+The four equations are now complete. Two of them are kinematic, for the position and the quaternion. Two are dynamic, for the velocity and the angular velocity. They need only the mass, the inertia tensor and gravity as parameters, and the thrust and the torques as inputs.
+[rot.7 | key | -]
+Rotation is written in the body frame, because the inertia tensor is constant there. The price is the gyroscopic term. The quaternion is integrated from the angular velocity. With the two translational equations, this gives a complete model of a rigid body.
+
+## couple | 5 · Coupling and stability
+[couple.1 | normal | -]
+The structure of the equations has an important property. The attitude determines the direction of the thrust, so the rotation influences the translation. The translation has no influence on the rotation in this model. The system is therefore a chain. Torques change the rates, rates change the attitude, and the attitude changes the velocity.
+[couple.2 | normal | -]
+The vehicle has six degrees of freedom, but only four independent inputs. Such a system is called underactuated. There's no actuator for a horizontal force. For a horizontal acceleration, the vehicle must first rotate. The attitude can't be chosen independently of the desired trajectory.
+[couple.3 | normal | -]
+An example without control shows the consequence. The vehicle hovers, and the thrust is exactly equal to the weight. The initial roll angle is two degrees, and all torques are zero. According to the equations, the angle stays at two degrees. Nothing brings the vehicle back to the level attitude.
+[couple.4 | normal | -]
+The horizontal component of the thrust now produces a constant acceleration. After one second, the vehicle has moved by seventeen centimetres. After three seconds, it's one and a half metres, and after five seconds more than four metres. Meanwhile, the altitude decreases by only seven centimetres.
+[couple.5 | normal | -]
+From the angle to the position, the signal is integrated twice. From the torque to the position, there are four integrations. Such a chain isn't stable without feedback. The altitude alone doesn't show the problem, so an observer may believe for the first second that the vehicle hovers correctly.
+[couple.6 | normal | Faessler et al. 2018, Eqs. (2) and (4), p. 2]
+The model omits several effects. There's no aerodynamic drag, no delay of the motors, no gyroscopic torque of the rotors and no ground effect. More detailed models contain drag and rotor gyroscopic terms. Keep the list of omissions with the model, because it limits the conclusions that you can draw from a simulation.
+[couple.7 | key | -]
+A quadrotor has four inputs for six degrees of freedom. Horizontal motion requires an inclination of the vehicle. The model is a chain of integrators from the torque to the position, and it's unstable without control. The controller of the next lecture follows the same chain.
+
+## rotor | 6 · Rotors and mixer
+[rotor.1 | normal | PX4 airframe 4001_quad_x]
+The four rotors are arranged in the form of an X. The forward axis lies between two arms. We use the numbering of the open autopilot P X four. Rotor one is at the front right, rotor two at the rear left, rotor three at the front left, and rotor four at the rear right.
+[rotor.2 | normal | PX4 airframe 4001_quad_x]
+Opposite rotors have the same direction of rotation. Rotors one and two turn counter-clockwise, seen from above. Rotors three and four turn clockwise. This arrangement balances the reaction torques. If all rotors turned in the same direction, the vehicle would rotate continuously about its vertical axis.
+[rotor.3 | normal | -]
+Each rotor contributes to the total thrust. It also produces a torque about the centre of mass, because it's mounted at a distance from it. This lever arm generates roll and pitch torques. The torque follows from the cross product of the position of the rotor and its thrust vector.
+[rotor.4 | normal | -]
+The second torque is the reaction torque. The motor turns the propeller against the drag of the air, and the opposite torque acts on the vehicle. In this model, it's proportional to the thrust of the rotor. The constant of proportionality has the unit of a length.
+[rotor.5 | normal | -]
+Consider rotor one as a check of the signs. More thrust at the front right raises this corner. The vehicle rolls to the left, so the roll torque is negative, and the pitch torque is positive. The rotor turns counter-clockwise, so the reaction on the vehicle is clockwise. With the third axis down, this is a positive yaw torque.
+[rotor.6 | normal | -]
+All relations are linear in the four thrusts. They can be combined in a matrix with four rows and four columns, called the mixer matrix. The first row gives the total thrust, and the others give the three torques. The entries are your derivation. Build the matrix column by column from the cross products.
+[rotor.7 | normal | -]
+The matrix is invertible, so the relation can be reversed. The controller calculates a desired thrust and three desired torques, and the inverse matrix supplies the thrusts of the individual rotors. This step is called control allocation. It fails if a rotor would need a negative thrust or more than its maximum.
+[rotor.8 | normal | -]
+The authority isn't equal for all axes. In our example, the lever arm for roll and pitch is fourteen centimetres. The constant of the reaction torque is only one point six centimetres. For the same change of the rotor thrusts, the yaw torque is almost nine times smaller. Yaw is therefore the slowest axis of a quadrotor.
+[rotor.9 | key | -]
+Each rotor produces a thrust, a torque from its lever arm and a reaction torque. The mixer matrix combines these relations. Its inverse is the control allocation. Verify every sign with one rotor alone, before you use the matrix.
+
+## integ | 7 · Numerical integration
+[integ.1 | normal | -]
+The equations are solved numerically in steps of fixed length. During a step, the rotor thrusts are constant. This corresponds to a digital controller, which calculates a new command once in every cycle. The simulation and the controller therefore use the same time grid, or the controller uses a multiple of it.
+[integ.2 | normal | Vallado §8.5, Eq. (8-6), p. 529]
+We use the classical Runge-Kutta method of fourth order. In each step, the derivatives are evaluated four times, at the beginning, twice in the middle and at the end. The new state results from a weighted mean of the four values. The two evaluations in the middle have twice the weight of the others.
+[integ.3 | normal | -]
+Afterwards the quaternion is normalised. The error of its magnitude is very small with this method. In our example, with a step of ten milliseconds, it's about two parts in one hundred million after thirty seconds. The normalisation prevents an accumulation in long simulations, but it doesn't correct an error of the direction.
+[integ.4 | normal | Vallado §8.5, p. 529]
+The order describes how the error depends on the step. With a method of fourth order, half of the step reduces the global error by a factor of about sixteen. With a method of first order, the factor is only two. This property can be measured, and it's used for the verification later.
+[integ.5 | normal | -]
+How long may a step be? In a manoeuvre of two seconds, our example has a position error of fourteen micrometres with a step of twenty milliseconds. Accuracy alone would permit an even longer step. The simple Euler method has an error of fifteen centimetres with the same step.
+[integ.6 | normal | -]
+The second criterion is the fastest dynamics in the system. With a controller, the rates react within some tens of milliseconds. The step must be clearly shorter than this time. A step of four milliseconds is a suitable choice for this module. A minute of flight then requires fifteen thousand steps.
+[integ.7 | key | -]
+The method is a Runge-Kutta method of fourth order with constant inputs in each step. The quaternion is normalised after each step. The step follows from the required accuracy and from the fastest dynamics, and not from the available computing time.
+
+## verif | 8 · Verification of the simulator
+[verif.1 | normal | Gundy-Burlet 2013, §III, p. 3]
+Two terms have to be distinguished. Verification asks whether the program solves the equations correctly. Validation asks whether the equations describe reality with sufficient accuracy, and it needs measurements from the vehicle. This section deals with verification only. It's possible without any flight data.
+[verif.2 | normal | -]
+The first test is the equilibrium. The vehicle is level and at rest, and each rotor carries one quarter of the weight. All thirteen derivatives must then be zero. Repeat the test with several headings, because the result mustn't depend on the heading.
+[verif.3 | normal | -]
+The second test is free fall. The rotors produce no thrust. The acceleration must be equal to gravity, for every attitude and every angular velocity. This test examines the translational equation without the thrust. A dependence on the attitude would mean that gravity is expressed in the wrong frame.
+[verif.4 | normal | M&C §3.3.1–3.3.2, pp. 79–84]
+The third test uses conservation laws. With four equal thrusts there's no torque. The angular momentum in the world frame and the rotational energy then stay constant, even if the vehicle tumbles. Without thrust, the sum of kinetic and potential energy is constant too. These quantities are simple to calculate.
+[verif.5 | normal | Vallado §8.5, p. 529]
+The fourth test measures the order of the integration. A manoeuvre is calculated with several step sizes and compared with a very small step. The diagram shows our result. With each halving of the step, the error decreases by a factor of about sixteen. The Euler method is shown for comparison.
+[verif.6 | normal | -]
+The fifth test is an independent model. The same physics is programmed a second time in a different form. For example, it uses the attitude matrix instead of the quaternion, and another integration method. Both programs must give the same trajectory for a general manoeuvre with all axes in motion.
+[verif.7 | normal | -]
+Which test finds which error? We've inserted five errors into our simulator, one after the other, and applied all tests. The errors are a wrong direction of the thrust transformation, a missing gyroscopic term, a wrong order of the quaternion product, a rate that's integrated with first order, and a wrong sign of the reaction torque.
+[verif.8 | normal | -]
+The hover and the free-fall test find none of these errors. The conservation test finds the three errors in the rotational equations. The order test finds only the error in the integration. The wrong transformation of the thrust and the wrong sign of the reaction torque pass the first four tests.
+[verif.9 | normal | -]
+The independent model finds all five errors. But this is only true because it was derived separately. If both programs use the same mixer matrix, a sign error in this matrix remains hidden. The independence must include the derivation of the equations and not only the programming.
+[verif.10 | normal | -]
+In our test, the wrong direction of the thrust transformation leads to a difference of fifteen metres after two seconds. The wrong reaction torque leads to only fourteen centimetres. The size of the difference therefore isn't a measure of the severity. The second error would make the yaw control unstable.
+[verif.11 | key | -]
+Verify a simulator with the equilibrium, free fall, conservation laws, the order of the integration and an independent model. Each test covers only a part of the equations. Repeat all of them after every change, preferably automatically.
+
+## recap | Summary
+[recap.1 | normal | M&C §3.3.2, p. 84]
+We've built a model of a complete vehicle. The state has thirteen components. The translation is written in the world frame, and the rotation in the body frame. The attitude determines the direction of the thrust and connects the two parts.
 [recap.2 | normal | -]
-Then thirteen numbers. The place, the speed, the attitude and the rate. Newton stands on the ground, and Euler rides along. And the attitude is the bridge, because the thrust always goes through the roof.
-
+The four rotors produce one force and three torques. The mixer matrix describes this relation. The vehicle is underactuated and unstable without control. Several physical effects have been omitted on purpose. Most errors concern signs and transformations, and they're found only by a combination of tests.
 [recap.3 | normal | -]
-Four propellers make one push and three turning forces. Each of them lifts, tips and twists. The mixer writes that down, one column for each propeller.
-
-[recap.4 | normal | -]
-And you don't believe your own simulator, until it has passed. It hovers, it falls, it keeps what has to stay constant, its error shrinks by sixteen, and a second program agrees.
-
-[recap.5 | normal | -]
-Now it's your turn. In the lesson, you write five functions, and the check tries all of this on them. And there are two derivations. In D one, you write one row of the mixer. In D two, you find out how strongly a drone speeds up when it leans.
-
-[recap.6 | normal | -]
-At the end, we have a drone that does exactly what physics wants. That's the problem. It leans by one degree, and it slides into the wall. In the next lecture, we give it eyes, a sense of balance, and a pilot. And none of the three may ever look at the true numbers.
+In the exercise for this lecture, you implement the mixer matrix, the derivatives, the integration step and the energy, and you derive one row of the matrix and the horizontal acceleration of an inclined vehicle. The tests of section eight are a good plan for your own checks.
+[recap.4 | key | -]
+The next lecture closes the control loops around this model. It adds the measurements of the sensors, a filter for the attitude, and a cascade of controllers from the position down to the angular velocity.
