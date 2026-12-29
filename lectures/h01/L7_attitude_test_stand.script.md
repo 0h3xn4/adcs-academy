@@ -107,7 +107,7 @@ A doublet with a known torque identifies the inertia and the motor lag in one ex
 The controller is a cascade. The inner loop controls the angular rate, and the outer loop gives it a rate command that is proportional to the attitude error. The inner loop is tuned first, because the outer loop relies on it.
 
 [rat.2 | normal | labs, Module 7, "Stage 1"; PX4 Guide, "Multicopter PID Tuning Guide"]
-The tuning begins with half of the designed gain, and the gain is increased in small steps. The guide of the P X four autopilot recommends steps of twenty to thirty percent, and five to ten percent for the final adjustment.
+The tuning begins with half of the designed gain, and the gain is increased in small steps. The guide of the P X four autopilot recommends steps between twenty and thirty percent, and between five and ten percent for the final adjustment.
 
 [rat.3 | normal | -]
 The gains come from an analysis with margins, so the full value seems justified. However, the analysis is valid for the model, and the purpose of this test is to determine whether the model is valid.

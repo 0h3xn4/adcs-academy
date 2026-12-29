@@ -256,7 +256,7 @@ class Lecture(HardwareProLecture):
         self.g = g = self.right(bullet("Start: half of the designed gain", CYAN, mark=CYAN), bullet("Steps of 20 to 30 %", OKAY, mark=OKAY), bullet("Final adjustment: 5 to 10 %", AMBER, mark=AMBER), callout("The analysis is valid for the model.", INK), gap=.45)
         self.p = p
         self.show([p, self.simulated((.8, 2.55)), p.line([0, .4], [100, 100], DIM, dash=True)])
-        self.lines(t, [("half of the designed", self.step(7, CYAN, p), g[0]), ("twenty to thirty", self.step(9, OKAY, p), self.step(11.5, OKAY, p), g[1]), ("five to ten", self.step(14, AMBER, p), g[2])])
+        self.lines(t, [("half of the designed", self.step(7, CYAN, p), g[0]), ("between twenty and", self.step(9, OKAY, p), self.step(11.5, OKAY, p), g[1]), ("between five and", self.step(14, AMBER, p), g[2])])
 
     def p_rat_3(self, t):
         t.at("the analysis is valid", self.g[3])
