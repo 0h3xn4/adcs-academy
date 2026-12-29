@@ -26,7 +26,7 @@ After this video, you can derive the timing requirements of an inertial sensor a
 A gyroscope measures the angular rate, and the estimator needs the change of the attitude. For one sample, the increment is the rate, multiplied by the sampling interval. The interval is therefore a factor in the measurement, and its relative error has the same weight as a scale factor error of the sensor.
 
 [req.2 | normal | Kok et al. 2017, §1.2, pp. 6–7, Fig. 1.6]
-In inertial navigation, errors accumulate. A published experiment shows the order of magnitude. The data of a smartphone at rest were integrated for ten seconds. The computed orientation was wrong by a few degrees, and the computed position by several metres.
+In inertial navigation, errors accumulate. A published experiment shows the order of magnitude. The data of a motionless smartphone were integrated for ten seconds. The computed orientation was wrong by a few degrees, and the computed position by several metres.
 
 [req.3 | normal | -]
 Two timing errors have to be distinguished. The first one is jitter, which is a variation of the time stamp by a few microseconds around the true instant. At a rate of three hundred degrees per second, an error of five microseconds corresponds to one point five millidegrees.
@@ -133,7 +133,7 @@ The width of the timer matters as well. A sixteen bit counter overflows after si
 A burst read has a second purpose besides speed. All axes must belong to the same sampling instant. If the axes are read one by one, the sensor may update its registers in between, and the sample then mixes two instants. Such a sample is wrong only during a motion, so a static test doesn't reveal it.
 
 [irq.8 | key | labs, Module 3, task 4]
-The data ready interrupt defines the instant. The handler latches a free running timer, reads all axes in one burst, and returns. Everything else happens outside of the handler.
+The data ready interrupt defines the instant. The handler stores the value of a free running timer, reads the complete sample in one burst, and returns. Everything else happens outside of the handler.
 
 ## pack | 6 · Packet format and logging
 

@@ -238,7 +238,7 @@ The parameters N, B and K come from lines with a prescribed slope and from a fla
 The order of work is part of the method. The validated software comes first, then the planned measurement, then the check of the raw data, and only then the curve.
 
 [recap.4 | plain | labs, Module 4]
-The lab in Module four takes five to eight hours, and during most of this time, the board records without supervision. Start with the synthetic tests, because the first long log should meet a function that already works.
+The work for Module four takes five to eight hours, and during most of this time, the board records without supervision. Start with the synthetic tests, because the first long log should meet a function that already works.
 
 [recap.5 | plain | -]
 The next video turns these parameters into a simulation model of your gyroscope. It covers the discretisation of the noise, the comparison of the model with the measurement, and the interface to the Kalman filter.
