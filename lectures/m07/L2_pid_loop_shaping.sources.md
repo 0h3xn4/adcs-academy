@@ -1,87 +1,73 @@
-# m07.L2 PID and loop shaping: claims table (v7)
+# m07.L2 PID and loop shaping: claims table (v8)
 
-Lecture: `L2_pid_loop_shaping.py`, script: `L2_pid_loop_shaping.script.md` (92 passages, 45 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L2_pid_loop_shaping.py`, script: `L2_pid_loop_shaping.script.md` (74 passages, 44 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
-**FBS** = K. J. Åström, R. M. Murray, *Feedback Systems*, 2nd ed., electronic edition (fbswiki.org). Page numbers are chapter-page.
-**Chen et al.** = S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu, J. Liu, "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", arXiv:2601.09549, 2026.
-**NTRS 19760023114** = E. A. Parrish, G. Cook, E. S. McVey, *Real Time Flight Simulation Methodology*, semi-annual report to NASA Langley, 1976, chapter 1 "Digital autopilot design".
-Pages are printed page numbers. 
+**FBS** = K. J. Åström and R. M. Murray, *Feedback Systems*, 2nd ed., electronic edition v3.1.5, 2020. Page numbers are chapter-page.
+**Chen et al. 2026** = S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu and J. Liu, "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", arXiv:2601.09549, 2026. Pages of the PDF.
+**Parrish et al. 1976** = E. A. Parrish, G. Cook and E. S. McVey, *Real Time Flight Simulation Methodology*, NTRS 19760023114, 1976. Printed page numbers.
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.4 | Survey of more than 11,000 controllers in refining, chemicals, pulp and paper: 97 % of the regulatory controllers had PID structure. | FBS §11, p. 11-1 |
-| loop.2 | Error feedback e = r − y (Figure 11.1a). | FBS §11.1, p. 11-2 |
-| loop.6 | Loop transfer function L = PC (GC in the lesson). | FBS §10.1, p. 10-2 |
-| letters.1 | Proportional term: the instantaneous error. | FBS §11.1, p. 11-1 |
-| letters.5 | Integral term: the integral of the error. | FBS §11.1, p. 11-1 |
-| letters.7 | Derivative term: an estimate of the growth or decrease of the error in the future. | FBS §11.1, p. 11-1 |
-| letters.10 | u = k_p e + k_i ∫e dt + k_d de/dt. | FBS §11.1, p. 11-2, Eq. (11.1) |
-| noise.2 | High-frequency noise gives large variations of the control signal. | FBS §11.5, p. 11-19 |
-| noise.5 | k_d s is replaced by k_d s/(1 + sT_f). τ_d in the lesson is T_f. | FBS §11.5, p. 11-19 |
-| noise.6 | T_f = (k_d/k_p)/N with N from 5 to 20. | FBS §11.5, p. 11-19 |
-| noise.7 | Large initial peak, caused by the derivative of the reference signal. | FBS §11.5, p. 11-20 |
-| noise.8 | Setpoint weighting with γ = 0. Load disturbances and noise are answered in the same way. | FBS §11.5, p. 11-20, Eq. (11.15) |
-| windup.1 | Integrator windup: the actuator saturates and the loop is broken. | FBS §11.4, p. 11-15 |
-| windup.2 | Cruise control on a hill steep enough to saturate the throttle. The book uses 4° at 5 s and another car. The values of the lecture (6° for one minute, 1200 N) are chosen. | FBS §11.4, pp. 11-15 to 11-16, Example 11.5 |
-| windup.6 | Back-calculation: extra feedback from the difference between the output of the actuator model and the controller output. | FBS §11.4, p. 11-16 |
-| windup.7 | The integrator is reset, the overshoot becomes small. | FBS §11.4, p. 11-16 |
-| windup.8 | Conditional integration. | FBS §11.4, Exercise 11.11, p. 11-26 |
-| shape.2 | Response to a sinusoid: gain and phase. | FBS §6.3, p. 6-23 |
-| shape.3 | S = 1/(1 + PC). | FBS §12.1, p. 12-3, Eq. (12.2) |
-| shape.4 | Large loop gain gives good rejection of load disturbances and tracking. | FBS §12.3, p. 12-14 |
-| shape.5 | T = PC/(1 + PC). | FBS §12.1, p. 12-3, Eq. (12.2); p. 12-4 |
-| shape.6 | S + T = 1. | FBS §12.1, p. 12-4 |
-| shape.7 | High loop gain at low frequencies, low loop gain at high frequencies. | FBS §12.3, p. 12-14 |
-| shape.8 | Gain crossover: where |L| = 1. Loop shaping. | FBS §12.3, p. 12-14 |
-| minus.3 | Negative feedback and the critical point. | FBS §10.1, p. 10-2 |
-| minus.4 | An oscillation is kept up when the signal comes back unchanged. | FBS §10.1, p. 10-2, Eq. (10.1) |
-| minus.5 | Condition for oscillation L(iω₀) = −1. | FBS §10.1, p. 10-2, Eq. (10.1) |
-| minus.6 | Nyquist plot and critical point −1. | FBS §10.3, pp. 10-14 to 10-15 |
-| minus.7 | g_m = 1/|L(iω_pc)|. The loop of the lecture is (2 + 1/s) · 8/((s+1)(s+2)(s+4)), chosen. | FBS §10.3, p. 10-15, Eq. (10.5) |
-| minus.8 | φ_m = 180° + ∠L(iω_gc). | FBS §10.3, p. 10-15, Eq. (10.6) |
-| minus.9 | More gain expands the Nyquist plot radially. | FBS §10.3, p. 10-15 |
-| minus.10 | As above. | FBS §10.3, p. 10-15 |
-| minus.11 | Reasonable values: φ_m from 30° to 60°, g_m from 2 to 5. | FBS §10.3, p. 10-17 |
-| near.2 | φ_m = 70°, s_m = 0.27, highly oscillatory step response. **The gain margin differs from the book**, see "Checked against the source". | FBS §10.3, Example 10.8, pp. 10-16 to 10-17 |
-| near.3 | The Nyquist curve is still close to the critical point (Figure 10.13a). | FBS §10.3, Example 10.8, pp. 10-16 to 10-17 |
-| near.4 | Stability margin s_m = shortest distance of the curve to −1. | FBS §10.3, pp. 10-14 to 10-16 |
-| near.5 | g_m ≥ M_s/(M_s − 1) and φ_m ≥ 2 arcsin(1/(2M_s)). With M_s = 2: 2 and 29°. | FBS §10.3, pp. 10-16 to 10-17, Eq. (10.7) |
-| steps.1 | Steps of a computer controller: wait for the clock, read, compute, send. | FBS §11.5, p. 11-22 |
-| steps.3 | α = 0 forward Euler, α = 1 backward Euler, α = 0.5 Tustin. | Chen et al. §II-A, p. 2, Eq. (7) |
-| steps.7 | Left half plane maps to a disc with the centre 1 − 1/(2α) and the radius 1/(2α). | Chen et al. §II-B, pp. 3–4, Eqs. (14) and (15) |
-| steps.8 | Tustin with pre-warping. The correction itself is not shown. | Chen et al. §II-C, p. 4, Eqs. (16) and (19) |
-| steps.9 | Constant input over the sampling interval: Φ = e^{Ah}. Exact at the sampling times. | FBS §6.3, p. 6-27, Eqs. (6.27) and (6.28) |
-| price.2 | Digital version of a continuous autopilot for a four-engine jet transport. | NTRS 19760023114, §1.1, pp. 2–3 |
-| price.3 | Overshoot 27.3 % (continuous), 28.2 % (0.01 s), 41.0 % (0.1 s). Phase margin 27.4°, 26.7° (0.01 s), 21.0° (0.1 s). | NTRS 19760023114, Tables 1.1 and 1.2, p. 13 |
-| price.4 | Choice of the sampling period from the allowed loss. | NTRS 19760023114, §1.0, p. 2 |
+| open.1 | PID control is by far the most common form of feedback in engineering systems. | FBS §11, p. 11-1 |
+| loop.1 | Feedback loop with controller, plant, load disturbance and measurement noise. | FBS §10.1, p. 10-2; FBS §12.1, p. 12-2 |
+| loop.2 | L = PC. A signal in the opened loop is multiplied by L. | FBS §10.1, p. 10-2 |
+| loop.3 | S = 1/(1 + L). Disturbances are attenuated where |S| < 1 and amplified where |S| > 1. | FBS §12.1, p. 12-3, Eq. (12.2); FBS §12.2, p. 12-9 |
+| loop.4 | T = L/(1 + L), S + T = 1. | FBS §12.1, p. 12-3, Table 12.1 and Eq. (12.2) |
+| loop.5 | L large at low frequencies, small at high frequencies. | FBS §12.3, p. 12-13, Fig. 12.8 |
+| loop.7 | Repeats loop.3 to loop.5. | FBS §12.1, p. 12-3; FBS §12.3, p. 12-13 |
+| pid.1 | u = k_p e + k_i ∫e dt + k_d de/dt; transfer function k_p + k_i/s + k_d s. | FBS §11.1, p. 11-2, Eq. (11.1) |
+| pid.4 | With integral action the error is zero if a steady state exists. Holds also for nonlinear systems. | FBS §11.1, p. 11-4 |
+| pid.5 | The integrated error is inversely proportional to k_i. The numbers are computed. | FBS §11.1, p. 11-5 |
+| pid.8 | Repeats pid.1 to pid.5. | FBS §11.1, pp. 11-1 to 11-5 |
+| prac.1 | Derivative with a filter, T_f = (k_d/k_p)/N with N from 5 to 20. | FBS §11.5, p. 11-19 |
+| prac.3 | Noise in the control signal causes wear of the actuator; fluctuations of the command should be a small part of its range. | FBS §12.2, pp. 12-10 to 12-11 |
+| prac.4 | Error feedback of the derivative reacts to a step of the reference. The numbers are computed. | FBS §11.5, p. 11-20, Eq. (11.15) |
+| prac.5 | Setpoint weighting: the response to disturbances and noise is unchanged. The number is computed. | FBS §11.5, p. 11-20 |
+| prac.7 | Repeats prac.1 and prac.5. | FBS §11.5, pp. 11-19 to 11-20 |
+| wind.1 | A saturated actuator is independent of the process output: the loop runs open. | FBS §11.4, p. 11-15 |
+| wind.2 | Integrator windup. | FBS §11.4, p. 11-15 |
+| wind.5 | Anti-windup with back-calculation, extra feedback path through k_aw. | FBS §11.4, pp. 11-16 to 11-17, Fig. 11.11 |
+| wind.8 | Repeats wind.1 and wind.2. | FBS §11.4, pp. 11-15 to 11-16 |
+| disc.1 | Read, calculate, send, then update the states, so that the delay is small. | FBS §11.5, p. 11-22 |
+| disc.2 | Forward Euler, backward Euler and Tustin as substitutions of s. | Chen et al. 2026, §II-A, p. 2, Eq. (7); Table I, p. 4 |
+| disc.3 | Images of the left half plane: half plane Re z < 1, disc with centre 1/2, unit disc. | Chen et al. 2026, §II-B, pp. 3–4, Eqs. (14)–(15) |
+| disc.5 | Integral with a forward difference, derivative with a backward difference that is stable for every sampling time. | FBS §11.5, pp. 11-22 to 11-23, Eqs. (11.17)–(11.18) |
+| disc.6 | Tustin distorts the frequency axis, pre-warping at one frequency. The number is computed. | Chen et al. 2026, §II-C, p. 4 |
+| disc.7 | Exact sampling of a linear system with a piecewise constant input. | FBS §6.3, p. 6-27, Eq. (6.28) |
+| disc.8 | The phase lag of the hold is more important than the discretisation method; it depends on the sampling rate. | Parrish et al. 1976, §1.0, p. 2 |
+| disc.9 | Repeats disc.1, disc.3 and disc.5. | FBS §11.5, pp. 11-22 to 11-23; Chen et al. 2026, §II-B, pp. 3–4 |
+| marg.1 | Oscillation if L(iω) = −1. Critical point of the Nyquist plot. | FBS §10.1, p. 10-2, Eq. (10.1); FBS §10.3, p. 10-15, Fig. 10.11 |
+| marg.2 | Gain margin 1/|L(iω_pc)|. The number is computed. | FBS §10.3, p. 10-15, Eq. (10.5) |
+| marg.3 | Phase margin 180° + arg L(iω_gc). The numbers are computed. | FBS §10.3, p. 10-15, Eq. (10.6) |
+| marg.5 | Stability margin = shortest distance to −1 = 1/M_s. | FBS §10.3, p. 10-16; FBS §12.2, p. 12-10 |
+| marg.6 | Reasonable values: phase margin 30° to 60°, gain margin 2 to 5, stability margin 0.5 to 0.8. The values of the example are computed. | FBS §10.3, p. 10-17 |
+| marg.7 | Delay: gain 1, phase −ωτ. Delay margin: smallest delay that makes the system unstable. The formula is NOT shown (exam). | FBS §9.6, p. 9-35; FBS §10.3, p. 10-17 |
+| marg.8 | Simplified Nyquist criterion for L without poles in the right half plane (except at the origin); general criterion with encirclements. | FBS §10.2, pp. 10-6 and 10-12, Theorems 10.1 and 10.3 |
+| marg.9 | Repeats marg.2 to marg.6. | FBS §10.3, pp. 10-15 to 10-17 |
+| shape.1 | Typical shape of the loop transfer function. | FBS §12.3, p. 12-13, Fig. 12.8 |
+| shape.2 | The gain crossover frequency determines the attenuation of disturbances, the bandwidth and the response time. | FBS §12.3, p. 12-13, Fig. 12.8 |
+| shape.8 | Repeats shape.1 and shape.2. | FBS §12.3, p. 12-13 |
+| flex.2 | A system can have good gain and phase margins and a small stability margin. The numbers are computed. | FBS §10.3, p. 10-16 |
+| flex.8 | Repeats flex.2 and marg.5. | FBS §10.3, p. 10-16; FBS §12.2, p. 12-10 |
+| recap.1 | Repeats pid.1, prac.5 and wind.5. | FBS §11.1, p. 11-2; FBS §11.5, pp. 11-19 to 11-20; FBS §11.4, p. 11-16 |
+| recap.2 | Repeats disc.3 and disc.8. | Chen et al. 2026, §II-B, pp. 3–4; Parrish et al. 1976, §1.0, p. 2 |
+| recap.3 | Repeats marg.2 to marg.5 and shape.1. | FBS §10.3, pp. 10-15 to 10-17; FBS §12.3, p. 12-13 |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| letters.2 to letters.4 | 1000 kg, drag ½v², engine lag 0.5 s; 3° = 513 N; k_p = 500 holds 19.0 m/s, 1000 holds 19.5 m/s | simulation, and the steady state solved directly |
-| letters.6 | k_p = 500, k_i = 50: minimum 19.2 m/s, back to 20.0 m/s, integral 513 N | simulation |
-| noise.2 to noise.5 | 0.1 m/s at 10 Hz: P 50 N, D (k_d = 500) 3142 N, with τ_d = 0.2 s 249 N | gain of the transfer functions |
-| noise.7 | first push (k_p + k_d/τ_d)/k_p = 6 | initial value |
-| windup.2 to windup.7 | 6° for 60 s, limit 1200 N, needed 1225 N; full power 7.4 s after the top, 26.5 m/s; with back-calculation (k_aw = 1/s) 20.7 m/s | simulation |
-| shape.4, shape.5 | L = 100: S = 1/101, T = 0.990 | arithmetic |
-| minus.7, minus.8 | gain margin 4.25, height 0.235, phase margin 53.7° | frequency response and polynomial of the closed loop |
-| minus.10 | gain doubled: 2.1 and 25° | as above |
-| near.2 | phase margin 69.8°, shortest distance 0.27 | as above |
-| steps.5, steps.6 | 1 − 30 · 0.1 = −2 | arithmetic |
+- Pitch axis of the satellite of lecture 7.1: 30 kg·m², wheel lag 1.5 s, k_p 0.3 N·m/rad, k_i 0.006, k_d 5 N·m·s/rad, filter 0.5 s, wheel limit 20 mN·m (chosen).
+- |S| 0.005 at 0.01 rad/s, 1.35 at 0.3 rad/s; |T| 0.02 at 2 rad/s. Crossover 0.169 rad/s, phase margin 51°, gain margin 13.7, lower gain limit 0.131, M_s 1.35.
+- Torque 100 µN·m: 69″ without integral, 57″ peak and < 0.1″ after 300 s with integral. Overshoot 24 % with and 0 without integral.
+- Star tracker 5″ at 10 Hz: 1.72 and 0.22 mN·m (1σ). Step 1°: 150 mN·m with the derivative on the error (cycle 0.1 s), 5 mN·m on the measurement.
+- Limit 20 mN·m: 30° step to 53°, 97 to 100 s saturated depending on the cycle; 60° step grows; with back-calculation (0.1 1/s) no overshoot.
+- Discrete loop: cycle 1 s 42° and M_s 1.67, one cycle later 32° and 2.2, cycle 2 s with delay 13°, 1.4 and 5.7.
+- Phase budget at the crossover: +70°, −1°, −4°, −14°, −19° = 32°.
+- Solar array mode 1 rad/s, damping 0.005, coupling 0.4 (chosen): 51°, gain margin 5.0, last crossing 18°, M_s 3.6; with a notch at 1 rad/s 1.4.
+- Tustin with 1 s: 1 rad/s appears at 0.927 rad/s.
+- NOT in the lecture: gain crossover of the standard second-order loop, the pole mapped with Tustin or the hold, zero of a PI controller, equation of the discrete filter, formulas of the delay margin and of the pre-warping.
 
-## Checked against the source
-
-FBS Example 10.8 prints a gain margin of 266 for L = 0.38(s² + 0.1s + 0.55)/(s(s + 1)(s² + 0.06s + 0.5)). For this transfer function, Im L(iω) = 0 needs 0.96ω⁴ − 1.027ω² + 0.275 = 0, which has no real solution. The Nyquist curve never crosses the negative real axis, so the gain margin has no limit. The closed loop stays stable for every tested gain up to one million. The lecture says that, and does not repeat the number 266. The phase margin (70°) and the stability margin (0.27) of the book are confirmed.
-
-## Pictures
-
-Sketches without data: shower, tap, car, jet, satellite. The satellite curves are the answers of a mass on a spring with a damping of 0 and 0.7. The curves of the car, of L, S and T, all Nyquist plots, the step response of Example 10.8 and the frequency curve of Tustin are computed.
-
-## Not shown on purpose
-
-The gain crossover of the standard second-order loop and its link to the overshoot (D3). A pole mapped with Tustin or the zero-order hold, and the factor of backward Euler (D4, drills). The zero of a PI controller, the equation of the filter in steps, the delay margin, the pre-warping formula, the block matrix for the zero-order hold, the cost of a 100 Hz sample and hold (drills, notebook).
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L2_pid_loop_shaping.verification.md`.
