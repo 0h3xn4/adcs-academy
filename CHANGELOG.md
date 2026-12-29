@@ -34,6 +34,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for "your result" from the chapter that it tests.
 - Some explanations after a drill stated the result of a derivation task. They
   now name the task instead.
+- A whole number as an answer prints as "6", not as "6.000".
 - Drill texts no longer show "-0.0" or "+ -3".
 - Lesson 3.1: the signs of the errors of semi-major axis and period that follow
   from an energy error.

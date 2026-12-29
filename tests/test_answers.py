@@ -138,3 +138,11 @@ def test_every_generator_has_an_independent_check(cid, gen):
     text = "\n".join(f.read_text(encoding="utf-8") for f in files if f.exists())
     assert re.search(rf"\b{gen.__name__}\b", text), (
         f"{cid}: no test in {', '.join(f.name for f in files)} names {gen.__name__}")
+
+
+def test_whole_numbers_print_without_zeros():
+    assert answers.fmt(6.0, 0.5, 0.0) == "6"
+    assert answers.fmt(-0.0, 0.5, 0.0) == "0"
+    assert answers.fmt([1.0, 0.0, -2.0], 1e-3, 2e-3) == "[1, 0, -2]"
+    assert answers.fmt([1.0, 0.5], 1e-3, 0.0).startswith("[1.0")
+    assert float(answers.fmt(2e-13, 0.0, 2e-3)) == pytest.approx(2e-13)   # small, not zero

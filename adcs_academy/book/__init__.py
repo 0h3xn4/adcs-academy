@@ -952,7 +952,8 @@ def entry_test_md(module: Module) -> str:
     for it in items:
         if it.lesson != current:
             current = it.lesson
-            parts += [f"**Section {practice.section_number(current)}: "
+            parts += ["\\needspace{7\\baselineskip}", "",
+                      f"**Section {practice.section_number(current)}: "
                       f"{md_escape(titles[current])}**", ""]
         parts += [item_md(it), ""]
     return "\n".join(parts).rstrip() + "\n"
