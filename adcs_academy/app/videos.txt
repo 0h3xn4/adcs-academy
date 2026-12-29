@@ -368,65 +368,65 @@ h01.L9 1264.4 25736733 308e7cf1cd72bd40babfb81f4ba59ddd5f664654 02c89b307d4f6a15
   source 1077.7 labs, Module 10, "Stage 6"
   source 1225.1 labs, Module 10
 
-m01.L1 1508.8 31717509 f94eada51e74131d73020f30c15cc1d37512d0fe 7d70233d4951740383b43d415e7d839eacabca5c
+m01.L1 1511.1 31742052 402d38a3984559a268a50af96e62ad20daa52c73 dea97a56818354ce842bea22272410e514c08696
   chapter 0.0 Introduction
-  chapter 148.4 1 · Reference frames and notation
-  chapter 314.1 2 · The direction cosine matrix
-  chapter 498.6 3 · Passive and active rotations
-  chapter 641.2 4 · Orthogonality and consistency checks
-  chapter 805.2 5 · Elementary rotations
-  chapter 945.6 6 · Composition of rotations
-  chapter 1116.9 7 · Euler's theorem and the axis angle form
-  chapter 1262.0 8 · Attitude error and numerical accuracy
-  chapter 1428.7 Summary
+  chapter 150.7 1 · Reference frames and notation
+  chapter 316.3 2 · The direction cosine matrix
+  chapter 500.8 3 · Passive and active rotations
+  chapter 643.4 4 · Orthogonality and consistency checks
+  chapter 807.4 5 · Elementary rotations
+  chapter 947.8 6 · Composition of rotations
+  chapter 1119.1 7 · Euler's theorem and the axis angle form
+  chapter 1264.2 8 · Attitude error and numerical accuracy
+  chapter 1430.9 Summary
   source 21.2 M&C §4.2.1, p. 125; Ch. 5, p. 184
   source 45.7 M&C §2.8, p. 40
-  source 148.4 M&C §2.4, p. 24; §2.5, pp. 30–31; §2.6, p. 31
-  source 171.7 M&C §2.6.2, p. 32
-  source 192.3 M&C §2.6.3, p. 32
-  source 210.2 M&C §2.6.4, p. 36, Eqs. (2.78)–(2.79)
-  source 228.7 M&C §2.6.1, p. 31
-  source 248.5 M&C §6.2.2, p. 246; §6.2.3, p. 254
-  source 294.4 M&C §2.8, p. 40, Eq. (2.99)
-  source 314.1 M&C §2.4, p. 25, Eq. (2.41)
-  source 333.8 M&C §2.4, p. 24, Eq. (2.38b)
-  source 356.0 M&C §2.4, pp. 25–26, Eq. (2.43)
-  source 377.0 M&C §2.4, pp. 26–27, Eq. (2.45)
-  source 447.0 M&C §2.4, pp. 27–28, Eq. (2.50)
-  source 483.0 M&C §2.4, pp. 25–27, Eqs. (2.43) and (2.45)
-  source 498.6 M&C §2.4, p. 26
-  source 518.8 M&C §2.4, p. 26; §2.9.1, p. 43, Eq. (2.111b)
-  source 559.1 M&C §4.2.5, pp. 130–133, Eqs. (4.13)–(4.16)
-  source 579.5 M&C §2.4, p. 26, footnote 1
-  source 641.2 M&C §2.4, p. 27, Eq. (2.48)
-  source 660.5 M&C §2.4, pp. 26–27, Eqs. (2.44) and (2.48)
-  source 678.1 M&C §2.5, p. 31; §2.4, p. 28
-  source 699.0 M&C §2.9.1, p. 42
-  source 742.2 M&C §6.1.2, p. 237
-  source 824.0 M&C §2.4, p. 25, Eq. (2.43b)
-  source 865.1 M&C §2.9.6, p. 55, Eq. (2.164)
-  source 889.6 M&C §2.6.3, p. 32, Eq. (2.67)
-  source 945.6 M&C §2.4, p. 27, Eqs. (2.46)–(2.47)
-  source 1081.0 M&C §2.9.1, p. 44, Eq. (2.119)
-  source 1101.3 M&C §2.4, p. 27, Eq. (2.47)
-  source 1137.2 M&C §2.8, pp. 40–41, Eqs. (2.100)–(2.104)
-  source 1155.6 M&C §2.9.1, pp. 41–42, Eqs. (2.105)–(2.107)
-  source 1178.0 M&C §2.9.1, p. 42, Eq. (2.108)
-  source 1262.0 M&C §2.10, p. 59, Eq. (2.179)
-  source 1284.4 M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)
-  source 1347.3 M&C §2.9.1, p. 43, Eq. (2.114)
-  source 1367.3 M&C §2.9.1, p. 43, Eqs. (2.114)–(2.115)
-  source 1390.6 M&C §2.10, p. 59, Eq. (2.180)
+  source 150.7 M&C §2.4, p. 24; §2.5, pp. 30–31; §2.6, p. 31
+  source 173.9 M&C §2.6.2, p. 32
+  source 194.5 M&C §2.6.3, p. 32
+  source 212.4 M&C §2.6.4, p. 36, Eqs. (2.78)–(2.79)
+  source 230.9 M&C §2.6.1, p. 31
+  source 250.7 M&C §6.2.2, p. 246; §6.2.3, p. 254
+  source 296.7 M&C §2.8, p. 40, Eq. (2.99)
+  source 316.3 M&C §2.4, p. 25, Eq. (2.41)
+  source 336.0 M&C §2.4, p. 24, Eq. (2.38b)
+  source 358.3 M&C §2.4, pp. 25–26, Eq. (2.43)
+  source 379.2 M&C §2.4, pp. 26–27, Eq. (2.45)
+  source 449.2 M&C §2.4, pp. 27–28, Eq. (2.50)
+  source 485.2 M&C §2.4, pp. 25–27, Eqs. (2.43) and (2.45)
+  source 500.8 M&C §2.4, p. 26
+  source 521.0 M&C §2.4, p. 26; §2.9.1, p. 43, Eq. (2.111b)
+  source 561.3 M&C §4.2.5, pp. 130–133, Eqs. (4.13)–(4.16)
+  source 581.8 M&C §2.4, p. 26, footnote 1
+  source 643.4 M&C §2.4, p. 27, Eq. (2.48)
+  source 662.8 M&C §2.4, pp. 26–27, Eqs. (2.44) and (2.48)
+  source 680.3 M&C §2.5, p. 31; §2.4, p. 28
+  source 701.3 M&C §2.9.1, p. 42
+  source 744.4 M&C §6.1.2, p. 237
+  source 826.2 M&C §2.4, p. 25, Eq. (2.43b)
+  source 867.4 M&C §2.9.6, p. 55, Eq. (2.164)
+  source 891.8 M&C §2.6.3, p. 32, Eq. (2.67)
+  source 947.8 M&C §2.4, p. 27, Eqs. (2.46)–(2.47)
+  source 1083.2 M&C §2.9.1, p. 44, Eq. (2.119)
+  source 1103.5 M&C §2.4, p. 27, Eq. (2.47)
+  source 1139.4 M&C §2.8, pp. 40–41, Eqs. (2.100)–(2.104)
+  source 1157.9 M&C §2.9.1, pp. 41–42, Eqs. (2.105)–(2.107)
+  source 1180.3 M&C §2.9.1, p. 42, Eq. (2.108)
+  source 1264.2 M&C §2.10, p. 59, Eq. (2.179)
+  source 1286.7 M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)
+  source 1349.5 M&C §2.9.1, p. 43, Eq. (2.114)
+  source 1369.5 M&C §2.9.1, p. 43, Eqs. (2.114)–(2.115)
+  source 1392.9 M&C §2.10, p. 59, Eq. (2.180)
 
-m01.L2 1153.3 24098365 b9b4998d38b2138d767237127e935c8e61bdcd77 029f1381d9bc9550fe7c898c009fb0652b1cc583
+m01.L2 1151.4 24093470 8ce5d9b80b1cead5ff29ac1caf41aaa62d208e3d b436a11a9098b3c4710fb07966749642ed19292f
   chapter 0.0 Introduction
   chapter 144.4 1 · The 3-2-1 sequence
   chapter 279.7 2 · Sequences and naming conventions
   chapter 411.4 3 · From the matrix to the angles
   chapter 553.6 4 · Angle rates and body rates
-  chapter 707.5 5 · Gimbal lock
-  chapter 911.8 6 · Euler angles in flight systems
-  chapter 1064.5 Summary
+  chapter 705.5 5 · Gimbal lock
+  chapter 909.9 6 · Euler angles in flight systems
+  chapter 1062.6 Summary
   source 18.9 M&C §2.9.6, pp. 54–55
   source 40.5 M&C §2.9.2, p. 45
   source 144.4 M&C §2.9.6, p. 52, Eq. (2.152)
@@ -443,14 +443,14 @@ m01.L2 1153.3 24098365 b9b4998d38b2138d767237127e935c8e61bdcd77 029f1381d9bc9550
   source 553.6 M&C §3.2.5, p. 74, Eq. (3.34); §4.7, p. 140
   source 574.9 M&C §3.2.5, pp. 74–75, Eqs. (3.34) and (3.43)
   source 595.9 M&C §3.2.5, p. 74, Eqs. (3.35) and (3.38)
-  source 707.5 M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37)
-  source 727.8 M&C §2.9.6, pp. 56–58
-  source 749.6 M&C §2.9.6, pp. 57–58, Eq. (2.173)
-  source 768.9 M&C §3.2.5, p. 75
-  source 869.2 M&C §3.2.5, p. 75; NASA TN D-8227, p. 5
-  source 911.8 M&C §2.9.6, pp. 56–57; §2.9.2, p. 45
-  source 931.6 M&C §7.6, p. 313; §6.1.2, p. 237
-  source 952.8 M&C §2.9.6, p. 55; §2.10, p. 60, Eq. (2.185)
+  source 705.5 M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37)
+  source 725.8 M&C §2.9.6, pp. 56–58
+  source 747.7 M&C §2.9.6, pp. 57–58, Eq. (2.173)
+  source 766.9 M&C §3.2.5, p. 75
+  source 867.3 M&C §3.2.5, p. 75; NASA TN D-8227, p. 5
+  source 909.9 M&C §2.9.6, pp. 56–57; §2.9.2, p. 45
+  source 929.7 M&C §7.6, p. 313; §6.1.2, p. 237
+  source 950.9 M&C §2.9.6, p. 55; §2.10, p. 60, Eq. (2.185)
 
 m01.L3 1193.8 24174726 d1c830af478407691e5d90dac5a44aa510dff455 c057e823d8e0a21e9b5730985289702b87be5ba2
   chapter 0.0 Introduction
