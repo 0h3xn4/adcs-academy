@@ -334,7 +334,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("the start, the abort", a, b), ("as a state machine", c, d), ("fault detection, isolation", self.mark("Satellite: fault detection, isolation and recovery (FDIR)", CYAN, y=-2.75))])
 
     def p_fdir_2(self, t):
-        t.at("on the ground and", self.l[0], VGroup(label("ground, level,", DIM, 22).move_to([-2.65, 2.55, 0]), label("estimator healthy", DIM, 22).move_to([-2.65, 2.2, 0])))
+        self.lines(t, [("on the ground and", self.l[0], VGroup(label("ground, level,", DIM, 22).move_to([-2.65, 2.55, 0]), label("estimator healthy", DIM, 22).move_to([-2.65, 2.2, 0]))), ("the motors don't start", VGroup(*[label(s, DIM, 22).move_to([-6.35, y, 0], aligned_edge=LEFT) for s, y in (("condition not met:", .55), ("start refused", .2))]))])
 
     def p_fdir_3(self, t):
         self.lines(t, [("the loss of the range", self.l[2], VGroup(*[label(s, DIM, 22).move_to([.85, y, 0], aligned_edge=LEFT) for s, y in (("range lost for 100 ms", .55), ("radio link lost", .2), ("above the ceiling", -.15))]))])

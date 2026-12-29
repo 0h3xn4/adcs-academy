@@ -9,7 +9,7 @@ This video describes the first closed loop tests of an attitude controller on a 
 Tests on a restrained vehicle are standard practice. The engineers of the Mars helicopter Ingenuity mounted their vehicle on a force and torque sensor, and then on a gimbal that left roll and pitch free. The tests took place in a vacuum chamber at the density of the Martian atmosphere, and the vehicle was excited with defined commands.
 
 [open.3 | normal | Grip et al. 2017, §8.1.2]
-The result justified the effort. One of the measured rotor coefficients was about two and a half times larger than the value of the model. A controller that is designed with the wrong coefficient may have less stability margin than the analysis claims. In a test on the stand, this is only a finding. In flight, it can cause the loss of the vehicle.
+The result justified the effort. One of the measured rotor coefficients was about two and a half times larger than the value of the model. A controller that is designed with the wrong coefficient may have less stability margin than the analysis claims. During the tests, this is only a finding. In flight, it can cause the loss of the vehicle.
 
 [open.4 | normal | hardware guide, "Rules and safety"]
 We assume that the controller was verified in the simulation, and that the estimator of the previous video runs on the flight controller. From this lab on, the propellers are mounted during some of the tests, so the safety concept of the second video is a precondition. The gains of the controller and the matrix of the control allocation aren't shown, because they're part of your design.
