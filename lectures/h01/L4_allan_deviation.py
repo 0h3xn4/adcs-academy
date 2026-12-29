@@ -301,7 +301,7 @@ class Lecture(HardwareProLecture):
     def p_val_4(self, t):
         p = self.allan((.6, CX1, CY0, 2.6), (0, 3), (-4, -2), (0, 1, 2, 3))
         x = np.geomspace(1, 780, 20)
-        g = self.ledger((CX0, -.2, CY0, -.35), head("Scaling errors: only a shift", ERR, 25), bullet("Forgotten factor 1/2", size=24), bullet("Density and σ of one sample", size=24), bullet("No square root: slope −1, no shift", AMBER, 24, mark=AMBER), gap=.26)
+        g = self.ledger((CX0, -.2, CY0, -.35), head("Scaling errors: only a shift", ERR, 25), bullet("Forgotten factor 1/2", size=24), bullet("Density and σ of one sample", size=24), bullet("No square root: slope −1, visible", AMBER, 24, mark=AMBER), gap=.26)
         self.lines(t, [("A correct slope", p, p.line(x, arw(x), OKAY), p.tag("correct", 30, 7e-4, OKAY, UP + RIGHT)), ("an error in the scaling", g[0], p.line(x[x < 390], arw(x[x < 390]) / np.sqrt(2), ERR, dash=True), p.tag("scaling error", 1.6, 1.6e-4, ERR, RIGHT)), ("a forgotten factor", g[1]), ("a wrong relation", g[2]), ("A forgotten square root", g[3])])
 
     def p_val_5(self, t):
