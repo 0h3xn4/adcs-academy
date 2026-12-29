@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 
 from adcs_academy import content
+from adcs_academy.stubs.m03_orbits import R_EARTH
 
 SEEDS = range(25)
-R_EARTH = 6378.137     # km
 
 GENERATORS = [pytest.param(g, id=f"{m.id}.{g.__name__}")
               for m in content.MODULES.values() for c in m.concepts.values() for g in c.generators]
@@ -56,5 +56,5 @@ def test_printed_orbits_do_not_hit_the_earth(problems):
             e = re.search(r"\be\s*=\s*(0\.\d+)", p.prompt)
             if a and e:
                 seen += 1
-                assert float(a[1]) * (1 - float(e[1])) > R_EARTH + 100, p.prompt
+                assert float(a[1]) * (1 - float(e[1])) > R_EARTH / 1e3 + 100, p.prompt
     assert seen >= len(SEEDS)
