@@ -1084,68 +1084,65 @@ m04.L3 1413.1 31233700 c0e748f0438e29837671a8025fb663fecfe0ce70 3ac54438b010cc21
   source 1324.2 Vallado §10.10.2, p. 833
   source 1337.6 Vallado §8.6.2, pp. 551–552 and 565
 
-m04.L4 1870.4 39009710 b36a7ff3940cf05703bbbe46e8777e8581a9acec 4616eb943cb58440334f9edbcac2f510f4abd7f8
-  chapter 0.0 Two satellites meet
-  chapter 107.667 1 · A message from the age of punch cards
-  chapter 270.933 2 · The orbit in line two
-  chapter 436.533 3 · A time, a drag and a check
-  chapter 646.733 4 · The numbers are not what they seem
-  chapter 825.767 5 · What SGP4 does
-  chapter 1036.767 6 · Which frame is it in?
-  chapter 1193.267 7 · The line on the map
-  chapter 1427.867 8 · How high in your sky?
-  chapter 1551.733 9 · Eleven minutes over your antenna
-  chapter 1751.4 The whole story in two minutes
-  source 0.0 Levit & Marshall 2010, §1, p. 2
-  source 45.1 Levit & Marshall 2010, §2, p. 3
-  source 107.667 sgp4 2.27 documentation, Usage
-  source 118.067 Vallado §2.4.2, p. 105
-  source 132.467 Acciarini et al. 2024, §1, p. 2
-  source 152.067 sgp4 2.27 documentation, Double-checking your TLE lines
-  source 178.567 sgp4/io.py, twoline2rv
-  source 215.467 Vallado §2.4.2, p. 107, Fig. 2-19
-  source 242.767 sgp4 2.27 documentation, Using OMM elements instead of TLE
-  source 279.133 Vallado §2.4.2, pp. 106–107, Fig. 2-19
-  source 360.933 Vallado §2.4.2, p. 106, Eq. (2-97)
-  source 424.133 Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19
-  source 450.933 Vallado §2.4.2, p. 106
-  source 576.033 Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2
-  source 595.933 sgp4/io.py, compute_checksum
-  source 631.033 Vallado §2.4.2, pp. 106–107; sgp4/io.py, compute_checksum
-  source 721.433 Vallado §9.7.2, pp. 692–693
-  source 781.733 Vallado §9.7.4, p. 698
-  source 811.633 Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 106
-  source 825.767 Vallado §9.7.4, p. 696
-  source 849.367 Vallado §9.7.2, pp. 692–693; Acciarini et al. 2024, §1, p. 2
-  source 898.167 sgp4 2.27 documentation, introduction; Acciarini et al. 2024, §1, p. 2
-  source 912.867 sgp4 2.27 documentation, Gravity
-  source 951.467 Vallado §9.7.2, p. 692
-  source 956.667 sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5
-  source 1020.567 Vallado §9.7.2, p. 692; sgp4 2.27 documentation, introduction
-  source 1048.167 Vallado §3.7.4, p. 231; sgp4 2.27 documentation, introduction
-  source 1062.267 Vallado §3.7.4, p. 231
-  source 1094.267 Vallado §3.7.4, pp. 231–233
-  source 1111.267 Vallado §3.7.4, p. 233, Eq. (3-90)
-  source 1138.467 Vallado §3.7.4, p. 232, Table 3-6
-  source 1168.067 Vallado §3.7.4, p. 233
-  source 1177.867 Vallado §3.7.4, pp. 231–233, Eq. (3-90)
-  source 1193.267 Vallado §2.7, p. 120
-  source 1207.767 Vallado §2.7, pp. 120–121
-  source 1252.067 Vallado §2.7, p. 123
-  source 1295.667 Vallado §2.7, pp. 121–122
-  source 1309.867 Vallado §2.7, p. 122
-  source 1340.767 Vallado §9.6.1, p. 659
-  source 1379.367 Vallado §2.7, p. 121, footnote
-  source 1411.567 Vallado §2.7, pp. 121–123
-  source 1440.367 Vallado §4.4.3, pp. 262–263
-  source 1454.967 Vallado §4.4.3, p. 262, Eq. (4-6)
-  source 1481.467 Vallado §3.2.2, pp. 134–136, Fig. 3-3
-  source 1499.067 Vallado §3.4.4, p. 170
-  source 1630.633 Vallado §4.2.1, p. 247
-  source 1739.233 Vallado §4.2.1, p. 247; §4.4.3, pp. 262–263
-  source 1779.2 Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)
-  source 1794.8 Vallado §2.7, pp. 121–123; §4.4.3, pp. 262–263
-  source 1846.8 Levit & Marshall 2010, §2, p. 3; Acciarini et al. 2024, §1, p. 2
+m04.L4 1636.6 37144798 70a0b2a238cecd3cd5a6dc0b301548a24f841525 4640b7cc08e660dc132281b5b527fcfe4ff8f911
+  chapter 0.0 Introduction
+  chapter 131.4 1 · Two-line element set
+  chapter 314.5 2 · Fields of the element set
+  chapter 487.2 3 · Mean elements
+  chapter 659.5 4 · The SGP4 propagator
+  chapter 843.8 5 · Accuracy and age
+  chapter 1014.7 6 · TEME and Earth-fixed coordinates
+  chapter 1195.5 7 · Geodetic coordinates and ground track
+  chapter 1368.5 8 · Passes over a ground station
+  chapter 1564.4 Summary
+  source 0.0 Acciarini et al. 2024, §1, p. 2
+  source 23.4 Levit & Marshall 2010, §1–2, pp. 2–3
+  source 131.4 Acciarini et al. 2024, §1, p. 2; sgp4 2.27 documentation, Usage
+  source 152.5 sgp4 2.27 documentation, Double-checking your TLE lines; sgp4/io.py, twoline2rv
+  source 173.0 Vallado §2.4.2, p. 107, Fig. 2-19
+  source 210.1 sgp4/io.py, compute_checksum
+  source 231.3 sgp4 2.27 documentation, Double-checking your TLE lines
+  source 273.7 CelesTrak GP data; sgp4 2.27 documentation, Using OMM elements instead of TLE
+  source 300.0 sgp4/io.py, twoline2rv and compute_checksum
+  source 314.5 Vallado §2.4.2, pp. 106–107, Fig. 2-19
+  source 339.3 Vallado §2.4.2, p. 106, Eq. (2-97)
+  source 360.8 Vallado §2.4.2, p. 106; sgp4/io.py, twoline2rv
+  source 406.6 Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19
+  source 429.0 Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2
+  source 473.1 Vallado §2.4.2, pp. 106–107
+  source 487.2 Vallado §2.4.2, p. 106
+  source 530.0 Vallado §9.7.2, pp. 692–693
+  source 554.3 Vallado §9.7.4, p. 698
+  source 620.5 Acciarini et al. 2024, §1, p. 2; Levit & Marshall 2010, §2, p. 3
+  source 659.5 Vallado §9.7.4, pp. 696–697
+  source 682.4 Vallado §9.7.2, pp. 692–693; §9.7.4, p. 698
+  source 727.6 sgp4 2.27 documentation, introduction; Vallado §9.7.4, p. 697
+  source 751.8 sgp4 2.27 documentation, Gravity
+  source 775.3 sgp4 2.27 documentation, Usage
+  source 800.6 Vallado §9.7.4, p. 697; sgp4 2.27 documentation, introduction
+  source 826.0 Vallado §9.7.4, pp. 696–698
+  source 843.8 Vallado §2.4.2, p. 107, Fig. 2-19; §9.7.2, p. 692
+  source 865.6 sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5
+  source 956.3 Levit & Marshall 2010, §1, p. 2
+  source 978.9 sgp4 2.27 documentation, Epoch
+  source 1000.1 Vallado §9.7.2, p. 692; Levit & Marshall 2010, §3, p. 5
+  source 1014.7 Vallado §3.7.4, p. 231
+  source 1061.0 Vallado §3.7.4, pp. 232–233, Table 3-6
+  source 1084.4 Vallado §3.7.4, p. 233, Eq. (3-90)
+  source 1107.8 Vallado §3.5.2, p. 188, Eq. (3-47); §3.5.1, p. 180
+  source 1154.0 Vallado §3.7.4, p. 233
+  source 1176.3 Vallado §3.7.4, pp. 231–233, Eq. (3-90)
+  source 1195.5 Vallado §3.2.2, pp. 134–136, Fig. 3-3
+  source 1219.1 Vallado §3.4.4, p. 170
+  source 1246.1 Vallado §3.2.2, p. 138, Eq. (3-7); §3.4.4, pp. 170–173
+  source 1270.5 Vallado §2.7, pp. 120–123
+  source 1290.5 Vallado §2.7, pp. 121–122; §9.6.1, p. 659
+  source 1354.5 Vallado §2.7, pp. 120–123; §3.4.4, p. 170
+  source 1368.5 Vallado §4.4.3, pp. 262–263, Eq. (4-6)
+  source 1412.8 Vallado §4.2.1, p. 247
+  source 1548.5 Vallado §4.4.3, pp. 262–263
+  source 1564.4 Vallado §2.4.2, pp. 106–107; Acciarini et al. 2024, §1, p. 2
+  source 1582.2 Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)
 
 m05.L1 1990.5 36815007 42f2f8aef4e3ce7f21c5c675b52a49fa89d272f5 e119b73ee474030403b6d6bd48a146b7c18b297e
   chapter 0.0 The planet that was lost
