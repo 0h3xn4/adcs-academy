@@ -225,7 +225,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("A few thousand", g[1]), ("The seed of the", g[2])])
 
     def p_port_6(self, t):
-        tab = self.table(["Input", "Level vehicle, bias zero", "Suitable test"], [["Attitude", "level", "large rotations, all axes"], ["Bias", "0", "large"], ["Covariance", "diagonal", "all correlations"], ["Wrong sign or index", "no effect", "detected"]], dy=.9, size=28, colors={3: OKAY})
+        tab = self.table(["Input", "Level vehicle, bias zero", "Suitable test"], [["Attitude", "level", "large rotations, all axes"], ["Bias", "0", "large"], ["Covariance", "diagonal", "all correlations"], ["Wrong sign or index", "no effect", "detected"]], dy=.9, size=28, colors={3: AMBER})
         self.show([tab.head])
         self.lines(t, [("a level vehicle", VGroup(*[r[1] for r in tab.r[:3]]), VGroup(*[r[0] for r in tab.r[:3]])), ("a wrong sign", tab.r[3][0], tab.r[3][1]), ("large rotations about", tab.r[0][2]), ("a large bias", tab.r[1][2]), ("a covariance matrix", tab.r[2][2:], tab.r[3][2:])])
 
@@ -248,7 +248,7 @@ class Lecture(HardwareProLecture):
         return i, n, ln
 
     def p_btb_1(self, t):
-        c = quad3d(View(-28, 26).at((-3.7, .2), 1.5), lambda: R1(25 * DEGREES))
+        c = quad3d(View(-28, 26).at((-3.7, .2), 1.5), lambda: R1(205 * DEGREES), props=False)
         g = self.right(bullet("2 to 5 min, moved by hand"), bullet("All three axes, some fast rotations"), bullet("Raw data of all sensors, with time stamps"), callout("Input of all following tests"))
         self.show([c])
         self.lines(t, [("two to five", g[0]), ("all three axes", g[1]), ("records the raw", g[2], g[3])])

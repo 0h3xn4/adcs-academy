@@ -97,8 +97,8 @@ def quad_side(at=(0, 0), k=1.0, deg=0.0, props=True, sensor=False, battery=True,
     return _put(g, at, k, deg)
 
 
-def quad3d(view, getR=lambda: np.eye(3), scale=1.0, live=False, center=(0, 0, 0)):
-    """The vehicle in perspective: body axis 1 forward, 2 right, 3 down (so the drawing has its top at -3)."""
+def quad3d(view, getR=lambda: np.eye(3), scale=1.0, live=False, center=(0, 0, 0), props=True):
+    """The vehicle in perspective: body axis 1 forward, 2 right, 3 down (so the drawing has its top at -3). props=False: without propellers."""
     f = []
     a = np.linspace(0, 2 * np.pi, 21)
     for sx in (1, -1):
@@ -110,10 +110,13 @@ def quad3d(view, getR=lambda: np.eye(3), scale=1.0, live=False, center=(0, 0, 0)
                 p = [c + 0.6 * np.array([np.cos(q), np.sin(q), 0]) + [0, 0, z] for q, z in ((q0, 0.12), (q0, -0.12), (q1, -0.12), (q1, 0.12))]
                 f.append((np.array(p), n, METAL))
             f.append((np.array([c + 0.6 * np.array([np.cos(q), np.sin(q), 0]) + [0, 0, -0.12] for q in a[:-1]]), np.array([0, 0, -1.0]), "#22324a"))
-            for j in range(3):
+            star = []                                                                              # one face per propeller, so that the duct never hides a blade
+            for j in range(3 if props else 0):
                 q = np.radians(120 * j + (20 if sx * sy > 0 else 60))
                 u, w = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0])
-                f.append((np.array([c - 0.05 * w, c + 0.52 * u - 0.09 * w, c + 0.52 * u + 0.09 * w, c + 0.05 * w]) + [0, 0, -0.16], np.array([0, 0, -1.0]), "#dfe4ea"))
+                star += [c - 0.05 * w, c + 0.52 * u - 0.09 * w, c + 0.52 * u + 0.09 * w, c + 0.05 * w]
+            if star:
+                f.append((np.array(star) + [0, 0, -0.16], np.array([0, 0, -1.0]), "#dfe4ea"))
     f += box_faces((0, 0, 0.12), (0.8, 0.42, 0.2), "#a9b7c6") + box_faces((0, 0, -0.06), (0.52, 0.52, 0.14), BOARD)
     f += box_faces((0.05, 0, -0.24), (0.4, 0.3, 0.22), {"+1": "#c3ccd6", "*": METAL})
     return Solid(view, getR, f, scale, live, center)

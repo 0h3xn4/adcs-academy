@@ -294,7 +294,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("A burst read has", up, b), ("one by one", s), ("wrong only during", k)])
 
     def p_irq_8(self, t):
-        self.results(t, ("The data ready", "Data ready interrupt: defines the instant", CYAN), ("The handler latches", "Handler: free running timer, one burst with all axes, return", CYAN), ("Everything else", "All other work outside of the handler", CYAN), title="Interrupt and time stamp")
+        self.results(t, ("The data ready", "Data ready interrupt: defines the instant", CYAN), ("The handler stores", "Handler: free running timer, one burst with all axes, return", CYAN), ("Everything else", "All other work outside of the handler", CYAN), title="Interrupt and time stamp")
 
     # -- 6 packet --------------------------------------------------------------------------------------------------------------
     def fields(self, y=1.7):

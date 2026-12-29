@@ -343,7 +343,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("almost half a degree", g[0], p.line(x, .005 * 1.5 * x, ERR)), ("about twenty", g[1], p.line(x, N * np.sqrt(x), CYAN)), ("For an agile vehicle", g[2])])
 
     def p_lim_4(self, t):
-        p = Plot((CX0, .4, CY0, 2.6), (0, 3), (0, 6), " ", "Noise in units of the static value", [], [0, 1, 2, 3, 4, 5])
+        p = Plot((CX0, .4, CY0, 2.6), (0, 3), (0, 6), " ", "Noise in units of the static value (example)", [], [0, 1, 2, 3, 4, 5])
         def bar(x, a, b, c, s):
             q, r = p.at(x, a), p.at(x, b)
             return VGroup(Rectangle(width=1.3, height=r[1] - q[1], stroke_width=0, fill_color=c, fill_opacity=1).move_to((q + r) / 2), label(s, INK, 22).move_to(p.at(x, 0) + np.array([0, -.3, 0])))
@@ -388,7 +388,7 @@ class Lecture(HardwareProLecture):
     def p_qd_4(self, t):
         rows = ["System matrix", "Noise input", "Densities", "Step size"]
         a = [node(s, 3.0, .75, at=(-5.2, 2.1 - 1.05 * i)) for i, s in enumerate(rows)]
-        m, q = node("Van Loan method", 3.6, 1.3, CYAN, "own function, Module 5", at=(.2, .55)), node("Discrete process noise", 3.8, 1.3, AMBER, "matrix Q_d", at=(4.8, .55))
+        m, q = node("Van Loan method", 3.6, 1.3, CYAN, "own function, Module 5", at=(.2, .55)), node("Discrete process noise", 3.8, 1.3, AMBER, "covariance matrix", at=(4.8, .55))
         bus = Line([-3.0, 2.1, 0], [-3.0, -1.05, 0], color=DIM, stroke_width=3)
         l = [Line(x.box.get_right(), [-3.0, x.get_y(), 0], color=DIM, stroke_width=3) for x in a]
         self.m, self.q = m, q

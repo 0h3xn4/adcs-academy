@@ -72,6 +72,11 @@ def _cues(method, helpers):
             for x in getattr(c.args[1], "elts", []):
                 if getattr(x, "elts", None) and isinstance(x.elts[0], ast.Constant):
                     yield x.elts[0].value, 1, x.lineno
+        # self.results(t, ("cue", words, colour), ...): one cue per panel
+        if isinstance(c, ast.Call) and getattr(c.func, "attr", "") == "results":
+            for x in c.args[1:]:
+                if getattr(x, "elts", None) and isinstance(x.elts[0], ast.Constant):
+                    yield x.elts[0].value, 1, x.lineno
 
 
 @pytest.mark.parametrize("path", SCRIPTS, ids=ids)
