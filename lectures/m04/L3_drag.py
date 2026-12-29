@@ -437,7 +437,7 @@ class Lecture(ProLecture):
         t.at("At four hundred", led[2])
 
     def p_ene_8(self, t):
-        self.steps(t, (("", eq(r"E(t_2) - E(t_1) = \int_{t_1}^{t_2} \mathbf v \cdot \mathbf a_D\ \mathrm dt", size=62, color=AMBER, cap="Test of the implementation")), ("The test contains", callout("Direction of the drag, relative velocity, units", OKAY, 29, head="Contained in the test")), ("It fails if", callout("Wrong sign, energy without the J2 part", ERR, 29, head="Fails with"))), gap=0.7)
+        self.steps(t, (("", eq(r"E(t_2) - E(t_1) = \int_{t_1}^{t_2} \mathbf v \cdot \mathbf a_D\ \mathrm dt", size=62, color=AMBER, cap="Test of the implementation")), ("The test needs", callout("Independent calculation of the power", OKAY, 29, head="Condition")), ("It then finds", callout("Sign, relative velocity, unit, missing J2 part", ERR, 29, head="Errors found"))), gap=0.7)
 
     def p_ene_9(self, t):
         self.steps(t, (("", callout("Semi-major axis decreases, velocity of a circular orbit increases", AMBER, 30, head="Drag removes energy")), ("The deviation along", callout("Grows with the square of the time", ERR, 30, head="Deviation along the track"))), self.KEY, 0.8)
