@@ -62,11 +62,11 @@ The first error is the truncation error, because the higher terms of the Taylor 
 [diff.4 | normal | Iott et al. 1985, pp. 1–2, Eq. (3)]
 The second error comes from the computer. Two almost equal numbers are subtracted, and their rounding errors are divided by a small step. This part is inversely proportional to the step. A smaller step therefore reduces the first error and increases the second.
 [diff.5 | normal | -]
-The figure shows the relative error of the forward difference for the stiffness of our satellite, with double precision numbers. The error first decreases with the step. The smallest value is about one part in one hundred million, at a step of ten to the minus eight. With smaller steps the error increases again.
+The figure shows the relative error of the forward difference for the stiffness of our satellite, with double precision numbers. The error first decreases with the step. At a step of ten to the minus eight, it is about one part in one hundred million. With much smaller steps the error increases again.
 [diff.6 | normal | Iott et al. 1985, p. 3, Eq. (7); Shi et al. 2021, §2, p. 4, Eq. (2.2)]
 The best step balances both errors. For the forward difference it is proportional to the square root of the error of the function. If the function contains an iteration that stops early, or a table with few digits, its error is much larger than the rounding error, and the step must be larger too.
 [diff.7 | normal | -]
-In our example we calculate the angular acceleration only to six decimal places, relative to its largest value. The best step is then about ten to the minus three, and the best relative error about one in a thousand. A step of ten to the minus eight gives a useless result.
+In our example we calculate the angular acceleration only to six decimal places, relative to its largest value. The best step is then about ten to the minus three, and the relative error is of the order of one in a thousand. A step of ten to the minus eight gives a useless result.
 [diff.8 | normal | -]
 The states also have different magnitudes. An orbit radius in metres is a number of almost seven million. Double precision numbers of this size have a distance of about one nanometre. If the step is ten nanometres, the step itself is already wrong by up to five percent. Each state therefore needs its own step.
 [diff.9 | key | Iott et al. 1985, pp. 1–2; Shi et al. 2021, §2, p. 4]

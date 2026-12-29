@@ -316,7 +316,7 @@ class Lecture(ProLecture):
         t.at("A controller that is", led[2])
 
     def p_wind_5(self, t):
-        self.steps(t, (("", callout("Model of the limit in the software", CYAN, 28, head="Back-calculation")), ("This difference", eq(r"\dot I = k_i\,e + k_{aw}\,(u_{\mathrm{limited}} - u)", size=56, color=AMBER, cap="Input of the integrator")), ("The command then stays", callout("Stays close to the limit, leaves it immediately", OKAY, 28, head="Command"))), gap=0.65)
+        self.steps(t, (("", callout("Model of the limit in the software", CYAN, 28, head="Back-calculation")), ("This difference", eq(r"\dot I = k_i\,e + k_{aw}\,(u_{\mathrm{limited}} - u)", size=56, color=AMBER, cap="Input of the integrator")), ("The command then stays", callout("Stays close to the limit, leaves it without a long delay", OKAY, 28, head="Command"))), gap=0.65)
 
     def p_wind_6(self, t):
         x, a, _ = simulate(30, limited=True, kaw=.1)

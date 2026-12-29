@@ -213,12 +213,12 @@ class Lecture(ProLecture):
         k = int(e.argmin())
         assert 1e-9 < np.median(e[(h > 3e-9) & (h < 3e-8)]) < 3e-8 and -9 < np.log10(h[k]) < -7, (h[k], e[k])
         p = Plot(self.FIG, (-15, 0), (-10, 0), "Step h, rad", "Relative error of the stiffness", [-15, -12, -9, -6, -3, 0], [-10, -8, -6, -4, -2, 0], logx=True, logy=True)
-        led = self.ledger(self.TXT, callout("Forward difference, double precision", CYAN, 28, head="Calculation"), callout("Error 10⁻⁸ at a step of 10⁻⁸", OKAY, 28, head="Best result"), callout("Error increases again", ERR, 28, head="Smaller steps"), gap=0.6)
+        led = self.ledger(self.TXT, callout("Forward difference, double precision", CYAN, 28, head="Calculation"), callout("Relative error about 10⁻⁸", OKAY, 28, head="Step of 10⁻⁸"), callout("Error increases again", ERR, 28, head="Much smaller steps"), gap=0.6)
         self.show([p, led[0]])
         right = h > 1e-8 * .99
         t.at("The error first decreases", p.line(h[right], e[right], AMBER, 5))
-        t.at("The smallest value is", p.dots([1e-8], [1e-8], OKAY, .14), led[1])
-        t.at("With smaller steps", p.line(h[h < 1.01e-8], e[h < 1.01e-8], ERR, 5), led[2])
+        t.at("At a step of ten", p.dots([1e-8], [1e-8], OKAY, .14), led[1])
+        t.at("With much smaller steps", p.line(h[h < 1.01e-8], e[h < 1.01e-8], ERR, 5), led[2])
 
     def p_diff_6(self, t):
         self.steps(t, (("", eq(r"h_{\mathrm{opt}} \sim \sqrt{\varepsilon}", size=62, color=AMBER, cap="Forward difference")), ("If the function contains", callout("Iterations that stop early, tables with few digits", ERR, 28, head="Larger error of the function")), ("the step must be", callout("Larger step necessary", OKAY, 28))), gap=0.65)
@@ -228,7 +228,7 @@ class Lecture(ProLecture):
         k = (h > 3e-4) & (h < 3e-3)
         assert 2e-4 < e[k].min() < 2e-3 and e[abs(h / 1e-8 - 1) < .01][0] > .9, (e[k], h[e.argmin()])
         p = Plot(self.FIG, (-9, 0), (-4, 1), "Step h, rad", "Relative error of the stiffness", [-9, -6, -3, 0], [-4, -3, -2, -1, 0, 1], logx=True, logy=True)
-        led = self.ledger(self.TXT, callout("Six decimal places", CYAN, 28, head="Function"), callout("10⁻³, error about 10⁻³", OKAY, 28, head="Best step"), callout("Useless result", ERR, 28, head="Step of 10⁻⁸"), gap=0.6)
+        led = self.ledger(self.TXT, callout("Six decimal places", CYAN, 28, head="Function"), callout("10⁻³, error of order 10⁻³", OKAY, 28, head="Best step"), callout("Useless result", ERR, 28, head="Step of 10⁻⁸"), gap=0.6)
         k = h >= .99e-9
         self.show([p, led[0]])
         t.at("The best step is", p.line(h[k], np.clip(e[k], 1e-4, 10), AMBER, 5), led[1])
@@ -448,7 +448,7 @@ class Lecture(ProLecture):
             return p.line(x[k], y[k], col, 4)
         t.at("We reduce the damping", c(3.5, CYAN), led[0])
         t.at("The rise time and", c(3.29, AMBER), led[1])
-        t.at("but the settling time", p.dots([a[2], b[2]], [.98, .98], ERR, .12), led[2])
+        t.at("but the settling time", p.dots([a[2], b[2]], [1.02, .98], ERR, .12), led[2])
 
     def p_step_6(self, t):
         x, y = response(3.5)
