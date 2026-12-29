@@ -345,7 +345,7 @@ class Studio:
         files = [self.cache / f"{hashlib.sha1(f'{self.tag}|{k}|{t}'.encode()).hexdigest()[:16]}.npy" for t, k in spoken]
         new = [i for i, f in enumerate(files) if not f.exists()]
         tokens = self.together([spoken[i] for i in new], lambda x: len(x[0]), READ,
-                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]), ROOM)
+                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]), int(ROOM * self.reader.room))
         good = [(i, t) for i, t in zip(new, tokens) if t is not None and len(t) > 5]
         for i in set(new) - {i for i, _ in good}:
             np.save(files[i], np.zeros(0, np.int16))         # no end, or no speech
