@@ -98,7 +98,7 @@ class Lecture(HardwareProLecture):
     def p_def_2(self, t):
         rng = np.random.default_rng(2)
         x = np.linspace(0, 3, 400)
-        d = .008 * np.sin(1.3 * x + .4) + .003 * np.sin(3.1 * x + 2)
+        d = .007 * np.cos(1.05 * x)
         y = d + .0025 * rng.standard_normal(400)
         p, c = self.record(y)
         m = [p.line([k, k + 1], [y[(x >= k) & (x <= k + 1)].mean()] * 2, AMBER, sw=7) for k in range(3)]
@@ -221,8 +221,10 @@ class Lecture(HardwareProLecture):
 
     def p_read_2(self, t):
         p = self.p
-        x = np.geomspace(20, 3000, 30)
-        self.kl = p.line(x, rrw(x), AMBER, sw=5)
+        i = TAUS > 400
+        k = np.exp(np.mean(np.log(VAL[i] * np.sqrt(3 / TAUS[i]))))                                 # fit with the slope +1/2 on the right side
+        x = np.geomspace(60, 3000, 30)
+        self.kl = p.line(x, k * np.sqrt(x / 3), AMBER, sw=5)
         self.lines(t, [("the symbol K", self.g[1]), ("exactly plus one half", self.kl)])
 
     def p_read_3(self, t):
@@ -265,7 +267,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("for one hour", p.line(x, N * np.sqrt(60 * x), CYAN), g[0]), ("zero point one seven", g[1]), ("After ten minutes", g[2], p.dots([10], [N * np.sqrt(600)], AMBER, .1))])
 
     def p_read_9(self, t):
-        k = label("Outage of the star tracker", AMBER, 23).move_to(self.p.at(28, .035))
+        k = label("Outage of the star tracker", AMBER, 23).move_to(self.p.at(31, .02))
         self.lines(t, [("an outage of the star", k, self.p.line([10, 10], [0, N * np.sqrt(600)], AMBER, dash=True)), ("The error of the bias", self.g[3])])
 
     def p_read_10(self, t):
@@ -300,7 +302,7 @@ class Lecture(HardwareProLecture):
         p = self.allan((.6, CX1, CY0, 2.6), (0, 3), (-4, -2), (0, 1, 2, 3))
         x = np.geomspace(1, 780, 20)
         g = self.ledger((CX0, -.2, CY0, -.35), head("Scaling errors: only a shift", ERR, 25), bullet("Forgotten factor 1/2", size=24), bullet("Variance instead of standard deviation", size=24), bullet("Density and σ of one sample", size=24), gap=.26)
-        self.lines(t, [("A correct slope", p, p.line(x, arw(x), OKAY), p.tag("correct", 30, 7e-4, OKAY, UP + RIGHT)), ("an error in the scaling", g[0], p.line(x[x < 390], arw(x[x < 390]) / np.sqrt(2), ERR, dash=True), p.tag("scaling error", 6, 3.2e-4, ERR, LEFT)), ("a forgotten factor", g[1]), ("a confusion of", g[2]), ("a wrong relation", g[3])])
+        self.lines(t, [("A correct slope", p, p.line(x, arw(x), OKAY), p.tag("correct", 30, 7e-4, OKAY, UP + RIGHT)), ("an error in the scaling", g[0], p.line(x[x < 390], arw(x[x < 390]) / np.sqrt(2), ERR, dash=True), p.tag("scaling error", 1.6, 1.6e-4, ERR, RIGHT)), ("a forgotten factor", g[1]), ("a confusion of", g[2]), ("a wrong relation", g[3])])
 
     def p_val_5(self, t):
         a, b, c = node("Own function", 3.4, 1.05, CYAN, at=(-4.6, 2.0)), node("Library", 3.4, 1.05, at=(-4.6, .4)), node("Agreement", 3.2, 1.05, OKAY, "strong evidence", at=(2.0, 1.2))
@@ -362,7 +364,7 @@ class Lecture(HardwareProLecture):
         p = self.allan()
         x = np.geomspace(1, 1e4, 60)
         q = 3 * TMIN
-        g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"\frac{\sigma_K^2}{\sigma_N^2} = \left(\frac{\tau}{\tau_\mathrm{min}}\right)^2 = 9", size=40, cap="Ratio of the variances at 3 τ_min"), eq(r"\tau = 3\cdot 4\ \mathrm{min} = 12\ \mathrm{min}", size=38, color=AMBER), callout("Limit 1/10 of the record: log ≥ 2 h", OKAY), gap=.55)
+        g = self.ledger((1.6, CX1, CY0, 2.2), eq(r"\frac{\sigma_K^2}{\sigma_N^2} = \left(\frac{\tau}{\tau_\mathrm{min}}\right)^2 = 9", size=40, cap="Ratio of the variances"), eq(r"\tau = 3\cdot 4\ \mathrm{min} = 12\ \mathrm{min}", size=38, color=AMBER), callout("Limit 1/10 of the record: log ≥ 2 h", OKAY), gap=.55)
         self.show([p, p.line(x, np.sqrt(arw(x) ** 2 + rrw(x) ** 2), CYAN)])
         self.lines(t, [("At three times", p.dots([TMIN, q], [np.hypot(arw(v), rrw(v)) for v in (TMIN, q)], AMBER, .1)), ("nine times larger", g[0], p.line(x[x > 90], rrw(x[x > 90]), AMBER, dash=True)), ("twelve minutes", g[1]), ("at least two hours", g[2])])
 
@@ -382,9 +384,9 @@ class Lecture(HardwareProLecture):
 
     # -- 6 artefacts ----------------------------------------------------------------------------------------------------------------
     def p_art_1(self, t):
-        self.tab = tab = self.table(["Artefact", "Effect on the curve", "Countermeasure"], [["Single spike", "slope −1/2, like white noise", "raw data first"], ["Linear drift", "slope +1 at long times", "stable environment, temperature"], ["Low pass on the chip", "bend at short times", "start of the fit"]], dy=.95, size=26)
-        self.show([tab.head])
-        self.lines(t, [("Two of them are", *[VGroup(r[0]) for r in tab.r[:2]])])
+        g = self.ledger((CX0, CX1, CY0, .4), callout("Compact statistic: different causes can give the same curve", AMBER), head("Two cases from Greenhall (1987)"), bullet("Single spike in the angular rate"), bullet("Linear drift of the angular rate"), gap=.45)
+        self.show([])
+        self.lines(t, [("compact statistic", g[0]), ("lists several cases", g[1]), ("Two of them are", g[2], g[3])])
 
     def p_art_2(self, t):
         x = np.linspace(0, 3, 300)
