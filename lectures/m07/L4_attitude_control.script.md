@@ -6,7 +6,7 @@ This lecture is about the control of the attitude in three dimensions. The task 
 [open.2 | normal | M&C §7.1, p. 287]
 The last lectures used linear models for one axis. A turn over a large angle has a different character. The equations of motion are nonlinear, the three axes influence each other, the actuators have limits, and the attitude itself has a property that no linear model contains.
 [open.3 | normal | -]
-Every satellite with three-axis control uses such a controller, for example to point a camera at a ground station, to track the Sun, or to turn before an orbit manoeuvre. The basic law has only two terms. Errors in practice usually come from sign conventions, from the double meaning of the quaternion, or from limited torque.
+Satellites with three-axis control use controllers of this type, for example to point a camera at a ground station, to track the Sun, or to turn before an orbit manoeuvre. The basic law has only two terms. Errors in practice usually come from sign conventions, from the double meaning of the quaternion, or from limited torque.
 [open.4 | normal | - | pause]
 We assume that you know quaternions from module one, the equations of a rigid body from module two, and the damping ratio of a second-order system. One result is your own work. You derive how the gains of the quaternion controller determine the damping ratio for small errors.
 [open.5 | normal | - | pause]

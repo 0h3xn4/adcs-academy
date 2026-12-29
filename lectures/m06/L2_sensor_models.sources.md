@@ -74,7 +74,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 - Allan deviation of the micromechanical gyro: 9.0 °/h at 1 s, minimum 0.42 °/h at about 15 minutes. Scatter of 200 recordings of 10 h: 0.3 % at 1 s, 10 % at 1000 s, 24 % at 1 h.
 - Overlap: 10 h at 10 Hz, 1000 s: 35 or 340,001 differences.
 - Accelerometer: 2 m/s² horizontal: 11.5°, magnitude + 2.1 %. Magnetometer: 1 µT in 40 µT: 1.4°. Torquer 10 A m²: 16 µT at 0.5 m, 2 µT at 1 m on the axis.
-- Photocell: 1 % current error: 3.3° at 10°, 0.66° at 60°.
+- Photocell: current error of 1 % of the maximum current: 3.3° at 10°, 0.66° at 60°.
 - Star tracker 12°, 2048 pixels, 0.1 pixel, 9 stars: 0.70″ and 8.2″. Two units at right angles: 0.70″, 0.70″, 0.50″.
 - Aberration: 20.5″ (29.78 km/s), 5.2″ (550 km orbit, 7.59 km/s). M&C write "less than 5 arcsec" for the second value; the exact number is slightly larger, so the lecture says "about five".
 - Earth-pointing satellite at 550 km: 0.0627 °/s, 0.1 s: 22.6″.
