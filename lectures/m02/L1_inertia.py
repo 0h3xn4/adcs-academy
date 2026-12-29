@@ -662,7 +662,7 @@ class Lecture(ProLecture):
         p = Plot((-6.75, 1.0, -3.2, 2.7), (0, 0.5), (0, 25), "Error of the product of inertia, kg m²", "Rotation of the axes, deg", [0, 0.1, 0.2, 0.3, 0.4, 0.5], [0, 5, 10, 15, 20, 25])
         led = self.ledger((1.8, 6.75, -3, 2.3), callout("22.5°", ERR, head="Moments 100 and 101"), callout("0.24°", OKAY, head="Moments 36 and 133"), gap=0.7)
         self.show([p])
-        t.at("If the two moments", Create(p.line(x, near, ERR, 5)), led[0])
+        t.at("If the first moment", Create(p.line(x, near, ERR, 5)), led[0])
         t.at("In our satellite", Create(p.line(x, far, OKAY, 5)), led[1])
 
     def p_num_8(self, t):

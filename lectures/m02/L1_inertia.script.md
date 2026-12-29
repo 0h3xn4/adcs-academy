@@ -144,7 +144,7 @@ The third property concerns equal moments. For a body with rotational symmetry t
 [num.6 | normal | Yu, Wang & Samworth 2014, Theorem 2]
 Nearly equal moments cause a related problem. The rotation of the eigenvectors after a small change of the matrix is limited by a bound that is inversely proportional to the difference between the eigenvalues. If the difference is small, the principal axes react strongly to small errors in the mass data.
 [num.7 | normal | -]
-We compare two cases with the same error of one half in a product of inertia. If the two moments are one hundred and one hundred and one, the principal axes rotate by more than twenty-two degrees. In our satellite the moments are far apart, and the axes rotate by only a quarter of a degree.
+We compare two cases with the same error of one half in a product of inertia. If the first moment is one hundred and the second is one hundred and one, the principal axes rotate by more than twenty-two degrees. In our satellite the moments are far apart, and the axes rotate by only a quarter of a degree.
 [num.8 | key | M&C §2.4, p. 28; §2.8, p. 40]
 Check the arrangement of the eigenvectors, the determinant of the matrix, and the separation of the moments before you use computed principal axes.
 
