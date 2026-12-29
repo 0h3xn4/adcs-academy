@@ -4,10 +4,17 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.33.0] - 2026-12-29
+
+Module 3 of the video lectures is new, three lectures of module 1 are corrected,
+and the textbook was reviewed from cover to cover.
 
 ### Changed
 
+- **Lectures 3.1 to 3.4 are new**, with a new script, new slides and a new
+  recording: the two-body problem, classical orbital elements, Kepler
+  propagation, and reference frames and time scales. They have the same style
+  as the lectures of modules 1 and 2.
 - **The textbook was reviewed from cover to cover** (owner, 2026-12-29), and
   the answer booklet with it. Every printed problem was solved again with a
   second program: all printed answers are right.
@@ -33,6 +40,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Lecture 1.2** said that an Earth-pointing satellite rotates about the negative
+  orbit normal. It rotates about the orbit normal.
+- Lecture 1.3 gives 1844 as the year in which Hamilton published his first
+  paper on quaternions, not as the year of the discovery.
+- Lecture 1.1 describes the task of attitude determination in a clearer way.
+- All scripts of modules 3 to 10 were read critically once more before the
+  recording, and wrong or inexact statements were corrected.
 - **Practice problems with impossible numbers.** Some drills described bodies
   that cannot exist (one principal moment larger than the sum of the other two)
   or orbits that hit the Earth. The random numbers now always describe a real
