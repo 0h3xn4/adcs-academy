@@ -701,6 +701,26 @@ def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
     page.close()
 
 
+@ui
+def test_layout_notebook_fills_jupyterlab_after_a_visit_to_home(browser, app_server):
+    """JupyterLab measured itself while its frame was hidden. A lesson opened again from Home
+    was then a strip of 12 px next to the file list, until the window changed size."""
+    page = _home(browser, app_server, width=1280, height=860)
+    lab = page.frame_locator("#lab")
+    page.click("#tab-lab")
+    page.wait_for_function("document.getElementById('lab-loading').hidden", timeout=60000)
+    if not lab.locator("#jp-left-stack").is_visible():     # the learner left the file list open
+        lab.locator(".jp-SideBar.jp-mod-left [data-id=filebrowser]").click()
+    for _ in range(2):
+        page.click("#tab-home")
+        page.wait_for_timeout(1500)
+        page.locator("a", has_text="lesson m01.L1").first.click()
+        lab.locator(".jp-NotebookPanel").first.wait_for(state="attached", timeout=60000)
+        page.wait_for_timeout(1500)
+    assert lab.locator("#jp-main-content-panel").evaluate("e => e.offsetWidth") == 1280
+    page.close()
+
+
 def _act(scope, name):
     """Clicks the action `name` of a lesson row or a module foot: the visible next-step
     button, or the same action in its "More" list (UX-08)."""
