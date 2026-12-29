@@ -9,4 +9,4 @@ Date: 2026-12-28. Video: `L8_altitude_and_landing.py` with `L8_altitude_and_land
 | pictures | Stills of the slides were looked at next to the text. | no open finding |
 | labs | No code, no register values and no answers to the review questions. The guidance law, the gains and the filter equations aren't shown, because they are the learner's work. | none shown |
 
-Limit of this check: the writer of the script also did this check. It was not done by a second person. No hardware was used. The second program showed that the first statement about the touchdown speeds in sil.5 was true only for one set of random numbers. The sentence now gives the range of 90 % of the landings.
+Limit of this check: the writer of the script also did this check. It was not done by a second person. No hardware was used. The second program showed that the first statement about the touchdown speeds in sil.5 was true only for one set of random numbers. The sentence now gives a range that holds more than 90 % of the landings.

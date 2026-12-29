@@ -119,7 +119,7 @@ The effect of this error is calculated easily. If the thrust is five percent bel
 The campaign consists of one hundred descents with random values of the errors. The criterion is a touchdown speed below thirty centimetres per second in all one hundred runs. A single violation means that the design isn't accepted.
 
 [sil.5 | normal | -]
-The diagram shows such a campaign for our example design. Ninety percent of the touchdown speeds lie between eight and fourteen centimetres per second, and the largest value is about half of the limit. The distribution is as important as the number of successes, because it shows the margin.
+The diagram shows such a campaign for our example design. More than ninety percent of the touchdown speeds lie between eight and fourteen centimetres per second, and the largest value is about half of the limit. The distribution is as important as the number of successes, because it shows the margin.
 
 [sil.6 | normal | -]
 A run that violates the criterion is valuable. Its random numbers are known, so it can be repeated exactly and examined step by step. The cause is then corrected in the design. Changing the criterion or the random numbers until all runs pass isn't a correction.

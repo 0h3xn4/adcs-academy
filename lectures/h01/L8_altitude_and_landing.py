@@ -105,7 +105,7 @@ assert round(np.sqrt(2 * G0 * .8)) == 4 and round(1000 * .3 ** 2 / 2 / G0) == 5
 assert 98 < 100 * SLOW6[3].min() < 98.6 and 100.9 < 100 * SLOW6[3].max() < 101.2 and round(-100 * SLOW6[2].min()) == 27
 assert round(100 * FAST2[3][0]) == 83 and 2.8 < FAST2[2].min() / SLOW6[2].min() < 3.2 and WEAK[0][-1] < 3 and WEAK[2][-1] < -.5
 assert np.abs(HELD[1] - HELD[3]).max() < .05 and round(-100 * HELD[2][-1]) == 10
-assert 7.5 < np.percentile(SPEED, 5) < 8.5 and 12 < np.percentile(SPEED, 95) < 14.5 and 13 < SPEED.max() < 17
+assert 7.5 < np.percentile(SPEED, 5) < 8.5 and 12 < np.percentile(SPEED, 95) < 14.5 and 13 < SPEED.max() < 17 and ((SPEED > 8) & (SPEED < 14)).sum() >= 95
 assert round(100 * UP0[1].max()) == 80 + 33 and round(100 * UP1[1].max()) == 80 + 13
 
 
@@ -149,7 +149,7 @@ class Lecture(HardwareProLecture):
         self.sections_(t, "the range sensor", "the correction for", "the estimation of", "the simulation campaign", "the altitude hold", "the guided descent", "the touchdown")
 
     def p_open_6(self, t):
-        self.objectives(t, ("state the limits", "State the limits of an optical range sensor"), ("compute the influence", "Compute the influence of the tilt"), ("justify the fusion", "Justify the fusion of range and acceleration"), ("plan a simulation", "Plan a simulation campaign with a pass criterion"), ("design the hand", "Design the hand-over from the guidance law to the touchdown"))
+        self.objectives(t, ("state the limits", "State the limits of an optical range sensor"), ("compute the influence", "Compute the influence of the tilt"), ("justify the fusion", "Justify the fusion of range and acceleration"), ("plan a simulation", "Plan a simulation campaign with a pass criterion"), ("design the hand", "Design the hand-over from guidance to touchdown"))
 
     # -- 1 range sensor ------------------------------------------------------------------------------------------------
     def p_rng_1(self, t):
@@ -244,7 +244,7 @@ class Lecture(HardwareProLecture):
         g = self.g = self.right(bullet("Field of view: cone of about 25°", CYAN, mark=CYAN), bullet("Tilt 20°: edge 7.5° from the vertical", AMBER, mark=AMBER), bullet("Raw distance increases less than 1/cos", ERR, mark=ERR), callout("Measured at 10° and 20°, documented", OKAY))
         e = np.radians(7.5)
         self.show([d])
-        self.lines(t, [("The field of view", cone(o[:2], 3.4 * np.cos(np.radians(12.5)) / np.cos(np.radians(7.5)), 12.5, CYAN, deg=20), g[0]), ("one edge of the", Line(o, o + 3.4 * np.array([-np.tan(e), -1, 0]), color=AMBER, stroke_width=4), g[1]), ("the raw distance can", g[2])])
+        self.lines(t, [("The field of view", Polygon(o, *[o + 3.4 * np.array([-np.tan(np.radians(k)), -1, 0]) for k in (7.5, 32.5)], stroke_width=0, fill_color=CYAN, fill_opacity=.22), g[0]), ("one edge of the", Line(o, o + 3.4 * np.array([-np.tan(e), -1, 0]), color=AMBER, stroke_width=4), g[1]), ("the raw distance can", g[2])])
 
     def p_tilt_7(self, t):
         t.at("it's measured at ten", self.g[3])
@@ -322,7 +322,7 @@ class Lecture(HardwareProLecture):
 
     def p_sil_4(self, t):
         p = self.p = self.axes((0, 35), (0, 30), "Touchdown speed, cm/s", "Number of landings", [0, 5, 10, 15, 20, 25, 30, 35], [0, 10, 20, 30])
-        self.g = g = self.right(bullet("100 descents, random errors"), bullet("Limit 30 cm/s in all runs", ERR, mark=ERR), bullet("Example design: 90 % between 8 and 14 cm/s", CYAN, mark=CYAN), callout("Margin: largest value about half of the limit", OKAY))
+        self.g = g = self.right(bullet("100 descents, random errors"), bullet("Limit 30 cm/s in all runs", ERR, mark=ERR), bullet("Example design: > 90 % between 8 and 14 cm/s", CYAN, mark=CYAN), callout("Margin: largest value about half of the limit", OKAY))
         self.show([p, self.simulated((.8, 2.55))])
         self.lines(t, [("one hundred descents", g[0]), ("below thirty centimetres", p.line([30, 30], [0, 30], ERR, dash=True), g[1])])
 
@@ -353,7 +353,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("over a soft and", g[0]), ("An area of three", g[1]), ("The kill switch is", g[2]), ("Three fault reactions", g[3])])
 
     def p_hold_2(self, t):
-        self.tab = tab = self.table(["Condition", "Reaction", "Test on the bench"], [["Altitude above 1.5 m", "gentle descent", "vehicle lifted by hand"], ["No valid range for 100 ms", "fixed descent thrust, landing", "sensor covered"], ["Descent too fast", "thrust increased", "simulated descent rate"]], dy=1.0, size=27)
+        self.tab = tab = self.table(["Condition", "Reaction", "Test on the bench"], [["Altitude above 1.5 m", "gentle descent", "vehicle lifted by hand"], ["No range for 100 ms", "fixed thrust, landing", "sensor covered"], ["Descent too fast", "thrust increased", "simulated descent rate"]], dy=1.0, size=27)
         self.show([tab.head])
         self.lines(t, [("If the altitude exceeds", tab.r[0]), ("no new range", tab.r[1])])
 
@@ -409,7 +409,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("assuming that no further", c[1]), ("The differences to the", c[2], self.mark("Zero-effort miss, zero-effort velocity", CYAN, y=-.6)), ("The acceleration command is", c[3]), ("the remaining time", self.mark("Third input: remaining time", AMBER, y=-1.7))])
 
     def p_desc_3(self, t):
-        tab = self.table(["Law", "Output", "Added in the controller"], [["Gravity in the prediction", "complete thrust acceleration", "nothing"], ["Gravity not in the prediction", "change of the motion only", "hover thrust"]], dy=1.05, size=27)
+        tab = self.table(["Law", "Output", "Added in the controller"], [["Gravity in the prediction", "total thrust acceleration", "nothing"], ["Prediction without gravity", "change of the motion only", "hover thrust"]], dy=1.05, size=27)
         self.show([tab.head])
         self.lines(t, [("If gravity is included", tab.r[0]), ("gravity is counted twice", self.mark("Gravity counted twice: the vehicle climbs.", ERR, y=-1.3)), ("The interface document", tab.r[1], self.mark("Interface document: who compensates gravity", AMBER, y=-2.4))])
 

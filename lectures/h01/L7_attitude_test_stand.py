@@ -71,7 +71,7 @@ class Lecture(HardwareProLecture):
     def p_open_3(self, t):
         bars = VGroup(Rectangle(width=3.2, height=.8, stroke_color=CYAN, stroke_width=3, fill_color=CYAN, fill_opacity=.3).move_to([-3.2, 1.5, 0], aligned_edge=LEFT), Rectangle(width=8.0, height=.8, stroke_color=ERR, stroke_width=3, fill_color=ERR, fill_opacity=.3).move_to([-3.2, .3, 0], aligned_edge=LEFT))
         n = VGroup(label("Model", INK, 26).move_to([CX0, 1.5, 0], aligned_edge=LEFT), label("Measurement", INK, 26).move_to([CX0, .3, 0], aligned_edge=LEFT))
-        v = VGroup(label("1", CYAN, 27).move_to([.35, 1.5, 0]), label("about 2.5", ERR, 27).move_to([5.7, .3, 0]))
+        v = VGroup(label("1", CYAN, 27).move_to([.35, 1.5, 0]), label("≈ 2.5", ERR, 27).move_to([5.65, .3, 0]))
         self.show([label("One rotor coefficient, relative to the model", DIM, 24).move_to([CX0, 2.35, 0], aligned_edge=LEFT)])
         self.lines(t, [("two and a half times", n[1], bars[1], v[1]), ("the value of the model", n[0], bars[0], v[0]), ("On the stand, this", self.mark("On the stand: a finding", OKAY, y=-1.3)), ("In flight, it can", self.mark("In flight: possible loss of the vehicle", ERR, y=-2.4))])
 
@@ -222,7 +222,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("the inertia is", g[0]), ("the torque is", g[1]), ("one hundred and ninety", g[2]), ("nineteen degrees", g[3]), ("The travel of the", g[4])])
 
     def p_idn_8(self, t):
-        tab = self.table(["Element during the test", "Setting", "Reason"], [["Proportional rate loop", "active, low gain", "no slow drift against the stop"], ["Integral part", "off", "would counteract the excitation"], ["Input of the identification", "motor commands from the log", "feedback included in the data"]], dy=1.0, size=27)
+        tab = self.table(["Element during the test", "Setting", "Reason"], [["Proportional rate loop", "active, low gain", "no slow drift against the stop"], ["Integral part", "off", "would counteract the excitation"], ["Identification input", "recorded motor commands", "feedback included in the data"]], dy=1.0, size=27)
         self.show([tab.head])
         self.lines(t, [("low proportional gain", tab.r[0]), ("The integral part", tab.r[1]), ("The identification uses", tab.r[2])])
 
@@ -315,8 +315,8 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("pushed with a wooden", g[0], p.line([.3, .3], [-5, 25], AMBER, dash=True), p.tag("push", .36, 22, AMBER, RIGHT)), ("The vehicle has to", p.line(x, y, CYAN), g[1])])
 
     def p_att_3(self, t):
-        m = VGroup(Rectangle(width=.42, height=.42, stroke_color=AMBER, stroke_width=3, fill_color=AMBER, fill_opacity=.4).move_to([-1.55, 1.65, 0]), label("2 g", AMBER, 24).move_to([-1.0, 1.95, 0]))
-        d = VGroup(Line([-3.7, 2.35, 0], [-1.55, 2.35, 0], color=AMBER, stroke_width=3), label("4 cm", AMBER, 23).move_to([-2.65, 2.6, 0]))
+        m = VGroup(Rectangle(width=.42, height=.42, stroke_color=AMBER, stroke_width=3, fill_color=AMBER, fill_opacity=.4).move_to([-5.85, 1.65, 0]), label("2 g", AMBER, 24).move_to([-5.85, 2.08, 0]))
+        d = VGroup(Line([-3.7, 2.35, 0], [-5.85, 2.35, 0], color=AMBER, stroke_width=3), label("4 cm", AMBER, 23).move_to([-4.75, 2.6, 0]))
         g = self.right(bullet("Motors disarmed: mass clamped to one arm", ERR, mark=ERR), bullet("Motors armed, command 0°"), callout("Constant torque about the roll axis", AMBER))
         self.show([hinge((-3.7, 1.0), 0, 1.15)])
         self.lines(t, [("a small known mass", m, d, g[0]), ("The motors are then", g[1]), ("The mass produces", g[2])])
