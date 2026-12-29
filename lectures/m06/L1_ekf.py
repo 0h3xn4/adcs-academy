@@ -313,7 +313,7 @@ class Lecture(ProLecture):
     def p_fly_7(self, t):
         s = REF[3][:, 0]
         assert round(REF[3][0, :, :2].mean()) == 3 and round(s[-1, :2].mean(), 1) == .7 and round(1e3 * s[-1, 2:].mean()) == 5
-        p = Plot(self.FIG, (0, 10), (-1, 2.2), "Time, min", "σ of the position, m", [0, 2, 4, 6, 8, 10], [-1, 0, 1, 2], logy=True, fy=lambda v: f"{10.0 ** v:g}")
+        p = Plot(self.FIG, (0, 10), (-1, 2.2), "Time, min", "σ of the position per axis, m", [0, 2, 4, 6, 8, 10], [-1, 0, 1, 2], logy=True, fy=lambda v: f"{10.0 ** v:g}")
         led = self.ledger(self.TXT, callout("100 m → 3 m", CYAN, 28, head="First measurement"), callout("From the change of the position", AMBER, 28, head="Velocity"), callout("0.7 m, 5 mm/s", OKAY, 28, head="At the end"), gap=0.6)
         self.show([p, p.dots([0], [100], CYAN, .1)])
         t.at("After the first measurement", Create(p.line(np.r_[0, TIME], np.r_[100, np.sqrt((s[:, :2] ** 2).mean(1))], CYAN, 5)), led[0])
@@ -526,7 +526,7 @@ class Lecture(ProLecture):
         s = np.sqrt((UNDER[3][0, :, :2] ** 2).mean())
         assert abs(y[0] - 4.1) < .35 and round(s) == 17 and abs(y[1:].mean() - 4) < .3
         p, band = self._nees()
-        led = self.ledger(self.TXT, callout("4.1 instead of 13", OKAY, 28, head="After the first update"), callout("Slower start", AMBER, 28, head="Price"), callout("17 m instead of 3 m", AMBER, 28, head="Calculated σ, first update"), gap=0.6)
+        led = self.ledger(self.TXT, callout("4.1 instead of 13", OKAY, 28, head="After the first update"), callout("Slower start", AMBER, 28, head="Price"), callout("17 m instead of 3 m", AMBER, 28, head="Calculated σ per axis"), gap=0.6)
         self.show([p, band, p.line(TIME, MEAN["ref"], ERR, 3), p.tag("without", 1.1, 10.5, ERR)])
         t.at("The average NEES after", Create(p.line(TIME, y, CYAN, 5)), led[0])
         t.at("The price is a", led[1])
@@ -543,7 +543,7 @@ class Lecture(ProLecture):
         y = MEAN["iter"]
         e = np.sqrt((ITER[2][0, :, :2] ** 2).mean())
         assert abs(y[0] - 4) < .35 and e < 3.2
-        tab = self._table(["After the first update", "Calculated σ", "Real error", "NEES"], [["Extended filter", "3 m", "6 m", "13"], ["Underweighting", "17 m", "17 m", "4.1"], ["Iterated, 3 iterations", "3 m", "3 m", "4"]], align="lrrr", size=28, dy=.95, width=12.8, colors={0: ERR, 1: AMBER, 2: OKAY}, at=(-6.4, 2.1))
+        tab = self._table(["First update, per axis", "Calculated σ", "Real error", "NEES"], [["Extended filter", "3 m", "6 m", "13"], ["Underweighting", "17 m", "17 m", "4.1"], ["Iterated, 3 iterations", "3 m", "3 m", "4"]], align="lrrr", size=28, dy=.95, width=12.8, colors={0: ERR, 1: AMBER, 2: OKAY}, at=(-6.4, 2.1))
         ONE = [flyby(m=8000, steps=1, **k) for k in ({}, {"beta": .2}, {"iters": 3})]
         rm = [np.sqrt((v[2][0, :, :2] ** 2).mean()) for v in ONE]
         sg = [np.sqrt((v[3][0, :, :2] ** 2).mean()) for v in ONE]

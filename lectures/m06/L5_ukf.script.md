@@ -130,7 +130,7 @@ The figure shows the complete flyby. The extended filter needs almost five minut
 [comp.3 | normal | -]
 A more accurate range finder makes the difference larger. With a noise of half a metre instead of two, the extended filter starts with a NEES of more than ninety. The unscented filter stays at three and a half. The method therefore tolerates the critical combination of a large initial uncertainty and a precise sensor.
 [comp.4 | normal | -]
-But consistent isn't the same as accurate. After the first measurement, both filters have a position error of about eight metres. The unscented filter knows this, the extended filter assumes less than four. The iterated extended filter of lecture six point one really reaches four metres, because it uses the measurement twice more at the improved estimate.
+But consistent isn't the same as accurate. After the first measurement, both filters have a total position error of about eight metres. The unscented filter knows this, the extended filter assumes less than four. The iterated extended filter of lecture six point one really reaches four metres, because it uses the measurement twice more at the improved estimate.
 [comp.5 | normal | Markley et al. 2005, §VI, pp. 18–19, Eqs. (94)–(96)]
 For the attitude, the state must be the three-component error of the last lecture. Crassidis and Markley published such a filter under the name unscented quaternion estimator. The sigma points are small rotations. They are multiplied into the estimated quaternion and propagated with the gyro. After the update, the error is reset to zero.
 [comp.6 | normal | -]

@@ -76,7 +76,7 @@ The measurement model has two components. The distance is the length of the posi
 [fly.6 | normal | NumPy arctan2]
 The direction must be calculated with the function arctangent two. It uses both components separately and returns the angle in the correct quadrant between minus and plus one hundred and eighty degrees. The simple arctangent of a quotient can't distinguish opposite directions, and it fails if x is zero.
 [fly.7 | normal | -]
-The figure shows the result for one simulated flyby. After the first measurement, the uncertainty of the position decreases from one hundred to three metres. The velocity isn't measured, and it is determined by the change of the position. At the end the standard deviation is zero point seven metres and five millimetres per second.
+The figure shows the result for one simulated flyby. After the first measurement, the uncertainty of the position decreases from one hundred to three metres per axis. The velocity isn't measured, and it is determined by the change of the position. At the end the standard deviations per axis are zero point seven metres and five millimetres per second.
 [fly.8 | key | -]
 The motion is linear in this example, the measurement is nonlinear. Distance and direction together determine the position in the plane, and a sequence of measurements determines the velocity. Use the arctangent with two arguments for every direction.
 
@@ -138,11 +138,11 @@ The complete filter is verified with a Monte Carlo simulation. For two hundred f
 [ver.2 | normal | NFBP §4.3.3, p. 39, Eq. (4.36)]
 The first measure against the initial error is underweighting, which was mentioned in module five. A fraction of H P H transposed is added to the covariance of the innovation, as long as the position is uncertain. For the Space Shuttle the fraction was twenty percent, and it was used above an uncertainty of one thousand metres.
 [ver.3 | normal | -]
-In our example the same fraction is used above an uncertainty of ten metres. The average NEES after the first measurement decreases from thirteen to four point one, and it remains near four afterwards. The price is a slower start. After the first measurement, the calculated standard deviation is seventeen metres instead of three.
+In our example the same fraction is used above an uncertainty of ten metres. The average NEES after the first measurement decreases from thirteen to four point one, and it remains near four afterwards. The price is a slower start. After the first measurement, the calculated standard deviation is seventeen metres per axis instead of three.
 [ver.4 | normal | M&C §12.3.5, p. 458]
 The second measure is a repetition of the update. After the first update the estimate is better, so the measurement is linearised again at this new point and the update is calculated once more from the original prediction. It is the same principle as in nonlinear least squares. This version is called the iterated extended Kalman filter.
 [ver.5 | normal | -]
-With three iterations, the average NEES after the first measurement is four, and the accuracy is better than with underweighting. The calculated standard deviation of three metres is now correct. The iteration is useful for nonlinear measurements. It doesn't help if the prediction is the nonlinear part, because the error is then already contained in the prediction.
+With three iterations, the average NEES after the first measurement is four, and the accuracy is better than with underweighting. The calculated standard deviation of three metres per axis is now correct. The iteration is useful for nonlinear measurements. It doesn't help if the prediction is the nonlinear part, because the error is then already contained in the prediction.
 [ver.6 | normal | -]
 Other measures don't need a new algorithm. The filter can be initialised with a position that is calculated directly from the first measurements. The accurate sensor can be switched on later. Or the state can be described in coordinates in which the measurement is linear. Lecture five of this module presents a filter without Jacobian matrices.
 [ver.7 | normal | NFBP §1.1.4, p. 5, Eq. (1.36), and Editor's Preface, p. v]
