@@ -133,10 +133,10 @@ The campaign uses a simple model with realistic errors, and the code of the flig
 ## hold | 5 · Altitude hold and fault reactions
 
 [hold.1 | normal | labs, Module 9, "Safety rules"]
-The first flight is a hover on the tether, over a soft and bright surface. An area of three by three metres is clear, and nobody is within the radius of the tether. The kill switch is tested at the start of every session. Three fault reactions are tested on the bench before the propellers are mounted.
+The first flight is a hover on the tether, over a soft and bright surface. An area of three by three metres is clear, and nobody is within the radius of the tether. The kill switch is tested at the start of every session. The reactions to three faults are tested on the bench before the propellers are mounted.
 
 [hold.2 | normal | labs, Module 9, "Safety rules"]
-The first one is a ceiling. If the altitude exceeds one hundred and fifty centimetres, the vehicle descends gently. The second one concerns the sensor. If there's no new range for one hundred milliseconds, or if the value is out of range, the software changes to a fixed descent thrust and lands. It's tested by covering the sensor.
+The first one is a ceiling. If the vehicle climbs above one hundred and fifty centimetres, it descends gently. The second one concerns the sensor. If there's no new range for one hundred milliseconds, or if the value is out of range, the software changes to a fixed descent thrust and lands. It's tested by covering the sensor.
 
 [hold.3 | normal | labs, Module 9, "Safety rules"]
 The third one is a limit of the descent rate. If the vehicle descends too fast, the thrust has to be increased. Switching the motors off would be the wrong reaction, because the vehicle then falls. From eighty centimetres, a free fall ends with four metres per second, which is more than ten times the permitted touchdown speed.

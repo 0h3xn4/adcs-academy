@@ -350,12 +350,12 @@ class Lecture(HardwareProLecture):
     def p_hold_1(self, t):
         g = self.right(bullet("Tether, soft and bright surface"), bullet("3 m × 3 m clear, nobody within the radius of the tether", ERR, mark=ERR), bullet("Kill switch tested in every session", AMBER, mark=AMBER), callout("Three fault reactions tested without propellers"))
         self.show([ground(CX0, .6, -2.6), tether((-3.4, .4), -2.6, 1.1, sensor=True)])
-        self.lines(t, [("over a soft and", g[0]), ("An area of three", g[1]), ("The kill switch is", g[2]), ("Three fault reactions", g[3])])
+        self.lines(t, [("over a soft and", g[0]), ("An area of three", g[1]), ("The kill switch is", g[2]), ("The reactions to three", g[3])])
 
     def p_hold_2(self, t):
         self.tab = tab = self.table(["Condition", "Reaction", "Test on the bench"], [["Altitude above 1.5 m", "gentle descent", "vehicle lifted by hand"], ["No range for 100 ms", "fixed thrust, landing", "sensor covered"], ["Descent too fast", "thrust increased", "simulated descent rate"]], dy=1.0, size=27)
         self.show([tab.head])
-        self.lines(t, [("If the altitude exceeds", tab.r[0]), ("no new range", tab.r[1])])
+        self.lines(t, [("If the vehicle climbs", tab.r[0]), ("no new range", tab.r[1])])
 
     def p_hold_3(self, t):
         self.lines(t, [("the thrust has to be", self.tab.r[2]), ("Switching the motors off", self.mark("Motors off at 0.8 m: free fall, 4 m/s at the floor", ERR, y=-2.3))])
