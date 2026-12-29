@@ -26,7 +26,7 @@ The complementary sensitivity function T is L divided by one plus L. It describe
 [loop.5 | normal | FBS §12.3, p. 12-13, Fig. 12.8]
 The solution is to separate them by frequency. Disturbance torques and references change slowly, so the magnitude of L must be large at low frequencies. Sensor noise and unknown dynamics are found at high frequencies, where L must be small. In between, L passes the magnitude of one.
 [loop.6 | normal | -]
-As an example we use the attitude loop of the last lecture, now with a PID controller. At a frequency of zero point zero one radians per second, a disturbance at the output is reduced to half a percent. At zero point three it is amplified by a factor of one point three five. At two radians per second, only two percent of the sensor noise reaches the attitude.
+As an example we use the attitude loop of the last lecture, now with a PID controller and more damping. At a frequency of zero point zero one radians per second, a disturbance at the output is reduced to half a percent. At zero point three it is amplified by a factor of one point three five. At two radians per second, only two percent of the sensor noise reaches the attitude.
 [loop.7 | key | FBS §12.1, p. 12-3; FBS §12.3, p. 12-13]
 The loop transfer function determines the behaviour of the closed loop. S describes the effect of disturbances, and T the effect of the reference and of the noise. Because their sum is one, the design selects the frequency at which one task ends and the other begins.
 
