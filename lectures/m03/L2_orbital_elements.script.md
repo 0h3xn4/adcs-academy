@@ -54,7 +54,7 @@ Inside the plane, the ellipse needs one more angle. The argument of periapsis, t
 [arg.2 | normal | -]
 As an example we use a communication orbit for high latitudes. The semi-major axis is twenty-six thousand five hundred and sixty kilometres, the eccentricity is zero point seven two, and the inclination is sixty-three point four degrees. The argument of periapsis is two hundred and seventy degrees, so the periapsis is at the southernmost point.
 [arg.3 | normal | Vallado §9.10, pp. 725–726, Fig. 9-28 and Table 9-4]
-The highest point is therefore in the north, at an altitude of more than thirty-nine thousand kilometres. The satellite moves slowly there, and it is visible from northern countries for many hours. The Russian Molniya satellites use orbits of this type.
+The highest point is therefore in the north, at an altitude of more than thirty-nine thousand kilometres. The satellite moves slowly there, and it is visible from northern countries for many hours. Russian communication satellites used such orbits.
 [arg.4 | normal | Vallado §2.4.1, p. 100, Eq. (2-86)]
 The last element is the true anomaly nu, the angle from the periapsis to the satellite. It was defined in the previous lecture with the eccentricity vector and the position. It is the only element that depends on time in the two-body problem.
 [arg.5 | normal | Vallado §2.4.1, p. 102, Eqs. (2-89) and (2-90)]
