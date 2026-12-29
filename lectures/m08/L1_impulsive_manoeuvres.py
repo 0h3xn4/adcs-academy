@@ -1,902 +1,576 @@
-"""m08.L1 - Impulsive manoeuvres and delta-v budgets: the pictures.
+"""m08.L1 Impulsive manoeuvres and delta-v budgets: the pictures (script: L1_impulsive_manoeuvres.script.md).
 
-The words are in L1_impulsive_manoeuvres.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
-the script speaks, and is asserted.
+Not shown, because they are exercises of the course: the first burn of the Hohmann transfer as a formula, the rocket equation solved for the
+propellant mass, the cross product that gives the direction of a circular velocity, and the case of the lesson (400 km to the geostationary
+orbit with 28.5 degrees)."""
 
-Examiner rule: the first Hohmann kick isn't shown in symbols (D1), and neither is Vallado's Eq. (6-5), which contains
-it. The rocket equation isn't solved for the propellant (drill). The cross product that gives the direction of a circle
-isn't named (lesson). The case of the lesson's "Do it" (400 km to GEO with 28.5 degrees) isn't computed.
-Sources: L1_impulsive_manoeuvres.sources.md.
-"""
+from functools import lru_cache
 
-from manim import *
-import numpy as np
+from manim import DashedVMobject, DoubleArrow
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
 
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_kit import *
-from adcs_academy.lecture_orbits import *
-from adcs_academy.lecture_orbits import MU, On, Conic, InSpace, sat
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-R1, R2 = 7000.0, 21000.0                                                                  # km
-SMALL, LARGE, WAY, KICK = "#7fc4ff", "#c792ea", EST, "#ff9e64"
-VE = 300 * 9.80665 / 1000                                                                 # km/s
+MU, RE, G0, DEG = 3.986004418e14, 6378137.0, 9.80665, np.pi / 180
+GEO = 42164e3
 
 
-def V(r, a):
-    return float(np.sqrt(MU * (2 / r - 1 / a)))
+def alt(h):
+    return RE + 1e3 * h
 
 
-def dist(v, w, deg):
-    """The third side of a triangle."""
-    return float(np.sqrt(v * v + w * w - 2 * v * w * np.cos(np.radians(deg))))
+def speed(r, a):
+    return np.sqrt(MU * (2 / r - 1 / a))
 
 
 def period(a):
     return 2 * np.pi * np.sqrt(a ** 3 / MU)
 
 
-AT = (R1 + R2) / 2
-C1, C2, VP, VA = V(R1, R1), V(R2, R2), V(R1, AT), V(R2, AT)
-D1, D2 = VP - C1, C2 - VA
-assert [f"{x:.2f}" for x in (C1, C2, VP, VA, D1, D2, D1 + D2)] == ["7.55", "4.36", "9.24", "3.08", "1.70", "1.28", "2.97"]
-assert f"{period(AT) / 7200:.1f}" == "2.3" and round(period(R1) / 60) == 97 and round(1000 * 100 / 400 / 60) == 4
-_s = 1 / (2 / R1 - (C1 + .1) ** 2 / MU)                                                    # after a kick of 0.1 km/s
-assert 380 < 2 * _s - 2 * R1 < 387
+def chain(*radii):
+    """Burns and time (s) from the first to the last circular orbit over the given apsides."""
+    a = [(p + q) / 2 for p, q in zip(radii[:-1], radii[1:])]
+    a = [radii[0], *a, radii[-1]]
+    return [speed(r, y) - speed(r, x) for r, x, y in zip(radii, a[:-1], a[1:])], sum(period(x) for x in a[1:-1]) / 2
 
 
-def fuel(dv, end=1000):
-    """Kilograms of fuel so that ``end`` kilograms arrive."""
-    return end * np.expm1(dv / VE)
+def third(a, b, angle):
+    """Third side of a triangle with two sides and the angle between them, from the vectors."""
+    return np.linalg.norm(np.array([a, 0]) - b * np.array([np.cos(angle * DEG), np.sin(angle * DEG)]))
 
 
-assert f"{np.exp(1 / VE):.1f}" == "1.4" and [round(fuel(x), -1) for x in (1, 2, 4)] == [400, 970, 2890]
-Q1, Q2 = np.exp(D1 / VE), np.exp(D2 / VE)
-assert f"{Q1:.2f} {Q2:.2f} {Q1 * Q2:.2f}" == "1.78 1.54 2.75" and abs(fuel(D1 + D2) / 1000 + 1 - Q1 * Q2) < 1e-9
-
-# three kicks: 7000 km to 20 times as far, by way of 60 times as far
-R3, RB = 20 * R1, 60 * R1
-HO = V(R1, 10.5 * R1) - C1 + V(R3, R3) - V(R3, 10.5 * R1)
-A1, A2 = (R1 + RB) / 2, (R3 + RB) / 2
-BI = V(R1, A1) - C1 + V(RB, A2) - V(RB, A1) + V(R3, A2) - V(R3, R3)
-assert f"{HO:.2f} {BI:.2f}" == "4.04 3.93" and V(RB, A1) < .2 and round(V(RB, A2) - V(RB, A1), 1) == .5
-assert 1.1 < period(10.5 * R1) / 2 / 86400 < 1.2 and round((period(A1) + period(A2)) / 2 / 86400) == 14
-
-# turning
-assert round(2000 * 7.7 * np.sin(np.radians(.5))) == 134
-T1, T2 = 2 * C1 * np.sin(np.radians(5)), 2 * C2 * np.sin(np.radians(5))
-BOTH = dist(VA, C2, 10)
-assert f"{T1:.2f} {T2:.2f} {D2 + T2:.2f} {BOTH:.2f}" == "1.32 0.76 2.04 1.43"
-
-# a circle in the middle of the climb: 70 degrees after the lowest point
-TR = Conic.radii(R1, R2)
-NU = np.radians(70)
-RM, HAVE = TR.r(NU), TR.vel(NU)
-_u = TR.pos(NU) / RM
-NEED = np.sqrt(MU / RM) * np.array([-_u[1], _u[0], 0])                                    # same sense of motion as in the picture
-MID = NEED - HAVE
-CLIMB = np.degrees(np.arcsin(HAVE @ _u / np.linalg.norm(HAVE)))
-assert f"{np.linalg.norm(HAVE):.2f} {np.linalg.norm(NEED):.2f} {np.linalg.norm(MID):.2f} {CLIMB:.0f}" == "7.77 6.67 2.95 22"
-assert MID @ _u < 0 and MID @ NEED < 0 and abs(NEED @ _u) < 1e-9
-
-# Hohmann and the limit of the bi-elliptic transfer, scaled by the first circular speed (computed from vis viva, mu = r1 = 1)
-RR = np.linspace(1.02, 30, 300)
-_h = (1 + RR) / 2
-HC = np.sqrt(2 - 1 / _h) - 1 + np.sqrt(1 / RR) - np.sqrt(2 / RR - 1 / _h)
-BC = (2 ** .5 - 1) * (1 + np.sqrt(1 / RR))
-assert abs(RR[np.argmin(np.where(RR > 5, np.abs(HC - BC), 9))] - 11.94) < .15 and abs(RR[np.argmax(HC)] - 15.58) < .4
+def fuel(dv, isp, dry):
+    """Propellant mass, solved numerically from the rocket equation."""
+    return brentq(lambda m: isp * G0 * np.log((dry + m) / dry) - dv, 0, 1e3 * dry)
 
 
-class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+LOW, WORK = alt(500), alt(560)
+PERI = alt(250)
+HALF = (PERI + GEO) / 2
+APO, CIRC = speed(GEO, HALF), speed(GEO, GEO)
+BOTH = third(APO, CIRC, 6)
 
-    O, K, KV = (-3.3, -.35), 2.5 / R2, .2                                                  # place, units per km, units per km/s
 
-    # ============================================================ shared pictures
-    def on(self, rp=R1, ra=R2, o=None, k=None):
-        """An orbit on the screen: the lowest point is at the bottom, the motion is to the right there."""
-        return On(Conic.radii(rp, ra), o or self.O, k or self.K, -PI / 2)
+@lru_cache
+def finite(n, thrust=400.0, isp=320.0, dry=1800.0):
+    """Burn at the apogee in n equal parts with constant direction; difference of the perigee to the geostationary radius (km)."""
+    free = lambda t, y: np.r_[y[3:], -MU * y[:3] / np.linalg.norm(y[:3]) ** 3]                                                  # noqa: E731
+    go = lambda f, T, y, **k: solve_ivp(f, (0, T), y, rtol=1e-9, atol=1e-2, **k)                                                 # noqa: E731
+    y = np.array([-GEO, 0, 0, 0, -APO * np.cos(6 * DEG), -APO * np.sin(6 * DEG)])
+    m, ve = dry + fuel(BOTH, isp, dry), isp * G0
+    top = lambda t, x: x[:3] @ x[3:]                                                                                            # noqa: E731
+    top.direction, top.terminal, hours = -1, True, []
+    for k in range(n):
+        r = y[:3]
+        want = np.cross([0, 0, 1.0], r) / np.linalg.norm(r) * np.sqrt(MU / np.linalg.norm(r)) - y[3:]
+        dv, u = np.linalg.norm(want) / (n - k), want / np.linalg.norm(want)
+        T = m * (1 - np.exp(-dv / ve)) * ve / thrust
+        m0 = m
+        y = go(free, -T / 2, y).y[:, -1]
+        y = go(lambda t, x: free(t, x) + np.r_[np.zeros(3), thrust / (m0 - thrust / ve * t) * u], T, y).y[:, -1]
+        m, hours = m - thrust / ve * T, [*hours, T / 3600]
+        if k < n - 1:
+            y = go(free, 600, y).y[:, -1]
+            y = go(free, 2e5, y, events=top).y[:, -1]
+    r, v = y[:3], y[3:]
+    a = -MU / (v @ v - 2 * MU / np.linalg.norm(r))
+    e = np.linalg.norm(np.cross(v, np.cross(r, v)) / MU - r / np.linalg.norm(r))
+    return (a * (1 - e) - GEO) / 1e3, hours
 
-    def ball(self, o=None, k=None):
-        return self.globe(o or self.O, 6378.137 * (k or self.K))
 
-    def circ(self, r, color, sw=6, dash=False, o=None, k=None):
-        c = Circle(r * (k or self.K), color=color, stroke_width=sw).move_to(pic(o or self.O))
-        return DashedVMobject(c, 60) if dash else c
+ITEMS = (("Launcher errors", 16), ("Orbit raising", 33), ("Maintenance, 5 years", 45), ("Collision avoidance", 5), ("Disposal", 87))
 
-    def sky(self, large=True):
-        """The Earth, the small circle and the large one, to scale."""
-        return VGroup(self.ball(), self.circ(R1, SMALL), *([self.circ(R2, LARGE)] if large else []))
 
-    def vel(self, on, nu, v, color=GREEN, sw=11, back=False):
-        """A velocity (km/s) as an arrow along the motion."""
-        p, d = on.at(nu), on.dir(nu) * (-1 if back else 1)
-        return arrow2(p, p + self.KV * v * d, color, sw=sw, tip=.28)
+class Lecture(ProLecture):
 
-    def ride(self, on, f0, f1, k=1.4):
-        """A satellite and its flight between two fractions of the round."""
-        def at(f):
-            q = on.orb.nu(f)
-            return sat(on.at(q), k, np.arctan2(*on.dir(q)[1::-1]))
-        m = at(f0)
-        return m, self.go(m, lambda a: at(f0 + (f1 - f0) * a))
+    TX = (1.7, 6.75, -3.0, 2.3)
 
-    def below(self):
-        g = self.globe((-2.2, -4.6), 3.4, land=True)
-        for m in g.family_members_with_points():                                          # most of the Earth lies under the picture
-            m.audit_ok = True
-        return g
+    def _table(self, *a, at=(-6.3, 1.8), **k):
+        return Table(*a, **k).move_to([*at, 0], aligned_edge=UP + LEFT)
 
-    def tank(self, at, k=1.0, level=1.0):
-        g = VGroup(RoundedRectangle(width=1.5 * k, height=2.2 * k, corner_radius=.25 * k, color=GREY_B, stroke_width=6), Rectangle(width=1.3 * k, height=max(.02, 1.9 * k * level), stroke_width=0, fill_color=KICK, fill_opacity=.9).move_to([0, -.95 * k, 0], aligned_edge=DOWN)).shift(pic(at))
-        g.audit_ok = True
-        return g
+    @staticmethod
+    def _ell(o, rp, ra, c, sw=4, a0=0, a1=360, dash=False, turn=0.0):
+        """Ellipse with the focus o, perigee rp to the right, apogee ra to the left; true anomaly from a0 to a1 (degrees)."""
+        e, p = (ra - rp) / (ra + rp), 2 * ra * rp / (ra + rp)
+        n = np.radians(np.linspace(a0, a1, 200))
+        r = p / (1 + e * np.cos(n))
+        q = [np.array([o[0] + x * np.cos(v + turn), o[1] + x * np.sin(v + turn), 0]) for x, v in zip(r, n)]
+        m = VMobject(color=c, stroke_width=sw).set_points_as_corners(q)
+        return DashedVMobject(m, num_dashes=60) if dash else m
 
-    def sledge(self, x, n, y=-1.2):
-        """Somebody on a sledge with n stones."""
-        g = VGroup(Line([-1.5, 0, 0], [1.5, 0, 0], color="#b9783f", stroke_width=16), Line([-1.4, -.35, 0], [1.7, -.35, 0], color=GREY_B, stroke_width=8), *[Line([q, 0, 0], [q, -.35, 0], color=GREY_B, stroke_width=7) for q in (-1, 1)],
-                   RoundedRectangle(width=.6, height=.95, corner_radius=.2, stroke_width=0, fill_color="#3b6ea5", fill_opacity=1).move_to([.9, .55, 0]), Circle(.3, stroke_width=0, fill_color=SKIN, fill_opacity=1).move_to([.9, 1.35, 0]))
-        for j in range(n):
-            g.add(Circle(.2, stroke_width=2, color="#10141b", fill_color=GREY_B, fill_opacity=1).move_to([-1.2 + .42 * (j % 4) + .2 * (j // 4 % 2), .28 + .36 * (j // 4), 0]))
-        g.shift([x, y, 0])
-        g.audit_ok = True
-        return g
+    @staticmethod
+    def _earth(o, r):
+        return Circle(radius=r, color="#3d6f9e", fill_opacity=.55, stroke_width=2).move_to([*o, 0])
 
-    def tri(self, o, a, b, deg, k, ca=SMALL, cb=GREEN, cd=KICK, tilt=0.0, sw=12):
-        """Two velocities from one point with an angle between them, and the difference of the two."""
-        o = pic(o)
-        p, q = (o + k * v * np.array([np.cos(x), np.sin(x), 0]) for v, x in ((a, tilt * D), (b, (tilt + deg) * D)))
-        return VGroup(arrow2(o, p, ca, sw=sw, tip=.3), arrow2(o, q, cb, sw=sw, tip=.3), arrow2(p, q, cd, sw=sw, tip=.28))
-
-    def line3(self):
-        return tex(r"v^2 = \mu\left(\frac{2}{r} - \frac{1}{a}\right)", size=120)
-
-    # ============================================================ opening
+    # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        s = sat(pic((self.O[0], self.O[1] - R1 * self.K)), 1.5)
-        self.show([FadeIn(self.ball()), FadeIn(self.circ(R1, SMALL)), FadeIn(s)], rt=.5)
-        t.at("too low", FadeIn(T("here", -1.9, -1.4, 42, SMALL)))
-        t.at("three times farther out", FadeIn(self.circ(R2, LARGE, dash=True)), FadeIn(T("3 × farther out", 3.4, .9, 52, LARGE)))
+        head = VGroup(label("Module 8   Flight dynamics   |   Lecture 1", CYAN, 24), para("Impulsive manoeuvres and delta-v budgets", 13, 37, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
+        b = [node(s, 2.9, 1.2, c, at=(x, -.9, 0), size=24) for s, c, x in (("Correct", CYAN, -5.1), ("Raise", CYAN, -1.7), ("Maintain", OKAY, 1.7), ("Dispose", ERR, 5.1))]
+        self.show([head])
+        t.at("to correct its orbit", b[0])
+        t.at("to reach the operational", link(b[0], b[1]), b[1])
+        t.at("to maintain it", link(b[1], b[2]), b[2])
+        t.at("and to leave it", link(b[2], b[3]), b[3])
 
     def p_open_2(self, t):
-        self.show([FadeIn(sat([-3.2, 0, 0], 5))], rt=.4)
-        t.at("a small engine", FadeIn(T("a small engine", 2.6, 1.7, 46)))
-        k = self.tank((2.6, -.6))
-        t.at("and a tank", FadeIn(k), FadeIn(T("a tank", 4.6, -.6, 46, KICK)))
-        t.at("the tank is empty", self.go(k, lambda a: self.tank((2.6, -.6), 1, 1 - a)), rt=1.4)
+        self.steps(t, (("", callout("Delta-v, Δv, in metres per second", CYAN, 28, head="Velocity change")), ("because it depends only", callout("Depends on the orbits, not on mass or thruster", OKAY, 28, head="Use in planning")), ("The propulsion system enters", callout("Converts the sum into propellant mass", AMBER, 28, head="Propulsion system"))), gap=0.7)
 
     def p_open_3(self, t):
-        o = np.array([-2.2, .3, 0])
-        self.show([FadeIn(self.below()), FadeIn(sat(o, 2.6))], rt=.5)
-        t.at("In which direction", FadeIn(VGroup(*[arrow2(o + .95 * d, o + 2.0 * d, KICK, sw=9, tip=.3) for d in (RIGHT, LEFT, UP, DOWN)])), FadeIn(T("which way?", 3.6, .6, 56, EST)))
+        self.steps(t, (("", label("The budget determines", CYAN, 28, weight="BOLD")), ("It decides between chemical", bullet("Chemical or electric propulsion", size=28)), ("it defines the size", bullet("Size of the tank, lifetime", size=28)), ("An error in this", callout("Propellant can't be refilled on almost any satellite", ERR, 28, head="Error"))), gap=0.65)
 
     def p_open_4(self, t):
-        o = np.array([-2.2, .3, 0])
-        self.show([FadeIn(self.below()), FadeIn(sat(o, 2.6))], rt=.5)
-        t.at("push yourself up", FadeIn(arrow2(o + .6 * UP, o + 1.9 * UP, RED, sw=11, tip=.34)))
-        t.at("a bad idea", FadeIn(self.x_(o + 1.2 * UP, RED, .4, 11)))
-        t.at("You push forward", FadeIn(arrow2(o + 1.1 * RIGHT, o + 2.9 * RIGHT, GREEN, sw=13, tip=.38)), FadeIn(T("push forward", 3.6, .3, 52, GREEN)))
+        self.steps(t, (("", callout("Orbital elements, orbit energy, Kepler's third law", CYAN, 28, head="Assumed (module 3)")), ("One result is your", label("Your own work", AMBER, 28, weight="BOLD")), ("You derive the velocity", bullet("First burn of a Hohmann transfer as a formula", size=28))), gap=0.6)
 
     def p_open_5(self, t):
-        self.show([FadeIn(sat([0, 2.0, 0], 2.4))], rt=.3)
-        t.at("speed up two times", FadeIn(self.block("faster", (-4.3, .5), GREEN, 3.2, 1.4, 52)), FadeIn(self.block("faster", (-.4, .5), GREEN, 3.2, 1.4, 52)), FadeIn(T("+", -2.35, .5, 60)))
-        t.at("slower than before", FadeIn(T("=", 1.75, .5, 60)), FadeIn(self.block("slower", (4.1, .5), RED, 3.2, 1.4, 52)))
-        t.at("sounds impossible", FadeIn(T("?", 0, -1.6, 90, EST)))
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("Section one explains", "section two the", "Section three describes", "Section four treats", "section five transfers", "Section six is", "section seven about", "section eight about"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        self.goals(t, ["What a push costs in fuel", "From circle to circle with two pushes", "When three pushes are better", "Turning an orbit, and where it's cheap", "A budget that holds"],
-                   ["what a push costs", "with two pushes", "when three are better", "turn an orbit", "plan a budget"], "After this lecture", 42, .42)
+        self.steps(t, (("", label("Objectives", CYAN, 28, weight="BOLD")), ("calculate transfers between circular", bullet("Calculate transfers and plane changes", size=28)), ("You can describe a", bullet("Describe a burn as a vector", size=28)), ("You can set up", bullet("Set up a budget and judge the impulsive model", size=28))), self.WIDE, 0.55)
 
-    # ============================================================ 1 - kick
-    def p_kick_1(self, t):
-        g = VGroup(Polygon([-1.3, -.8, 0], [-1.3, .8, 0], [.6, .45, 0], [.6, -.45, 0], color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4), Rectangle(width=.75, height=.7, color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4).move_to([1.0, 0, 0]), Rectangle(width=.8, height=1.6, color=WHITE, fill_color=GREY_B, fill_opacity=1, stroke_width=4).move_to([-1.75, 0, 0])).shift([-2.6, .1, 0])
-        self.show([FadeIn(g)], rt=.4)
-        t.at("In Gemini three", FadeIn(T("Gemini 3", 3.4, 1.0, 60, EST)), FadeIn(T("March 1965", 3.4, 0, 46)))
-        t.at("changed their orbit", FadeIn(arrow2([-4.9, .1, 0], [-6.3, .1, 0], KICK, sw=16, tip=.42)))
+    # -- 1 impulsive model ----------------------------------------------------------------------------------------------------
+    def p_imp_1(self, t):
+        o, r = np.array([-3.9, -3.0]), 3.4
+        p = np.array([o[0] + r * np.cos(60 * DEG), o[1] + r * np.sin(60 * DEG), 0])
+        d = np.array([-np.sin(60 * DEG), np.cos(60 * DEG), 0])
+        w = np.array([-.35, .95, 0])
+        w = w / np.linalg.norm(w)
+        a, b = p + 1.9 * d, p + 2.35 * (.75 * d + .5 * w)
+        led = self.ledger(self.TXT, callout("Changes in an instant", AMBER, 28, head="Velocity"), callout("Remains the same", OKAY, 28, head="Position"), callout("One point, three components", CYAN, 28, head="Description"), gap=0.6)
+        self.show([self._ell(o, r, r, DIM, 3, 20, 125), Dot(p, .12, color=INK), arrow2(p, a, CYAN, 5), label("before", CYAN, 24).move_to(a + LEFT * .75)])
+        t.at("the velocity changes in", arrow2(p, b, OKAY, 5), label("after", OKAY, 24).move_to(b + np.array([.1, .28, 0])), arrow2(a, b, AMBER, 5), led[0])
+        t.at("the position remains", led[1])
+        t.at("The complete burn is", led[2])
 
-    def p_kick_2(self, t):
-        g, P = self.chart((-5.6, -2.0), 6.6, 3.8, (0, 6), (0, 1.2), None, "thrust", 36)
-        g.add(T("minutes", .3, -2.4, 34, GREY_B))
-        self.show([FadeIn(T("manoeuvre", 3.8, 1.8, 52, EST)), FadeIn(g)], rt=.4)
-        x = np.linspace(0, 6, 120)
-        t.at("several minutes", FadeIn(self.curve(P, x, np.where((x > .8) & (x < 5), (1 - np.exp(-(x - .8) / .25)) * (1 - .04 * (x - .8)), 0).clip(0), KICK, 8)))
-        t.at("it gets lighter", FadeIn(T("it moves on,", 3.8, .3, 42)), FadeIn(T("and gets lighter", 3.8, -.4, 42)))
-        t.at("you need a computer", FadeIn(T("exact: step by step", 3.8, -1.7, 42, GREY_A)))
+    def p_imp_2(self, t):
+        self.steps(t, (("", callout("Needs time, often several minutes", CYAN, 28, head="Real burn")), ("The model is a", callout("Burn is a small fraction of the orbital period", OKAY, 28, head="Condition of the model")), ("The final planning of", callout("Numerical integration with the real thrust", AMBER, 28, head="Final planning"))), gap=0.7)
 
-    def p_kick_3(self, t):
-        self.show([FadeIn(sat([-4.6, 1.1, 0], 3.2))], rt=.4)
-        t.at("one thousand kilograms", FadeIn(T("1000 kg", -1.2, 1.4, 46)))
-        t.at("four hundred newtons", FadeIn(T("400 N", 2.0, 1.4, 46, KICK)))
-        t.at("one hundred metres per second", FadeIn(T("+ 100 m/s", 5.0, 1.4, 46, GREEN)))
-        t.at("about four minutes", FadeIn(Rectangle(width=11 * 250 / period(R1), height=.7, stroke_width=0, fill_color=KICK, fill_opacity=1).move_to([-5.5, -1.0, 0], aligned_edge=LEFT)), FadeIn(T("4 min", -5.1, -.2, 42, KICK)))
-        t.at("ninety seven minutes", FadeIn(Rectangle(width=11, height=.7, color=GREY_B, stroke_width=5).move_to([-5.5, -1.0, 0], aligned_edge=LEFT)), FadeIn(T("one round: 97 min", 1.0, -1.0, 42)))
+    def p_imp_3(self, t):
+        T = 200 * 16.5 / 10
+        assert T == 330 and round(100 * T / period(LOW)) == 6
+        tab = self._table(["Earth observation satellite", "Value"], [["Mass", "200 kg"], ["Thrust", "10 N"], ["Velocity change", "16.5 m/s"], ["Duration of the burn", "5.5 min = 6 % of the period"]], align="ll", size=29, dy=.9, width=12.4, colors={1: CYAN, 2: AMBER, 3: OKAY}, at=(-6.2, 2.2))
+        self.show([tab.head, tab.r[0], tab.r[1]])
+        t.at("A velocity change of", tab.r[2])
+        t.at("needs five and a", tab.r[3])
+        t.at("so the impulsive model", callout("Impulsive model is suitable", OKAY, 28)(12.4).move_to([0, -2.7, 0]))
 
-    def p_kick_4(self, t):
-        g, P = self.chart((-5.6, -1.8), 7.0, 3.6, (0, 97), (0, 1.2), None, "thrust", 36)
-        g.add(T("one round", -2.1, -2.25, 36, GREY_B))
-        self.show([FadeIn(g), FadeIn(Rectangle(width=7 * 4.2 / 97, height=3.0, stroke_width=0, fill_color=KICK, fill_opacity=.9).move_to(P(20, 0), aligned_edge=DOWN))], rt=.4)
-        t.at("no time at all", FadeIn(T("no time at all", 4.2, 1.2, 48, EST)))
-        t.at("one hard kick", FadeIn(T("a kick", 4.2, .2, 64, KICK)))
-        t.at("As long as the burn", FadeIn(T("if it's a small part", 4.2, -1.1, 38)), FadeIn(T("of the round", 4.2, -1.7, 38)))
+    def p_imp_4(self, t):
+        assert round(200 * 33 / .015 / 3600) == 122
+        self.steps(t, (("", callout("15 mN", CYAN, 28, head="Electric thruster")), ("For thirty-three metres per", callout("122 hours of operation", AMBER, 28, head="33 m/s for 200 kg")), ("The satellite slowly follows", callout("Spiral, model with continuous thrust", ERR, 28, head="Transfer"))), gap=0.7)
 
-    def p_kick_5(self, t):
-        o = np.array([-3.2, -.4, 0])
-        self.show([FadeIn(sat(o, 3))], rt=.4)
-        t.at("has a place", FadeIn(Dot(o, radius=.13, color=EST)), FadeIn(T("place", -3.2, -1.6, 48, EST)))
-        t.at("has a velocity", FadeIn(arrow2(o, o + [2.4, .5, 0], GREEN, sw=13, tip=.38)), FadeIn(T("velocity", -.9, .7, 48, GREEN)))
-        t.at("Which one of the two", FadeIn(T("which one changes?", 3.5, -.6, 42)))
+    def p_imp_5(self, t):
+        miss, h = finite(1)
+        assert round(miss / 10) * 10 == -1450 and round(h[0], 1) == 2.4 and round((1800 + fuel(BOTH, 320, 1800)) / 1e3, 1) == 2.9, (miss, h)
+        s = 1.75 / GEO
+        o = np.array([-2.6, -.35])
+        led = self.ledger(self.TXT, callout("2.9 t, 400 N", CYAN, 28, head="Satellite"), callout("2.4 h", AMBER, 28, head="Burn at the apogee"), callout("Perigee 1450 km too low", ERR, 28, head="Planned as an impulse"), gap=0.6)
+        self.show([self._earth(o, RE * s), self._ell(o, GEO * s, GEO * s, FAINT, 3), self._ell(o, PERI * s, GEO * s, CYAN, 4), led[0]])
+        e = (GEO - PERI) / (GEO + PERI)
+        E = brentq(lambda x: (x - e * np.sin(x)) / (2 * np.pi) * period(HALF) - (period(HALF) / 2 - h[0] * 1800), 0, np.pi)
+        half = 180 - np.degrees(2 * np.arctan(np.sqrt((1 + e) / (1 - e)) * np.tan(E / 2)))
+        t.at("needs two point four", self._ell(o, PERI * s, GEO * s, AMBER, 10, 180 - half, 180 + half), led[1])
+        t.at("the lowest point of", led[2])
 
-    def p_kick_6(self, t):
-        o = np.array([-4.2, -1.0, 0])
-        a, b = o + [3.0, .4, 0], o + [3.9, 1.9, 0]
-        self.show([FadeIn(sat(o, 2.4)), FadeIn(arrow2(o, a, GREEN, sw=12, tip=.36))], rt=.1)
-        t.at("Only the velocity", FadeIn(T("same place", -4.2, -2.1, 42, EST)))
-        t.at("is a new one", FadeIn(arrow2(o, b, WAY, sw=12, tip=.36)), FadeIn(T("new", -3.0, .8, 42, WAY)), FadeIn(T("old", -2.2, -1.2, 42, GREEN)))
-        t.at("is called delta v", FadeIn(arrow2(a, b, KICK, sw=14, tip=.36)), FadeIn(tex(r"\Delta\mathbf v", size=110, color=KICK).move_to([1.0, .2, 0])))
-        t.at("most important number", FadeIn(T("the number", 4.4, .5, 40)), FadeIn(T("of this module", 4.4, -.1, 40)))
+    def p_imp_6(self, t):
+        a, b = finite(1)[0], finite(3)[0]
+        assert round(b) == -42, b
+        tab = self._table(["Burn at the apogee", "Error of the perigee"], [["One burn", "1450 km"], ["Three burns", "42 km"]], align="lr", size=30, dy=1.0, width=12.4, colors={0: ERR, 1: OKAY}, at=(-6.2, 2.1))
+        self.show([tab.head, tab.r[0]])
+        t.at("With three shorter burns", tab.r[1])
+        t.at("Between the burns", callout("Orbit determination, correction of the next burn", CYAN, 28, head="Between the burns")(12.4).move_to([0, -1.9, 0]))
+        assert a < -1400
 
-    def p_kick_7(self, t):
-        self.show([], rt=.1)
-        t.at("a new velocity", FadeIn(self.block("place", (-4.2, 1.2), EST, 3.0, 1.3, 48)), FadeIn(self.block("new velocity", (-4.2, -.8), GREEN, 4.0, 1.3, 46)))
-        t.at("a new orbit", FadeIn(arrow2([-1.9, .2, 0], [.8, .2, 0], WHITE, sw=11, tip=.36)), FadeIn(self.block("a new orbit", (3.3, .2), WAY, 4.4, 1.6, 54)))
+    def p_imp_7(self, t):
+        self.steps(t, (("", callout("Velocity changes instantly, position remains", CYAN, 29)), ("The model is valid", callout("Valid if the burn is short", OKAY, 29)), ("Always calculate the burn", callout("Calculate the burn duration first", AMBER, 29))), self.KEY, 0.7)
 
-    def p_kick_8(self, t):
-        on = self.on(R1, 15000)
-        s, fly = self.ride(on, 0, 1)
-        self.show([FadeIn(self.sky(False))], rt=.4)
-        t.at("goes through the point", FadeIn(on.path(WAY, 7)), FadeIn(Dot(on.at(0), radius=.17, color=KICK)), FadeIn(T("the kick", -1.7, -1.9, 42, KICK)))
-        t.at("a closed path", FadeIn(s), fly, rt=3.0)
-        t.at("exactly this point", FadeIn(T("always back", 3.5, .4, 54, KICK)), FadeIn(T("to this point", 3.5, -.3, 54, KICK)))
+    # -- 2 rocket equation ----------------------------------------------------------------------------------------------------
+    def p_rocket_1(self, t):
+        self.steps(t, (("", eq(r"\Delta v = v_e\,\ln\frac{m_0}{m_f}", size=66, color=AMBER, cap="Rocket equation")), ("The mass ratio is", bullet("Above the line: mass before the burn", size=28)), ("divided by the mass", bullet("Below the line: mass after the burn", size=28)), ("The equation is ideal", callout("Ideal, contains no losses", CYAN, 28))), gap=0.6)
 
-    def p_kick_9(self, t):
-        self.show([FadeIn(self.ball())], rt=.4)
-        t.at("a small circle", FadeIn(self.circ(R1, SMALL, 8)))
-        t.at("a large circle", FadeIn(self.circ(R2, LARGE, 8)))
-        t.at("a single kick", FadeIn(T("with one kick?", 3.6, .3, 58, EST)))
+    def p_rocket_2(self, t):
+        v = [round(x * G0 / 1e3, 1) for x in (220, 320, 1500)]
+        assert v == [2.2, 3.1, 14.7]
+        tab = self._table(["Thruster (assumed values)", "Specific impulse", "Exhaust velocity"], [["Simple chemical", "220 s", "2.2 km/s"], ["Large chemical engine", "320 s", "3.1 km/s"], ["Electric", "1500 s", "14.7 km/s"]], align="lrr", size=28, dy=.95, width=12.6, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-6.3, 1.0))
+        e = eq(r"v_e = I_{sp}\,g_0", size=54, color=AMBER)(6).move_to([-6.2, 1.95, 0], aligned_edge=LEFT)
+        self.show([e])
+        t.at("For our examples we", tab.head, tab.r[0])
+        t.at("three hundred and twenty", tab.r[1])
+        t.at("one thousand five hundred", tab.r[2])
 
-    def p_kick_10(self, t):
-        on = self.on(R1, 15000)
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 7)), FadeIn(Dot(on.at(0), radius=.17, color=KICK))], rt=.4)
-        t.at("back to the small circle", FadeIn(T("always back down", 3.7, 1.3, 46, SMALL)))
-        t.at("one more kick", FadeIn(Dot(pic(self.O) + 2.5 * UP, radius=.17, color=KICK)), FadeIn(T("a kick out there", 3.7, .2, 46, KICK)))
-        t.at("two is the smallest", FadeIn(T("at least 2", 3.7, -1.2, 62, EST)))
+    def p_rocket_3(self, t):
+        v = [fuel(1e3 * x, 320, 1000) for x in (1, 2, 4)]
+        assert [round(x) for x in v] == [375, 891, 2577], v
+        x = np.linspace(0, 4.4, 60)
+        P = Plot(self.FIG, (0, 4.5), (0, 3), "Velocity change, km/s", "Propellant, t", [0, 1, 2, 3, 4], [0, 1, 2, 3])
+        led = self.ledger(self.TXT, callout("375 kg", CYAN, 28, head="1 km/s"), callout("891 kg", AMBER, 28, head="2 km/s"), callout("2.6 t", ERR, 28, head="4 km/s"), gap=0.6)
+        self.show([P, P.line(x[1:], [fuel(1e3 * y, 320, 1000) / 1e3 for y in x[1:]], CYAN, 5)])
+        t.at("One kilometre per second", P.dots([1], [v[0] / 1e3], CYAN, .13), led[0])
+        t.at("Two kilometres per second", P.dots([2], [v[1] / 1e3], AMBER, .13), led[1])
+        t.at("and four more than", P.dots([4], [v[2] / 1e3], ERR, .13), led[2])
 
-    def p_kick_11(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("The place stays", "the place stays", EST), ("jumps by delta v", tex(r"\text{the velocity jumps by } \Delta\mathbf v", size=76, color=KICK), KICK), ("through the point of the kick", "the new orbit goes through this point", WAY)], 0, 1.2, 1.4, 52)
+    def p_rocket_4(self, t):
+        self.steps(t, (("", callout("Earlier burns accelerate the propellant of later burns", CYAN, 28, head="Reason")), ("Every additional kilogram", bullet("More dry mass: more propellant", size=28)), ("and this propellant needs", bullet("More propellant: larger tank", size=28)), ("A mass increase late", callout("Late mass increase is felt several times", ERR, 28))), gap=0.6)
 
-    # ============================================================ 2 - fuel
-    def p_fuel_1(self, t):
-        g = self.sledge(-1.0, 8)
-        self.show([FadeIn(Line([-6.4, -1.62, 0], [6.4, -1.62, 0], color="#9fd3ff", stroke_width=6)), FadeIn(g)], rt=.5)
-        t.at("throw a stone backwards", self.go(g, lambda a: VGroup(self.sledge(-1.0 + 1.4 * a, 7), Circle(.2, stroke_width=0, fill_color=GREY_B, fill_opacity=1).move_to([-2.4 - 3.6 * a, -.7 - .6 * a * a, 0]))), rt=2.2)
-        t.at("you slide forwards", FadeIn(arrow2([2.4, .9, 0], [4.4, .9, 0], GREEN, sw=12, tip=.36)))
+    def p_rocket_5(self, t):
+        self.steps(t, (("", callout("Less propellant, but low thrust", CYAN, 28, head="High exhaust velocity")), ("The selection is therefore", callout("Compromise between mass, time and power", AMBER, 28, head="Selection")), ("A small satellite that", callout("Transfer of some weeks saves most of the propellant", OKAY, 28, head="Small satellites"))), gap=0.7)
 
-    def p_fuel_2(self, t):
-        s = sat([-1.2, .6, 0], 4)
-        self.show([FadeIn(s)], rt=.4)
-        t.at("throws mass out", FadeIn(Polygon([-2.6, .6, 0], [-5.0, 1.4, 0], [-5.0, -.2, 0], stroke_width=0, fill_color=KICK, fill_opacity=.8)))
-        t.at("a push at the front", FadeIn(arrow2([.6, .6, 0], [2.8, .6, 0], GREEN, sw=14, tip=.4)))
-        t.at("throw more", FadeIn(T("more", -2.4, -1.7, 54, KICK)))
-        t.at("throw faster", FadeIn(T("or faster", 2.0, -1.7, 54, KICK)))
+    def p_rocket_6(self, t):
+        b = [node(s, 3.5, 1.3, c, sub=u, at=(x, .9, 0), size=24) for s, u, c, x in (("1  Add", "all velocity changes", CYAN, -4.7), ("2  Convert once", "start with the dry mass", AMBER, 0), ("3  Propellant", "size of the tank", OKAY, 4.7))]
+        self.show([label("Order of the calculation", CYAN, 28, weight="BOLD").move_to([-6.45, 2.3, 0], aligned_edge=LEFT)])
+        t.at("First add the velocity", b[0])
+        t.at("Then convert the sum", link(b[0], b[1]), b[1], link(b[1], b[2]), b[2])
+        t.at("Different thrusters are treated", callout("From the last burn to the first", CYAN, 28, head="Different thrusters")(12.9).move_to([0, -1.6, 0]))
 
-    def p_fuel_3(self, t):
-        self.show([], rt=.1)
-        t.at("the exhaust velocity", FadeIn(tex(r"v_e", size=150, color=KICK).move_to([-4.6, 1.2, 0])), FadeIn(T("exhaust velocity", -.6, 1.2, 46)))
-        t.at("the specific impulse", FadeIn(tex(r"v_e = I_{sp}\, g_0", size=110, color=KICK).move_to([-2.6, -.4, 0])))
-        t.at("Three hundred seconds", FadeIn(T("300 s", 2.6, -.4, 50)))
-        t.at("three kilometres per second", FadeIn(T("≈ 2.94 km/s", 2.9, -1.4, 50, KICK)))
+    def p_rocket_7(self, t):
+        self.steps(t, (("", callout("Velocity change to mass ratio", CYAN, 29)), ("Because of the logarithm", callout("Propellant mass increases exponentially", ERR, 29)), ("A higher specific impulse", callout("Higher specific impulse: less propellant, more time", OKAY, 29))), self.KEY, 0.7)
 
-    def p_fuel_4(self, t):
-        self.show([FadeIn(Line([-6.4, -1.62, 0], [6.4, -1.62, 0], color="#9fd3ff", stroke_width=6))], rt=.3)
-        a, b = self.sledge(-4.2, 8), self.sledge(2.6, 1)
-        t.at("The first stone", FadeIn(a), FadeIn(arrow2([-4.2, 1.1, 0], [-3.7, 1.1, 0], GREEN, sw=11, tip=.24)), FadeIn(T("first: tiny", -4.0, 1.9, 42)))
-        t.at("The last stone", FadeIn(b))
-        t.at("a much bigger push", FadeIn(arrow2([2.2, 1.1, 0], [4.6, 1.1, 0], GREEN, sw=13, tip=.38)), FadeIn(T("last: big", 3.2, 1.9, 42, GREEN)))
-
-    def rocket(self, size=130):
-        return MathTex(r"\Delta v", "=", "v_e", r"\,\ln", r"\frac{m_0}{m_f}", font_size=size)
-
-    def p_fuel_5(self, t):
-        m = self.rocket().move_to([0, .6, 0])
-        m[0].set_color(KICK)
-        self.show([], rt=.1)
-        t.at("the rocket equation", FadeIn(m[:2]))
-        t.at("the exhaust velocity", FadeIn(m[2]))
-        t.at("a logarithm", FadeIn(m[3]))
-        t.at("The mass at the start", FadeIn(m[4]), FadeIn(T("start", 5.4, 1.2, 46, SMALL)))
-        t.at("mass at the end", FadeIn(T("end", 5.3, 0, 46, GREEN)))
-
-    def massplot(self, ylab="fuel (kg)"):
-        g, P = self.graph((0, 4.2), (0, 3200), (1000, 2000, 3000), xname="delta v (km/s)", yname=ylab, o=(-5.0, -2.2), w=6.6, h=4.2)
-        g[-2].move_to([.4, -2.6, 0])
-        x = np.linspace(0, 4.1, 80)
-        return g, P, x
-
-    def p_fuel_6(self, t):
-        g, P = self.chart((-5.8, -2.0), 6.4, 3.8, (0, 8), (0, 2.3), None, "logarithm", 36)
-        g.add(T("start / end", -.1, -2.45, 34, GREY_B))
-        x = np.linspace(1, 8, 100)
-        self.show([FadeIn(g)], rt=.3)
-        t.at("A logarithm grows slowly", Create(self.curve(P, x, np.log(x), WHITE, 9)), rt=1.4)
-        t.at("one kilometre per second", FadeIn(T("+1 km/s", 3.8, 1.5, 46, KICK)))
-        t.at("and then one more", FadeIn(T("+1 km/s", 3.8, .8, 46, KICK)))
-        t.at("How much heavier", FadeIn(T("+1 km/s", 3.8, .1, 46, KICK)), FadeIn(T("how much heavier?", 3.7, -1.3, 42, EST)))
-
-    def p_fuel_7(self, t):
-        f = np.exp(1 / VE)
-        x = (-5.0, -2.6, -.2, 2.2, 4.6)
-        self.show([FadeIn(self.bar(x[0], -2.0, .85, GREEN, "arrives", None, 1.2, 36))], rt=.4)
-        t.at("multiplies the start mass", *[FadeIn(self.bar(x[j], -2.0, .85 * f ** j, SMALL, f"{j} km/s", None, 1.2, 36)) for j in range(1, 5)], rt=1.4)
-        t.at("one point four", *[FadeIn(T("× 1.4", (x[j] + x[j + 1]) / 2 - .1, -1.45 + .85 * f ** (j + 1), 40, KICK)) for j in range(4)])
-
-    def p_fuel_8(self, t):
-        g, P, x = self.massplot()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("have to arrive", FadeIn(T("1000 kg arrive", 4.3, 1.9, 40, GREEN)))
-        pt = lambda v: FadeIn(Dot(P(v, fuel(v)), radius=.14, color=KICK))  # noqa: E731
-        t.at("four hundred kilograms", pt(1), FadeIn(T("1 km/s: 400 kg", 4.3, .8, 40)))
-        t.at("nine hundred and seventy", pt(2), FadeIn(T("2 km/s: 970 kg", 4.3, 0, 40)))
-        t.at("two thousand nine hundred", pt(4), Create(self.curve(P, x, fuel(x), KICK, 8)), FadeIn(T("4 km/s: 2900 kg", 4.3, -.8, 40, RED)))
-
-    def p_fuel_9(self, t):
-        self.show([FadeIn(self.block("satellite", (4.2, .4), GREEN, 2.6, 1.2, 40))], rt=.4)
-        t.at("the last kick", FadeIn(self.block("fuel", (1.5, .4), KICK, 1.9, 1.7, 42)))
-        t.at("fuel to carry the fuel", FadeIn(self.block("fuel", (-1.3, .4), KICK, 2.6, 2.4, 50)))
-        t.at("carry that fuel", FadeIn(self.block("fuel", (-4.7, .4), KICK, 3.3, 3.4, 60)))
-
-    def p_fuel_10(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("faster than delta v", tex(r"\text{fuel grows much faster than } \Delta v", size=76, color=KICK), KICK), ("the cheapest way", "so look for the cheapest way", GREEN)], 0, .8, 1.6, 54)
-
-    # ============================================================ 3 - speed
+    # -- 3 speed --------------------------------------------------------------------------------------------------------------
     def p_speed_1(self, t):
-        self.show([FadeIn(self.sky())], rt=.4)
-        t.at("How fast is a satellite", FadeIn(T("how fast?", 3.6, 1.6, 54, EST)))
-        t.at("two formulas", FadeIn(tex(r"\text{energy} = \frac{v^2}{2} - \frac{\mu}{r}", size=64).move_to([3.6, .4, 0])), FadeIn(tex(r"\text{energy} = -\frac{\mu}{2a}", size=64).move_to([3.6, -1.3, 0])))
+        self.steps(t, (("", eq(r"v^2 = \mu\left(\frac{2}{r} - \frac{1}{a}\right)", size=66, color=AMBER, cap="Vis-viva equation")), ("It gives the speed", bullet("r: present distance", size=28)), ("and the semi-major axis", bullet("a: semi-major axis", size=28)), ("No other orbital element", callout("No other orbital element necessary", CYAN, 28))), gap=0.55)
 
     def p_speed_2(self, t):
-        m = MathTex("v^2", "=", r"\mu", r"\Big(", r"\frac{2}{r}", "-", r"\frac{1}{a}", r"\Big)", font_size=110).move_to([0, 1.35, 0])
-        m[4].set_color(EST), m[6].set_color(LARGE)
-        self.show([FadeIn(T("vis viva", 0, -.2, 40, GREY_A))], rt=.3)
-        t.at("The speed squared", FadeIn(m[:2]))
-        t.at("times a bracket", FadeIn(m[2:4]), FadeIn(m[7]))
-        t.at("two over r", FadeIn(m[4]), FadeIn(m[5]), FadeIn(m[6]))
-        t.at("Mu is the pull", FadeIn(T("μ: the pull of the Earth", 0, -1.0, 40)))
-        t.at("And r is your distance", FadeIn(T("r: your distance now", 0, -1.7, 40, EST)))
-        t.at("The size is a", FadeIn(T("a: half the length of the orbit", 0, -2.4, 40, LARGE)))
+        v = [speed(r, r) / 1e3 for r in (WORK, GEO)]
+        assert [round(x, 2) for x in v] == [7.58, 3.07]
+        r = np.linspace(alt(200), 46e6, 150)
+        P = Plot(self.FIG, (6, 46), (0, 8.5), "Radius, 1000 km", "Circular speed, km/s", [10, 20, 30, 40], [0, 2, 4, 6, 8])
+        led = self.ledger(self.TXT, eq(r"v = \sqrt{\mu/r}", size=48, color=CYAN, cap="Circular orbit"), callout("7.58 km/s", AMBER, 28, head="560 km"), callout("3.07 km/s", OKAY, 28, head="Geostationary"), gap=0.6)
+        self.show([P, P.line(r / 1e6, np.sqrt(MU / r) / 1e3, CYAN, 5), led[0]])
+        t.at("At an altitude of", P.dots([WORK / 1e6], [v[0]], AMBER, .13), led[1])
+        t.at("in the geostationary orbit", P.dots([GEO / 1e6], [v[1]], OKAY, .13), led[2])
 
     def p_speed_3(self, t):
-        self.show([FadeIn(self.line3().scale(.8).move_to([0, 1.5, 0]))], rt=.4)
-        t.at("On the place where you are", FadeIn(self.block("the place", (-3.0, -.6), EST, 4.4, 1.3, 50)))
-        t.at("on the size of the orbit", FadeIn(self.block("the size", (3.0, -.6), LARGE, 4.4, 1.3, 50)))
-        t.at("The shape isn't", FadeIn(T("not the shape,", -2.3, -2.1, 42, GREY_A)))
-        t.at("The direction isn't", FadeIn(T("not the direction", 2.1, -2.1, 42, GREY_A)))
+        o = np.array([-3.2, -.35])
+        led = self.ledger(self.TXT, callout("More energy, same point", CYAN, 28, head="After the burn"), callout("Passes the point again", OKAY, 28, head="Each revolution"), callout("On the opposite side", AMBER, 28, head="Largest change"), gap=0.6)
+        p = np.array([o[0] + 1.55, o[1], 0])
+        self.show([self._earth(o, .85), self._ell(o, 1.55, 1.55, DIM, 3), Dot(p, .12, color=INK), arrow2(p, p + UP * 1.3, AMBER, 5), label("burn", AMBER, 24).move_to(p + np.array([.55, .7, 0]))])
+        t.at("but its energy has", self._ell(o, 1.55, 2.45, CYAN, 5), led[0])
+        t.at("The orbit passes through", led[1])
+        t.at("The largest change of", DoubleArrow(np.array([o[0] - 2.45, o[1], 0]), np.array([o[0] - 1.55, o[1], 0]), color=AMBER, stroke_width=4, buff=0, tip_length=.18), led[2])
 
     def p_speed_4(self, t):
-        self.show([FadeIn(self.ball()), FadeIn(self.circ(R2, LARGE, 8))], rt=.4)
-        o = pic(self.O)
-        t.at("the size a is equal to r", FadeIn(Line(o, o + 2.5 * np.array([np.cos(.5), np.sin(.5), 0]), color=EST, stroke_width=8)), FadeIn(tex("a = r", size=96).move_to([3.5, 1.3, 0])))
-        t.at("the square root", FadeIn(tex(r"v = \sqrt{\frac{\mu}{r}}", size=120, color=GREEN).move_to([3.5, -.7, 0])))
+        a = 1 / (2 / WORK - (speed(WORK, WORK) + 1) ** 2 / MU)
+        assert round((2 * a - 2 * WORK) / 1e3, 1) == 3.7 and round((a - WORK) / 1e3, 1) == 1.8
+        tab = self._table(["1 m/s along the velocity, 560 km", "Change"], [["Altitude, opposite side", "+3.7 km"], ["Semi-major axis", "+1.8 km"]], align="lr", size=30, dy=1.0, width=12.4, colors={0: AMBER, 1: CYAN}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("one metre per second", tab.r[0])
+        t.at("The semi-major axis increases", tab.r[1])
+        t.at("The same burn against", callout("Same values, opposite sign", OKAY, 28, head="Against the velocity")(12.4).move_to([0, -1.9, 0]))
 
     def p_speed_5(self, t):
-        a, b = self.on(R1, R1 + 1e-6), self.on(R2, R2 + 1e-6)
-        self.show([FadeIn(self.sky())], rt=.4)
-        t.at("seven thousand kilometres", FadeIn(T("7000 km", 1.8, 1.0, 40, SMALL)))
-        t.at("seven point five five", FadeIn(T("7.55 km/s", 4.9, 1.0, 46, SMALL)), FadeIn(self.vel(a, 0, C1, SMALL)))
-        t.at("twenty one thousand", FadeIn(T("21 000 km", 1.8, -.4, 40, LARGE)))
-        t.at("four point three six", FadeIn(T("4.36 km/s", 4.9, -.4, 46, LARGE)), FadeIn(self.vel(b, 0, C2, LARGE)))
+        a = 1 / (2 / WORK - (speed(WORK, WORK) + 1) ** 2 / MU)
+        d = period(a) - period(WORK)
+        x = 86400 / period(WORK) * d * speed(WORK, WORK) / 1e3
+        assert round(d, 1) == 2.3 and round(x / 10) * 10 == 260, (d, x)
+        self.steps(t, (("", callout("+2.3 s", CYAN, 28, head="Period after 1 m/s")), ("After one day", callout("260 km behind the old position", AMBER, 28, head="Along the orbit, after one day")), ("Operators use this effect", callout("Distribution of the satellites of a constellation", OKAY, 28, head="Use"))), gap=0.7)
 
     def p_speed_6(self, t):
-        o = np.array([-3.0, -.2, 0])
-        rr = (.6, 1.1, 1.7, 2.4)
-
-        def drops(a):
-            return VGroup(*[Dot(o + r * np.array([np.cos(q), np.sin(q), 0]), radius=.13, color="#9fd3ff") for j, r in enumerate(rr) for q in (j + 5.5 * a / r ** 1.5,)])
-        g = drops(0)
-        self.show([FadeIn(VGroup(*[Circle(r, color="#2f5d86", stroke_width=5).move_to(o) for r in rr])), FadeIn(Dot(o, radius=.2, color="#10141b")), FadeIn(g)], rt=.4)
-        t.at("Think of water", self.go(g, lambda a: drops(a)), rt=6.0)
-        t.at("At the edge", FadeIn(T("close: fast", 3.5, .9, 52, "#9fd3ff")), FadeIn(T("far: slow", 3.5, -.3, 52, "#9fd3ff")))
-
-    def meet(self):
-        o, k = (-3.3, .55), 2.5 / 21000
-        a, b = self.on(R1, 9500, o, k), self.on(R1, 26000, o, k)
-        return VGroup(self.ball(o, k), a.path(SMALL, 7), b.path(LARGE, 7, -2.2, 2.2), Dot(a.at(0), radius=.16, color=EST)), a, b
+        tab = self._table(["Direction of the burn", "Effect"], [["Along the velocity", "energy, altitude, period"], ["Perpendicular to the plane", "rotates the plane"], ["Radial", "shape, hardly the energy"]], align="ll", size=29, dy=1.0, width=12.4, colors={0: OKAY, 1: AMBER, 2: CYAN}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("A burn perpendicular to", tab.r[1])
+        t.at("A radial burn changes", tab.r[2])
+        t.at("For a change of", tab.r[0])
 
     def p_speed_7(self, t):
-        g, a, b = self.meet()
-        self.show([FadeIn(g[0])], rt=.4)
-        t.at("meet at the same point", FadeIn(g[3]))
-        t.at("a small orbit", FadeIn(g[1]))
-        t.at("a large orbit", FadeIn(g[2]))
-        t.at("Which one is faster", FadeIn(T("which one is faster?", 3.6, 1.4, 46, EST)))
-        t.at("Look at the formula", FadeIn(self.line3().scale(.65).move_to([3.6, -.4, 0])))
+        self.steps(t, (("", callout("Speed from distance and semi-major axis", CYAN, 29)), ("A burn along the", callout("Burn along the velocity moves the opposite side", OKAY, 29)), ("A small burn also", callout("Changed period: effect along the orbit grows", AMBER, 29))), self.KEY, 0.7)
 
-    def p_speed_8(self, t):
-        g, a, b = self.meet()
-        self.show([FadeIn(g)], rt=.1)
-        t.at("The one on the large orbit", FadeIn(self.vel(b, 0, 9.4, LARGE, 13)), FadeIn(T("the larger one", 3.7, 1.0, 50, LARGE)))
-        t.at("we subtract less", FadeIn(tex(r"\text{less } \frac1a \text{, more } v", size=80).move_to([3.7, -.5, 0])))
+    # -- 4 Hohmann ------------------------------------------------------------------------------------------------------------
+    O, R1, R2 = np.array([-3.4, -.35]), .95, 2.35
 
-    def p_speed_9(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Far out", "far out, everything is slower", SMALL), ("at the same place", "same place: the larger orbit is faster", LARGE)], 0, .7, 1.6, 54)
+    def _two(self):
+        return VGroup(self._earth(self.O, .5), self._ell(self.O, self.R1, self.R1, CYAN, 4), self._ell(self.O, self.R2, self.R2, OKAY, 4))
 
-    # ============================================================ 4 - two
-    def p_two_1(self, t):
-        a, on = self.on(R1, R1 + 1e-6), self.on(R1, 12000)
-        self.show([FadeIn(self.sky()), FadeIn(sat(a.at(0), 1.3))], rt=.4)
-        t.at("we kick forward", FadeIn(self.vel(a, 0, 8, KICK, 13)), FadeIn(T("a kick forward", 3.6, 1.0, 52, KICK)))
-        t.at("on a larger orbit", FadeIn(on.path(WAY, 7)), FadeIn(T("a larger orbit", 3.6, -.3, 52, WAY)))
+    def p_hoh_1(self, t):
+        led = self.ledger(self.TXT, callout("Circular, same plane", CYAN, 28, head="Orbits"), callout("Ellipse, touches both", AMBER, 28, head="Transfer"), callout("Tangential", OKAY, 28, head="Both burns"), gap=0.6)
+        self.show([self._two(), led[0]])
+        t.at("The satellite leaves the", self._ell(self.O, self.R1, self.R2, AMBER, 5, 0, 180), led[1])
+        t.at("Both burns are tangential", led[2])
 
-    def p_two_2(self, t):
-        g = self.on(R1, R1 + 1e-6).path(WAY, 7)
-        self.show([FadeIn(self.sky()), FadeIn(g)], rt=.4)
-        t.at("nothing has moved", FadeIn(Dot(self.on().at(0), radius=.17, color=KICK)), FadeIn(T("nothing moves here", 3.4, -2.0, 42, KICK)))
-        t.at("on the other side", self.go(g, lambda a: self.on(R1, R1 + 1e-6 + 7000 * smooth(a)).path(WAY, 7)), FadeIn(T("the other side rises", 3.4, 1.7, 42, WAY)), rt=2.2)
+    def p_hoh_2(self, t):
+        o = self.O
+        a, b, c = (np.array([o[0] + x, o[1], 0]) for x in (self.R1, 0, -self.R2))
+        led = self.ledger(self.TXT, callout("On the inner circle", CYAN, 28, head="Lowest point"), callout("On the outer circle", OKAY, 28, head="Highest point"), eq(r"a_t = \frac{r_1 + r_2}{2}", size=48, color=AMBER, cap="Semi-major axis"), gap=0.5)
+        self.show([self._two(), self._ell(o, self.R1, self.R2, AMBER, 5, 0, 180)])
+        t.at("Its lowest point lies", Line(b, a, color=CYAN, stroke_width=4), Dot(a, .1, color=CYAN), led[0])
+        t.at("its highest point on", Line(b, c, color=OKAY, stroke_width=4), Dot(c, .1, color=OKAY), led[1])
+        t.at("The semi-major axis is", led[2])
 
-    def p_two_3(self, t):
-        self.show([FadeIn(T("how much does it take?", 0, 2.1, 42, GREY_A))], rt=.3)
-        t.at("one hundred metres per second", FadeIn(self.block("+ 100 m/s", (-3.8, .5), KICK, 4.4, 1.6, 56)))
-        t.at("one per cent", FadeIn(T("about 1 % more", -3.8, -1.0, 40)))
-        t.at("three hundred and eighty kilometres", FadeIn(arrow2([-1.3, .5, 0], [.9, .5, 0], WHITE, sw=11, tip=.36)), FadeIn(self.block("+ 380 km", (3.6, .5), WAY, 4.6, 1.6, 56)), FadeIn(T("on the other side", 3.6, -1.0, 40)))
+    def p_hoh_3(self, t):
+        o = self.O
+        a, c = (np.array([o[0] + x, o[1], 0]) for x in (self.R1, -self.R2))
+        led = self.ledger(self.TXT, callout("From the circle to the ellipse", AMBER, 28, head="First burn"), callout("Slower than on the circle", CYAN, 28, head="Highest point"), callout("From the ellipse to the circle", OKAY, 28, head="Second burn"), gap=0.5)
+        self.show([self._two(), self._ell(o, self.R1, self.R2, AMBER, 4, 0, 180), arrow2(a, a + UP * 1.3, AMBER, 6), led[0]])
+        t.at("At the highest point", led[1])
+        t.at("A second burn", arrow2(c, c + DOWN * .9, OKAY, 6), led[2])
 
-    def p_two_4(self, t):
-        g = self.on(R1, 14000).path(WAY, 7)
-        self.show([FadeIn(self.sky()), FadeIn(g)], rt=.4)
-        t.at("touches the large circle", self.go(g, lambda a: self.on(R1, 14000 + 7000 * smooth(a)).path(WAY, 7)), rt=1.6)
-        t.at("half an ellipse", FadeIn(self.on().path(WAY, 12, 0, PI)))
-        t.at("Walter Hohmann", FadeIn(T("Walter Hohmann, 1925", 3.6, .8, 38)))
-        t.at("the Hohmann transfer", FadeIn(T("Hohmann transfer", 3.6, -.4, 50, WAY)))
+    def p_hoh_4(self, t):
+        self.steps(t, (("", eq(r"t = \pi\sqrt{\frac{a_t^3}{\mu}}", size=60, color=AMBER, cap="Half the period of the ellipse")), ("It can't be selected", callout("Can't be selected freely", ERR, 28, head="Transfer time")), ("If the satellite has", callout("Wait for the right moment to start", OKAY, 28, head="Arrival at a certain point"))), gap=0.6)
 
-    def p_two_5(self, t):
-        on, o = self.on(), pic(self.O)
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 7))], rt=.4)
-        t.at("from the small circle", FadeIn(Line(o, on.at(0), color=SMALL, stroke_width=9)), FadeIn(tex("r_1", size=64).move_to(o + [.4, -.45, 0])))
-        t.at("to the large circle on", FadeIn(Line(o, on.at(PI), color=LARGE, stroke_width=9)), FadeIn(tex("r_2", size=64).move_to(o + [.45, 1.6, 0])))
-        t.at("a is half of that", FadeIn(tex(r"a = \frac{r_1 + r_2}{2}", size=100).move_to([3.6, .9, 0])))
-        t.at("fourteen thousand", FadeIn(T("= 14 000 km", 3.6, -.8, 50, WAY)))
+    def p_hoh_5(self, t):
+        d, T = chain(LOW, WORK)
+        assert [round(x, 1) for x in d] == [16.5, 16.5] and round(sum(d)) == 33 and round(T / 60) == 48
+        tab = self._table(["500 km to 560 km", "Value"], [["First burn", "16.5 m/s"], ["Second burn", "16.5 m/s"], ["Sum", "33 m/s"], ["Transfer time", "48 min"]], align="lr", size=30, dy=.95, width=11.6, colors={0: AMBER, 1: OKAY, 2: CYAN}, at=(-5.8, 2.2))
+        self.show([tab.head])
+        t.at("Each burn requires", tab.r[0], tab.r[1])
+        t.at("together thirty-three", tab.r[2])
+        t.at("The transfer takes", tab.r[3])
 
-    def ledger(self, rows, y=1.4, x=3.6):
-        """Small sums: (words, value, colour)."""
-        return VGroup(*[VGroup(txt(a, 38, c).move_to([x - 2.6, y - .75 * j, 0], aligned_edge=LEFT), txt(b, 44, c).move_to([x + 2.7, y - .75 * j, 0], aligned_edge=RIGHT)) for j, (a, b, c) in enumerate(rows)])
+    def p_hoh_6(self, t):
+        a = (LOW + WORK) / 2
+        v = [speed(LOW, LOW), speed(LOW, a), speed(WORK, a), speed(WORK, WORK)]
+        assert [round(x) for x in v] == [7613, 7629, 7563, 7580] and round(v[0] - v[3]) == 33
+        P = Plot(self.FIG, (0, 5), (7550, 7640), "Phase of the transfer", "Speed, m/s", [], [7560, 7580, 7600, 7620])
+        led = self.ledger(self.TXT, callout("Accelerate the satellite", AMBER, 28, head="Both burns"), callout("33 m/s lower", ERR, 28, head="Final speed"), callout("Higher", OKAY, 28, head="Energy of the orbit"), gap=0.6)
+        n = np.linspace(0, np.pi, 80)
+        e = (WORK - LOW) / (WORK + LOW)
+        s = [speed(a * (1 - e * e) / (1 + e * np.cos(y)), a) for y in n]
+        self.show([P, P.line([.2, 1], [v[0], v[0]], CYAN, 5)])
+        t.at("Both burns accelerate", P.line([1, 1], [v[0], v[1]], AMBER, 6), P.line([4, 4], [v[2], v[3]], AMBER, 6), P.line(1 + 3 * n / np.pi, s, DIM, 4), led[0])
+        t.at("but its final speed", P.line([4, 4.8], [v[3], v[3]], ERR, 5), led[1])
+        t.at("The energy of the", led[2])
 
-    def p_two_6(self, t):
-        on = self.on()
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 7))], rt=.4)
-        g = self.ledger([("on the ellipse", "9.24", WAY), ("on the circle", "7.55", SMALL), ("kick 1", "1.70", KICK)])
-        t.at("nine point two four", FadeIn(self.vel(on, 0, VP, WAY)), FadeIn(g[0]))
-        t.at("seven point five five", FadeIn(self.vel(on, 0, C1, SMALL)), FadeIn(g[1]))
-        t.at("one point seven", FadeIn(g[2]), FadeIn(T("km/s", 3.6, -1.0, 34, GREY_B)))
+    def p_hoh_7(self, t):
+        d, T = chain(alt(300), 29.6e6)
+        assert [round(x / 1e3, 2) for x in d] == [2.14, 1.44] and round(T / 3600, 1) == 3.4
+        s = 2.35 / 29.6e6
+        led = self.ledger(self.TXT, callout("2.14 km/s", AMBER, 28, head="First burn"), callout("1.44 km/s", OKAY, 28, head="Second burn"), callout("3.4 hours", CYAN, 28, head="Transfer time"), gap=0.6)
+        o = self.O
+        self.show([self._earth(o, RE * s), self._ell(o, alt(300) * s, alt(300) * s, CYAN, 3)])
+        t.at("goes to a radius", self._ell(o, 2.35, 2.35, OKAY, 4), self._ell(o, alt(300) * s, 2.35, AMBER, 5, 0, 180))
+        t.at("The burns are two", led[0], led[1])
+        t.at("The transfer takes", led[2])
 
-    def p_two_7(self, t):
-        on = self.on()
-        s, fly = self.ride(on, 0, .5)
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 7, 0, PI)), FadeIn(s)], rt=.4)
-        t.at("We coast for half a round", fly, rt=4.5)
-        t.at("three point zero eight", FadeIn(self.vel(on, PI, VA, WAY)), FadeIn(T("3.08 km/s", 3.6, 1.6, 52, WAY)))
-        t.at("if we do nothing", FadeIn(T("and now?", 3.6, 0, 60, EST)))
+    def p_hoh_8(self, t):
+        self.steps(t, (("", callout("Smallest velocity change of all transfers with two burns", OKAY, 28, head="Hohmann transfer")), ("The way down has", callout("Same cost, burns against the velocity", CYAN, 28, head="Way down")), ("Faster transfers are possible", callout("More propellant, next lecture", AMBER, 28, head="Faster transfers"))), gap=0.7)
 
-    def p_two_8(self, t):
-        on = self.on()
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 7, 0, PI))], rt=.1)
-        t.at("We fall back", FadeIn(DashedVMobject(on.path(RED, 7, PI, TAU), 30)))
-        g = self.ledger([("on the circle", "4.36", LARGE), ("on the ellipse", "3.08", WAY), ("kick 2", "1.28", KICK)])
-        t.at("four point three six", FadeIn(self.vel(on, PI, C2, LARGE)), FadeIn(g[0]))
-        t.at("we're too slow", FadeIn(self.vel(on, PI, VA, WAY)), FadeIn(g[1]))
-        t.at("One point two eight", FadeIn(g[2]), FadeIn(T("km/s", 3.6, -1.0, 34, GREY_B)))
+    def p_hoh_9(self, t):
+        self.steps(t, (("", callout("Half an ellipse that touches both orbits", CYAN, 29)), ("It has two tangential", callout("Two tangential burns, cheapest with two burns", OKAY, 29)), ("The transfer time is", callout("Fixed transfer time: plan the start", AMBER, 29))), self.KEY, 0.7)
 
-    def p_two_9(self, t):
-        g, P = self.graph((0, 4), (0, 10), (), xname="time", yname="speed (km/s)", o=(-5.4, -2.2), w=7.6, h=4.3)
-        f = np.linspace(0, .5, 60)
-        sp = [np.linalg.norm(TR.vel(TR.nu(q))) for q in f]
-        self.show([FadeIn(g), FadeIn(self.curve(P, [0, 1], [C1, C1], SMALL, 9)), FadeIn(T("7.55", -4.5, 1.5, 38, SMALL))], rt=.4)
-        t.at("kicked forward two times", FadeIn(Line(P(1, C1), P(1, VP), color=KICK, stroke_width=12)), FadeIn(self.curve(P, 1 + 4 * f, sp, WAY, 9)), FadeIn(Line(P(3, VA), P(3, C2), color=KICK, stroke_width=12)))
-        t.at("now we have four point three six", FadeIn(self.curve(P, [3, 4], [C2, C2], LARGE, 9)), FadeIn(T("4.36", 1.3, .3, 38, LARGE)))
-        t.at("We sped up twice", FadeIn(T("two kicks", 4.6, 1.5, 46, KICK)))
-        t.at("we're slower", FadeIn(T("and slower", 4.6, .7, 46, RED)))
-
-    def p_two_10(self, t):
-        g = Line([-5.8, -2.2, 0], [-1.0, -2.2, 0], color=GREY_B, stroke_width=6)
-        b = lambda h: Circle(.28, stroke_width=0, fill_color=EST, fill_opacity=1).move_to([-3.4, -1.9 + h, 0])  # noqa: E731
-        m = b(0)
-        self.show([FadeIn(g), FadeIn(m)], rt=.4)
-        t.at("It went into height", FadeIn(T("speed became height", 3.2, 1.2, 48, EST)))
-        t.at("like a ball", self.go(m, lambda a: b(3.8 * (1 - (1 - a) ** 2))), rt=2.4)
-        t.at("paid for the climb", FadeIn(T("the kicks pay the climb", 3.2, -.4, 44, KICK)))
-
-    def p_two_11(self, t):
-        on = self.on()
-        s, fly = self.ride(on, 0, .5)
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 9, 0, PI)), FadeIn(s)], rt=.3)
-        t.at("Half a round", fly, FadeIn(tex(r"t = \pi\sqrt{\frac{a^3}{\mu}}", size=100).move_to([3.6, .9, 0])), rt=2.6)
-        t.at("two point three hours", FadeIn(T("2.3 hours", 3.6, -1.0, 56, WAY)))
-
-    def p_two_12(self, t):
-        self.show([FadeIn(T("1.70 + 1.28", 0, 1.5, 60, KICK))], rt=.4)
-        t.at("two point nine seven", FadeIn(T("≈ 2.97 km/s", 0, .4, 72, KICK)))
-        t.at("Hohmann is the minimum", FadeIn(self.card(["two circles, one plane, two kicks:", "Hohmann is the minimum"], (0, -1.6, 0), 10.0, 46, GREEN)))
-
-    def p_two_13(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("A kick forward", "a kick, half an ellipse, a kick", WAY), ("the speed that you need", "kick = need − have", KICK)], 0, .7, 1.6, 52)
-
-    # ============================================================ 5 - three
+    # -- 5 three burns --------------------------------------------------------------------------------------------------------
     def p_three_1(self, t):
-        self.show([FadeIn(T("2 kicks", -3.4, .8, 64, WAY))], rt=.4)
-        t.at("What about three", FadeIn(T("3 kicks?", 3.4, .8, 64, EST)))
-        t.at("a detour be cheaper", FadeIn(T("a detour, cheaper than the direct way?", 0, -1.2, 48)))
-
-    def far(self):
-        """Small circle, target and detour: a sketch with 1 : 3 : 5.5."""
-        o, k = (-3.4, .9), .56 / 7000
-        return o, k, self.on(R1, 5.5 * R1, o, k), self.on(3 * R1, 5.5 * R1, o, k)
+        o = np.array([-1.6, -.35])
+        r1, r2, rb = .45, 1.25, 4.3
+        led = self.ledger((3.1, 6.75, -3.0, 2.3), callout("To the far point", AMBER, 27, head="First burn"), callout("Raises the low point", CYAN, 27, head="Second burn"), callout("Slows down", ERR, 27, head="Third burn"), gap=0.6)
+        self.show([self._earth(o, .25), self._ell(o, r1, r1, DIM, 3), self._ell(o, r2, r2, OKAY, 4)])
+        t.at("The first burn leads", self._ell(o, r1, rb, AMBER, 5, 0, 180), Dot([o[0] - rb, o[1], 0], .1, color=INK), led[0])
+        t.at("the second burn raises", self._ell(o, r2, rb, CYAN, 5, 180, 360), led[1])
+        t.at("The third burn slows", Dot([o[0] + r2, o[1], 0], .1, color=ERR), led[2])
 
     def p_three_2(self, t):
-        o, k, a, b = self.far()
-        o2 = (-3.4, -1.25)
-        a, b = self.on(R1, 5.5 * R1, o2, k), self.on(3 * R1, 5.5 * R1, o2, k)
-        self.show([FadeIn(self.ball(o2, k)), FadeIn(self.circ(R1, SMALL, 6, o=o2, k=k)), FadeIn(self.circ(3 * R1, LARGE, 6, o=o2, k=k))], rt=.4)
-        t.at("far beyond your target", FadeIn(Dot(a.at(0), radius=.13, color=KICK)), Create(a.path(WAY, 8, 0, PI)), FadeIn(T("1 · far beyond", 3.5, 1.5, 44, KICK)), rt=1.4)
-        t.at("for the second time", FadeIn(Dot(a.at(PI), radius=.13, color=KICK)), FadeIn(T("2 · lift the lowest point", 3.5, .4, 40, KICK)))
-        t.at("Then you fall back in", Create(b.path(GREEN, 8, PI, TAU)), rt=1.4)
-        t.at("the third kick goes backwards", FadeIn(Dot(b.at(0), radius=.13, color=RED)), FadeIn(T("3 · backwards", 3.5, -.7, 44, RED)))
-        t.at("bi elliptic transfer", FadeIn(T("bi-elliptic transfer", 3.5, -2.0, 44, EST)))
+        self.steps(t, (("", callout("Satellite is slow far away from the Earth", CYAN, 28, head="Second burn")), ("and a small velocity", callout("Small burn moves the opposite side by a large distance", OKAY, 28, head="Effect")), ("This saving must be", callout("Must exceed the additional cost of burns 1 and 3", AMBER, 28, head="Saving"))), gap=0.7)
+
+    @staticmethod
+    def _hoh(R):
+        return sum(abs(x) for x in chain(LOW, R * LOW)[0]) / speed(LOW, LOW)
+
+    @staticmethod
+    def _far(R, far=1e6):
+        return sum(abs(x) for x in chain(LOW, far * LOW, R * LOW)[0]) / speed(LOW, LOW)
 
     def p_three_3(self, t):
-        self.show([], rt=.1)
-        t.at("everything is slow", FadeIn(T("far out, everything is slow", 0, 1.8, 52, SMALL)))
-        t.at("nearly standing still", FadeIn(arrow2([-4.6, -.6, 0], [-4.0, -.6, 0], GREEN, sw=12, tip=.28)))
-        t.at("a small kick changes a lot", FadeIn(arrow2([-2.2, -.6, 0], [.5, -.6, 0], WAY, sw=12, tip=.36)), FadeIn(T("a small kick", -3.8, -1.6, 40)), FadeIn(T("changes everything", 3.6, -.6, 42, WAY)))
+        c = brentq(lambda R: self._hoh(R) - self._far(R), 6, 14)
+        x = np.linspace(2, 40, 400)
+        top = x[np.argmax([self._hoh(v) for v in x])]
+        assert round(c, 2) == 11.94 and abs(top - 15.58) < .1, (c, top)
+        P = Plot(self.FIG, (0, 42), (.4, .58), "Final radius / initial radius", "Velocity change / initial speed", [0, 10, 20, 30, 40], [.4, .45, .5, .55])
+        led = self.ledger(self.TXT, callout("Hohmann is better", CYAN, 28, head="Below 11.94"), callout("Three burns can be better", AMBER, 28, head="Above 15.58"), callout("Detailed comparison", DIM, 28, head="Between"), gap=0.6)
+        y = x[x > 3.6]
+        self.show([P, P.line(y, [self._hoh(v) for v in y], CYAN, 5)])
+        t.at("Below eleven point nine", P.line([c, c], [.4, .58], DIM, 2, dash=True), led[0])
+        t.at("Above fifteen point five", P.line(y, [self._far(v) for v in y], AMBER, 5), P.line([15.58, 15.58], [.4, .58], DIM, 2, dash=True), led[1])
+        t.at("Between these values", led[2])
 
     def p_three_4(self, t):
-        self.show([FadeIn(Line([-6.0, .4, 0], [5.6, .4, 0], color=GREY_B, stroke_width=6))], rt=.3)
-        x = lambda n: -6.0 + 11.4 * n / 60  # noqa: E731
-        dot = lambda n, c, s: VGroup(Dot([x(n), .4, 0], radius=.17, color=c), T(s, x(n) + (.1 if n == 1 else 0), 1.1, 44, c))  # noqa: E731
-        t.at("twenty times farther", FadeIn(dot(1, SMALL, "1")), FadeIn(dot(20, LARGE, "20")), FadeIn(T("target", x(20), -.4, 40, LARGE)))
-        t.at("goes out to sixty", FadeIn(dot(60, WAY, "60")), FadeIn(T("detour", x(60), -.4, 40, WAY)))
-        t.at("less than two hundred", FadeIn(T("here: 0.18 km/s", 3.4, -1.3, 42, WAY)))
-        t.at("Half a kilometre per second", FadeIn(T("kick: 0.5 km/s", 3.4, -2.1, 42, KICK)))
+        (a, ta), (b, tb) = chain(LOW, 20 * LOW), chain(LOW, 60 * LOW, 20 * LOW)
+        a, b = (sum(abs(x) for x in v) / 1e3 for v in (a, b))
+        assert (round(a, 2), round(b, 2), round(ta / 86400, 1), round(tb / 86400, 1)) == (4.07, 3.96, 1.1, 13.8), (a, b, ta, tb)
+        tab = self._table(["Ratio 20, from 500 km", "Velocity change", "Time"], [["Hohmann", "4.07 km/s", "1.1 days"], ["Three burns, far point 60", "3.96 km/s", "13.8 days"]], align="lrr", size=29, dy=1.0, width=12.6, colors={0: CYAN, 1: AMBER}, at=(-6.3, 2.1))
+        self.show([tab.head])
+        t.at("The Hohmann transfer needs", tab.r[0])
+        t.at("With three burns", tab.r[1])
+        t.at("but nearly fourteen", callout("Saving of 3 %, more than ten times the time", ERR, 28)(12.6).move_to([0, -1.9, 0]))
+        assert round(100 * (1 - b / a)) == 3 and tb / ta > 10
 
     def p_three_5(self, t):
-        self.show([], rt=.1)
-        t.at("Hohmann needs", FadeIn(T("Hohmann", -3.4, 1.3, 50, WAY)), FadeIn(T("4.04 km/s", 2.6, 1.3, 58, WAY)))
-        t.at("The detour needs", FadeIn(T("detour", -3.4, 0, 50, GREEN)), FadeIn(T("3.93 km/s", 2.6, 0, 58, GREEN)))
-        t.at("one hundred metres per second", FadeIn(T("100 m/s cheaper", 0, -1.6, 54, EST)))
+        assert round(GEO / alt(300), 1) == 6.3
+        s = [min(third(speed(alt(300), alt(300)), speed(alt(300), (alt(300) + GEO) / 2), x * i) + third(speed(GEO, (alt(300) + GEO) / 2), CIRC, (1 - x) * i) for x in np.linspace(0, .2, 81)) for i in (6, 60)]
+        far, a, b = 120e6, (alt(300) + 120e6) / 2, (120e6 + GEO) / 2
+        w = [speed(alt(300), a) - speed(alt(300), alt(300)) + third(speed(far, a), speed(far, b), i) + speed(GEO, b) - CIRC for i in (6, 60)]
+        assert w[0] > s[0] and w[1] < s[1], (s, w)
+        self.steps(t, (("", callout("Three burns aren't useful", CYAN, 28, head="Usual orbits around the Earth, same plane")), ("The ratio from a", callout("Ratio only 6.3", OKAY, 28, head="Low orbit to geostationary orbit")), ("The situation is different", callout("Far point can be useful", AMBER, 28, head="Large change of the plane"))), gap=0.7)
 
     def p_three_6(self, t):
-        o = np.array([-2.6, -.2, 0])
-        c = lambda a: VGroup(Circle(1.7, color=WHITE, stroke_width=8).move_to(o), Line(o, o + 1.3 * np.array([np.sin(TAU * a), np.cos(TAU * a), 0]), color=EST, stroke_width=9))  # noqa: E731
-        g = c(0)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("Think about the clock", self.go(g, lambda a: c(2 * a)), FadeIn(T("the price?", 3.2, .2, 60, EST)), rt=3)
+        self.steps(t, (("", callout("Uses the low speed at a distant point", CYAN, 29)), ("For two orbits in", callout("Same plane: only above a ratio of about 12", AMBER, 29)), ("The saving is small", callout("Small saving, much longer transfer", ERR, 29))), self.KEY, 0.7)
 
-    def p_three_7(self, t):
-        self.show([], rt=.1)
-        s = 10.5 / 14.21
-        t.at("a bit more than one day", FadeIn(Rectangle(width=1.148 * s, height=.7, stroke_width=0, fill_color=WAY, fill_opacity=1).move_to([-5.4, 1.2, 0], aligned_edge=LEFT)), FadeIn(T("Hohmann: 1 day", -1.9, 1.2, 44, WAY)))
-        t.at("takes two weeks", FadeIn(Rectangle(width=10.5, height=.7, stroke_width=0, fill_color=GREEN, fill_opacity=1).move_to([-5.4, -.6, 0], aligned_edge=LEFT)), FadeIn(T("detour: 14 days", -3.3, .25, 44, GREEN)))
-        t.at("you pay with time", FadeIn(T("a little fuel for a lot of time", 0, -1.9, 48, RED)))
+    # -- 6 plane --------------------------------------------------------------------------------------------------------------
+    def _tri(self, v1, v2, ang, o, s, names=("before", "after"), tilt=0.0):
+        a = np.array([np.cos(tilt), np.sin(tilt), 0]) * v1 * s + o
+        b = np.array([np.cos(tilt + ang * DEG), np.sin(tilt + ang * DEG), 0]) * v2 * s + o
+        return a, b
 
-    def p_three_8(self, t):
-        g, P = self.graph((0, 30), (.3, .6), (), xname="large / small radius", yname="total kick (first speed = 1)", o=(-5.6, -2.2), w=7.2, h=4.2)
-        g[-2].move_to([-.2, -2.6, 0])
-        m = RR > 2.2
-        self.show([FadeIn(g)], rt=.3)
-        t.at("divided by the small one", FadeIn(self.curve(P, RR[m], HC[m], WAY, 9)), FadeIn(self.curve(P, RR[m][BC[m] < .6], BC[m][BC[m] < .6], GREEN, 7)), FadeIn(T("two kicks", 4.6, 1.9, 38, WAY)), FadeIn(T("three, limit", 4.6, 1.3, 38, GREEN)))
-        t.at("eleven point nine four", FadeIn(DashedLine(P(11.94, .3), P(11.94, .58), color=WHITE, stroke_width=5)), FadeIn(T("below 11.94: two", 4.5, .1, 36, WAY)))
-        t.at("fifteen point five eight", FadeIn(DashedLine(P(15.58, .3), P(15.58, .58), color=WHITE, stroke_width=5)), FadeIn(T("above 15.58:", 4.5, -.8, 40, GREEN)), FadeIn(T("three can win", 4.5, -1.4, 40, GREEN)))
+    def p_plane_1(self, t):
+        o = np.array([-6.0, -1.7, 0])
+        a, b = self._tri(1, 1, 32, o, 5.4)
+        led = self.ledger(self.TX, callout("Same length", CYAN, 28, head="Before and after"), callout("Two equal sides", AMBER, 28, head="Triangle"), callout("Angle of the plane change", OKAY, 28, head="Between the vectors"), gap=0.6)
+        self.show([arrow2(o, a, CYAN, 6), label("before", CYAN, 25).move_to((o + a) / 2 + DOWN * .35), arrow2(o, b, OKAY, 6), label("after", OKAY, 25).move_to((o + b) / 2 + np.array([-.3, .4, 0])), led[0]])
+        t.at("Both vectors and", arrow2(a, b, AMBER, 6), MathTex(r"\Delta\mathbf v", color=AMBER, font_size=44).move_to((a + b) / 2 + np.array([.5, .15, 0])), led[1])
+        t.at("The angle between them", self._ell(o[:2], 1.5, 1.5, OKAY, 4, 0, 32), MathTex(r"\Delta i", color=OKAY, font_size=40).move_to(o + np.array([2.0, .55, 0])), led[2])
 
-    def p_three_9(self, t):
-        self.show([], rt=.1)
-        t.at("below this limit", FadeIn(T("most trips: ratio below 11.94", 0, 1.3, 52)))
-        t.at("television satellites", FadeIn(T("television satellites: 6 to 7", 0, 0, 52, LARGE)))
-        t.at("two kicks are the best", FadeIn(T("two kicks are best", 0, -1.5, 60, WAY)))
+    def p_plane_2(self, t):
+        self.steps(t, (("", eq(r"\Delta v = 2\,v\,\sin\frac{\Delta i}{2}", size=66, color=AMBER, cap="Circular orbit, same speed")), ("For an angle of", callout("Velocity change equals the orbital speed", ERR, 28, head="60°")), ("Even small changes are", callout("Expensive in a low orbit", CYAN, 28, head="Small changes"))), gap=0.7)
 
-    # ============================================================ 6 - turn
-    def space(self, i, R=1.55, r=1.65, color=LARGE, o=(-3.3, -.2)):
-        """The Earth with the equator plane and a circular orbit of r Earth radii with the inclination i. The nodes lie left and right."""
-        v = View(-90, 18).at(pic(o), R)
-        c = InSpace(Conic.radii(r * 6378.137, r * 6378.137 + 1e-6), i, 0)
-        return v, c, self.space_path(v, c.curve(), color, 8)
+    def p_plane_3(self, t):
+        v = speed(WORK, WORK)
+        a, b = third(v, v, 1), third(v, v, .1)
+        assert round(a) == 132 and round(b) == 13 and round(a / 33) == 4
+        tab = self._table(["Orbit at 560 km", "Velocity change"], [["Altitude +60 km", "33 m/s"], ["Inclination 1°", "132 m/s"], ["Inclination 0.1°", "13 m/s"]], align="lr", size=30, dy=1.0, width=11.6, colors={0: OKAY, 1: ERR, 2: AMBER}, at=(-5.8, 2.2))
+        self.show([tab.head])
+        t.at("one degree of inclination", tab.r[1])
+        t.at("This is four times", tab.r[0])
+        t.at("An error of only", tab.r[2])
 
-    def globe3(self, o=(-3.3, -.2), R=1.55):
-        return self.globe(o, R, View(-90, 18))
+    def p_plane_4(self, t):
+        a, b = (third(speed(r, HALF), speed(r, HALF), 6) for r in (PERI, GEO))
+        assert round(a) == 1067 and round(b) == 168
+        s = 3.6 / GEO
+        o = np.array([-2.1, -.35])
+        led = self.ledger(self.TXT, callout("1067 m/s", ERR, 28, head="Lowest point, 10.2 km/s"), callout("168 m/s", OKAY, 28, head="Highest point, 1.6 km/s"), callout("Change of 6°", CYAN, 28, head="Transfer orbit"), gap=0.6)
+        assert round(speed(PERI, HALF) / 1e3, 1) == 10.2 and round(APO / 1e3, 1) == 1.6
+        self.show([self._earth(o, RE * s), self._ell(o, PERI * s, GEO * s, CYAN, 5), led[2]])
+        t.at("costs more than one", Dot([o[0] + PERI * s, o[1], 0], .13, color=ERR), led[0])
+        t.at("but only one hundred", Dot([o[0] - GEO * s, o[1], 0], .13, color=OKAY), led[1])
 
-    def p_turn_1(self, t):
-        v, c, p = self.space(0, color=GREY_B)
-        q = self.space(28)[2]
-        self.show([FadeIn(self.globe3()), FadeIn(q)], rt=.4)
-        t.at("Its orbit is tilted", FadeIn(T("tilted", 3.5, 1.4, 56, LARGE)))
-        t.at("the orbit and the equator", FadeIn(p), FadeIn(T("the equator plane", 3.5, .3, 44, GREY_B)))
-        t.at("turn the whole plane", FadeIn(T("how do we turn it?", 3.5, -1.2, 48, EST)))
+    def p_plane_5(self, t):
+        o = np.array([-3.4, -.35, 0])
+        led = self.ledger(self.TXT, callout("Same point before and after", CYAN, 28, head="Position"), callout("Must lie on both orbits", AMBER, 28, head="Point of the burn"), callout("At a node", OKAY, 28, head="Only inclination"), gap=0.6)
 
-    def p_turn_2(self, t):
-        o = np.array([-3.6, -1.0, 0])
-        A = lambda d, c: arrow2(o, o + 3.4 * np.array([np.cos(d * D), np.sin(d * D), 0]), c, sw=14, tip=.4)  # noqa: E731
-        g = A(5, WAY)
-        self.show([FadeIn(sat(o, 2.4)), FadeIn(A(5, GREEN))], rt=.4)
-        t.at("turn this arrow", FadeIn(g), self.go(g, lambda a: A(5 + 35 * smooth(a), WAY)), rt=1.6)
-        t.at("Its length can stay", FadeIn(T("same length", 3.5, .8, 50)))
-        t.at("Only its direction", FadeIn(T("new direction", 3.5, -.2, 50, WAY)))
+        def ring(i, c):
+            n = np.linspace(0, 2 * np.pi, 161)
+            x = np.array([np.cos(n), np.sin(n) * np.cos(i * DEG), np.sin(n) * np.sin(i * DEG)]) * 2.35
+            z = np.array([x[0], .32 * x[1] + .95 * x[2]])
+            return VMobject(color=c, stroke_width=4).set_points_as_corners([o + np.array([p, q, 0]) for p, q in z.T])
+        self.show([self._earth(o[:2], .8), ring(0, FAINT), label("equator", DIM, 22).move_to(o + np.array([0, -1.15, 0])), ring(25, CYAN), ring(45, OKAY), led[0]])
+        t.at("so this point must", led[1])
+        t.at("the old and the", Dot(o + RIGHT * 2.35, .14, color=AMBER), Dot(o + LEFT * 2.35, .14, color=AMBER), label("node", AMBER, 24).move_to(o + np.array([2.95, 0, 0])), led[2])
 
-    def p_turn_3(self, t):
-        g = self.tri((-6.0, -1.4), 1, 1, 32, 5.2, GREEN, WAY)
-        self.show([FadeIn(g[0]), FadeIn(g[1])], rt=.4)
-        t.at("the angle of the turn", FadeIn(Arc(1.7, 0, 32 * D, color=WHITE, stroke_width=6).shift([-6.0, -1.4, 0])), FadeIn(tex(r"\Delta i", size=56).move_to([-3.6, -.7, 0])))
-        t.at("is the third side", FadeIn(g[2]), FadeIn(tex(r"\Delta v", size=72, color=KICK).move_to([-.35, .1, 0])))
-        t.at("two times v", FadeIn(tex(r"\Delta v = 2\, v \sin\frac{\Delta i}{2}", size=76, color=KICK).move_to([3.9, .3, 0])))
+    def p_plane_6(self, t):
+        self.steps(t, (("", label("Ways to avoid the burn", CYAN, 28, weight="BOLD")), ("The launcher can deliver", callout("Direct delivery into the correct plane", OKAY, 28, head="Launcher")), ("The satellite waits at", callout("Different altitude, flattening of the Earth rotates the orbit", AMBER, 28, head="Ascending node (module 4)"))), gap=0.7)
 
-    def p_turn_4(self, t):
-        self.show([FadeIn(T("a low orbit", 0, 2.35, 38, GREY_A))], rt=.3)
-        t.at("seven point seven", FadeIn(T("7.7 km/s", 0, 1.6, 60, GREEN)))
-        t.at("by one degree", FadeIn(T("turn by 1°", 0, .3, 72, WAY)))
-        t.at("What does that cost", FadeIn(T("cost?", 0, -1.4, 72, EST)))
+    def p_plane_7(self, t):
+        self.steps(t, (("", callout("Rotation of the velocity vector", CYAN, 29)), ("Its cost is proportional", callout("Cost proportional to the speed and to small angles", AMBER, 29)), ("Change the plane at", callout("Slowest point, natural drift, no large changes low", OKAY, 29))), self.KEY, 0.7)
 
-    def p_turn_5(self, t):
-        self.show([], rt=.1)
-        t.at("One hundred and thirty four", FadeIn(T("134 m/s", 0, 1.3, 96, KICK)))
-        t.at("one single degree", FadeIn(T("for 1°", 0, .1, 54, WAY)))
-        t.at("as fast as before", FadeIn(T("not faster, not higher", 0, -1.5, 50, GREY_A)))
+    # -- 7 combined -----------------------------------------------------------------------------------------------------------
+    def p_comb_1(self, t):
+        self.steps(t, (("", callout("New altitude and new plane", CYAN, 28, head="Mission")), ("the satellite must be", bullet("Accelerate to the circular speed", size=28)), ("and its velocity must", bullet("Rotate the velocity", size=28)), ("Both can be done", callout("Always less than two separate burns", OKAY, 28, head="One combined burn"))), gap=0.6)
 
-    def p_turn_6(self, t):
-        g = self.tri((-5.4, -2.0), 1, 1, 60, 4.1, GREEN, WAY)
-        self.show([FadeIn(g[0]), FadeIn(g[1])], rt=.4)
-        t.at("three equal sides", FadeIn(g[2]), FadeIn(T("60°", -4.0, -1.3, 44)))
-        t.at("as large as the whole speed", FadeIn(tex(r"\Delta v = v", size=110, color=KICK).move_to([3.4, .9, 0])))
-        t.at("pay once more", FadeIn(T("the whole speed again", 3.4, -.8, 40, RED)))
+    def p_comb_2(self, t):
+        o = np.array([-6.2, -1.6, 0])
+        a, b = self._tri(APO / CIRC, 1, 22, o, 5.9)
+        led = self.ledger(self.TX, callout("Different lengths", CYAN, 28, head="Present and required"), callout("Law of cosines", AMBER, 28, head="Third side"), callout("Shorter than any detour", OKAY, 28, head="Combined burn"), gap=0.6)
+        self.show([arrow2(o, a, CYAN, 6), label("present", CYAN, 25).move_to((o + a) / 2 + DOWN * .35), arrow2(o, b, OKAY, 6), label("required", OKAY, 25).move_to((o + b) / 2 + np.array([-.4, .45, 0])), led[0]])
+        t.at("The law of cosines", arrow2(a, b, AMBER, 6), MathTex(r"\Delta\mathbf v", color=AMBER, font_size=44).move_to((a + b) / 2 + np.array([.45, -.2, 0])), led[1])
+        t.at("This side is shorter", eq(r"\Delta v^2 = v_1^2 + v_2^2 - 2\,v_1 v_2\cos\Delta i", size=40, color=AMBER)(7.5).move_to([-6.2, -2.65, 0], aligned_edge=LEFT), led[2])
 
-    def p_turn_7(self, t):
-        self.show([], rt=.1)
-        t.at("The speed is in it", FadeIn(tex(r"\Delta v = 2\, v \sin\frac{\Delta i}{2}", size=84).move_to([0, 1.7, 0])))
-        a, b = self.tri((-6.0, -1.7), C1, C1, 10, .62, SMALL, SMALL), self.tri((1.0, -1.7), C2, C2, 10, .62, LARGE, LARGE)
-        t.at("On our small circle", FadeIn(a), FadeIn(T("10°, small circle", -3.8, -2.4, 38, SMALL)))
-        t.at("one point three two", FadeIn(T("1.32", -.5, -1.2, 46, KICK)))
-        t.at("On the large circle", FadeIn(b), FadeIn(T("10°, large circle", 2.6, -2.4, 38, LARGE)))
-        t.at("zero point seven six", FadeIn(T("0.76", 4.5, -1.3, 46, KICK)))
+    def p_comb_3(self, t):
+        c, p = CIRC - APO, third(APO, APO, 6)
+        assert [round(x) for x in (c, p, c + p, BOTH)] == [1472, 168, 1640, 1490], (c, p, BOTH)
+        tab = self._table(["Highest point, inclination 6°", "Velocity change"], [["Circular orbit", "1472 m/s"], ["Plane change", "168 m/s"], ["Sum of two burns", "1640 m/s"], ["One combined burn", "1490 m/s"]], align="lr", size=30, dy=.95, width=12.4, colors={0: CYAN, 1: AMBER, 2: ERR, 3: OKAY}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("Making the orbit circular", tab.r[0])
+        t.at("and the separate plane", tab.r[1], tab.r[2])
+        t.at("The combined burn requires", tab.r[3])
 
-    def p_turn_8(self, t):
-        P = [np.array([-5.6, -2.0, 0])] + [np.array([-4.8 - .8 * np.cos(q), 1.0 + .8 * np.sin(q), 0]) for q in np.linspace(0, PI, 24)] + [np.array([-4.0, -2.0, 0])]
-        self.show([FadeIn(VMobject(color=GREY_D, stroke_width=52).set_points_as_corners(P))], rt=.3)
-        t.at("It's like a car", FadeIn(self.car(0, 0).rotate(PI / 2).move_to([-5.6, -.4, 0])))
-        t.at("brake first", FadeIn(T("a car: brake, then turn", 1.8, 1.2, 46)))
-        t.at("go far out", FadeIn(T("in orbit: go far out,", 1.8, -.5, 46, LARGE)))
-        t.at("slow for free", FadeIn(T("slow for free", 1.8, -1.2, 46, GREEN)))
+    def p_comb_4(self, t):
+        a, b = fuel(CIRC - APO + third(APO, APO, 6), 320, 1800), fuel(BOTH, 320, 1800)
+        x = 320 * G0 * np.log(1 + (a - b) / 1800)
+        assert round(BOTH - CIRC + APO) == 18 and round(a - b) == 141 and round(x) == 237, (a, b, x)
+        self.steps(t, (("", callout("Only 18 m/s in addition", OKAY, 28, head="Cost of the plane change")), ("the combined burn saves", callout("141 kg for a dry mass of 1800 kg", AMBER, 28, head="Saved propellant")), ("the same propellant gives", callout("237 m/s for station keeping", CYAN, 28, head="In the geostationary orbit"))), gap=0.7)
 
-    def p_turn_9(self, t):
-        v, c, p = self.space(0, color=SMALL)
-        q = self.space(28)[2]
-        self.show([FadeIn(self.globe3()), FadeIn(q), FadeIn(p)], rt=.4)
-        t.at("through the point of the kick", FadeIn(T("the new orbit goes", 3.6, 1.5, 42)), FadeIn(T("through this point", 3.6, .9, 42)))
-        t.at("that lie in both planes", FadeIn(T("in both planes?", 3.6, -.7, 52, EST)))
+    def p_comb_5(self, t):
+        self.steps(t, (("", label("Plane change in the first burn", CYAN, 28, weight="BOLD")), ("The optimum places about", callout("5 to 10 % of the angle in the first burn", AMBER, 28, head="Optimum")), ("In the examples of", callout("5 to 62 m/s", OKAY, 28, head="Saving in the examples of Vallado")), ("For large angles", callout("Transfer with a far point can be cheaper", CYAN, 28, head="Large angles"))), gap=0.36)
 
-    def p_turn_10(self, t):
-        v, c, p = self.space(0, color=SMALL)
-        q = self.space(28)[2]
-        a, b = (v.p(s * 1.65 * c.N) for s in (-1, 1))
-        self.show([FadeIn(self.globe3()), FadeIn(q), FadeIn(p)], rt=.4)
-        t.at("along a line", FadeIn(DashedLine(a + (a - b) * .1, b + (b - a) * .1, color=EST, stroke_width=7)))
-        t.at("only two points", FadeIn(Dot(a, radius=.18, color=KICK)), FadeIn(Dot(b, radius=.18, color=KICK)), FadeIn(T("only 2 points", 3.9, .8, 50, KICK)))
-        t.at("The nodes", FadeIn(T("the nodes", 3.9, -.4, 56, KICK)))
+    def p_comb_6(self, t):
+        self.steps(t, (("", eq(r"\Delta\mathbf v = \mathbf v_{\mathrm{required}} - \mathbf v_{\mathrm{present}}", size=58, color=AMBER, cap="Burn as a vector")), ("First determine the velocity", bullet("1  Required velocity at the same position", size=28)), ("Then subtract the present", bullet("2  Subtract the present velocity", size=28)), ("This rule is valid", callout("Valid for every manoeuvre", OKAY, 28))), gap=0.6)
 
-    def p_turn_11(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("turning is expensive", "turning is expensive", RED), ("where you're slow", "do it where you're slow", LARGE), ("at a node", "do it at a node", KICK)], 0, 1.2, 1.4, 58)
+    def p_comb_7(self, t):
+        d = CIRC * np.array([np.cos(6 * DEG), np.sin(6 * DEG)]) - np.array([APO, 0])
+        assert round(np.degrees(np.arctan2(d[1], d[0]))) == 12
+        self.steps(t, (("", callout("12° away from the velocity", AMBER, 28, head="Direction of the thrust in the example")), ("The satellite must turn", bullet("Turn the engine before the burn", size=28)), ("and the coordinate system", bullet("Agree the coordinate system with the attitude control", size=28)), ("A wrong sign or", callout("Wrong sign or frame: loss of the mission", ERR, 28))), gap=0.6)
 
-    # ============================================================ 7 - both
-    TK = 1.05                                                                              # units per km/s in the triangle at the top
+    def p_comb_8(self, t):
+        self.steps(t, (("", callout("Combine plane and speed whenever possible", CYAN, 29)), ("The velocity change is", callout("Required minus present velocity vector", AMBER, 29)), ("Its magnitude determines", callout("Magnitude: propellant. Direction: attitude", OKAY, 29))), self.KEY, 0.7)
 
-    def top3(self, o=(-6.0, -1.7)):
-        """Arrive with 3.08, leave with 4.36 km/s, 10 degrees apart. The angle is drawn three times larger."""
-        o = pic(o)
-        d = lambda v, x: o + self.TK * v * np.array([np.cos(x * D), np.sin(x * D), 0])  # noqa: E731
-        return o, d(VA, 0), d(C2, 0), d(C2, 30), d(VA, 30)
-
-    def p_both_1(self, t):
-        on = self.on()
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 8, 0, PI))], rt=.4)
-        t.at("turn by ten degrees", FadeIn(T("up, and turn by 10°", 3.6, 1.5, 46)))
-        t.at("at the top", FadeIn(Dot(on.at(PI), radius=.18, color=KICK)), FadeIn(T("turn at the top", 3.6, .3, 46, WAY)))
-        t.at("needs a kick there anyway", FadeIn(T("a kick is there anyway", 3.6, -.9, 38, KICK)))
-
-    def p_both_2(self, t):
-        o, a, c, n, _ = self.top3()
-        self.show([FadeIn(arrow2(o, a, SMALL, sw=12, tip=.32)), FadeIn(arrow2(o, n, WAY, sw=12, tip=.32)), FadeIn(T("arrive", -4.5, -2.15, 38, SMALL)), FadeIn(T("needed", -4.4, .1, 38, WAY)), FadeIn(T("(angle drawn larger)", -4.3, -2.8, 30, GREY_B))], rt=.4)
-        t.at("one kick for the speed", FadeIn(arrow2(a, c, KICK, sw=13, tip=.3)), FadeIn(T("speed: 1.28", 4.0, 1.4, 46, KICK)))
-        t.at("one kick for the turn", FadeIn(arrow2(c, n, KICK, sw=13, tip=.3)), FadeIn(T("turn: 0.76", 4.0, .5, 46, KICK)))
-        t.at("two point zero four", FadeIn(T("sum: 2.04 km/s", 4.0, -.6, 48, RED)))
-        t.at("Can you do better", FadeIn(T("better?", 4.0, -1.8, 52, EST)))
-
-    def p_both_3(self, t):
-        self.show([FadeIn(Rectangle(width=6.4, height=4.0, color=WHITE, fill_color="#2f6b3a", fill_opacity=1, stroke_width=6).move_to([-2.6, -.4, 0]))], rt=.4)
-        a, b, c = np.array([-5.8, -2.4, 0]), np.array([.6, -2.4, 0]), np.array([.6, 1.6, 0])
-        t.at("walk along one side", FadeIn(arrow2(a, b, RED, sw=14, tip=.4)))
-        t.at("along the other", FadeIn(arrow2(b, c, RED, sw=14, tip=.4)))
-        t.at("straight across the grass", FadeIn(arrow2(a, c, EST, sw=14, tip=.4)), FadeIn(T("straight across", 4.1, .3, 50, EST)))
-
-    def p_both_4(self, t):
-        o, a, c, n, _ = self.top3()
-        self.show([FadeIn(T("(angle drawn larger)", -4.3, -2.8, 30, GREY_B))], rt=.1)
-        t.at("we arrive with", FadeIn(arrow2(o, a, SMALL, sw=12, tip=.32)), FadeIn(tex("v_1", size=60, color=SMALL).move_to([-4.4, -2.15, 0])))
-        t.at("the arrow that we want", FadeIn(arrow2(o, n, WAY, sw=12, tip=.32)), FadeIn(tex("v_2", size=60, color=WAY).move_to([-4.3, .05, 0])))
-        t.at("from one tip to the other", FadeIn(arrow2(a, n, KICK, sw=14, tip=.34)), FadeIn(tex(r"\Delta v", size=66, color=KICK).move_to([-1.4, -.6, 0])))
-        t.at("the law of cosines", FadeIn(tex(r"\Delta v^2 = v_1^2 + v_2^2", size=70).move_to([3.5, .9, 0])), FadeIn(tex(r"-\,2\, v_1 v_2 \cos\Delta i", size=70).move_to([3.9, -.1, 0])))
-
-    def p_both_5(self, t):
-        self.show([], rt=.1)
-        t.at("One kick", FadeIn(self.bar(-3.2, -2.0, 1.6 * BOTH, GREEN, "one kick", None, 2.0, 44)))
-        t.at("one point four three", FadeIn(T("1.43", -3.2, -1.65 + 1.6 * BOTH, 52, GREEN)))
-        t.at("Instead of two point zero four", FadeIn(self.bar(.6, -2.0, 1.6 * (D2 + T2), RED, "two kicks", "2.04", 2.0, 44)))
-        t.at("one third less", FadeIn(T("same orbit,", 4.6, .4, 46)), FadeIn(T("a third less", 4.6, -.3, 46, GREEN)))
-
-    def p_both_6(self, t):
-        self.show([FadeIn(Rectangle(width=10, height=1.0, color=GREY_B, stroke_width=5).move_to([0, .6, 0])), FadeIn(T("the turn", 0, 1.6, 44))], rt=.4)
-        t.at("into the first kick", FadeIn(Rectangle(width=.75, height=1.0, stroke_width=0, fill_color=SMALL, fill_opacity=1).move_to([-5, .6, 0], aligned_edge=LEFT)), FadeIn(T("first kick", -4.4, -.4, 42, SMALL)))
-        t.at("five to ten per cent", FadeIn(T("5 to 10 %", -4.4, -1.1, 46, SMALL)))
-        t.at("The large part belongs", FadeIn(Rectangle(width=9.25, height=1.0, stroke_width=0, fill_color=WAY, fill_opacity=.9).move_to([5, .6, 0], aligned_edge=RIGHT)), FadeIn(T("at the top: nearly all", 2.0, -.7, 46, WAY)))
-
-    def p_both_7(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("never pay for two kicks", "never two kicks at the same place", RED), ("Put them into one", "one kick, straight across", GREEN)], 0, .7, 1.6, 54)
-
-    # ============================================================ 8 - arrow
-    def p_arrow_1(self, t):
-        self.show([], rt=.1)
-        t.at("One point seven", FadeIn(T("1.70", -4.6, 1.0, 64, KICK)))
-        t.at("one point two eight", FadeIn(T("1.28", -2.2, 1.0, 64, KICK)))
-        t.at("to buy the engine", FadeIn(T("enough to buy the engine", -3.0, -.4, 42, GREY_A)))
-        o = np.array([2.6, -.2, 0])
-        t.at("know the direction", FadeIn(sat(o, 2.4)), FadeIn(arrow2(o, o + [2.4, 1.3, 0], KICK, sw=14, tip=.4)), FadeIn(T("which way?", 3.9, -1.6, 46, EST)))
-
-    def p_arrow_2(self, t):
-        on = self.on()
-        self.show([FadeIn(self.sky()), FadeIn(on.path(WAY, 6))], rt=.4)
-        t.at("along the velocity", FadeIn(self.vel(on, 0, VP, WAY)), FadeIn(self.vel(on, PI, VA + 1, WAY)))
-        t.at("make it one long", FadeIn(tex(r"\hat{\mathbf v} = \frac{\mathbf v}{\lvert\mathbf v\rvert}", size=92).move_to([3.5, 1.1, 0])))
-        t.at("the size of the kick", FadeIn(tex(r"\Delta\mathbf v = \Delta v\;\hat{\mathbf v}", size=92, color=KICK).move_to([3.5, -.8, 0])))
-
-    def mid(self, k=.3, o=(-4.9, -1.4), s=3.6 / R2):
-        """The point in the middle of the climb: (orbit, point, need, have) with tips on the screen."""
-        on = self.on(o=o, k=s)
-        p = on.at(NU)
-        return on, p, p + k * on.vec(NEED), p + k * on.vec(HAVE)
-
-    def mid_pic(self, need=True):
-        on, p, n, h = self.mid()
-        o = on.o
-        return on, p, n, h, VGroup(self.ball(tuple(o[:2]), on.k), self.circ(R1, SMALL, 5, o=tuple(o[:2]), k=on.k), on.path(WAY, 6, 0, PI), Dot(p, radius=.13, color=WHITE))
-
-    def p_arrow_3(self, t):
-        on, p, n, h, g = self.mid_pic()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("in the middle of the climb", FadeIn(arrow2(p, h, WAY, sw=12, tip=.34)))
-        t.at("on a circle", FadeIn(self.circ(RM, GREEN, 6, True, o=tuple(on.o[:2]), k=on.k)))
-        t.at("The speed that we need", FadeIn(T("need − have?", 3.7, .6, 54, EST)))
-
-    def p_arrow_4(self, t):
-        on, p, n, h, g = self.mid_pic()
-        self.show([FadeIn(g), FadeIn(self.circ(RM, GREEN, 5, True, o=tuple(on.o[:2]), k=on.k))], rt=.4)
-        x = 3.0
-        t.at("seven point seven seven", FadeIn(arrow2(p, h, WAY, sw=12, tip=.34)), FadeIn(T("have: 7.77", x, 1.6, 46, WAY)))
-        t.at("six point six seven", FadeIn(T("need: 6.67", x, .8, 46, GREEN)))
-        t.at("only one point one", FadeIn(T("only 1.1?", x, -.2, 50, RED)))
-        t.at("by twenty two degrees", FadeIn(arrow2(p, n, GREEN, sw=12, tip=.34)), FadeIn(T("22° apart!", x, -1.4, 50, EST)))
-
-    def p_arrow_5(self, t):
-        self.show([], rt=.1)
-        t.at("What do I want", FadeIn(self.block("want", (-4.2, 1.2), GREEN, 3.0, 1.3, 52)))
-        t.at("What do I have", FadeIn(self.block("have", (0, 1.2), WAY, 3.0, 1.3, 52)), FadeIn(T("−", -2.1, 1.2, 60)))
-        t.at("what I want, minus", FadeIn(T("=", 2.1, 1.2, 60)), FadeIn(self.block("kick", (4.2, 1.2), KICK, 3.0, 1.3, 52)))
-        t.at("between the two arrows", FadeIn(tex(r"\Delta\mathbf v = \mathbf v_{\text{want}} - \mathbf v_{\text{have}}", size=96).move_to([0, -.9, 0])))
-
-    def p_arrow_6(self, t):
-        on, p, n, h, g = self.mid_pic()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("A circle through this point", FadeIn(self.circ(RM, GREEN, 6, True, o=tuple(on.o[:2]), k=on.k)))
-        t.at("Its speed follows", FadeIn(tex(r"\text{size: } \sqrt{\mu / r}", size=70, color=GREEN).move_to([3.7, 1.4, 0])))
-        t.at("at a right angle", FadeIn(DashedLine(on.o, p, color=GREY_B, stroke_width=6)), FadeIn(arrow2(p, n, GREEN, sw=13, tip=.36)), FadeIn(T("at a right angle to r", 3.7, .3, 42)))
-        t.at("a task for you", FadeIn(T("how? your task", 3.7, -1.2, 50, EST)))
-
-    def p_arrow_7(self, t):
-        on, p, n, h, g = self.mid_pic()
-        self.show([FadeIn(g), FadeIn(arrow2(p, n, GREEN, sw=11, tip=.32)), FadeIn(arrow2(p, h, WAY, sw=11, tip=.32))], rt=.4)
-        t.at("two point nine five", FadeIn(arrow2(h, n, KICK, sw=14, tip=.34)), FadeIn(T("2.95 km/s", 3.7, 1.4, 58, KICK)))
-        t.at("what we thought", FadeIn(T("not 1.1", 3.7, .4, 46, RED)))
-        t.at("stop the climb", FadeIn(T("it also stops the climb", 3.7, -.9, 38)))
-
-    def p_arrow_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("subtract arrows", "subtract arrows, not numbers", KICK), ("only right when", "numbers: only in the same direction", GREY_A)], 0, .7, 1.6, 54)
-
-    # ============================================================ 9 - budget
+    # -- 8 budget -------------------------------------------------------------------------------------------------------------
     def p_budget_1(self, t):
-        self.show([FadeIn(self.tank((-4.4, -.2), 1.4, .9))], rt=.4)
-        t.at("the engineers write a list", FadeIn(self.block(" ", (2.4, -.2), GREY_B, 6.6, 4.0, 40)), FadeIn(T("the life of a satellite", 2.4, 1.3, 42)))
-        t.at("Every manoeuvre is on it", *[FadeIn(T(s, 2.4, .4 - .7 * j, 42, c)) for j, (s, c) in enumerate((("reach the orbit", KICK), ("keep the orbit", KICK), ("...", GREY_A)))])
-        t.at("the delta v budget", FadeIn(T("delta v budget", -4.4, 2.2, 44, EST)))
+        self.steps(t, (("", callout("All velocity changes of a mission in one table", CYAN, 28, head="Budget")), ("It starts with the", callout("Separation from the launcher to disposal", OKAY, 28, head="Period")), ("For each manoeuvre", callout("Nominal value, assumption, margin", AMBER, 28, head="Entries"))), gap=0.7)
 
     def p_budget_2(self, t):
-        self.show([], rt=.1)
-        t.at("One point seven for", FadeIn(T("kick 1", -3.0, 1.5, 50)), FadeIn(T("1.70 km/s", 2.4, 1.5, 54, KICK)))
-        t.at("one point two eight", FadeIn(T("kick 2", -3.0, .5, 50)), FadeIn(T("1.28 km/s", 2.4, .5, 54, KICK)))
-        t.at("looks completely harmless", FadeIn(T("a mistake that looks harmless", 0, -1.4, 56, RED)))
+        v = speed(WORK, WORK)
+        near = sum(chain(alt(555), WORK)[0]) + third(v, v, .1)
+        down = v - speed(WORK, (WORK + PERI) / 2)
+        assert round(near) == 16 and round(down) == 87 and sum(x for _, x in ITEMS) == 186, (near, down)
+        tab = self._table(["Earth observation satellite", "m/s"], [*[[a, str(b)] for a, b in ITEMS], ["Sum", "186"]], align="lr", size=28, dy=.68, width=11.0, colors={0: CYAN, 1: CYAN, 2: AMBER, 3: AMBER, 4: ERR, 5: OKAY}, at=(-5.5, 2.35))
+        self.show([tab.head])
+        t.at("The correction of the", tab.r[0])
+        t.at("and raising the orbit", tab.r[1])
+        t.at("We assume forty-five", tab.r[2])
+        t.at("and five for collision", tab.r[3])
+        t.at("Lowering the orbit at", tab.r[4])
+        t.at("The sum is", tab.r[5])
 
     def p_budget_3(self, t):
-        self.show([], rt=.1)
-        t.at("with the full mass at the start", FadeIn(self.block("kick 1", (-4.6, 1.2), KICK, 2.8, 1.2, 46)), FadeIn(self.tank((-1.8, 1.2), .7, 1)), FadeIn(T("full", -.4, 1.2, 44)))
-        t.at("again with the full mass", FadeIn(self.block("kick 2", (-4.6, -1.2), KICK, 2.8, 1.2, 46)), FadeIn(self.tank((-1.8, -1.2), .7, 1)), FadeIn(T("full", -.4, -1.2, 44)))
-        t.at("add up the two", FadeIn(T("+", -4.6, 0, 60)))
-        t.at("What's wrong with that", FadeIn(T("what's wrong?", 3.6, 0, 60, RED)))
+        self.steps(t, (("", callout("87 m/s, perigee at 250 km", ERR, 28, head="Largest entry: disposal")), ("This propellant must be", callout("Reserved until the end of the mission", AMBER, 28, head="Propellant")), ("An operator who uses", callout("Longer mission: disposal isn't possible any more", CYAN, 28))), gap=0.7)
 
     def p_budget_4(self, t):
-        self.show([FadeIn(self.block("kick 1", (-4.6, 1.2), KICK, 2.8, 1.2, 46)), FadeIn(self.tank((-1.8, 1.2), .7, 1)), FadeIn(self.block("kick 2", (-4.6, -1.2), KICK, 2.8, 1.2, 46))], rt=.4)
-        t.at("is no longer full", FadeIn(self.tank((-1.8, -1.2), .7, .31)))
-        t.at("it's much lighter", FadeIn(T("much lighter", 3.0, .4, 54, GREEN)))
-        t.at("costs less than you think", FadeIn(T("so it needs less", 3.0, -.8, 50)))
+        a, b = (fuel(186 * 1.1, x, 180) for x in (220, 1500))
+        assert round(186 * 1.1) == 205 and round(a, 1) == 17.9 and round(b, 1) == 2.5 and round(181 * 186 * 1.1 / .015 / 86400) in (28, 29)
+        tab = self._table(["205 m/s, dry mass 180 kg", "Propellant", "Operation"], [["Chemical, 220 s, 10 N", "17.9 kg", "1 hour"], ["Electric, 1500 s, 15 mN", "2.5 kg", "28 days"]], align="lrr", size=29, dy=1.0, width=12.6, colors={0: CYAN, 1: OKAY}, at=(-6.3, 1.3))
+        assert round(189 * 204.6 / 10 / 3600, 1) == 1.1
+        self.show([callout("186 m/s + 10 % = 205 m/s", AMBER, 28)(12.6).move_to([0, 2.0, 0])])
+        t.at("For a dry mass", tab.head)
+        t.at("this requires about eighteen", tab.r[0])
+        t.at("The electric thruster needs", tab.r[1])
 
     def p_budget_5(self, t):
-        self.show([], rt=.1)
-        t.at("one point seven eight", FadeIn(self.block("× 1.78", (-4.4, 1.2), KICK, 3.0, 1.3, 52)))
-        t.at("one point five four", FadeIn(self.block("× 1.54", (-.9, 1.2), KICK, 3.0, 1.3, 52)))
-        t.at("two point seven five", FadeIn(T("=", 1.3, 1.2, 60)), FadeIn(self.block("× 2.75", (3.6, 1.2), GREEN, 3.2, 1.3, 56)))
-        t.at("the sum of the two kicks", FadeIn(T("1.70 + 1.28 ≈ 2.97 km/s: also × 2.75", 0, -.5, 46)))
-        t.at("into fuel once", FadeIn(T("first add, then change into fuel", 0, -1.8, 50, EST)))
+        v = speed(WORK, WORK)
+        down = v - speed(WORK, (WORK + PERI) / 2)
+        low = 2 / (2 / WORK - (v - .99 * down) ** 2 / MU) - WORK
+        assert round((low - PERI) / 1e3) == 3 and round(down * np.sin(DEG), 1) == 1.5 and down * (1 - np.cos(DEG)) < .02
+        tab = self._table(["Error of the disposal burn", "Effect"], [["1 % too small", "perigee 3 km too high"], ["Direction wrong by 1°", "1.5 m/s sideways"]], align="ll", size=30, dy=1.0, width=12.4, colors={0: AMBER, 1: CYAN}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("If the disposal burn", tab.r[0])
+        t.at("If its direction is", tab.r[1])
+        t.at("quantifies such errors", callout("Monte Carlo analysis", OKAY, 28, head="Lecture 8.5")(12.4).move_to([0, -1.9, 0]))
 
     def p_budget_6(self, t):
-        w = 10.5
-        f = 1 / (Q1 * Q2)
-        self.show([FadeIn(Rectangle(width=w, height=1.4, color=WHITE, stroke_width=6).move_to([0, .3, 0]))], rt=.3)
-        t.at("two point seven five tonnes", FadeIn(T("2.75 t at the start", 0, 1.7, 48)))
-        t.at("one tonne arrives", FadeIn(Rectangle(width=w * f, height=1.4, stroke_width=0, fill_color=GREEN, fill_opacity=.85).move_to([w / 2, .3, 0], aligned_edge=RIGHT)), FadeIn(T("1 t arrives", 3.4, -1.0, 44, GREEN)))
-        t.at("The rest is fuel", FadeIn(Rectangle(width=w * (1 - f), height=1.4, stroke_width=0, fill_color=KICK, fill_opacity=.85).move_to([-w / 2, .3, 0], aligned_edge=LEFT)), FadeIn(T("fuel", -1.9, -1.0, 44, KICK)))
+        self.steps(t, (("", label("Easily forgotten", ERR, 28, weight="BOLD")), ("The attitude control needs", bullet("Attitude control with thrusters", size=28)), ("A small amount remains", bullet("Residuals in the tank and in the pipes", size=28)), ("Leakage and the uncertainty", bullet("Leakage, uncertainty of the remaining propellant", size=28)), ("They are usually given", callout("Given as masses, not as velocity changes", CYAN, 28))), gap=0.45)
 
     def p_budget_7(self, t):
-        o = np.array([-5.4, -.6, 0])
-        self.show([FadeIn(arrow2(o, o + [4.2, .6, 0], KICK, sw=14, tip=.4))], rt=.4)
-        t.at("too strong", FadeIn(DashedLine(o, o + [4.8, .7, 0], color=GREY_B, stroke_width=5)))
-        t.at("to the side", *[FadeIn(DashedLine(o, o + [4.1, y, 0], color=GREY_B, stroke_width=5)) for y in (1.2, .1)])
-        t.at("gets a margin", FadeIn(T("every line: a margin", 3.4, 1.2, 46, EST)))
-        t.at("a thousand flights", FadeIn(T("lecture 5:", 3.4, -.4, 42)), FadeIn(T("1000 flights", 3.4, -1.1, 46)))
+        b = [node(s, 2.95, 1.2, c, at=(x, .9, 0), size=23) for s, c, x in (("Manoeuvre", CYAN, -5.1), ("Orbit determination", AMBER, -1.7), ("Thruster model", AMBER, 1.7), ("Budget", OKAY, 5.1))]
+        z = [np.array(p) for p in ((5.1, .25, 0), (5.1, -.7, 0), (-5.1, -.7, 0), (-5.1, .27, 0))]
+        self.show([b[0]])
+        t.at("the orbit determination shows", link(b[0], b[1]), b[1])
+        t.at("The thruster model is", link(b[1], b[2]), b[2])
+        t.at("and the budget is", link(b[2], b[3]), b[3])
+        t.at("The remaining lifetime is", VMobject(color=OKAY, stroke_width=3).set_points_as_corners(z[:3]), arrow2(z[2], z[3], OKAY, 3), callout("Remaining lifetime follows from this process", CYAN, 28)(12.9).move_to([0, -1.9, 0]))
 
     def p_budget_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("add up delta v", "add up delta v, not kilograms", KICK), ("Put a margin", "a margin on every line", EST), ("only once", "into fuel: once, at the end", GREEN)], 0, 1.2, 1.4, 56)
+        self.steps(t, (("", label("Numerical simulation", CYAN, 28, weight="BOLD")), ("It uses the real", bullet("Real thrust and mass, flattening of the Earth, atmosphere", size=28)), ("Compare the orbit after", bullet("Compare with the impulsive solution", size=28)), ("Differences must be explained", callout("Explain differences: burn duration or disturbance", AMBER, 28))), gap=0.65)
 
-    # ============================================================ recap
+    def p_budget_9(self, t):
+        self.steps(t, (("", callout("Each manoeuvre with assumption and margin", CYAN, 29)), ("Include the disposal from", callout("Include the disposal from the beginning", ERR, 29)), ("Convert the sum into", callout("Mass, burn durations, update after each manoeuvre", OKAY, 29))), self.KEY, 0.7)
+
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.show([], rt=.1)
-        t.at("A short burn is a kick", FadeIn(T("a burn is a kick", 0, 2.0, 56, KICK)))
-        t.at("The rocket equation", FadeIn(self.rocket(100).move_to([0, .1, 0])))
-        t.at("multiplies the mass", FadeIn(T("each km/s: × 1.4", 0, -1.9, 50)))
+        self.steps(t, (("", callout("Instant change of the velocity vector", CYAN, 28, head="Impulsive model")), ("It is valid for", callout("Short burns", OKAY, 28, head="Valid for")), ("The rocket equation converts", callout("Propellant mass grows exponentially", AMBER, 28, head="Rocket equation"))), gap=0.7)
 
     def p_recap_2(self, t):
-        on = self.on()
-        self.show([FadeIn(self.sky())], rt=.4)
-        t.at("Far out, you're slow", FadeIn(T("far out: slow", 3.6, 1.5, 48, LARGE)))
-        t.at("the larger orbit is the faster", FadeIn(T("same place:", 3.6, .4, 44)), FadeIn(T("larger is faster", 3.6, -.2, 48, WAY)))
-        t.at("two kicks forward", FadeIn(on.path(WAY, 8, 0, PI)), FadeIn(Dot(on.at(0), radius=.17, color=KICK)), FadeIn(Dot(on.at(PI), radius=.17, color=KICK)))
-        t.at("you arrive slower", FadeIn(T("7.55 to 4.36 km/s", 3.6, -1.6, 44, GREY_A)))
+        self.steps(t, (("", callout("Two circular orbits in one plane", CYAN, 28, head="Transfer")), ("the Hohmann transfer is", callout("Cheapest solution with two burns", OKAY, 28, head="Hohmann transfer")), ("Three burns are only", callout("Very large ratios of the radii, large plane changes", AMBER, 28, head="Three burns"))), gap=0.7)
 
     def p_recap_3(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("three kicks can be cheaper", "very far: three kicks, but slow", GREEN), ("do it far out", "turn far out, at a node", LARGE), ("together with another kick", "together with another kick", KICK)], 0, 1.2, 1.4, 54)
+        self.steps(t, (("", callout("Where the satellite is slow, combined with the speed", CYAN, 28, head="Plane change")), ("The burn vector is", callout("Required minus present velocity", AMBER, 28, head="Burn vector")), ("It also defines the", callout("Defines the attitude", OKAY, 28))), gap=0.7)
 
     def p_recap_4(self, t):
-        self.show([], rt=.1)
-        t.at("subtract arrows", FadeIn(self.tri((-2.6, -1.2), 1, .8, 34, 5.0, WAY, GREEN)))
-        t.at("What I want", FadeIn(T("want − have", 0, 2.0, 56, KICK)))
-
-    def p_recap_5(self, t):
-        self.show([], rt=.1)
-        t.at("In the notebook", FadeIn(self.card(["notebook", "two and three kicks,", "kicks as arrows"], (-3.4, 0, 0), 5.6, 44, EST)))
-        t.at("A simulation then flies", FadeIn(T("a simulation flies them", -3.4, -2.0, 40, GREY_A)))
-        t.at("On paper", FadeIn(self.card(["derivation D1", "the first kick", "as a formula"], (3.4, 0, 0), 5.2, 44, GREEN)))
-
-    def p_recap_6(self, t):
-        a, b = np.array([-4.6, -1.4, 0]), np.array([-1.6, 1.4, 0])
-        self.show([FadeIn(self.globe((-4.0, .4), .8))], rt=.4)
-        t.at("be at this point", FadeIn(Dot(a, radius=.17, color=SMALL)), FadeIn(Dot(b, radius=.17, color=LARGE)))
-        t.at("forty minutes", FadeIn(T("in 40 minutes", 3.4, 1.0, 52, EST)))
-        t.at("Which orbit is that", FadeIn(DashedVMobject(ArcBetweenPoints(a, b, 1.9, color=WAY, stroke_width=8), 16)), FadeIn(T("which orbit?", 3.4, -.3, 56, WAY)))
+        self.steps(t, (("", callout("Transfers, plane change, burn vectors", CYAN, 28, head="Lesson")), ("and you compare two", bullet("Two ways to the geostationary orbit", size=28)), ("The next lecture treats", callout("Transfer between two positions in a given time", OKAY, 28, head="Lecture 8.2: Lambert's problem"))), gap=0.7)
