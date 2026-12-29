@@ -92,8 +92,7 @@ class Lecture(ProLecture):
         on, g = self._orbit()
         a, r, s, k = self._axes(on)
         led = self.ledger(self.TX, callout("Away from the Earth", CYAN, 28, head="x  radial"), callout("Angular momentum", OKAY, 28, head="z  cross-track"), callout("Direction of flight", AMBER, 28, head="y  in-track"), gap=0.6)
-        self.show([g, Dot(a, .12, color=INK)])
-        t.at("The first axis is", arrow2(a, a + k * r, CYAN, 6), MathTex("x", font_size=40, color=CYAN).move_to(a + (k - .2) * r + .3 * s), led[0])
+        self.show([g, Dot(a, .12, color=INK), arrow2(a, a + k * r, CYAN, 6), MathTex("x", font_size=40, color=CYAN).move_to(a + (k - .2) * r + .3 * s), led[0]])
         t.at("The third axis is", Circle(.24, color=OKAY, stroke_width=4).move_to(a - .55 * r - .3 * s), Line(a - .55 * r - .3 * s + .144 * (UP + RIGHT), a - .55 * r - .3 * s - .144 * (UP + RIGHT), color=OKAY, stroke_width=4), Line(a - .55 * r - .3 * s + .144 * (UP + LEFT), a - .55 * r - .3 * s - .144 * (UP + LEFT), color=OKAY, stroke_width=4), MathTex("z", font_size=40, color=OKAY).move_to(a - .55 * r - .8 * s), led[1])
         t.at("The second axis completes", arrow2(a, a + k * s, AMBER, 6), MathTex("y", font_size=40, color=AMBER).move_to(a + (k + .25) * s), led[2])
 
@@ -396,8 +395,7 @@ class Lecture(ProLecture):
         s, m = q.std(0, ddof=1), q.mean(0)
         assert round(s[1]) == 38 and round(s[0]) == 79 and round(m[0]) == -316, (s, m)
         tab = self._table(["Final position", "Linear", "Monte Carlo"], [["Radial (1σ)", "39 m", "38 m"], ["In-track (1σ)", "81 m", "79 m"], ["Centre, in-track", "−300 m", "−316 m"]], align="lrr", size=30, dy=1.0, width=12.4, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-6.2, 2.1))
-        self.show([tab.head])
-        t.at("The standard deviations of", tab.r[0], tab.r[1])
+        self.show([tab.head, tab.r[0], tab.r[1]])
         t.at("The centre of the cloud", tab.r[2])
         t.at("this is mostly", callout("Displacement: mostly the error of the linear model", ERR, 28)(12.4).move_to([0, -2.4, 0]))
 
