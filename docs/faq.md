@@ -9,10 +9,15 @@ for money
 ([licence](https://creativecommons.org/licenses/by-nc-nd/4.0/)). Only the optional drone costs money (see
 [hardware](../hardware/README.md)).
 
-**Do I need to know anything about spacecraft?**
-No. You need basic Python (functions, numpy arrays) and some maths
-(vectors, matrices, derivatives, what a differential equation is). C comes
-only in Module 10 and in the drone labs.
+**Who is the course for?**
+For engineers and software developers who work on satellites, and for master's
+students in aerospace engineering. It also suits you if you prepare for a job in
+ADCS, GNC or flight dynamics.
+
+**What do I need to know before?**
+Basic Python (functions, numpy arrays) and engineering mathematics (vectors,
+matrices, eigenvalues, derivatives, ordinary differential equations). You need no
+background in spaceflight. C comes only in Module 10 and in the drone labs.
 
 **How long does it take?**
 About 34 weeks at 5 to 10 hours per week. A lesson needs 1 to 4 hours. The

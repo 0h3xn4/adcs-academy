@@ -6,6 +6,6 @@ body:
     id: question
     attributes:
       label: Your question or idea
-      description: There are no beginner questions that are too simple. Hints and solutions to exercises are not given here.
+      description: Basic questions are welcome. Hints and solutions to exercises are not given here.
     validations:
       required: true

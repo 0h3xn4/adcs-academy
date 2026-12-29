@@ -6,24 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-The professional video lectures continue with module 3 (owner, 2026-12-28).
-
 ### Changed
 
-- **Lectures 3.1 to 3.4 are new**, with a new script, new slides and a new
-  recording: the two-body problem, classical orbital elements, Kepler
-  propagation, and reference frames and time scales. They have the same style
-  as the lectures of modules 1 and 2.
+- The front page, the common questions and the contributing guide are written
+  for engineers, software developers and master's students, like the new
+  videos. The module table names the topics of each module.
+- New screenshots of the desktop app and the phone app. The old ones still
+  showed the old name of the program and the old videos.
+- Newer versions of the Python packages (among them JupyterLab 4.7, CVXPY 1.10
+  and Pygments 2.21.1) and of the parts of the desktop app.
 
 ### Fixed
 
-- Lecture 1.2 said that an Earth-pointing satellite rotates about the negative
-  orbit normal. It rotates about the orbit normal.
-- Lecture 1.3 gives 1844 as the year in which Hamilton published his first
-  paper on quaternions, not as the year of the discovery.
-- Lecture 1.1 describes the task of attitude determination in a clearer way.
-- All scripts of modules 3 to 10 were read critically once more before the
-  recording, and wrong or inexact statements were corrected.
+- A lesson opened again from Home could show as a very narrow strip in
+  JupyterLab, until the window changed size. It fills the window now.
+- The Lectures page said that the videos stream from a release. They stream
+  from the course's repository.
 
 ## [0.32.0] - 2026-12-29
 
