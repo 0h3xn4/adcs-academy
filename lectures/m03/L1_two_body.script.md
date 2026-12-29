@@ -66,7 +66,7 @@ This relation is used in every orbit determination and after every launch. One p
 [ene.7 | normal | Vallado §1.3.3, p. 27, Eqs. (1-21) and (1-22)]
 The two expressions for the energy can be combined. The result is the vis-viva equation, which gives the speed at any distance for a known semi-major axis. It is the most frequently used formula in the design of manoeuvres. You derive it as the first exercise of the lesson.
 [ene.8 | normal | -]
-The same relation gives the sensitivity of a launch. If the speed at the injection into our transfer orbit is too high by one metre per second, the semi-major axis increases by thirty kilometres, and the highest point by sixty-one kilometres. An error of less than ten kilometres at the highest point requires the injection speed with an accuracy of two parts in one hundred thousand.
+The same relation gives the sensitivity of a launch. If the speed at the injection into our transfer orbit is too high by one metre per second, the semi-major axis increases by thirty kilometres, and the highest point by sixty-one kilometres. An error of less than ten kilometres at the highest point requires an injection speed that is correct to about sixteen centimetres per second.
 [ene.9 | key | Vallado §1.3.3, pp. 26–27, Eqs. (1-20) and (1-21)]
 The specific energy is v squared over two minus mu over r. It is constant and equal to minus mu over two a, so it determines the semi-major axis alone.
 
@@ -100,7 +100,7 @@ Two speeds are important as reference values. In a circular orbit the distance i
 [typ.4 | normal | Vallado §1.3.6, p. 33, Eq. (1-34)]
 The escape speed is obtained by setting the energy to zero. It is the square root of two mu over r, larger than the circular speed by the square root of two. At three hundred kilometres it is ten point nine three kilometres per second. The escape speed doesn't depend on the direction of the velocity.
 [typ.5 | normal | -]
-The plot shows both speeds as functions of the altitude. The injection into the geostationary transfer orbit lies between the two curves, at ten point one five kilometres per second. Only seven hundred and seventy-four metres per second are missing for an escape. All closed orbits that start horizontally from this altitude lie in the interval between the curves.
+The plot shows both speeds as functions of the altitude. The injection into the geostationary transfer orbit lies between the two curves, at ten point one five kilometres per second. Only seven hundred and seventy-four metres per second are missing for an escape. For a closed orbit whose lowest point is at this altitude, the speed there lies between the two curves.
 [typ.6 | normal | Vallado §9.10, p. 726, Table 9-4]
 Real orbits are never exactly circular. The catalogue values in Vallado give an eccentricity of zero point zero zero one for the Space Station and of zero point zero zero zero two for Landsat seven. In such cases the direction of the periapsis is poorly defined, and it is sensitive to small errors. The next lecture treats this problem.
 [typ.7 | key | Vallado §1.3, p. 20, Table 1-1; §1.3.6, p. 33]
@@ -118,7 +118,7 @@ The table shows three values. At five hundred and fifty kilometres the period is
 [per.5 | normal | -]
 The third law explains the example from the introduction. A relative error of the semi-major axis produces a relative error of the period that is one and a half times larger. For ten metres at our altitude the period changes by twelve milliseconds. This seems negligible for one revolution.
 [per.6 | normal | -]
-The error accumulates, because every revolution begins too late or too early. In twelve milliseconds the satellite moves ninety-four metres. After fifteen revolutions the position error along the orbit is one point four kilometres, while the errors in altitude and across the orbit remain at the level of metres.
+The error accumulates, because every revolution begins too late or too early. In twelve milliseconds the satellite moves ninety-four metres. After fifteen revolutions the position error along the orbit is one point four kilometres, while the altitude is wrong by only about ten metres.
 [per.7 | normal | -]
 This has consequences for operations. The prediction of a ground contact is mainly a problem of time, and the quality of the semi-major axis decides how often the orbit has to be determined again. For a constellation the same effect is useful. A small change of altitude shifts a satellite relative to the others without a large manoeuvre.
 [per.8 | key | Vallado §1.3.5, p. 30, Eq. (1-26)]
