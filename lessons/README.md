@@ -1,6 +1,6 @@
 # All lessons
 
-Read the lesson texts here on GitHub, or download the videos (22 to 34
+Read the lesson texts here on GitHub, or download the videos (19 to 34
 minutes each, 20 to 40 MB). To run the figures and check your code,
 [install the course](../docs/getting-started.md).
 

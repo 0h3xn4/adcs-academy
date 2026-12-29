@@ -1,12 +1,12 @@
-# m02.L2 Euler's equations and spin stability: verification (v7)
+# m02.L2 Euler's equations and spin stability: verification (v8)
 
-Date: 2026-12-25. Lecture: `L2_euler_equations.py` with `L2_euler_equations.script.md`.
+Date: 2026-12-28. Lecture: `L2_euler_equations.py` with `L2_euler_equations.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of M&C and of Mardešić et al. were opened as page images and compared with the narration and the formulas on screen. | 67 of 67 cited passages confirmed |
-| numbers | `verification/m02/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
-| signs | The transport theorem and the wheel equation were compared with a numerical derivative of H in the inertial frame. | confirmed |
-| spoilers | Script and stills were searched for the answers of the lesson's derivations, exercises and questions. See the rows marked NOT in the claims table. | none shown |
+| sources | M&C pp. 69–70, 77–89, 99, 102, 112 and 120 were read for this version. pp. 95–96, 100–101 and 111 and Mardešić et al. were checked for v7 and are cited for the same statements. | confirmed |
+| illustration | The damping model is an assumption. It keeps the length of H and lowers the energy. Script and slide say so. | checked in both files |
+| numbers | `verification/m02/L2_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

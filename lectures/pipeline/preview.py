@@ -16,6 +16,7 @@ import importlib.util
 import json
 import os
 import sys
+import traceback
 from pathlib import Path
 
 os.environ.setdefault("ADCS_ACADEMY_DRAFT", "1")
@@ -77,10 +78,23 @@ def main(argv=None) -> int:
                 self.shot(self.narration[-1]["id"], " (key phrase)")
 
         def swap(self, new, keep=(), rt=1.0):          # also a still before a picture change inside a passage
-            if shots and self.renderer.time > getattr(self, "_t_shot", 0) + 4:
+            if shots and self.renderer.time > getattr(self, "_t_shot", 0) + 4 and self._last_change > self._t_shot + 0.1:
                 self.shot(self.narration[-1]["id"] if self.narration else "-", " (before)")
             super().swap(new, keep=keep, rt=rt)
 
+    errors = []
+
+    def guarded(f):                                     # an error in one passage doesn't stop the preview
+        def run(self, t):
+            try:
+                f(self, t)
+            except Exception as e:
+                tb = [x for x in traceback.extract_tb(e.__traceback__) if Path(x.filename).name == a.source.name]
+                errors.append(f"{f.__name__}, line {tb[-1].lineno if tb else '?'}: {type(e).__name__}: {e}")
+        return run
+    for name in dir(mod.Lecture):
+        if name.startswith("p_"):
+            setattr(Preview, name, guarded(getattr(mod.Lecture, name)))
     s = Preview()
     s.render()
     for i in range(0, len(shots), 12):
@@ -97,13 +111,15 @@ def main(argv=None) -> int:
     print(f"{rep['minutes']} min, {len(shots)} stills")
     now = {n["start"]: n["id"] for n in s.narration}
     where = lambda t: next((v for k, v in sorted(now.items(), reverse=True) if k <= t + 0.5), "-")  # noqa: E731
+    for x in errors:
+        print("ERROR", x)
     for x in s.late:
         print("LATE", x)
     for x in s.stills:
         print("STILL", where(x["from"]), x)
     for x in s.visual_findings:
         print("VISUAL", where(x["time"]), x["time"], x["problem"])
-    return 0
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

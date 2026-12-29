@@ -1,1171 +1,913 @@
 WEBVTT
 
-00:00:00.080 --> 00:00:04.840
-On the way to the Moon, the Apollo spacecraft needed to know which way
+00:00:00.030 --> 00:00:05.230
+This lecture introduces Euler angles, which describe an attitude by three successive
 
-00:00:04.940 --> 00:00:05.900
-it was pointing.
+00:00:05.150 --> 00:00:07.630
+rotations about coordinate axes.
 
-00:00:06.673 --> 00:00:10.680
-Part of the answer was a small platform inside the spacecraft.
+00:00:08.350 --> 00:00:11.970
+They are the most widely used attitude description in requirements,
 
-00:00:11.597 --> 00:00:14.337
-It hung in three rings, one inside the other,
+00:00:12.270 --> 00:00:16.730
+operator displays and test reports, because each of the three numbers has
 
-00:00:14.717 --> 00:00:18.737
-so that the spacecraft could turn around it while the platform kept its
+00:00:16.730 --> 00:00:18.310
+a direct geometric meaning.
 
-00:00:18.717 --> 00:00:19.977
-direction in space.
+00:00:18.955 --> 00:00:22.375
+Euler angles also cause a large share of interface errors.
 
-00:00:20.533 --> 00:00:24.192
-The designers knew that three rings have a weak spot.
+00:00:23.010 --> 00:00:27.470
+There are twelve different rotation sequences, authors use different symbols for the
 
-00:00:24.883 --> 00:00:27.992
-In certain positions the rings line up in an unlucky way,
+00:00:27.430 --> 00:00:31.370
+same angle, and the three numbers are meaningless without the sequence
 
-00:00:28.312 --> 00:00:30.472
-and the platform can no longer turn freely.
+00:00:31.330 --> 00:00:32.290
+that belongs to them.
 
-00:00:31.172 --> 00:00:32.632
-This is called gimbal lock.
+00:00:32.850 --> 00:00:37.810
+An attitude of ten degrees roll, five degrees pitch and three degrees yaw is
 
-00:00:33.508 --> 00:00:35.648
-A fourth ring would have avoided it.
+00:00:37.790 --> 00:00:39.850
+therefore not a complete statement.
 
-00:00:36.368 --> 00:00:39.168
-But three rings were simpler, lighter and cheaper.
+00:00:40.467 --> 00:00:42.677
+There is a second and more fundamental problem.
 
-00:00:39.740 --> 00:00:43.700
-So they stayed with three, and planned to avoid the danger with operating
+00:00:43.197 --> 00:00:47.017
+Every description of attitude by three numbers has singular points,
 
-00:00:43.660 --> 00:00:46.720
-procedures, and with a warning when it came close.
+00:00:47.527 --> 00:00:50.887
+where the numbers are not unique and their rates become unbounded.
 
-00:00:47.373 --> 00:00:50.933
-You might think this is a mechanical problem from the nineteen sixties,
+00:00:51.462 --> 00:00:54.462
+For Euler angles this is known as gimbal lock.
 
-00:00:51.253 --> 00:00:53.593
-and that modern software has nothing to do with it.
+00:00:55.112 --> 00:01:00.092
+It is a property of the description, and flight software has to be designed so that
 
-00:00:54.253 --> 00:00:56.515
-But the same thing is hidden in the mathematics.
+00:01:00.012 --> 00:01:01.192
+it never depends on it.
 
-00:00:57.283 --> 00:01:00.003
-As soon as you describe an attitude with three angles,
+00:01:01.800 --> 00:01:06.860
+As an example of the magnitudes, consider a satellite at an altitude of five hundred
 
-00:01:00.443 --> 00:01:02.843
-you have built those three rings out of numbers.
+00:01:06.820 --> 00:01:10.980
+and fifty kilometres that images a target to the side of its track,
 
-00:01:03.663 --> 00:01:06.423
-And your software can run into the same lock.
+00:01:11.440 --> 00:01:16.080
+with thirty degrees of roll, ten degrees of pitch and four degrees of yaw.
 
-00:01:07.267 --> 00:01:10.527
-In this lecture we first learn to use the three angles,
+00:01:16.900 --> 00:01:21.180
+If the receiver of these three numbers applies them in the reverse sequence,
 
-00:01:10.927 --> 00:01:12.507
-because you will meet them everywhere.
+00:01:21.660 --> 00:01:26.300
+the line of sight meets the ground almost eight kilometres away from the target.
 
-00:01:13.339 --> 00:01:14.979
-Then we go looking for the lock.
+00:01:26.963 --> 00:01:29.303
+We build on the previous lecture.
 
-00:01:15.743 --> 00:01:18.778
-We will see where it comes from, what it does to your numbers,
+00:01:30.068 --> 00:01:35.948
+You need the elementary rotations R one, R two and R three, the passive convention,
 
-00:01:18.938 --> 00:01:21.218
-and why no clever trick makes it go away.
+00:01:36.008 --> 00:01:38.508
+and the rule that the first rotation stands on the right.
 
-00:01:23.253 --> 00:01:25.693
-You are in Module one, lesson two.
+00:01:39.148 --> 00:01:43.288
+Quaternions, which avoid the singularity, follow in the next lecture.
 
-00:01:26.803 --> 00:01:29.183
-Let me quickly remind you of what we built last time,
+00:01:45.400 --> 00:01:46.900
+The lecture has six sections.
 
-00:01:29.123 --> 00:01:30.643
-because we need it straight away.
+00:01:47.410 --> 00:01:49.750
+We define the three, two, one sequence,
 
-00:01:31.443 --> 00:01:35.723
-We had a grey frame N, fixed among the stars, and a coloured frame B,
+00:01:49.930 --> 00:01:52.770
+compare the twelve sequences and their naming conventions,
 
-00:01:36.003 --> 00:01:37.403
-attached to the spacecraft.
+00:01:52.970 --> 00:01:55.410
+and extract the angles from an attitude matrix.
 
-00:01:37.893 --> 00:01:41.550
-The attitude matrix A B N takes the numbers of a vector in N,
+00:01:55.990 --> 00:02:00.610
+Then we relate the angle rates to the body rates, analyse the singularity,
 
-00:01:41.950 --> 00:01:43.510
-and returns its numbers in B.
+00:02:00.950 --> 00:02:05.350
+and finish with recommendations for the use of Euler angles in flight systems.
 
-00:01:44.226 --> 00:01:48.446
-We also built three simple rotations, R one, R two and R three.
+00:02:07.432 --> 00:02:12.032
+After this lecture you can convert between Euler angles and the attitude matrix in
 
-00:01:49.266 --> 00:01:52.106
-Each one turns the frame about a single axis.
+00:02:12.012 --> 00:02:15.492
+both directions, relate angle rates to gyro measurements,
 
-00:01:52.916 --> 00:01:55.236
-And we learned how to combine turns.
+00:02:15.852 --> 00:02:20.552
+explain gimbal lock from the rate equation, and decide where Euler angles belong in
 
-00:01:56.093 --> 00:01:59.413
-You multiply the matrices, the first turn stands on the right,
+00:02:20.552 --> 00:02:22.392
+a system and where they don't.
 
-00:01:59.733 --> 00:02:01.673
-and each new turn goes on the left.
+00:02:24.453 --> 00:02:29.033
+Euler angles decompose an attitude into three elementary rotations.
 
-00:02:02.142 --> 00:02:04.054
-That is everything you need for today.
+00:02:29.573 --> 00:02:34.113
+Each rotation takes place about an axis of the frame that the previous rotation has
 
-00:02:04.753 --> 00:02:06.173
-We ended with a complaint.
+00:02:34.093 --> 00:02:36.933
+reached, and not about an axis of the original frame.
 
-00:02:06.697 --> 00:02:11.053
-The matrix has nine numbers, but an attitude has only three degrees of freedom.
+00:02:37.718 --> 00:02:40.778
+Between the reference frame and the body frame there are therefore
 
-00:02:11.840 --> 00:02:16.300
-Nobody wants to read nine numbers on a screen, or type them into a command.
+00:02:40.838 --> 00:02:42.258
+two intermediate frames.
 
-00:02:16.920 --> 00:02:18.520
-So let's see if three will do.
+00:02:42.900 --> 00:02:45.340
+The axis names come from vehicles.
 
-00:02:20.516 --> 00:02:23.556
-By the end, you will be able to do four things.
+00:02:46.090 --> 00:02:50.330
+Roll is the rotation about the axis closest to the direction of motion,
 
-00:02:24.096 --> 00:02:27.376
-Build the attitude matrix from yaw, pitch and roll.
+00:02:50.690 --> 00:02:51.910
+and it has index one.
 
-00:02:28.216 --> 00:02:33.156
-Get the three angles back out of a matrix, without ending up in the wrong quadrant.
+00:02:52.565 --> 00:02:57.085
+Yaw is the rotation about the axis closest to the local vertical, with index three.
 
-00:02:33.985 --> 00:02:37.745
-Connect the speed of the angles to the rotation rate of the spacecraft.
+00:02:57.755 --> 00:03:01.395
+Pitch is the rotation about the remaining axis, with index two.
 
-00:02:38.385 --> 00:02:42.084
-And explain gimbal lock, so that somebody else understands it.
+00:03:02.133 --> 00:03:06.348
+For satellites that point to the Earth, the sequence three, two,
 
-00:02:44.120 --> 00:02:46.960
-Think of a small paper plane in your hand.
+00:03:06.648 --> 00:03:08.288
+one is the common choice.
 
-00:02:47.610 --> 00:02:49.249
-The nose is axis one.
+00:03:08.963 --> 00:03:12.403
+The first rotation is the yaw angle psi about the third axis.
 
-00:02:49.863 --> 00:02:51.589
-The right wing is axis two.
+00:03:13.063 --> 00:03:17.083
+The second is the pitch angle theta about the new second axis.
 
-00:02:52.480 --> 00:02:55.589
-And axis three points down, out of the belly.
+00:03:17.783 --> 00:03:21.223
+The third is the roll angle phi about the first axis,
 
-00:02:56.149 --> 00:02:59.269
-Check it with your right hand, and you will find that this is a
+00:03:21.243 --> 00:03:22.863
+which is already the body axis.
 
-00:02:59.269 --> 00:03:01.049
-proper right-handed frame.
+00:03:23.533 --> 00:03:26.293
+The attitude matrix follows from the composition rule.
 
-00:03:01.620 --> 00:03:04.380
-There are three natural ways to turn it.
+00:03:26.743 --> 00:03:32.043
+The rotation that acts first stands on the right, so A B N is R one of roll,
 
-00:03:05.060 --> 00:03:08.680
-Turn it about axis three, and the nose swings left or right.
+00:03:32.403 --> 00:03:35.163
+times R two of pitch, times R three of yaw.
 
-00:03:09.570 --> 00:03:10.410
-That is yaw.
+00:03:36.023 --> 00:03:39.183
+The multiplication itself is a paper exercise of this lesson,
 
-00:03:11.280 --> 00:03:14.703
-Turn it about axis two, and the nose goes up or down.
+00:03:39.623 --> 00:03:41.243
+and we only use its structure here.
 
-00:03:15.220 --> 00:03:15.994
-That is pitch.
+00:03:42.000 --> 00:03:44.280
+The angles also depend on the reference frame.
 
-00:03:16.640 --> 00:03:21.429
-Turn it about axis one, and the wings tilt while the nose keeps its direction.
+00:03:44.855 --> 00:03:48.875
+For an Earth pointing satellite they are normally defined relative to the orbit
 
-00:03:21.999 --> 00:03:22.869
-That is roll.
+00:03:48.835 --> 00:03:52.455
+frame, whose third axis points to the centre of the Earth.
 
-00:03:23.559 --> 00:03:27.819
-The words come from ships, then aircraft took them over, and later spacecraft.
+00:03:53.095 --> 00:03:56.155
+In that case all three angles are zero in nominal operation.
 
-00:03:28.220 --> 00:03:31.900
-On a spacecraft that looks at the Earth, it works in the same way.
+00:03:56.760 --> 00:04:01.120
+Relative to the inertial frame, the same attitude would give angles that change
 
-00:03:32.697 --> 00:03:35.937
-The roll axis lies close to the direction of flight.
+00:04:01.100 --> 00:04:02.820
+continuously along the orbit.
 
-00:03:36.697 --> 00:03:40.157
-The yaw axis lies close to the direction down to the Earth.
+00:04:03.482 --> 00:04:07.162
+As a numerical case we take the imaging attitude of the introduction,
 
-00:03:40.774 --> 00:03:43.294
-And the pitch axis is the one that is left.
+00:04:07.642 --> 00:04:10.922
+with yaw four degrees, pitch ten degrees and roll thirty degrees.
 
-00:03:43.854 --> 00:03:46.554
-Now comes the idea of Euler angles.
+00:04:11.587 --> 00:04:13.147
+The product gives this matrix.
 
-00:03:47.593 --> 00:03:51.693
-You can reach any attitude with three of these turns, one after the other.
+00:04:13.817 --> 00:04:18.497
+Its third row is the line of sight of an instrument that looks along the third body
 
-00:03:52.301 --> 00:03:53.793
-But there is an important detail.
+00:04:18.477 --> 00:04:23.117
+axis, and it is tilted by thirty-one point five degrees from the vertical.
 
-00:03:54.273 --> 00:03:57.593
-Each turn is made about an axis of the plane as it is now,
+00:04:24.297 --> 00:04:28.657
+A set of Euler angles is a compact notation for a product of
 
-00:03:58.013 --> 00:04:00.433
-and not about the axis where it was at the start.
+00:04:28.657 --> 00:04:30.217
+three elementary rotations.
 
-00:04:00.967 --> 00:04:02.467
-Watch it once, slowly.
+00:04:30.852 --> 00:04:34.552
+The sequence, the axes and the signs belong to the definition,
 
-00:04:03.037 --> 00:04:05.293
-We start lined up with the grey frame.
+00:04:34.892 --> 00:04:37.572
+and they have to be transmitted together with the numbers.
 
-00:04:06.037 --> 00:04:09.337
-First we yaw by forty degrees, about axis three.
+00:04:39.700 --> 00:04:41.260
+How many sequences exist?
 
-00:04:10.057 --> 00:04:13.381
-The nose has moved to the side, and the wings have moved with it.
+00:04:42.040 --> 00:04:44.820
+The first rotation can use any of three axes.
 
-00:04:14.174 --> 00:04:15.834
-Now we pitch by thirty degrees.
+00:04:45.360 --> 00:04:47.520
+The second axis must differ from the first,
 
-00:04:16.247 --> 00:04:19.367
-We use axis two where it is now, after the yaw.
+00:04:47.640 --> 00:04:50.960
+since two rotations about the same axis merge into one,
 
-00:04:20.167 --> 00:04:21.199
-The nose goes up.
+00:04:51.220 --> 00:04:53.060
+and the third must differ from the second.
 
-00:04:21.817 --> 00:04:26.877
-And finally we roll by twenty degrees, about axis one in its newest position.
+00:04:53.560 --> 00:04:57.260
+This leaves three times two times two, so twelve valid sequences.
 
-00:04:27.597 --> 00:04:33.217
-This is called the three two one sequence, because it uses axis three, then two,
+00:04:57.900 --> 00:04:59.215
+They form two groups of six.
 
-00:04:33.577 --> 00:04:34.217
-then one.
+00:04:59.735 --> 00:05:04.395
+In an asymmetric sequence all three axes are different, as in three, two, one.
 
-00:04:35.004 --> 00:04:38.284
-You already know how to write each of these turns as a matrix,
+00:05:05.055 --> 00:05:07.775
+These angles are also called Tait Bryan angles.
 
-00:04:38.564 --> 00:04:39.664
-and how to combine them.
+00:05:08.415 --> 00:05:12.515
+In a symmetric sequence the first and the last axis have the same index.
 
-00:04:40.304 --> 00:04:43.224
-So which of the three matrices stands on the right?
+00:05:13.165 --> 00:05:16.325
+The sequence three, one, three is the important example.
 
-00:04:46.240 --> 00:04:49.280
-It is the yaw matrix, because yaw comes first.
+00:05:16.925 --> 00:05:21.785
+It is used for spinning spacecraft, and it relates the orbital plane to
 
-00:04:49.970 --> 00:04:55.670
-A B N equals R one of roll, times R two of pitch, times R three of yaw.
+00:05:21.765 --> 00:05:22.605
+the inertial frame.
 
-00:04:56.603 --> 00:04:59.123
-If you read it from left to right, it looks backwards.
+00:05:23.372 --> 00:05:25.692
+What happens if the sequence is misunderstood?
 
-00:04:59.700 --> 00:05:02.316
-But think of the vector standing at the right end.
+00:05:26.647 --> 00:05:30.447
+We evaluate the same three numbers in the sequence three, two,
 
-00:05:03.070 --> 00:05:06.070
-It meets yaw first, then pitch, and then roll.
+00:05:31.267 --> 00:05:34.007
+one and in the sequence one, two, three.
 
-00:05:06.654 --> 00:05:08.134
-Let's push some numbers through it.
+00:05:34.727 --> 00:05:37.587
+The two attitudes differ by five point six degrees.
 
-00:05:08.656 --> 00:05:13.056
-Take the arrow from the last lecture, zero point six, zero point eight,
+00:05:38.122 --> 00:05:41.602
+On the ground the lines of sight are seven point seven kilometres apart,
 
-00:05:13.276 --> 00:05:14.396
-zero point nine.
+00:05:41.902 --> 00:05:45.562
+so an image of ten by ten kilometres doesn't contain the target at all.
 
-00:05:15.094 --> 00:05:19.954
-Yaw by forty degrees mixes the first two numbers and leaves the third one alone.
+00:05:46.167 --> 00:05:48.842
+For small angles the sequence loses its importance.
 
-00:05:20.634 --> 00:05:26.694
-We get zero point nine seven, zero point two three, and still zero point nine.
+00:05:49.497 --> 00:05:55.097
+To first order the rotations commute, and the matrix becomes the identity minus the
 
-00:05:27.354 --> 00:05:30.854
-Pitch by thirty degrees mixes the first and the third number,
+00:05:55.077 --> 00:05:57.937
+cross product matrix of roll, pitch and yaw.
 
-00:05:31.174 --> 00:05:32.834
-and leaves the second one alone.
+00:05:58.617 --> 00:06:02.857
+With one degree in each angle, the two sequences still differ by one hundred and
 
-00:05:33.544 --> 00:05:39.164
-That gives zero point three nine, zero point two three, one point two seven.
+00:06:02.777 --> 00:06:07.237
+nine arc seconds, and with zero point one degrees by about one arc second.
 
-00:05:39.844 --> 00:05:42.781
-And roll by twenty degrees mixes the last two.
+00:06:07.900 --> 00:06:09.560
+The symbols need the same attention.
 
-00:05:43.564 --> 00:05:48.404
-The result is zero point three nine, zero point six five, one point one one.
+00:06:10.160 --> 00:06:15.980
+We write phi for roll, theta for pitch and psi for yaw, as many authors do.
 
-00:05:49.025 --> 00:05:51.065
-That is our arrow, seen from the body.
+00:06:16.765 --> 00:06:20.465
+Markley and Crassidis assign the symbols by the order of the rotations,
 
-00:05:51.742 --> 00:05:56.422
-Each turn leaves exactly one number alone, the one that belongs to its own axis.
+00:06:20.925 --> 00:06:23.265
+so their phi is the first angle of the sequence.
 
-00:05:57.470 --> 00:06:01.090
-Three two one means yaw first, then pitch, then roll,
+00:06:23.935 --> 00:06:27.595
+In the three, two, one sequence their phi is our yaw.
 
-00:06:01.410 --> 00:06:03.230
-each about the axis where it is now.
+00:06:28.480 --> 00:06:33.160
+A formula that is copied from one text into another without this check can be wrong.
 
-00:06:04.254 --> 00:06:07.330
-In the matrix product, the first turn stands on the right.
+00:06:34.250 --> 00:06:38.090
+An interface that contains Euler angles must state five items.
 
-00:06:09.354 --> 00:06:11.914
-Imagine a colleague sends you a message.
+00:06:38.820 --> 00:06:43.360
+These are the two frames, the sequence, the assignment of the symbols to the axes,
 
-00:06:12.664 --> 00:06:15.420
-The attitude is ten, twenty, thirty degrees.
+00:06:43.580 --> 00:06:45.620
+the unit, and the range of each angle.
 
-00:06:16.074 --> 00:06:18.470
-Could you build the matrix from that?
+00:06:46.305 --> 00:06:49.265
+If one of them is missing, the data are ambiguous.
 
-00:06:19.504 --> 00:06:21.480
-You couldn't, and it is worth looking at why,
+00:06:51.400 --> 00:06:55.460
+The inverse problem occurs whenever an attitude estimate has to be displayed.
 
-00:06:22.080 --> 00:06:24.300
-because it is such an easy mistake to make.
+00:06:55.960 --> 00:06:58.200
+Given the matrix, we need the three angles.
 
-00:06:24.867 --> 00:06:26.567
-The first problem is the order.
+00:06:58.720 --> 00:07:02.040
+The product of the three rotations has a convenient structure.
 
-00:06:27.297 --> 00:06:32.457
-We saw with the book in lesson one that the order of two turns changes the result.
+00:07:02.780 --> 00:07:05.260
+One element depends on the pitch angle only,
 
-00:06:33.051 --> 00:06:34.757
-With three turns it is the same.
+00:07:05.800 --> 00:07:10.100
+and each of the other two angles appears in a pair of elements with a common factor,
 
-00:06:35.521 --> 00:06:38.601
-Here is the plane after yaw, pitch and roll.
+00:07:10.580 --> 00:07:11.700
+the cosine of pitch.
 
-00:06:39.328 --> 00:06:42.408
-And here it is with exactly the same three angles,
+00:07:12.400 --> 00:07:16.315
+The pitch angle therefore follows from one element with the inverse sine.
 
-00:06:42.748 --> 00:06:45.068
-but with the roll first and the yaw last.
+00:07:16.875 --> 00:07:22.135
+The yaw angle and the roll angle each follow from two elements with the two-argument
 
-00:06:45.631 --> 00:06:47.422
-The nose ends up in a different place.
+00:07:22.135 --> 00:07:24.855
+arc tangent, where the common factor cancels.
 
-00:06:48.087 --> 00:06:49.367
-How many orders are there?
+00:07:25.545 --> 00:07:29.645
+Which elements these are is visible as soon as you have multiplied out the matrix,
 
-00:06:50.487 --> 00:06:53.607
-You can choose any of three axes for the first turn.
+00:07:29.685 --> 00:07:31.345
+and this is part of the exercise.
 
-00:06:54.727 --> 00:06:57.447
-For the second turn you must take a different axis,
+00:07:32.068 --> 00:07:33.308
+Why two arguments?
 
-00:06:58.047 --> 00:07:01.947
-because two turns in a row about the same axis are really just one turn.
+00:07:34.408 --> 00:07:38.088
+The quotient of sine and cosine loses the information about the quadrant.
 
-00:07:02.787 --> 00:07:04.327
-That leaves two choices.
+00:07:38.683 --> 00:07:43.143
+For a yaw angle of one hundred and fifty degrees the quotient is the same as for
 
-00:07:05.097 --> 00:07:07.757
-For the third turn there are again two choices.
+00:07:43.163 --> 00:07:47.703
+minus thirty degrees, and a simple arc tangent returns the wrong one.
 
-00:07:08.447 --> 00:07:10.700
-Three times two times two makes twelve.
+00:07:48.288 --> 00:07:52.648
+The two-argument function evaluates both signs and returns the angle over
 
-00:07:11.143 --> 00:07:14.901
-So there are twelve different sequences, and our main book lists all of them.
+00:07:52.608 --> 00:07:53.528
+the full circle.
 
-00:07:15.434 --> 00:07:16.814
-They come in two families.
+00:07:54.200 --> 00:07:56.420
+The inverse sine has a different weakness.
 
-00:07:17.494 --> 00:07:21.654
-In six of them, all three axes are different, as in three two one.
+00:07:57.220 --> 00:08:01.540
+Rounding errors can produce a matrix element with a magnitude slightly above one,
 
-00:07:22.334 --> 00:07:26.700
-In the other six, the last axis is the same as the first, as in three one three.
+00:08:01.940 --> 00:08:04.140
+when the pitch angle is close to ninety degrees.
 
-00:07:27.524 --> 00:07:30.224
-That one is often used for spinning spacecraft.
+00:08:04.800 --> 00:08:07.180
+The inverse sine then returns not a number,
 
-00:07:31.155 --> 00:07:33.235
-You will also meet it again in Module three,
+00:08:07.560 --> 00:08:10.560
+and this value propagates through all following calculations.
 
-00:07:33.415 --> 00:07:36.455
-where three angles describe how an orbit lies in space.
+00:08:11.200 --> 00:08:15.200
+The argument must be limited to the interval from minus one to plus one.
 
-00:07:36.800 --> 00:07:38.680
-The second problem is the names.
+00:08:15.800 --> 00:08:17.420
+The ranges make the result unique.
 
-00:07:39.440 --> 00:07:44.560
-In this course, phi is roll, theta is pitch and psi is yaw,
+00:08:17.900 --> 00:08:22.840
+Pitch is the principal value of the inverse sine and lies between minus ninety and
 
-00:07:44.980 --> 00:07:46.820
-and many authors do the same.
+00:08:22.800 --> 00:08:23.960
+plus ninety degrees.
 
-00:07:47.541 --> 00:07:50.221
-But our main book, by Markley and Crassidis,
+00:08:24.510 --> 00:08:26.330
+Yaw and roll cover the full circle.
 
-00:07:50.621 --> 00:07:53.421
-names the angles by their position in the sequence.
+00:08:27.210 --> 00:08:30.710
+Without this agreement every attitude has two sets of angles,
 
-00:07:54.121 --> 00:07:56.301
-Their phi is always the first angle.
+00:08:31.090 --> 00:08:35.790
+because a pitch beyond ninety degrees can always be replaced by a rotation of yaw
 
-00:07:57.007 --> 00:08:01.607
-In a three two one sequence that is yaw, so their phi is our psi.
+00:08:35.950 --> 00:08:37.430
+and roll by half a turn.
 
-00:08:02.581 --> 00:08:03.921
-Neither of them is wrong.
+00:08:38.000 --> 00:08:40.795
+The range limits also create jumps in the telemetry.
 
-00:08:04.487 --> 00:08:06.724
-You just have to know which one you are reading.
+00:08:41.590 --> 00:08:46.070
+A yaw angle that passes one hundred and eighty degrees continues at minus one
 
-00:08:07.450 --> 00:08:10.690
-So here is a habit that will save you a lot of time.
+00:08:46.070 --> 00:08:48.630
+hundred and eighty, although the spacecraft moves smoothly.
 
-00:08:11.404 --> 00:08:13.204
-Never send three angles alone.
+00:08:49.395 --> 00:08:52.995
+A monitoring function that compares two consecutive samples has to take the
 
-00:08:13.764 --> 00:08:17.124
-Send the sequence, the name of each angle, the unit,
+00:08:53.015 --> 00:08:56.955
+difference modulo a full turn, or it reports a false alarm.
 
-00:08:17.364 --> 00:08:20.044
-and which frame you start from and which one you end in.
+00:08:58.017 --> 00:09:01.257
+Extraction is one inverse sine with a limited argument,
 
-00:08:20.830 --> 00:08:23.950
-It is one extra line, and it takes away all the guessing.
+00:09:01.617 --> 00:09:04.617
+and two evaluations of the two-argument arc tangent.
 
-00:08:24.984 --> 00:08:26.984
-Three numbers are not yet an attitude.
+00:09:05.097 --> 00:09:07.977
+The result is unique only within the agreed ranges,
 
-00:08:27.529 --> 00:08:31.644
-They only become one when you also know the sequence and the names.
+00:09:08.277 --> 00:09:11.537
+and only away from a pitch of plus or minus ninety degrees.
 
-00:08:33.714 --> 00:08:35.194
-Now the other direction.
+00:09:13.633 --> 00:09:17.603
+Gyros are fixed to the spacecraft and measure the angular velocity
 
-00:08:35.714 --> 00:08:40.149
-Your attitude filter gives you a matrix, and the operator wants to see the yaw,
+00:09:17.663 --> 00:09:18.743
+in body components.
 
-00:08:40.709 --> 00:08:42.489
-the pitch and the roll on the screen.
+00:09:19.373 --> 00:09:22.613
+The derivatives of the Euler angles are different quantities,
 
-00:08:43.214 --> 00:08:45.354
-So how do you get the angles out?
+00:09:23.033 --> 00:09:25.733
+because each angle rotates about its own axis,
 
-00:08:45.954 --> 00:08:49.874
-The way to find out is to multiply the three matrices once by hand,
+00:09:26.033 --> 00:09:28.873
+and these three axes are not mutually perpendicular.
 
-00:08:50.014 --> 00:08:52.114
-with letters and not with numbers.
+00:09:29.538 --> 00:09:32.998
+The relation between both sets is needed for simulation and for control
 
-00:08:52.894 --> 00:08:56.634
-Do that on paper, it is derivation D two in the lesson.
+00:09:32.998 --> 00:09:34.238
+laws in Euler angles.
 
-00:08:57.224 --> 00:08:58.626
-You get nine expressions.
+00:09:34.910 --> 00:09:38.430
+Angular velocities of successive rotations add as vectors,
 
-00:08:59.327 --> 00:09:03.407
-Most of them are long, but the first row and the third column stay short.
+00:09:38.980 --> 00:09:41.960
+provided that all of them are expressed in the same frame.
 
-00:09:04.077 --> 00:09:05.797
-And those are the ones we use.
+00:09:42.575 --> 00:09:44.855
+The roll rate is already along a body axis.
 
-00:09:06.480 --> 00:09:10.100
-In one place, the pitch angle stands alone, inside a sine.
+00:09:45.555 --> 00:09:48.975
+The pitch rate must be transformed by the roll rotation,
 
-00:09:10.620 --> 00:09:13.701
-So you get pitch from a single entry, with the inverse sine.
+00:09:49.475 --> 00:09:51.275
+and the yaw rate by pitch and roll.
 
-00:09:14.200 --> 00:09:16.773
-In two other places, you find the sine and the cosine of yaw,
+00:09:52.095 --> 00:09:55.295
+Every rate passes through the rotations that come after it.
 
-00:09:17.273 --> 00:09:19.193
-both multiplied by the same factor.
+00:09:55.900 --> 00:10:01.035
+The sum is linear in the three rates, so we can write it as a matrix M multiplied by
 
-00:09:19.950 --> 00:09:24.450
-When you compare the two, that factor drops out, and yaw is left.
+00:10:00.995 --> 00:10:02.715
+the vector of the angle rates.
 
-00:09:25.120 --> 00:09:28.409
-For roll it works the same way, with two more entries.
+00:10:03.275 --> 00:10:06.235
+The matrix depends on pitch and roll, but not on yaw.
 
-00:09:29.040 --> 00:09:31.820
-How do you get an angle from its sine and its cosine?
+00:10:07.010 --> 00:10:11.870
+For simulation we need the opposite direction, from gyro rates to angle rates,
 
-00:09:32.683 --> 00:09:36.003
-At school you may have learned to divide the first by the second,
+00:10:12.050 --> 00:10:13.990
+and that requires the inverse of M.
 
-00:09:36.103 --> 00:09:37.583
-and take the inverse tangent.
+00:10:14.630 --> 00:10:17.770
+The derivation of the yaw rate is the second paper exercise.
 
-00:09:38.183 --> 00:09:39.163
-It works on paper.
+00:10:18.533 --> 00:10:20.193
+A short example shows the coupling.
 
-00:09:40.063 --> 00:09:41.943
-But look at what happens with real numbers.
+00:10:20.793 --> 00:10:25.193
+The satellite has a pitch of thirty degrees and a roll of twenty degrees,
 
-00:09:42.627 --> 00:09:45.647
-Say the true yaw angle is one hundred and fifty degrees.
+00:10:25.573 --> 00:10:29.093
+and only the yaw angle changes, by one degree per second.
 
-00:09:46.407 --> 00:09:51.687
-Its sine is plus one half, and its cosine is minus zero point eight seven.
+00:10:29.678 --> 00:10:34.978
+The gyros then measure minus zero point five degrees per second about the roll axis,
 
-00:09:52.445 --> 00:09:56.205
-Divide them, take the inverse tangent, and you get minus thirty degrees.
+00:10:35.378 --> 00:10:40.578
+zero point three about the pitch axis and zero point eight one about the yaw axis.
 
-00:09:56.747 --> 00:09:58.579
-That is exactly the opposite direction.
+00:10:41.448 --> 00:10:44.808
+A pure yaw motion is visible on all three sensors.
 
-00:09:59.127 --> 00:10:02.862
-The spacecraft looks backwards, and your screen says that it looks forwards.
+00:10:45.590 --> 00:10:49.010
+A satellite that points to the Earth gives a practical example.
 
-00:10:03.507 --> 00:10:04.227
-What happened?
+00:10:49.695 --> 00:10:52.415
+In a circular orbit at five hundred and fifty kilometres,
 
-00:10:05.057 --> 00:10:07.091
-When you divide, you lose information.
+00:10:52.655 --> 00:10:55.615
+one revolution takes ninety-five point six minutes.
 
-00:10:07.687 --> 00:10:09.899
-Plus divided by minus gives minus.
+00:10:56.260 --> 00:11:01.560
+To follow the vertical, the satellite must rotate about the negative orbit normal at
 
-00:10:10.518 --> 00:10:12.939
-But minus divided by plus also gives minus.
+00:11:01.540 --> 00:11:04.460
+zero point zero six three degrees per second,
 
-00:10:13.749 --> 00:10:16.579
-After the division, nobody can tell the two cases apart.
+00:11:04.880 --> 00:11:08.980
+even when all three Euler angles relative to the orbit frame are constant.
 
-00:10:17.299 --> 00:10:19.126
-They lie on opposite sides of the circle,
+00:11:09.553 --> 00:11:12.573
+Now assume a constant yaw error of five degrees.
 
-00:10:19.446 --> 00:10:21.706
-and the inverse tangent simply picks one of them.
+00:11:13.043 --> 00:11:16.843
+The orbital rate is then no longer aligned with the pitch axis of the body.
 
-00:10:22.274 --> 00:10:24.674
-The cure is not to divide at all.
+00:11:17.673 --> 00:11:22.213
+A component of zero point zero zero five five degrees per second appears on
 
-00:10:25.384 --> 00:10:28.324
-The function atan2 takes both numbers separately.
+00:11:22.153 --> 00:11:23.133
+the roll axis.
 
-00:10:29.024 --> 00:10:31.764
-You can think of them as the coordinates of a point.
+00:11:23.913 --> 00:11:27.793
+A controller that interprets this measurement as a roll motion makes
 
-00:10:32.304 --> 00:10:34.656
-The cosine tells you how far to go to the right,
+00:11:27.793 --> 00:11:28.813
+a systematic error.
 
-00:10:34.776 --> 00:10:36.596
-and the sine tells you how far to go up.
+00:11:29.498 --> 00:11:33.458
+The orbital rate must be transformed into the body frame and subtracted.
 
-00:10:37.384 --> 00:10:41.324
-atan2 returns the angle of that point, all the way around the circle.
+00:11:34.517 --> 00:11:38.302
+Body rates and Euler angle rates are related by a matrix that depends
 
-00:10:42.164 --> 00:10:45.264
-For our example, it gives one hundred and fifty degrees.
+00:11:38.282 --> 00:11:39.122
+on the attitude.
 
-00:10:46.070 --> 00:10:47.010
-Now you try one.
+00:11:39.602 --> 00:11:42.102
+They are equal only when pitch and roll are small,
 
-00:10:47.500 --> 00:10:52.294
-The sine is minus one half, and the cosine is minus zero point eight seven.
+00:11:42.362 --> 00:11:45.482
+and when the rate of the reference frame has been taken into account.
 
-00:10:52.980 --> 00:10:57.760
-In which quarter of the circle is the point, and what does atan2 return?
+00:11:47.467 --> 00:11:52.042
+The inverse of the rate matrix exists only if its determinant isn't zero.
 
-00:11:00.734 --> 00:11:03.934
-Both are negative, so you go left and down.
+00:11:52.712 --> 00:11:57.092
+For the three, two, one sequence the magnitude of the determinant is the
 
-00:11:04.474 --> 00:11:05.607
-That is the third quarter.
+00:11:57.072 --> 00:11:58.012
+cosine of pitch.
 
-00:11:06.494 --> 00:11:09.434
-atan2 returns minus one hundred and fifty degrees.
+00:11:58.872 --> 00:12:02.892
+At a pitch of plus or minus ninety degrees the determinant vanishes,
 
-00:11:10.172 --> 00:11:13.492
-The ordinary inverse tangent would have said plus thirty,
+00:12:03.412 --> 00:12:07.052
+and the angle rates can no longer be computed from the body rates.
 
-00:11:13.932 --> 00:11:15.892
-and once again that is the opposite side.
+00:12:07.767 --> 00:12:11.677
+The geometric reason becomes visible when we draw the rotation axes.
 
-00:11:16.547 --> 00:11:17.407
-And what about pitch?
+00:12:12.322 --> 00:12:16.342
+Yaw rotates about the vertical axis, and roll about the longitudinal axis
 
-00:11:18.587 --> 00:11:23.427
-There we only have the sine, so we can't use atan2 in the same way.
+00:12:16.302 --> 00:12:16.842
+of the body.
 
-00:11:24.157 --> 00:11:25.102
-But we don't have to.
+00:12:17.462 --> 00:12:21.222
+As pitch approaches ninety degrees, the longitudinal axis moves
 
-00:11:25.717 --> 00:11:30.155
-We simply agree that pitch stays between minus ninety and plus ninety degrees.
+00:12:21.182 --> 00:12:22.162
+towards the vertical.
 
-00:11:30.754 --> 00:11:33.994
-In that range, every sine belongs to exactly one angle.
+00:12:22.722 --> 00:12:26.522
+At ninety degrees the first and the third rotation axis are collinear,
 
-00:11:34.917 --> 00:11:39.417
-We don't lose any attitudes by doing this, because yaw and roll can still go
+00:12:26.782 --> 00:12:28.982
+and both angles describe the same motion.
 
-00:11:39.537 --> 00:11:40.657
-all the way around.
+00:12:29.633 --> 00:12:33.593
+The attitude matrix then contains only one combination of yaw and roll.
 
-00:11:41.670 --> 00:11:44.830
-Pitch comes from one entry, with the inverse sine.
+00:12:34.228 --> 00:12:36.728
+The two angles can't be determined separately,
 
-00:11:45.570 --> 00:11:51.270
-Yaw and roll come from two entries each, with atan2, because it keeps the quadrant.
+00:12:37.108 --> 00:12:40.628
+and an extraction algorithm has to assign a value to one of them.
 
-00:11:53.287 --> 00:11:55.927
-So far the plane was standing still.
+00:12:41.248 --> 00:12:45.528
+The combination that remains observable is a good question for the notebook,
 
-00:11:56.627 --> 00:12:01.167
-But a spacecraft moves, and it carries gyros that measure how fast it turns.
+00:12:45.928 --> 00:12:48.228
+where you can move both angles at this pitch.
 
-00:12:01.837 --> 00:12:04.717
-The gyros are almost always fixed to the body.
+00:12:48.877 --> 00:12:53.517
+In practice the neighbourhood of the singularity matters more than the point itself.
 
-00:12:05.407 --> 00:12:09.033
-So they give you three numbers, the rotation rate about b one,
+00:12:54.122 --> 00:12:59.242
+We take a constant body rate of zero point one degrees per second on each axis and a
 
-00:12:09.013 --> 00:12:11.013
-about b two and about b three.
+00:12:59.242 --> 00:13:00.902
+roll angle of twenty degrees.
 
-00:12:11.617 --> 00:12:13.496
-We call this vector omega.
+00:13:01.527 --> 00:13:06.227
+At sixty degrees pitch the yaw rate is about zero point two six degrees per second.
 
-00:12:14.237 --> 00:12:18.237
-It would be very convenient if those three numbers were simply the speeds of roll,
+00:13:06.807 --> 00:13:09.387
+At eighty-nine degrees it is seven point three,
 
-00:12:18.397 --> 00:12:19.097
-pitch and yaw.
+00:13:09.807 --> 00:13:14.087
+and at eighty-nine point nine degrees it reaches seventy-three degrees per second.
 
-00:12:19.935 --> 00:12:20.235
-Are they?
+00:13:14.567 --> 00:13:16.887
+The spacecraft still turns slowly.
 
-00:12:23.394 --> 00:12:24.874
-Usually they are not.
+00:13:17.587 --> 00:13:19.167
+Only the description moves fast.
 
-00:12:25.614 --> 00:12:28.474
-Think back to how the three turns were made.
+00:13:19.742 --> 00:13:21.942
+Noise is amplified in the same way.
 
-00:12:29.174 --> 00:12:34.074
-Only the last one, the roll, was made about an axis of the finished body frame.
+00:13:22.732 --> 00:13:27.292
+The condition number of the rate matrix is about eleven at eighty degrees and about
 
-00:12:34.964 --> 00:12:37.744
-The pitch was made about axis two before the roll.
+00:13:27.272 --> 00:13:31.932
+one hundred and fifteen at eighty-nine degrees, so gyro noise that is harmless in
 
-00:12:38.204 --> 00:12:41.223
-And the yaw was made about axis three at the very beginning,
+00:13:31.852 --> 00:13:34.412
+the body frame dominates the angle rates.
 
-00:12:41.383 --> 00:12:43.043
-before anything else had happened.
+00:13:35.067 --> 00:13:38.302
+The same amplification affects the angles in the telemetry.
 
-00:12:43.857 --> 00:12:49.098
-So the three angles turn about three axes that belong to three different frames.
+00:13:38.922 --> 00:13:43.822
+Assume an attitude estimate with a noise of ten arc seconds about each axis.
 
-00:12:49.740 --> 00:12:52.660
-Fortunately, rotation rates add up like vectors.
+00:13:44.547 --> 00:13:48.647
+At a pitch of eighty-nine point nine degrees this noise appears in the yaw angle as
 
-00:12:53.400 --> 00:12:56.260
-So the total rate is the sum of three arrows.
+00:13:48.627 --> 00:13:52.747
+one point six degrees, although the attitude is known as well as before.
 
-00:12:57.030 --> 00:13:02.410
-There is one arrow along the roll axis, one along the pitch axis and one along the
+00:13:53.492 --> 00:13:57.512
+An operator who sees only the yaw plot would suspect a failed sensor.
 
-00:13:02.390 --> 00:13:06.030
-yaw axis, and each is as long as its angle is fast.
+00:13:58.220 --> 00:14:00.340
+Numerical integration suffers as well.
 
-00:13:06.620 --> 00:13:10.700
-If you want omega in body numbers, you have to express all three arrows in
+00:14:00.980 --> 00:14:05.620
+In this simulation the true attitude passes the singularity at a distance of zero
 
-00:13:10.600 --> 00:13:11.340
-the body frame.
+00:14:05.640 --> 00:14:06.560
+point one degrees.
 
-00:13:11.920 --> 00:13:13.560
-Go through them one at a time.
+00:14:07.230 --> 00:14:11.710
+The integration of the Euler angles uses a fourth order method with a step
 
-00:13:14.270 --> 00:13:18.650
-The roll arrow already lies along b one, so nothing has to be done.
+00:14:11.650 --> 00:14:12.490
+of one second.
 
-00:13:19.500 --> 00:13:23.120
-The pitch arrow was there before the roll, so we have to send it through
+00:14:13.105 --> 00:14:16.045
+Shortly before the singularity its error is negligible.
 
-00:13:23.140 --> 00:13:24.220
-the roll matrix.
+00:14:16.775 --> 00:14:22.195
+Immediately after it the computed attitude is wrong by zero point six five degrees,
 
-00:13:24.970 --> 00:13:28.190
-The yaw arrow was there before the pitch and before the roll,
+00:14:22.635 --> 00:14:24.275
+and this error remains.
 
-00:13:28.470 --> 00:13:29.930
-so it goes through both.
+00:14:25.005 --> 00:14:28.625
+A smaller step only moves the problem closer to the singular point.
 
-00:13:30.670 --> 00:13:33.610
-That is the whole formula, and you can read it as a story.
+00:14:29.233 --> 00:14:32.608
+On a platform with mechanical gimbals the problem is physical.
 
-00:13:34.480 --> 00:13:38.260
-Every arrow goes through the turns that came after it.
+00:14:33.293 --> 00:14:36.473
+There the Euler angles are the angles of the gimbals,
 
-00:13:38.734 --> 00:13:39.854
-Here is an example.
+00:14:37.093 --> 00:14:40.053
+and no motor can follow an unbounded rate.
 
-00:13:40.798 --> 00:13:45.318
-The spacecraft sits at thirty degrees of pitch and twenty degrees of roll,
+00:14:40.668 --> 00:14:45.188
+The guidance system of Apollo used a platform with three gimbals and accepted this
 
-00:13:45.638 --> 00:13:49.278
-and only the yaw angle is changing, by one degree per second.
+00:14:45.168 --> 00:14:48.268
+limitation in exchange for lower mass and complexity.
 
-00:13:49.797 --> 00:13:53.198
-You might expect the gyros to show zero, zero, one.
+00:14:48.963 --> 00:14:53.063
+Attitudes near the singularity were avoided by procedures and announced
 
-00:13:53.937 --> 00:13:57.977
-What they really show is minus zero point five, zero point three,
+00:14:53.023 --> 00:14:53.743
+by a warning.
 
-00:13:58.377 --> 00:13:59.617
-and zero point eight one.
+00:14:54.823 --> 00:14:58.803
+Gimbal lock is a singularity of the description and not of the motion.
 
-00:14:00.167 --> 00:14:00.887
-Why is that?
+00:14:59.398 --> 00:15:04.878
+It appears as an undetermined combination of two angles, as unbounded angle rates,
 
-00:14:01.937 --> 00:14:05.057
-The turn is about n three, the original axis.
+00:15:05.058 --> 00:15:09.718
+and as amplified noise, and all three effects begin well before ninety degrees.
 
-00:14:05.757 --> 00:14:10.333
-But the body is tilted, so this axis runs through the spacecraft at an angle,
+00:15:11.833 --> 00:15:13.593
+Can another sequence avoid the problem?
 
-00:14:10.633 --> 00:14:13.493
-and each of the three gyros sees a part of it.
+00:15:14.408 --> 00:15:18.708
+Each of the twelve sequences has its singularity at particular values of the middle
 
-00:14:14.238 --> 00:14:17.578
-If you square the three numbers and add them up, you get one.
+00:15:18.728 --> 00:15:21.268
+angle, so a different choice only moves it.
 
-00:14:18.179 --> 00:14:23.399
-So it is still one degree per second, just spread over three gyros.
+00:15:21.748 --> 00:15:25.208
+More generally, no set of three parameters can describe all
 
-00:14:23.894 --> 00:14:25.454
-Now we need the other direction.
+00:15:25.208 --> 00:15:27.048
+attitudes without singular points.
 
-00:14:26.154 --> 00:14:30.634
-The gyros give us omega, and we want to know how fast the three angles change,
+00:15:27.533 --> 00:15:30.953
+The answer is therefore not a better sequence but a fourth parameter.
 
-00:14:30.894 --> 00:14:32.574
-so that we can keep them up to date.
+00:15:31.605 --> 00:15:33.865
+This leads to a clear division of work.
 
-00:14:33.264 --> 00:14:38.005
-We can write our formula as one matrix M, times the three angle speeds.
+00:15:34.565 --> 00:15:38.705
+Estimation, propagation and control on board use the quaternion,
 
-00:14:38.724 --> 00:14:41.999
-To turn it around, we need the inverse of M.
+00:15:38.965 --> 00:15:40.345
+which has no singularity.
 
-00:14:42.854 --> 00:14:46.372
-You will find that inverse yourself, in derivation D three.
+00:15:41.025 --> 00:15:44.465
+Euler angles are used at the interfaces with people.
 
-00:14:47.470 --> 00:14:52.170
-The rate of the body is the sum of three arrows, one for each angle,
+00:15:45.195 --> 00:15:48.315
+That includes requirements, displays, plots and reports,
 
-00:14:52.690 --> 00:14:54.270
-each along its own axis.
+00:15:48.775 --> 00:15:52.155
+and they are computed from the quaternion as late as possible.
 
-00:14:55.140 --> 00:14:58.892
-To get the speeds of the angles, you need the inverse of that map.
+00:15:52.833 --> 00:15:54.753
+There is one important exception.
 
-00:14:59.580 --> 00:15:01.900
-And that inverse is where the trouble starts.
+00:15:55.373 --> 00:15:58.533
+If a satellite keeps its attitude close to a reference frame,
 
-00:15:03.900 --> 00:15:05.240
-Take the paper plane once more.
+00:15:58.793 --> 00:16:02.793
+for instance to the orbit frame, then roll, pitch and yaw relative to that
 
-00:15:06.020 --> 00:15:09.180
-Start with the nose level, and find the two axes we need.
+00:16:02.753 --> 00:16:03.753
+frame are small.
 
-00:15:09.930 --> 00:15:12.510
-The yaw axis is the vertical line.
+00:16:04.328 --> 00:16:07.688
+The singularity is far away, the sequence hardly matters,
 
-00:15:13.270 --> 00:15:17.782
-It belongs to the first turn, so it stays vertical, whatever the plane does later.
+00:16:07.988 --> 00:16:11.128
+and the three angles are independent errors about three axes.
 
-00:15:18.615 --> 00:15:20.442
-The roll axis runs along the nose.
+00:16:11.628 --> 00:16:14.168
+Linear control design uses this formulation.
 
-00:15:21.015 --> 00:15:23.016
-At the moment, the two are perpendicular.
+00:16:14.848 --> 00:16:19.068
+In this range the three angles have separate effects on the payload,
 
-00:15:23.620 --> 00:15:24.860
-Now pitch the nose up.
+00:16:19.308 --> 00:16:22.628
+which is why pointing requirements are written in roll, pitch and yaw.
 
-00:15:25.582 --> 00:15:28.400
-Thirty degrees, sixty degrees, eighty degrees.
+00:16:23.408 --> 00:16:26.668
+For an instrument that looks to the nadir from five hundred and fifty kilometres,
 
-00:15:29.123 --> 00:15:30.280
-Watch the roll axis.
+00:16:26.688 --> 00:16:31.488
+zero point one degrees of roll or pitch moves the image centre by nine
 
-00:15:31.105 --> 00:15:35.500
-It moves with the nose, and it comes closer and closer to the vertical line.
+00:16:31.488 --> 00:16:32.468
+hundred and sixty metres.
 
-00:15:36.055 --> 00:15:38.464
-At ninety degrees the nose points straight up.
+00:16:33.153 --> 00:16:36.313
+The same yaw error only rotates the image.
 
-00:15:39.223 --> 00:15:42.803
-In this position, turn the plane about its yaw axis.
+00:16:37.023 --> 00:16:40.883
+At the edge of a forty kilometre swath it causes thirty-five metres,
 
-00:15:43.572 --> 00:15:45.532
-Then turn it about its roll axis.
+00:16:41.123 --> 00:16:43.503
+so the yaw requirement can often be relaxed.
 
-00:15:46.312 --> 00:15:47.992
-What is the difference between the two?
+00:16:44.100 --> 00:16:47.040
+If Euler angles can't be avoided over a larger range,
 
-00:15:51.100 --> 00:15:51.700
-There is none.
+00:16:47.500 --> 00:16:49.660
+choose the sequence from the mission profile.
 
-00:15:52.250 --> 00:15:55.090
-Both of them turn the plane about the same vertical line.
+00:16:50.140 --> 00:16:53.140
+The middle angle should be the one with the smallest excursion.
 
-00:15:55.850 --> 00:15:58.590
-Two of your three angles now do the same job.
+00:16:53.740 --> 00:16:58.240
+For a launch vehicle that ascends vertically, a pitch angle measured from the local
 
-00:15:59.380 --> 00:16:04.220
-If somebody shows you the final attitude, you can no longer say how much of it was
+00:16:58.220 --> 00:17:00.820
+horizontal starts exactly at the singularity.
 
-00:16:04.200 --> 00:16:06.660
-yaw and how much was roll.
+00:17:01.720 --> 00:17:05.540
+A reference frame that is rotated by ninety degrees removes the problem.
 
-00:16:07.730 --> 00:16:10.170
-Only one combination of the two can be found.
+00:17:06.167 --> 00:17:09.442
+Tests should include the difficult region on purpose.
 
-00:16:10.850 --> 00:16:12.430
-That is gimbal lock.
+00:17:10.117 --> 00:17:14.257
+Convert random attitudes to angles and back and compare the matrices,
 
-00:16:13.020 --> 00:16:14.340
-And something else is missing.
+00:17:14.617 --> 00:17:18.797
+never the angles, because different angles can describe the same attitude.
 
-00:16:14.860 --> 00:16:18.732
-Try to tip the plane over sideways, towards one of its wingtips.
+00:17:19.407 --> 00:17:22.067
+Add cases with a pitch of exactly ninety degrees,
 
-00:16:19.690 --> 00:16:23.570
-Pitch can't do it, because pitch moves the nose in the other direction.
+00:17:22.547 --> 00:17:24.927
+cases that are one rounding error away from it,
 
-00:16:24.110 --> 00:16:28.130
-Yaw and roll can't do it either, because both of them only spin the plane
+00:17:25.387 --> 00:17:28.987
+and cases on both sides of the range limits of yaw and roll.
 
-00:16:28.110 --> 00:16:29.430
-about the vertical line.
+00:17:30.060 --> 00:17:34.680
+Use quaternions for computation, and Euler angles for communication and for small
 
-00:16:30.198 --> 00:16:32.478
-The plane itself could make that move easily.
+00:17:34.700 --> 00:17:36.020
+errors about a reference.
 
-00:16:33.126 --> 00:16:36.318
-But no small change of your three angles describes it.
+00:17:36.665 --> 00:17:40.985
+When you exchange them, state the frames, the sequence, the symbols,
 
-00:16:36.886 --> 00:16:38.986
-You can see the same thing in the matrix M.
+00:17:40.965 --> 00:17:42.365
+the units and the ranges.
 
-00:16:39.596 --> 00:16:43.150
-Its determinant has the size of the cosine of the pitch angle.
+00:17:44.500 --> 00:17:45.980
+Let us summarise the results.
 
-00:16:43.833 --> 00:16:46.953
-At zero pitch that is one, and everything is fine.
+00:17:46.640 --> 00:17:51.700
+Three Euler angles describe an attitude as a product of three elementary rotations
 
-00:16:47.336 --> 00:16:48.913
-At ninety degrees it is zero.
+00:17:51.700 --> 00:17:54.020
+about the axes of successive frames.
 
-00:16:49.632 --> 00:16:54.672
-Then M has no inverse, and the formula that should give you the speeds of the angles
+00:17:54.655 --> 00:17:57.995
+The three, two, one sequence starts with the yaw angle,
 
-00:16:54.652 --> 00:16:55.872
-divides by zero.
+00:17:58.375 --> 00:18:00.715
+then follow the pitch angle and the roll angle.
 
-00:16:56.560 --> 00:16:59.640
-You may say that you will never be at exactly ninety degrees.
+00:18:01.420 --> 00:18:07.280
+The matrix is R one of roll, times R two of pitch, times R three of yaw.
 
-00:17:00.350 --> 00:17:00.562
-True.
+00:18:08.033 --> 00:18:12.593
+The angles are recovered with one inverse sine, whose argument must be limited,
 
-00:17:01.350 --> 00:17:04.389
-But the trouble starts earlier, and there is a nice way to see it.
+00:18:12.773 --> 00:18:15.753
+and with two evaluations of the two-argument arc tangent.
 
-00:17:04.790 --> 00:17:08.422
-Picture the Earth, and imagine that you walk east at a constant speed.
+00:18:16.358 --> 00:18:20.598
+The body rates follow from the angle rates through a matrix that depends on pitch
 
-00:17:09.080 --> 00:17:11.898
-At the equator, your longitude changes slowly.
+00:18:20.698 --> 00:18:25.178
+and roll, and each rate passes through the rotations that come after it.
 
-00:17:12.630 --> 00:17:17.133
-Close to the North Pole, the circle around the Earth is so small that you walk
+00:18:25.800 --> 00:18:29.550
+The determinant of that matrix is proportional to the cosine of pitch.
 
-00:17:17.153 --> 00:17:19.193
-through all the longitudes in a few minutes.
+00:18:30.300 --> 00:18:34.240
+At plus or minus ninety degrees yaw and roll are no longer separable,
 
-00:17:19.980 --> 00:17:24.040
-Your speed is the same as before, and yet your longitude is racing.
+00:18:34.760 --> 00:18:38.340
+their rates are unbounded, and errors are amplified long before this point.
 
-00:17:24.660 --> 00:17:26.460
-Nothing is wrong with the ground at the pole.
+00:18:39.000 --> 00:18:42.600
+No set of three parameters avoids such singular points.
 
-00:17:27.055 --> 00:17:29.740
-You can walk across it without noticing anything.
+00:18:43.253 --> 00:18:46.993
+In the lesson you implement both conversions and the rate equation,
 
-00:17:30.465 --> 00:17:34.525
-The problem belongs to the longitude, the number that we chose to describe
+00:18:47.273 --> 00:18:50.793
+and automatic tests check them, also at the singularity.
 
-00:17:34.465 --> 00:17:35.045
-where we are.
+00:18:51.333 --> 00:18:56.693
+Two derivations on paper belong to it, one element of the product matrix and the yaw
 
-00:17:35.925 --> 00:17:38.464
-Gimbal lock is the same kind of problem.
+00:18:56.793 --> 00:18:59.213
+rate as a function of the body rates.
 
-00:17:39.155 --> 00:17:42.635
-Pitch plays the role of latitude, and yaw plays the role of longitude.
+00:19:00.083 --> 00:19:02.583
+The next lecture introduces the quaternion.
 
-00:17:43.153 --> 00:17:43.973
-Let's compute it.
+00:19:03.168 --> 00:19:07.308
+It uses four parameters and one constraint, has no singularity,
 
-00:17:44.848 --> 00:17:48.388
-We give the spacecraft one small, constant rotation rate,
-
-00:17:48.768 --> 00:17:52.808
-keep the roll angle at twenty degrees, and look at the yaw angle for different
-
-00:17:52.768 --> 00:17:53.688
-values of pitch.
-
-00:17:54.315 --> 00:17:58.555
-At sixty degrees of pitch, yaw changes by one point two degrees per second.
-
-00:17:59.053 --> 00:18:01.290
-At eighty degrees it is three point five.
-
-00:18:01.923 --> 00:18:05.503
-At eighty nine degrees it is already about thirty five.
-
-00:18:06.083 --> 00:18:09.131
-The spacecraft itself turns just as slowly as before.
-
-00:18:09.793 --> 00:18:11.228
-Only the angle is racing.
-
-00:18:11.806 --> 00:18:14.206
-Imagine what that does to software.
-
-00:18:15.130 --> 00:18:19.470
-A controller that works with these angles sees a huge yaw rate,
-
-00:18:19.610 --> 00:18:20.790
-and tries to stop it.
-
-00:18:21.676 --> 00:18:26.056
-A program that adds up the angles in small time steps makes bigger
-
-00:18:26.116 --> 00:18:27.256
-and bigger errors.
-
-00:18:28.223 --> 00:18:33.663
-All of that happens while the real spacecraft turns gently, without any problem.
-
-00:18:34.476 --> 00:18:36.896
-Here is a question you should be able to answer now.
-
-00:18:37.616 --> 00:18:41.596
-A spacecraft with body-fixed gyros pitches through ninety degrees.
-
-00:18:42.126 --> 00:18:43.041
-Does anything break?
-
-00:18:46.066 --> 00:18:47.386
-The spacecraft is fine.
-
-00:18:48.066 --> 00:18:51.266
-Only its description breaks down, the three numbers in the software.
-
-00:18:52.096 --> 00:18:55.676
-It is different for a platform in real rings, as on Apollo.
-
-00:18:56.447 --> 00:19:00.207
-There, the three angles are the positions of real moving parts.
-
-00:19:00.926 --> 00:19:05.706
-The formula asks a ring to turn infinitely fast, and no ring can do that.
-
-00:19:06.346 --> 00:19:10.446
-So for a gimbal platform, the lock is a physical fact.
-
-00:19:11.467 --> 00:19:15.527
-At ninety degrees of pitch, yaw and roll turn about the same line.
-
-00:19:16.210 --> 00:19:21.169
-One direction is lost, and close to it the angle rates grow without limit.
-
-00:19:21.619 --> 00:19:25.829
-On a spacecraft without gimbals, this happens only in the description.
-
-00:19:27.893 --> 00:19:31.493
-When people see this for the first time, they usually try to be clever.
-
-00:19:32.313 --> 00:19:34.353
-Can't we just use another sequence?
-
-00:19:35.433 --> 00:19:36.806
-There are twelve to choose from.
-
-00:19:37.503 --> 00:19:39.423
-Maybe one of them has no lock.
-
-00:19:39.966 --> 00:19:42.606
-Unfortunately, all of them have one.
-
-00:19:43.316 --> 00:19:49.312
-In every sequence, the middle turn can bring the first axis and the last axis onto
-
-00:19:49.272 --> 00:19:50.112
-the same line.
-
-00:19:50.655 --> 00:19:53.852
-With a different sequence, this happens at a different angle.
-
-00:19:54.418 --> 00:19:57.938
-So you can move the lock to a place where your mission never goes.
-
-00:19:58.487 --> 00:19:59.887
-Sometimes that is good enough.
-
-00:20:00.674 --> 00:20:01.614
-But it is still there.
-
-00:20:01.966 --> 00:20:05.406
-Then maybe we need different numbers, not angles but something smarter.
-
-00:20:05.968 --> 00:20:06.866
-That doesn't help either.
-
-00:20:07.501 --> 00:20:11.286
-It has been proved that no set of three numbers can describe all attitudes without a
-
-00:20:11.286 --> 00:20:12.106
-bad point somewhere.
-
-00:20:12.687 --> 00:20:16.266
-It is a property of rotations, so you can't engineer your way around it.
-
-00:20:17.010 --> 00:20:18.470
-The same thing happens on the globe.
-
-00:20:19.009 --> 00:20:22.330
-With two numbers, latitude and longitude, there is always a pole.
-
-00:20:22.886 --> 00:20:24.506
-So we have a choice.
-
-00:20:25.226 --> 00:20:28.159
-With three numbers, we have to live with a bad point.
-
-00:20:28.796 --> 00:20:31.896
-If we want no bad point, we need more than three.
-
-00:20:32.656 --> 00:20:34.534
-The nine numbers of the matrix would do,
-
-00:20:34.914 --> 00:20:37.034
-but there is something much better in between.
-
-00:20:37.536 --> 00:20:38.867
-It is called the quaternion.
-
-00:20:39.366 --> 00:20:42.203
-It uses four numbers, it has no bad point,
-
-00:20:42.443 --> 00:20:46.563
-and it is what our book recommends for estimating and controlling an attitude.
-
-00:20:47.120 --> 00:20:49.360
-Does that make Euler angles useless?
-
-00:20:50.811 --> 00:20:51.511
-Not at all.
-
-00:20:52.160 --> 00:20:56.800
-For a person, yaw, pitch and roll are much easier to understand than a quaternion.
-
-00:20:57.500 --> 00:21:00.820
-They are very common for spacecraft that look at the Earth.
-
-00:21:01.440 --> 00:21:05.040
-And when the angles are small, the formulas become very simple.
-
-00:21:05.800 --> 00:21:07.192
-So a good rule of thumb is this.
-
-00:21:08.010 --> 00:21:11.690
-Let the software work with quaternions, and show the angles to people.
-
-00:21:12.883 --> 00:21:15.363
-Every set of three numbers has a bad point somewhere.
-
-00:21:16.223 --> 00:21:20.823
-Euler angles are good for people, and quaternions are good for computers.
-
-00:21:22.893 --> 00:21:24.913
-Let's look back at the whole path.
-
-00:21:25.513 --> 00:21:27.813
-We wanted fewer than nine numbers.
-
-00:21:28.593 --> 00:21:32.372
-With yaw, pitch and roll we found three that you can really picture.
-
-00:21:33.143 --> 00:21:37.489
-Three turns, one after the other, each about the axis where it is now.
-
-00:21:38.186 --> 00:21:42.006
-To build the matrix, you multiply the three simple rotations,
-
-00:21:42.426 --> 00:21:43.966
-with the first turn on the right.
-
-00:21:44.656 --> 00:21:49.216
-To go back, you take pitch from one entry with an inverse sine,
-
-00:21:49.616 --> 00:21:53.556
-and yaw and roll from two entries each with atan2.
-
-00:21:54.386 --> 00:21:56.946
-And you always write down which sequence you used.
-
-00:21:57.573 --> 00:22:02.153
-Then we let the spacecraft turn, and found that the angle speeds are not
-
-00:22:02.053 --> 00:22:03.113
-the gyro readings.
-
-00:22:04.073 --> 00:22:06.173
-Each angle turns about its own axis.
-
-00:22:06.940 --> 00:22:11.340
-At ninety degrees of pitch, two of these axes fall onto one line,
-
-00:22:11.620 --> 00:22:13.100
-and the description breaks down.
-
-00:22:13.944 --> 00:22:16.364
-It is like the longitude at the North Pole.
-
-00:22:16.973 --> 00:22:18.713
-Now go and see it for yourself.
-
-00:22:19.275 --> 00:22:23.395
-Open the Euler explorer in the lesson, set the pitch to ninety degrees,
-
-00:22:23.535 --> 00:22:24.835
-and move yaw and roll.
-
-00:22:25.603 --> 00:22:29.131
-Find out which combination leaves the plane exactly where it is.
-
-00:22:29.911 --> 00:22:33.691
-Then do the two derivations on paper, and write the three functions.
-
-00:22:34.266 --> 00:22:37.106
-In the next lecture we meet the quaternion.
-
-00:22:37.866 --> 00:22:42.822
-It has a reputation for being mysterious, with four numbers that nobody can picture.
-
-00:22:43.576 --> 00:22:46.216
-But you already know the most important part.
-
-00:22:46.910 --> 00:22:49.510
-Every attitude is one turn about one axis.
-
-00:22:50.190 --> 00:22:54.310
-A quaternion is just a clever way to write down that axis and that angle.
-
-00:22:55.323 --> 00:22:56.523
-See you in lesson three.
+00:19:07.628 --> 00:19:11.128
+and is the standard representation of attitude in flight software.

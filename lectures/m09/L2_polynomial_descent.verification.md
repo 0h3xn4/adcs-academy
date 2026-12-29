@@ -1,10 +1,13 @@
-# m09.L2 Landing with polynomials: verification (v7)
+# m09.L2 Powered descent guidance: verification (v8)
 
-Date: 2026-12-25. Lecture: `L2_polynomial_descent.py` with `L2_polynomial_descent.script.md`.
+Date: 2026-12-29. Lecture: `L2_polynomial_descent.py` with `L2_polynomial_descent.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | All cited pages were read again as text. NASA TN D-6846 pp. 9 and 24 were opened as page images, the pages of the other sources in the earlier version of this lecture and compared with the narration and the formulas on screen. | 25 of 25 cited passages confirmed |
-| numbers | `verification/m09/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | the cited pages were read for this version on 29 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m09/L2_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

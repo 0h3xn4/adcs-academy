@@ -1,10 +1,13 @@
-# m10.L1 The 6-DOF quadrotor model: verification (v7)
+# m10.L1 Quadrotor model with six degrees of freedom: verification (v8)
 
-Date: 2026-12-25. Lecture: `L1_sixdof_model.py` with `L1_sixdof_model.script.md`.
+Date: 2026-12-29. Lecture: `L1_sixdof_model.py` with `L1_sixdof_model.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The pages of M&C, Vallado, Faessler, Gundy-Burlet and the PX4 file were read again as text, the page images of the books in the earlier version of this lecture. RIA Novosti, FlightGlobal, Leake and Grip were read through a web reader, which gives quotations and page numbers, not the page itself and compared with the narration and the formulas on screen. | 22 of 22 cited passages confirmed |
-| numbers | `verification/m10/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | the cited pages were read for this version on 29 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m10/L1_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

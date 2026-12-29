@@ -1,10 +1,13 @@
-# m06.L1 Extended Kalman filter: verification (v7)
+# m06.L1 Extended Kalman filter: verification (v8)
 
-Date: 2026-12-25. Lecture: `L1_ekf.py` with `L1_ekf.script.md`.
+Date: 2026-12-28. Lecture: `L1_ekf.py` with `L1_ekf.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of M&C, Vallado, NFBP, Chen et al. (2023) and Wang & Bao were read again as text. M&C p. 467, Vallado p. 764, NFBP p. 39 and Chen et al. 2023 p. 7 were also opened as page images and compared with the narration and the formulas on screen. | 39 of 39 cited passages confirmed |
-| numbers | `verification/m06/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page was read for this version on 28 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m06/L1_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

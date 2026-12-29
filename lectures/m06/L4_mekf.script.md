@@ -1,320 +1,167 @@
 # m06.L4 Multiplicative EKF for attitude
 
-## open | Opening
-
-[open.1 | normal | -]
-Try this at home. Stand at one end of a long room, close your eyes, and walk straight to the other end. You know how long your steps are, and you feel every turn of your body. So for the first few steps, you're doing well. But then you slowly drift away. And you don't notice it.
-
+## open | Introduction
+[open.1 | normal | M&C §6.1.3, p. 239]
+This lecture covers the multiplicative extended Kalman filter. It combines a gyro with absolute attitude sensors, and it estimates the attitude and the bias of the gyro at the same time. The filter was first applied in nineteen sixty-nine, and it has been used in a great number of space missions since then.
 [open.2 | normal | -]
-Now do it again, but every ten steps, you open your eyes for a moment. You see the door, and you correct yourself. And then you close them again. Suddenly it's easy.
-
+Each of the two sources is insufficient alone. The integral of the gyro is smooth, but its bias makes the error grow without limit. The static solution of the last lecture doesn't drift, but it is noisy, and it needs two directions at every moment. A filter uses the gyro for the short term and the other sensors for the long term.
 [open.3 | normal | -]
-And after a few looks, something interesting happens. You notice that you're always too far to the left. Every time. So you think, aha, I have a pull to the left. And from now on, you walk a little bit more to the right, even with your eyes closed. You've learned something about yourself.
-
-[open.4 | normal | -]
-That's this lecture. The steps with closed eyes are the gyro. The short looks are the arrows to the sun and the stars. And the pull to the left is the bias of the gyro. We're going to build a filter that does all of this, for a satellite.
-
-[open.5 | normal | M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; Markley et al. 2005, §XII, p. 27]
-It has a long name. The multiplicative extended Kalman filter. Most people just say M E K F. The idea was first used in nineteen sixty nine, and it has flown on a great number of space missions. A big survey calls it the method of choice for the great majority of applications.
-
-[open.6 | plain | - | pause]
-And you already have all the parts. The quaternion is from module one. The Kalman filter is from module five. The linearization, the gyro, and the arrows are from the last three lectures. Today, we put them together. There's only one new idea. But it's a really good one.
-
-[open.7 | key | -]
-After this lecture, you know why you can't simply add a correction to a quaternion. You know how the filter carries the attitude with the gyro, and corrects it with arrows. You understand how it finds the bias, although no sensor ever measures it. And you know how to test if it works.
-
-## blind | Eyes closed, eyes open
-
-[blind.1 | normal | -]
-Let's put some numbers on our two helpers. First the gyro. In our example, it's a cheap one. Its bias is about zero point four degrees per second. Every hundred seconds, that's forty degrees. If you only listen to the gyro, you're lost after two minutes.
-
-[blind.2 | normal | -]
-But look at the short times. From one moment to the next, the gyro is wonderful. It's smooth, it's fast, and it feels every little move. It just has no idea where it started, and it slowly runs away.
-
-[blind.3 | normal | -]
-Now the arrows. We have two of them, and each one has an error of about half a degree. With Wahba's method, one photo gives us the attitude with an error of zero point nine degrees. That's not great. But it's just as good after an hour, or after a year. It never runs away.
-
-[blind.4 | normal | -]
-So one helper is good for a short time, and the other one is good for a long time. They have exactly opposite weaknesses. If you find a pair like this, you're a lucky engineer.
-
-[blind.5 | question | -]
-What do you expect if we put them together? Something in the middle? Better than the gyro, but worse than the arrows?
-
-[blind.6 | normal | -]
-No, it's better than both. In our simulation, with the same sensors, the filter has an error of zero point three degrees. That's three times better than a single photo. The gyro connects all the photos over time. So the filter can average many of them, although the satellite is turning all the while.
-
-[blind.7 | normal | M&C §6.2.1.4, pp. 245–246]
-You might ask, why don't we use the equations of motion for the time in between? You know them from module two. Torques, inertia, Euler's equations. You can do that. But then you need to know every little torque. And a good gyro simply measures what really happens. So most attitude filters let the gyro do this job.
-
-[blind.8 | key | -]
-The gyro is good for a short time, and it runs away. The arrows are rough, but they never run away. Together, they're better than each one alone.
-
-## add | Why you can't just add
-
-[add.1 | normal | M&C §6.1.2, p. 237]
-Let's try the obvious thing first. We take the extended Kalman filter from the first lecture of this module. What do we want to know? The attitude, so that's a quaternion with four numbers. And the bias of the gyro, that's three numbers. So our state has seven numbers.
-
-[add.2 | normal | M&C §6.1.2, p. 237, Eq. (6.1)]
-And you remember the update. The new estimate is the old estimate, plus the gain times the surprise. Plus. And this small plus is our problem.
-
-[add.3 | normal | -]
-Let's do it with numbers. Our quaternion has the length one, as it should. Now the filter wants to add a small correction. A bit more here, a bit less there. We add the numbers, and we compute the length again. One point zero five. Five percent too long.
-
-[add.4 | normal | -]
-So this isn't a rotation anymore. It's just four numbers. If you turn a vector with it, the vector gets longer. Your satellite would grow a little bit with every star that it sees.
-
-[add.5 | question | -]
-You could say, no problem. After every step, I divide by the length, and it's one again. Is that good enough?
-
-[add.6 | normal | M&C §6.1.2, p. 238]
-It's not stupid. Many people have done it, and often it works. But it only covers the wound. The real problem is deeper, and it's in the covariance.
-
-[add.7 | normal | -]
-Think of a point on the surface of the earth. How many numbers do you need for it? Two. Latitude and longitude. But you can also use three, measured from the centre of the earth. X, y, and z. Now your point has a small error. In which directions can it move? North and south, east and west. But not up and down, because it has to stay on the ground.
-
-[add.8 | normal | -]
-So in three numbers, your cloud of errors isn't a ball. It's a pancake. It's wide, and there's almost no thickness. And the better you know your place, the thinner this pancake gets.
-
-[add.9 | normal | M&C §6.1.2, p. 238, Eq. (6.8)]
-It's the same with a quaternion. It lives on a ball in four dimensions. Three directions are free, and in the fourth one, it can't move. I tried it on the computer. With an attitude error of ten degrees, the pancake is nine times wider than it's thick. With one degree, it's more than ninety times wider. And it goes on like this.
-
-[add.10 | normal | M&C §6.1.2, p. 238, Eq. (6.8) and footnote 2]
-A Kalman filter doesn't like pancakes. It has to compute with this matrix, and to invert things. And the better your filter gets, the more dangerous its own numbers become. That's an ugly joke. You're punished for being good.
-
-[add.11 | normal | M&C §6.1.3, p. 240]
-And the reason is simple. We're using four numbers for something that only has three freedoms. An attitude error has three directions. Not four. So we need a way to write the error with three numbers.
-
-[add.12 | key | M&C §6.1.2, pp. 237–238]
-If you add a correction to a quaternion, its length breaks. And four numbers for three freedoms make a covariance that's as thin as a pancake.
-
-## split | The address and the note
-
-[split.1 | question | -]
-But wait. In module one, we learned that three numbers are never enough. Every set of three angles has a place where it breaks. So four numbers are too many, and three numbers aren't enough. What now?
-
-[split.2 | normal | -]
-Think of a meeting with a friend. You send the address, with the street, and the house number. That's the big part. And then you write a small note. I'm standing ten metres to the left of the door. Nobody would write the ten metres into the address. And nobody would describe the way from the North Pole with, go to the left.
-
-[split.3 | normal | M&C §6.1.3, p. 239, Eq. (6.11)]
-And that's the trick of this filter. We cut the attitude into two parts. The big part is our estimate. It's a full quaternion, with four numbers and length one. It can describe every attitude, and it never breaks. That's the address.
-
-[split.4 | normal | M&C §6.1.3, p. 239, Eq. (6.11)]
-And the small part is the error. It's the small turn that's still missing between our estimate and the truth. That's the note. And because it's small, it's far away from all the places where three numbers break.
-
-[split.5 | normal | M&C §6.1.3, p. 239, Eq. (6.11)]
-How do we put the two parts together? Not with a plus. We turn. First the estimate, and then the small turn. In quaternions, that's a product. The true q is delta q, times q hat. And that's why the filter is called multiplicative. It multiplies, where the other one adds.
-
-[split.6 | normal | M&C §6.2.1.1, p. 241, Eq. (6.16)]
-And how do we write the small turn with three numbers? As three small angles. One around each axis of the body. We call them delta theta. For small angles, the first three numbers of delta q are just half of these angles, and the last number is one. You know this from module one.
-
-[split.7 | normal | M&C §6.1.3, p. 239]
-And notice the side. The small turn stands on the left of the estimate. So these are angles around the axes of the body. That's nice, because you can picture them. A little bit of roll, a little bit of pitch, a little bit of yaw.
-
-[split.8 | normal | M&C §6.1.3, p. 239, Eq. (6.12); M&C §6.2.4, p. 257]
-So what does our Kalman filter estimate? Not the attitude. It estimates the note. Three small angles, and three small errors of the bias. Six numbers. And its covariance has six rows and six columns. There's no pancake, because all six directions are free.
-
-[split.9 | normal | M&C §6.1.3, p. 240]
-And there's a gift on top. The numbers in this covariance mean something. The root of the first one is your uncertainty in roll, as an angle. You can print it, and you can show it to your boss.
-
-[split.10 | plain | -]
-Let me say it once more, because this is the heart of the lecture. The quaternion remembers where we are. The filter only thinks about how wrong we could be. And how wrong we could be is always something small.
-
-[split.11 | key | M&C §6.1.3, p. 239, Eq. (6.11)]
-The estimate is a full quaternion. The error is a small turn with three angles. We put them together with a product, not with a sum.
-
-## carry | The gyro carries
-
-[carry.1 | normal | M&C §6.2.1, p. 240]
-The filter lives in a circle of three steps. Carry, correct, and clean up. In the book, they're called propagation, update, and reset. The first step is carry. Our eyes are closed, and we only have the gyro.
-
-[carry.2 | normal | M&C §6.2.4, p. 257, Table 6.3]
-The gyro says, you're turning with two point three degrees per second. But we don't believe it blindly. We think that it has a bias of zero point three. So we subtract it, and we get two point zero. That's our best guess of the true rate. In symbols, omega hat is omega measured, minus beta hat.
-
-[carry.3 | normal | M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)]
-With this rate, we turn our quaternion forward, for one short step. You've written this function yourself, in module one. The exact step for a constant rate. And here it is again. The bias estimate stays as it is, because we have no reason to change it.
-
-[carry.4 | question | -]
-And the note? The three small angles, and the three small errors of the bias. How do they change, while our eyes are closed?
-
-[carry.5 | normal | M&C §6.2.1.3, p. 245, Eq. (6.36)]
-The estimate of the note stays zero. That sounds strange, but think about it. If we knew that we're wrong by two degrees, we'd have corrected it already. So our best guess of our own error is always zero. What grows is only how unsure we are.
-
-[carry.6 | normal | M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 258, Eq. (6.82)]
-And for this, we need to know how a real error would move. There are three effects. The first one is harmless. The body turns, and the axes turn with it. So an error that was in roll is now partly in pitch. It only wanders from one axis to the other.
-
-[carry.7 | normal | M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 258, Eq. (6.82)]
-The second effect is the important one. If our bias is wrong, the attitude runs away. Let's say, the true bias is zero point one degrees per second larger than we think. Then we subtract too little, and we turn our estimate too fast. After ten seconds, it's one whole degree ahead of the truth. So the error is minus one degree.
-
-[carry.8 | normal | M&C §6.2.4, p. 258, Eq. (6.82)]
-And the third effect is the noise of the gyro. It shakes the attitude a bit more with every step. And the bias itself wanders slowly. You know both of them from the lecture about sensors. Sigma v and sigma u.
-
-[carry.9 | normal | M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 258, Eq. (6.82)]
-In symbols, it's one short line. The change of delta theta is minus omega cross delta theta, minus the error of the bias, minus the noise. Three terms, and you know what each of them does.
-
-[carry.10 | normal | M&C §12.3.7.1, p. 466, Eq. (12.131)]
-And the covariance follows the recipe that you know. Phi, P, Phi transposed, plus Q. You find Phi from this short line. And for Q, you do the same trick as in module five, with the integral. For one axis, that's one of your derivations.
-
-[carry.11 | key | M&C §6.2.4, p. 257, Table 6.3; M&C §6.2.1.3, p. 245, Eq. (6.36)]
-The gyro minus the bias carries the quaternion. The note stays zero, but its covariance grows. And an error of the bias slowly becomes an error of the attitude.
-
-## secret | The secret of the bias
-
-[secret.1 | question | -]
-Now I want to show you the most beautiful thing in this filter. We never measure the bias. There's no sensor for it. So how can the filter find it?
-
-[secret.2 | normal | -]
-Let's draw a map with two directions. To the right, the error of the attitude. Upwards, the error of the bias. At the beginning, we know nothing. So we draw a round cloud of points. Each point is a satellite that could be ours.
-
-[secret.3 | normal | M&C §6.2.4, p. 258, Eqs. (6.82) and (6.83)]
-Now we close our eyes and wait. What happens to the points? The ones on the top have a bias that's larger than we think. So their attitude error runs to the left, to the negative side. The ones at the bottom run to the right. And the round cloud becomes long, and it leans.
-
-[secret.4 | normal | -]
-Look at this leaning cloud. The two errors belong together now. If a satellite has a negative attitude error, then it's probably one of those with a large bias. The waiting has tied them together.
-
-[secret.5 | normal | -]
-And now we open our eyes. An arrow says, your attitude error is negative. It doesn't say a word about the bias. But in our cloud, all the points on the right side are out. And the points that stay are mostly on the top. So the bias must be larger than we thought.
-
-[secret.6 | normal | -]
-That's exactly what you did in the room. Nobody told you about your pull to the left. You only saw, again and again, that you ended up on the left side. And you knew that you had walked with closed eyes. So you drew the conclusion.
-
-[secret.7 | normal | -]
-In the matrix, this lean is one block. The covariance between the attitude and the bias. If you wait, it becomes negative. And the gain uses it. That's all. There's no special code for the bias. It comes for free, out of an honest covariance.
-
-[secret.8 | normal | -]
-And here's a good test for your own code. Start with a covariance that has only zeros in this block. Make one step with the gyro. If the block isn't negative now, you have a wrong sign somewhere.
-
-[secret.9 | key | M&C §6.2.4, p. 258, Eqs. (6.82) and (6.83)]
-While we wait, an error of the bias turns into an error of the attitude. So the two errors get tied together. And when we see one of them, we learn about the other one.
-
-## look | An arrow corrects
-
-[look.1 | normal | M&C §6.2.2, p. 249, Eq. (6.51)]
-Now the second step. We open our eyes. The sun sensor gives us an arrow b. And before we look at it, we ask our own estimate. Where should the sun be? We take the arrow of the map, and we turn it with our estimated attitude. We call that b hat.
-
-[look.2 | normal | -]
-The two arrows are almost the same, but not quite. In our example, there's one degree between them. And this small gap is the surprise. Everything that we can learn from this look is in this gap.
-
-[look.3 | normal | M&C §6.2.1.1, p. 241, Eq. (6.15); M&C §6.2.4, p. 257, Table 6.3]
-But the gap is a small arrow, and we want three angles. So we need the slopes. If I turn the satellite a little bit around its first axis, how does the arrow move? And around the second one, and around the third one? So we get our matrix H, just like in the first lecture of this module.
-
-[look.4 | normal | -]
-For the bias, the slope is zero. If you change the bias, the sun doesn't move in this moment. So half of H is empty. And the other half is surprisingly simple. You'll find it yourself, in a derivation, with paper and pencil.
-
-[look.5 | normal | M&C §6.2.1.2, p. 243, Eq. (6.24)]
-And then it's the Kalman filter that you know. The gain times the gap. Out come six numbers. Three small angles, and three small corrections of the bias. And the old note was zero, so these six numbers are the whole new note.
-
-[look.6 | question | -]
-Now a small riddle. An arrow has three numbers, and each one has some noise. But the length of the arrow is always one. So how many things does it really tell us?
-
-[look.7 | normal | M&C §6.2.2, p. 249; M&C §6.2.3, p. 254]
-Two. You know this from the last lecture. An arrow can only be wrong sideways, not in its own direction. So if we're strict, the noise matrix R has a zero in one direction. And then we have to invert a matrix that can't be inverted. The filter crashes, because we're too correct.
-
-[look.8 | normal | M&C §6.2.3, pp. 254–256, Eq. (6.81)]
-Malcolm Shuster found a lovely way out. He showed that you can simply pretend. Say that the noise is the same in all three directions. It isn't true. But the filter that comes out is the same one as if you'd used only the two honest directions. So you may use the simple R, with a good conscience.
-
-[look.9 | key | M&C §6.2.2, p. 249, Eq. (6.51); M&C §6.2.1.2, p. 243, Eq. (6.24)]
-Predict where the arrow should be. Compare it with the real one. The gain turns the gap into three small angles, and three corrections of the bias.
-
-## reset | Clean up the note
-
-[reset.1 | normal | -]
-Now we have something on our note. For example, half a degree in roll, and a bit in pitch. And the address is still the old one. We could leave it like that. But then the note gets longer and longer. And a note that says, walk three hundred kilometres to the left, isn't a note anymore.
-
-[reset.2 | normal | M&C §6.2.1, p. 240; M&C §6.2.1.2, p. 242, Eq. (6.23)]
-So we clean up. We put the note into the address, and we start with an empty note. That's called the reset. The new estimate is the small turn, times the old estimate. The new bias is the old bias, plus its correction. And then all six numbers of the note go back to zero.
-
-[reset.3 | normal | M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)]
-In the program, that's three lines. Take the three angles and divide them by two. Put a one behind them, and there's your small quaternion. Multiply it with the old one, and divide the result by its length. Here, dividing by the length is allowed, because it only cleans up a tiny rest.
-
-[reset.4 | normal | M&C §6.2.1.2, p. 242, Eq. (6.23)]
-And have you noticed? The reset doesn't add any new information. It only moves it, from one pocket to the other. The attitude before the reset, and the attitude after it, are the same.
-
-[reset.5 | normal | M&C §6.1.3, p. 239]
-But please watch the side. We said that the small turn stands on the left, because it lives in the axes of the body. So in the reset, it must also stand on the left. On the other side, it would be a turn around the axes of the sky. That's a different turn. This is the most popular mistake in this filter.
-
-[reset.6 | question | -]
-And what about the covariance? We changed the attitude. Do we have to change P too?
-
-[reset.7 | normal | M&C §6.2.1.2, p. 243 and footnote 4]
-In our course, no. The book argues like this. The correction is sometimes to the left, and sometimes to the right. On average, it's zero. So on average, nothing turns. But there's an honest footnote. Not everyone agrees. I like that. Even after fifty years, there are still open discussions.
-
-[reset.8 | normal | M&C §6.2.1.2, p. 243, Eq. (6.24)]
-And if you have two arrows at the same time? Then you take them one after the other. First the sun, with a reset. Then the magnetic field, with a reset. That's how we do it in the lesson. It's allowed, because their errors have nothing to do with each other.
-
-[reset.9 | key | M&C §6.2.1.2, pp. 242–243, Eq. (6.23)]
-The reset puts the note into the address, and then it empties the note. The small turn stands on the same side as in the definition.
-
-## trial | Let it run
-
-[trial.1 | normal | -]
-So let's switch it on. It's a simulation, so we know the truth. A satellite is turning slowly. The gyro has a bias of about zero point four degrees per second, and the filter knows nothing about it. It starts with a bias of zero. And its attitude is wrong by seven degrees.
-
-[trial.2 | normal | -]
-Ten times per second, the gyro carries the estimate. And once per second, two arrows correct it. Look at the attitude error. After the first look, most of the seven degrees are gone. That's no surprise, because two arrows are enough for that.
-
-[trial.3 | normal | -]
-But now watch the bias. This is the part I love. Nobody measures it. And still, the three lines start to move, and they find their places. After sixteen seconds, all three are right, to a twentieth of a degree per second.
-
-[trial.4 | normal | -]
-And the longer it runs, the better it gets. After two hundred seconds, the bias is right to less than a hundredth of a degree per second. That's forty times better than the gyro was at the beginning. We've repaired a cheap gyro, with mathematics.
-
-[trial.5 | normal | -]
-But a pretty picture isn't a proof. You know this from module five. The filter also says how sure it is. So we draw its three sigma lines around the error. And the error stays inside, all the time. That's a good sign.
-
-[trial.6 | normal | Chen et al. 2023, §III.A, pp. 6–7, Eqs. (7) and (11)]
-And now the real test, the one from the end of module five. We compare the error with the covariance, all six numbers at once. If the filter is honest, the average is six, because we have six states.
-
-[trial.7 | normal | Chen et al. 2023, §III.B, p. 7, Eqs. (12) and (14)]
-One run isn't enough, so we take fifteen. Every time with new noise, and a new start. The average should stay between four point four and seven point nine, for ninety five percent of the time. And that's what we see, for almost the whole flight. Once it falls out at the bottom, and near the end, it leaves the band at the top, for ten seconds. Is something broken? I flew a hundred and fifty satellites, and the average was five point nine six. So no, that was just bad luck. This filter knows how good it is.
-
-[trial.8 | normal | -]
-And how much can it take? In the lesson, the start is much harder. Thirty degrees of error, in each axis. I tried forty of those starts, and the worst one was wrong by more than eighty degrees. After one minute, all forty were down to about one degree.
-
-[trial.9 | normal | M&C §12.3.7.2, p. 467]
-That's not guaranteed. We still have an extended Kalman filter, with a tangent, and with first order formulas. And eighty degrees isn't a small angle. So don't rely on it. You have a much better start, from the last lecture. Take two arrows, solve Wahba's problem, and give the result to the filter. With its covariance.
-
-[trial.10 | key | Chen et al. 2023, §III.A, pp. 6–7, Eq. (11)]
-Look at the error and its three sigma lines. Then do the real test, with many runs. The average N E E S must be close to six. And give the filter a good start.
-
-## drone | From the satellite to your drone
-
-[drone.1 | normal | lesson]
-All of this works on your drone too. The gyro is the same. And the arrows? The first one comes from the accelerometer. You know from the lecture about sensors that it feels the floor, and points up. So we take the minus of it, and we get an arrow that points down. And on the map, down is easy. Zero, zero, one.
-
-[drone.2 | normal | lesson]
-The second arrow comes from the magnetometer. On the map, it's the direction of the magnetic field at your place. And you divide both arrows by their length, because we only want directions.
-
-[drone.3 | question | -]
-But when does the accelerometer lie to you?
-
-[drone.4 | normal | lesson]
-When the drone speeds up, or brakes, or flies a turn. Then the arrow isn't straight down anymore. And the filter would believe it, and tilt your horizon. So we use the small check from the sensor lecture. If the length of the measurement isn't nine point eight one, something else is pushing. Then we make sigma larger, or we skip this look.
-
-[drone.5 | normal | lesson]
-And the magnetometer gets the same check. If the field is much stronger, or much weaker than it should be, then there's probably a motor, or a car, or a steel beam. So skip it. The gyro can carry us through a few seconds. That's what it's good at.
-
-[drone.6 | normal | -]
-And that's the nice thing about this structure. You can add an arrow, or leave one out, at any time. The filter doesn't care. It just gets a bit more unsure, until the next good look.
-
-[drone.7 | key | lesson]
-On the drone, down comes from the accelerometer, and north comes from the magnetometer. Before you believe an arrow, check its length.
-
-## recap | What stays
-
-[recap.1 | normal | M&C §6.1.3, p. 239, Eqs. (6.11) and (6.12)]
-Let's go back to the long room. You carry the address, a full quaternion. And you carry a small note, with three angles and three errors of the bias. The Kalman filter only works on the note.
-
-[recap.2 | normal | M&C §6.2.1, p. 240]
-Eyes closed, the gyro carries you, and you get a little less sure. Eyes open, an arrow corrects you. Then you put the note into the address, and you start with an empty note. Carry, correct, clean up.
-
-[recap.3 | normal | M&C §6.2.4, p. 258, Eq. (6.82)]
-And while you walk with closed eyes, your pull to the left becomes a drift to the left. So every look tells you something about the pull. That's how the filter finds the bias, without a sensor for it.
-
-[recap.4 | normal | -]
-In the lesson, you write three functions. The slopes, the carry step, and the correction. And then you let it run, on fifteen satellites, with a bad gyro. When the bias lines find their places for the first time, that's a very good moment. Enjoy it.
-
-[recap.5 | question | -]
-But one thing still bothers me. For all of this, we used slopes. We replaced every curve by a tangent. And you remember the banana. What if the curve is too strong for a tangent?
-
-[recap.6 | normal | -]
-There's a completely different way. No slopes, and no derivatives at all. You send a small team of scouts through the curve, and you look where they come out. It sounds too simple to be true. And that's the last lecture of this module.
+We continue with the satellite after its restart. The static solution has a total error of two point four degrees. The micromechanical gyro has an unknown bias with a standard deviation of one tenth of a degree per second. For ten minutes only the Sun sensor and the magnetometer are available, then the star tracker starts.
+[open.4 | normal | - | pause]
+We assume the extended Kalman filter, the gyro model and the quaternion product. Two results are your derivations on paper, the process noise of the attitude over one step, and the derivative of a measured direction with respect to the attitude error. These formulas aren't given here.
+[open.5 | normal | - | pause]
+The lecture has eight sections. The first explains why the quaternion isn't a suitable error state, and the second introduces the multiplicative error. Then follow the propagation with the gyro, the propagation of the covariance, the measurement update and the reset. The last two sections treat the behaviour in the example and the monitoring in operation.
+[open.6 | key | -]
+After this lecture you can define the error state of an attitude filter, propagate it with gyro data, update it with vector sensors and a star tracker, apply the reset correctly, predict the accuracy, and check whether the filter is consistent.
+
+## state | 1 · Choice of the state
+[state.1 | normal | M&C §6.1.2, p. 237, Eq. (6.1)]
+The obvious state vector contains the four components of the quaternion and the three components of the bias. In the update, a Kalman filter adds a correction to the state. The correction is the gain times the innovation. This addition is the origin of the problem, because attitudes don't form a vector space.
+[state.2 | normal | M&C §6.1.2, pp. 237–238, Eq. (6.9)]
+A quaternion must have the length one, and the sum generally violates this condition. A correction of length one tenth, perpendicular to the quaternion, gives a length of one point zero zero five. The result can be normalised afterwards. According to Markley and Crassidis, this is consistent with the filter if the correction is perpendicular to the quaternion, but otherwise difficult to justify.
+[state.3 | normal | M&C §6.1.2, p. 237, Eqs. (6.2)–(6.5)]
+There is also a contradiction in the statistics. The Kalman filter is based on an estimate without bias, so the mean of the estimated quaternions should be the true one. The mean squared length is then one plus the trace of the covariance. An unbiased estimate therefore can't have the length one, except when it has no error.
+[state.4 | normal | M&C §6.1.2, p. 238, Eq. (6.8)]
+The covariance has a problem too. The quaternion has four components but only three degrees of freedom, so it hardly scatters in the direction of its own length. For an attitude error of one degree per axis, the largest standard deviation is ninety-four times the smallest. For a tenth of a degree, the ratio is more than nine hundred.
+[state.5 | normal | M&C §6.1.2, p. 238, footnote 2]
+The matrix isn't exactly singular, but it becomes ill conditioned as the estimate improves. The covariance contains the squares of these values. For single precision numbers, the ratio of the variances exceeds the resolution when the attitude error falls below about zero point zero three degrees. A filter with a star tracker works far below this value.
+[state.6 | normal | M&C §6.1.2, pp. 238–239]
+The textbook lists four methods to rescue the additive form. The quaternion is normalised after each update, or the constraint is included in the update, or the attitude matrix is defined so that the length doesn't matter, or the length is simply not enforced. None of them is completely satisfactory.
+[state.7 | key | M&C §6.1.2, pp. 237–238, Eqs. (6.5), (6.8)]
+An additive correction violates the unit length of the quaternion, and the covariance of the four components is ill conditioned for small errors. The state of the filter must have as many components as the attitude has degrees of freedom, and that is three.
+
+## mult | 2 · Multiplicative error
+[mult.1 | normal | M&C §6.1.3, p. 239, Eq. (6.11)]
+The solution separates the attitude into two parts. The estimate is a complete quaternion that can describe every attitude. The deviation from it is a second quaternion for a small rotation. The true quaternion is the product of the error quaternion and the estimate. A product of two unit quaternions always has the length one.
+[mult.2 | normal | M&C §6.2.1.1, p. 241, Eq. (6.16)]
+A small rotation needs only three numbers, the error vector delta theta. Its components are the rotation angles about the three axes. To first order, the vector part of the error quaternion is half of this vector, and the scalar part is one. This vector is estimated by the filter, and it isn't subject to any constraint.
+[mult.3 | normal | M&C §6.1.3, p. 239]
+The order of the product defines the axes of the error. With the error quaternion on the left side, the components refer to the body axes. This is the most common form. Some authors write the error on the right side, and then the components refer to the reference system. An interface that contains a covariance must state which definition is used.
+[mult.4 | normal | M&C §6.1.3, pp. 239–240, Eq. (6.12); M&C §6.2.4, p. 257]
+The error state consists of the attitude error and the bias error, together six components. The covariance is a six by six matrix. Its first three diagonal elements are the variances of the rotation angles about the body axes. They can be compared directly with a requirement for the pointing knowledge, without any conversion.
+[mult.5 | normal | M&C §6.1.3, pp. 239–240]
+Every description of the attitude with three parameters has a singularity somewhere. Here it does no harm. The three parameters describe only the small deviation from the estimate, and after each update this deviation is set to zero. The filter therefore always works close to zero, far away from the singularity.
+[mult.6 | normal | M&C §6.2.1.1, p. 241]
+Rotation vector, twice the vector part of the quaternion, or four times the modified Rodrigues parameters are equal to first order. The choice affects only large corrections. If a rotation vector of ten degrees is inserted into the first order formula and normalised, the resulting rotation is too small by zero point zero two five degrees.
+[mult.7 | normal | M&C §6.1.3, p. 240, Eq. (6.13)]
+The same separation can be written with attitude matrices. The true matrix is the matrix of the error times the estimated matrix. The quaternion is preferred in software for two reasons. It has four numbers instead of nine, and rounding errors are removed by a division by its length. For a matrix, the correction is more complicated.
+[mult.8 | key | M&C §6.1.3, p. 239, Eqs. (6.11), (6.12)]
+The quaternion carries the complete attitude, and a vector with three components describes the error. The true attitude is the error quaternion times the estimate, so the error refers to body axes. Together with the bias error, the state of the filter has six components.
+
+## prop | 3 · Propagation with the gyro
+[prop.1 | normal | M&C §6.2.1, p. 240]
+The filter repeats three steps. The measurement update calculates the error state from the difference between measurement and prediction. The reset transfers the error state into the quaternion and the bias. The propagation moves the estimate to the time of the next measurement. We begin with the propagation, because it takes place most often.
+[prop.2 | normal | M&C §6.2.1.4, pp. 245–246]
+The propagation needs the angular velocity. It could come from a dynamic model with torques and inertia, but these are often less accurate than the gyro. The gyro therefore replaces the dynamic model. This also reduces the computing effort, because the angular velocity doesn't have to be a state of the filter.
+[prop.3 | normal | M&C §6.2.4, p. 257, Table 6.3]
+The estimated angular velocity is the measured one minus the estimated bias. The estimated bias itself remains constant during the propagation. In the example, the correction is essential. The satellite points to the Earth and rotates with zero point zero six degrees per second. The unknown bias is typically larger than this rate.
+[prop.4 | normal | M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)]
+The quaternion is propagated with the exact solution for a constant angular velocity. It is evaluated for every gyro sample, for example ten times per second. The assumption of a constant rate applies only within one sample interval. The length of the quaternion is preserved, apart from rounding errors.
+[prop.5 | normal | M&C §6.2.1.3, pp. 244–245, Eqs. (6.32)–(6.35)]
+Now we need the behaviour of the error. We differentiate the product and use the kinematic equation for the true and for the estimated quaternion. Products of two small quantities are neglected. The result is a linear equation. The derivative of the attitude error is minus the cross product of the angular velocity and the error, plus the error of the angular velocity.
+[prop.6 | normal | M&C §6.2.4, p. 258, Eq. (6.82)]
+The gyro model gives the error of the angular velocity. It is minus the bias error minus the white noise eta v. The equation therefore has three terms. The first one describes the rotation of the body axes, in which the error is expressed. The second is the drift by the wrong bias, and the third is the noise.
+[prop.7 | normal | M&C §6.2.1.3, p. 245, Eq. (6.36)]
+The expected values of noise and bias error are zero. If the estimated error is zero at the beginning, it remains zero during the propagation. The error state therefore needs no propagation in the program. Only its covariance changes with time, and it is the subject of the next section.
+[prop.8 | key | M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 257, Table 6.3]
+The gyro replaces the dynamic model. The quaternion is propagated with the measured rate minus the estimated bias, and the bias remains constant. The error follows a linear equation with the rotation of the body axes, the bias error and the gyro noise.
+
+## cov | 4 · Propagation of the covariance
+[cov.1 | normal | M&C §12.3.7.1, p. 466, Eq. (12.131)]
+The covariance is propagated in the same way as in every Kalman filter. The transition matrix Phi is applied from both sides, and the process noise Q is added. Both matrices follow from the linear equation of the error. They depend on the estimated angular velocity, on the time step and on the two noise densities of the gyro.
+[cov.2 | normal | M&C §6.2.4, p. 258, Eqs. (6.83); M&C §6.2.2, p. 251, Eq. (6.59)]
+For a constant angular velocity, the transition matrix is known in closed form. Its attitude part is a rotation matrix. Often a first order approximation in the time step is sufficient. At half a degree per second and a step of one second, the neglected part is less than one ten-thousandth. For faster rotations or longer steps, the closed form should be used.
+[cov.3 | normal | M&C §6.2.4, p. 258, Eqs. (6.82), (6.84)]
+The process noise is calculated from the two densities of lecture six point two. The white noise sigma v acts on the attitude, and sigma u acts on the bias. During the step, the random change of the bias also reaches the attitude through the integration. The exact expression for one axis is your derivation.
+[cov.4 | normal | M&C §6.2.4, p. 258, Eq. (6.83c)]
+The most important effect is the correlation. A bias error causes an attitude error that grows with time, so the two errors aren't independent after the propagation. The picture shows five hundred possible errors, at the beginning and after thirty seconds. The cloud is sheared, and the attitude error now contains information about the bias.
+[cov.5 | normal | -]
+This is the reason why the filter can estimate the bias. No sensor measures it. But if the star tracker repeatedly finds a deviation in the same direction, the correlation assigns a part of it to the bias. If the program neglects the coupling block of the transition matrix, the bias estimate never changes.
+[cov.6 | normal | M&C §6.3, p. 265, Eqs. (6.105)–(6.106)]
+The quaternion must be propagated with every gyro sample, but the covariance can be propagated less often. For a constant angular velocity, ten steps of a tenth of a second give the same matrix as one step of one second, if the process noise is calculated for the complete interval. This saves computing time on a small processor.
+[cov.7 | key | M&C §6.2.4, p. 258, Eqs. (6.82)–(6.84)]
+The covariance is propagated with the transition matrix and the process noise, and both follow from the error equation. The propagation creates a correlation between attitude error and bias error. Only through this correlation can the filter estimate the bias.
+
+## meas | 5 · Measurement update
+[meas.1 | normal | M&C §6.2.2, p. 249, Eqs. (6.51)–(6.53)]
+Two kinds of attitude sensors are used, those that measure a direction and those that measure the complete attitude. For a direction, the estimated attitude matrix transforms the reference vector into body axes. The innovation is the measured minus the predicted direction. The sensitivity matrix is the derivative of this difference with respect to the error state, and its attitude part is your second derivation.
+[meas.2 | normal | M&C §6.2.2, p. 249, Eq. (6.53)]
+A direction doesn't depend on the gyro bias, so the bias part of the sensitivity matrix is zero. This doesn't mean that the bias isn't corrected. The gain contains the complete covariance, including the correlation. A measured attitude deviation therefore corrects both parts of the state.
+[meas.3 | normal | M&C §6.2.3, pp. 254–256, Eqs. (6.65), (6.81)]
+The error of a unit vector is perpendicular to the vector, so its exact covariance is singular, and the matrix in the gain can't be inverted. Shuster showed a simple solution. If the covariance is replaced by sigma squared times the identity matrix, the filter gives the same result as with the two perpendicular components alone, to a very good approximation.
+[meas.4 | normal | M&C §6.2.1.1, p. 242, Eqs. (6.21)–(6.22)]
+A star tracker supplies a quaternion. The measured quaternion times the inverse of the estimated one gives a small rotation. Twice its vector part divided by its scalar part is the innovation, and it directly contains the three error angles. The division also removes the ambiguity of the sign, because a quaternion and its negative describe the same attitude.
+[meas.5 | normal | -]
+The covariance of the star tracker belongs to its own axes. In the example, it has seven tenths of an arcsecond perpendicular to the boresight and eight arcseconds around it. If the boresight isn't parallel to a body axis, the matrix must be rotated with the mounting matrix. Otherwise the filter trusts the wrong axis.
+[meas.6 | normal | M&C §6.2.1.2, p. 243, Eq. (6.24)]
+The gain is calculated as in every Kalman filter, from the covariance, the sensitivity matrix and the measurement noise. Because the error state is zero before the update, the new error state is simply the gain times the innovation. The covariance is updated in the Joseph form of lecture six point one.
+[meas.7 | normal | M&C §6.2.5, p. 260]
+Several directions at the same time can be processed one after the other, if their errors are independent. For ten stars, the common update needs the inverse of a thirty by thirty matrix. The sequential update needs ten inverses of three by three matrices. In flight software this is an important difference.
+[meas.8 | key | M&C §6.2.1.2, p. 243, Eq. (6.24); M&C §6.2.3, p. 256]
+The innovation is the measured minus the predicted direction, or the small rotation between two quaternions. The error state is the gain times the innovation. The bias part of the sensitivity matrix is zero, and the correction of the bias comes from the correlation alone.
+
+## reset | 6 · Reset of the error state
+[reset.1 | normal | M&C §6.2.1.2, pp. 242–243, Eq. (6.23)]
+After the update, the information is distributed over two places. The quaternion and the bias still have their old values, and the error state contains the correction. The reset moves the correction into the quaternion and into the bias, and sets the error state to zero. The estimate as a whole doesn't change.
+[reset.2 | normal | M&C §6.2.1.2, pp. 243–244, Eqs. (6.26)–(6.28)]
+For the attitude, half of the error vector and the number one form a quaternion. It is multiplied by the old estimate, and the product is normalised. This is not an improvised repair. The result is exactly the rotation described by a vector of Rodrigues parameters, so the length is correct after every update.
+[reset.3 | normal | M&C §6.2.1.2, p. 243, Eq. (6.25)]
+For the bias, the correction is simply added, because the bias is an ordinary vector. In many programs this happens together with the update, and only the quaternion has a separate reset. After that, the error state is zero again, and the first order formulas are valid for the next step.
+[reset.4 | normal | M&C §6.1.3, p. 239]
+The definition of the error appears in four places of the program, in the propagation of the covariance, in the sensitivity matrix, in the innovation of the star tracker and in the reset. All four must use the same order and the same signs. If you combine equations from two publications, check first whether both define the error in the same way.
+[reset.5 | normal | -]
+A simple test checks this consistency. Start the filter with a known error of one degree about one body axis, and give it perfect measurements. The error must disappear after a few updates. Repeat the test for each of the three axes, for a rotated attitude, and while the vehicle is turning.
+[reset.6 | normal | M&C §6.2.1.2, p. 243 and footnote 4]
+The covariance isn't changed by the reset. The textbook argues that the mean correction is zero, so the mean rotation of the axes is also zero. A footnote adds that not everyone agrees. For small corrections, the difference is negligible. After a large correction, for example at the start, the covariance is only an approximation in any case.
+[reset.7 | normal | M&C §6.2.1.2, p. 243; M&C §6.2.5, p. 260]
+The reset can follow each single measurement, or it can wait until all measurements of the same time are processed. In the second case, the error state isn't zero between the measurements, and the predicted innovation must include it. In both cases, the reset must be finished before the next propagation.
+[reset.8 | key | M&C §6.2.1.2, pp. 242–243, Eqs. (6.23), (6.27)–(6.28)]
+The reset multiplies the correction into the quaternion, adds it to the bias, and sets the error state to zero. It uses the same definition of the error as the rest of the filter. The covariance remains unchanged.
+
+## res | 7 · Accuracy in the example
+[res.1 | normal | -]
+We simulate the example with one step per second. The initial attitude is the static solution, and the initial covariance is its calculated covariance. The bias estimate starts at zero, with a standard deviation of a tenth of a degree per second, or three hundred and sixty degrees per hour. To simplify, both reference directions are constant and sixty degrees apart.
+[res.2 | normal | -]
+With the Sun sensor and the magnetometer, the total error decreases from two point four degrees to six tenths after one minute, and to two tenths after ten minutes. The static solution would remain at two point four degrees for every new measurement. The filter is more accurate because the gyro connects all measurements.
+[res.3 | normal | -]
+The bias is determined at the same time. Its standard deviation decreases from three hundred and sixty degrees per hour to thirty-six after one minute, and to one point two after ten minutes. The picture shows the real error of one simulation on one axis. It remains inside the limits of three sigma that the filter calculates.
+[res.4 | normal | -]
+When the star tracker starts, the attitude error falls by two orders of magnitude. About the boresight, the filter reduces the noise from eight to six and a half arcseconds. Perpendicular to it, there is practically no improvement. The gyro noise between two images is nine arcseconds, much more than the noise of an image. With the fibre optic gyro, the values are half an arcsecond and two point two arcseconds.
+[res.5 | normal | M&C §6.3, p. 268, Eq. (6.119)]
+The textbook gives a rule for frequent measurements of one axis. The attitude error is proportional to the square root of the product of sensor noise and gyro noise, but only to the fourth root of the time between two images. For the fibre optic gyro and the boresight axis, four images per second instead of one every four seconds only halve the error.
+[res.6 | normal | -]
+The star tracker then fails for ten minutes. With the micromechanical gyro, the error per axis reaches one tenth of a degree. The limit of zero point zero two degrees is already exceeded after one minute. With the fibre optic gyro, the error remains at zero point zero zero five degrees. The covariance of the filter gives this prediction before the failure takes place.
+[res.7 | normal | -]
+The initial attitude matters, because the filter is linearised about it. We start two hundred runs with random errors. With ten degrees per axis, all runs are below one degree after ten minutes. With thirty degrees per axis, more than a quarter are still above one degree. The covariance doesn't show this, because it is based on the linear model.
+[res.8 | normal | M&C §6.2.4, p. 263]
+A filter for attitude should therefore start with the static solution of the last lecture and its covariance, not with an arbitrary value. If no static solution is available, a different filter is an alternative. According to the textbook, the unscented Kalman filter is more robust against errors of the initial state.
+[res.9 | key | M&C §6.3, p. 268, Eqs. (6.119)–(6.120)]
+The filter improves the static solution by a factor of twelve in ten minutes, and it calibrates the gyro at the same time. The final accuracy depends on both sensors, and a faster star tracker helps little. During a failure, only the quality of the gyro counts.
+
+## cons | 8 · Consistency and monitoring
+[cons.1 | normal | Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14)]
+In a simulation the true state is known, so the normalised error squared can be calculated for all six components. Its expected value is six. For the average of one hundred runs, ninety-five percent of the values should lie between five point three and six point seven. In the example, ninety-five percent lie inside, and the average over time is five point eight.
+[cons.2 | normal | Chen et al. 2018, §II.A–B, Eqs. (13)–(15), (19)]
+In operation the true state is unknown, and only the innovations are available. The normalised innovation squared of the star tracker has three degrees of freedom, so its average must be three. In addition, the mean of the innovations must be zero, and successive innovations mustn't be correlated.
+[cons.3 | normal | -]
+We test this with an error in the units. The noise density of the gyro is entered too small by a factor of sixty. The filter now trusts the gyro too much. The attitude error rises from seven tenths to ten arcseconds, but the calculated value falls to less than four tenths. The normalised innovation is about five hundred and fifty instead of three, so the error is obvious.
+[cons.4 | normal | -]
+Other errors are hidden. Assume that the time stamp of the star tracker is wrong by one tenth of a second, and that the satellite slews at half a degree per second. The attitude error is one hundred and eighty arcseconds during the whole slew. But the normalised innovation increases only while the satellite accelerates, from three to about eight.
+[cons.5 | normal | -]
+At a constant rate, it returns to three. The gyro only measures changes, and a constant offset between the star tracker and the true attitude doesn't contradict it. For the same reason, a mounting error of the star tracker is invisible. Such errors require a second sensor, a calibration, or a comparison with the payload image.
+[cons.6 | normal | -]
+Single wrong measurements are rejected with a limit for the normalised innovation. For three components, only one of one thousand correct measurements exceeds sixteen point three. We test a wrong star identification with an error of one tenth of a degree. The value is about sixteen hundred. Without the limit, this single image would shift the attitude by three hundred and fifty-eight arcseconds.
+[cons.7 | normal | -]
+The limit creates a new risk. If the estimate itself is wrong and the covariance is too small, the filter rejects all correct measurements, and the error never disappears. The software must therefore count the rejected measurements. After a defined number, it increases the covariance or starts again from the static solution, and it reports this in the telemetry.
+[cons.8 | key | Chen et al. 2018, §II.A–B, Eqs. (13)–(15), (19)]
+Check the normalised error in the simulation and the normalised innovation in operation. An innovation test detects wrong noise parameters and wrong measurements, but no constant offset between sensor and body. A limit for the innovation needs a procedure for the case that it rejects everything.
+
+## recap | Summary
+[recap.1 | normal | M&C §6.1.3, p. 239, Eqs. (6.11), (6.12)]
+The multiplicative filter separates the attitude into a quaternion as the estimate and a small rotation as the error. The error state has three components for the attitude and three for the gyro bias. The covariance is well conditioned, and its elements are angles about the body axes.
+[recap.2 | normal | M&C §6.2.1, p. 240; M&C §6.2.4, p. 257, Table 6.3]
+The filter repeats propagation, update and reset. The gyro replaces the dynamic model. The propagation connects bias error and attitude error, so attitude measurements also correct the bias. The reset moves the correction into the quaternion with the same definition of the error.
+[recap.3 | normal | M&C §6.3, p. 268, Eq. (6.119)]
+The accuracy depends on the noise of the sensor and of the gyro together. The filter should start with a static solution, because it is linearised about the estimate. The innovations must be monitored continuously, but they don't detect every error.
+[recap.4 | key | -]
+In the lesson, you program the propagation, the sensitivity matrix, the update and the reset, and you test the consistency. The next lecture treats the unscented Kalman filter. It replaces the linearisation by a set of selected points and needs no derivatives.

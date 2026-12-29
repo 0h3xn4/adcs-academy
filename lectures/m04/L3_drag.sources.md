@@ -1,102 +1,77 @@
-# m04.L3 Atmospheric drag and orbit lifetime: claims table (v7)
+# m04.L3 Atmospheric drag and orbit lifetime: claims table (v8)
 
-Lecture: `L3_drag.py`, script: `L3_drag.script.md` (114 passages, 57 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L3_drag.py`, script: `L3_drag.script.md` (73 passages, 44 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
-**Vallado** = Vallado, *Fundamentals of Astrodynamics and Applications*.
-Shukla & Sawant 2024
-Pages are printed page numbers. 
+**Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and Applications*, 4th ed., Microcosm Press 2013. Printed page numbers.
+**NRLMSIS 2.1** = J. T. Emmert et al., "NRLMSIS 2.1: An Empirical Model of Nitric Oxide Incorporated Into MSIS", *Journal of
+Geophysical Research: Space Physics* 127 (10), 2022, doi 10.1029/2022JA030896; computed with the program pymsis 0.13.0.
+**Fang** = T.-W. Fang et al., "Space Weather Environment During the SpaceX Starlink Satellite Loss in February 2022", *Space Weather*
+20 (11), 2022, doi 10.1029/2022SW003193 (abstract).
+**FCC** = Federal Communications Commission, "Space Innovation; Mitigation of Orbital Debris in the New Space Age", *Federal Register*
+89 FR 65217, 9 August 2024 (47 CFR 25.283(e) on p. 65223, the earlier 25 years on p. 65218).
+**Shukla and Sawant** = arXiv:2408.13562, 2024 (abstract and section 1).
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.1 | Skylab reentered on July 11, 1979 (also p. 851). Pages 552 and 678 say 1980; the two dated statements are used. | Vallado §10.10.2, p. 833 |
-| open.2 | The last few orbits couldn't be predicted accurately. The impact in a remote part of Australia was fortunate, but unpredictable. | Vallado §9.6.2, p. 678 |
-| wind.1 | The book compares drag with the resistance of the air on a bicycle, on a perfectly calm day. | Vallado §9.6.2, p. 675 |
-| wind.2 | The cause of drag is the atmospheric particles, which retard the motion. | Vallado §8.6.2, p. 551 |
-| wind.5 | The equation for the acceleration by drag. The screen writes it with B = m/(C_D A). | Vallado §8.6.2, p. 551, Eq. (8-28) |
-| wind.6 | The force opposes the velocity vector relative to the atmosphere at all times. | Vallado §8.6.2, pp. 551–552, Eq. (8-28) |
-| wind.7 | The square of the speed, read from the equation. | Vallado §8.6.2, p. 551, Eq. (8-28) |
-| wind.10 | The density is "perhaps the most difficult parameter to determine". | Vallado §8.6.2, p. 552 |
-| wind.11 | C_D is often about 2.2 (flat plate model). A is the area normal to the velocity. | Vallado §8.6.2, pp. 551–552 |
-| wind.12 | A low ballistic coefficient means that drag affects the satellite a lot, and vice versa. The stone and the paper are our own picture. | Vallado §8.6.2, p. 552 |
-| wind.13 | Many organizations use the reciprocal, so it is very important to know which one is in use. | Vallado §8.6.2, p. 552 |
-| wind.14 | Repeats wind.6, wind.7 and wind.12. | Vallado §8.6.2, pp. 551–552 |
-| turning.2 | The atmosphere has a mean motion due to the rotation of the Earth. | Vallado §8.6.2, p. 552 |
-| turning.3 | v_rel = v − ω × r. | Vallado §8.6.2, p. 552 |
-| turning.6 | The factor for the rotation of the atmosphere, Q = (1 − (r ω/v) cos i)². The number for 300 km is computed (below). | Vallado §9.6.2, p. 675 |
-| turning.8 | The atmosphere follows a little behind the Earth, slower at higher altitudes. Winds are superimposed. | Vallado §8.6.2, p. 552 |
-| turning.10 | Repeats turning.3 and turning.6. | Vallado §8.6.2, p. 552; §9.6.2, p. 675 |
-| thin.3 | The density decays exponentially with increasing altitude. | Vallado §8.6.2, p. 565, Eq. (8-33) |
-| thin.5 | The exponential model with a reference density, a reference altitude and the scale height. | Vallado §8.6.2, pp. 565–566, Eq. (8-33) |
-| thin.6 | Read from the equation: one H higher gives the factor 1/e. | Vallado §8.6.2, p. 565, Eq. (8-33) |
-| thin.8 | Scale heights from the table: 5.877 km from 100 km on, 268.00 km from 1000 km on. | Vallado §8.6.2, p. 567, Table 8-4 |
-| thin.9 | Closely related bands, each with its own values. The course uses the 19 rows from 100 km to 1000 km. The screen shows four of them. | Vallado §8.6.2, pp. 566–567, Table 8-4 |
-| thin.10 | The curve is computed from the table. | Vallado §8.6.2, p. 567, Table 8-4 |
-| thin.13 | "A very simple approach", "moderate results for general studies". It works for simulating drag for design studies. | Vallado §8.6.2, pp. 565–567, Table 8-4 |
-| thin.14 | Repeats thin.3 and thin.8. | Vallado §8.6.2, p. 565, Eq. (8-33) |
-| weather.2 | The heating by the Sun affects the density. Together the effects increase the density at higher altitudes. | Vallado §8.6.2, p. 553 |
-| weather.3 | The diurnal bulge at a local time of 2:00–2:30 p.m., the minimum about opposite at 4:00 a.m. | Vallado §8.6.2, p. 554 |
-| weather.5 | The cycle of 11 years strongly varies the incoming solar radiation. The heating comes from the extreme ultraviolet. The curve is a sketch. | Vallado §8.6.2, p. 553 and p. 555 |
-| weather.6 | Charged particles from the Sun heat the atmosphere (p. 553). Magnetic storms can have a large effect (p. 555). They are hard to predict (p. 553). | Vallado §8.6.2, pp. 553–556 |
-| weather.7 | Time-varying models with accurate input data. The figure shows their history. | Vallado §8.6.2, pp. 565–566, Fig. 8-16 |
-| weather.8 | The level of the solar flux and the geomagnetic activity are difficult to predict, but very important. | Vallado §8.6.2, p. 553 |
-| weather.9 | Repeats weather.2, weather.3 and weather.5. | Vallado §8.6.2, pp. 553–555 |
-| energy.2 | The work of a force in a short time: force times distance, F · v Δt. | Vallado §9.6.2, p. 676, Eq. (9-51) |
-| energy.3 | The force opposes the motion, so the energy falls. p. 551: drag is nonconservative (friction). | Vallado §9.6.2, p. 676, Eq. (9-51) |
-| energy.5 | The energy −μ/2a and its change with a. | Vallado §9.6.2, p. 676 |
-| energy.6 | The predominant effect of drag is to shrink the orbit. | Vallado §9.6.2, p. 675 |
-| energy.8 | Repeats energy.3 and energy.5. | Vallado §9.6.2, p. 676 |
-| paradox.4 | The drag paradox and the table of its effects. | Vallado §9.6.2, pp. 676–677, Table 9-3 |
-| paradox.5 | The potential energy goes down while the kinetic energy goes up. | Vallado §9.6.2, p. 676, Eq. (9-52) |
-| paradox.7 | ΔKE = −Δξ and ΔPE = 2 Δξ for a circle (averages). | Vallado §9.6.2, p. 676, Eq. (9-52) |
-| paradox.9 | Drag diminishes the kinetic energy, the satellite is pulled towards the Earth, and trades potential for kinetic energy until the balance is back. | Vallado §9.6.2, p. 677 |
-| paradox.12 | Repeats paradox.4 and paradox.7. | Vallado §9.6.2, pp. 676–677, Table 9-3 |
-| round.3 | Drag is strongest at perigee, where the speed and the density are greatest. | Vallado §9.6.2, p. 676 |
-| round.5 | The radius of perigee tends to remain constant, while apogee shrinks. The figure in the book is also exaggerated. | Vallado §9.6.2, pp. 676–677, Fig. 9-10 |
-| round.7 | The orbit becomes increasingly circular with each revolution. | Vallado §9.6.2, p. 676 |
-| round.8 | Repeats round.3 and round.5. | Vallado §9.6.2, pp. 676–677 |
-| range.2 | The time of the reentry depends heavily on the atmospheric model and the predicted solar flux. | Vallado §10.10.2, p. 833 |
-| range.5 | The drag coefficient, the area and the attitude. Satellites may begin to tumble near reentry. | Vallado §9.6.2, pp. 678–679 |
-| range.6 | The effective drag coefficient is almost always solved for in the orbit determination. | Vallado §9.6.2, p. 679 |
-| range.7 | A tumbling reentry vehicle such as Skylab: the attitude is nearly impossible to know (p. 552). The last orbits (p. 678). The distance in one minute is computed. | Vallado §8.6.2, p. 552; §9.6.2, p. 678 |
-| range.8 | IADC guidelines: 25 years after the mission. FCC: no more than 5 years for satellites in LEO. | Shukla & Sawant 2024, abstract, p. 1 |
-| range.11 | Drag sails as a passive way to deorbit. | Shukla & Sawant 2024, abstract, p. 1 |
-| range.12 | Repeats range.2 and range.5. | Vallado §10.10.2, p. 833 |
-| recap.1 | Repeats wind.6, wind.7 and turning.3. | Vallado §8.6.2, pp. 551–552 |
-| recap.2 | Repeats thin.3, weather.3 and weather.5. | Vallado §8.6.2, pp. 553–565 |
-| recap.3 | Repeats paradox.7 and round.5. | Vallado §9.6.2, pp. 676–677 |
-| recap.4 | Repeats range.2. The rest is computed. | Vallado §10.10.2, p. 833 |
+| open.1 | Drag is the second strongest influence near the Earth and not conservative. The ratio is computed. | Vallado §8.6.2, p. 551 |
+| acc.1 | Equation of the drag acceleration. | Vallado §8.6.2, p. 551, Eq. (8-28) |
+| acc.2 | Drag coefficient about 2.2 (flat plate), spheres 2.0 to 2.1, seldom more than three digits. | Vallado §8.6.2, pp. 551–552 |
+| acc.3 | Area normal to the velocity; attitude for high precision. | Vallado §8.6.2, p. 552 |
+| acc.4 | Ballistic coefficient m/(C_D A); many organizations use the reciprocal. | Vallado §8.6.2, p. 552 |
+| acc.7 | Summary of the section. | Vallado §8.6.2, pp. 551–552, Eq. (8-28) |
+| rel.1 | Velocity relative to the rotating atmosphere. | Vallado §8.6.2, p. 552 |
+| rel.3 | Factor for the rotation of the atmosphere. The values are computed. | Vallado §9.6.2, p. 675 |
+| rel.5 | The rotation follows a little behind the Earth; winds are superimposed. | Vallado §8.6.2, p. 552 |
+| rel.6 | Summary of the section. | Vallado §8.6.2, p. 552 |
+| atm.1 | Hydrostatic equation and gas law; exponential model. | Vallado §8.6.2, pp. 553 and 565, Eq. (8-33) |
+| atm.2 | Meaning of the scale height in the equation. | Vallado §8.6.2, p. 565, Eq. (8-33) |
+| atm.3 | Values of the scale height. The temperature and the molecular mass are in Eq. (8-29). | Vallado §8.6.2, p. 567, Table 8-4 |
+| atm.4 | Bands of the exponential model. The course uses the 19 rows from 100 to 1000 km. | Vallado §8.6.2, pp. 566–567, Table 8-4 |
+| atm.5 | Curve computed from the table. | Vallado §8.6.2, p. 567, Table 8-4 |
+| atm.6 | Altitude above the ellipsoid in Eq. (8-33); latitudinal variation. The factor is computed. | Vallado §8.6.2, pp. 553 and 565, Eq. (8-33) |
+| atm.8 | A simple approach for general studies; analytical integrals. | Vallado §8.6.2, pp. 565 and 567 |
+| atm.9 | Summary of the section. | Vallado §8.6.2, p. 565, Eq. (8-33) |
+| var.1 | Heating by extreme ultraviolet radiation (almost immediate) and by charged particles (delayed); higher density at higher altitudes. | Vallado §8.6.2, p. 553 |
+| var.2 | F10.7: definition, unit, typical values from less than 70 to more than 300. | Vallado §8.6.2, p. 560 |
+| var.3 | Densities of NRLMSIS 2.1, computed: mean over the globe, the day and four dates of 2027, Ap = 10. | NRLMSIS 2.1 (Emmert et al., 2022) |
+| var.4 | Ratios computed from the same densities. | NRLMSIS 2.1 (Emmert et al., 2022) |
+| var.5 | Cycle of 11 years; differs from cycle to cycle. The curve is a sketch. | Vallado §8.6.2, p. 555 |
+| var.6 | Diurnal bulge at 14:00 to 14:30, minimum near 4:00. The ratio is computed with NRLMSIS 2.1. | Vallado §8.6.2, p. 554; NRLMSIS 2.1 (Emmert et al., 2022) |
+| var.7 | 38 of 49 satellites lost; density increase of 50 to 125 % between 200 and 400 km in the simulations. | Fang et al. (2022), Space Weather 20 |
+| var.8 | No model is best for all applications; time-varying models need accurate data; flux and geomagnetic activity are difficult to predict. | Vallado §8.6.2, pp. 553 and 565 |
+| var.9 | Summary of the section. | Vallado §8.6.2, pp. 553–555 |
+| ene.1 | Work of the disturbing force. | Vallado §9.6.2, p. 676, Eq. (9-51) |
+| ene.2 | Energy of the orbit. The decay rate is NOT shown (derivation D6). | Vallado §9.6.2, p. 676 |
+| ene.4 | Drag paradox. The velocities are computed. | Vallado §9.6.2, pp. 676–677, Table 9-3 |
+| ene.5 | Changes of kinetic and potential energy: −ΔE and 2 ΔE. | Vallado §9.6.2, p. 676, Eq. (9-52) |
+| ene.9 | Summary of the section. | Vallado §9.6.2, p. 676 |
+| ecc.1 | Drag is strongest at the perigee. The share is computed for an own orbit. | Vallado §9.6.2, p. 676 |
+| ecc.2 | Contraction of the orbit: perigee almost constant, apogee shrinks. The picture is a sketch. | Vallado §9.6.2, pp. 676–677, Fig. 9-10 |
+| ecc.4 | Third-body effects change the perigee height and the lifetime. | Vallado §9.6.2, p. 678 |
+| ecc.6 | Summary of the section. | Vallado §9.6.2, pp. 676–677 |
+| dsg.1 | Re-entry time depends on the atmospheric model and the solar flux; area, drag coefficient, tumbling. | Vallado §10.10.2, p. 833; §9.6.2, pp. 678–679 |
+| dsg.2 | Lifetime computed with NRLMSIS 2.1 and constant activity. | NRLMSIS 2.1 (Emmert et al., 2022) |
+| dsg.3 | Five years after the end of the mission below 2000 km; earlier benchmark of 25 years. | FCC (2024), 89 FR 65217, §25.283(e) |
+| dsg.6 | Drag sail: larger area, larger drag. The lifetimes are computed. | Shukla and Sawant (2024), arXiv:2408.13562 |
+| dsg.8 | The effective drag coefficient is solved for in the orbit determination. The errors are computed. | Vallado §9.6.2, p. 679 |
+| dsg.9 | Summary of the section. | Vallado §10.10.2, p. 833 |
+| recap.1 | Repeats acc.7, atm.9 and var.9. | Vallado §8.6.2, pp. 551–552 and 565 |
+| recap.2 | Repeats ene.9, ecc.6 and life.8. | Vallado §9.6.2, pp. 676–677 |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| wind.3 | 1 m² at 400 km sweeps 2.47 g of air in one day, as much as 2.0 litres at 1.225 kg/m³ | density of the table, 7.67 km/s |
-| turning.4, turning.6, turning.7 | 300 km over the equator: air 0.49 km/s, satellite 7.73 km/s, 6.3 %. Drag factor 0.88 to the east, 1.13 to the west | ω, μ and R |
-| thin.4 | e⁻¹ = 0.37, e⁻¹⁰ = 4.5·10⁻⁵ | arithmetic |
-| thin.11 | 1.225 / 3.725·10⁻¹² = 3.3·10¹¹ | Table 8-4 |
-| thin.12 | from 1000 km to 150 km: factor 6.86·10⁵ | Table 8-4 |
-| paradox.3 | B = 0.1 kg/m², point mass, air at rest: from 400 to 250 km in about five turns, 7.67 to 7.75 km/s | integration |
-| paradox.10 | 400 to 399 km: +0.57 m/s | √(μ/a) |
-| round.6 | 220 km × 2000 km, B = 100 kg/m², over the equator to the east, 120 days: apogee −180 km, perigee −1.9 km | average over one turn, and a full integration in the check |
-| life.5 | 400 km, B = 100 kg/m²: 309 days (air at rest). m/A = 100 · 2.2 = 220 kg/m² | sum over the heights |
-| life.6 | after half of the life: 365 km | the same |
-| life.8, life.9 | from 250 to 100 km: 10.6 days. End at 150 km: 3.5 hours less | the same |
-| life.10 | H divided by the first rate: 350 days | the same |
-| life.12 | 300 km: 39 days, 500 km: 5.1 years, 600 km: 26 years, 700 km: 115 years | the same |
-| range.4 | double and half density: 155 days (5 months) and 1.69 years | the same |
-| range.7 | 7.8 km/s · 60 s = 468 km | arithmetic |
-| range.10 | five years: 499 km | the same |
+- Reference satellite: 110 kg, 0.5 m², drag coefficient 2.2, B = 100 kg/m², circular orbit at 550 km.
+- Static model at 550 km: 3.18·10⁻¹³ kg/m³, 9.2·10⁻⁸ m/s², 2.9 m/s per year, 14.5 m per day; 450 km 14.6 m/s; 350 km 2.8·10⁻⁶ m/s², 89 m/s per year.
+- Power of the drag with the rotation: 0.871 (0°), 0.922 (53°), 1.019 (97.6°); largest angle in a polar orbit 3.8°.
+- NRLMSIS 2.1, flux 200 against 70: 4.4 (300 km), 8.8 (400 km), 19.7 (550 km). Over the day at 550 km, equator, flux 120: 4.8.
+- Velocity 400 km against 550 km: +83.5 m/s. Along the track at 400 km: 12.3 km after 1 day, 601 km after 7 days; 20 % of it 2.5 km and 22 km (3 days).
+- 250 × 1500 km: 93 % of the loss within ±30° of eccentric anomaly; 776 days until the perigee is at 150 km; half the time: 242 × 1114 km.
+- Lifetime with the static model: 300 km 39 days, 400 km 309 days, 500 km 5.1 years, 550 km 11.7 years, 600 km 26 years, 700 km 115 years; from 200 km 2.0 days.
+- Constant activity, NRLMSIS 2.1: 5.3 years (200), 79 years (70). Five years: 540, 499 and 459 km for B = 50, 100, 200 kg/m².
+- Transfer 550 to 400 km: 83 m/s. Area 2 m²: 2.9 years, 4 m²: 1.5 years.
 
-## Pictures
-
-The atmosphere, the spirals and the ellipses aren't to scale. The factor of two for the density in range.3 is an assumption ("let's say"), not a value from a source.
-
-The paper of Shukla and Sawant was downloaded again and its page 1 read (arXiv:2408.13562v1).
-
-## Not shown on purpose
-
-The closed form of the rate of a (derivation D6) and of the lifetime (D7), the loss of height per turn, the drag acceleration for given inputs, a density inside a band (drills), which of the two rates in the notebook is faster (the learner predicts it first), and the answers to the questions of "Check yourself" about the solar panel and the range for six years.
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L3_drag.verification.md`.

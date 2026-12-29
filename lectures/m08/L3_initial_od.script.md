@@ -1,267 +1,161 @@
 # m08.L3 Initial orbit determination
 
-## open | A dot that got lost
-
-[open.1 | normal | Vallado §7.1, p. 425]
-On the first of January, eighteen hundred and one, an astronomer in Palermo found a new dot in the sky. It moved between the stars, a little bit every night. He followed it for six weeks. Then it came too close to the Sun, and it was gone.
-
-[open.2 | normal | Vallado §7.1, p. 425]
-The dot was Ceres, a small planet that flies around the Sun. In these six weeks, it had flown only about nine degrees of its orbit. That's a very short piece of a full circle. And now everybody had the same question. Where do we have to look, when the Sun has moved on?
-
-[open.3 | normal | Vallado §7.1, p. 425]
-The mathematician Gauss worked on it, and he named a place. In December, two astronomers looked there. And very near to this place, they found Ceres again.
-
-[open.4 | normal | -]
-Today, the dot may be a satellite. But the question is still the same. You've seen it a few times, for a short moment. How do you get the whole orbit out of that?
-
-[open.5 | question | - | pause]
-And think about what a telescope really tells you. It says, the dot is there, in this direction. It doesn't say how far away it is. Can that be enough?
-
+## open | Introduction
+[open.1 | normal | Vallado §7.1, p. 426]
+This lecture is about initial orbit determination. A sensor has observed a satellite a few times, and nothing else is known about its orbit. The task is to calculate a first position and velocity from these observations. It is needed after a launch, for unknown objects, and after a manoeuvre that wasn't announced.
+[open.2 | normal | Vallado §10.3, p. 756; Vallado §10.4, p. 766]
+The result is only an estimate. The precise orbit comes from a least-squares method, which uses all observations and a complete model of the forces. That method is iterative and needs a starting value close to the solution. Otherwise, it can diverge or converge to a wrong orbit. This starting value is our result.
+[open.3 | normal | -]
+We treat two situations. In the first one, a radar or a navigation receiver supplies positions, and the velocity is missing. In the second one, a telescope supplies only directions, and the distance is missing as well. For both cases there are classical methods, which are still in use.
+[open.4 | normal | - | pause]
+We assume that you know the two-body problem, the Lagrange coefficients and the universal variable from the last lecture. Two results are your own work. You derive the first terms of the series for the Lagrange coefficient f, and you eliminate the unknown distances from the equations of Gauss.
+[open.5 | normal | - | pause]
+The lecture has eight sections. Section one describes the task and the data. Section two explains the method of Gibbs, and section three the method of Herrick and Gibbs. Section four compares their errors. Section five is about the directions from a telescope. Section six describes the geometry of Gauss's method, section seven its iteration, and section eight the quality of the result.
 [open.6 | key | -]
-By the end of this lecture, you'll know why every orbit calculation needs a first orbit. You'll know two ways to get a velocity from three places. You'll know what a telescope can measure, and what it cannot. You'll know how Gauss found the missing distances. And you'll know which method to take when.
+After this lecture you can calculate the velocity from three positions with two methods and select the correct one. You can explain how an orbit follows from three directions. You can judge the accuracy of the result and decide whether it is good enough for the next step.
 
-## start | Why we need a first orbit
+## task | 1 · Task and data
+[task.1 | normal | Vallado §7.3, p. 433]
+The motion of a satellite is described by six independent quantities, for example three components of the position and three of the velocity. Six orbital elements contain the same information. The observations must therefore supply at least six independent numbers. The method depends on the type of these numbers.
+[task.2 | normal | Vallado §7.2, p. 426; Vallado §7.5, p. 454]
+A radar measures the distance and two angles, so each observation gives a complete position. Some radars also measure the rate of the distance, but angle rates are usually too noisy. With positions only, two observations give six numbers. We use three, because the third one simplifies the solution and allows a test.
+[task.3 | normal | Vallado §7.3, p. 433]
+A telescope takes images of the sky. The position of the satellite in the image is compared with the known stars, which gives a precise direction. The distance remains unknown. Each observation contains only two numbers, so at least three observations are necessary.
+[task.4 | normal | -]
+Our first example is an Earth observation satellite shortly after launch. Its orbit has a semi-major axis of six thousand nine hundred and forty-five kilometres. A radar measures its position with an error of twenty metres in each direction. We know the true orbit of the simulation, so we can calculate the error of every result.
+[task.5 | normal | -]
+In practice, there is a task before the calculation. A modern launch often carries dozens of satellites, and the sensor sees many objects in a similar orbit. The observations must first be assigned to one object. If two objects are mixed, the methods still give a result, but this orbit doesn't belong to any satellite.
+[task.6 | key | Vallado §7.3, p. 433; Vallado §7.5, p. 454]
+Initial orbit determination calculates six numbers from a few observations of one object. Radars supply positions, telescopes supply directions. All methods of this lecture assume two-body motion between the observations, and their result is a starting value for the precise method.
 
-[start.1 | normal | -]
-In the next lecture, we'll take hundreds of measurements, and we'll calculate the orbit that fits all of them best. That's a strong method. But it has a weak point. It cannot start from nothing. It takes an orbit that you give it, and makes this orbit better, step by step.
+## gib | 2 · Gibbs method
+[gib.1 | normal | Vallado §7.5.1, p. 454]
+Three positions on one orbit are given in the order of time, and the velocity at the middle one is wanted. Josiah Gibbs solved this problem with pure geometry. The three points and the centre of the Earth determine an ellipse completely. The times of the observations aren't needed.
+[gib.2 | normal | Vallado §7.5.1, pp. 455 and 460, Eq. (7-27)]
+The first step is a test. An orbit lies in one plane that contains the centre of the Earth, so the three vectors must be coplanar. We calculate the angle between the first vector and the plane of the other two. Set the tolerance before the calculation. For real sensor data, Vallado reports angles up to three degrees.
+[gib.3 | normal | Vallado §7.5.1, p. 460]
+The method uses three auxiliary vectors. N and D are formed from the cross products of the positions, and both are perpendicular to the orbital plane. S lies in the plane. It contains the differences of the three distances, so it is zero for a circular orbit.
+[gib.4 | normal | Vallado §7.5.1, pp. 459–460]
+The velocity at the middle point follows in one step, without an iteration. The first term is perpendicular to the middle position, and the second term adds the influence of the shape. The square root contains the gravitational parameter and the lengths of N and D. It gives the magnitude of the velocity.
+[gib.5 | normal | -]
+In our example, the positions are eight minutes apart, which corresponds to angles of thirty degrees. Without errors in the data, the method returns the true speed of seven thousand five hundred and ninety-four metres per second. With the error of twenty metres, the typical velocity error is only zero point one metres per second.
+[gib.6 | normal | Vallado §7.5.1, p. 454]
+The order of the vectors is important, because the cross products depend on it. If the first and the third position are exchanged, the velocity has the opposite sign. If the first and the second are exchanged, the result belongs to another position and also has the wrong sign. A program should therefore sort the data by time.
+[gib.7 | normal | -]
+Where does the speed come from, if the times aren't used? The three points show the curvature of the orbit. The curvature and the known gravity give the speed. This works well, but it assumes that the gravity is exactly that of a point mass. We come back to this assumption in section four.
+[gib.8 | key | Vallado §7.5.1, pp. 454–460]
+The Gibbs method gives the velocity from three positions with vector products only. The vectors must be coplanar and sorted by time. The method is exact for two-body motion, and it needs a sufficient angle between the positions.
 
-[start.2 | normal | -]
-Think of a walk in thick fog. You want to get down to the deepest valley. You cannot see it. You only see the ground at your feet. So you always go downhill, one step after the other.
+## hg | 3 · Herrick-Gibbs method
+[hg.1 | normal | Vallado §7.5.1, p. 459; Vallado §7.5.2, p. 461]
+A radar observes a satellite in a low orbit for only a few minutes, and the measurements are often some seconds apart. For such small angles, the Gibbs method becomes inaccurate. The three points lie almost on a straight line, and a small measurement error changes the curvature completely.
+[hg.2 | normal | -]
+The numbers show the effect. With positions one minute apart, the error of twenty metres produces a velocity error of about six metres per second. With fifteen seconds, it is about one hundred metres per second. The equations are still exact, but the result is useless.
+[hg.3 | normal | -]
+For close positions, the time is the better information. A first idea is to divide the distance between the first and the third position by the time. This is the average speed along the straight line. For our orbit and one minute, the result is five and a half metres per second too small, because the real path is curved.
+[hg.4 | normal | Vallado §7.5.2, pp. 461–465]
+Samuel Herrick improved this idea with a Taylor series around the middle position. The series contains higher derivatives of the position, which aren't measured. But the acceleration is known from the law of gravity. If it is inserted for all three positions, the higher terms can be calculated.
+[hg.5 | normal | Vallado §7.5.2, p. 466]
+The result is a weighted sum of the three positions. Each weight has two parts. The first part contains only the time differences and corresponds to a numerical derivative. The second part contains the gravitational parameter and corrects the curvature. No cross product and no iteration is necessary.
+[hg.6 | normal | -]
+In our example with one minute and perfect data, the numerical derivative alone has an error of five and a half metres per second. With the gravity terms, the error is below three millimetres per second. The correction uses the same positions, and it costs only a few multiplications.
+[hg.7 | normal | Vallado §7.5.2, p. 462]
+The method remains an approximation. The error of the series grows quickly with the angle. Vallado calls a separation of three degrees acceptable, and he warns that seventy degrees give wrong results. In our example with eight minutes, the error is eleven metres per second, even with perfect data.
+[hg.8 | key | Vallado §7.5.2, pp. 461–466]
+The Herrick-Gibbs method uses three positions and their times. It is a numerical derivative with a correction for gravity. It works well for small angles, where the Gibbs method fails, and it becomes inaccurate for large ones.
 
-[start.3 | question | -]
-That works fine, if you've started at the right place. But what happens if you've started on the wrong side of a hill?
+## sel | 4 · Errors and selection
+[sel.1 | normal | Vallado §7.5.2, p. 467]
+Which method is better in a given case? Vallado compares both. Below one degree between the positions, Herrick-Gibbs is superior. Above five degrees, Gibbs is superior. The exact point between these values depends on the errors of the data, and in the lesson you determine it for a radar.
+[sel.2 | normal | -]
+The table shows our satellite with an error of twenty metres. For one minute, Gibbs has an error of six metres per second, and Herrick-Gibbs of zero point four. For eight minutes, the values are zero point one and eleven. In both cases, the wrong choice increases the error by more than a factor of ten.
+[sel.3 | normal | -]
+There is a third source of errors. The real Earth is flattened, but both methods assume a point mass. In our example, the flattening changes the result of Gibbs by ten metres per second, because this method calculates the speed from the gravity. With Herrick-Gibbs and one minute, the change is only three centimetres per second.
+[sel.4 | normal | -]
+This difference is important in practice. In a simulation with a point mass, Gibbs with a wide separation looks almost perfect. With real data in a low orbit, the flattening causes errors of up to ten metres per second. They depend on the position in the orbit, not on the separation. Always test a method with a realistic simulation, not only with its own assumptions.
+[sel.5 | normal | -]
+Herrick-Gibbs has its own weak point, the time. If one time tag is wrong by one tenth of a second, the velocity error is six metres per second. This is more than the influence of the position errors. The clocks of the sensor and the time scale of the data must therefore be checked first.
+[sel.6 | normal | -]
+What does a velocity error mean for operations? With Herrick-Gibbs and one minute, the velocity error of zero point four metres per second becomes a position error of about sixty kilometres after one day. This is sufficient to find the satellite again during the next passes, but not for collision warnings.
+[sel.7 | key | Vallado §7.5.2, p. 467]
+Use Herrick-Gibbs for small angles and Gibbs for large ones. Besides the measurement error, consider the flattening of the Earth and the time tags. Calculate the expected position error at the time of the next observation, because this decides whether the result is useful.
 
-[start.4 | normal | Vallado §10.3, p. 756]
-You walk down into the wrong valley. And your feet tell you that everything's fine, because it doesn't go down any more. With orbits, it's the same. If the first orbit is too far from the truth, the calculation can run away. Or it stops at a wrong answer, and that's worse, because it looks finished.
-
-[start.5 | normal | Vallado §10.4, p. 766]
-So we need a first orbit that's good enough. The name for this job is initial orbit determination. Initial just means at the beginning. The first orbit doesn't have to be perfect. It only has to put us into the right valley.
-
-[start.6 | normal | Vallado §7.3, p. 433]
-What do we have to find? An orbit is six numbers. For example, three numbers for the place, and three for the velocity. If you have these six, you can put them into the flying machine from the last lecture, and it tells you every other place on the orbit.
-
-[start.7 | plain | -]
-Remember this. We're looking for six numbers. A radar measures a direction and a distance, so it gives us a place, and that's three numbers at once. A telescope only gives us a direction. We begin with the radar, because that's the easier case. And in this whole lecture, only the Earth pulls, as one single point.
-
-## three | Three places
-
-[three.1 | normal | Vallado §7.5, p. 454]
-The radar has seen the satellite three times. So we have three places. We draw them as arrows from the centre of the Earth, r one, r two, and r three. What's missing is the velocity. We look for the one in the middle, v two.
-
-[three.2 | normal | -]
-Here's an example. The three places are fifteen minutes apart. That's about forty six degrees of the orbit from one to the next. The satellite is between eight thousand one hundred and eight thousand four hundred kilometres away from the centre of the Earth.
-
-[three.3 | question | -]
-Now imagine that somebody forgot to write down the times. We only have the three places, and we know which one came first. Can we still find out how fast the satellite was?
-
-[three.4 | normal | -]
-We can. A speed without a clock, that sounds crazy. But look at what we know already. The orbit is an ellipse, and the centre of the Earth is in its focus. How big is it, how long is it, and in which direction does it point? That's three unknown things. And we have three places. So only one ellipse goes through all of them.
-
-[three.5 | normal | -]
-And once you have the ellipse, gravity tells you the speed at every place on it. That's the vis viva equation from the first lecture of this module. So the clock is hidden in the gravity. The only thing that we need in addition is the order, so that we know which way round the satellite flies.
-
-[three.6 | normal | Vallado §7.5.1, pp. 455 and 460]
-This method has the name of Gibbs, a pioneer of working with vectors. It builds three helper arrows out of the three places. N, D, and S. There's nothing in them but cross products and lengths. And there's no time in them at all.
-
-[three.7 | normal | Vallado §7.5.1, p. 460]
-With these three, the velocity is one single line. You don't have to remember it, it's in the lesson. In our example, it gives seven point three five kilometres per second. That's exactly the velocity of the orbit that I made the example with.
-
-[three.8 | question | -]
-Now a small test. By mistake, you give the places to the formula in the wrong order. First the last one, then the middle one, then the first one. What comes out?
-
-[three.9 | normal | Vallado §7.5.1, p. 454]
-You get the right speed, but exactly backwards. The formula believes the order that you give it. So it thinks that the satellite flies the other way round. It doesn't warn you, and the number looks fine. So always sort your places by time.
-
-[three.10 | normal | Vallado §7.5.1, pp. 455 and 460]
-There's one more thing. An orbit lies in a flat plane. So the three places have to lie in one plane as well. But a real radar makes small errors, and real places can be two or three degrees out of the plane. So test how flat they are. And decide how much you accept before you see the result, not after.
-
-[three.11 | key | -]
-Three places on one orbit, far apart, and in the right order, give you the velocity. No clock is needed.
-
-## close | When the places are close
-
-[close.1 | normal | Vallado §7.5.2, p. 461]
-Now to real life. A radar station doesn't see a satellite for half of its orbit. It comes up over the horizon, it flies past, and a few minutes later, it's gone. In this time, the radar measures hundreds of places. And they're all very close together.
-
-[close.2 | normal | Vallado §7.5.1, p. 459]
-The method of Gibbs doesn't like that. As long as there's about one degree between the places, it still works tolerably. If they're closer, it gets bad very quickly. Why's that? It's one of the questions at the end of the lesson, so I leave it to you.
-
-[close.3 | question | -]
-But now, we do have a clock. Three places, close together, and the time of each one. How would you find the speed, in the simplest way? Think of a car on a road.
-
-[close.4 | normal | -]
-You take the way, and divide it by the time. Let's do that. On the same orbit, we take three places that are one minute apart. That's three degrees. From the first one to the last one, that's two minutes. The way divided by the time gives seven thousand two hundred and thirty one metres per second.
-
-[close.5 | normal | -]
-The truth is seven thousand two hundred and thirty four. We're three metres per second too slow. Where do they come from? The satellite flew a curve. But we've measured the straight line between the two ends. And the straight line is a bit shorter.
-
-[close.6 | normal | Vallado §7.5.2, p. 465]
-Can we repair that? Yes, because we know who bends the curve. It's gravity, and we know exactly how strong gravity is at each of the three places. So we put it into the formula. That's the method of Herrick and Gibbs.
-
-[close.7 | normal | Vallado §7.5.2, p. 466]
-It looks long, but it has a simple plan. It takes the three places, and each one gets a weight. Every weight has two parts. The first part only has times in it. That's the way divided by the time. The second part has the letter mu in it. That's gravity, and it repairs the bend.
-
-[close.8 | normal | -]
-And look at what it does. Without gravity, the error was three metres per second. With gravity, it's less than two millimetres per second. We've used the same three places. We've just added what we know about nature.
-
-[close.9 | question | -]
-That's wonderful. So why don't we always take this one, and forget about the method of Gibbs?
-
-[close.10 | normal | Vallado §7.5.2, p. 462]
-Because it only knows a short piece of the curve. With three degrees between the places, the result may be good enough. With seventy degrees, it's simply wrong. And there's a price at the other end, too. The closer the places are, the more the small errors of the radar spoil the result.
-
-[close.11 | key | Vallado §7.5.2, p. 467]
-So the rule is, close together, take Herrick and Gibbs. Far apart, take Gibbs. The change is somewhere between one and five degrees. Where it is exactly depends on the errors of your radar. In the notebook, you'll measure it yourself.
-
-## look | Only a direction
-
-[look.1 | normal | Vallado §7.3, p. 433]
-Now the hard case, the telescope. It takes a picture of the sky. In it, there are stars, and there's a short bright line, the satellite. We know where the stars are. So we compare, and we can say exactly in which direction the satellite was. But a picture doesn't tell us how far away it was.
-
-[look.2 | normal | Vallado §7.3, p. 434]
-How do you write down a direction in the sky? You do it like a place on the Earth. There, you have two angles, longitude and latitude. In the sky, there are two angles as well. They only have other names, right ascension and declination.
-
-[look.3 | normal | -]
-Right ascension goes around, along the equator of the sky. That's the angle alpha. Declination goes up from the equator, towards the north pole. That's the angle delta. Two angles, one direction.
-
-[look.4 | normal | Vallado §7.3, p. 434, Eq. (7-4)]
-To calculate with it, we turn the two angles into an arrow. This arrow has the length one, because we only know where it points. We call it L hat. The hat says, length one.
-
+## look | 5 · Directions from a telescope
+[look.1 | normal | Vallado §7.3, p. 434]
+Now we have only directions. The telescope gives two angles for each time, the right ascension and the declination. They are measured from the position of the observer and not from the centre of the Earth. Such angles are called topocentric. For a low satellite, the difference to geocentric angles is large.
+[look.2 | normal | Vallado §7.3, p. 434, Eq. (7-4)]
+The two angles are converted into a unit vector, the line of sight. It points from the telescope to the satellite and has the length one. It isn't a position, because the distance along this line is unknown. This unknown distance is called the slant range.
+[look.3 | normal | Vallado §7.3, p. 434, Eq. (7-5)]
+The position of the satellite is the sum of two vectors. The first one is the position of the telescope, measured from the centre of the Earth. The second one is the line of sight multiplied by the slant range. In this equation, everything is known except one number.
+[look.4 | normal | Vallado §7.3, p. 434; Vallado §7.3.2, p. 442]
+All vectors must be given in the same inertial coordinate system. The telescope is fixed on the Earth, so its inertial position changes with the rotation of the Earth. In our example, it moves by seventy-four kilometres in three minutes. This movement belongs to the calculation and mustn't be neglected.
 [look.5 | normal | -]
-Now picture this arrow as a long, straight wire that goes out from the telescope. The satellite is a bead on the wire. You can push the bead out, or pull it in. For the telescope, it always looks the same. How far out it is, that's what we don't know. We call this distance rho.
+Our second example is a rocket body at an altitude of one thousand three hundred kilometres. A telescope at a latitude of twenty-eight degrees takes three images, with three minutes between them. During these six minutes, the object moves by nineteen degrees along its orbit. The errors of the directions are two arcseconds.
+[look.6 | normal | Vallado §7.3.1, p. 435]
+We can count the numbers. Three observations with two angles give six values. The unknowns are three slant ranges and the velocity at the middle time, which has three components. The problem has a solution, but the equations aren't linear. Several methods exist, and the most famous one is by Karl Friedrich Gauss.
+[look.7 | key | Vallado §7.3, p. 434]
+A telescope gives a line of sight without a distance. The position of the satellite is the position of the telescope plus the slant range times the line of sight. Three observations are sufficient. The inertial position of the telescope must be calculated separately for each time.
 
-[look.6 | normal | Vallado §7.3, p. 434, Eq. (7-5)]
-The telescope doesn't stand in the centre of the Earth. It stands on the ground. So we need two steps. First from the centre of the Earth to the telescope. That's the arrow capital R. And from there along the wire, by the distance rho. Together, that's the place of the satellite.
+## gau | 6 · Geometry of Gauss's method
+[gau.1 | normal | Vallado §7.1, p. 425]
+Gauss developed the method for the minor planet Ceres. Giuseppe Piazzi had observed it in eighteen hundred and one along only nine degrees of its orbit, before it disappeared behind the Sun. With the calculations of Gauss, it was found again at the end of the same year.
+[gau.2 | normal | Vallado §7.3.2, p. 439, Eq. (7-14)]
+The method starts with the orbital plane. All three positions lie in it, so the middle position can be written as a combination of the first and the third one. The two weights are called c one and c three. If they were known, the problem would be nearly solved.
+[gau.3 | normal | Vallado §7.3.2, p. 439]
+The weights are related to the motion. The first and the third position can be expressed with the Lagrange coefficients and the state at the middle time. From this follow equations for both weights. For a uniform motion they would be equal to one half. In our example they are zero point five zero seven, because the orbit is curved.
+[gau.4 | normal | Vallado §7.3.2, pp. 439–441]
+Now we replace each position by the telescope position plus the unknown range times the line of sight. This vector equation has three components and contains the three slant ranges. If the weights are known, it is a linear system. You solve it on paper with scalar products, which each remove two ranges.
+[gau.5 | normal | Vallado §7.3.2, p. 440]
+The system can only be solved if the three lines of sight don't lie in one plane. In our example, the middle one is only zero point eight degrees away from the plane of the other two. This small angle carries the complete information about the distance, so the method reacts strongly to measurement errors.
+[gau.6 | normal | -]
+Two effects cause this small angle. The orbit is curved by gravity, and the telescope moves with the Earth. If the observer were at the centre of the Earth, all lines of sight would lie in the orbital plane, and the distance couldn't be calculated. The method needs the offset of the observer.
+[gau.7 | key | Vallado §7.3.2, pp. 439–441]
+Gauss uses the fact that three positions of an orbit lie in one plane. The middle position is a weighted sum of the other two. With known weights, the three slant ranges follow from a linear system. The weights depend on the motion, which isn't known yet.
 
-[look.7 | normal | Vallado §7.3.2, p. 442]
-And the telescope isn't standing still. It turns with the Earth. In our next example, it moves ninety one kilometres in four minutes. So every look has its own capital R. What goes wrong if you forget that? That's another question at the end of the lesson.
+## iter | 7 · First estimate and iteration
+[iter.1 | normal | Vallado §7.3.2, p. 440]
+The weights are first approximated with the series of the Lagrange coefficients. This series contains only the time differences and the distance of the satellite from the centre of the Earth at the middle time. The velocity doesn't appear. The number of unknowns becomes much smaller.
+[iter.2 | normal | Vallado §7.3.2, p. 441]
+Two relations now connect the middle slant range and the distance from the centre. The first one comes from the motion and contains the gravity. The second one is pure geometry, the triangle of the Earth's centre, the telescope and the satellite. The figure shows both, and the solution is their intersection.
+[iter.3 | normal | Vallado §7.3.2, p. 441, Eq. (7-16)]
+If the slant range is eliminated, a polynomial of degree eight remains. Only four powers of the distance appear. The roots are calculated numerically, and only real positive values are possible. For our rocket body there is exactly one, at seven thousand six hundred and seventy-eight kilometres. The true value is almost eleven kilometres larger.
+[iter.4 | normal | Vallado §7.3.2, p. 441]
+The solution isn't always unique. For a satellite in an inclined geosynchronous orbit, we found three positive roots, at about twenty-four thousand five hundred, forty-one thousand eight hundred and forty-five thousand nine hundred kilometres. All of them satisfy the equation. How you choose between them is a question in the lesson.
+[iter.5 | normal | -]
+With the root, the weights, the three ranges and the velocity can be calculated. This first estimate is already useful. In our example, the middle slant range of one thousand six hundred and twenty-two kilometres has an error of thirteen kilometres, and the velocity an error of fifty-four metres per second.
+[iter.6 | normal | Vallado §7.3.2, pp. 441–442]
+The error comes from the truncated series. Now position and velocity are known approximately, so the exact Lagrange coefficients can be calculated with the universal variable. They give better weights, and these give better ranges. This loop is repeated until the ranges no longer change.
+[iter.7 | normal | -]
+The figure shows the convergence. The error changes its sign in each pass, and each pass reduces it to fifty-six percent. After thirty-five passes the ranges are constant. A program should always limit the number of passes, because the convergence isn't guaranteed. For a very eccentric orbit, the same loop diverged in our test.
+[iter.8 | normal | Vallado §7.3.2, p. 439]
+How long may the arc be? According to Vallado, the method works best if the observations are less than sixty degrees apart, and very well below ten degrees. For arcs over several days there are other methods, for example the double-r iteration, which estimates two distances directly.
+[iter.9 | key | Vallado §7.3.2, pp. 440–442]
+The first estimate uses series and leads to a polynomial of degree eight. Its positive root gives the ranges and the velocity. An iteration with exact Lagrange coefficients removes the error of the series. Limit the number of passes and check the convergence.
 
-[look.8 | question | -]
-Now let's count. We need six numbers for an orbit. One look gives us two angles. So how many looks do we need at least?
+## qual | 8 · Quality of the result
+[qual.1 | normal | -]
+After the iteration, calculate the three directions from the orbit and compare them with the measurements. They agree perfectly, even if the measurements are wrong. Six numbers determine six unknowns, so there is no redundancy. A good agreement with the same three observations proves only that the program works.
+[qual.2 | normal | -]
+A real test needs a fourth observation. In our example, we predict the direction six minutes after the middle image. With direction errors of two arcseconds, the typical deviation is about thirty-five arcseconds. A much larger deviation shows a wrong root, a wrong assignment, or an outlier in the data.
+[qual.3 | normal | -]
+The length of the arc has the strongest influence. With images three minutes apart, the position error is about nine hundred metres and the velocity error four metres per second. With one minute, the same telescope gives eight kilometres and thirty-five metres per second. A longer arc is worth more than a better camera.
+[qual.4 | normal | -]
+Convert this into a prediction error. For the arc of six minutes, the typical error after one revolution is about one hundred kilometres. For the arc of two minutes, it is about eight hundred and fifty. In the second case, a telescope with a small field of view probably won't find the object again.
+[qual.5 | normal | -]
+Some simple checks find the worst errors. The slant range must be positive, and the lowest point of the orbit must be above the surface of the Earth. Compare the semi-major axis and the inclination with the expected values, for example with the data of the launcher. Reject the result automatically if a check fails.
+[qual.6 | normal | Vallado §10.4, p. 766; Vallado §7.3.2, p. 442]
+Then the result goes to the least-squares method. It uses all observations of the pass, not only three, and a complete force model. If several triples of observations are available, calculate several initial orbits, move them to a common time and compare them. Large differences indicate outliers.
+[qual.7 | normal | -]
+This is the complete process for an unknown object. Collect the observations and assign them to one object. Select the method according to the type of data and the angle. Calculate the initial orbit, apply the checks, and determine the precise orbit. Then predict the next pass and observe the object again.
+[qual.8 | key | Vallado §7.3.2, p. 442]
+Three observations determine an orbit, but they can't confirm it. Use an additional observation as a test, and estimate the prediction error from the arc length and the measurement errors. The initial orbit is the starting value for a least-squares solution, never the final product.
 
-[look.9 | normal | Vallado §7.3.1, p. 435]
-Three. Three times two makes six. Three looks at three different times. And that's also what Gauss used for the orbit of Ceres.
-
-[look.10 | plain | -]
-So here's the picture that you should keep. Three wires in space, and one bead on each. We know the wires exactly. We don't know where the beads are. The three unknown numbers are the distances, rho one, rho two, and rho three.
-
-## plane | The trick with the plane
-
-[plane.1 | question | -]
-You can push the three beads wherever you like. But only one position is the right one, because the three beads have to belong to one orbit. What do we know about every orbit, no matter how big or how long it is?
-
-[plane.2 | normal | Vallado §7.3.2, p. 439]
-It lies in a plane, and the centre of the Earth lies in the same plane. So the three arrows to our three places are flat, like three pencils on a table.
-
-[plane.3 | normal | Vallado §7.3.2, p. 439, Eq. (7-14)]
-And on a table, you can reach the middle arrow with the help of the two outer ones. You walk a bit along r one, and then a bit in the direction of r three, and you're at the tip of r two. How much of each one, that's two numbers. We call them c one and c three.
-
-[plane.4 | normal | -]
-In our radar example, both numbers are about zero point seven. So seventy per cent of the first arrow, plus seventy per cent of the last arrow, gives the middle one.
-
-[plane.5 | normal | -]
-Now we put the wires in. Every place is capital R, plus rho times L hat. So this one line now holds our three unknown distances, and nothing else that's unknown. If somebody told us c one and c three, we'd be almost done.
-
-[plane.6 | question | -]
-But there are three unknowns in one line, all mixed up. How do you get rid of two of them with one single step?
-
-[plane.7 | normal | -]
-You need an arrow that's perpendicular to the second wire, and also to the third one. The cross product gives you exactly that. Now multiply the whole line by this arrow, with the dot product. Everything that's perpendicular to it becomes zero. Rho two is gone, rho three is gone. Only rho one is left.
-
-[plane.8 | normal | -]
-Then you do the same with the other two pairs of wires, and you get the other two distances. That's the heart of the whole method. In the lesson, you do it yourself, with pencil and paper. Take your time for it.
-
-[plane.9 | normal | Vallado §7.3.2, p. 439]
-And where do c one and c three come from? From old friends. Do you remember f and g from the last lecture? They tell you how to get from the place and the velocity in the middle to any other place. With f and g, both numbers are quickly calculated.
-
-[plane.10 | normal | Vallado §7.3.2, p. 440]
-But now we've got a problem. For f and g, we need the place and the velocity in the middle. That's just what we're looking for. To get the answer, we need the answer. We're running in a circle.
-
-[plane.11 | key | -]
-Because every orbit is flat, the three distances are tied together by two numbers, c one and c three. But to calculate these two numbers, you must already know a bit about the orbit.
-
-## first | The first rough answer
-
-[first.1 | normal | Vallado §7.3.2, p. 440]
-How do you get out of a circle? You start with something rough. For a short time, f and g can be written as a short sum. And this short sum doesn't need the whole orbit. It only needs one number, how far the satellite is from the centre of the Earth. The sum for f is your derivation, D four.
-
-[first.2 | normal | Vallado §7.3.2, p. 441]
-If you put these short sums into the last chapter, something nice happens. For the middle look, you get this line. Rho two is A, plus mu times B, divided by the cube of r two. A and B are just numbers. You can calculate them from your three looks.
-
-[first.3 | normal | Vallado §7.3, p. 435, Eq. (7-6)]
-So we have one line with two unknowns, rho two and r two. We need a second line. And that's simple geometry. Look at the wire. If the bead moves out, it also gets farther away from the centre of the Earth. If you know the one distance, you can calculate the other one.
-
-[first.4 | normal | -]
-So let's draw both. To the right, how far the satellite is from the centre of the Earth. Up, how far it is from the telescope. The first line, from the plane, goes down. The second one, from the wire, goes up.
-
-[first.5 | question | -]
-What does it mean, where the two curves cross?
-
-[first.6 | normal | -]
-There, both are true. It fits the plane, and it fits the wire. In our example, a telescope looks at a satellite three times, two minutes apart. The curves cross at seven thousand one hundred and seventy one kilometres. The truth is seven thousand one hundred and seventy five.
-
-[first.7 | normal | Vallado §7.3.2, p. 441, Eq. (7-16)]
-A computer doesn't draw curves. It puts the one line into the other one. Then you get one equation for r two alone, and it's a strange one. It's a polynomial of degree eight, but only the powers eight, six, and three are in it, and a plain number.
-
-[first.8 | normal | Vallado §7.3.2, p. 441]
-And here's a trap. Such an equation can have more than one positive solution. Then the curves cross more than once, and only one of the crossings is your satellite. To pick the right one can be difficult. What would you do? Think about it, it's in the questions of the lesson.
-
-[first.9 | plain | -]
-Now we've got r two. So we've got c one and c three, then all three distances, then the three places, and even the velocity. In our example, the middle place is wrong by four point three kilometres. And that from three pictures, without one single measured distance.
-
-## again | Again, and again
-
-[again.1 | normal | Vallado §7.3.2, p. 441]
-Where do the four kilometres come from? From the short sums. They were only rough. But now, we're in a much better position than before. We have a place and a velocity. They aren't perfect, but we have them. So we can calculate f and g without the short sums, with the flying machine from the last lecture.
-
-[again.2 | normal | Vallado §7.3.2, p. 442]
-Better f and g give a better c one and c three. These give better distances. These give a better place, and a better velocity. And with them, we go around once more. We stop when the distances don't change any more.
-
-[again.3 | question | -]
-Look at the middle distance in our example. First, it's eight hundred and seventy four point four kilometres. Then eight hundred and eighty point two. Then eight hundred and seventy eight point one, and then eight hundred and seventy eight point nine. What do you notice?
-
-[again.4 | normal | -]
-It swings. Once it's too small, then it's too large, then it's too small again. But each time, it's only about one third as far away from the truth. After nineteen rounds, the distances stand still. And then our place is right to less than one millimetre.
-
-[again.5 | normal | -]
-But be careful with that number. In my example, the telescope has no errors at all. A real one has. Going around again and again only removes the error of the short sums. It cannot remove the errors in your pictures.
-
-[again.6 | normal | -]
-And there's another trap. Nobody guarantees that the numbers calm down. It can happen that they jump between two values, for ever. Then a program without a limit never comes back. So count the rounds, and stop with an error message if there are too many. Print the distances while you test. And if they don't settle, find out how to calm them down. That's a part of your notebook.
-
-[again.7 | normal | Vallado §7.3.2, p. 439]
-When does the method work well? When there's less than about sixty degrees of the orbit between the looks. And with ten degrees or less, it works remarkably well. In our example, it's seven degrees.
-
-[again.8 | key | Vallado §7.3.2, p. 442]
-The method of Gauss seldom gives you an exact orbit. It gives you a good start for the next method. And that's all we wanted. We're standing in the right valley.
-
-## which | Which one do you take?
-
-[which.1 | normal | -]
-Let's put it all together. The first question is always, what did you measure? Was it places, or only directions? With directions, you take the method of Gauss. With places, there's a second question. How far are they apart?
-
-[which.2 | question | -]
-Now it's your turn. A radar has measured three places within ten seconds. A second radar network has seen a satellite three times, and there are forty degrees between the places. And a telescope has taken three pictures, two minutes apart. Which method do you take for each one?
-
-[which.3 | normal | -]
-Ten seconds is less than one degree. So that's Herrick and Gibbs, and you need the times. Forty degrees is far apart. So that's Gibbs, and you don't even need a clock. And the telescope only has directions, so that's Gauss.
-
-[which.4 | plain | -]
-All three give you the same thing at the end. A place and a velocity, at the time of the middle measurement. Six numbers, and with them, a first orbit.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-What stays? A good orbit calculation needs a first orbit, or it can end in the wrong valley. To get this first orbit from a few measurements, that's initial orbit determination.
-
-[recap.2 | normal | -]
-From three places, you get a velocity. If they're far apart, take Gibbs, and gravity is your clock. If they're close, take Herrick and Gibbs. That's the way divided by the time, and gravity repairs the bend.
-
-[recap.3 | key | -]
-A telescope gives you three wires, but no distances. The orbit is flat, and that ties the three beads together. You start with a rough answer, and then you go around again and again, until the distances stand still.
-
+## recap | Summary
+[recap.1 | normal | Vallado §7.5.1, pp. 454–460; Vallado §7.5.2, pp. 461–467]
+From three positions, the Gibbs method calculates the velocity with geometry, and the Herrick-Gibbs method with a Taylor series and the times. The first one is suitable for large angles, the second one for small angles.
+[recap.2 | normal | Vallado §7.3.2, pp. 439–442]
+From three directions, Gauss's method calculates the slant ranges. It uses the common plane of the positions, a polynomial of degree eight for the first estimate, and an iteration with the exact Lagrange coefficients.
+[recap.3 | normal | -]
+The accuracy depends on the arc length, the measurement errors, the time tags and the neglected forces. The result fits its own three observations perfectly, so test it with an additional one before you use it.
 [recap.4 | normal | -]
-In the notebook, you'll write all of this yourself. The arrow from the two angles, the method of Gibbs, the method of Herrick and Gibbs, and the one of Gauss. On paper, there's the short sum for f, and the trick with the perpendicular arrows.
-
-[recap.5 | normal | -]
-And then you have a first orbit. It's a few kilometres wrong, perhaps more. But your radar doesn't stop. It sends you hundreds of measurements, and every one is a little bit wrong as well. How do you get one very good orbit out of hundreds of bad numbers? That's the next lecture. See you there.
+In the lesson you program the line of sight and the three methods, and you compare Gibbs and Herrick-Gibbs with noisy data. The next lecture uses the initial orbit in a batch least-squares method and explains the covariance of its result.

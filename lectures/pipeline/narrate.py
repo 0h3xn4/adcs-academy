@@ -69,7 +69,7 @@ ROOM = 14000                                      # letters of the texts read to
 def spoken_text(text: str) -> str:
     """Script text with the course's symbols marked for the letter pronunciations."""
     from adcs_academy.lecture_anim import _ACRONYM, _KEEP, SPOKEN
-    for k, v in {**SPOKEN, "atan2": "ltrA tan two", "WMAP": "ltrW map", "N A S A": "nasa"}.items():
+    for k, v in {**SPOKEN, "atan2": "ltrA tan two", "WMAP": "ltrW map", "N A S A": "nasa", "QUEST": "quest", "TRIAD": "triad", "LADEE": "Ladee", "MISRA": "Misra", "J SON": "Jason"}.items():
         text = re.sub(rf"(?<![\w-]){re.escape(k)}(?![\w-])", v, text) if k[0].isalnum() else text.replace(k, v)
     text = _ACRONYM.sub(lambda m: m[0] if m[1] in _KEEP else " ".join("ltr" + c for c in m[1]) + ("s" if m[2] else ""),
                         text)
@@ -106,6 +106,7 @@ RESPELL = {
     "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "periapsis": ("peri apsis", "perry-apsis"),
     "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
+    "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Izzo": ("Eetso", "Izzo"),
     "Cowell": ("Cowwell", "Cow-ell"), "RADARSAT": ("Radar-sat", "Radar sat"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
@@ -224,6 +225,9 @@ MORE_WORDS: dict[str, str] = {
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
     "Kalman": "kˈɑːlmən", "covariances": "koʊvˈɛɹiənsᵻz", "xi": "ksˈaɪ", "mu": "mjˈuː", "Gaussian": "ɡˈaʊsiən", "inclination": "ˌɪnklɪnˈeɪʃən",
     "inclinations": "ˌɪnklɪnˈeɪʃənz", "residual": "ɹᵻzˈɪdʒuːəl", "residuals": "ɹᵻzˈɪdʒuːəlz",
+    "nadir": "nˈeɪdɪɹ", "prolate": "pɹˈoʊleɪt", "modulo": "mˈɑːdʒəloʊ", "Laplace": "ləplˈɑːs", "LaSalle": "ləsˈæl", "geodesy": "dʒiːˈɑːdəsi",
+    "latus": "lˈeɪɾəs", "collinear": "kəlˈɪniɚ", "Ariane": "ˌæɹiˈæn", "Giuseppe": "dʒuːzˈɛpi", "Piazzi": "piˈɑːtsi", "Heinrich": "hˈaɪnɹɪk",
+    "Ploen": "plˈɜːn", "MISRA": "mˈɪzɹə", "Izzo": "ˈiːtsoʊ", "Solà": "soʊlˈɑː",
     "Lagrange": "ləɡɹˈɑːnʒ", "Legendre": "ləʒˈɑːndɹə", "Johannes": "joʊhˈɑːnəs", "Leonhard": "lˈeɪənhɑːɹt",
     "Wilhelm": "vˈɪlhɛlm", "Palermo": "pəlˈɛɹmoʊ",
     "use": "jˈuːz", "uses": "jˈuːzᵻz", "usage_": "jˈuːs", "lives": "lˈɪvz",

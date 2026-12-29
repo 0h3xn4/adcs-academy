@@ -1,10 +1,13 @@
-# m03.L1 The two-body problem: verification (v7)
+# m03.L1 The two-body problem: verification (v8)
 
-Date: 2026-12-25. Lecture: `L1_two_body.py` with `L1_two_body.script.md`.
+Date: 2026-12-28. Lecture: `L1_two_body.py` with `L1_two_body.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of Vallado were opened as page images (27, 29, 30, 33, 97, 98) or in the text layer (11–33, 520, 526, 660, 724–726) and compared with the narration and the formulas on screen. | 60 of 60 cited passages confirmed |
-| numbers | `verification/m03/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page of Vallado was read for this version; formulas compared with the lesson | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m03/L1_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

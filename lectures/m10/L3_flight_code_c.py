@@ -1,887 +1,451 @@
-"""m10.L3 - Flight code in C: the pictures.
+"""m10.L3 Flight code in C: the pictures (script: L3_flight_code_c.script.md).
 
-The words are in L3_flight_code_c.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). Every number on screen is computed here and asserted.
+The limiter for a torque command is an own example and isn't part of the exercise. The curves come from L3_windup.csv.
 
-Examiner rule: not shown are the polynomial for the cheap normalisation (D5), the transfer function of the integrator (D6), a
-number out of one step of the contract's rate controller (drills), a general rule for the gaps between float numbers (drill),
-why "unchanged" is better than "reset" (the learner's question), and the answers to the check-yourself questions. The windup
-loop is a generic PI loop with the conditional integration of Caparroz et al., not the contract's algorithm. The C lines on
-screen are counter-examples, never a part of gnc.c.
-Sources: L3_flight_code_c.sources.md.
-"""
+Not shown: functions of the exercise, the approximation for the normalisation, the discrete transfer function of the integral part, a general
+rule for the distance of two floating-point numbers, a reason for the treatment of the state after an invalid input."""
 
-from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
 
-from manim import *
-import numpy as np
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_drone import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_kit import *
-from adcs_academy.lecture_landing import *
-from adcs_academy.lecture_orbits import *
-
-D = PI / 180
-PUSH, PULL, BEST, BAD, RATE, PLACE = MEAS, "#ff6b6b", GREEN, "#ff6b6b", "#c792ea", "#7fc4ff"
-
-# ---- the clock in the desert: one tenth, cut off after 23 places behind the binary point (24 bits), 100 hours in tenths
-_TENTH = Fraction(1, 10)
-_CUT = Fraction(int(_TENTH * 2 ** 23), 2 ** 23)
-REST = float(_TENTH - _CUT)
-assert f"{REST:.2g}" == "9.5e-08" and f"{REST * 36000 * 100:.4f}" == "0.3433" and abs(687 / .3433 - 2000) < 5
-
-# ---- a clock that adds 1 ms to a float again and again. Between two powers of two, every step is rounded in the same way.
-F = np.float32
+CODE_BG, KEYW = "#0e1b2a", "#9ab8ff"
 
 
-def float_clock():
-    real, shown, t, n = [0.0], [0.0], F(0), 0
-    while t < 1:
-        t = F(t + F(.001))
-        n += 1
-    while True:
-        real.append(n * .001), shown.append(float(t))
-        inc = float(F(t + F(.001))) - float(t)
-        if inc == 0:
-            return np.array(real), np.array(shown)
-        top = 2.0 ** np.ceil(np.log2(float(t) + inc / 2))
-        k = int(np.ceil((top - float(t)) / inc))
-        t, n = F(float(t) + k * inc), n + k
+@lru_cache
+def windup():
+    return np.loadtxt(Path(__file__).with_name("L3_windup.csv"), delimiter=",", skiprows=1).T
 
 
-REAL, SHOWN = float_clock()
-assert abs(np.interp(3600, REAL, SHOWN) - 3530.2) < .1 and abs(REAL[-1] - 25150.9) < .1 and SHOWN[-1] == 32768
-assert 3600 - np.interp(3600, REAL, SHOWN) > 60 and np.interp(5 * 3600, REAL, SHOWN) > 5 * 3600 and 6.9 < REAL[-1] / 3600 < 7.1
-assert f"{np.spacing(SHOWN[-1].astype(F)) * 1000:.0f}" == "4" and F(32768) + F(.001) == F(32768)
-assert 24 * 3600 * 1000 == 86_400_000
-assert round(24 * np.log10(2)) == 7 and round(53 * np.log10(2)) == 16
+class Lecture(ProLecture):
 
-# ---- not a number
-SAMPLES = np.array([.2, .1, -.1, np.nan, .3, .2])
-SUM = np.cumsum(SAMPLES)
-assert np.allclose(SUM[:3], [.2, .3, .2]) and np.isnan(SUM[3:]).all()
-assert not (np.nan > 1) and not (np.nan < -1) and not np.isfinite(np.nan) and not np.isfinite(np.inf) and np.isfinite(0.0)
+    TX = (1.7, 6.75, -3.0, 2.3)
 
-# ---- windup: a rate loop with a limited motor. Plant w' = (4 u - w)/0.25, PI, the output is limited to 0.5
-REF, KP, KI, UMAX, H = 1.5, .6, 6.0, .5, .004
+    def _table(self, *a, at=(-6.3, 1.8), **k):
+        return Table(*a, **k).move_to([*at, 0], aligned_edge=UP + LEFT)
 
-
-def rate_loop(stop, tend=2.5):
-    w = ui = over = 0.0
-    W, U = [], []
-    for k in range(round(tend / H)):
-        e = (REF if k * H >= .2 - 1e-12 else 0) - w
-        if not stop or over == 0:
-            ui += KI * H * e
-        uc = KP * e + ui
-        u = min(max(uc, -UMAX), UMAX)
-        over = u - uc
-        W.append(w), U.append(u)
-        w += H * (4 * u - w) / .25
-    return np.arange(len(W)) * H, np.array(W), np.array(U)
-
-
-TR, W_UP, U_UP = rate_loop(False)
-_, W_OK, U_OK = rate_loop(True)
-assert round(100 * (W_UP.max() / REF - 1)) == 25 and round(100 * (W_OK.max() / REF - 1)) == 2
-T_THERE, T_FULL = TR[W_UP > REF][0], TR[U_UP >= UMAX - 1e-12][-1]
-assert T_FULL > T_THERE + .3
-
-# ---- twins: the same PI step, once with another order of one product, once in float
-_g = np.random.default_rng(7)
-_tb = np.arange(2000) * H
-_R, _W = np.where(_tb % 2 < 1, 1.5, -1.0), 1.2 * np.sin(2 * PI * .4 * _tb) + .05 * _g.standard_normal(2000)
-
-
-def twin(f, order):
-    kp, ki, um, h, ui, over, out = f(KP), f(KI), f(UMAX), f(H), f(0), f(0), []
-    for w, r in zip(_W.astype(f), _R.astype(f)):
-        e = r - w
-        if over == 0:
-            ui = ui + (ki * h * e if order == 0 else ki * (e * h))
-        uc = kp * e + ui
-        u = min(max(uc, -um), um)
-        over = u - uc
-        out.append(float(u))
-    return np.array(out)
-
-
-_A = twin(np.float64, 0)
-D_ORDER, D_FLOAT = np.abs(_A - twin(np.float64, 1)).max(), np.abs(_A - twin(np.float32, 0)).max()
-assert f"{D_ORDER:.0e}" == "1e-16" and f"{D_FLOAT:.0e}" == "2e-07" and D_FLOAT / D_ORDER > 1e9
-
-
-class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
-    LEADS = {
-        "open.7": "from the large computer to the chip",
-        "move.5": "two ways to get there",
-        "move.7": "the header: a contract",
-        "rules.2": "rule one: memory",
-        "guard.4": "is a limiter enough?",
-        "guard.12": "one more trap",
-        "limit.10": "a more careful contract",
-        "digits.16": "the length of the quaternion",
-        "twin.12": "the compiler",
-        "recap.6": "the largest question",
-    }
-
-    # ============================================================ shared pictures
-    def chip(self, at, k=1.0, color=EST, s=""):
+    def _code(self, lines, at=(-6.4, 2.2), size=25, dy=.56, width=12.8):
+        """Lines of C in a panel. A line is a text or (text, colour); leading spaces give the indentation."""
+        x, y = at
         g = VGroup()
-        for x in (-.54, -.18, .18, .54):
-            for y in (-1, 1):
-                g.add(Line([x, .75 * y, 0], [x, 1.1 * y, 0], color=GREY_B, stroke_width=7), Line([.75 * y, x, 0], [1.1 * y, x, 0], color=GREY_B, stroke_width=7))
-        g.add(RoundedRectangle(width=1.5, height=1.5, corner_radius=.1, color=color, stroke_width=6, fill_color="#10141b", fill_opacity=1))
-        if s:
-            g.add(T(s, 0, 0, 44, color))
-        return ok(g.scale(k).shift(pic(at)))
+        for i, s in enumerate(lines):
+            s, c = s if isinstance(s, tuple) else (s, INK)
+            n = len(s) - len(s.lstrip())
+            m = Text(s.strip() or " ", font=MONO, font_size=size, color=c)
+            g.add(m.move_to([x + .35 + n * size * .0084, y - .5 - i * dy, 0], aligned_edge=LEFT))
+        h = dy * len(lines) + .45
+        return VGroup(Rectangle(width=width, height=h, color=DIM, stroke_width=2, fill_color=CODE_BG, fill_opacity=1).move_to([x, y, 0], aligned_edge=UP + LEFT), g)
 
-    def code(self, lines, at, size=36, w=None, color=GREY_B):
-        """Lines of code in a frame: strings or (string, colour)."""
-        g = VGroup()
-        for i, x in enumerate(lines):
-            s, c = x if isinstance(x, tuple) else (x, WHITE)
-            m = Text(s.strip() or ".", font=MONO, font_size=size, color=c)
-            if not s.strip():
-                m.set_opacity(0)
-            m.move_to([.26 * size / 36 * (len(s) - len(s.lstrip())), -.62 * size / 36 * i, 0], aligned_edge=LEFT)
-            g.add(m)
-        b = RoundedRectangle(width=w or g.width + .8, height=g.height + .7, corner_radius=.12, color=color, stroke_width=4, fill_color="#10141b", fill_opacity=1).move_to(g)
-        return ok(VGroup(b, g).move_to([*at, 0]))
-
-    def man_(self, at, k=1.0, c=GREY_B):
-        return ok(VGroup(Circle(.2, stroke_width=0, fill_color=c, fill_opacity=1).move_to([0, .55, 0]), RoundedRectangle(width=.5, height=.8, corner_radius=.2, stroke_width=0, fill_color=c, fill_opacity=1).move_to([0, -.1, 0])).scale(k).shift(pic(at)))
-
-    def door(self, at, k=1.0, open_=False):
-        w = 1.7 if not open_ else .5
-        return ok(VGroup(Rectangle(width=1.7, height=3.0, color="#c89b5a", stroke_width=9, fill_color="#0b1a2e", fill_opacity=1), Rectangle(width=w, height=3.0, stroke_width=0, fill_color="#6b4a2a", fill_opacity=1).move_to([-.85 + w / 2, 0, 0]), Dot([-.85 + .85 * w, 0, 0], radius=.09, color=EST)).scale(k).shift(pic(at)))
-
-    def coats(self, at, taken, n=8, k=1.0):
-        """A row of hooks, some with a coat."""
-        g = VGroup(Line([-.45, 0, 0], [n * .9 - .45, 0, 0], color="#c89b5a", stroke_width=12))
-        for i in range(n):
-            g.add(Line([.9 * i, 0, 0], [.9 * i, -.35, 0], color=GREY_B, stroke_width=6))
-            if i in taken:
-                g.add(Polygon([.9 * i, -.3, 0], [.9 * i - .34, -.6, 0], [.9 * i - .3, -1.7, 0], [.9 * i + .3, -1.7, 0], [.9 * i + .34, -.6, 0], stroke_width=0, fill_color=[PUSH, RATE, PLACE][i % 3], fill_opacity=1))
-        return ok(g.scale(k).move_to([*at, 0]))
-
-    def box_(self, at, s="state", c=BEST, w=2.2):
-        return self.block(s, at, c, w, 1.0, 40)
-
-    def ruler(self, y, scale=1.0, x0=-6.0, x1=6.0, color=PLACE):
-        """A strange ruler: the marks get wider apart. Four marks between two powers of two."""
-        g = VGroup(Line([x0, y, 0], [x1, y, 0], color=color, stroke_width=6))
-        v = [2.0 ** e * (1 + j / 4) for e in range(-4, 4) for j in range(4)] + [16.0]
-        P_ = lambda u: x0 + (x1 - x0) * u / 16  # noqa: E731
-        for u in [0] + v:
-            g.add(Line([P_(u), y, 0], [P_(u), y + .45 * scale, 0], color=color, stroke_width=4))
-        return ok(g), P_
-
-    # ============================================================ opening
-    def sky(self, x=-3.6, y=.8):
-        """A radar and the window in which it looks."""
-        return ok(VGroup(Line([-6.4, -2.4, 0], [6.4, -2.4, 0], color="#c8a165", stroke_width=9), Line([-5.4, -2.35, 0], [-5.4, -1.7, 0], color=GREY_B, stroke_width=9),
-                         Arc(.75, 20 * D, 100 * D, arc_center=[-5.1, -1.3, 0], color=GREY_A, stroke_width=10).rotate(-60 * D)))
-
-    def missile(self, at, k=1.0, deg=205):
-        """A missile that flies to the lower left."""
-        g = VGroup(Polygon([.8, 0, 0], [.4, .16, 0], [-.7, .16, 0], [-.7, -.16, 0], [.4, -.16, 0], stroke_width=0, fill_color=GREY_A, fill_opacity=1), Polygon([-.7, .16, 0], [-.95, .4, 0], [-.45, .16, 0], stroke_width=0, fill_color=BAD, fill_opacity=1), Polygon([-.7, -.16, 0], [-.95, -.4, 0], [-.45, -.16, 0], stroke_width=0, fill_color=BAD, fill_opacity=1))
-        return ok(g.rotate(deg * D, about_point=ORIGIN).scale(k, about_point=ORIGIN).shift(pic(at)))
-
-    def gate(self, at, c=EST):
-        return ok(DashedVMobject(Rectangle(width=2.6, height=1.5, color=c, stroke_width=7), num_dashes=24).move_to([*at, 0]))
-
+    # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.show([FadeIn(self.sky()), FadeIn(T("February 1991", 3.6, 2.0, 48, GREY_A))], rt=.2)
-        t.at("a battery of air", FadeIn(self.missile((-3.4, -1.7), .6, 60)), FadeIn(self.missile((-2.6, -1.7), .6, 60)))
-        t.at("more than one hundred", FadeIn(T("on for more than 100 h", 2.8, .5, 50, EST)))
+        head = VGroup(label("Module 10   Integration and verification   |   Lecture 3", CYAN, 24), para("Flight code in C", 13, 40, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
+        a, b = node("Design model", 4.4, 1.2, CYAN, sub="design and analysis", at=(-4.3, -.5, 0)), node("Flight code", 4.4, 1.2, OKAY, sub="compiled program", at=(4.3, -.5, 0))
+        self.show([head])
+        t.at("The control loop of", a)
+        t.at("The flight computer needs", b, link(a, b))
+        t.at("including the behaviour", callout("Defined behaviour for every input", AMBER, 28)(12.8).move_to([0, -2.3, 0]))
 
     def p_open_2(self, t):
-        m = self.missile((4.8, 1.9), .9)
-        self.show([FadeIn(self.sky()), FadeIn(m)], rt=.2)
-        t.at("where to look next", FadeIn(self.gate((1.4, .3))), FadeIn(T("look here", 1.4, 1.4, 38, EST)))
-        t.at("How fast the missile", FadeIn(T("speed", -3.6, 1.9, 48, PLACE)))
-        t.at("how much time has", FadeIn(T("× time", -3.6, 1.1, 48, PUSH)))
+        self.steps(t, (("", callout("Common in safety-critical systems", CYAN, 28, head="C")), ("There are many mature", bullet("Mature compilers and analysis tools", size=28)), ("most coding guidelines", bullet("Most coding guidelines", size=28)), ("The price is", callout("Permits many errors", ERR, 28, head="Price"))), gap=0.6)
 
     def p_open_3(self, t):
-        self.show([FadeIn(self.sky()), FadeIn(self.gate((-1.9, 1.2)))], rt=.1)
-        m = self.missile((4.2, 1.6), .9)
-        t.at("nothing there", FadeIn(T("nothing here", -1.9, 2.3, 40, GREY_A)))
-        t.at("The missile hits", FadeIn(m), rt=.3)
-        t.do(self.go(m, lambda s: self.missile((4.2 - 1.6 * s, 1.6 - .9 * s), .9)), rt=1.2)
-        t.at("Twenty eight of", FadeIn(T("28 people", 3.6, -1.4, 54, BAD)))
+        self.steps(t, (("", callout("Equivalence of two programs", CYAN, 28, head="Central question")), ("two correct programs usually", bullet("Correct programs differ in the last digits", size=28)), ("two different programs can", bullet("Different programs can agree for normal inputs", size=28))), gap=0.7)
 
     def p_open_4(self, t):
-        self.show([FadeIn(T("the radar: fine", 0, 1.6, 54, BEST))], rt=.2)
-        t.at("The formula was right", FadeIn(T("the formula: right", 0, .5, 54, BEST)))
-        t.at("what was wrong", FadeIn(T("what was wrong?", 0, -1.3, 60, EST)))
+        self.steps(t, (("", callout("Filter and rate controller, basic elements of C", CYAN, 28, head="Assumed")), ("Two derivations are", label("Your own work", AMBER, 28, weight="BOLD")), ("The first is an", bullet("Normalisation without a square root (approximation)", size=28)), ("The second is the", bullet("Discrete transfer function of the integral part", size=28))), gap=0.55)
 
     def p_open_5(self, t):
-        self.show([FadeIn(self.clock((-4.4, .4), .1, 1.4))], rt=.2)
-        t.at("tenths of a second", FadeIn(T("one tick = 0.1 s", 2.2, 1.9, 48)))
-        t.at("cannot be written exactly", FadeIn(self.mono("0.1 =", -.9, .7, 44)), FadeIn(self.mono("0.0999999046...", 3.4, .7, 44, PUSH)))
-        t.at("a third of a second", FadeIn(T("after 100 h: 0.34 s wrong", 2.2, -1.2, 50, BAD)))
-        assert f"{float(_CUT):.10f}" == "0.0999999046"
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("Section one compares", "Section two presents", "section three the interface", "Section four treats", "section five the limitation", "Section six is", "section seven about", "section eight about"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        self.show([FadeIn(T("0.34 s", 0, 2.0, 60, EST))], rt=.2)
-        t.at("almost seven hundred", FadeIn(self.gate((-3.6, .1))), FadeIn(self.missile((3.6, .1), .9)), FadeIn(ok(DoubleArrow([-2.1, .1, 0], [2.6, .1, 0], buff=0, color=BAD, stroke_width=8, tip_length=.28))), FadeIn(T("687 m", .2, .8, 54, BAD)))
-        t.at("one day later", FadeIn(T("the new program: 1 day later", 0, -1.8, 50, GREY_A)))
+        self.steps(t, (("", label("Objectives", CYAN, 28, weight="BOLD")), ("you can write flight", bullet("Flight functions with fixed memory and status codes", size=28)), ("You can explain integrator", bullet("Integrator windup and one remedy", size=28)), ("you can plan a comparison", bullet("Comparison of code and model", size=28)), ("with suitable inputs", bullet("Suitable inputs, justified tolerance", size=28))), self.WIDE, 0.5)
 
-    def p_open_7(self, t):
-        pc = ok(VGroup(RoundedRectangle(width=3.0, height=2.0, corner_radius=.12, color=PLACE, stroke_width=7, fill_color="#16304a", fill_opacity=1), Line([-1, -1.4, 0], [1, -1.4, 0], color=PLACE, stroke_width=9)).shift([-3.8, .5, 0]))
-        self.show([], rt=.1)
-        t.at("on a large computer", FadeIn(pc), FadeIn(self.drone((-3.8, .5), 0, .6)))
-        t.at("to the real chip", FadeIn(self.vec((-1.8, .5), 0, 3.6, WHITE)), FadeIn(self.chip((3.6, .5), 1.0)))
-        t.at("right on paper", FadeIn(T("right on paper", -3.8, -1.7, 46, BEST)))
-        t.at("wrong in the air", FadeIn(T("wrong in the air?", 3.6, -1.7, 46, BAD)))
+    # -- 1 model and code -----------------------------------------------------------------------------------------------------
+    def p_code_1(self, t):
+        tab = self._table(["Design model", "Flight code"], [["easy to change", "bounded execution time"], ["easy to plot", "bounded memory"], ["for the engineer", "defined reaction to every input"]], align="ll", size=30, dy=1.0, width=12.4, colors={}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("The design model must", *[r[0] for r in tab.r])
+        t.at("The flight code must", *[r[1:] for r in tab.r])
+        t.at("Both contain the", callout("Same algorithm", OKAY, 28)(12.4).move_to([0, -2.4, 0]))
 
-    def p_open_8(self, t):
-        self.goals(t, ["why flight code is boring", "what to do with nonsense from a sensor", "when a number stops counting", "how to prove: C = Python"],
-                   ["the rules that keep", "sensor that sends nonsense", "when a number stops", "how to prove"], "After this lecture", 44, .55)
+    def p_code_2(self, t):
+        self.steps(t, (("", callout("Code generated from the model", CYAN, 28, head="First way")), ("The control software of", bullet("Example: lunar spacecraft LADEE", size=28)), ("The other way is", callout("Programming by hand", AMBER, 28, head="Second way")), ("because it shows", bullet("Used here: every decision is visible", size=28))), gap=0.5)
 
-    # ============================================================ 1 - to the chip
-    def p_move_1(self, t):
-        self.show([FadeIn(self.block("Python", (-3.8, .6), PLACE, 3.8, 1.8, 58))], rt=.2)
-        self.rows(t, [("easy to read", "easy to read", WHITE), ("easy to change", "easy to change", WHITE), ("you can plot", "easy to plot", WHITE)], 2.8, 1.6, 1.0, 46)
-        t.at("the design model", FadeIn(T("the design model", -3.8, -1.0, 48, PLACE)))
-        t.at("it won't fly", FadeIn(T("it won't fly", 2.8, -1.8, 52, BAD)))
+    def p_code_3(self, t):
+        self.steps(t, (("", callout("Not automatically correct", ERR, 28, head="Generated code")), ("The LADEE team tested", callout("Similar processors; engineering models of the avionics", CYAN, 28, head="Tests in the LADEE project")), ("The design model supplies", callout("Reference values from the design model", OKAY, 28))), gap=0.7)
 
-    def p_move_2(self, t):
-        self.show([FadeIn(self.drone((-3.4, .4), 0, 1.0))], rt=.2)
-        t.at("is a computer, too", FadeIn(self.chip((-3.4, -1.7), .6)))
-        t.at("put Python on it", FadeIn(T("Python on it?", 3.0, .3, 60, EST)))
+    def p_code_4(self, t):
+        n = [node("Header file", 4.2, 1.3, AMBER, sub="contract", at=(0, 1.5, 0), size=25), node("Program", 3.8, 1.2, CYAN, at=(-4, -.6, 0), size=25), node("Tests", 3.8, 1.2, OKAY, at=(4, -.6, 0), size=25)]
+        self.show([n[0]])
+        t.at("It contains the data types", callout("Data types, signatures, return codes, exact algorithm", AMBER, 28)(12.8).move_to([0, -2.3, 0]))
+        t.at("The program and the tests", n[1], n[2], link(n[0], n[1]), link(n[0], n[2]))
 
-    def ticks_(self, y, late=None, color=BEST):
-        g = VGroup(Line([-6.0, y, 0], [6.0, y, 0], color=GREY_B, stroke_width=5))
-        for i in range(13):
-            x = -6.0 + i
-            g.add(Line([x, y - .15, 0], [x, y + .15, 0], color=GREY_B, stroke_width=5))
-            if i < 12:
-                w = .45 if late is None or i not in late else late[i]
-                g.add(Rectangle(width=w, height=.55, stroke_width=0, fill_color=color if w < 1 else BAD, fill_opacity=.9).move_to([x + w / 2, y + .42, 0]))
-        return ok(g)
+    def p_code_5(self, t):
+        self.steps(t, (("", callout("“The controller has an integral part”", ERR, 28, head="Not sufficient")), ("whether the integrator is", bullet("Update before or after the use?", size=28)), ("when it's limited", bullet("When is it limited? What happens at the limit?", size=28)), ("Each open point", callout("Each open point permits two different programs", AMBER, 28))), gap=0.6)
 
-    def p_move_3(self, t):
-        self.show([], rt=.1)
-        t.at("Hundreds of times", FadeIn(self.ticks_(1.2)), FadeIn(T("flight code: always on time", 0, 2.3, 44, BEST)))
-        t.at("a lot of work", FadeIn(self.ticks_(-1.1, {3: 1.7, 8: 2.4})), FadeIn(T("Python: it cleans up, sometimes", 0, 0, 44, PLACE)))
-        t.at("For a falling drone", FadeIn(T("too late", 3.2, -2.2, 50, BAD)))
+    def p_code_6(self, t):
+        self.steps(t, (("", label("Your exercise", CYAN, 28, weight="BOLD")), ("the product and the", bullet("Quaternion product and normalisation", size=28)), ("one step of the complementary", bullet("One step of the complementary filter", size=28)), ("one step of the rate", bullet("One step of the rate controller", size=28)), ("It's a function that", callout("Limiter for the change of a torque command", AMBER, 28, head="Example of this lecture"))), gap=0.42)
 
-    def p_move_4(self, t):
-        self.show([], rt=.1)
-        t.at("written in C", FadeIn(T("C", -4.0, .5, 230, EST)))
-        self.rows(t, [("a very plain one", "old and plain", WHITE), ("It does what you write", "does what you write", WHITE), ("many good tools", "many tools that check it", BEST)], 2.4, 1.6, 1.25, 48)
+    def p_code_7(self, t):
+        x = np.linspace(0, 10, 101)
+        c = np.where(x < 1, 0, np.where(x < 6, 40, 10))
+        y = [0.0]
+        for a in c[1:]:
+            y.append(y[-1] + np.clip(a - y[-1], -1.0, 1.0))
+        P = Plot((-6.5, 1.4, -2.7, 2.4), (0, 10), (0, 50), "Time (steps)", "Torque, mN m", [0, 2, 4, 6, 8, 10], [0, 10, 20, 30, 40, 50], fx=lambda v: f"{10 * v:g}")
+        led = self.ledger(self.TX, callout("Desired torque, largest change", CYAN, 27, head="Inputs"), callout("Follows the command, limited change", AMBER, 27, head="Output"), callout("Last output", OKAY, 28, head="Internal value"), gap=0.6)
+        self.show([P])
+        t.at("It receives the desired", P.line(x, c, CYAN, 4, dash=True), led[0])
+        t.at("The output moves towards", P.line(x, y, AMBER, 6), led[1])
+        t.at("The function has one", led[2])
 
-    def p_move_5(self, t):
-        self.show([], rt=.1)
-        t.at("drew its controllers", FadeIn(self.block("a drawing", (-4.4, 1.2), PLACE, 3.4, 1.3, 44)))
-        t.at("a program wrote", FadeIn(self.vec((-2.5, 1.2), 0, 1.9, WHITE)), FadeIn(self.block("C", (1.0, 1.2), EST, 2.2, 1.3, 56)), FadeIn(T("Ladee", 4.2, 1.2, 46, GREY_A)))
-        t.at("by hand", FadeIn(self.block("Python", (-4.4, -1.3), PLACE, 3.4, 1.3, 44)), FadeIn(self.vec((-2.5, -1.3), 0, 1.9, BEST)), FadeIn(T("by hand", -1.55, -.8, 38, BEST)), FadeIn(self.block("C", (1.0, -1.3), EST, 2.2, 1.3, 56)), FadeIn(T("you", 4.2, -1.3, 50, BEST)))
+    def p_code_8(self, t):
+        self.steps(t, (("", callout("Same algorithm, bounded resources, defined reaction", CYAN, 28)), ("The header file is", callout("The header file is the contract", AMBER, 28)), ("Code and tests are", callout("Code and tests are derived from the contract", OKAY, 28))), self.KEY, 0.7)
 
-    def p_move_6(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("The multiplication of quaternions", "1  quaternions: multiply, normalise", EST), ("One step of the complementary", "2  one step of the filter", BEST), ("one step of the rate", "3  one step of the rate controller", RATE)], -4.6, 1.4, 1.2, 50, True)
-        t.at("runs the fastest", FadeIn(T("the fastest part", 0, -2.3, 46, GREY_A)))
-
-    def p_move_7(self, t):
-        self.show([], rt=.1)
-        paper = ok(VGroup(Rectangle(width=4.6, height=4.6, color=WHITE, stroke_width=6, fill_color="#10141b", fill_opacity=1), T("contract", 0, 1.8, 46, EST)).shift([-3.6, -.1, 0]))
-        t.at("called a header", FadeIn(T("a header: gnc.h", 3.0, 1.7, 50, EST)))
-        t.at("what goes in", FadeIn(paper), *[FadeIn(T(s, -3.6, y, 38)) for s, y in (("what goes in", .8), ("what comes out", 0), ("if it's wrong", -.8))])
-        t.at("You sign it", FadeIn(ok(VMobject(color=BEST, stroke_width=7).set_points_smoothly([[-4.8, -1.9, 0], [-4.4, -1.5, 0], [-4.1, -2.0, 0], [-3.7, -1.5, 0], [-3.3, -1.95, 0], [-2.6, -1.6, 0]]))), FadeIn(T("the drone relies on it", 3.0, -.4, 46, BEST)))
-
-    def twins(self, y=.6, k=1.0):
-        return self.block("Python model", (-3.7, y), PLACE, 4.6, 1.6, 44), self.block("C code", (3.7, y), EST, 4.6, 1.6, 44)
-
-    def p_move_8(self, t):
-        a, b = self.twins()
-        self.show([], rt=.1)
-        t.at("The Python model", FadeIn(a))
-        t.at("the C code", FadeIn(b))
-        t.at("most important question", FadeIn(T("the question?", 0, -1.5, 60, EST)))
-
-    def p_move_9(self, t):
-        a, b = self.twins()
-        self.show([FadeIn(a), FadeIn(b), FadeIn(T("= ?", 0, .6, 80, EST))], rt=.2)
-        t.at("does the C code look", FadeIn(T("looks good?", -3.7, -1.0, 44, GREY_A)))
-        t.at("does it run", FadeIn(T("runs?", 3.7, -1.0, 44, GREY_A)))
-        t.at("If the C code is its", FadeIn(T("a twin: all tests count for both", 0, -2.2, 48, BEST)))
-
-    def p_move_10(self, t):
-        self.show([], rt=.1)
-        t.at("We write a twin", FadeIn(T("1  write a twin, by simple rules", 0, .8, 54, EST)))
-        t.at("we prove that", FadeIn(T("2  prove that it's a twin", 0, -.8, 54, BEST)))
-
-    # ============================================================ 2 - rules
+    # -- 2 rules --------------------------------------------------------------------------------------------------------------
     def p_rules_1(self, t):
-        self.show([], rt=.1)
-        t.at("more than a hundred rules", FadeIn(ok(VGroup(*[Rectangle(width=3.6, height=.3, color=GREY_B, stroke_width=3, fill_color="#2a3342", fill_opacity=1).move_to([-3.6, -1.6 + .32 * i, 0]) for i in range(9)]))), FadeIn(T("100 rules and more", -3.6, 1.9, 44, GREY_A)))
-        t.at("he wrote down ten", FadeIn(T("10", 3.4, .6, 190, EST)))
-        t.at("They're strict", FadeIn(T("small and strict", 3.4, -1.4, 48)))
+        self.steps(t, (("", callout("More than 100 rules", DIM, 28, head="Most guidelines")), ("Gerard Holzmann of", callout("10 rules (Holzmann, Jet Propulsion Laboratory)", CYAN, 28, head="The Power of Ten")), ("with the argument that", callout("A small, clear set is followed, and tools can check it", OKAY, 28, head="Argument"))), gap=0.7)
 
     def p_rules_2(self, t):
-        self.show([], rt=.1)
-        t.at("ask for memory", FadeIn(T("may I have some memory?", 0, 2.0, 48, GREY_A)))
-        t.at("called malloc", FadeIn(self.mono("malloc", 0, 1.1, 54, EST)))
-        c = self.coats((0, -1.2), (0, 1, 3))
-        t.at("like the cloakroom", FadeIn(c))
-        t.at("You ask for a hook", FadeOut(c), FadeIn(self.coats((0, -1.2), (0, 1, 3, 4))))
+        self.steps(t, (("", callout("No dynamic allocation after the initialisation", CYAN, 28, head="Rule: memory")), ("The functions for memory", bullet("Unpredictable behaviour", size=28)), ("a whole class of errors", bullet("Never released, or used after the release", size=28))), gap=0.7)
 
     def p_rules_3(self, t):
-        self.show([FadeIn(self.coats((0, .9), (0, 2, 5)))], rt=.3)
-        t.at("go wrong", FadeIn(T("what could go wrong?", 0, -1.6, 58, EST)))
+        c = [CYAN] * 7
+        w = [1.6, 1.1, 1.3, .9, 1.5, 1.2, 1.4]
+        g, x = VGroup(), -6.2
+        for a, b in zip(c, w):
+            g.add(Rectangle(width=b, height=.9, color=a, fill_color=a, fill_opacity=.35, stroke_width=2).move_to([x + b / 2, 1.2, 0]))
+            x += b + .55
+        need = Rectangle(width=2.4, height=.9, color=ERR, stroke_width=4).move_to([-5.0, -.35, 0])
+        self.show([label("Free gaps between used blocks", DIM, 24).move_to([-6.2, 2.05, 0], aligned_edge=LEFT), g])
+        t.at("A request may then", need, label("Request: larger than every gap, smaller than their sum", ERR, 25).next_to(need, RIGHT, .3))
+        t.at("For these reasons", callout("Arrays with a fixed size", OKAY, 28, head="MISRA C, directive 4.12")(12.8).move_to([0, -2.1, 0]))
 
     def p_rules_4(self, t):
-        self.show([], rt=.1)
-        t.at("all the hooks are taken", FadeIn(self.coats((-3.4, 1.4), range(8), 8, .8)), FadeIn(T("all taken", 3.4, 1.4, 48, BAD)))
-        t.at("only single ones", FadeIn(self.coats((-3.4, -.5), (0, 2, 4, 6), 8, .8)), FadeIn(T("no five in a row", 3.4, -.5, 48, BAD)))
-        t.at("how long you wait", FadeIn(T("how long do you wait? nobody knows", 0, -2.2, 46, BAD)))
+        self.steps(t, (("", callout("Functions mustn't call themselves, directly or indirectly", CYAN, 27, head="Rule: no recursion")), ("Without recursion", callout("Largest stack size can be calculated", AMBER, 28, head="Consequence")), ("this proves that", callout("Program remains within its memory", OKAY, 28, head="With the memory rule"))), gap=0.7)
 
     def p_rules_5(self, t):
-        self.show([FadeIn(T("no new memory after the start", 0, 2.0, 54, BEST))], rt=.4)
-        cells = ok(VGroup(*[Square(1.1, color=EST, stroke_width=6, fill_color=EST, fill_opacity=.2).move_to([-1.8 + 1.2 * i, -.6, 0]) for i in range(4)]))
-        t.at("Each array has", FadeIn(self.mono("double q[4]", 0, .7, 50)))
-        t.at("A quaternion has four", FadeIn(cells))
-        t.at("four numbers tomorrow", FadeIn(T("4 today, 4 tomorrow", 0, -2.1, 48, GREY_A)))
-
-    def pile(self, n, x=-3.6, y=-2.3, danger=False):
-        g = VGroup(*[Rectangle(width=2.4, height=.42, color=EST if not (danger and i > 7) else BAD, stroke_width=4, fill_color="#16304a", fill_opacity=1).move_to([x, y + .21 + .47 * i, 0]) for i in range(n)])
-        return ok(g)
+        self.show([self._code([("while (error > 1e-9) { ... }", ERR)], at=(-6.4, 2.2), dy=.6)])
+        t.at("An iteration that runs", callout("Can become infinite with an unexpected input", ERR, 28)(12.8).move_to([0, .55, 0]))
+        t.at("The remedy is", self._code([("for (int i = 0; i < 10; i++) { ... }", OKAY), ("return ERR_NO_CONVERGENCE;", OKAY)], at=(-6.4, -.3), dy=.6), callout("Fixed upper limit and an error code", OKAY, 28)(12.8).move_to([0, -2.5, 0]))
 
     def p_rules_6(self, t):
-        self.show([], rt=.1)
-        t.at("doesn't call itself", FadeIn(self.mono("f calls f calls f ...", 2.6, 1.7, 40, BAD)))
-        p = self.pile(1)
-        t.at("puts something on a", FadeIn(p), rt=.3)
-        t.do(self.go(p, lambda s: self.pile(1 + int(5 * s))), rt=1.4)
-        t.at("called the stack", FadeIn(T("the stack", 2.6, .5, 52, EST)))
-        t.at("How high does", FadeIn(T("how high?", 2.6, -.6, 52)))
-        t.at("too high", self.go(p, lambda s: self.pile(6 + int(4 * s), danger=True)), FadeIn(ok(DashedLine([-6.2, 1.55, 0], [-1.2, 1.55, 0], color=BAD, stroke_width=6))), rt=1.0)
+        self.steps(t, (("", callout("Checks its parameters", CYAN, 28, head="Each function")), ("each caller checks", callout("Checks the return value", CYAN, 28, head="Each caller")), ("According to the author", callout("Probably violated most frequently (Holzmann)", ERR, 28))), gap=0.7)
 
     def p_rules_7(self, t):
-        self.show([], rt=.1)
-        t.at("until it's good enough", FadeIn(self.code(["repeat until good"], (-3.3, .8), 36, 5.9, BAD)), FadeIn(self.x_((-3.3, -.5), BAD, .3, 12)))
-        t.at("at most ten times", FadeIn(self.code(["repeat 10 times"], (3.3, .8), 38, 5.6, BEST)), FadeIn(ok(VMobject(color=BEST, stroke_width=12).set_points_as_corners([[3.0, -.5, 0], [3.2, -.75, 0], [3.65, -.2, 0]]))))
-        t.at("always comes to an end", FadeIn(T("it always comes to an end", 0, -1.9, 52, BEST)))
+        tab = self._table(["Rule", "Property for all inputs"], [["fixed memory, no recursion", "memory demand known"], ["bounded loops", "upper limit of the execution time"]], align="ll", size=29, dy=1.05, width=12.8, colors={}, at=(-6.4, 2.1))
+        self.show([tab.head])
+        t.at("Without dynamic memory", tab.r[0])
+        t.at("With bounded loops", tab.r[1])
+        t.at("A test shows", callout("A test covers some inputs, these properties cover all", AMBER, 28)(12.8).move_to([0, -1.8, 0]))
 
     def p_rules_8(self, t):
-        self.show([], rt=.1)
-        t.at("What do these", *[FadeIn(self.card([s], (x, .8, 0), 3.8, 36, c)) for s, x, c in (("no new memory", -4.35, EST), ("no recursion", 0, RATE), ("limited loops", 4.2, PUSH))])
-        t.at("in common", FadeIn(T("in common?", 0, -1.2, 60, EST)))
+        self.steps(t, (("", callout("No dynamic memory after the start, no recursion", CYAN, 28)), ("only loops with", callout("Loops with a fixed upper limit", CYAN, 28)), ("Check parameters and", callout("Check parameters and return values", AMBER, 28)), ("The purpose of", callout("Bounded memory and execution time, verified by tools", OKAY, 28))), self.KEY, 0.45)
 
-    def p_rules_9(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("How much memory", "how much memory?", EST), ("How long does", "how long?", PUSH), ("Does it always finish", "does it always finish?", RATE)], -3.3, 1.4, 1.2, 46)
-        t.at("mean by boring", FadeIn(T("boring:", 3.6, 1.0, 58, BEST)))
-        t.at("Nothing surprises you", FadeIn(T("no surprises", 3.6, 0, 54, BEST)))
+    # -- 3 interface ----------------------------------------------------------------------------------------------------------
+    def _iface(self):
+        return self._code(["typedef struct { double last; } slew_state_t;", "", "int slew_step(", "    slew_state_t *state,   /* last output, N m    */", "    double command,        /* desired torque, N m */", "    double max_change,     /* per step, N m       */", "    double *output);       /* limited torque, N m */"], size=24, dy=.52)
 
-    def p_rules_10(self, t):
-        self.show([], rt=.1)
-        t.at("no secret memory", FadeIn(T("no secret memory", 0, 2.0, 54, BEST)))
-        t.at("a static variable", FadeIn(self.code([("static double sum;", BAD)], (0, .6), 46)))
-        t.at("it's a trap", FadeIn(T("handy, and a trap", 0, -1.1, 54, BAD)))
+    def p_iface_1(self, t):
+        c = self._iface()
+        box, g = c
+        self.show([box, g[2]])
+        t.at("The first parameter is", g[0], g[3])
+        t.at("Then follow the command", g[4], g[5])
+        t.at("The last parameter is", g[6])
+        t.at("The return value", callout("int: status", AMBER, 28)(12.8).move_to([0, -2.6, 0]))
 
-    def p_rules_11(self, t):
-        self.show([FadeIn(self.code(["double add(double x)", "{", ("   static double sum = 0;", BAD), "   sum = sum + x;", "   return sum;", "}"], (-3.0, .1), 32))], rt=.3)
-        t.at("you get one", FadeIn(self.mono("add(1)  1", 3.9, 1.2, 46)))
-        t.at("you get two", FadeIn(self.mono("add(1)  2", 3.9, .2, 46, BAD)))
-        t.at("How do you want", FadeIn(T("how do you test that?", 3.7, -2.4, 42, EST)))
-        out, s = [], 0
-        for _ in range(2):
-            s += 1
-            out.append(s)
-        assert out == [1, 2]
+    def p_iface_2(self, t):
+        tab = self._table(["Status", "Meaning", "Output"], [["0", "inputs valid", "regular result"], ["negative", "invalid input", "fallback value"]], align="lll", size=30, dy=1.05, width=12.4, colors={0: OKAY, 1: ERR}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("Zero means that", tab.r[0])
+        t.at("A negative number means", tab.r[1])
+        t.at("both outputs look", callout("Both outputs look like normal numbers", AMBER, 28)(12.4).move_to([0, -1.8, 0]))
 
-    def p_rules_12(self, t):
-        self.show([FadeIn(self.block("controller", (0, .9), RATE, 3.4, 1.6, 48))], rt=.2)
-        b = self.box_((0, .9), "sum", BAD, 1.6)
-        t.at("has to remember", FadeOut(b), rt=.3)
-        x = self.box_((0, -1.6))
-        t.at("put it on the table", FadeIn(x), FadeIn(ok(DoubleArrow([0, -1.05, 0], [0, .05, 0], buff=0, color=BEST, stroke_width=8, tip_length=.25))))
-        t.at("The caller owns", FadeIn(self.man_((-3.6, -1.6), 1.2, BEST)), FadeIn(T("the caller owns it", 3.8, -1.6, 42, BEST)))
-        t.at("The same input", FadeIn(self.vec((-4.4, .9), 0, 2.5, WHITE)), FadeIn(self.vec((1.9, .9), 0, 2.5, WHITE)), FadeIn(T("same in", -4.6, 1.5, 40)), FadeIn(T("same out", 4.6, 1.5, 40)))
+    def p_iface_3(self, t):
+        self.show([self._code(["int slew_step(double command, ...)", "{", ("    static double last = 0.0;", ERR), "    ...", "}"], dy=.5)])
+        t.at("It keeps its value", callout("Keeps its value between two calls", CYAN, 28)(12.8).move_to([0, -1.55, 0]))
+        t.at("The problem appears", callout("Second use of the function", ERR, 28, head="Problem")(12.8).move_to([0, -2.65, 0]))
 
-    def p_rules_13(self, t):
-        self.show([FadeIn(T("each function gives a status", 0, 2.0, 50, EST))], rt=.4)
-        t.at("Zero means", FadeIn(self.mono("0", -3.8, .6, 80, BEST)), FadeIn(T("all good", 1.0, .6, 50, BEST)))
-        t.at("A negative number", FadeIn(self.mono("-1", -3.8, -.7, 80, BAD)), FadeIn(T("careful with my result", 1.0, -.7, 50, BAD)))
-        t.at("A warning that nobody", FadeIn(T("somebody has to read it", 0, -2.2, 46, GREY_A)))
+    def p_iface_4(self, t):
+        a, b = node("Actuator 1", 3.4, 1.0, CYAN, at=(-4.5, 1.6, 0), size=24), node("Actuator 2", 3.4, 1.0, AMBER, at=(-4.5, .1, 0), size=24)
+        m = node("last", 3.4, 1.4, ERR, sub="static: one memory", at=(.9, .85, 0), size=25)
+        self.show([a, b])
+        t.at("all of them share", m, link(a, m), link(b, m))
+        t.at("In our test", callout("Outputs wrong by up to 20 mN m, as large as the signal", ERR, 28, head="Two channels")(12.8).move_to([0, -1.2, 0]))
+        t.at("Each channel alone", callout("Each channel alone passes every test", AMBER, 28)(12.8).move_to([0, -2.5, 0]))
 
-    def p_rules_14(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("No new memory", "no new memory in flight", EST), ("calls itself", "no recursion", RATE), ("loop without an end", "no endless loop", PUSH), ("no secrets", "no secrets", BAD), ("always a status", "always a status", BEST)], 0, 1.9, .98, 50)
+    def p_iface_5(self, t):
+        a, b = node("Actuator 1", 3.4, 1.0, CYAN, at=(-4.5, 1.6, 0), size=24), node("Actuator 2", 3.4, 1.0, AMBER, at=(-4.5, .1, 0), size=24)
+        c, d = node("state 1", 3.4, 1.0, CYAN, at=(.9, 1.6, 0), size=24), node("state 2", 3.4, 1.0, AMBER, at=(.9, .1, 0), size=24)
+        self.show([a, b, c, d, link(a, c), link(b, d)])
+        t.at("Each instance has", callout("Belongs to the caller, one for each instance", CYAN, 28, head="State structure")(12.8).move_to([0, -1.2, 0]))
+        t.at("The same state and", callout("Same state + same inputs = same output", OKAY, 28)(12.8).move_to([0, -2.5, 0]))
 
-    # ============================================================ 3 - guard
+    def p_iface_6(self, t):
+        self.steps(t, (("", callout("Smallest possible scope for all data", CYAN, 28, head="General rule")), ("If a variable isn't", callout("Can't be changed by another part of the program", OKAY, 28, head="Not visible")), ("If a wrong value", callout("Only a few statements can be the cause", AMBER, 28, head="Wrong value"))), gap=0.7)
+
+    def p_iface_7(self, t):
+        self.show([self._code(["void quarter_turn(const double a[2], double b[2])", "{", "    b[0] = -a[1];", ("    b[1] =  a[0];   /* a[0] is already lost, if b == a */", ERR), "}"], dy=.5)])
+        t.at("Consider the rotation", callout("Same array for input and output", AMBER, 28, head="Aliasing")(12.8).move_to([0, -1.6, 0]))
+        t.at("The vector one", callout("(1, 0) becomes (0, 0) instead of (0, 1)", ERR, 28)(12.8).move_to([0, -2.75, 0]))
+
+    def p_iface_8(self, t):
+        self.show([self._code(["{", ("    const double x = -a[1];", OKAY), ("    const double y =  a[0];", OKAY), "    b[0] = x;  b[1] = y;", "}"], dy=.5)])
+        t.at("The contract should state", callout("State whether the same array is permitted", CYAN, 28, head="Contract")(12.8).move_to([0, -1.6, 0]))
+        t.at("a test must cover", callout("If permitted: a test for this case", AMBER, 28)(12.8).move_to([0, -2.75, 0]))
+
+    def p_iface_9(self, t):
+        self.steps(t, (("", callout("No hidden memory", CYAN, 28)), ("The state is", callout("State of the caller, status as return value", AMBER, 28)), ("the results are", callout("Results written at the end", CYAN, 28)), ("This makes the function", callout("Repeatable, several instances, simple to test", OKAY, 28))), self.KEY, 0.45)
+
+    # -- 4 invalid inputs -----------------------------------------------------------------------------------------------------
     def p_guard_1(self, t):
-        self.show([FadeIn(self.block("gyro", (-4.2, .4), RATE, 2.6, 1.4, 48)), FadeIn(self.chip((3.8, .4), 1.0)), FadeIn(ok(Line([-2.8, .4, 0], [2.6, .4, 0], color=WHITE, stroke_width=8)))], rt=.3)
-        gap = ok(VGroup(Rectangle(width=.9, height=.5, stroke_width=0, fill_color="#0b1a2e", fill_opacity=1), Line([-.45, .15, 0], [-.2, -.25, 0], color=BAD, stroke_width=8), Line([.45, -.15, 0], [.2, .25, 0], color=BAD, stroke_width=8)).shift([0, .4, 0]))
-        t.at("a cable gets loose", FadeIn(gap))
-        t.at("isn't a number at all", FadeIn(T("not a number", 0, -1.4, 58, BAD)))
+        self.steps(t, (("", callout("Bus error: invalid number", ERR, 28, head="Sensors and interfaces fail")), ("an error in the time", bullet("Error in the time measurement: interval of zero", size=28)), ("A function in the control", bullet("Can't stop with an error message", size=28)), ("It must supply", callout("Usable output in every cycle", OKAY, 28))), gap=0.6)
 
     def p_guard_2(self, t):
-        self.show([], rt=.1)
-        t.at("Not a number", FadeIn(self.mono("NaN", 0, 1.3, 110, BAD)))
-        t.at("Zero divided by zero", FadeIn(tex(r"\frac{0}{0}", size=110).move_to([-3.4, -.9, 0])), FadeIn(T("not a number", 1.6, -.9, 46, GREY_A)))
-        t.at("It's contagious", FadeIn(T("contagious", 1.6, -2.1, 56, BAD)))
+        tab = self._table(["Comparison", "Result"], [["NaN > limit", "false"], ["NaN < limit", "false"], ["NaN == NaN", "false"]], align="ll", size=30, dy=.95, width=11.4, colors={}, at=(-5.7, .95))
+        self.show([callout("Infinity (∞) and not a number (NaN)", CYAN, 28, head="Special values")(11.4).move_to([0, 2.0, 0])])
+        t.at("Every comparison with", tab.head)
+        t.at("It's neither greater", tab.r[0])
+        t.at("nor smaller", tab.r[1])
+        t.at("nor equal", tab.r[2])
 
     def p_guard_3(self, t):
-        f = lambda v: "NaN" if np.isnan(v) else f"{v:.1f}"  # noqa: E731
-        X = np.linspace(-4.0, 5.4, 6)
-        self.show([FadeIn(T("gyro", -5.8, 1.0, 42, RATE)), FadeIn(T("sum", -5.8, -.7, 42, EST)), *[FadeIn(self.mono(f(v), x, 1.0, 46, WHITE)) for v, x in zip(SAMPLES[:3], X)], *[FadeIn(self.mono(f(v), x, -.7, 46, EST)) for v, x in zip(SUM[:3], X)]], rt=.3)
-        t.at("One of them is", FadeIn(self.mono("NaN", X[3], 1.0, 46, BAD)))
-        t.at("the sum is nan", FadeIn(self.mono("NaN", X[3], -.7, 46, BAD)))
-        t.at("The next sample", *[FadeIn(self.mono(f(v), x, 1.0, 46, WHITE)) for v, x in zip(SAMPLES[4:], X[4:])])
-        t.at("doesn't recover", *[FadeIn(self.mono("NaN", x, -.7, 46, BAD)) for x in X[4:]])
-        t.at("the integrator is dead", FadeIn(T("dead for the rest of the flight", 0, -2.2, 48, BAD)))
+        self.show([self._code([("if (d >  max_change) d =  max_change;   /* false */", ERR), ("if (d < -max_change) d = -max_change;   /* false */", ERR), "state->last += d;"])])
+        t.at("so the value passes", callout("NaN passes both limits", ERR, 28)(12.8).move_to([0, -.55, 0]))
+        t.at("One invalid command", callout("All later outputs invalid: 1500 of 2000", ERR, 28, head="One invalid command")(12.8).move_to([0, -2.0, 0]))
 
     def p_guard_4(self, t):
-        self.show([], rt=.1)
-        t.at("larger than the limit", FadeIn(self.code(["if (u >  1)  u =  1;"], (0, 1.3), 46)))
-        t.at("smaller than the negative", FadeIn(self.code(["if (u < -1)  u = -1;"], (0, 0), 46)))
-        t.at("stop the nan", FadeIn(T("does it stop NaN?", 0, -1.8, 58, EST)))
+        self.show([self._code([("if (!isfinite(command)) { ... }", OKAY)])])
+        tab = self._table(["Value", "isfinite"], [["ordinary numbers, zero", "true"], ["infinite, NaN", "false"]], align="ll", size=30, dy=.95, width=11.4, colors={0: OKAY, 1: ERR}, at=(-5.7, .75))
+        t.at("It's called isfinite", tab.head, tab.r[0])
+        t.at("It's false for", tab.r[1])
+        t.at("One check at", callout("At the beginning, before the state changes", CYAN, 28)(11.4).move_to([0, -2.6, 0]))
 
     def p_guard_5(self, t):
-        self.show([], rt=.1)
-        t.at("larger than one", FadeIn(self.mono("NaN >  1 ?", -3.2, 1.7, 48)), FadeIn(T("no", 1.4, 1.7, 56, BAD)))
-        t.at("smaller than minus one", FadeIn(self.mono("NaN < -1 ?", -3.2, .7, 48)), FadeIn(T("no", 1.4, .7, 56, BAD)))
-        t.at("lets the nan through", FadeIn(self.block("limiter", (-1.0, -1.4), WHITE, 2.8, 1.2, 44)), FadeIn(self.vec((-5.2, -1.4), 0, 2.5, BAD)), FadeIn(self.vec((.6, -1.4), 0, 2.5, BAD)), FadeIn(self.mono("NaN", 4.6, -1.4, 56, BAD)))
+        self.steps(t, (("", label("Finite, but invalid", ERR, 28, weight="BOLD")), ("A permitted change", bullet("Permitted change of zero or less", size=28)), ("A quaternion with", bullet("Quaternion with zero length", size=28)), ("a sampling interval of", bullet("Sampling interval of zero", size=28)), ("The contract lists", callout("Each case with status and fallback value", OKAY, 28, head="Contract"))), gap=0.5)
 
     def p_guard_6(self, t):
-        d = self.door((-4.4, -.4), 1.0)
-        self.show([FadeIn(d), FadeIn(self.man_((-2.6, -1.1), 1.5, BEST))], rt=.2)
-        t.at("Is this a finite", FadeIn(self.mono("isfinite(x) ?", 2.4, 1.9, 50, BEST)))
-        for cue, a, b, y, c in (("says yes to all", "1.5   0", "yes", .8, BEST), ("no to infinity", "+∞   −∞", "no", -.4, BAD), ("and to nan", "NaN", "no", -1.6, BAD)):
-            t.at(cue, FadeIn(T(a, .9, y, 50)), FadeIn(T(b, 4.4, y, 50, c)))
+        tab = self._table(["Function", "Fallback value"], [["Limiter", "last valid output"], ["Torque controller", "zero, for example"]], align="ll", size=30, dy=1.05, width=11.8, colors={0: CYAN, 1: AMBER}, at=(-5.9, 2.1))
+        self.show([tab.head])
+        t.at("For the limiter", tab.r[0])
+        t.at("For a torque controller", tab.r[1])
+        t.at("The decision belongs", callout("Decision of the design, stated in the contract", OKAY, 28)(11.8).move_to([0, -1.8, 0]))
 
     def p_guard_7(self, t):
-        self.show([], rt=.1)
-        t.at("The time step can", FadeIn(tex(r"\Delta t = 0", size=90, color=BAD).move_to([-3.4, 1.3, 0])))
-        t.at("you divide by zero", FadeIn(tex(r"\frac{\omega - \omega_{\rm before}}{\Delta t}", size=90).move_to([-3.4, -.6, 0])))
-        t.at("only zeros", FadeIn(tex(r"q = (0,\,0,\,0,\,0)", size=80, color=BAD).move_to([3.3, 1.3, 0])))
-        t.at("a length of one", FadeIn(T("length 1? impossible", 3.3, -.6, 44)))
+        self.steps(t, (("", callout("Accelerometer sample outside the gate", CYAN, 28, head="Normal event")), ("It's then simply not", bullet("Sample not used, prediction with the gyro", size=28)), ("The status remains", bullet("Status: 0", size=28)), ("If normal events are", callout("Too many reports: the real errors are ignored", ERR, 28))), gap=0.6)
 
     def p_guard_8(self, t):
-        self.show([FadeIn(self.door((-3.6, -.2), 1.1)), FadeIn(self.mono("NaN", -5.6, -.2, 46, BAD))], rt=.2)
-        t.at("What should the", FadeIn(T("and now?", 2.8, 1.0, 60, EST)))
-        t.at("Stop the program", FadeIn(T("stop the program?", 2.8, -.5, 50)))
+        self.steps(t, (("", callout("Little effect", OKAY, 28, head="One invalid sample")), ("If the sensor fails", callout("Output frozen: flight without control", ERR, 28, head="Permanent failure")), ("The caller has to", callout("Counts the errors, changes the sensor or the mode", CYAN, 28, head="Caller"))), gap=0.7)
 
     def p_guard_9(self, t):
-        self.show([FadeIn(self.drone((-4.6, 1.2), 0, .7)), FadeIn(self.ground(-2.5, -6.4, -2.8))], rt=.2)
-        t.at("only the ground", FadeIn(self.vec((-4.6, .7), -90, 2.6, BAD, 12)))
-        t.at("The normalisation gives", FadeIn(self.card(["bad quaternion", "“no turn” + status −1"], (2.0, 1.1, 0), 7.0, 44, EST)))
-        t.at("The rate controller gives", FadeIn(self.card(["bad rate or time step", "zero torque + status −1"], (2.0, -1.4, 0), 7.0, 44, RATE)))
+        self.steps(t, (("", callout("Check inputs before a calculation and before the state", CYAN, 28)), ("Comparisons with limits", callout("Comparisons don't detect NaN", ERR, 28)), ("the contract states", callout("Contract: status, fallback value, treatment of the state", AMBER, 28)), ("The caller reacts", callout("The caller reacts to the status", OKAY, 28))), self.KEY, 0.45)
 
-    def p_guard_10(self, t):
-        self.show([], rt=.1)
-        t.at("the accelerometer sends", FadeIn(self.block("accelerometer", (-4.2, 1.2), MEAS, 4.3, 1.2, 40)), FadeIn(self.x_((-1.5, 1.2), BAD, .4, 14)))
-        t.at("the doorkeeper", FadeIn(self.door((.2, 0), 1.0)), FadeIn(self.man_((1.8, -.7), 1.5, BEST)))
-        t.at("believes the gyro", FadeIn(self.block("gyro", (-4.2, -1.2), RATE, 4.3, 1.2, 40)), FadeIn(self.vec((-1.95, -1.2), 0, 1.1, RATE)), FadeIn(T("not an error", 4.8, .3, 44, BEST)))
+    # -- 5 windup -------------------------------------------------------------------------------------------------------------
+    def p_wind_1(self, t):
+        x = np.linspace(-2, 2, 81)
+        P = Plot((-6.5, 1.4, -2.7, 2.4), (-2, 2), (-1.4, 1.4), "Controller output / limit", "Torque / limit", [-2, -1, 0, 1, 2], [-1, 0, 1])
+        led = self.ledger(self.TX, callout("Open control loop", ERR, 28, head="Saturated"), callout("Not aware of the limit", AMBER, 28, head="Controller"), gap=0.8)
+        self.show([P, P.line(x, np.clip(x, -1, 1), CYAN, 6)])
+        t.at("The control loop is", led[0])
+        t.at("The controller doesn't", led[1])
 
-    def p_guard_11(self, t):
-        self.show([FadeIn(T("bad input:", 0, 2.0, 48, GREY_A))], rt=.2)
-        t.at("leaves its state", FadeIn(self.box_((-3.2, .5), "state", BEST, 3.0)), FadeIn(T("unchanged", -3.2, -.6, 50, BEST)))
-        t.at("doesn't set it to zero", FadeIn(self.box_((3.2, .5), "0", BAD, 3.0)), FadeIn(self.x_((3.2, -.75), BAD, .4, 14)))
-        t.at("Why is that better", FadeIn(T("why?", 0, -1.9, 70, EST)))
+    def p_wind_2(self, t):
+        self.steps(t, (("", callout("Error remains large, integral grows", CYAN, 28, head="During the saturation")), ("When the error finally", callout("Output stays at the limit", ERR, 28, head="After the change of sign")), ("This effect is called", callout("Integrator windup", AMBER, 28, head="Name"))), gap=0.7)
 
-    def p_guard_12(self, t):
-        self.show([], rt=.1)
-        o = (-4.6, -1.4)
-        t.at("turn a small arrow", FadeIn(self.vec(o, 0, 2.2, WHITE, 12)), FadeIn(self.vec(o, 90, 2.2, BEST, 5)))
-        t.at("comes from the old second", FadeIn(self.code([("x = -y;", WHITE)], (2.6, 1.4), 48, 4.6)))
-        t.at("from the old first one", FadeIn(self.code([("y =  x;", BAD)], (2.6, -.2), 48, 4.6, BAD)))
-        t.at("that one is gone", FadeIn(T("the old x is gone", 2.6, -1.7, 48, BAD)))
-        x, y = 1.0, 0.0
-        x = -y
-        y = x
-        assert (x, y) == (0, 0)
+    def _rate(self):
+        d = windup()
+        P = Plot((-6.5, 1.4, -2.7, 2.4), (0, 3), (0, 5), "Time, s", "Angular velocity, rad/s", [0, .5, 1, 1.5, 2, 2.5, 3], [0, 1, 2, 3, 4, 5])
+        return d, P, P.line(d[0], d[1], DIM, 3, dash=True)
 
-    def p_guard_13(self, t):
-        o = (-4.6, -1.4)
-        self.show([FadeIn(ok(DashedLine([-4.6, -1.4, 0], [-4.6, .8, 0], color=BEST, stroke_width=7)))], rt=.1)
-        t.at("it disappears", FadeIn(Dot([*o, 0], radius=.14, color=BAD)), FadeIn(T("(0, 0)", -4.6, -2.1, 44, BAD)))
-        t.at("called aliasing", FadeIn(T("aliasing", 2.4, 2.0, 54, EST)))
-        t.at("your own small variables", FadeIn(self.code([("a = -y;", BEST), ("b =  x;", BEST), "x = a;", "y = b;"], (2.4, -.3), 44, 4.2, BEST)))
-        t.at("copy the result", FadeIn(self.vec(o, 90, 2.2, BEST, 12)))
+    def p_wind_3(self, t):
+        d, P, c = self._rate()
+        assert abs(d[2].max() / 3 - 1.46) < .01 and abs(d[0][abs(d[2] - 3) > .15].max() - .1 - 1.96) < .03 and abs(d[4].max() - 80) < 1e-6
+        led = self.ledger(self.TX, callout("80 mN m", CYAN, 28, head="Limit of the torque"), callout("46 %", ERR, 28, head="Overshoot"), callout("2.0 s (to 5 %)", AMBER, 28, head="Settling time"), gap=0.6)
+        self.show([P, c])
+        t.at("the torque is limited", led[0])
+        t.at("With the simple integral", P.line(d[0], d[2], ERR, 6), led[1])
+        t.at("It takes almost", led[2])
 
-    def p_guard_14(self, t):
-        self.show([], rt=.1)
-        t.at("Check at the door", FadeIn(self.door((-4.6, -.2), 1.1)))
-        self.rows(t, [("Is it finite", "finite?", EST), ("is the time step", "time step > 0?", EST), ("has the quaternion", "a length?", EST), ("give a safe answer", "else: safe answer + status", BEST)], 1.8, 1.6, 1.1, 50)
+    def p_wind_4(self, t):
+        self.steps(t, (("", callout("Integration switched off under a condition", CYAN, 28, head="Conditional integration (clamping)")), ("The output is saturated", bullet("The output is saturated, and", size=28)), ("the error would drive", bullet("the error drives it further into the saturation", size=28)), ("Then the integral keeps", callout("Integral keeps its value", OKAY, 28))), gap=0.6)
 
-    # ============================================================ 4 - limits
-    def p_limit_1(self, t):
-        self.show([FadeIn(T("the rate controller", 0, 2.0, 54, RATE))], rt=.3)
-        t.at("It's a PID", *[FadeIn(self.block("PID", (x, .3), RATE, 2.6, 1.3, 50)) for x in (-3.6, 0, 3.6)], *[FadeIn(T(s, x, -.8, 40, GREY_A)) for s, x in (("roll", -3.6), ("pitch", 0), ("yaw", 3.6))])
-        t.at("The commands jump", FadeIn(T("commands jump", -3.2, -2.1, 48, EST)))
-        t.at("the motors have limits", FadeIn(T("motors have limits", 3.2, -2.1, 48, BAD)))
+    def p_wind_5(self, t):
+        d, P, c = self._rate()
+        assert d[3].max() / 3 < 1.01 and abs(d[0][abs(d[3] - 3) > .15].max() - .1 - .57) < .03
+        led = self.ledger(self.TX, callout("Integration continues", CYAN, 28, head="Opposite sign"), callout("Below 1 %", OKAY, 28, head="Overshoot"), callout("0.6 s (to 5 %)", OKAY, 28, head="Settling time"), gap=0.6)
+        self.show([P, c, P.line(d[0], d[2], ERR, 4), led[0]])
+        t.at("With this method", P.line(d[0], d[3], OKAY, 6), led[1])
+        t.at("the rate settles", led[2])
 
-    def jump(self, o, w=5.0, h=1.5, c=EST):
-        x, y = o
-        return ok(VMobject(color=c, stroke_width=9).set_points_as_corners([[x, y, 0], [x + .35 * w, y, 0], [x + .35 * w, y + h, 0], [x + w, y + h, 0]]))
+    def p_wind_6(self, t):
+        tab = self._table(["Method", "Principle", "Parameters"], [["Back-calculation", "feedback of the excess", "one more"], ["Conditional integration", "integration switched off", "none"]], align="lll", size=28, dy=1.05, width=12.8, colors={0: AMBER, 1: CYAN}, at=(-6.4, 2.1))
+        self.show([tab.head])
+        t.at("In the method called", tab.r[0])
+        t.at("Conditional integration needs", tab.r[1])
+        t.at("For a comparison", callout("Same method in the model and in the code", OKAY, 28)(12.8).move_to([0, -1.8, 0]))
 
-    def p_limit_2(self, t):
-        self.show([], rt=.1)
-        t.at("jumps from one moment", FadeIn(self.jump((-6.0, .2))), FadeIn(T("wanted rate", -3.6, -.6, 42, EST)))
-        t.at("The D part looks", FadeIn(T("D: how fast does the error change?", 0, -1.7, 48, RATE)))
-        t.at("What does it do", FadeIn(T("?", 3.6, 1.0, 130, EST)))
+    def p_wind_7(self, t):
+        self.steps(t, (("", callout("Jump of the command: large peak of the output", ERR, 28, head="Derivative of the control error")), ("The usual solution", callout("No peak", OKAY, 28, head="Derivative of the measured value")), ("While the command is", label("Same result while the command is constant", DIM, 28)), ("In the literature", callout("Setpoint weighting", CYAN, 28, head="Name"))), gap=0.42)
 
-    def spike(self, o, w=5.0, h=2.2, c=BAD):
-        x, y = o
-        return ok(VMobject(color=c, stroke_width=9).set_points_as_corners([[x, y, 0], [x + .34 * w, y, 0], [x + .35 * w, y + h, 0], [x + .36 * w, y, 0], [x + w, y, 0]]))
+    def p_wind_8(self, t):
+        kp = .016 * 25
+        assert abs(kp * .1 - .04) < 1e-9 and abs(kp * .01 * .1 / .004 - .1) < 1e-9
+        tab = self._table(["Jump of 0.1 rad/s in 4 ms", "Torque"], [["Proportional part", "40 mN m"], ["Derivative part of the error", "100 mN m"], ["Limit of the actuator", "80 mN m"]], align="lr", size=30, dy=1.0, width=12.0, colors={0: CYAN, 1: ERR, 2: DIM}, at=(-6.0, 2.1))
+        self.show([tab.head])
+        t.at("a jump of only", tab.r[0])
+        t.at("The derivative part of", tab.r[1])
+        t.at("That's more than", tab.r[2])
 
-    def p_limit_3(self, t):
-        self.show([FadeIn(self.spike((-6.0, -.3)))], rt=.3)
-        t.at("The motors get a kick", FadeIn(T("D on the error: a kick", -3.4, -1.3, 42, BAD)))
-        w = W_OK
-        x0, y0, W, HH = .9, -.3, 5.2, 2.0
-        n = TR <= 1.6
-        c = ok(VMobject(color=BEST, stroke_width=9).set_points_as_corners([[x0 + W * a / 1.6, y0 + HH * b / 1.7, 0] for a, b in zip(TR[n][::4], w[n][::4])]))
-        t.at("how fast the measured", FadeIn(c), FadeIn(T("D on the measurement", 3.5, -1.3, 42, BEST)))
-        t.at("The drone cannot jump", FadeIn(T("a drone can't jump", 0, -2.4, 48, GREY_A)))
+    def p_wind_9(self, t):
+        self.steps(t, (("", callout("Saturation opens the loop, the integral winds up", ERR, 28)), ("Conditional integration stops", callout("Conditional integration stops the integral", OKAY, 28)), ("The derivative acts", callout("Derivative of the measurement", CYAN, 28)), ("All of these details", callout("All details are part of the contract", AMBER, 28))), self.KEY, 0.45)
 
-    def p_limit_4(self, t):
-        self.show([], rt=.1)
-        t.at("As long as the command", FadeIn(T("command constant:", 0, 1.8, 48, GREY_A)), FadeIn(T("both ways are equal", 0, .8, 56, BEST)))
-        t.at("the brake still brakes", FadeIn(T("the brake still brakes", 0, -.8, 52, RATE)))
+    # -- 6 floating point -----------------------------------------------------------------------------------------------------
+    def p_float_1(self, t):
+        assert round(24 * np.log10(2)) == 7 and round(53 * np.log10(2)) == 16
+        tab = self._table(["Type", "Significand", "Decimal digits"], [["float", "24 bits", "about 7"], ["double", "53 bits", "about 16"]], align="lrr", size=31, dy=1.05, width=11.4, colors={0: AMBER, 1: CYAN}, at=(-5.7, 2.1))
+        self.show([tab.head])
+        t.at("The type float has", tab.r[0])
+        t.at("The type double has", tab.r[1])
+        t.at("Some flight processors", callout("Some processors calculate quickly only with float", DIM, 28)(11.4).move_to([0, -1.8, 0]))
 
-    def motor(self, share, at=(-4.4, -2.0), h=3.6):
-        x, y = at
-        return ok(VGroup(Rectangle(width=1.3, height=h, color=WHITE, stroke_width=6).move_to([x, y + h / 2, 0]), Rectangle(width=1.18, height=max(.02, h * min(1, share) - .1), stroke_width=0, fill_color=PUSH if share < .98 else BAD, fill_opacity=1).move_to([x, y + .05 + max(.02, h * min(1, share) - .1) / 2, 0])))
+    def p_float_2(self, t):
+        assert repr((.1 + .2) + .3) == "0.6000000000000001" and repr(.1 + (.2 + .3)) == "0.6"
+        self.steps(t, (("", callout("0.1 has no exact binary form", ERR, 28)), ("The sum of one", eq(r"(0.1 + 0.2) + 0.3 = 0.60000000000000009", size=46, color=AMBER, cap="Type double")), ("depends on the order", eq(r"0.1 + (0.2 + 0.3) = 0.59999999999999998", size=46, color=CYAN, cap="Other order"))), gap=0.7)
 
-    def p_limit_5(self, t):
-        m = self.motor(.5)
-        self.show([FadeIn(m)], rt=.2)
-        t.at("full power", self.go(m, lambda s: self.motor(.5 + .5 * s)), FadeIn(T("full", -2.9, 1.5, 46, BAD)), rt=1.0)
-        t.at("You ask for more", FadeIn(self.vec((-4.4, 1.7), 90, .9, EST, 12)))
-        t.at("the loop is open", FadeIn(self.block("controller", (1.0, .4), RATE, 3.2, 1.3, 44)), FadeIn(self.block("motor", (5.0, .4), PUSH, 2.4, 1.3, 44)), FadeIn(self.x_((3.2, .4), BAD, .3, 12)))
-        t.at("nobody listens", FadeIn(T("nobody listens", 3.0, -1.3, 48, BAD)))
+    def p_float_3(self, t):
+        f = np.float32(0)
+        for _ in range(225000 // 15):                                                 # one minute: the clock is still correct to 0.1 s
+            f = np.float32(f + np.float32(.004))
+        assert abs(float(f) - 60) < .1
+        tab = self._table(["Operating time", "Error of the clock"], [["1 h", "−26 s"], ["10 h", "−13 min"]], align="rr", size=31, dy=1.05, width=11.4, colors={0: AMBER, 1: ERR}, at=(-5.7, .7))
+        self.show([callout("t = t + 0.004f, every 4 ms", CYAN, 28, head="Clock with the type float")(11.4).move_to([0, 1.8, 0])])
+        t.at("the clock is", tab.head, tab.r[0])
+        t.at("After ten hours", tab.r[1])
 
-    def p_limit_6(self, t):
-        self.show([FadeIn(self.motor(1.0)), FadeIn(T("full", -2.9, 1.5, 46, BAD))], rt=.2)
-        t.at("the patient accountant", FadeIn(self.man_((1.2, .3), 1.8, BEST)), FadeIn(T("I", 3.0, .4, 110, BEST)))
-        t.at("in the meantime", FadeIn(T("what does it do?", 2.4, -1.8, 54, EST)))
+    def p_float_4(self, t):
+        a = np.float32(131072)
+        assert np.float32(a + np.float32(.004)) == a and float(np.nextafter(a, np.float32(1e9)) - a) == .015625
+        self.steps(t, (("", callout("After 28 h: t = 131 072 s", ERR, 28, head="The clock stops")), ("The sum is then so", eq(r"131072 + 0.004 = 131072", size=54, color=AMBER, cap="Distance to the next number: 0.016")), ("This effect is called", callout("Absorption, without any error message", CYAN, 28))), gap=0.6)
 
-    def account(self, k, x=-.2, y=-2.2):
-        g = VGroup(*[RoundedRectangle(width=1.5, height=.32, corner_radius=.1, stroke_width=0, fill_color=BEST if i < 7 else BAD, fill_opacity=1).move_to([x, y + .36 * i, 0]) for i in range(k)])
-        return ok(g)
+    def p_float_5(self, t):
+        d = 360000 * 10 * (0.1 - int(.1 * 2 ** 23) / 2 ** 23) / 10 * 10
+        assert abs(d - .3433) < .0005
+        self.steps(t, (("", callout("Air defence system Patriot, 1991", CYAN, 28)), ("counted the time in", bullet("Time in tenths of a second, as an integer", size=28)), ("it was multiplied by", bullet("Multiplied by 0.1, stored with 24 bits", size=28)), ("After one hundred hours", callout("0.34 s", ERR, 28, head="Error after 100 h"))), gap=0.6)
 
-    def p_limit_7(self, t):
-        a = self.account(2)
-        self.show([FadeIn(self.motor(1.0)), FadeIn(T("full", -2.9, 1.5, 46, BAD)), FadeIn(a)], rt=.1)
-        t.at("and adds", self.go(a, lambda s: self.account(2 + int(9.99 * s))), rt=2.0)
-        t.at("the account is overflowing", FadeIn(T("overflowing", 4.0, 1.4, 48, BAD)))
-        t.at("to be emptied", FadeIn(T("must be emptied", 4.0, .2, 48)))
-        t.at("shoots over its target", FadeIn(T("so it shoots over", 4.0, -1.0, 48, BAD)))
+    def p_float_6(self, t):
+        self.steps(t, (("", callout("687 m", ERR, 28, head="Error of the position")), ("the system therefore searched", callout("Missile not found, 28 soldiers died", ERR, 28, head="25 February 1991")), ("The error had been", callout("Corrected software arrived one day later", AMBER, 28)), ("the warning contained", label("Warning without a number for the operating time", DIM, 27))), gap=0.42)
 
-    def rateplot(self, w=7.6):
-        g, P = self.graph((0, 2.5), (0, 2.1), (1.5,), xname="time (s)", yname="rate (rad/s)", o=(-5.4, -2.1), w=w, h=4.0)
-        return VGroup(ok(g), ok(DashedLine(P(.2, 1.5), P(2.5, 1.5), color=WHITE, stroke_width=4))), P
+    def p_float_7(self, t):
+        assert round(2 ** 32 / 1000 / 86400, 1) == 49.7
+        tab = self._table(["Counter, 1 ms", "Overflow"], [["32 bits", "after 50 days"], ["64 bits", "never in a mission"]], align="ll", size=30, dy=1.05, width=11.4, colors={0: AMBER, 1: OKAY}, at=(-5.7, .7))
+        self.show([callout("Count the cycles, convert differences only", OKAY, 28, head="Clock with an integer")(11.4).move_to([0, 1.8, 0])])
+        t.at("A counter with sixty-four", tab.head, tab.r[1])
+        t.at("A counter with thirty-two", tab.r[0])
 
-    def p_limit_8(self, t):
-        g, P = self.rateplot()
-        self.show([FadeIn(T("windup", 4.6, 2.0, 56, BAD))], rt=.3)
-        t.at("The command jumps", FadeIn(g))
-        n = TR <= T_THERE
-        t.at("The rate reaches", Create(self.curve(P, TR[n][::4], W_UP[n][::4], BAD, 9)), rt=1.2)
-        t.at("still pushes with full", FadeIn(self.zone(P, T_THERE, T_FULL, 0, 2.1, PUSH, .3)), FadeIn(T("still full", *P(.72, .45)[:2], 34, PUSH)))
-        t.at("It shoots over", Create(self.curve(P, TR[~n][::4], W_UP[~n][::4], BAD, 9)), FadeIn(T("25 % over", 4.6, .8, 50, BAD)), rt=1.4)
+    def p_float_8(self, t):
+        self.steps(t, (("", callout("Type double for all real numbers", CYAN, 28, head="Contract of this module")), ("If the target processor", callout("Change of the algorithm", ERR, 28, head="Change to float")), ("The tolerances, the filter", callout("Tolerances, small increments, accumulated quantities", AMBER, 28, head="Examine again"))), gap=0.7)
 
-    def p_limit_9(self, t):
-        g, P = self.rateplot()
-        self.show([FadeIn(g), FadeIn(self.curve(P, TR[::4], W_UP[::4], BAD, 6)), FadeIn(T("25 % over", 4.6, 1.7, 46, BAD))], rt=.2)
-        t.at("the accountant stops", FadeIn(T("at the limit:", 4.6, .5, 42, GREY_A)), FadeIn(T("stop counting", 4.6, -.1, 44, BEST)))
-        t.at("The same command", Create(self.curve(P, TR[::4], W_OK[::4], BEST, 9)), rt=1.8)
-        t.at("only two percent", FadeIn(T("2 % over", 4.6, -1.3, 50, BEST)))
+    def p_float_9(self, t):
+        self.steps(t, (("", callout("Relative accuracy, each operation rounds", CYAN, 28)), ("Accumulated quantities are", callout("Large sum + small increment: absorption", ERR, 28)), ("Use integers for", callout("Integers for the time", OKAY, 28)), ("Test a program for", callout("Test as long as the longest operation", AMBER, 28))), self.KEY, 0.45)
 
-    def p_limit_10(self, t):
-        self.show([], rt=.1)
-        t.at("over the limit", FadeIn(T("1  over the limit?", 0, 1.7, 52, BAD)))
-        t.at("push further in", FadeIn(T("2  error pushes further out?", 0, .6, 52, BAD)))
-        t.at("Only if both", FadeIn(T("both: stop counting", 0, -.8, 54, EST)))
-        t.at("counting is welcome", FadeIn(T("the error pulls back: count", 0, -2.0, 50, BEST)))
+    # -- 7 back to back -------------------------------------------------------------------------------------------------------
+    def p_btb_1(self, t):
+        i = node("Inputs", 2.8, 1.1, DIM, at=(-5.1, .6, 0), size=25)
+        a, b = node("Design model", 3.4, 1.1, CYAN, at=(-1.0, 1.55, 0), size=25), node("C code", 3.4, 1.1, AMBER, at=(-1.0, -.35, 0), size=25)
+        c = node("Difference", 3.4, 1.1, OKAY, sub="every step", at=(4.0, .6, 0), size=25)
+        self.show([i])
+        t.at("the same inputs to", a, b, link(i, a), link(i, b))
+        t.at("compares the outputs", c, link(a, c), link(b, c))
+        t.at("The C code is", callout("C code compiled as a library, loaded by the test program", AMBER, 28)(12.8).move_to([0, -2.2, 0]))
 
-    def p_limit_11(self, t):
-        self.show([FadeIn(T("the order matters", 0, 2.1, 52, EST))], rt=.3)
-        b, a = self.chain(["update", "use"], .8, -1.9, 1.9, 2.4, 1.1, 42, [BEST, WHITE])
-        c, d = self.chain(["use", "update"], -.7, -1.9, 1.9, 2.4, 1.1, 42, [WHITE, BEST])
-        t.at("First update the", *[FadeIn(m) for m in (*b, *a)])
-        t.at("the other way round", *[FadeIn(m) for m in (*c, *d)])
-        t.at("they're not the same", FadeIn(T("≠", 4.6, .05, 90, BAD)))
-        t.at("derivation D six", FadeIn(T("in numbers: D6", 0, -2.2, 48, GREY_A)))
+    def p_btb_2(self, t):
+        self.steps(t, (("", label("Reasons for differences in the last digits", CYAN, 28, weight="BOLD")), ("The order of the", bullet("Order of the operations, compiler", size=28)), ("mathematical libraries give", bullet("Mathematical libraries", size=28)), ("The test therefore needs", callout("Model and code: tolerance", AMBER, 28)), ("For the same program", callout("Same program, same computer: every bit", OKAY, 28))), gap=0.42)
 
-    def p_limit_12(self, t):
-        self.show([FadeIn(T("“a good rate controller, please”", 0, 1.8, 50, GREY_A))], rt=.3)
-        t.at("a hundred correct", FadeIn(ok(VGroup(*[Square(.36, color=PLACE, stroke_width=4).move_to([-4.4 + .48 * (i % 20), .7 - .48 * (i // 20), 0]) for i in range(100)]))))
-        t.at("you cannot compare", FadeIn(T("100 good answers, none is a twin", 0, -2.3, 48, BAD)))
+    def p_btb_3(self, t):
+        self.steps(t, (("", callout("Accumulated rounding errors", CYAN, 28, head="Lower limit of the tolerance")), ("smaller than the effect", callout("Effect of any real error", ERR, 28, head="Upper limit of the tolerance")), ("Our limiter works", callout("Limiter, double, 2000 steps: difference 0", OKAY, 28))), gap=0.7)
 
-    def p_limit_13(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("D part looks", "D: looks at the measurement", RATE), ("the I part stops", "I: stops at the limit", BEST), ("the order is written", "the order: written down", EST)], 0, 1.3, 1.3, 54)
+    def p_btb_4(self, t):
+        tab = self._table(["Tolerance", "Error of the float version, 5 · 10⁻⁹ N m"], [["10⁻¹² N m", "found"], ["10⁻⁶ N m", "not found"]], align="ll", size=29, dy=1.05, width=12.8, colors={0: OKAY, 1: ERR}, at=(-6.4, 2.1))
+        self.show([tab.head])
+        t.at("With a tolerance of ten to the minus twelve", tab.r[0])
+        t.at("With a tolerance of ten to the minus six", tab.r[1])
+        t.at("Never choose the tolerance", callout("Choose the tolerance before the test", AMBER, 28)(12.8).move_to([0, -1.8, 0]))
 
-    # ============================================================ 5 - digits
-    def p_digits_1(self, t):
-        g, P_ = self.ruler(.4)
-        self.show([FadeIn(T("a strange ruler", 0, 2.0, 52, PLACE))], rt=.3)
-        t.at("a fixed number of marks", FadeIn(g))
-        t.at("the marks are close", FadeIn(T("close", -5.4, -.4, 42)))
-        t.at("the wider the gaps", FadeIn(T("wide gaps", 4.6, -.4, 42, BAD)), FadeIn(ok(DoubleArrow([P_(14), .15, 0], [P_(16), .15, 0], buff=0, color=BAD, stroke_width=7, tip_length=.2))))
+    def p_btb_5(self, t):
+        self.steps(t, (("", label("Four groups of inputs", CYAN, 28, weight="BOLD")), ("Normal signals", bullet("Normal signals", size=28)), ("signals that reach", bullet("Signals that reach the limits", size=28)), ("invalid values", bullet("Invalid values", size=28)), ("several instances at", bullet("Several instances at the same time", size=28)), ("For functions with pointers", callout("Same array for input and output", AMBER, 28, head="Functions with pointers"))), gap=0.36)
 
-    def p_digits_2(self, t):
-        self.show([], rt=.1)
-        t.at("called double", FadeIn(self.mono("double", -3.4, 1.5, 60, BEST)))
-        t.at("fifty three bits", FadeIn(T("53 bits", -3.4, .3, 48)))
-        t.at("sixteen digits", FadeIn(T("16 digits", -3.4, -.6, 52, BEST)))
-        t.at("called float", FadeIn(self.mono("float", 3.4, 1.5, 60, EST)))
-        t.at("twenty four bits", FadeIn(T("24 bits", 3.4, .3, 48)))
-        t.at("seven digits", FadeIn(T("7 digits", 3.4, -.6, 52, EST)))
+    ERRORS = (("float variable", "found", "found", "found", "found"), ("Wrong sign, lower limit", "–", "found", "–", "–"), ("No input check", "–", "–", "found", "–"), ("Static variable", "–", "–", "–", "found"))
 
-    def p_digits_3(self, t):
-        self.show([FadeIn(self.mono("1234567", 0, .9, 100, EST))], rt=.2)
-        t.at("the problem", FadeIn(T("where is the problem?", 0, -1.2, 58, EST)))
+    def _errors(self):
+        return self._table(["Inserted error", "Normal", "Limits", "Invalid", "Two instances"], [list(r) for r in self.ERRORS], align="lcccc", size=28, dy=.85, width=12.8, colors={}, at=(-6.4, 2.15))
 
-    def p_digits_4(self, t):
-        self.show([FadeIn(self.chip((-4.6, .9), .9, EST, "float"))], rt=.2)
-        t.at("something tiny to something", FadeIn(ok(Circle(1.5, stroke_width=0, fill_color=PLACE, fill_opacity=1).move_to([1.0, .3, 0]))), FadeIn(T("+", 3.2, .3, 80)), FadeIn(Dot([4.4, .3, 0], radius=.07, color=PUSH)))
-        t.at("A thousand times", FadeIn(T("1000 times a second, for hours", 0, -2.1, 48, BAD)))
+    def p_btb_6(self, t):
+        self.steps(t, (("", label("Inserted errors", ERR, 28, weight="BOLD")), ("a variable with the type", bullet("Variable with the type float", size=28)), ("a wrong sign at", bullet("Wrong sign at the lower limit", size=28)), ("a missing check of", bullet("No check of the inputs", size=28)), ("a static variable instead", bullet("Static variable instead of the state", size=28)), ("Each version compiles", callout("No warning from the compiler", AMBER, 28))), gap=0.42)
 
-    def p_digits_5(self, t):
-        self.show([FadeIn(self.clock((-4.6, .2), .02, 1.3))], rt=.2)
-        t.at("in each step", FadeIn(self.code(["float t = 0;", "t = t + 0.001f;"], (2.0, .9), 46)))
-        t.at("one millisecond", FadeIn(T("every millisecond", 2.0, -.8, 46, GREY_A)))
-        t.at("We let it run", FadeIn(T("now wait ...", 2.0, -2.0, 50, EST)))
+    def p_btb_7(self, t):
+        tab = self._errors()
+        self.show([tab.head])
+        t.at("The normal signals find", tab.r[0])
+        t.at("The wrong sign appears", tab.r[1])
+        t.at("the missing check only", tab.r[2])
+        t.at("the static variable only", tab.r[3])
+        t.at("A test with a million", callout("Normal inputs accept three of the four errors", ERR, 28)(12.8).move_to([0, -2.55, 0]))
 
-    def clockplot(self):
-        g, P = self.graph((0, 10), (0, 10.5), (3, 6, 9), xname="real time (h)", yname="float clock (h)", o=(-5.4, -2.2), w=7.0, h=4.3)
-        x = np.append(REAL, 10 * 3600.) / 3600
-        y = np.append(SHOWN, SHOWN[-1]) / 3600
-        return VGroup(ok(g), ok(DashedLine(P(0, 0), P(10, 10), color=GREY_B, stroke_width=4))), P, x, y
+    def p_btb_8(self, t):
+        self.steps(t, (("", label("Checks without the model", CYAN, 28, weight="BOLD")), ("The first is", callout("Two runs agree in every bit", CYAN, 28, head="Repeatability")), ("The second is", callout("No writable global data, no forbidden calls", AMBER, 28, head="Inspection of the compiled file"))), gap=0.7)
 
-    def part(self, P, x, y, a, b, c):
-        X = np.linspace(a, b, 60)
-        return ok(self.curve(P, X, np.interp(X, x, y), c, 9))
+    def p_btb_9(self, t):
+        self.steps(t, (("", callout("Error in the model → same error in the code", ERR, 28, head="Limit of the method")), ("The back-to-back test shows", callout("Equivalence, not correctness", AMBER, 28, head="Statement of the test")), ("The correctness of", callout("Shown separately, lectures 1 and 2", OKAY, 28, head="Correctness of the model"))), gap=0.7)
 
-    def p_digits_6(self, t):
-        g, P, x, y = self.clockplot()
-        self.show([FadeIn(g), Create(self.part(P, x, y, 0, 4, PUSH))], rt=1.5)
-        t.at("a minute slow", FadeIn(T("1 h: 70 s slow", 4.6, 1.8, 46, BAD)))
-        t.at("falls between two marks", FadeIn(T("rounded down,", 4.6, .5, 42)), FadeIn(T("each time", 4.6, -.1, 42)))
-        t.at("worst kind of error", FadeIn(T("same sign: worst", 4.6, -1.4, 42, BAD)))
-        assert f"{3600 - np.interp(1, x, y) * 3600:.0f}" == "70"
+    def p_btb_10(self, t):
+        self.steps(t, (("", callout("Step by step, tolerance justified before the test", CYAN, 28)), ("Use normal, saturated", callout("Normal, saturated, invalid inputs; several instances", AMBER, 28)), ("Verify the test", callout("Verify the test with inserted errors", ERR, 28)), ("The result is", callout("Statement about equivalence", OKAY, 28))), self.KEY, 0.45)
 
-    def p_digits_7(self, t):
-        g, P, x, y = self.clockplot()
-        self.show([FadeIn(g), FadeIn(self.part(P, x, y, 0, 4, PUSH))], rt=.2)
-        t.at("it's suddenly fast", Create(self.part(P, x, y, 4, REAL[-1] / 3600, BAD)), FadeIn(T("5 h: too fast", 4.6, 1.8, 46, BAD)), rt=1.4)
-        t.at("It stops", Create(self.part(P, x, y, REAL[-1] / 3600, 10, BAD)), FadeIn(T("7 h: it stops", 4.6, .3, 52, BAD)), rt=1.2)
+    # -- 8 build --------------------------------------------------------------------------------------------------------------
+    def p_build_1(self, t):
+        self.steps(t, (("", callout("The first test tool", CYAN, 28, head="Compiler")), ("All warnings should", bullet("All warnings on from the first day, none left", size=28)), ("If a warning seems", bullet("Warning seems wrong: write the code more clearly", size=28)), ("a static analysis tool", callout("Every day", AMBER, 28, head="Static analysis"))), gap=0.6)
 
-    def p_digits_8(self, t):
-        self.show([FadeIn(self.clock((-4.2, .2), .75, 1.6)), FadeIn(self.mono("t = t + 0.001f;", 2.4, 1.2, 46))], rt=.3)
-        t.at("How can a clock", FadeIn(T("adding, and standing still?", 2.2, -.8, 44, EST)))
+    def p_build_2(self, t):
+        self.steps(t, (("", callout("Part of the program", CYAN, 28, head="Compiler options")), ("An optimisation may change", callout("Order of operations, and the result", ERR, 28, head="Optimisation")), ("The tested options must", callout("Tested options = options of the flight version", OKAY, 28))), gap=0.7)
 
-    def p_digits_9(self, t):
-        self.show([], rt=.1)
-        y = .3
-        marks = ok(VGroup(Line([-6.0, y, 0], [6.0, y, 0], color=PLACE, stroke_width=6), *[Line([x, y - .4, 0], [x, y + .4, 0], color=PLACE, stroke_width=8) for x in (-4.0, 4.0)]))
-        t.at("four milliseconds", FadeIn(marks), FadeIn(ok(DoubleArrow([-3.9, -.6, 0], [3.9, -.6, 0], buff=0, color=PLACE, stroke_width=6, tip_length=.25))), FadeIn(T("gap: 4 ms", 0, -1.1, 46, PLACE)))
-        t.at("You add one", FadeIn(self.vec((-4.0, .95), 0, 2.0, PUSH, 13)), FadeIn(T("+ 1 ms", -3.0, 1.6, 46, PUSH)))
-        t.at("the nearest mark is", FadeIn(ok(CurvedArrow([-2.0, .8, 0], [-3.85, .5, 0], color=BAD, stroke_width=9, angle=-1.3))), FadeIn(T("back again", .3, .95, 44, BAD)))
-        t.at("called absorption", FadeIn(T("absorption", 0, -2.3, 58, EST)))
+    def p_build_3(self, t):
+        self.steps(t, (("", callout("-ffast-math", AMBER, 28, head="Option of the compiler GCC")), ("It permits the compiler", callout("No value is infinite or NaN", CYAN, 28, head="Assumption")), ("The compiler can then", callout("Checks can be removed", ERR, 28, head="Consequence"))), gap=0.7)
 
-    def p_digits_10(self, t):
-        self.show([], rt=.1)
-        t.at("the time now", FadeIn(tex(r"\Delta t = t_{\rm now} - t_{\rm before}", size=96).move_to([0, 1.5, 0])))
-        t.at("Then the time step", FadeIn(tex(r"\Delta t = 0", size=110, color=BAD).move_to([-3.2, -.4, 0])))
-        t.at("you divide by it", FadeIn(tex(r"\frac{1}{\Delta t}", size=110, color=BAD).move_to([3.2, -.4, 0])))
-        t.at("at the door", FadeIn(T("check it at the door", 0, -2.2, 50, BEST)))
+    def p_build_4(self, t):
+        tab = self._table(["Options", "isfinite(NaN)"], [["-O2", "false"], ["-O2 -ffast-math", "true"]], align="ll", size=31, dy=1.05, width=11.4, colors={0: OKAY, 1: ERR}, at=(-5.7, 2.1))
+        self.show([tab.head])
+        t.at("With the normal optimisation", tab.r[0])
+        t.at("With fast math, the", tab.r[1])
+        t.at("The source code is", callout("Same source code, no warning, no protection", ERR, 28)(11.4).move_to([0, -1.8, 0]))
 
-    def p_digits_11(self, t):
-        self.show([], rt=.1)
-        t.at("You count", FadeIn(self.code(["ticks = ticks + 1;"], (0, 1.6), 50, None, BEST)))
-        t.at("have no gaps", FadeIn(ok(VGroup(Line([-6, .1, 0], [6, .1, 0], color=BEST, stroke_width=6), *[Line([-6 + .5 * i, -.1, 0], [-6 + .5 * i, .3, 0], color=BEST, stroke_width=5) for i in range(25)]))), FadeIn(T("whole numbers: no gaps", 0, -.7, 46, BEST)))
-        t.at("eighty six million", FadeIn(self.mono("86 400 000 + 1 = 86 400 001", 0, -2.0, 46)))
+    def p_build_5(self, t):
+        self.steps(t, (("", callout("Unit tests kept permanently (LADEE)", CYAN, 28, head="Regression suite")), ("After every change", bullet("All tests after every change, automatically", size=28)), ("An error that has", bullet("One test for each corrected error", size=28))), gap=0.7)
 
-    def p_digits_12(self, t):
-        self.show([FadeIn(self.clock((-4.4, .3), .1, 1.4))], rt=.2)
-        t.at("count in whole numbers", FadeIn(T("the desert: whole numbers, too", 1.9, 1.3, 42)))
-        t.at("why did it go", FadeIn(T("so why?", 1.9, -.6, 70, EST)))
+    def p_build_6(self, t):
+        tab = self._table(["Level", "Hardware", "Shows"], [["Software in the loop", "workstation", "algorithms"], ["Processor in the loop", "similar processor", "timing, delays"], ["Hardware in the loop", "engineering models", "integrated behaviour"]], align="lll", size=28, dy=1.05, width=12.8, colors={0: DIM, 1: CYAN, 2: AMBER}, at=(-6.4, 2.0))
+        self.show([tab.head, tab.r[0]])
+        t.at("In processor-in-the-loop", tab.r[1])
+        t.at("Hardware-in-the-loop tests", tab.r[2])
 
-    def p_digits_13(self, t):
-        self.show([], rt=.1)
-        t.at("somebody needs seconds", FadeIn(T("count", -5.0, 1.8, 46, BEST)), FadeIn(T("× 0.1 = seconds", -.8, 1.8, 46)))
-        t.at("what one third is", FadeIn(self.mono("1/3  = 0.333333...", -.8, .6, 46, GREY_A)))
-        t.at("It was cut off", FadeIn(self.mono("0.1 -> 0.0999999046", -.8, -.5, 46, BAD)))
-        t.at("The count was right", FadeIn(T("count: right", -3.4, -2.0, 48, BEST)))
-        t.at("the translation was", FadeIn(T("translation: wrong", 3.0, -2.0, 48, BAD)))
+    def p_build_7(self, t):
+        self.steps(t, (("", callout("Same inputs and reference values on all levels", CYAN, 28)), ("If a function passes", callout("Passes on the workstation, fails on the target", ERR, 28, head="Observation")), ("the cause must be", callout("Compiler, processor or libraries", AMBER, 28, head="Cause"))), gap=0.7)
 
-    def p_digits_14(self, t):
-        g, P = self.graph((0, 110), (0, .4), (.1, .2, .3), xname="hours", yname="error of the clock (s)", o=(-5.4, -2.1), w=7.4, h=4.0)
-        self.show([FadeIn(ok(g)), Create(self.curve(P, [0, 110], [0, REST * 36000 * 110], BAD, 9))], rt=1.0)
-        t.at("After eight hours", FadeIn(Dot(P(8, REST * 288000), radius=.13, color=WHITE)), FadeIn(T("8 h: a fifth", 4.4, .1, 42)))
-        t.at("After one hundred", FadeIn(Dot(P(100, REST * 3.6e6), radius=.13, color=WHITE)), FadeIn(T("100 h: deadly", 4.5, 2.0, 42, BAD)))
-        t.at("very long run times", FadeIn(T("“very long”?", 4.4, -1.2, 42, GREY_A)))
+    def p_build_8(self, t):
+        self.steps(t, (("", callout("No warnings, options of the flight version", CYAN, 28)), ("Avoid options that", callout("No options that change the arithmetic", ERR, 28)), ("Keep all tests", callout("Regression suite", AMBER, 28)), ("repeat them on", callout("Same reference values on the target", OKAY, 28))), self.KEY, 0.45)
 
-    def p_digits_15(self, t):
-        self.show([], rt=.1)
-        t.at("Count in whole", FadeIn(T("1  count in whole numbers", 0, 1.5, 54, BEST)))
-        t.at("subtract the two counts", FadeIn(T("2  subtract first, then translate", 0, .2, 54, EST)))
-        t.at("the error stays small", FadeIn(tex(r"(n_{\rm now} - n_{\rm before})\cdot 0.001", size=84).move_to([0, -1.5, 0])))
-
-    def p_digits_16(self, t):
-        self.show([], rt=.1)
-        t.at("its length changes", FadeIn(tex(r"\|q\| = 1.0000001", size=90, color=EST).move_to([0, 1.5, 0])))
-        t.at("a square root", FadeIn(tex(r"\frac{q}{\sqrt{\ \cdots\ }}", size=100).move_to([-3.4, -.6, 0])), FadeIn(T("slow", -3.4, -2.2, 46, BAD)))
-        t.at("a pretty trick", FadeIn(T("without a root?", 3.2, -.4, 50, BEST)))
-        t.at("derivation D five", FadeIn(T("D5", 3.2, -1.4, 60, EST)))
-
-    def p_digits_17(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("about seven digits", "float: 7 digits", EST), ("it can disappear", "large + tiny = large", BAD), ("count time in whole", "time: whole numbers", BEST), ("test as long as", "test as long as you fly", WHITE)], 0, 1.7, 1.2, 54)
-
-    # ============================================================ 6 - twins
-    def p_twin_1(self, t):
-        self.show([FadeIn(T("it compiles, it runs", 0, 1.8, 54, GREY_A))], rt=.3)
-        t.at("read the code very", FadeIn(self.man_((-3.4, -.4), 1.8, EST)), FadeIn(self.code(["x = ...", "y = ..."], (.4, -.3), 44)))
-        t.at("reads over it", FadeIn(T("you read over", 4.4, 0, 44, BAD)), FadeIn(T("your mistakes", 4.4, -.7, 44, BAD)))
-
-    def b2b(self):
-        a, b = self.block("Python", (0, 1.3), PLACE, 3.4, 1.3, 48), self.block("C code", (0, -1.3), EST, 3.4, 1.3, 48)
-        i = self.block("same\ninputs", (-5.0, 0), WHITE, 2.4, 1.6, 42)
-        return i, a, b, [ok(arrow2([-3.7, s * .3, 0], [-1.85, s * 1.1, 0], WHITE, sw=7, tip=.25)) for s in (1, -1)], [ok(arrow2([1.85, s * 1.1, 0], [3.5, s * .3, 0], WHITE, sw=7, tip=.25)) for s in (1, -1)], T("= ?", 4.7, 0, 80, EST)
-
-    def p_twin_2(self, t):
-        i, a, b, u, v, e = self.b2b()
-        self.show([], rt=.1)
-        t.at("thousands of inputs", FadeIn(i))
-        t.at("To the model", FadeIn(u[0]), FadeIn(a))
-        t.at("to the C code", FadeIn(u[1]), FadeIn(b))
-        t.at("we compare each number", *[FadeIn(m) for m in v], FadeIn(e))
-
-    def p_twin_3(self, t):
-        x = np.linspace(-6, 6, 200)
-        self.show([FadeIn(ok(VMobject(color=PLACE, stroke_width=8).set_points_as_corners([[a, .9 + .5 * np.sin(1.4 * a), 0] for a in x])))], rt=.4)
-        t.at("Beautiful, normal", FadeIn(T("only beautiful ones?", 0, -1.3, 58, EST)))
-
-    def p_twin_4(self, t):
-        self.show([FadeIn(T("mistakes live at the edges", 0, 2.1, 50, EST))], rt=.2)
-        t.at("goes into its limit", FadeIn(self.card(["into the limit", "and out"], (-4.2, .4, 0), 3.9, 40, PUSH)))
-        t.at("the doorkeeper refuses", FadeIn(self.card(["refused at", "the door"], (0, .4, 0), 3.7, 40, MEAS)))
-        t.at("whole box of nonsense", FadeIn(self.card([Text("NaN  inf", font=MONO, font_size=38), Text("dt = 0", font=MONO, font_size=38), Text("q = 0", font=MONO, font_size=38)], (4.2, .2, 0), 3.7, 40, BAD)))
-
-    def p_twin_5(self, t):
-        self.show([], rt=.1)
-        t.at("the fifteenth digit", FadeIn(self.mono("0.42713509618824 1", -.6, 1.4, 54, PLACE)), FadeIn(self.mono("0.42713509618824 3", -.6, .3, 54, EST)))
-        t.at("Is that a mistake", FadeIn(T("a mistake?", 0, -1.6, 62, EST)))
-
-    def p_twin_6(self, t):
-        self.show([], rt=.1)
-        a, b = (.1 * .2) * .3, .1 * (.2 * .3)
-        assert a != b
-        t.at("in which order you", FadeIn(tex(r"(a\,b)\,c \ =\ a\,(b\,c)", size=90).move_to([0, 1.7, 0])), FadeIn(T("at school", 5.0, 1.7, 38, GREY_A)))
-        t.at("For a computer", FadeIn(self.mono(f"(0.1*0.2)*0.3 = {a!r}", 0, .4, 38, PLACE)), FadeIn(self.mono(f"0.1*(0.2*0.3) = {b!r}", 0, -.5, 38, EST)))
-        t.at("rounds after each step", FadeIn(T("rounded after each step", 0, -1.9, 50, BAD)))
-
-    def scale_(self, y=-.2):
-        """Differences between twins: from 1e-17 to 1e-5."""
-        X = lambda v: -5.6 + 11.2 * (np.log10(v) + 17) / 12  # noqa: E731
-        g = VGroup(Line([-5.8, y, 0], [5.8, y, 0], color=GREY_B, stroke_width=6))
-        for e in range(-16, -4, 2):
-            g.add(Line([X(10.0 ** e), y - .15, 0], [X(10.0 ** e), y + .15, 0], color=GREY_B, stroke_width=5), tex(rf"10^{{{e}}}", size=44, color=GREY_A).move_to([X(10.0 ** e), y - .6, 0]))
-        return ok(g), X
-
-    def p_twin_7(self, t):
-        g, X = self.scale_()
-        self.show([FadeIn(g)], rt=.3)
-        t.at("A line, and", FadeIn(ok(DashedLine([0, -1.5, 0], [0, 1.9, 0], color=EST, stroke_width=8))))
-        t.at("is rounding", FadeIn(T("rounding", -3.0, 1.2, 50, BEST)))
-        t.at("is a mistake", FadeIn(T("a mistake", 3.0, 1.2, 50, BAD)))
-        t.at("where do you draw", FadeIn(T("where?", 0, -2.3, 56, EST)))
-
-    def p_twin_8(self, t):
-        g, X = self.scale_()
-        self.show([FadeIn(g)], rt=.2)
-        dot = lambda v, c: ok(VGroup(Dot([X(v), -.2, 0], radius=.2, color=c), Line([X(v), 0, 0], [X(v), .8, 0], color=c, stroke_width=6)))  # noqa: E731
-        t.at("the order of one", FadeIn(dot(D_ORDER, BEST)), FadeIn(T("another order", X(D_ORDER) + .5, 1.2, 42, BEST)))
-        t.at("the whole thing in float", FadeIn(dot(D_FLOAT, BAD)), FadeIn(T("in float", X(D_FLOAT), 1.2, 42, BAD)))
-        t.at("more than a billion", FadeIn(T("a billion times larger", 0, -2.0, 48, EST)))
-
-    def p_twin_9(self, t):
-        g, X = self.scale_()
-        self.show([FadeIn(g), *[FadeIn(Dot([X(v), -.2, 0], radius=.2, color=c)) for v, c in ((D_ORDER, BEST), (D_FLOAT, BAD))]], rt=.2)
-        t.at("the line", FadeIn(T("where is the line?", 0, 1.6, 58, EST)))
-
-    def p_twin_10(self, t):
-        g, X = self.scale_()
-        self.show([FadeIn(g), *[FadeIn(Dot([X(v), -.2, 0], radius=.2, color=c)) for v, c in ((D_ORDER, BEST), (D_FLOAT, BAD))]], rt=.1)
-        t.at("the ninth place", FadeIn(ok(DashedLine([X(1e-9), -.15, 0], [X(1e-9), 1.5, 0], color=EST, stroke_width=9))), FadeIn(tex(r"10^{-9}", size=80, color=EST).move_to([X(1e-9), 2.0, 0])))
-        t.at("you chase ghosts", FadeIn(T("too low: ghosts", -3.2, -1.9, 46, PLACE)))
-        t.at("a real mistake walks", FadeIn(T("too high: blind", 3.4, -1.9, 46, BAD)))
-
-    def p_twin_11(self, t):
-        self.show([], rt=.1)
-        t.at("The same C code", FadeIn(self.block("C code", (-3.8, 1.2), EST, 3.4, 1.3, 48)), FadeIn(self.block("C code", (-3.8, -.8), EST, 3.4, 1.3, 48)), FadeIn(T("same input, twice", -3.6, -2.2, 42, GREY_A)))
-        t.at("to the last bit", FadeIn(T("=", 0, .2, 110, BEST)), FadeIn(T("equal to the last bit", 3.6, 1.2, 40, BEST)))
-        t.at("there's a secret", FadeIn(T("not equal:", 3.6, -.3, 44, BAD)), FadeIn(T("a secret inside", 3.6, -1.0, 44, BAD)))
-
-    def p_twin_12(self, t):
-        self.show([], rt=.1)
-        t.at("called fast math", FadeIn(self.mono("-ffast-math", 0, 2.0, 56, BAD)))
-        t.at("there is no nan", FadeIn(T("“there is no NaN”", 0, .9, 50)))
-        t.at("throw away your guard", FadeIn(self.door((-3.4, -1.1), .85, True)), FadeIn(self.man_((-1.6, -1.5), 1.2, GREY_D)), FadeIn(self.x_((-1.6, -1.3), BAD, .45, 12)))
-        t.at("come in", FadeIn(self.mono("isfinite(NaN): yes", 3.0, -1.2, 40, BAD)))
-
-    def p_twin_13(self, t):
-        self.show([], rt=.1)
-        t.at("Show me all warnings", FadeIn(self.mono("-Wall -Wextra -pedantic", 0, 1.6, 50, BEST)))
-        t.at("not a single one", FadeIn(T("warnings left: 0", 0, .1, 60, BEST)))
-        t.at("counts as a mistake", FadeIn(T("a warning = a mistake", 0, -1.6, 50, BAD)))
-
-    def p_twin_14(self, t):
-        self.show([], rt=.1)
-        t.at("You keep them", FadeIn(T("green tests: keep them for ever", 0, 2.0, 50, BEST)))
-        b, a = self.chain(["on the desk", "like the real chip", "the real one"], 0, -4.5, 4.5, 3.8, 1.4, 32, [PLACE, EST, PUSH])
-        t.at("ran again after", FadeIn(b[0]))
-        t.at("a processor like", FadeIn(a[0]), FadeIn(b[1]))
-        t.at("the real flight electronics", FadeIn(a[1]), FadeIn(b[2]))
-        t.at("they found other things", FadeIn(T("each step finds other mistakes", 0, -1.8, 46, GREY_A)))
-
-    def p_twin_15(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("The same inputs", "same inputs, also the ugly ones", WHITE), ("A tolerance between", "a line between rounding and mistakes", EST), ("no difference at all", "run twice: no difference at all", BEST)], 0, 1.3, 1.3, 50)
-
-    # ============================================================ recap
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        a, b = self.twins(.9)
-        self.show([], rt=.1)
-        t.at("The Python model", FadeIn(a), FadeIn(T("what we want", -3.7, -.4, 44, PLACE)))
-        t.at("The C code is", FadeIn(b), FadeIn(T("what can fly", 3.7, -.4, 44, EST)))
-        t.at("the contract between", FadeIn(T("the contract: every detail", 0, -1.8, 50, BEST)))
+        self.steps(t, (("", callout("Bounded memory and execution time, defined reaction", CYAN, 28, head="Flight code")), ("Fixed arrays, loops", callout("Fixed arrays, bounded loops, no recursion", AMBER, 28, head="Rules")), ("The state belongs", callout("State of the caller, status checked", OKAY, 28, head="Interface"))), gap=0.7)
 
     def p_recap_2(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("All memory is there", "all memory before the start", EST), ("Nothing calls itself", "no recursion", RATE), ("each loop ends", "each loop ends", PUSH), ("nothing is secret", "no secrets", BAD), ("everybody says", "always a status", BEST)], 0, 1.8, .98, 50)
+        self.steps(t, (("", callout("Invalid numbers stopped before the state", ERR, 28)), ("the integral part must", callout("No growth of the integral in saturation", AMBER, 28)), ("Real numbers have", callout("Time counted with integers", CYAN, 28)), ("The back-to-back test", callout("Back-to-back test: strength from the inputs", OKAY, 28))), gap=0.42)
 
     def p_recap_3(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("stopped at the door", "nonsense: stop it at the door", BAD), ("The D part looks", "D: the measurement", RATE), ("The I part stops", "I: stops at the limit", BEST)], 0, 1.3, 1.3, 54)
+        self.steps(t, (("", label("Your work", CYAN, 28, weight="BOLD")), ("you implement the functions", bullet("Functions of the header file in C", size=28)), ("You derive the approximation", bullet("Approximation for the normalisation", size=28)), ("the transfer function", bullet("Transfer function of the integral part", size=28)), ("write your own test", callout("Own test vectors for all four groups", AMBER, 28, head="Before the automatic check"))), gap=0.42)
 
     def p_recap_4(self, t):
-        g, P_ = self.ruler(1.0)
-        self.show([], rt=.1)
-        t.at("Numbers have gaps", FadeIn(g))
-        t.at("Count time", FadeIn(T("time: whole numbers", 0, -.2, 54, BEST)))
-        t.at("compare the twins", FadeIn(T("compare the twins", 0, -1.6, 54, EST)))
-
-    def p_recap_5(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("Read the contract", "1  read the contract", EST), ("write the functions", "2  write the functions", BEST), ("the derivations", "3  derive D5 and D6", PUSH)], -3.0, 1.3, 1.3, 56, True)
-
-    def p_recap_6(self, t):
-        self.show([], rt=.1)
-        t.at("A hundred flights", FadeIn(ok(VGroup(*[Dot([-5.4 + .5 * (i % 10), 1.8 - .42 * (i // 10), 0], radius=.14, color=BEST) for i in range(100)]))), FadeIn(T("100 good flights", -3.2, -2.7, 42, BEST)))
-        t.at("Can you now promise", FadeIn(T("safe?", 3.4, 1.2, 80, EST)))
-        t.at("How sure", FadeIn(T("how sure?", 3.4, -.5, 60, EST)))
+        self.steps(t, (("", callout("Verification and validation", CYAN, 28, head="Next lecture")), ("It connects requirements", bullet("Requirements and tests", size=28)), ("how many simulation runs", bullet("Number of simulation runs for a statement", size=28)), ("about the probability", bullet("Probability of success", size=28))), gap=0.55)

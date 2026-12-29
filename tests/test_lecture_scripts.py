@@ -4,6 +4,7 @@ No rendering, no manim and no voice model: the scene files are only parsed."""
 
 import ast
 import json
+import re
 import subprocess
 
 import pytest
@@ -111,10 +112,13 @@ def test_no_long_narration_over_an_empty_screen(path):
     for b in load_script(path).blocks:
         m = methods["p_" + b.id.replace(".", "_")]
         first = next((c for c in ast.walk(m) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
-                      and c.func.attr in ("show", "do")), None)
-        if first is None or first.func.attr != "show" or b.id in leads:
+                      and c.func.attr in (("show", "do", "steps") if _professional(path) else ("show", "do"))), None)
+        if first is None or first.func.attr == "do" or b.id in leads:
             continue
-        if not (first.args and isinstance(first.args[0], ast.List) and not first.args[0].elts):
+        if first.func.attr == "steps":                                # ProLecture.steps: a slide with a cue for each part
+            if any(k.arg == "show" for k in first.keywords):
+                continue
+        elif not (first.args and isinstance(first.args[0], ast.List) and not first.args[0].elts):
             continue
         calls = [c for c in ast.walk(m) if isinstance(c, ast.Call)]
         if any(getattr(c.func, "attr", "") == "do" for c in calls) or any(      # a loop over cues: not checked here
@@ -132,15 +136,41 @@ def test_no_long_narration_over_an_empty_screen(path):
 
 @pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)
 def test_script_is_a_full_lesson(path):
-    """The owner's standard: long enough to explain, context first, a goal, questions, a summary."""
+    """The owner's standard: long enough to explain, context first, objectives, a summary."""
     script = load_script(path)
     words = sum(len(b.text.split()) for b in script.blocks)
     assert words > 3000, f"only {words} words (about {words // 140} minutes)"
     assert script.chapters[0].id == "open" and script.chapters[-1].id == "recap"
     assert script.chapters[0].blocks[-1].tone == "key"          # the goals close the opening
-    assert sum(b.tone == "question" for b in script.blocks) >= 4
+    if not _professional(path):                                 # the older style (until it is revised)
+        assert sum(b.tone == "question" for b in script.blocks) >= 4
     for c in script.chapters[1:-1]:
         assert c.blocks[-1].tone in ("key", "plain"), f"chapter {c.id} has no closing summary"
+
+
+def _professional(path):
+    """Lectures in the style for engineers and master's students (LECTURE_BRIEF.md, 28 December 2026)."""
+    scene = path.with_name(path.name.replace(".script.md", ".py"))
+    return scene.exists() and "ProLecture" in scene.read_text(encoding="utf-8")
+
+
+CHILDISH = re.compile(r"\b(imagine|let's|don't worry|magic\w*|beautiful\w*|nice|nicely|funny|cool|wow|awesome|spinning top|merry|carousel|toys?|"
+                      r"kids?|child\w*|pizza|kitchen|bicycles?|bikes?|skater?s?|football|playground|marbles?|umbrella|grandm\w+|"
+                      r"and there it is|here we go|guess what|your turn|the good news|the bad news)\b", re.I)
+
+
+@pytest.mark.parametrize("path", [p for p in SCRIPTS if _professional(p)], ids=lambda p: p.name.split(".")[0])
+def test_professional_tone(path):
+    """No comparisons with daily life, no chatty remarks, titles that name the topic."""
+    script = load_script(path)
+    assert script.chapters[0].title == "Introduction" and script.chapters[-1].title == "Summary"
+    for i, c in enumerate(script.chapters[1:-1], 1):
+        assert c.title.startswith(f"{i} · ") and "?" not in c.title, c.title
+    assert not [(b.id, m[0]) for b in script.blocks if (m := CHILDISH.search(b.text))]
+    assert script.blocks[0].tone == "normal" and "?" not in script.blocks[0].text     # topic first, no cold open
+    for b in script.blocks:
+        long = [s for s in re.split(r"(?<=[.?])\s+", b.text) if len(s.split()) > 45]
+        assert not long, (b.id, long)
 
 
 @pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)

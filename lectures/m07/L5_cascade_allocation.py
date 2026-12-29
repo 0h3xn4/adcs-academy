@@ -1,916 +1,571 @@
-"""m07.L5 - Cascaded loops and allocation: the pictures.
+"""m07.L5 Cascaded loops and allocation: the pictures (script: L5_cascade_allocation.script.md).
 
-The words are in L5_cascade_allocation.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
-the script speaks, and is asserted.
+Not shown, because they are exercises of the course: the closed attitude loop with its damping ratio or natural frequency as a formula, the
+mixer matrix or one of its rows, its inverse, the force of a motor from a formula, which motors speed up for a yaw torque, and the factor
+by which the yaw torque is reduced."""
 
-Examiner rule: no closed outer loop, no damping ratio (D8), no row or entry of the mixer or of its inverse (D7),
-no sign of the yaw torque for a direction of spin, no statement which motors speed up for a yaw torque, no thrust
-per motor in hover, no factor for the yaw as a number. The bars of the motors carry no motor numbers.
-Sources: L5_cascade_allocation.sources.md.
-"""
+from functools import lru_cache
 
-from manim import *
-import numpy as np
-from scipy.spatial.transform import Rotation as Rot
+from manim import DoubleArrow
 
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_kit import *
-from adcs_academy.lecture_orbits import *
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-OUTER, INNER, ORDER = "#c792ea", "#7fc4ff", IN_
-SPIN1, SPIN2 = "#7fc4ff", "#ff9e64"
-
-# ---------------------------------------------------------------------------- the noise of differences
-DT = .005
-TN = np.arange(0, 2, DT)
-_th = 5 * np.sin(np.pi * TN) + .05 * np.random.default_rng(3).normal(size=len(TN))
-RATE = np.diff(_th) / DT
-TRUE = 5 * np.pi * np.cos(np.pi * TN[:-1])
-assert round(.05 * 2 ** .5 / DT) == 14 and 13 < np.std(RATE - TRUE) < 16 and round(TRUE.max()) == 16
-
-# ---------------------------------------------------------------------------- the satellite of lecture 4 with two loops and a speed limit
-J3, AX = np.array([10., 12, 8]), unit(np.array([1, -2, .5]))
+DEG = np.pi / 180
+MASS, ROLL, YAW, LAG = 1.5, .015, .027, .025                                        # kg, kg m², kg m², s: drone of this lecture
+ARM, DRAG, LOW, HIGH = .22, .015, .2, 9.0                                           # m, m, N, N
+FREQ = np.logspace(-1, 3, 40000)
+S = 1j * FREQ
 
 
-def slew(order, T=140, dt=.02):
-    """Angle along the turn (degrees, negative = past the target) with wheels of 0.05 N m. order(error vector, rate) = torque."""
-    w, r, out = np.zeros(3), Rot.from_rotvec(np.radians(150) * AX), []
-    for _ in range(int(T / dt) + 1):
-        v = r.as_rotvec()
-        out.append(np.degrees(v @ AX))
-        u = order(v, w)
-        n = np.linalg.norm(u)
-        u = u * min(1, .05 / n) if n else u
-        m = w + dt / 2 * (u - np.cross(w, J3 * w)) / J3
-        w = w + dt * (u - np.cross(m, J3 * m)) / J3
-        r = r * Rot.from_rotvec(m * dt)
-    return np.array(out)
+def inner(w=25.0, lag=LAG):
+    """Gains of the PI rate controller for the crossover frequency w (corner frequency of the integral term w/10)."""
+    kp = 1 / abs((1 + .1) / (1j * w * ROLL) / (1 + 1j * w * LAG) * (1 + .1 / 1j) / 1.1)
+    return kp, .1 * w * kp
 
 
-def two(v, w):
-    q = -.1 * v
-    n = np.linalg.norm(q)
-    return 5 * (q * min(1, np.radians(4) / n if n else 1) - w)
+KP, KI = inner()
 
 
-ONE = slew(lambda v, w: -2 * np.sin(np.linalg.norm(v) / 2) * v / max(np.linalg.norm(v), 1e-12) - 6 * w)
-TWO = slew(two)
-TS = np.arange(len(ONE)) * .02
-_t = [TS[np.abs(y) > 1].max() for y in (ONE, TWO)]
-assert 58 < -ONE.min() < 60 and 100 < _t[0] < 110 and 57 < _t[1] < 62 and TWO.min() > -.5
-
-# ---------------------------------------------------------------------------- the outer loop with k = 4 around inner loops of different speed
-KO, TC = 4.0, np.arange(0, 6, .001)
+def rate_loop(lag=LAG):
+    return (KP + KI / S) / (lag * S + 1) / (ROLL * S)
 
 
-def step(w):
-    th = om = 0.0
+def cross(L):
+    m = abs(L)
+    k = np.where((m[:-1] > 1) & (m[1:] <= 1))[0][-1]
+    return FREQ[k], 180 + np.degrees(np.unwrap(np.angle(L)))[k]
+
+
+T_IN = rate_loop() / (1 + rate_loop())
+
+
+def outer_gain(ratio):
+    k = np.argmin(abs(FREQ - 25 / ratio))
+    return FREQ[k] / abs(T_IN[k])
+
+
+@lru_cache
+def run(k, ref=1.0, end=3.0, dist=0.0, ki=KI, top=0.0, limit=0.0, hold=0.0, h=1e-3):
+    """Step of the attitude. Columns: time, attitude, rate, torque, torque command, integrator. hold: the vehicle can't move until then."""
+    th = om = tq = mem = 0.0
     out = []
-    for _ in TC:
-        out.append(th)
-        om += .001 * w * (KO * (1 - th) - om)
-        th += .001 * om
+    for i in range(int(end / h)):
+        c = k * (ref - th)
+        c = float(np.clip(c, -top, top)) if top else c
+        e = c - om
+        u = KP * e + mem
+        v = float(np.clip(u, -limit, limit)) if limit else u
+        if v == u:
+            mem += ki * e * h
+        out.append((i * h, th, om, tq, u, mem))
+        for _ in range(4):
+            tq += h / 4 * (v - tq) / LAG
+            if i * h >= hold:
+                om += h / 4 * (tq + dist) / ROLL
+                th += h / 4 * om
     return np.array(out)
 
 
-ST = {n: step(n * KO) for n in (10, 2, 1, .5)}
-assert ST[10].max() < 1.001 and 1.03 < ST[2].max() < 1.06 and 1.15 < ST[1].max() < 1.18 and ST[.5].max() > 1.25
-_w = 4.0
-for _ in range(60):                                                                      # where |L| = 1
-    _w = 4 * 40 / np.hypot(40, _w)
-assert f"{_w:.2f}" == "3.98"
-
-# ---------------------------------------------------------------------------- full motors: 18 N, roll 0.15, pitch -0.10, yaw 0.10 N m
-# Only the results stand here, sorted by size, because the way to them is derivation D7. They are computed and
-# checked in gnclab-sources, verification/m07/lectures_v7_check.py.
-TMAX = 6.0
-FULL = np.array([6.770, 5.355, 3.079, 2.796])                                               # the four motors (N) for the whole order
-FIT = np.array([6.000, 4.586, 3.849, 3.566])                                                # with less yaw
-CUT = np.array([0.957, 0.547, 0.320, 0.877])                                                # what is left of thrust, roll, pitch, yaw after the cut
-YAW = 0.507
-assert abs(FULL.sum() - 18) < .01 and abs(FIT.sum() - 18) < .01 and abs(np.minimum(FULL, TMAX).sum() / 18 - CUT[0]) < .001 and FIT.max() <= TMAX
-assert round(.315 / .008004) == 39
+HOVER = MASS * 9.81 / 4
+LEVER = ARM / 2 ** .5
+FREE = min(HOVER - LOW, HIGH - HOVER)
 
 
-class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
-
-    # ============================================================ shared pictures
-    def window(self, x, y=.2, k=1.0):
-        g = VGroup(Rectangle(width=1.5 * k, height=2.0 * k, color="#b9783f", fill_color="#9fd3ff", fill_opacity=.6, stroke_width=12), Line([0, -k, 0], [0, k, 0], color="#b9783f", stroke_width=7), Line([-.75 * k, 0, 0], [.75 * k, 0, 0], color="#b9783f", stroke_width=7)).move_to([x, y, 0])
-        g.audit_ok = True
-        return g
-
-    def person(self, at, color="#3b6ea5", cap=False, k=1.0):
-        o = pic(at)
-        g = VGroup(RoundedRectangle(width=1.1 * k, height=1.5 * k, corner_radius=.25, stroke_width=0, fill_color=color, fill_opacity=1).move_to(o), Circle(.45 * k, stroke_width=0, fill_color=SKIN, fill_opacity=1).move_to(o + 1.15 * k * UP),
-                   Dot(o + k * np.array([-.15, 1.18, 0]), radius=.05 * k, color="#10141b"), Dot(o + k * np.array([.15, 1.18, 0]), radius=.05 * k, color="#10141b"))
-        if cap:
-            g.add(RoundedRectangle(width=1.05 * k, height=.3 * k, corner_radius=.1, stroke_width=0, fill_color=WHITE, fill_opacity=1).move_to(o + 1.55 * k * UP), Rectangle(width=.8 * k, height=.12 * k, stroke_width=0, fill_color="#10141b", fill_opacity=1).move_to(o + 1.38 * k * UP))
-        g.audit_ok = True
-        return g
-
-    def helm(self, at, k=1.0, turn=0.0):
-        o = pic(at)
-        a = np.arange(8) * PI / 4 + turn
-        g = VGroup(Circle(.8 * k, color="#b9783f", stroke_width=13).move_to(o), *[Line(o, o + 1.08 * k * np.array([np.cos(q), np.sin(q), 0]), color="#b9783f", stroke_width=8) for q in a], Dot(o, radius=.17 * k, color="#e3c37a"))
-        g.audit_ok = True
-        return g
-
-    def ship(self, at, deg=90.0, k=1.0):
-        """A ship from above, its bow points along deg."""
-        g = VGroup(Polygon([-1.5, -.45, 0], [.7, -.45, 0], [1.6, 0, 0], [.7, .45, 0], [-1.5, .45, 0], color=WHITE, fill_color=GREY_B, fill_opacity=1, stroke_width=3), Rectangle(width=.7, height=.55, stroke_width=0, fill_color=WHITE, fill_opacity=1).move_to([-.5, 0, 0]), Dot([.4, 0, 0], radius=.13, color=RED))
-        g.scale(k, about_point=ORIGIN).rotate(deg * D, about_point=ORIGIN).shift(pic(at))
-        g.audit_ok = True
-        return g
-
-    CHAIN = (("position", OUTER), ("velocity", "#a9a4ff"), ("attitude", "#8fb8ff"), ("rate", INNER))
-
-    def nest(self, items, o=(0, -.2), w=11.0, h=4.6):
-        """Boxes inside boxes, the first name is the outermost."""
-        g = VGroup()
-        n = len(items)
-        for j, (s, c) in enumerate(items):
-            q = 1 - j / (n + .35)
-            b = RoundedRectangle(width=w * q, height=h * q, corner_radius=.2, color=c, stroke_width=7, fill_color="#10141b", fill_opacity=1).move_to(pic(o))
-            t = txt(s, 38 if n < 4 else 30, c)
-            t.move_to(b.get_top() + (.32 if n < 4 else .27) * DOWN if j < n - 1 else b.get_center())
-            g.add(VGroup(b, t))
-        g.audit_ok = True
-        return g
-
-    def steps_(self, items, y=.4, w=2.45, size=36):
-        """Blocks in a row with arrows: (name, colour)."""
-        n = len(items)
-        g = VGroup()
-        for j, (s, c) in enumerate(items):
-            x = (j - (n - 1) / 2) * (w + .75)
-            g.add(self.block(s, (x, y), c, w, 1.2, size))
-        a = VGroup(*[arrow2([(j - (n - 1) / 2) * (w + .75) + w / 2 + .06, y, 0], [(j + 1 - (n - 1) / 2) * (w + .75) - w / 2 - .06, y, 0], ORDER, sw=9, tip=.26) for j in range(n - 1)])
-        return g, a
-
-    def loops(self):
-        """The two loops of one axis."""
-        X = (-5.2, -2.0, 1.2, 4.0)
-        y = .9
-        b = VGroup(self.block("outer", (-4.3, y), OUTER, 2.3, 1.2, 42), self.block("inner", (-.4, y), INNER, 2.3, 1.2, 42), self.block("drone", (3.5, y), GREY_A, 2.3, 1.2, 42))
-        a = VGroup(arrow2([-6.4, y, 0], [-5.5, y, 0], WHITE), arrow2([-3.1, y, 0], [-1.6, y, 0], ORDER, sw=10, tip=.3), arrow2([.8, y, 0], [2.3, y, 0], ORDER, sw=10, tip=.3))
-        r = VGroup(T("rate", -2.35, 1.35, 36, ORDER), T("torque", 1.55, 1.35, 36, ORDER))
-        f1 = VGroup(VMobject(color=INNER, stroke_width=7).set_points_as_corners([np.array(p, float) for p in ([3.2, .3, 0], [3.2, -.7, 0], [-.4, -.7, 0])]), arrow2([-.4, -.75, 0], [-.4, .25, 0], INNER, sw=7), T("gyro: rate", 1.4, -.35, 34, INNER))
-        f2 = VGroup(VMobject(color=OUTER, stroke_width=7).set_points_as_corners([np.array(p, float) for p in ([3.9, .3, 0], [3.9, -1.9, 0], [-4.3, -1.9, 0])]), arrow2([-4.3, -1.95, 0], [-4.3, .25, 0], OUTER, sw=7), T("attitude", 0, -1.55, 34, OUTER))
-        g = VGroup(b, a, r, f1, f2)
-        g.audit_ok = True
-        return g
-
-    def quad(self, o=(-2.9, -.3), k=1.0, f=(1, 1, 1, 1), spin=False, push=False, numbers=None, turn=0.0):
-        """The drone from above. f: the size of the thrust, in the order front right, rear left, front left, rear right."""
-        o = pic(o)
-        R = np.array([[np.cos(turn), -np.sin(turn), 0], [np.sin(turn), np.cos(turn), 0], [0, 0, 1]])
-        c = [o + R @ (1.5 * k * np.array([x, y, 0.])) for x, y in ((1, 1), (-1, -1), (-1, 1), (1, -1))]
-        g = VGroup(Line(c[0], c[1], color=GREY_B, stroke_width=14 * k), Line(c[2], c[3], color=GREY_B, stroke_width=14 * k),
-                   RoundedRectangle(width=.95 * k, height=1.25 * k, corner_radius=.15, stroke_width=0, fill_color=GREY_B, fill_opacity=1).rotate(turn).move_to(o),
-                   Triangle(color=EST, fill_color=EST, fill_opacity=1, stroke_width=0).scale(.22 * k).rotate(turn).move_to(o + R @ (.3 * k * UP)))
-        for j, p in enumerate(c):
-            q = SPIN1 if j < 2 else SPIN2
-            g.add(Circle(.8 * k, color=q if spin else GREY_A, stroke_width=5, fill_color="#10141b", fill_opacity=.75).move_to(p))
-            if spin:
-                s = 1 if j < 2 else -1
-                g.add(CurvedArrow(p + .5 * k * np.array([np.cos(s * -.6), np.sin(s * -.6), 0]), p + .5 * k * np.array([np.cos(s * 3.4), np.sin(s * 3.4), 0]), angle=s * 4.0, color=q, stroke_width=7, tip_length=.2))
-            if push:
-                g.add(Dot(p, radius=.42 * k * f[j] ** .5, color=ORDER))
-        g.audit_ok = True
-        return g
-
-    def bars4(self, v, x0=-5.0, dx=1.35, y0=-2.0, s=.55, limit=True, names=False):
-        """The four motors as bars (N). Red above the limit."""
-        g = VGroup()
-        for j, q in enumerate(v):
-            g.add(Rectangle(width=.95, height=max(.03, s * min(q, TMAX)), stroke_width=0, fill_color=ORDER if q <= TMAX + 1e-6 else ORDER, fill_opacity=.9).move_to([x0 + j * dx, y0, 0], aligned_edge=DOWN))
-            if q > TMAX + 1e-6:
-                g.add(Rectangle(width=.95, height=s * (q - TMAX), stroke_width=0, fill_color=RED, fill_opacity=1).move_to([x0 + j * dx, y0 + s * TMAX, 0], aligned_edge=DOWN))
-        if limit:
-            g.add(DashedLine([x0 - .8, y0 + s * TMAX, 0], [x0 + 3 * dx + .8, y0 + s * TMAX, 0], color=GREEN, stroke_width=6))
-        g.audit_ok = True
-        return g
+def wheels():
+    """Pyramid with four wheels, pitch is the preferred axis."""
+    a, b = (2 / 3) ** .5, 3 ** -.5
+    return np.array([[a, -a, 0, 0], [b, b, b, b], [0, 0, a, -a]])
 
 
-    def got(self, v, x0=1.2, dx=1.4, y0=-1.7, h=2.6, colors=None):
-        """What is left of the four wishes (1 = all)."""
-        g = VGroup()
-        for j, (n, q) in enumerate(zip(("thrust", "roll", "pitch", "yaw"), v)):
-            c = (colors or [GREEN if q > .99 else RED] * 4)[j] if colors else (GREEN if q > .99 else RED)
-            g.add(DashedVMobject(Rectangle(width=.95, height=h, color=GREY_B, stroke_width=4).move_to([x0 + j * dx, y0, 0], aligned_edge=DOWN), 26), Rectangle(width=.95, height=max(.03, h * q), stroke_width=0, fill_color=c, fill_opacity=.9).move_to([x0 + j * dx, y0, 0], aligned_edge=DOWN), T(n, x0 + j * dx, y0 - .4, 34))
-        g.audit_ok = True
-        return g
+def smallest(W, v):
+    """Largest wheel torque of the best distribution (scan of the null space of four wheels)."""
+    n = np.linalg.svd(W)[2][-1]
+    x = np.linalg.pinv(W) @ v
+    return abs(x[:, None] + np.outer(n, np.linspace(-3, 3, 6001))).max(axis=0).min()
 
-    # ============================================================ opening
+
+def forces(cmd):
+    """Forces of the four rotors, from the geometry of the lesson (solved numerically)."""
+    p = LEVER * np.array([[1, 1, 0], [-1, -1, 0], [1, -1, 0], [-1, 1, 0]])
+    spin = [1, 1, -1, -1]
+    M = np.array([[1, *(np.cross(r, [0, 0, -1]) + [0, 0, DRAG * s])] for r, s in zip(p, spin)]).T
+    return M, np.linalg.solve(M, np.array(cmd, float))
+
+
+class Lecture(ProLecture):
+
+    TX = (1.7, 6.75, -3.0, 2.3)
+
+    def _table(self, *a, at=(-6.3, 1.8), **k):
+        return Table(*a, **k).move_to([*at, 0], aligned_edge=UP + LEFT)
+
+    def _chain(self, y=.9):
+        a, b, c = (node(s, 2.9, 1.2, col, sub=u, at=(x, y, 0), size=24) for s, u, col, x in (("Attitude control", "outer loop", AMBER, -4.9), ("Rate control", "inner loop", CYAN, -.6), ("Vehicle", "actuators, body", OKAY, 3.7)))
+        return a, b, c
+
+    def _back(self, x0, x1, y, dy, lab, c):
+        z = [np.array([x, v, 0]) for x, v in ((x0, y - .6), (x0, y - dy), (x1, y - dy), (x1, y - .62))]
+        return VGroup(VMobject(color=c, stroke_width=3).set_points_as_corners(z[:3]), arrow2(z[2], z[3], c, 3), label(lab, c, 24).move_to([(x0 + x1) / 2, y - dy - .3, 0]))
+
+    # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        g = self.drone((-3.6, -.6), 0, 1.0)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("fly to the window", FadeIn(self.window(4.4, -.2)))
-        t.at("three metres", FadeIn(DashedLine([-1.6, -.6, 0], [3.3, -.6, 0], color=EST, stroke_width=7)), FadeIn(T("3 m", .8, -1.2, 50, EST)))
+        head = VGroup(label("Module 7   Control   |   Lecture 5", CYAN, 24), para("Cascaded loops and allocation", 13, 37, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
+        b = [node(s, 3.3, 1.3, c, sub=u, at=(x, -.9, 0), size=25) for s, u, c, x in (("Outer loop", "attitude", AMBER, -5.0), ("Inner loop", "rate", CYAN, -.6), ("Allocation", "wheels or rotors", OKAY, 3.8))]
+        self.show([head])
+        t.at("A cascade divides the", b[1], link(b[0], b[1]), b[0])
+        t.at("The allocation then distributes", link(b[1], b[2]), b[2])
 
     def p_open_2(self, t):
-        self.show([FadeIn(self.drone((-1.5, -1.0), 0, 1.5))], rt=.4)
-        t.at("push in the same direction", FadeIn(self.drone((-1.5, -1.0), 0, 1.5, (.9, .9))))
-        t.at("pushes to the right", FadeIn(arrow2([2.2, -.7, 0], [4.4, -.7, 0], GREY_B, sw=12, tip=.36)), FadeIn(T("nothing pushes here", 4.0, -1.7, 38, RED)), FadeIn(self.x_(np.array([3.3, -.7, 0]), RED, .4, 11)))
+        self.steps(t, (("", callout("One law from attitude and rate to torque", CYAN, 28, head="Lecture 7.4")), ("Real vehicles need more", label("Real vehicles", AMBER, 28, weight="BOLD")), ("The torque comes from", bullet("Four rotors or four reaction wheels", size=28)), ("each of them has", bullet("Limits of each actuator", size=28)), ("several disturbances and delays", bullet("Disturbances and delays at different places", size=28))), gap=0.45)
 
     def p_open_3(self, t):
-        g = self.drone((-3.4, -1.0), 0, 1.3, (.9, .9))
-        self.show([FadeIn(g), FadeIn(self.window(5.2, -.2, .9))], rt=.4)
-        t.at("It has to lean", self.go(g, lambda a: self.drone((-3.4, -1.0), 25 * smooth(a), 1.3, (.9, .9))), rt=1.3)
-        o = np.array([-.6, -1.2, 0])
-        q = o + 2.9 * np.array([np.sin(25 * D), np.cos(25 * D), 0])
-        t.at("the push leans too", FadeIn(arrow2(o, q, ORDER, sw=13, tip=.38)))
-        t.at("a part of it", FadeIn(arrow2(o, [q[0], o[1], 0], EST, sw=13, tip=.36)), FadeIn(DashedLine([q[0], o[1], 0], q, color=GREY_B, stroke_width=5)), FadeIn(T("to the window", 1.6, -1.8, 42, EST)))
+        self.steps(t, (("", callout("Four rotors, strongly coupled, saturate often", CYAN, 28, head="Drone")), ("The second is a", callout("Four reaction wheels, more actuators than axes", AMBER, 28, head="Satellite")), ("Both use the same", callout("Cascade and allocation", OKAY, 28, head="Common ideas"))), gap=0.7)
 
     def p_open_4(self, t):
-        d = self.drone((0, -2.2), 0, 1.1, (.8, .8))
-        self.show([FadeIn(d)], rt=.1)
-        g, a = self.steps_((("move", WHITE), ("lean", WHITE), ("turn", WHITE), ("torque", WHITE)), 1.2)
-        t.at("But to lean", FadeIn(g[0]), FadeIn(a[0]), FadeIn(g[1]))
-        t.at("it has to turn", FadeIn(a[1]), FadeIn(g[2]))
-        t.at("it needs a torque", FadeIn(a[2]), FadeIn(g[3]))
-        t.at("push harder than the others", self.go(d, lambda a: self.drone((0, -2.2), 8 * smooth(a), 1.1, (.8 + .3 * a, .8 - .3 * a))))
+        self.steps(t, (("", callout("Crossover frequency, phase margin, integral action, quaternion controller", CYAN, 28, head="Assumed (lectures 7.2 and 7.4)")), ("Two results are your", label("Your own work", AMBER, 28, weight="BOLD")), ("You derive the inverse", bullet("Inverse of the mixer matrix", size=28)), ("and the damping ratio", bullet("Damping ratio of a simple cascade", size=28))), gap=0.55)
 
     def p_open_5(self, t):
-        self.show([FadeIn(self.window(-5.0, .3, .8))], rt=.4)
-        t.at("go to the window", FadeIn(T("one wish", -5.0, -1.3, 44)))
-        t.at("is four numbers", FadeIn(VGroup(*[tex(rf"T_{j + 1}", size=70, color=ORDER).move_to([5.0, 1.8 - 1.1 * j, 0]) for j in range(4)])))
-        t.at("get from the one", FadeIn(arrow2([-3.6, .2, 0], [-1.6, .2, 0], WHITE, sw=9, tip=.3)), FadeIn(self.block("?", (0, .2), EST, 2.6, 2.0, 100)), FadeIn(arrow2([1.6, .2, 0], [3.8, .2, 0], WHITE, sw=9, tip=.3)))
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("Section one explains", "section two the", "and section three the", "Section four treats", "Section five describes", "and section six redundant", "Section seven is", "and section eight about"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        self.goals(t, ["One hard job, a chain of easy ones", "How far apart in speed", "How four propellers share the work", "What to give up when a motor is full"],
-                   ["split one hard job", "how far apart in speed", "how four propellers share", "what to give up"], "After this lecture", 44, .6)
+        self.steps(t, (("", label("Objectives", CYAN, 28, weight="BOLD")), ("design a rate loop", bullet("Design a rate loop and an attitude loop", size=28)), ("You can describe how", bullet("Describe actuators and invert the relation", size=28)), ("You can define what", bullet("Define and verify the behaviour at the limits", size=28))), self.WIDE, 0.55)
 
-    # ============================================================ 1 - chain
+    # -- 1 cascade ------------------------------------------------------------------------------------------------------------
     def p_chain_1(self, t):
-        self.show([FadeIn(self.person((-4.4, -.8), "#223a5e", True, 1.2))], rt=.4)
-        t.at("looks at the map", FadeIn(self.card(["map"], (-1.4, -.6, 0), 2.2, 50, EST)))
-        t.at("steer north west", FadeIn(T("“steer north west”", 3.4, 1.2, 50, ORDER)))
-        t.at("doesn't touch the wheel", FadeIn(self.helm((3.4, -1.1), .85)), FadeIn(self.x_(np.array([3.4, -1.1, 0]), RED, .7, 11)))
+        a, b, c = self._chain()
+        self.show([a])
+        t.at("calculates a rate command", link(a, b, "rate"), b)
+        t.at("The rate controller compares", self._back(3.2, -.6, .9, 1.35, "measured rate", CYAN))
+        t.at("calculates a torque command", link(b, c, "torque"), c)
+        t.at("The output of one", self._back(4.2, -4.9, .9, 2.55, "measured attitude", AMBER))
 
     def p_chain_2(self, t):
-        h = self.helm((-1.7, -.9), .9)
-        self.show([FadeIn(self.person((-4.3, -.8), "#3b6ea5", False, 1.2)), FadeIn(h)], rt=.4)
-        t.at("only the compass", FadeIn(Circle(.75, color=GREY_B, stroke_width=8).move_to([1.6, -.9, 0])), FadeIn(arrow2([1.6, -1.4, 0], [1.2, -.4, 0], RED, sw=9, tip=.26)), FadeIn(T("compass", 1.6, -2.1, 36)))
-        t.at("and the order", FadeIn(T("order", 1.6, 1.0, 44, ORDER)))
-        s = self.ship((4.9, -.4), 90, .95)
-        t.at("A wave pushes", FadeIn(s), FadeIn(arrow2([6.5, .4, 0], [5.5, .4, 0], INNER, sw=11, tip=.3)))
-        t.at("corrects it at once", self.go(s, lambda a: self.ship((4.9, -.4), 90 + 22 * np.sin(PI * a), .95)), self.go(h, lambda a: self.helm((-1.7, -.9), .9, -1.2 * np.sin(PI * a))), rt=1.8)
+        self.steps(t, (("", callout("Same torque as the law of lecture 7.4", CYAN, 28, head="Both controllers proportional, no limits")), ("Only the grouping of", callout("Different grouping of the terms", AMBER, 28)), ("The advantages appear when", callout("Integral action, limits, different cycle times", OKAY, 28, head="Advantages of the cascade"))), gap=0.7)
 
     def p_chain_3(self, t):
-        self.show([FadeIn(self.person((-4.8, -.6), "#223a5e", True)), FadeIn(self.person((4.8, -.6), "#3b6ea5"))], rt=.4)
-        t.at("The captain thinks slowly", FadeIn(T("slow, far ahead", -4.4, -2.0, 40, OUTER)))
-        t.at("The helmsman is quick", FadeIn(T("fast, just now", 4.4, -2.0, 40, INNER)))
-        t.at("is an order", FadeIn(arrow2([-3.2, .2, 0], [3.2, .2, 0], ORDER, sw=13, tip=.4)), FadeIn(T("order", 0, .8, 54, ORDER)))
-        t.at("that should be reached", FadeIn(T("a number to reach", 0, -.5, 42)))
+        tab = self._table(["System", "Loops, from the outside to the inside"], [["Electrical drive", "position, velocity, current"], ["PX4 (drones)", "position, velocity, attitude, rate"], ["Satellite", "attitude, rate, often wheel electronics"]], align="ll", size=29, dy=1.05, width=12.6, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-6.3, 1.9))
+        self.show([tab.head])
+        t.at("An electrical drive uses", tab.r[0])
+        t.at("The flight software P", tab.r[1])
+        t.at("In a satellite", tab.r[2])
 
     def p_chain_4(self, t):
-        g = self.nest((("position", OUTER), ("speed", "#8fb8ff"), ("current", INNER)))
-        self.show([], rt=.2)
-        t.at("a cascade", FadeIn(T("cascade", 0, 2.45, 44, EST)))
-        t.at("cares for the position", FadeIn(g[0]))
-        t.at("the loop for the speed", FadeIn(g[1]))
-        t.at("the loop for the current", FadeIn(g[2]))
+        assert round(.03 * 2 ** .5 * 250, 1) == 10.6
+        self.steps(t, (("", callout("The gyro measures the rate directly", OKAY, 28, head="Reason 1: measurement")), ("The difference of two", callout("Amplifies the noise", ERR, 28, head="Difference of two attitudes")), ("With zero point zero", eq(r"\sqrt2 \cdot 0.03^\circ \cdot 250\ \mathrm{s^{-1}} = 10.6\ ^\circ/\mathrm{s}", size=50, color=AMBER, cap="Noise of the difference"))), gap=0.7)
 
     def p_chain_5(self, t):
-        g = self.nest(self.CHAIN)
-        self.show([FadeIn(T("PX4", 0, 2.45, 44, EST))], rt=.4)
-        for j, s in enumerate(("Position, velocity", "velocity, attitude", "attitude, and rate", "and rate.")):
-            t.at(s, FadeIn(g[j]), rt=.5)
+        self.steps(t, (("", callout("Torque changes the rate first, the attitude later", CYAN, 28, head="Reason 2: disturbances")), ("The rate loop reacts", callout("Reacts immediately", OKAY, 28, head="Rate loop")), ("A controller that uses", callout("Must wait for the error", ERR, 28, head="Control with the attitude only"))), gap=0.7)
 
     def p_chain_6(self, t):
-        g, a = self.steps_((("go right", WHITE), ("lean 10°", OUTER), ("turn 30°/s", "#8fb8ff"), ("torque", INNER)), .5, 2.55, 34)
-        self.show([FadeIn(self.drone((-4.6, -1.9), 0, .7))], rt=.4)
-        t.at("fly to the right", FadeIn(g[0]))
-        t.at("lean by ten degrees", FadeIn(a[0]), FadeIn(g[1]))
-        t.at("thirty degrees per second", FadeIn(a[1]), FadeIn(g[2]))
-        t.at("give me this torque", FadeIn(a[2]), FadeIn(g[3]))
+        self.steps(t, (("", callout("One loop after another, inner loop first", CYAN, 28, head="Reason 3: design process")), ("If a motor is", callout("Design only the rate controller again", AMBER, 28, head="New motor")), ("the attitude controller remains", callout("Attitude controller unchanged", OKAY, 28))), gap=0.7)
 
     def p_chain_7(self, t):
-        self.show([], rt=.2)
-        t.at("one rule did all", FadeIn(self.block("attitude error, rate", (-3.9, 1.0), WHITE, 5.0, 1.2, 40)), FadeIn(arrow2([-1.3, 1.0, 0], [.4, 1.0, 0], WHITE)), FadeIn(self.block("one rule", (2.1, 1.0), EST, 3.0, 1.2, 44)), FadeIn(arrow2([3.7, 1.0, 0], [4.5, 1.0, 0], WHITE)), FadeIn(T("torque", 5.5, 1.0, 40, ORDER)))
-        t.at("cut it in two", FadeIn(DashedLine([2.1, 2.1, 0], [2.1, -.2, 0], color=RED, stroke_width=9)), FadeIn(T("why cut it?", 0, -1.4, 64, RED)))
+        self.steps(t, (("", callout("Outer controller sets the reference of the inner", CYAN, 29)), ("The inner loop uses", callout("Inner loop: direct measurement, early reaction", OKAY, 29)), ("Each loop has a", callout("Clear interfaces for design, limits and tests", AMBER, 29))), self.KEY, 0.7)
 
-    def p_chain_8(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("a chain of loops", "a chain of loops", EST), ("The outer loop is slow", "outer: slow, gives orders", OUTER), ("The inner loop is fast", "inner: fast, carries them out", INNER)], 0, 1.2, 1.4, 54)
+    # -- 2 rate loop ----------------------------------------------------------------------------------------------------------
+    def p_rate_1(self, t):
+        n = [node(s, 3.0, 1.2, c, sub=u, at=(x, 1.0, 0), size=25) for s, u, c, x in (("Motors", "lag of first order", AMBER, -4.6), ("Inertia", "integral", CYAN, .2))]
+        r = label("rate", OKAY, 27).move_to([3.7, 1.0, 0])
+        e = eq(r"\frac{1}{T_m s + 1}\cdot\frac{1}{J s}", size=62, color=CYAN, cap="Controlled system")(6)
+        e.move_to([-6.1, -1.5, 0], aligned_edge=LEFT)
+        self.show([label("Roll axis of a drone", CYAN, 28, weight="BOLD").move_to([-6.1, 2.35, 0], aligned_edge=LEFT)])
+        t.at("The motors follow a", n[0])
+        t.at("The torque then accelerates", link(n[0], n[1], "torque"), n[1])
+        t.at("so the rate is", arrow2(n[1].get_right() + RIGHT * .1, r.get_left() + LEFT * .15, OKAY, 3), r, e)
 
-    # ============================================================ 2 - split
-    def p_split_1(self, t):
-        g = self.loops()
-        self.show([FadeIn(g[0][2])], rt=.4)
-        t.at("The outer loop looks", FadeIn(g[0][0]), FadeIn(g[1][0]), FadeIn(g[4]))
-        t.at("orders a rate", FadeIn(g[1][1]), FadeIn(g[2][0]))
-        t.at("The inner loop compares", FadeIn(g[0][1]), FadeIn(g[3]))
-        t.at("orders the torque", FadeIn(g[1][2]), FadeIn(g[2][1]))
+    def p_rate_2(self, t):
+        tab = self._table(["Drone", "Value"], [["Mass", "1.5 kg"], ["Roll inertia", "0.015 kg·m²"], ["Time constant of the motors", "25 ms"], ["Force of a rotor", "0.2 to 9 N"]], align="ll", size=30, dy=1.0, width=11.6, colors={1: CYAN, 2: AMBER, 3: OKAY}, at=(-5.8, 2.2))
+        self.show([tab.head])
+        t.at("has a mass of", tab.r[0])
+        t.at("and a roll inertia", tab.r[1])
+        t.at("The time constant of", tab.r[2])
+        t.at("Each rotor produces", tab.r[3])
 
-    def p_split_2(self, t):
-        self.show([FadeIn(T("1 · the sensor", 0, 2.2, 50, EST))], rt=.4)
-        t.at("There's a gyro", FadeIn(self.block("gyro", (-3.6, .3), GREEN, 3.0, 1.6, 56)))
-        t.at("the rate.", FadeIn(arrow2([-2.0, .3, 0], [.4, .3, 0], INNER, sw=12, tip=.38)), FadeIn(self.block("inner loop", (2.6, .3), INNER, 4.0, 1.6, 50)))
-        t.at("It measures it directly", FadeIn(T("directly, hundreds of times per second", 0, -1.7, 44)))
+    def p_rate_3(self, t):
+        assert round(np.degrees(np.arctan(.1))) == 6
+        self.steps(t, (("", eq(r"\tau = \left(k_p + \frac{k_i}{s}\right)(\omega_{\mathrm{cmd}} - \omega)", size=54, color=AMBER, cap="Rate controller")), ("The integral term compensates", callout("Constant torque, for example from the centre of mass", CYAN, 28, head="Integral term")), ("Its corner frequency is", callout("Corner frequency: 1/10 of the crossover, costs 6°", OKAY, 28))), gap=0.65)
 
-    def p_split_3(self, t):
-        self.show([], rt=.2)
-        t.at("Take two attitudes", FadeIn(Line([-4.6, -.6, 0], [4.6, -.6, 0], color=GREY_B, stroke_width=5)), FadeIn(Dot([-1.2, .2, 0], radius=.16, color=EST)), FadeIn(Dot([1.2, .9, 0], radius=.16, color=EST)))
-        t.at("divide the difference", FadeIn(tex(r"\frac{\text{difference}}{\text{time}}", size=84).move_to([-4.6, 1.2, 0])), FadeIn(Line([-1.2, .2, 0], [1.2, .9, 0], color=EST, stroke_width=7)))
-        t.at("makes the noise bigger", FadeIn(Line([-1.2, -.15, 0], [1.2, 1.25, 0], color=RED, stroke_width=6)), FadeIn(Line([-1.2, .55, 0], [1.2, .55, 0], color=RED, stroke_width=6)), FadeIn(T("a little noise,", 4.5, 1.6, 40, RED)), FadeIn(T("a wrong slope", 4.5, 1.0, 40, RED)))
-        t.at("the shorter the time", FadeIn(T("shorter time: worse", 0, -1.7, 50, RED)))
+    def p_rate_4(self, t):
+        L = rate_loop()
+        w, p = cross(L)
+        assert round(w) == 25 and round(p) == 52, (w, p)
+        P = Plot(self.FIG, (0, 3), (-3, 3), "Frequency, rad/s", "Magnitude of the open loop", [0, 1, 2, 3], [-2, 0, 2], logx=True, logy=True)
+        led = self.ledger(self.TXT, callout("25 rad/s", CYAN, 28, head="Crossover"), callout("Steeper curve", AMBER, 28, head="Motor lag"), callout("52°", OKAY, 28, head="Phase margin"), gap=0.6)
+        k = np.where((FREQ >= 1) & (abs(L) > 1e-3))[0][::150]
+        self.show([P, P.line([1, 1000], [1, 1], DIM, 2, dash=True)])
+        t.at("The figure shows the", P.line(FREQ[k], abs(L)[k], CYAN, 5), P.dots([w], [1], CYAN, .13), led[0])
+        t.at("the motor lag makes", led[1])
+        t.at("The phase margin is", led[2])
 
-    def p_split_4(self, t):
-        g, P = self.graph((0, 2), (-62, 62), (-30, 0, 30), xname="time (s)", yname="rate (degrees per second)", o=(-5.2, -2.4), w=7.2, h=4.2)
-        g[-2].move_to([1.5, -2.7, 0])
-        self.show([FadeIn(g)], rt=.4)
-        t.at("zero point zero five", FadeIn(T("noise 0.05°", 4.6, 1.6, 42)))
-        t.at("two hundred times", FadeIn(T("200 per second", 4.6, .9, 38)))
-        t.at("the noise in the rate", FadeIn(self.curve(P, TN[:-1], np.clip(RATE, -60, 60), RED, 4)), FadeIn(T("14°/s of noise", 4.6, -.3, 42, RED)))
-        t.at("The real motion", FadeIn(self.curve(P, TN[:-1], TRUE, GREEN, 8)), FadeIn(T("real motion", 4.6, -1.3, 42, GREEN)))
+    def p_rate_5(self, t):
+        w, p = cross(rate_loop())
+        assert round(1e3 * p * DEG / w) in (36, 37) and round(5e-3 * w / DEG) == 7, p * DEG / w
+        tab = self._table(["Additional delay", "Phase margin"], [["0", "52°"], ["5 ms", "45°"], ["37 ms", "0"]], align="lr", size=30, dy=1.0, width=11.6, colors={0: OKAY, 1: AMBER, 2: ERR}, at=(-5.8, 2.2))
+        assert round(p - 5e-3 * w / DEG) == 45
+        self.show([tab.head, tab.r[0]])
+        t.at("together easily need five", tab.r[1])
+        t.at("The complete margin is", tab.r[2])
+        t.at("The inner loop is", callout("Rate loop: most time-critical part of the software", CYAN, 28)(11.6).move_to([0, -2.5, 0]))
 
-    def p_split_5(self, t):
-        g = self.drone((-3.4, -.8), 0, 1.3)
-        self.show([FadeIn(T("2 · disturbances", 0, 2.2, 50, EST)), FadeIn(g)], rt=.4)
-        t.at("A gust of wind", FadeIn(arrow2([-1.6, 1.4, 0], [-1.6, .2, 0], INNER, sw=13, tip=.38)), FadeIn(T("gust", -.6, .9, 42, INNER)), self.go(g, lambda a: self.drone((-3.4, -.8), 9 * np.sin(PI * a), 1.3)), rt=1.6)
-        t.at("The rate changes first", FadeIn(T("first: the rate", 3.6, .4, 46, INNER)))
-        t.at("long before the attitude", FadeIn(T("later: the attitude", 3.6, -.5, 46, OUTER)))
-        t.at("corrects it right there", FadeIn(T("caught at once", 3.6, -1.8, 48, GREEN)))
+    def p_rate_6(self, t):
+        m = abs(T_IN)
+        assert round(np.interp(5, FREQ, m), 2) == 1.08 and 40 < FREQ[np.where(m > 2 ** -.5)[0][-1]] < 42
+        P = Plot(self.FIG, (0, 2.3), (0, 1.3), "Frequency, rad/s", "Rate / commanded rate", [0, 1, 2], [0, .5, 1], logx=True)
+        led = self.ledger(self.TXT, callout("Follows the command", OKAY, 28, head="Low frequencies"), callout("Deviation 8 %", AMBER, 28, head="5 rad/s"), callout("Can't follow", ERR, 28, head="Above 40 rad/s"), gap=0.6)
+        k = np.where((FREQ >= 1) & (FREQ < 199))[0][::100]
+        self.show([P, P.line([1, 199], [1, 1], DIM, 2, dash=True), P.line(FREQ[k], m[k], CYAN, 5)])
+        t.at("At low frequencies the", led[0])
+        t.at("At five radians per", P.dots([5], [np.interp(5, FREQ, m)], AMBER, .13), led[1])
+        t.at("Above about forty", P.dots([41], [np.interp(41, FREQ, m)], ERR, .13), led[2])
 
-    def p_split_6(self, t):
-        self.show([FadeIn(T("3 · one after the other", 0, 2.2, 50, EST))], rt=.4)
-        g = self.nest((("attitude", OUTER), ("rate", INNER)), (-2.6, -.6), 6.4, 3.4)
-        g[1].set_z_index(5)
-        t.at("start with the inner loop", FadeIn(g[1]), FadeIn(T("first", 3.4, .7, 50, INNER)))
-        t.at("close the next one", FadeIn(g[0]), FadeIn(T("then", 3.4, -.3, 50, OUTER)))
-        t.at("change the motors", FadeIn(T("new motors?", 3.6, -1.5, 42)), FadeIn(T("only the inner one", 3.6, -2.1, 42, INNER)))
+    def p_rate_7(self, t):
+        self.steps(t, (("", callout("Rate loop alone, attitude loop switched off", CYAN, 28, head="First test")), ("a small step of", bullet("Small step of the rate command", size=28)), ("The response must agree", bullet("Compare sign, rise time and overshoot", size=28)), ("An error at this", callout("Outer loop can't correct an error at this level", ERR, 28))), gap=0.6)
 
-    def satplot(self, second):
-        g, P = self.graph((0, 120), (-75, 160), (150,), xname="time (s)", yname="to go (degrees)", o=(-5.4, -2.5), w=7.2, h=4.4)
-        g[1].set_color(GREEN)
-        g[-2].move_to([1.4, P(0, 0)[1] - .35, 0])
-        m = slice(0, 6001, 50)
-        return g, P, self.curve(P, TS[m], ONE[m], RED, 7), self.curve(P, TS[m], TWO[m], GREEN, 9)
+    def p_rate_8(self, t):
+        self.steps(t, (("", callout("As fast as actuators and delays permit", CYAN, 29)), ("Its integral term removes", callout("Integral term: no effect of constant torques", AMBER, 29)), ("Below its bandwidth", callout("Closed loop: almost an ideal actuator for the rate", OKAY, 29))), self.KEY, 0.7)
 
-    def p_split_7(self, t):
-        g, P, a, b = self.satplot(False)
-        self.show([FadeIn(T("4 · a speed limit", 4.4, 2.2, 42, EST))], rt=.4)
-        t.at("you can limit an order", FadeIn(self.block("never faster", (-2.6, .4), ORDER, 5.0, 1.6, 54)))
-        t.go("Do you remember")
-        self.show([FadeIn(T("4 · a speed limit", 4.4, 2.2, 42, EST)), FadeIn(g)], rt=.5)
-        t.at("sixty degrees past", Create(a, rate_func=linear), FadeIn(T("before: one rule", 4.65, -1.4, 36, RED)), rt=1.4)
+    # -- 3 attitude loop ------------------------------------------------------------------------------------------------------
+    def p_att_1(self, t):
+        n = [node(s, 3.2, 1.2, c, sub=u, at=(x, 1.0, 0), size=25) for s, u, c, x in (("Attitude control", "one gain", AMBER, -4.8), ("Closed rate loop", "almost 1", CYAN, -.2), ("Integrator", "attitude", OKAY, 4.4))]
+        self.show([n[1]])
+        t.at("the attitude is simply", link(n[1], n[2]), n[2])
+        t.at("An integrator needs only", link(n[0], n[1]), n[0])
+        t.at("The attitude loop therefore", callout("A single gain for each axis", AMBER, 28, head="Attitude loop")(11.8).move_to([0, -1.5, 0]))
 
-    def p_split_8(self, t):
-        g, P, a, b = self.satplot(True)
-        self.show([FadeIn(g), FadeIn(a)], rt=.4)
-        t.at("now it has two loops", FadeIn(T("two loops,", 4.5, 1.7, 42, GREEN)))
-        t.at("four degrees per second", FadeIn(T("limit 4°/s", 4.5, 1.1, 42, GREEN)))
-        t.at("slows down in time", Create(b, rate_func=linear), rt=1.6)
-        t.at("after one minute", FadeIn(T("1 min", 4.5, -.2, 52, GREEN)))
-        t.at("it took nearly two", FadeIn(T("before: nearly 2", 4.5, -1.6, 40, RED)))
+    def p_att_2(self, t):
+        assert round(100 * (5 / outer_gain(5) - 1)) == 8
+        self.steps(t, (("", callout("Crossover frequency equals the gain", CYAN, 28, head="Ideal rate loop")), ("Our design value is", callout("5 rad/s, one fifth of the inner crossover", AMBER, 28, head="Design value")), ("The real rate loop", callout("Changes the gain by 8 %, use it in the calculation", OKAY, 28, head="Real rate loop"))), gap=0.7)
 
-    def p_split_9(self, t):
-        self.show([], rt=.2)
-        t.at("a speed limit", FadeIn(self.block("speed limit", (-3.4, .8), GREEN, 4.6, 1.5, 54)))
-        t.at("it arrives earlier", FadeIn(arrow2([-1.0, .8, 0], [.8, .8, 0], WHITE, sw=11, tip=.36)), FadeIn(self.block("earlier", (3.2, .8), EST, 4.2, 1.5, 56)))
-        t.at("If you can stop", FadeIn(T("can stop = no way back", 0, -1.2, 54)))
+    def _step(self, P, r, c, sw=5):
+        o = run(outer_gain(r))
+        k = slice(0, 2000, 8)
+        return P.line(o[k, 0], o[k, 1], c, sw)
 
-    def p_split_10(self, t):
-        self.show([FadeIn(T("the order is a rate", 0, 2.1, 54, ORDER))], rt=.4)
-        self.rows(t, [("The gyro measures it", "measured directly", WHITE), ("caught early", "disturbances caught early", WHITE), ("one loop after the other", "one loop after the other", WHITE), ("a speed limit", "a speed limit", GREEN)], 0, .9, 1.0, 46)
+    def p_att_3(self, t):
+        o = run(outer_gain(5))
+        e = o[np.where(abs(o[:, 1] - 1) > .02)[0][-1], 0]
+        assert o[:, 1].max() < 1.001 and round(e, 2) == .85, e
+        P = Plot(self.FIG, (0, 2), (0, 1.6), "Time, s", "Attitude / reference", [0, .5, 1, 1.5, 2], [0, .5, 1, 1.5])
+        led = self.ledger(self.TXT, callout("5", CYAN, 28, head="Ratio of the crossovers"), callout("No overshoot", OKAY, 28, head="Response"), callout("0.85 s to 2 %", AMBER, 28, head="Settling time"), gap=0.6)
+        self.show([P, P.line([0, 2], [1, 1], DIM, 2, dash=True)])
+        t.at("With a ratio of", self._step(P, 5, CYAN), led[0])
+        t.at("without overshoot", led[1])
+        t.at("It is within two", led[2])
 
-    # ============================================================ 3 - inner
-    def p_inner_1(self, t):
-        g = self.loops()
-        self.show([FadeIn(g[0][1])], rt=.4)
-        t.at("gets an order", FadeIn(g[1][1]), FadeIn(g[2][0]))
-        t.at("measures the real rate", FadeIn(g[0][2]), FadeIn(g[1][2]), FadeIn(g[2][1]), FadeIn(g[3]))
-        t.at("a P I controller", FadeIn(T("P + I", -.4, 2.0, 50, INNER)))
+    def p_att_4(self, t):
+        v = [100 * run(outer_gain(r))[:, 1].max() - 100 for r in (2, 1)]
+        assert round(v[0], 1) == 6.5 and round(v[1]) == 45, v
+        P = Plot(self.FIG, (0, 2), (0, 1.6), "Time, s", "Attitude / reference", [0, .5, 1, 1.5, 2], [0, .5, 1, 1.5])
+        led = self.ledger(self.TXT, callout("Overshoot 6.5 %", AMBER, 28, head="Ratio 2"), callout("Overshoot 45 %", ERR, 28, head="Ratio 1"), callout("Worse response", CYAN, 28, head="Higher gain"), gap=0.6)
+        self.show([P, P.line([0, 2], [1, 1], DIM, 2, dash=True), self._step(P, 5, CYAN, 4)])
+        t.at("With a ratio of", self._step(P, 2, AMBER), led[0])
+        t.at("With equal crossover frequencies", self._step(P, 1, ERR), led[1])
+        t.at("The higher gain has", led[2])
 
-    def bodeplot(self, wi=40.0, name="loop gain"):
-        g, P = self.chart((-5.8, -2.0), 7.4, 3.8, (0, 3), (-1.5, 1.5), None, name, 34)
-        g.add(T("slow", -4.9, -2.45, 36, GREY_B), T("fast orders", .4, -2.45, 36, GREY_B), txt("1", 36, GREY_B).move_to(P(0, 0) + .35 * LEFT))
-        x = np.linspace(0, 3, 120)
-        L = wi / 10 ** x
-        return g, P, x, L
+    def p_att_5(self, t):
+        v = [cross(outer_gain(r) * T_IN / S)[1] for r in (5, 2, 1)]
+        assert [round(x) for x in v] == [82, 64, 26], v
+        tab = self._table(["Inner / outer crossover", "Phase margin, attitude loop"], [["5", "82°"], ["2", "64°"], ["1", "26°"]], align="lr", size=30, dy=1.0, width=12.4, colors={0: OKAY, 1: AMBER, 2: ERR}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("It is eighty-two degrees", tab.r[0])
+        t.at("sixty-four degrees for two", tab.r[1])
+        t.at("only twenty-six degrees for", tab.r[2])
+        t.at("Without separation", callout("Without separation: no ideal actuator", CYAN, 28)(12.4).move_to([0, -2.5, 0]))
 
-    def p_inner_2(self, t):
-        g, P, x, L = self.bodeplot()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("Draw the open loop", FadeIn(self.curve(P, x, np.clip(np.log10(L), -1.5, 1.5), INNER, 9)))
-        c = np.log10(40)
-        t.at("that's the crossover", FadeIn(Dot(P(c, 0), radius=.16, color=EST)), FadeIn(T("crossover", 4.3, .9, 50, EST)))
-        t.at("the speed of the loop", FadeIn(T("= its speed", 4.3, .1, 50, EST)))
+    def p_att_6(self, t):
+        self.steps(t, (("", label("How large must the ratio be?", CYAN, 28, weight="BOLD")), ("In an example of", callout("Ratio 10, vertical take-off aircraft", AMBER, 28, head="Åström and Murray")), ("Smaller ratios are possible", callout("Verification with the complete model", OKAY, 28, head="Smaller ratios"))), gap=0.7)
 
-    def closed(self, wi=40.0):
-        g, P = self.chart((-5.8, -1.7), 7.4, 3.6, (0, 3), (0, 1.15), None, "what comes out", 34)
-        g.add(T("slow", -4.9, -2.15, 36, GREY_B), T("fast orders", .4, -2.15, 36, GREY_B), txt("1", 36, GREY_B).move_to(P(0, 1) + .35 * LEFT))
-        x = np.linspace(0, 3, 120)
-        return g, P, x, wi / np.hypot(wi, 10 ** x)
+    def p_att_7(self, t):
+        a, b = run(outer_gain(5), ref=0.0, dist=.05, end=4.0), run(outer_gain(5), ref=0.0, dist=.05, end=4.0, ki=0.0)
+        x = abs(a[:, 1]) / DEG
+        assert round(x.max(), 1) == .8 and round(a[np.where(x > .1)[0][-1], 0], 1) == 1.3 and round(b[-1, 1] / DEG, 1) == 1.4
+        P = Plot(self.FIG, (0, 3), (0, 1.6), "Time, s", "Attitude error, °", [0, 1, 2, 3], [0, .5, 1, 1.5])
+        led = self.ledger(self.TXT, callout("0.05 N·m, constant", CYAN, 28, head="Disturbance torque"), callout("0.8°, then back to 0", OKAY, 28, head="With integral term"), callout("1.4° remain", ERR, 28, head="Without"), gap=0.6)
+        k = slice(0, 3000, 12)
+        self.show([P, led[0]])
+        t.at("The attitude deviates by", P.line(a[k, 0], x[k], OKAY, 5), led[1])
+        t.at("Without the integral term", P.line(b[k, 0], b[k, 1] / DEG, ERR, 5), led[2])
 
-    def p_inner_3(self, t):
-        g, P, x, y = self.closed()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("almost exactly one", FadeIn(self.curve(P, x[:50], y[:50], INNER, 10)), FadeIn(tex(r"\approx 1", size=100, color=GREEN).move_to([4.4, 1.3, 0])))
-        t.at("You order ten degrees", FadeIn(T("order: 10°/s", 4.3, -.2, 42, ORDER)))
-        t.at("you get ten degrees", FadeIn(T("get: 10°/s", 4.3, -.9, 42, GREEN)))
+    def p_att_8(self, t):
+        self.steps(t, (("", eq(r"\operatorname{sign}(\delta q_4)\,\delta\mathbf q_v", size=60, color=AMBER, cap="Attitude error in three dimensions")), ("The rate command is", callout("Proportional to this vector, opposite sign", CYAN, 28, head="Rate command")), ("Remember the factor", callout("If it is forgotten: attitude loop slower by a factor of 2", ERR, 28, head="Factor 1/2"))), gap=0.7)
 
-    def p_inner_4(self, t):
-        g, P, x, y = self.closed()
-        self.show([FadeIn(g), FadeIn(self.curve(P, x[:50], y[:50], INNER, 10))], rt=.4)
-        t.at("nearly nothing comes out", Create(self.curve(P, x[49:], y[49:], INNER, 10)), rt=1.2)
-        t.at("nobody follows", FadeIn(T("nobody follows", 4.4, .9, 42, RED)))
-        c = np.log10(40)
-        t.at("The limit between", FadeIn(DashedLine(P(c, 0), P(c, 1.1), color=EST, stroke_width=6)), FadeIn(T("crossover", 4.4, -.5, 44, EST)))
+    def p_att_9(self, t):
+        self.steps(t, (("", callout("Proportional gain, if the rate loop is much faster", CYAN, 29)), ("If the crossover frequencies", callout("Close crossover frequencies: oscillation", ERR, 29)), ("Select the separation", callout("Select the separation, verify with the real loop", OKAY, 29))), self.KEY, 0.7)
 
-    def p_inner_5(self, t):
-        self.show([FadeIn(self.person((-4.4, -.7), "#223a5e", True, 1.2))], rt=.4)
-        t.at("as your orders are slow", FadeIn(arrow2([-3.2, .1, 0], [-1.2, .1, 0], ORDER, sw=12, tip=.36)), FadeIn(T("slow orders", -2.2, .8, 38, ORDER)))
-        t.at("what do you notice", FadeIn(self.block("helm, waves, motors", (2.4, .1), INNER, 6.0, 1.7, 42)), FadeIn(T("what do you notice?", 1.6, -1.6, 50, EST)))
+    # -- 4 limits -------------------------------------------------------------------------------------------------------------
+    def p_limits_1(self, t):
+        self.steps(t, (("", callout("Internal signals have a physical meaning", CYAN, 28, head="Advantage of the cascade")), ("The rate command can", bullet("Limit the rate command directly", size=28)), ("for example to protect", bullet("Protect the structure, stay in the range of the gyro", size=28)), ("P X four limits", callout("Limits for the commanded velocity and rate", OKAY, 28, head="PX4"))), gap=0.6)
 
-    def p_inner_6(self, t):
-        self.show([FadeIn(self.block("outer", (-4.9, .8), OUTER, 2.4, 1.4, 46))], rt=.4)
-        t.at("You say a rate", FadeIn(arrow2([-3.6, .8, 0], [-2.2, .8, 0], ORDER, sw=10, tip=.32)), FadeIn(T("rate", -2.9, 1.35, 36, ORDER)))
-        t.at("there's a one", FadeIn(self.block("$1", (-.8, .8), GREEN, 2.4, 1.6, 90)), FadeIn(T("the inner loop", -.8, -.5, 38, INNER)))
-        t.at("A rate becomes an angle", FadeIn(arrow2([.5, .8, 0], [1.8, .8, 0], WHITE)), FadeIn(self.block(r"$1/s", (3.2, .8), WHITE, 2.4, 1.6, 84)), FadeIn(arrow2([4.5, .8, 0], [5.5, .8, 0], WHITE)), FadeIn(T("angle", 6.0, 1.4, 34)))
-        t.at("that's an integrator", FadeIn(T("an integrator", 3.2, -.5, 40)))
+    def p_limits_2(self, t):
+        top = 4 * LEVER * FREE
+        k = outer_gain(5)
+        a, b = run(k, ref=60 * DEG, limit=top), run(k, ref=60 * DEG, limit=top, top=220 * DEG)
+        T = [abs(o[:, 4]).max() for o in (a, b)]
+        E = [o[np.where(abs(o[:, 1] / DEG - 60) > 1.2)[0][-1], 0] for o in (a, b)]
+        assert round(60 * k) == 277 and [round(x, 1) for x in (*T, top)] == [2.1, 1.7, 2.2] and max(E) - min(E) < .02 and .2 < 1 - T[1] / top < .23, (T, E, top)
+        tab = self._table(["Step of 60°", "Rate command", "Torque command"], [["Without a limit", "277 °/s", "2.1 N·m"], ["With a limit", "220 °/s", "1.7 N·m"], ["Available", "", "2.2 N·m"]], align="lrr", size=30, dy=1.0, width=12.4, colors={0: ERR, 1: OKAY, 2: DIM}, at=(-6.2, 2.2))
+        self.show([tab.head, tab.r[2]])
+        t.at("Without a limit", tab.r[0])
+        t.at("With a limit of", tab.r[1])
+        t.at("the turn takes nearly", callout("Time to 2 %: 0.85 s and 0.87 s", CYAN, 28)(12.4).move_to([0, -2.5, 0]))
+        assert [round(x, 2) for x in E] == [.85, .87], E
 
-    def p_inner_7(self, t):
-        self.show([], rt=.2)
-        t.at("A single gain", FadeIn(tex(r"\text{rate} = k \cdot \text{error}", size=110, color=OUTER).move_to([0, 1.3, 0])))
-        t.at("k degrees per second", FadeIn(T("1° wrong: order k degrees per second", 0, .1, 46)))
-        t.at("Its crossover is simply k", FadeIn(tex(r"\text{crossover} = k", size=100, color=EST).move_to([0, -1.5, 0])))
+    def p_limits_3(self, t):
+        self.steps(t, (("", label("Windup", ERR, 28, weight="BOLD")), ("If the actuator is", bullet("Saturated actuator or blocked vehicle: error remains", size=28)), ("the integral term continues", bullet("Integral term continues to increase", size=28)), ("When the vehicle is", callout("Stored value must be reduced first: overshoot", ERR, 28, head="Free again"))), gap=0.65)
 
-    def p_inner_8(self, t):
-        self.show([], rt=.2)
-        t.at("forty radians per second", FadeIn(self.block("inner: 40 rad/s", (-3.4, 1.6), INNER, 5.6, 1.2, 46)))
-        t.at("k is four", FadeIn(self.block("k = 4", (3.4, 1.6), OUTER, 4.0, 1.2, 50)))
-        t.at("would be at four", FadeIn(T("with a real 1:", -2.6, -.2, 46)), FadeIn(T("4", 2.4, -.2, 60, GREEN)))
-        t.at("three point nine eight", FadeIn(T("with the inner loop:", -2.6, -1.5, 46)), FadeIn(T("3.98", 2.4, -1.5, 60, GREEN)))
+    def p_limits_4(self, t):
+        a, b = run(outer_gain(5), ref=3 * DEG, end=4.0, hold=2.0), run(outer_gain(5), ref=3 * DEG, end=2.0)
+        assert round(a[:, 1].max() / DEG) == 10 and b[:, 1].max() / DEG < 3.01
+        P = Plot(self.FIG, (0, 4), (0, 12), "Time, s", "Roll angle, °", [0, 1, 2, 3, 4], [0, 3, 6, 9, 12])
+        led = self.ledger(self.TXT, callout("Error of 3° for 2 s", CYAN, 28, head="On the ground"), callout("10° instead of 3°", ERR, 28, head="Take-off"), callout("No overshoot", OKAY, 28, head="Empty integrator"), gap=0.6)
+        k = slice(0, 4000, 14)
+        self.show([P, P.line([0, 4], [3, 3], DIM, 2, dash=True)])
+        t.at("The drone stands on", P.line([0, 2], [0, 0], CYAN, 6), led[0])
+        t.at("After take-off", P.line(a[2000::12, 0], a[2000::12, 1] / DEG, ERR, 5), led[1])
+        t.at("A start with an", P.line(b[k, 0] + 2, b[k, 1] / DEG, OKAY, 4), led[2])
 
-    def p_inner_9(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("a closed loop is almost a one", "inside its speed: a closed loop is almost 1", INNER), ("the inner loop disappears", "the inner loop disappears", GREEN), ("only an integrator is left", tex(r"\text{outer loop: } k \cdot \tfrac1s", size=90, color=OUTER), OUTER)], 0, 1.2, 1.5, 48)
+    def p_limits_5(self, t):
+        self.steps(t, (("", label("Measures against windup", CYAN, 28, weight="BOLD")), ("The integrator is stopped", bullet("Stop during saturation in the same direction", size=28)), ("Its value is limited", bullet("Limit the value of the integrator", size=28)), ("And it is held", callout("On the ground, before separation from the launcher", OKAY, 28, head="Held at zero"))), gap=0.65)
 
-    # ============================================================ 4 - apart
-    def p_apart_1(self, t):
-        self.show([FadeIn(self.person((-4.0, -.7), "#223a5e", True, 1.3)), FadeIn(T("“slow orders”", 2.4, 1.2, 60, GREEN))], rt=.4)
-        t.at("gets impatient", FadeIn(T("and when they're fast?", 2.4, -.6, 50, RED)))
+    def p_limits_6(self, t):
+        self.steps(t, (("", callout("Rate doesn't follow its command", ERR, 28, head="Inner loop saturated")), ("the design of the", callout("Design not valid", ERR, 28, head="Attitude loop")), ("The limits of the", callout("Limit the commands, keep a reserve in the inner loop", OKAY, 28))), gap=0.7)
 
-    def p_apart_2(self, t):
-        s = self.ship((3.4, -.5), 90, 1.1)
-        self.show([FadeIn(self.person((-5.0, -.8), "#223a5e", True, 1.1)), FadeIn(s)], rt=.2)
-        sh = lambda a, b: self.go(s, lambda u: self.ship((3.4, -.5), a + (b - a) * smooth(u), 1.1))  # noqa: E731
-        t.at("The captain shouts, left", FadeIn(T("left!", -2.6, 1.6, 52, ORDER)), rt=.4)
-        t.at("The ship starts", sh(90, 98), rt=.5)
-        t.at("more left", FadeIn(T("more left!", -1.9, .6, 56, ORDER)), rt=.5)
-        t.at("turns quickly", sh(98, 150), rt=1.2)
-        t.at("Right, right", FadeIn(T("right, right!", -1.8, -.5, 60, RED)))
-        t.at("from one side to the other", sh(150, 40), rt=1.4)
+    def p_limits_7(self, t):
+        self.steps(t, (("", callout("Limit rate and torque where they occur", CYAN, 29)), ("Every integrator needs", callout("Integrator: protection and defined initial state", AMBER, 29)), ("Limit the outer command", callout("Normal operation without saturation of the inner loop", OKAY, 29))), self.KEY, 0.7)
 
-    def p_apart_3(self, t):
-        self.show([FadeIn(self.ship((0, -1.9), 40, .8))], rt=.3)
-        t.at("Every order was carried out", FadeIn(self.card(["at the wheel:", "no mistake"], (-3.3, .9, 0), 5.4, 50, GREEN)))
-        t.at("changed faster than the ship", FadeIn(self.card(["orders faster", "than the ship"], (3.3, .9, 0), 5.4, 50, RED)))
-
-    COLS = {10: GREEN, 2: EST, 1: IN_, .5: RED}
-    NAMES = {10: "10 × faster", 2: "2 × faster", 1: "same speed", .5: "half as fast"}
-
-    def stepplot(self, T_=4.0):
-        g, P = self.graph((0, T_), (0, 1.45), (), xname="time (s)", yname="angle", o=(-5.6, -2.3), w=7.0, h=4.3)
-        g.add(DashedLine(P(0, 1), P(T_, 1), color=GREY_B, stroke_width=5))
-        m = TC <= T_
-        c = {n: self.curve(P, TC[m][::20], y[m][::20], self.COLS[n], 9) for n, y in ST.items()}
-        return g, P, c
-
-    def lab(self, n, j):
-        return T(self.NAMES[n], 4.4, 1.6 - .9 * j, 44, self.COLS[n])
-
-    def p_apart_4(self, t):
-        g, P, c = self.stepplot()
-        self.show([FadeIn(g), FadeIn(T("k = 4", 4.4, 2.35, 38, OUTER))], rt=.4)
-        t.at("ten times faster", FadeIn(self.lab(10, 0)))
-        t.at("goes to its target", Create(c[10], rate_func=linear), rt=1.5)
-
-    def p_apart_5(self, t):
-        g, P, c = self.stepplot()
-        self.show([FadeIn(g), FadeIn(c[10]), FadeIn(self.lab(10, 0))], rt=.4)
-        t.at("only two times faster", FadeIn(self.lab(2, 1)), Create(c[2], rate_func=linear), rt=1.4)
-        t.at("both have the same speed", FadeIn(self.lab(1, 2)), Create(c[1], rate_func=linear), rt=1.6)
-
-    def p_apart_6(self, t):
-        g, P, c = self.stepplot(6.0 - .001)
-        self.show([FadeIn(g), FadeIn(c[10]), FadeIn(c[1]), FadeIn(self.lab(10, 0)), FadeIn(self.lab(1, 1))], rt=.4)
-        t.at("they fight", FadeIn(self.lab(.5, 2)))
-        t.at("The angle swings", Create(c[.5], rate_func=linear), rt=2.2)
-        t.at("didn't touch the outer loop", FadeIn(T("k is still 4", 4.4, -1.5, 44, OUTER)))
-
-    def p_apart_7(self, t):
-        self.show([FadeIn(self.bar(-2.4, -1.9, .4, OUTER, "outer", None, 1.6, 44)), FadeIn(self.bar(2.4, -1.9, 3.6, INNER, "inner", None, 1.6, 44))], rt=.4)
-        t.at("how far apart", FadeIn(DoubleArrow([0, -1.45, 0], [0, 1.65, 0], color=EST, stroke_width=9, buff=0)), FadeIn(T("× ?", .8, .2, 64, EST)))
-
-    def p_apart_8(self, t):
-        self.show([], rt=.2)
-        t.at("For the position", FadeIn(self.block("position: 1 rad/s", (-3.4, 1.4), OUTER, 5.6, 1.3, 46)))
-        t.at("they take ten", FadeIn(self.block("roll: 10 rad/s", (3.4, 1.4), INNER, 5.2, 1.3, 46)))
-        t.at("A factor of ten", FadeIn(T("factor 10", 0, -.3, 70, EST)))
-        t.at("you have to check it", FadeIn(T("an assumption: check it at the end", 0, -1.8, 46, RED)))
-
-    def p_apart_9(self, t):
-        self.show([], rt=.2)
-        t.at("you lose damping", FadeIn(T("smaller factor: less damping", 0, 1.7, 52, RED)))
-        t.at("your derivation", FadeIn(self.card(["derivation D8", "how much damping is left?"], (0, -.6, 0), 8.0, 52, EST)))
-
-    def p_apart_10(self, t):
-        g, P = self.graph((0, 6), (0, 1.15), (), xname="time", yname="speed of a propeller", o=(-5.6, -2.0), w=6.6, h=3.7)
-        x = np.linspace(0, 6, 200)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("Because of the motors", FadeIn(VMobject(color=ORDER, stroke_width=7).set_points_as_corners([P(0, 0), P(1, 0), P(1, 1), P(6, 1)])), FadeIn(T("order", 3.6, 1.6, 44, ORDER)))
-        t.at("needs some time", FadeIn(self.curve(P, x, np.where(x < 1, 0, 1 - np.exp(-(x - 1) / .9)), WHITE, 9)), FadeIn(T("motor", 3.6, .8, 44)))
-        t.at("costs phase", FadeIn(T("lag costs phase", 4.0, -.4, 44, RED)))
-        t.at("sets the limit", FadeIn(T("limit of the", 4.0, -1.4, 42, INNER)), FadeIn(T("inner loop", 4.0, -2.0, 42, INNER)))
-
-    def p_apart_11(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("First the rate loop", "1 · the rate loop, with margin", INNER), ("what the closed loop really does", "2 · look at the closed loop", WHITE), ("you choose k", "3 · k, well below", OUTER), ("test the two together", "4 · test both together", GREEN)], 0, 1.5, 1.15, 50)
-
-    def p_apart_12(self, t):
-        g, a = self.steps_((("motor", GREY_A), ("rate", INNER), ("attitude", "#8fb8ff"), ("position", OUTER)), .6, 2.5, 42)
-        self.show([FadeIn(g[0]), FadeIn(T("fast", -4.9, -.7, 42)), FadeIn(T("slow", 4.9, -.7, 42))], rt=.4)
-        t.at("the rate loop can be", FadeIn(a[0]), FadeIn(g[1]))
-        t.at("the attitude loop can be", FadeIn(a[1]), FadeIn(g[2]))
-        t.at("you get to the window", FadeIn(a[2]), FadeIn(g[3]))
-
-    def p_apart_13(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("clearly slower", "outer loop: clearly slower", OUTER), ("A factor of ten", "a factor of 10 is comfortable", GREEN), ("start to swing", "too close: they swing", RED)], 0, 1.2, 1.4, 54)
-
-    # ============================================================ 5 - props
-    def p_props_1(self, t):
-        self.show([], rt=.2)
-        t.at("ends with a torque", FadeIn(self.block("thrust + torque", (-3.7, .8), INNER, 5.2, 1.4, 48)))
-        t.at("push this hard", FadeIn(T("“push this hard”", 3.4, .8, 50, ORDER)))
-        t.at("from above", FadeIn(self.quad((0, -1.7), .5)))
-
-    def p_props_2(self, t):
-        self.show([FadeIn(self.quad((-2.9, -.35), 1.0))], rt=.4)
-        t.at("The front is at the top", FadeIn(T("front", -2.9, 2.25, 40, EST)))
-        t.at("two motors in front", FadeIn(T("2 in front, 2 at the back", 3.2, .8, 44)))
-        t.at("two on the left", FadeIn(T("2 left, 2 right", 3.2, -.3, 44)))
-
-    def p_props_3(self, t):
-        g = self.drone((-3.0, -1.2), 0, 1.4, (.9, .9))
-        self.show([FadeIn(g)], rt=.4)
-        t.at("the total thrust", FadeIn(T("total thrust = sum", 3.4, 1.2, 46, ORDER)))
-        t.at("however the drone leans", self.go(g, lambda a: self.drone((-3.0, -1.2), 28 * np.sin(2 * PI * a), 1.4, (.9, .9))), FadeIn(T("always the same axis", 3.4, 0, 44)), FadeIn(T("of the body", 3.4, -.6, 44)), rt=2.6)
-
-    def p_props_4(self, t):
-        g = self.drone((-3.2, -1.0), 0, 1.4, (.9, .9))
-        self.show([FadeIn(g)], rt=.4)
-        t.at("like a child on a seesaw", FadeIn(T("a lever", 3.2, 1.9, 46)))
-        t.at("push harder than the two", self.go(g, lambda a: self.drone((-3.2, -1.0), 0, 1.4, (.9 + .6 * a, .9 - .6 * a))), rt=.8)
-        t.at("tips over", self.go(g, lambda a: self.drone((-3.2, -1.0), 22 * smooth(a), 1.4, (1.5, .3))), rt=1.4)
-        t.at("That's roll", FadeIn(T("left and right: roll", 3.4, .6, 46, ORDER)))
-        t.at("it's pitch", FadeIn(T("front and back: pitch", 3.4, -.5, 46, ORDER)))
-
-    def p_props_5(self, t):
-        g = self.quad((-3.4, -.35), .95)
-        o = np.array([-3.4, -.35, 0])
-        self.show([FadeIn(g)], rt=.4)
-        t.at("the arm, cross the force", FadeIn(tex(r"\boldsymbol\tau_i = \mathbf r_i \times \mathbf F_i", size=110, color=ORDER).move_to([3.2, 1.2, 0])))
-        t.at("from the middle to the motor", FadeIn(arrow2(o, o + [1.35, 1.35, 0], EST, sw=11, tip=.34)), FadeIn(tex(r"\mathbf r_i", size=70, color=EST).move_to(o + [.25, .95, 0])))
-        t.at("In the notebook", FadeIn(T("for all four: your notebook", 3.2, -.7, 40, GREY_A)))
-
-    def p_props_6(self, t):
-        g = self.quad((-2.9, -.35), .95)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("turn on the spot", self.go(g, lambda a: self.quad((-2.9, -.35), .95, turn=.9 * smooth(a))), rt=1.8)
-        t.at("Where should this torque", FadeIn(T("where does this", 3.4, .7, 48, EST)), FadeIn(T("torque come from?", 3.4, 0, 48, EST)))
-
-    def p_props_7(self, t):
-        o = np.array([-3.4, -.3, 0])
-        bl = lambda a: VGroup(Line(o + 1.9 * np.array([np.cos(a), np.sin(a), 0]), o - 1.9 * np.array([np.cos(a), np.sin(a), 0]), color=GREY_A, stroke_width=22), Dot(o, radius=.2))  # noqa: E731
-        g = bl(0)
-        self.show([FadeIn(Circle(2.1, color=GREY_D, stroke_width=4).move_to(o)), FadeIn(g)], rt=.1)
-        t.at("It comes from the air", self.go(g, lambda a: bl(5 * a)), FadeIn(T("the air", 3.4, 1.8, 50, INNER)), rt=2.0)
-        t.at("That's drag", FadeIn(T("drag", 3.4, .9, 56, RED)))
-        t.at("More speed gives more thrust", FadeIn(T("thrust grows with speed²", 3.3, -.4, 38, ORDER)))
-        t.at("it gives more drag", FadeIn(T("drag grows with speed²", 3.3, -1.2, 38, RED)))
-
-    def p_props_8(self, t):
-        self.show([FadeIn(self.quad((-3.2, -.35), .95, spin=True))], rt=.4)
-        t.at("twists the drone", FadeIn(T("each one twists", 3.4, 1.7, 48)))
-        t.at("proportional to its thrust", FadeIn(tex(r"\lvert\tau_z\rvert = k_{\text{yaw}}\,T", size=100, color=ORDER).move_to([3.4, .3, 0])))
-        t.at("The direction depends", FadeIn(T("direction: the spin", 3.4, -1.3, 44, EST)))
-
-    def p_props_9(self, t):
-        g = self.quad((-3.2, -.35), .95, spin=True)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("two of them spin one way", FadeIn(T("2 one way", 3.4, 1.7, 48, SPIN1)))
-        t.at("two spin the other way", FadeIn(T("2 the other way", 3.4, .9, 48, SPIN2)))
-        t.at("the twists cancel", FadeIn(T("equal push: no turn", 3.4, -.4, 48, GREEN)))
-        t.at("like a carousel", FadeIn(T("all the same: carousel", 3.4, -1.6, 42, RED)))
-
-    def p_props_10(self, t):
-        g = self.quad((-3.2, -.35), .95, spin=True, push=True, f=(.4, .4, .4, .4))
-        self.show([FadeIn(g)], rt=.4)
-        t.at("one pair a bit faster", FadeIn(T("one pair up", 3.4, 1.7, 46)), FadeIn(T("the other down", 3.4, 1.1, 46)))
-        t.at("The total thrust stays", FadeIn(T("same thrust, no tipping", 3.5, -.1, 40, GREEN)))
-        t.at("Which pair is it", FadeIn(T("which pair?", 3.4, -1.5, 58, EST)))
-
-    def p_props_11(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("Differences between left", "left and right: roll", ORDER), ("Differences between front", "front and back: pitch", ORDER), ("the two directions of spin", "the two spins: yaw", EST)], 0, 1.2, 1.4, 58)
-
-    # ============================================================ 6 - mixer
-    def four(self, x, names, color, size=48):
-        return VGroup(*[self.block(n, (x, 1.75 - 1.2 * j), color, 2.7, .95, size) for j, n in enumerate(names)])
-
-    WANT = ("thrust", "roll", "pitch", "yaw")
+    # -- 5 mixer --------------------------------------------------------------------------------------------------------------
+    def _drone(self, o=(-3.4, -.35), s=1.35):
+        o = np.array([*o, 0.0])
+        g, r = VGroup(), []
+        for x, y in ((1, 1), (-1, -1), (-1, 1), (1, -1)):
+            p = o + np.array([x * s, y * s, 0])
+            g.add(Line(o, p, color=DIM, stroke_width=5))
+            r.append(p)
+        g.add(*[Circle(radius=.62, color=CYAN, stroke_width=3).move_to(p) for p in r], Dot(o, .14, color=AMBER))
+        return g, r, o
 
     def p_mixer_1(self, t):
-        a, b = self.four(-4.4, [f"motor {j}" for j in (1, 2, 3, 4)], ORDER, 40), self.four(4.4, self.WANT, INNER, 40)
-        self.show([], rt=.2)
-        t.at("We have four motors", FadeIn(a), FadeIn(T("we choose", -1.4, .0, 40, ORDER)))
-        t.at("what we want", FadeIn(b), FadeIn(T("we want", 1.6, .0, 40, INNER)))
+        a = node("Mixer", 2.6, 2.6, AMBER, at=(0, 0, 0), size=29)
+        L = VGroup(*[label(s, CYAN, 26) for s in ("total thrust", "roll torque", "pitch torque", "yaw torque")]).arrange(DOWN, buff=.38, aligned_edge=RIGHT).move_to([-4.4, 0, 0])
+        R = VGroup(*[label(f"motor {k}", OKAY, 26) for k in (1, 2, 3, 4)]).arrange(DOWN, buff=.38, aligned_edge=LEFT).move_to([4.4, 0, 0])
+        go = lambda x0, x1, g, c: VGroup(*[arrow2(np.array([x0, m.get_center()[1], 0]), np.array([x1, m.get_center()[1], 0]), c, 3) for m in g])  # noqa: E731
+        self.show([])
+        t.at("A quadrotor has four", R)
+        t.at("These are the total", L)
+        t.at("The software that converts", go(-3.1, -1.45, L, CYAN), a, go(1.45, 3.4, R, OKAY))
 
     def p_mixer_2(self, t):
-        a, b = self.four(-5.0, [f"motor {j}" for j in (1, 2, 3, 4)], ORDER, 40), self.four(5.0, self.WANT, INNER, 40)
-        ln = VGroup(*[Line(p.get_right() + .08 * RIGHT, q.get_left() + .08 * LEFT, color=GREY_B, stroke_width=4) for p in a for q in b])
-        self.show([FadeIn(a), FadeIn(b)], rt=.4)
-        t.at("a simple sum", FadeIn(ln))
-        t.at("a matrix, four by four", FadeIn(self.block("4 × 4", (0, .5), EST, 3.0, 1.5, 60)))
-        t.at("called the mixer", FadeIn(T("the mixer", 0, -2.4, 46, EST)))
+        o = np.array([-3.5, -.9, 0])
+        bar = Line(o + LEFT * 2.2, o + RIGHT * 2.2, color=DIM, stroke_width=6)
+        up = lambda x, h, c: arrow2(o + RIGHT * x + UP * .08, o + RIGHT * x + UP * h, c, 5)                                       # noqa: E731
+        led = self.ledger(self.TXT, callout("Perpendicular to the rotor plane", CYAN, 28, head="Force"), callout("Position × force", AMBER, 28, head="Torque"), callout("More force on one side", OKAY, 28, head="Roll and pitch"), gap=0.5)
+        self.show([bar, Dot(o, .13, color=AMBER), label("centre of mass", AMBER, 23).move_to(o + DOWN * .45), up(-2.2, 1.5, CYAN), led[0]])
+        t.at("The rotor has a", DoubleArrow(o + DOWN * 1.0 + LEFT * 2.25, o + DOWN * 1.0 + RIGHT * .05, color=AMBER, stroke_width=3, buff=0, tip_length=.18), label("lever arm", AMBER, 24).move_to(o + DOWN * 1.35 + LEFT * 1.1), led[1])
+        t.at("More force on one", up(2.2, .85, CYAN), led[2])
 
     def p_mixer_3(self, t):
-        o = np.array([-3.4, .5, 0])
-        g = VGroup(Line(o + [-1.6, 0, 0], o + [1.6, 0, 0], color=GREY_B, stroke_width=24), Line(o + [0, 0, 0], o + [0, -1.1, 0], color=GREY_B, stroke_width=24), Circle(.45, color=RED, fill_color=RED, fill_opacity=1).move_to(o + [-1.6, .45, 0]), Circle(.45, color=INNER, fill_color=INNER, fill_opacity=1).move_to(o + [1.6, .45, 0]), Line(o + [0, -1.2, 0], o + [0, -2.7, 0], color="#9fd3ff", stroke_width=14))
-        g.audit_ok = True
-        self.show([FadeIn(g)], rt=.4)
-        t.at("one handle for hot", FadeIn(T("hot", -5.0, 2.0, 42, RED)))
-        t.at("one for cold", FadeIn(T("cold", -1.8, 2.0, 42, INNER)))
-        t.at("You want warm", FadeIn(T("warm, and a lot", 3.0, 1.0, 50)))
-        t.at("translate your wish", FadeIn(T("wish into handles", 3.0, -.4, 50, EST)))
+        g, r, o = self._drone()
+        led = self.ledger(self.TXT, callout("Opposite to the rotation of the rotor", CYAN, 28, head="Reaction torque"), callout("Two pairs cancel", OKAY, 28, head="Hover"), callout("Difference of the pairs", AMBER, 28, head="Yaw torque"), gap=0.5)
+
+        def turn(p, s, c):
+            a = np.radians(np.linspace(100, 380, 60)[::s])
+            q = np.array([p + .82 * np.array([np.cos(v), np.sin(v), 0]) for v in a])
+            return VGroup(VMobject(color=c, stroke_width=4).set_points_as_corners(q[:-3]), arrow2(q[-8], q[-1], c, 4))
+        self.show([g])
+        t.at("The air resists", led[0])
+        t.at("Two rotors turn clockwise", *[turn(p, 1, OKAY) for p in r[:2]], *[turn(p, -1, AMBER) for p in r[2:]], led[1])
+        t.at("A difference between the", led[2])
 
     def p_mixer_4(self, t):
-        a, b = self.block("motors", (-4.6, .4), ORDER, 3.2, 1.6, 50), self.block("wishes", (4.6, .4), INNER, 3.2, 1.6, 50)
-        self.show([FadeIn(a), FadeIn(b)], rt=.4)
-        t.at("goes from the motors", FadeIn(arrow2([-2.8, .8, 0], [2.8, .8, 0], WHITE, sw=11, tip=.36)), FadeIn(T("mixer", 0, 1.35, 46)))
-        t.at("the other direction", FadeIn(arrow2([2.8, 0, 0], [-2.8, 0, 0], GREEN, sw=11, tip=.36)))
-        t.at("we need the inverse", FadeIn(T("its inverse", 0, -.6, 50, GREEN)))
+        assert round(LEVER, 3) == .156
+        self.steps(t, (("", callout("Increase with the square of the rotor speed", CYAN, 28, head="Force and reaction torque")), ("Their ratio is therefore", callout("Constant ratio, unit metre", AMBER, 28, head="Yaw coefficient")), ("For our drone it", bullet("Yaw coefficient: 0.015 m", size=28)), ("and the lever arm", bullet("Lever arm for roll and pitch: 0.156 m", size=28))), gap=0.6)
 
     def p_mixer_5(self, t):
-        self.show([FadeIn(tex(r"M^{-1}", size=190, color=GREEN).move_to([-3.4, .3, 0]))], rt=.4)
-        t.at("there is an inverse", FadeIn(T("always there?", 3.0, 1.0, 58, EST)))
-        t.at("What would have to go wrong", FadeIn(T("what could go wrong?", 3.0, -.5, 48, RED)))
+        self.steps(t, (("", eq(r"\begin{bmatrix} T\\ \boldsymbol\tau\end{bmatrix} = \mathbf M \begin{bmatrix} T_1\\ T_2\\ T_3\\ T_4\end{bmatrix}", size=48, color=CYAN, cap="Mixer matrix M, 4 × 4")), ("Its inverse gives the", callout("Forces for any command", OKAY, 28, head="Inverse")), ("You derive both from", callout("Both matrices with signs: your own work", AMBER, 28))), gap=0.5)
 
     def p_mixer_6(self, t):
-        self.show([], rt=.2)
-        t.at("If k yaw were zero", FadeIn(tex(r"k_{\text{yaw}} = 0", size=84, color=RED).move_to([-3.6, 1.4, 0])), FadeIn(T("no way to turn", -3.6, .4, 44, RED)))
-        g = VGroup(Line([1.2, 1.2, 0], [6.0, 1.2, 0], color=GREY_B, stroke_width=12), *[Circle(.5, color=GREY_A, stroke_width=5, fill_color="#10141b", fill_opacity=1).move_to([x, 1.2, 0]) for x in (1.5, 2.9, 4.3, 5.7)])
-        g.audit_ok = True
-        t.at("sat on one line", FadeIn(g), FadeIn(T("tips one way only", 3.6, .2, 44, RED)))
-        t.at("With an X", FadeIn(self.quad((-1.6, -1.65), .45)), FadeIn(T("all four possible", 2.4, -1.65, 50, GREEN)))
+        self.steps(t, (("", callout("Signs, numbers of the motors", ERR, 28, head="Common errors")), ("Equal forces must give", bullet("Equal forces: no torque", size=28)), ("Each torque command alone", bullet("Torque command alone: total thrust unchanged", size=28)), ("And the matrix multiplied", bullet("Matrix times inverse: identity matrix", size=28))), gap=0.6)
 
     def p_mixer_7(self, t):
-        h, x = 1.7, (-5.0, -3.6, -2.2, -.8)
-        f = lambda r: VGroup(*[Rectangle(width=1.0, height=h + q * r, stroke_width=0, fill_color=ORDER, fill_opacity=.9).move_to([x[j], -1.8, 0], aligned_edge=DOWN) for j, q in enumerate((1, 1, -1, -1))])  # noqa: E731
-        g = f(0)
-        self.show([FadeIn(g), FadeIn(T("the motors", -2.9, -2.3, 40))], rt=.4)
-        t.at("If you ask for more roll", self.go(g, lambda a: f(.7 * smooth(a))), FadeIn(T("more roll", 3.4, 1.4, 50, ORDER)), rt=1.4)
-        t.at("The total thrust stays", FadeIn(T("same thrust", 3.4, .1, 46, GREEN)))
-        t.at("so do pitch and yaw", FadeIn(T("same pitch and yaw", 3.4, -.8, 46, GREEN)))
+        M, _ = forces([1, 0, 0, 0])
+        a, b = 4 * LEVER * FREE, 4 * DRAG * FREE
+        assert round(HOVER, 1) == 3.7 and round(a, 1) == 2.2 and round(b, 2) == .21 and round(a / b) == 10 and np.allclose(abs(M[1]), LEVER)
+        tab = self._table(["Hover, constant total thrust", "Largest torque"], [["Roll", "2.2 N·m"], ["Pitch", "2.2 N·m"], ["Yaw", "0.21 N·m"]], align="lr", size=30, dy=1.0, width=12.4, colors={0: CYAN, 1: CYAN, 2: ERR}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("the largest roll torque", tab.r[0], tab.r[1])
+        t.at("and the largest yaw", tab.r[2])
+        t.at("Yaw is weaker by", callout("Yaw is weaker by a factor of 10", AMBER, 28)(12.4).move_to([0, -2.5, 0]))
 
     def p_mixer_8(self, t):
-        self.show([], rt=.2)
-        t.at("your derivation", FadeIn(self.card(["derivation D7", "the X, and its inverse"], (-2.6, .9, 0), 6.6, 48, EST)))
-        o = np.array([4.2, .1, 0])
-        t.at("points down", FadeIn(arrow2(o, o + [0, -2.0, 0], WHITE, sw=11, tip=.34)), FadeIn(T("z", 4.75, -1.6, 54)))
-        t.at("the thrust points up", FadeIn(arrow2(o, o + [0, 1.8, 0], ORDER, sw=11, tip=.34)), FadeIn(T("thrust", 5.4, 1.5, 44, ORDER)))
-        t.at("most mistakes", FadeIn(T("check the signs!", -2.6, -1.5, 52, RED)))
+        self.steps(t, (("", callout("Four forces: total thrust and three torques", CYAN, 29)), ("Roll and pitch use", callout("Lever arm for roll and pitch, reaction torque for yaw", AMBER, 29)), ("The relation is linear", callout("Linear, invertible, simple checks for the signs", OKAY, 29))), self.KEY, 0.7)
 
-    def p_mixer_9(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("The mixer is one matrix", "one matrix: the mixer", EST), ("translates four motors", "motors to thrust and torques", WHITE), ("Its inverse translates", "inverse: wishes to motors", GREEN)], 0, 1.2, 1.4, 54)
+    # -- 6 wheels -------------------------------------------------------------------------------------------------------------
+    def p_wheels_1(self, t):
+        self.steps(t, (("", callout("Torque and momentum along the spin axis", CYAN, 28, head="Reaction wheel")), ("The unit vectors of", eq(r"\mathbf W = [\,\mathbf w_1\ \mathbf w_2\ \cdots\ \mathbf w_n\,]", size=52, color=AMBER, cap="Distribution matrix: spin axes as columns")), ("This matrix multiplied by", eq(r"\boldsymbol\tau_{\mathrm{body}} = \mathbf W\,\boldsymbol\tau_{\mathrm{wheels}}", size=52, color=OKAY, cap="Torque on the body"))), gap=0.6)
 
-    # ============================================================ 7 - weak
-    def p_weak_1(self, t):
-        self.show([FadeIn(self.got((1, 1, 1, 1), -5.2, 1.4))], rt=.4)
-        t.at("aren't equally easy", FadeIn(T("equally easy?", 3.4, -.2, 46, RED)))
+    def p_wheels_2(self, t):
+        self.steps(t, (("", callout("Matrix can be inverted, one solution", CYAN, 28, head="Three wheels")), ("Many satellites carry a", callout("Mission continues after a failure", OKAY, 28, head="Fourth wheel")), ("With four wheels", callout("Infinitely many combinations, software must select", AMBER, 28, head="Solution with four wheels"))), gap=0.7)
 
-    def plusdrone(self, k=1.0, o=(-3.0, -.2)):
-        """The drone of the paper: a plus. One metre is 7 units."""
-        o = pic(o)
-        L = .315 * 7 * k
-        g = VGroup(Line(o + L * LEFT, o + L * RIGHT, color=GREY_B, stroke_width=12), Line(o + L * UP, o + L * DOWN, color=GREY_B, stroke_width=12), Circle(.3, stroke_width=0, fill_color=GREY_B, fill_opacity=1).move_to(o),
-                   *[Circle(.55, color=GREY_A, stroke_width=5, fill_color="#10141b", fill_opacity=.8).move_to(o + L * u) for u in (UP, DOWN, LEFT, RIGHT)])
-        g.audit_ok = True
-        return g, o, L
+    def p_wheels_3(self, t):
+        W = wheels()
+        P = np.linalg.pinv(W)
+        v = [20 / abs(P[:, k]).max() for k in range(3)]
+        assert [round(x) for x in v] == [33, 46, 33] and all(abs(20 * np.linalg.norm(v) - 0) > 0 for v in np.eye(3)), v
+        led = self.ledger(self.TXT, callout("20 mN·m", CYAN, 28, head="Each wheel"), callout("33 mN·m", OKAY, 28, head="Roll, yaw"), callout("46 mN·m", AMBER, 28, head="Pitch, preferred axis"), gap=0.6)
+        o = np.array([-3.6, -.9, 0])
+        q = lambda x: o + np.array([1.9 * (x[0] * .95 - x[2] * .55), 2.6 * x[1] + 1.9 * (-x[0] * .22 - x[2] * .34), 0])           # noqa: E731
+        base = [q(W[:, k] * 1.0) for k in range(4)]
+        axes = VGroup(*[arrow2(o, b, CYAN, 5) for b in base])
+        names = VGroup(*[label(str(k + 1), CYAN, 26).move_to(b + np.array([.28 * np.sign(b[0] - o[0]), .2, 0])) for k, b in enumerate(base)])
+        pitch = VGroup(arrow2(o, o + UP * 2.9, AMBER, 4), label("pitch", AMBER, 25).move_to(o + UP * 3.1 + RIGHT * .6))
+        self.show([axes, names])
+        t.at("In our example", led[0])
+        t.at("Together they produce", led[1])
+        t.at("The preferred axis", pitch, led[2])
 
-    def p_weak_2(self, t):
-        g, o, L = self.plusdrone()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("thirty one and a half centimetres", FadeIn(Line(o, o + L * RIGHT, color=GREEN, stroke_width=14)), FadeIn(T("roll, pitch: 31.5 cm", 3.6, 1.0, 46, GREEN)))
-        t.at("eight millimetres", FadeIn(Rectangle(width=7 * .008, height=.7, stroke_width=0, fill_color=RED, fill_opacity=1).move_to(o + .028 * RIGHT)), FadeIn(T("yaw: 8 mm", 3.6, -.4, 46, RED)))
+    def p_wheels_4(self, t):
+        self.steps(t, (("", eq(r"\boldsymbol\tau_{\mathrm{wheels}} = \mathbf W^T(\mathbf W\,\mathbf W^T)^{-1}\,\boldsymbol\tau_{\mathrm{body}}", size=52, color=AMBER, cap="Pseudoinverse")), ("It produces the required", callout("Smallest sum of the squares of the wheel torques", CYAN, 28, head="Property")), ("The calculation is", callout("Multiplication with a constant matrix", OKAY, 28, head="Flight software"))), gap=0.7)
 
-    def p_weak_3(self, t):
-        self.show([FadeIn(Line([-5.6, 1.2, 0], [5.6, 1.2, 0], color=GREEN, stroke_width=22)), FadeIn(T("31.5 cm", 0, 1.9, 48, GREEN))], rt=.4)
-        t.at("we can compare them", FadeIn(Rectangle(width=11.2 / 39.36, height=.22, stroke_width=0, fill_color=RED, fill_opacity=1).move_to([-5.6 + 11.2 / 78.7, -.4, 0])), FadeIn(T("8 mm", -4.4, -.4, 48, RED)))
-        t.at("What do these two numbers", FadeIn(T("so what?", 1.6, -1.2, 64, EST)))
+    def p_wheels_5(self, t):
+        W = wheels()
+        P = np.linalg.pinv(W)
+        g = np.random.default_rng(0).normal(size=(600, 3))
+        g = np.vstack([g / np.linalg.norm(g, axis=1)[:, None], P / np.linalg.norm(P, axis=1)[:, None], [[1, 1, 0] / np.sqrt(2)]])
+        a, b = min(1 / abs(P @ v).max() for v in g), min(1 / smallest(W, v) for v in g)
+        assert round(a, 2) == 1.33 and 1.63 <= round(b, 2) <= 1.66, (a, b)
+        tab = self._table(["Least favourable direction", "Capacity / one wheel"], [["Pseudoinverse", "1.33"], ["Minimax", "1.63"]], align="lr", size=30, dy=1.0, width=12.4, colors={0: CYAN, 1: OKAY}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("increases from one point", tab.r[0])
+        t.at("to one point six", tab.r[1])
+        t.at("The price is a", callout("More complicated algorithm", AMBER, 28, head="Price")(12.4).move_to([0, -1.9, 0]))
 
-    def p_weak_4(self, t):
-        self.show([], rt=.2)
-        t.at("push a little harder", FadeIn(T("one motor: a little more push", 0, 2.0, 46, ORDER)))
-        t.at("The torque that tips", FadeIn(self.bar(-3.4, -2.0, 2.7, GREEN, "tips", "× 31.5 cm", 1.8, 44)))
-        t.at("The torque for the yaw turn", FadeIn(self.bar(.4, -2.0, 2.7 / 39.36, RED, "turns", "× 8 mm", 1.8, 44)))
-        t.at("thirty nine times less", FadeIn(T("39 × less", 4.4, -.2, 58, RED)))
+    def p_wheels_6(self, t):
+        n = np.linalg.svd(wheels())[2][-1]
+        assert np.allclose(wheels() @ n, 0) and np.allclose(abs(n), .5)
+        self.steps(t, (("", eq(r"\mathbf W\,\mathbf n = \mathbf 0", size=60, color=AMBER, cap="Null space")), ("It changes the speeds", callout("Wheel speeds change, no torque on the body", CYAN, 28)), ("The software uses it", bullet("Move wheels away from zero speed (friction)", size=28)), ("or away from a", bullet("Move wheels away from the frequency of a vibration", size=28))), gap=0.55)
 
-    def p_weak_5(self, t):
-        o = np.array([-4.6, .4, 0])
-        self.show([FadeIn(Line(o + 1.3 * LEFT, o, color=GREY_B, stroke_width=26)), FadeIn(Line(o, o + 5.4 * RIGHT, color="#b9783f", stroke_width=22)), FadeIn(Dot(o, radius=.15))], rt=.4)
-        t.at("push at the handle", FadeIn(arrow2(o + [5.1, 1.5, 0], o + [5.1, .25, 0], GREEN, sw=13, tip=.38)), FadeIn(T("roll, pitch", 3.0, 1.6, 46, GREEN)))
-        t.at("right next to the hinge", FadeIn(arrow2(o + [.25, 1.5, 0], o + [.25, .25, 0], RED, sw=13, tip=.38)), FadeIn(T("yaw", -3.3, 1.6, 46, RED)))
+    def p_wheels_7(self, t):
+        f = 1 / np.linalg.norm(np.linalg.inv(wheels()[:, 1:]), axis=1).max()
+        assert round(f, 2) == .82 and round(20 * f) == 16 and round(20 * 4 / 3) == 27
+        tab = self._table(["Least favourable direction", "Capacity", "Torque"], [["Four wheels", "1.33", "27 mN·m"], ["One wheel failed", "0.82", "16 mN·m"]], align="lrr", size=30, dy=1.0, width=12.4, colors={0: OKAY, 1: ERR}, at=(-6.2, 2.1))
+        self.show([tab.head, tab.r[0]])
+        t.at("The capacity in the", tab.r[1])
+        t.at("The limits of the", callout("Change the limits of the turn planning", AMBER, 28, head="After the failure")(12.4).move_to([0, -1.9, 0]))
 
-    def p_weak_6(self, t):
-        f = lambda r: VGroup(*[Rectangle(width=1.1, height=1.7 + q * r, stroke_width=0, fill_color=c, fill_opacity=.9).move_to([-5.0 + 1.5 * j, -1.9, 0], aligned_edge=DOWN) for j, (q, c) in enumerate(((1, SPIN1), (1, SPIN1), (-1, SPIN2), (-1, SPIN2)))])  # noqa: E731
-        g = f(0)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("One pair goes far up", self.go(g, lambda a: f(1.45 * smooth(a))), FadeIn(T("a little yaw,", 3.6, 1.2, 46, RED)), FadeIn(T("a lot of work", 3.6, .5, 46)), rt=1.6)
-        t.at("cannot go up forever", FadeIn(DashedLine([-5.8, 1.5, 0], [.2, 1.5, 0], color=GREEN, stroke_width=7)), FadeIn(T("the limit", 3.6, -1.0, 48, GREEN)))
+    def p_wheels_8(self, t):
+        self.steps(t, (("", callout("Four wheels: redundancy and one degree of freedom", CYAN, 29)), ("The null space controls", callout("Null space: wheel speeds without torque", AMBER, 29)), ("Verify the performance with", callout("Case with one failed wheel determines the size", ERR, 29))), self.KEY, 0.7)
 
-    def p_weak_7(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("Yaw is weak", "yaw is weak: a lever of millimetres", RED), ("A small yaw torque", "small yaw torque, large differences", ORDER)], 0, .8, 1.6, 50)
+    # -- 7 allocation ---------------------------------------------------------------------------------------------------------
+    CMD = (24.0, .8, -.5, .1)
 
-    # ============================================================ 8 - full
-    def p_full_1(self, t):
-        self.show([FadeIn(self.drone((-3.4, -.9), 0, 1.3, (.9, .9)))], rt=.4)
-        t.at("only push", FadeIn(T("only push", 3.4, 1.7, 48, ORDER)))
-        t.at("zero point three newtons", FadeIn(T("at least 0.3 N", 3.4, .3, 48)))
-        t.at("not more than six", FadeIn(T("at most 6 N", 3.4, -.7, 48, GREEN)))
+    def p_alloc_1(self, t):
+        self.steps(t, (("", eq(r"0.2\ \mathrm N \le T_i \le 9\ \mathrm N", size=56, color=AMBER, cap="Force of each rotor")), ("A combination of total", callout("Can require a force outside this range", ERR, 28, head="Total thrust and torque")), ("The allocation must then", callout("Which part of the command isn't fulfilled?", CYAN, 28, head="Decision"))), gap=0.7)
 
-    def p_full_2(self, t):
-        self.show([FadeIn(T("the order", 4.4, 2.3, 34, GREY_A))], rt=.2)
-        t.at("A lot of thrust", FadeIn(VGroup(*[T(s, 4.4, 1.5 - .8 * j, 44, INNER) for j, s in enumerate(("much thrust", "some roll", "some pitch", "some yaw"))])))
-        t.at("it gives us four numbers", FadeIn(self.bars4(FULL)), FadeIn(T("limit 6 N", .85, 1.75, 38, GREEN)))
-        t.at("six point eight", FadeIn(T("6.8 N", -5.0, 2.15, 46, RED)))
+    def p_alloc_2(self, t):
+        f = np.sort(forces(self.CMD)[1])[::-1]
+        assert round(f[0], 1) == 9.8 and f[1] < HIGH and f[-1] > LOW, f
+        o, w, u = np.array([-6.0, -2.3, 0]), 1.0, .42
+        g = VGroup()
+        for k, v in enumerate(f):
+            r = Rectangle(width=w, height=u * v, color=ERR if v > HIGH else CYAN, fill_opacity=.35, stroke_width=3)
+            r.move_to(o + np.array([.8 + 1.55 * k, u * v / 2, 0]))
+            g.add(r, label(f"{v:.1f} N", INK, 24).move_to(r.get_top() + UP * .24))
+        base = Line(o, o + RIGHT * 6.3, color=DIM, stroke_width=3)
+        top = VGroup(DashedLine(o + UP * u * 9, o + UP * u * 9 + RIGHT * 6.3, color=AMBER, stroke_width=3))
+        led = self.ledger(self.TXT, callout("Thrust 24 N, three torques", CYAN, 28, head="Command"), callout("9.8 N", ERR, 28, head="One motor"), callout("Set it to 9 N", AMBER, 28, head="Simplest reaction"), gap=0.6)
+        self.show([base, led[0]])
+        t.at("The mixer requires", g, top, led[1])
+        t.at("The simplest reaction is", led[2])
 
-    def p_full_3(self, t):
-        g = self.bars4(FULL)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("give this motor its six", FadeOut(g), FadeIn(self.bars4(np.minimum(FULL, TMAX))), FadeIn(T("just cut it?", 3.6, 1.0, 56, EST)))
-        t.at("wrong with that", FadeIn(T("what's wrong?", 3.6, -.4, 56, RED)))
+    def p_alloc_3(self, t):
+        M, f = forces(self.CMD)
+        got = M @ np.clip(f, LOW, HIGH)
+        pct = 100 * got / np.array(self.CMD)
+        assert [round(x) for x in pct] == [97, 85, 76, 89], pct
+        tab = self._table(["Motor limited to 9 N", "Achieved"], [["Total thrust", "97 %"], ["Roll torque", "85 %"], ["Pitch torque", "76 %"], ["Yaw torque", "89 %"]], align="lr", size=29, dy=.85, width=12.4, colors={0: CYAN, 1: ERR, 2: ERR, 3: AMBER}, at=(-6.2, 2.3))
+        self.show([tab.head])
+        t.at("The thrust falls by", tab.r[0])
+        t.at("Only eighty-five percent of", tab.r[1])
+        t.at("and seventy-six percent", tab.r[2])
+        t.at("but eighty-nine percent", tab.r[3])
+        t.at("The tilt axis has", callout("Tilt axis changed, accidental result", ERR, 28)(12.4).move_to([0, -2.65, 0]))
 
-    def p_full_4(self, t):
-        self.show([FadeIn(self.bars4(np.minimum(FULL, TMAX), -5.6, 1.1))], rt=.4)
-        t.at("all of them are wrong", FadeIn(T("one motor, four wishes", 3.2, 2.1, 42, RED)))
-        t.at("about half of the roll", FadeIn(self.got(np.r_[CUT[:3], CUT[3]], 1.2, 1.4)))
-        t.at("in a different direction", FadeIn(T("a different direction", 3.2, -2.75, 40, RED)))
+    def p_alloc_4(self, t):
+        self.steps(t, (("", callout("Points along the vertical axis of the body", CYAN, 28, head="Thrust")), ("Roll and pitch determine", callout("Direction of the thrust, acceleration of the drone", OKAY, 28, head="Roll and pitch")), ("A rotation about the", callout("Direction unchanged, reduced first", AMBER, 28, head="Yaw"))), gap=0.7)
 
-    def p_full_5(self, t):
-        self.show([], rt=.2)
-        t.at("nobody has decided that", FadeIn(self.card(["it just", "happened"], (-3.3, .3, 0), 5.0, 54, RED)))
-        t.at("we choose what we give up", FadeIn(self.card(["we", "choose"], (3.3, .3, 0), 5.0, 54, GREEN)))
+    def p_alloc_5(self, t):
+        self.steps(t, (("", label("Attitude controller of PX4", CYAN, 28, weight="BOLD")), ("Its documentation says", bullet("Yaw has much less control authority", size=28)), ("isn't critical for", bullet("Not critical for stable hovering or navigation", size=28)), ("A parameter reduces", callout("Lower weight of yaw", AMBER, 28, head="Parameter"))), gap=0.65)
 
-    def p_full_6(self, t):
-        self.show([], rt=.2)
-        t.at("You have thrust", FadeIn(VGroup(*[self.block(s, (-4.8 + 3.2 * j, .8), INNER, 2.8, 1.3, 46) for j, s in enumerate(self.WANT)])))
-        t.at("need most", FadeIn(T("what is important?", 0, -.8, 52)))
-        t.at("what can wait", FadeIn(T("what can wait?", 0, -1.8, 52, EST)))
+    def p_alloc_6(self, t):
+        M, f = forces(self.CMD)
+        base = forces((*self.CMD[:3], 0))[1]
+        a = max(x for x in np.linspace(0, 1, 2001) if (base + x * (f - base)).max() <= HIGH)
+        assert .5 < a < .6 and (base + a * (f - base)).min() > LOW, a
+        tab = self._table(["Priority", "Achieved"], [["Total thrust", "100 %"], ["Roll, pitch", "100 %"], ["Yaw", "about one half"]], align="lr", size=30, dy=1.0, width=12.4, colors={0: OKAY, 1: OKAY, 2: AMBER}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("keeps thrust", tab.r[0], tab.r[1])
+        t.at("reduces the yaw torque", tab.r[2])
+        t.at("The heading reacts more", callout("Slower heading, flight path unaffected", CYAN, 28)(12.4).move_to([0, -2.5, 0]))
 
-    def p_full_7(self, t):
-        g = self.drone((-4.0, -1.1), 0, 1.0, (.9, .9))
-        self.show([FadeIn(g)], rt=.4)
-        t.at("Roll and pitch tilt", self.go(g, lambda a: self.drone((-4.0, -1.1), 24 * smooth(a), 1.0, (.9, .9))), FadeIn(T("roll, pitch:", -3.6, 1.9, 44, GREEN)), rt=1.2)
-        t.at("where the drone flies", FadeIn(T("where it flies", -3.6, 1.3, 44, GREEN)))
-        q = self.quad((3.6, -.9), .7)
-        t.at("Yaw only turns", FadeIn(q), FadeIn(T("yaw: only the nose", 3.6, 1.6, 44, EST)))
-        t.at("still points in the same", self.go(q, lambda a: self.quad((3.6, -.9), .7, turn=1.2 * smooth(a))), rt=1.8)
+    def p_alloc_7(self, t):
+        self.steps(t, (("", callout("Two options", CYAN, 28, head="Roll and pitch don't fit without yaw")), ("Both torques are reduced", bullet("Reduce both torques by the same factor", size=28)), ("or the total thrust", bullet("Change the total thrust to make room", size=28)), ("More thrust at low", callout("Attitude control remains active, drone can climb", AMBER, 28, head="More thrust at low throttle"))), gap=0.6)
 
-    def p_full_8(self, t):
-        self.show([FadeIn(self.quad((-4.2, -.3), .75)), FadeIn(self.window(-.8, .2, .9))], rt=.4)
-        t.at("yaw can wait", FadeIn(T("yaw can wait", 4.0, 1.5, 52, EST)))
-        t.at("isn't critical for hovering", FadeIn(T("PX4: not critical", 4.0, .2, 42)))
-        t.at("it's weak anyway", FadeIn(T("and weak", 4.0, -.6, 42)))
-        t.at("a lower priority", FadeIn(T("lower priority", 4.0, -1.8, 48, GREEN)))
+    def p_alloc_8(self, t):
+        self.steps(t, (("", callout("Different answer", CYAN, 28, head="Satellite")), ("The torque vector is", callout("Scale the torque vector, keep the axis of the turn", OKAY, 28, head="Normal case")), ("If the mission needs", callout("Lower priority for the rotation about the line of sight", AMBER, 28, head="Only the direction of a camera"))), gap=0.7)
 
-    def p_full_9(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("the total thrust is possible", "1 · a possible thrust", WHITE), ("try the whole order", "2 · the whole order", WHITE), ("If it fits, take it", "fits? take it", GREEN), ("turn the yaw down", "3 · keep the rest, turn down the yaw", EST)], 0, 1.5, 1.15, 48)
+    def p_alloc_9(self, t):
+        self.steps(t, (("", callout("Limit for each actuator: accidental result", ERR, 29)), ("A good allocation defines", callout("Define what is kept and what is reduced first", OKAY, 29)), ("This order depends on", callout("The order is a requirement of the mission", AMBER, 29))), self.KEY, 0.7)
 
-    def p_full_10(self, t):
-        g = self.bars4(FULL, -5.6, 1.1)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("about half of the yaw", FadeOut(g), FadeIn(self.bars4(FIT, -5.6, 1.1)), FadeIn(self.got((1, 1, 1, YAW), 1.2, 1.4, colors=[GREEN, GREEN, GREEN, EST])))
-        t.at("exactly at its limit", FadeIn(T("at the limit", -4.6, 2.05, 40, GREEN)))
-        t.at("exactly what we ordered", FadeIn(T("exact", 2.6, 1.6, 48, GREEN)))
+    # -- 8 verification -------------------------------------------------------------------------------------------------------
+    def p_verify_1(self, t):
+        tab = self._table(["Part", "Cycle"], [["Rate loop", "rate of the gyro"], ["Attitude loop", "can be slower"], ["Allocation", "every cycle of the rate loop"]], align="ll", size=30, dy=1.05, width=11.8, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-5.9, 1.9))
+        self.show([tab.head])
+        t.at("The rate loop runs", tab.r[0])
+        t.at("The attitude loop can", tab.r[1])
+        t.at("The allocation belongs to", tab.r[2])
 
-    def p_full_11(self, t):
-        self.show([FadeIn(Line([-5.4, -1.8, 0], [.2, -1.8, 0], color=GREY_B, stroke_width=5)), FadeIn(Line([-5.4, -1.8, 0], [-5.4, 2.0, 0], color=GREY_B, stroke_width=5)), FadeIn(T("roll", -.2, -2.25, 38)), FadeIn(T("pitch", -4.7, 2.2, 38))], rt=.4)
-        o, q = np.array([-5.4, -1.8, 0]), np.array([4.6, 3.2, 0])
-        t.at("have to shrink too", FadeIn(arrow2(o, o + q, GREY_B, sw=10, tip=.36)))
-        t.at("by the same factor", FadeIn(arrow2(o, o + .55 * q, GREEN, sw=14, tip=.4)), FadeIn(T("both × the same", 3.6, 1.0, 48, GREEN)))
-        t.at("in the right direction", FadeIn(T("slower,", 3.6, -.3, 46)), FadeIn(T("same direction", 3.6, -1.0, 46, GREEN)))
+    def p_verify_2(self, t):
+        a, b = node("Rate control", 3.3, 1.2, CYAN, at=(-4.2, 1.2, 0), size=25), node("Allocation", 3.3, 1.2, AMBER, at=(3.2, 1.2, 0), size=25)
+        z = [np.array(p) for p in ((3.2, .55, 0), (3.2, -.45, 0), (-4.2, -.45, 0), (-4.2, .57, 0))]
+        self.show([a, b, link(a, b, "commanded torque")])
+        t.at("This information is important", VMobject(color=OKAY, stroke_width=3).set_points_as_corners(z[:3]), arrow2(z[2], z[3], OKAY, 3), label("achieved torque", OKAY, 25).move_to([-.5, -.8, 0]))
+        t.at("A saturation flag without", callout("Integrator may still move away from the limit", CYAN, 28, head="Direction of the saturation is necessary")(12.0).move_to([0, -2.2, 0]))
 
-    def p_full_12(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("choose what you give up", "a full motor: choose", RED), ("Yaw goes first", "yaw goes first", EST), ("Roll and pitch come last", "roll and pitch last, and together", GREEN)], 0, 1.2, 1.4, 54)
+    def p_verify_3(self, t):
+        self.steps(t, (("", callout("One actuator at a time", CYAN, 28, head="First test on the hardware")), ("Each motor or wheel", bullet("Small command, compare rotation and torque", size=28)), ("This finds exchanged", bullet("Finds exchanged connectors and wrong signs", size=28)), ("For a drone, the", callout("Remove the propellers first", ERR, 28, head="Drone"))), gap=0.6)
 
-    # ============================================================ 9 - empty
-    def pair(self, base, r, x0=-4.6, s=1.0, color=ORDER, boost=0.0):
-        """Two sides of the drone: base thrust plus and minus r."""
-        g = VGroup(Line([x0 - 1.0, -.9, 0], [x0 + 3.4, -.9, 0], color=WHITE, stroke_width=6))
-        for x, v in ((x0, base + boost + r), (x0 + 2.4, base + boost - r)):
-            c = color if v >= 0 else RED
-            g.add(Rectangle(width=1.3, height=max(.04, abs(v) * s), stroke_width=0, fill_color=c, fill_opacity=.9).move_to([x, -.9, 0], aligned_edge=DOWN if v >= 0 else UP))
-        g.audit_ok = True
-        return g
+    def p_verify_4(self, t):
+        self.steps(t, (("", callout("From the inside to the outside", CYAN, 28, head="Closing the loops")), ("The rate loop is", bullet("Rate loop on a stand, one axis", size=28)), ("then the attitude loop", bullet("Then the attitude loop", size=28)), ("Differences are explained", callout("Explain differences before the next step", AMBER, 28))), gap=0.6)
 
-    def p_empty_1(self, t):
-        g = self.drone((-3.0, .8), 0, 1.2)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("comes down quickly", self.go(g, lambda a: self.drone((-3.0, .8 - 1.6 * smooth(a)), 0, 1.2)), FadeIn(arrow2([.2, 1.0, 0], [.2, -1.0, 0], GREY_B, sw=11, tip=.36)), rt=1.4)
-        t.at("nearly off", FadeIn(T("motors nearly off", 3.6, 1.2, 46)))
-        t.at("a gust tips it", self.go(g, lambda a: self.drone((-3.0, -.8), 28 * smooth(a), 1.2)), FadeIn(T("a gust!", 3.6, -.4, 56, RED)), rt=1.0)
+    def p_verify_5(self, t):
+        v = [cross(rate_loop(x))[1] for x in (.025, .05)]
+        L = rate_loop(.05)
+        w = [cross(outer_gain(5) * x / (1 + x) / S)[1] for x in (rate_loop(), L)]
+        assert [round(x) for x in v] == [52, 37] and [round(x) for x in w] == [82, 82], (v, w)
+        tab = self._table(["Phase margin", "Motors 25 ms", "Motors 50 ms"], [["Rate loop", "52°", "37°"], ["Attitude loop", "82°", "82°"]], align="lrr", size=30, dy=1.0, width=12.4, colors={0: ERR, 1: OKAY}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("the phase margin of", tab.r[0])
+        t.at("The attitude loop hardly", tab.r[1])
+        t.at("because the separation is", callout("Separation is still sufficient", CYAN, 28)(12.4).move_to([0, -1.9, 0]))
 
-    def p_empty_2(self, t):
-        g = self.pair(.7, 0)
-        self.show([FadeIn(g), FadeIn(T("one side", -4.75, 2.2, 34)), FadeIn(T("other side", -2.1, 2.2, 34))], rt=.4)
-        t.at("one side has to push more", self.go(g, lambda a: self.pair(.7, 1.6 * smooth(a))), rt=1.4)
-        t.at("Less than nothing", FadeIn(T("less than zero?", 3.4, .8, 50, RED)))
-        t.at("cannot pull", FadeIn(T("a propeller can't pull", 3.4, -.4, 44, RED)))
+    def p_verify_6(self, t):
+        self.steps(t, (("", label("Further cases", CYAN, 28, weight="BOLD")), ("a constant disturbance torque", bullet("Saturation with commands on all axes, constant torque", size=28)), ("a release from the", bullet("Release from the ground, failure of one wheel", size=28)), ("For each case", callout("Permitted error, duration, axis with priority", AMBER, 28, head="Requirement"))), gap=0.65)
 
-    def p_empty_3(self, t):
-        self.show([FadeIn(self.pair(.7, 1.6))], rt=.4)
-        t.at("You have two choices", FadeIn(T("two choices", 3.4, .9, 56, EST)))
-        t.at("both have a price", FadeIn(T("two prices", 3.4, -.5, 56, RED)))
+    def p_verify_7(self, t):
+        self.steps(t, (("", callout("Actuators, rate loop, attitude loop", CYAN, 29)), ("Return the achieved torque", callout("Return the achieved torque", OKAY, 29)), ("Verify saturation and failures", callout("Saturation and failures are normal cases", ERR, 29))), self.KEY, 0.7)
 
-    def p_empty_4(self, t):
-        g = self.pair(.7, 1.6)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("keep the thrust", self.go(g, lambda a: self.pair(.7, 1.6 - .9 * smooth(a))), FadeIn(T("1 · correct less", 3.4, 1.6, 50, EST)), rt=1.2)
-        t.at("tipped for longer", FadeIn(T("tipped for longer", 3.4, .2, 44, RED)))
-        t.at("with no thrust at all", FadeIn(T("no thrust: no correction", 3.4, -1.0, 42, RED)))
-
-    def p_empty_5(self, t):
-        g = self.pair(.7, 1.6)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("raise all motors", self.go(g, lambda a: self.pair(.7, 1.6, boost=.9 * smooth(a))), FadeIn(T("2 · raise all", 3.4, 1.6, 50, EST)), rt=1.2)
-        t.at("the full correction", FadeIn(T("full correction", 3.4, .5, 44, GREEN)))
-        t.at("more thrust than you ordered", FadeIn(T("too much thrust", 3.4, -.4, 44, RED)))
-        t.at("calls this air mode", FadeIn(T("PX4: Airmode", 3.4, -1.7, 48)))
-
-    def p_empty_6(self, t):
-        g = self.drone((-3.0, -1.6), 0, 1.1)
-        self.show([FadeIn(g)], rt=.4)
-        t.at("swings all the time", self.go(g, lambda a: self.drone((-3.0, -1.6 + 1.0 * a), 14 * np.sin(8 * PI * a), 1.1)), FadeIn(T("badly tuned: it swings", 3.5, 1.4, 42, RED)), rt=3.0)
-        t.at("the drone climbs", self.go(g, lambda a: self.drone((-3.0, -.6 + 1.8 * a), 14 * np.sin(8 * PI * a), 1.1)), FadeIn(T("so it climbs", 3.5, 0, 52, RED)), rt=2.4)
-
-    def p_empty_7(self, t):
-        self.show([], rt=.2)
-        t.at("only a decision", FadeIn(T("a decision", 0, 1.7, 64, EST)))
-        t.at("written down", FadeIn(self.card(["written down"], (-3.2, -.4, 0), 5.0, 50, WHITE)))
-        t.at("and tested", FadeIn(self.card(["tested"], (3.2, -.4, 0), 5.0, 50, GREEN)))
-        t.at("In the project", FadeIn(T("your project: compare the two", 0, -2.2, 44, GREY_A)))
-
-    def p_empty_8(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("correct less", "correct less", EST), ("raise the thrust", "or raise the thrust to make room", EST), ("decide it on purpose", "decide it on purpose", GREEN)], 0, 1.2, 1.4, 54)
-
-    # ============================================================ recap
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        g, a = self.steps_((("position", OUTER), ("attitude", "#8fb8ff"), ("rate", INNER), ("motors", ORDER)), .4, 2.5, 42)
-        self.show([FadeIn(self.window(-4.9, 1.9, .5))], rt=.4)
-        t.at("a chain of loops", FadeIn(g[0]), FadeIn(a[0]), FadeIn(g[1]))
-        t.at("gave an order", FadeIn(a[1]), FadeIn(g[2]))
-        t.at("down to the motors", FadeIn(a[2]), FadeIn(g[3]))
+        self.steps(t, (("", callout("Fast rate loop, slower attitude loop", CYAN, 28, head="Cascade")), ("The rate loop uses", callout("Gyro, removes disturbances", OKAY, 28, head="Rate loop")), ("The attitude loop needs", callout("Proportional gain, sufficient separation", AMBER, 28, head="Attitude loop"))), gap=0.7)
 
     def p_recap_2(self, t):
-        self.show([FadeIn(self.nest((("attitude", OUTER), ("1", GREEN)), (-3.4, -.2), 5.6, 3.4))], rt=.4)
-        t.at("keeps its distance", FadeIn(T("keep the distance", 3.2, 1.0, 50, OUTER)))
-        t.at("makes the ship swing", FadeIn(T("or they swing", 3.2, -.4, 50, RED)))
+        self.steps(t, (("", callout("Force and torque to commands for the actuators", CYAN, 28, head="Allocation")), ("For a quadrotor it", callout("Inverse of the mixer matrix", OKAY, 28, head="Quadrotor")), ("For redundant wheels", callout("Pseudoinverse and null space", AMBER, 28, head="Redundant wheels"))), gap=0.7)
 
     def p_recap_3(self, t):
-        self.show([FadeIn(self.quad((-4.0, -.3), .85))], rt=.4)
-        t.at("one matrix", FadeIn(T("4 motors, 4 wishes, 1 matrix", 2.7, 1.3, 42)))
-        t.at("Yaw is the weak one", FadeIn(T("yaw is weak", 2.7, .1, 50, RED)))
-        t.at("has to wait", FadeIn(T("yaw waits", 2.7, -1.1, 50, EST)))
+        self.steps(t, (("", callout("Limits need a decision", ERR, 28)), ("Stop the integrators during", bullet("Stop the integrators, limit the rate command", size=28)), ("define which quantity is", bullet("Define which quantity is given up first", size=28)), ("For a drone this", callout("Drone: yaw. Satellite: depends on the mission", OKAY, 28))), gap=0.6)
 
     def p_recap_4(self, t):
-        self.show([FadeIn(T("Module 7", 0, 2.0, 60, GREEN))], rt=.4)
-        self.rows(t, [("a system with a matrix", "1 · a system as a matrix", WHITE), ("shape a loop", "2 · shape a loop", WHITE), ("a whole state", "3 · feed back a state", WHITE), ("point a satellite", "4 · point a satellite", WHITE), ("a hard job into easy ones", "5 · split a hard job", WHITE)], 0, 1.0, .85, 44)
-
-    def p_recap_5(self, t):
-        self.show([], rt=.2)
-        t.at("In the notebook", FadeIn(self.card(["notebook", "two loops, mixer,", "full motors"], (-4.35, .1, 0), 4.2, 36, EST)))
-        t.at("there's the project", FadeIn(self.card(["project", "the whole", "controller"], (.25, .1, 0), 3.6, 40, WHITE)))
-        t.at("a real drone", FadeIn(self.card(["test stand", "a real", "drone"], (4.3, .1, 0), 3.6, 40, GREEN)))
-
-    def p_recap_6(self, t):
-        self.show([FadeIn(self.globe((-3.6, -.4), 1.3))], rt=.4)
-        t.at("how to point a spacecraft", FadeIn(sat([-1.55, -.4, 0], 1.2)))
-        t.at("somewhere else", FadeIn(DashedVMobject(Circle(2.55, color=EST, stroke_width=6).move_to([-3.6, -.4, 0]), 50)))
-        t.at("How much fuel", FadeIn(T("how much fuel?", 3.6, .8, 50, EST)))
-        t.at("which way is the cheapest", FadeIn(T("the cheapest way?", 3.6, -.5, 46, GREEN)))
+        self.steps(t, (("", callout("Cascade, mixer, allocation with limits", CYAN, 28, head="Lesson")), ("The next module treats", callout("Orbital manoeuvres and navigation", OKAY, 28, head="Module 8")), ("Its first lecture explains", callout("Impulsive manoeuvres, budget of velocity changes", AMBER, 28, head="Lecture 8.1"))), gap=0.7)

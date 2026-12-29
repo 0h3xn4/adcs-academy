@@ -1,132 +1,87 @@
-# m04.L4 TLEs, SGP4 and ground tracks: claims table (v7)
+# m04.L4 TLEs, SGP4 and ground tracks: claims table (v8)
 
-Lecture: `L4_tle_sgp4.py`, script: `L4_tle_sgp4.script.md` (127 passages, 77 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L4_tle_sgp4.py`, script: `L4_tle_sgp4.script.md` (76 passages, 52 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
-**Vallado** = Vallado, *Fundamentals of Astrodynamics and Applications*.
-**Levit & Marshall 2010** = C. Levit, W. Marshall, "Improved orbit predictions using two-line elements", arXiv:1002.2277v1.
-**Acciarini et al. 2024** = G. Acciarini, A. G. Baydin, D. Izzo, "Closing the gap between SGP4 and high-precision propagation via differentiable programming", arXiv:2402.04830v5.
-**sgp4 2.27 documentation** and **sgp4/io.py** = the description and the module of the installed Python package `sgp4`, version 2.27.
-Pages are printed page numbers. 
+**Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and Applications*, 4th ed., Microcosm Press 2013. Printed page numbers.
+**sgp4 2.27** = B. Rhodes, *sgp4*, Python package, version 2.27, documentation (METADATA of the package) and `sgp4/io.py`.
+**Acciarini** = G. Acciarini et al., arXiv:2402.04830, 2024.
+**Levit & Marshall** = C. Levit and W. Marshall, "Improved orbit predictions using two-line elements", arXiv:1002.2277, 2010.
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.1 | The collision of Iridium 33 and Cosmos 2251 was the first documented collision of two satellites. The paper dates it to January 2009, so the lecture only says "at the beginning of 2009". | Levit & Marshall 2010, §1, p. 2 |
-| open.3 | For the majority of other objects, the publicly available TLEs are the only source of knowledge for an owner. | Levit & Marshall 2010, §1, p. 2 |
-| open.4 | ESA used public TLEs to initially screen ERS-2 and Envisat for conjunctions. | Levit & Marshall 2010, §2, p. 3 |
-| card.1 | The element set of the ISS that the documentation uses as its example (9 December 2019). | sgp4 2.27 documentation, Usage |
-| card.2 | Two-line element set (TLE), similar but not identical to the classical elements. | Vallado §2.4.2, p. 105 |
-| card.3 | The United States Space Force tracks objects in space and releases their TLEs on a public website. | Acciarini et al. 2024, §1, p. 2 |
-| card.5 | TLE is an old punch-card fixed-width format. The holes on the drawn card are a sketch. | sgp4 2.27 documentation, Double-checking your TLE lines |
-| card.6 | Two lines of 69 characters each. Why things were left out is our explanation. | Acciarini et al. 2024, §1, p. 2 |
-| card.7 | The reference code reads fixed columns. Inclination: line 2, columns 9–16. | sgp4/io.py, twoline2rv |
-| card.8 | The format is very sensitive to the right number of spaces in the right columns. The example with one space less is computed. | sgp4 2.27 documentation, Double-checking your TLE lines |
-| card.9 | Line number and satellite number, in both lines. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| card.10 | International designator: year, launch number, piece. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| card.11 | The industry is moving away from the TLE format, because it will soon run out of satellite numbers. | sgp4 2.27 documentation, Using OMM elements instead of TLE |
-| card.12 | Repeats card.6 and card.7. | sgp4/io.py, twoline2rv |
-| orbit.1 | The fields of line 2. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| orbit.2 | Field and unit of the inclination. | Vallado §2.4.2, pp. 106–107, Fig. 2-19 |
-| orbit.3 | Field and unit of the right ascension of the node. | Vallado §2.4.2, pp. 106–107, Fig. 2-19 |
-| orbit.4 | The field of the eccentricity. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| orbit.5 | The implied decimal point. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| orbit.6 | Argument of perigee and mean anomaly (used instead of the true anomaly). | Vallado §2.4.2, pp. 106–107, Fig. 2-19 |
-| orbit.8 | The list of the elements contains the mean motion, in rev/day. | Vallado §2.4.2, p. 106, Eq. (2-97) |
-| orbit.12 | Repeats orbit.2 to orbit.8. | Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19 |
-| time.2 | The time is based on UTC. | Vallado §2.4.2, p. 106 |
-| time.3 | Two-digit year: below 57 is 20xx, otherwise 19xx. Sputnik as the reason is general knowledge (time.4). | sgp4/io.py, twoline2rv |
-| time.5 | Day of the year with a fraction. The date and the time are computed. | sgp4/io.py, twoline2rv |
-| time.7 | B* is a drag-like parameter, proportional to c_D A/m. So it goes the other way than B. | Vallado §2.4.2, p. 106, Eq. (2-97) |
-| time.8 | B* in 1/Earth radii, with an implied decimal point and an exponent. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| time.9 | B* can appear as a negative number (footnote). | Vallado §2.4.2, p. 106 |
-| time.10 | B* is an arbitrary free parameter in the differential correction. Maneuvers, solar pressure and model errors go into it (Vallado). It often absorbs force model errors (Acciarini). | Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2 |
-| time.11 | Sum of the digits of the first 68 columns, a minus sign counts as 1, modulo 10. | sgp4/io.py, compute_checksum |
-| time.13 | Repeats time.2, time.7 and time.11. | Vallado §2.4.2, pp. 106–107; sgp4/io.py, compute_checksum |
-| mean.6 | Osculating is mean plus short-periodic and long-periodic terms. | Vallado §9.7.2, pp. 692–693 |
-| mean.7 | "In fact, all the values are means." | Vallado §2.4.2, p. 106 |
-| mean.11 | The theories use mean elements that are not interchangeable. The two lines on the screen are a sketch. | Vallado §9.7.4, p. 698 |
-| mean.12 | TLEs are recommended only with a simplified perturbations propagator. The change to osculating elements isn't possible without errors. | Acciarini et al. 2024, §1, p. 2 |
-| mean.13 | Repeats mean.7 and mean.12. | Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 106 |
-| engine.1 | The development began in the 1960s and became operational in the early 1970s. SGP4 is the end of that line. Acciarini et al. date the first release of SGP4 to the 1970s. | Vallado §9.7.4, p. 696 |
-| engine.3 | The secular, long-periodic and short-periodic terms are added (Vallado, for Kozai's method). General perturbations are analytical and very fast (Acciarini). | Vallado §9.7.2, pp. 692–693; Acciarini et al. 2024, §1, p. 2 |
-| engine.5 | The gravity is truncated to a few zonal terms. The atmosphere is a static density field with exponential decay. | Vallado §9.7.4, p. 698 |
-| engine.6 | Below 225 minutes SGP4, from 225 minutes on SDP4, selected automatically. The ring on the screen is to scale (1.92 Earth radii). | sgp4 2.27 documentation, introduction; Acciarini et al. 2024, §1, p. 2 |
-| engine.7 | WGS-72 is the default. With WGS-84 the results are in general less accurate, because TLEs are most likely made with WGS-72. | sgp4 2.27 documentation, Gravity |
-| engine.9 | At best about 1 km total position error at epoch for this type of theory. | Vallado §9.7.2, p. 692 |
-| engine.10 | Satellites deviate from the TLE orbits by 1–3 km/day (documentation). Typical growth 1.5 km/day for four satellites with laser data (Levit & Marshall). The value after a week is computed from this. | sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5 |
-| engine.11 | The figure lists all fields. None of them is an accuracy. | Vallado §2.4.2, p. 107, Fig. 2-19 |
-| engine.12 | TLE predictions aren't accurate enough to warrant an avoidance maneuver. They imply far too many possible collisions. | Levit & Marshall 2010, §1, p. 2 |
-| engine.14 | Repeats engine.9 and engine.10. | Vallado §9.7.2, p. 692; sgp4 2.27 documentation, introduction |
-| frame.1 | Position in kilometres, velocity in kilometres per second. | sgp4 2.27 documentation, Usage |
-| frame.2 | The results of SGP4 are in TEME. The frame is centred on the Earth and doesn't rotate with it. | Vallado §3.7.4, p. 231; sgp4 2.27 documentation, introduction |
-| frame.3 | True equator, mean equinox. True and mean were explained in Module 3, lecture 4. | Vallado §3.7.4, p. 231 |
-| frame.4 | The true equator gives the z axis. The x axis isn't the conventional mean equinox (footnote). | Vallado §3.7.4, p. 231 |
-| frame.5 | An efficient, if approximate, system. One rotation about z by the GMST leads to the Earth-fixed frame (PEF). Polar motion is neglected. | Vallado §3.7.4, pp. 231–233 |
-| frame.6 | r_PEF = ROT3(θ_GMST1982) r_TEME. | Vallado §3.7.4, p. 233, Eq. (3-90) |
-| frame.8 | The TEME and J2000 vectors of the example. The difference is computed from the table. | Vallado §3.7.4, p. 232, Table 3-6 |
-| frame.9 | The effect of precession grows with the time from 2000 (caption of the table). | Vallado §3.7.4, p. 232, Table 3-6 |
-| frame.10 | The preferred way is to rotate to PEF and to convert from there. | Vallado §3.7.4, p. 233 |
-| frame.11 | Repeats frame.2, frame.6 and frame.8. | Vallado §3.7.4, pp. 231–233, Eq. (3-90) |
-| track.1 | The ground track is the locus of the points directly below the satellite. | Vallado §2.7, p. 120 |
-| track.2 | Over a fixed Earth, the satellite always stays over the same points. | Vallado §2.7, pp. 120–121 |
-| track.5 | The inclination equals the highest latitude of the track. The latitude on the map is the geodetic one, 51.8°. | Vallado §2.7, p. 123 |
-| track.8 | On a rotating Earth, the end of one revolution is shifted to the west. | Vallado §2.7, pp. 121–122 |
-| track.9 | 15° per sidereal hour. The numbers are computed. | Vallado §2.7, p. 122 |
-| track.11 | The node regresses for direct orbits. The rate of 5° per day is from lecture 2. | Vallado §9.6.1, p. 659 |
-| track.13 | Geostationary: always over one location. | Vallado §2.7, p. 121, footnote |
-| track.15 | Repeats track.1, track.5 and track.8. | Vallado §2.7, pp. 121–123 |
-| up.2 | The elevation is measured from the local horizon. | Vallado §4.4.3, pp. 262–263 |
-| up.3 | The slant range is the difference of the two Earth-fixed positions. | Vallado §4.4.3, p. 262, Eq. (4-6) |
-| up.5 | The normal of the ellipsoid and the geodetic latitude. It's the latitude on most maps. The Earth on the screen is drawn far too flat. | Vallado §3.2.2, pp. 134–136, Fig. 3-3 |
-| up.6 | The difference between the latitudes can cause errors of up to about 20 km. | Vallado §3.4.4, p. 170 |
-| up.7 | sin(el) = ρ_Z/ρ. The Z axis of the station frame is the ellipsoid normal. | Vallado §4.4.3, pp. 262–263 |
-| up.9 | Repeats up.2, up.3 and up.5. | Vallado §4.4.3, pp. 262–263 |
-| pass.7 | The troposphere delays the signal. A simple solution is an elevation mask of 15°. Trees and houses are our own example. | Vallado §4.2.1, p. 247 |
-| pass.14 | Repeats pass.7. The minutes are computed. | Vallado §4.2.1, p. 247; §4.4.3, pp. 262–263 |
-| recap.1 | Repeats card.7, orbit.5 and time.11. | Vallado §2.4.2, pp. 106–107; sgp4/io.py, compute_checksum |
-| recap.2 | Repeats mean.7 and mean.12. | Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 106 |
-| recap.3 | Repeats engine.9 and frame.6. | Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90) |
-| recap.4 | Repeats track.8 and up.7. | Vallado §2.7, pp. 121–123; §4.4.3, pp. 262–263 |
-| recap.7 | Ten days are typical for the fit of a TLE in low orbits (Levit & Marshall). Batch least squares over observations gives a TLE (Acciarini). | Levit & Marshall 2010, §2, p. 3; Acciarini et al. 2024, §1, p. 2 |
+| open.1 | The United States Space Force tracks the objects and releases their TLEs. SGP4 is the propagator that supports them. | Acciarini et al. 2024, §1, p. 2 |
+| open.2 | ESA screened ERS-2 and Envisat with public TLEs. For the majority of other objects no other public source exists. | Levit & Marshall 2010, §1–2, pp. 2–3 |
+| tle.1 | Two lines of 69 characters. The set of the ISS is the example of the documentation. | Acciarini et al. 2024, §1, p. 2; sgp4 2.27 documentation, Usage |
+| tle.2 | Punch-card format, sensitive to the right columns. Inclination: line 2, columns 9–16. | sgp4 2.27 documentation, Double-checking your TLE lines; sgp4/io.py, twoline2rv |
+| tle.3 | Fields of line 1. | Vallado §2.4.2, p. 107, Fig. 2-19 |
+| tle.4 | Fields of line 2. | Vallado §2.4.2, p. 107, Fig. 2-19 |
+| tle.5 | Sum of the digits of the first 68 columns, a minus sign counts as 1, modulo 10. The statements about wrong and exchanged digits follow from the rule. | sgp4/io.py, compute_checksum |
+| tle.6 | Sensitive to the right number of spaces. The example with one blank less is computed. | sgp4 2.27 documentation, Double-checking your TLE lines |
+| tle.8 | Satellite numbers will soon run out; Alpha-5; Orbit Mean Elements Message as CSV, JSON or XML. | sgp4 2.27 documentation, Using OMM elements instead of TLE |
+| tle.9 | Repeats tle.2 and tle.5. | sgp4/io.py, twoline2rv and compute_checksum |
+| fld.1 | Units and the implied decimal point. | Vallado §2.4.2, pp. 106–107, Fig. 2-19 |
+| fld.2 | Mean motion instead of the semi-major axis; Kozai value in the published set, Brouwer value inside (footnote). | Vallado §2.4.2, p. 106, Eq. (2-97) |
+| fld.3 | UTC; 57 to 99 are 19xx, 00 to 56 are 20xx; day of the year with a fraction. | Vallado §2.4.2, p. 106; sgp4/io.py, twoline2rv |
+| fld.5 | B* is proportional to c_D A/m, unit 1/Earth radii, implied decimal point and exponent. | Vallado §2.4.2, pp. 106–107, Eq. (2-97), Fig. 2-19 |
+| fld.6 | Free parameter in the differential correction, can be negative; absorbs force model errors. | Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2 |
+| fld.8 | Repeats fld.1 to fld.6. | Vallado §2.4.2, pp. 106–107 |
+| mean.1 | All values are means. | Vallado §2.4.2, p. 106 |
+| mean.3 | Secular, long-periodic and short-periodic parts (Kozai's method). The curves are a sketch. | Vallado §9.7.2, pp. 692–693 |
+| mean.4 | The mean elements of the theories are not interchangeable. | Vallado §9.7.4, p. 698 |
+| mean.7 | No transformation to osculating elements without errors; batch least squares; ten days are typical for low orbits. | Acciarini et al. 2024, §1, p. 2; Levit & Marshall 2010, §2, p. 3 |
+| mean.8 | Repeats mean.1 and mean.7. | Vallado §2.4.2, p. 106; Acciarini et al. 2024, §1, p. 2 |
+| sgp.1 | Development in the 1960s, Spacetrack Report Number 3 (1980) with source code and most of the equations, code of Vallado et al. (2006) with test cases. | Vallado §9.7.4, pp. 696–697 |
+| sgp.2 | The secular, long-periodic and short-periodic terms are combined; analytical theory. | Vallado §9.7.2, pp. 692–693; §9.7.4, p. 698 |
+| sgp.3 | A few zonal terms, static density field with exponential decay, third-body and resonance effects partially modelled. | Vallado §9.7.4, p. 698 |
+| sgp.4 | Limit of 225 minutes, automatic selection; deep-space perturbations in SDP4. The altitude is computed. | sgp4 2.27 documentation, introduction; Vallado §9.7.4, p. 697 |
+| sgp.5 | WGS-72 is the default; TLEs are most likely generated with it; WGS-84 gives in general less accurate results. The differences are computed. | sgp4 2.27 documentation, Gravity |
+| sgp.6 | Julian date in two numbers, resolution of a single number 20.1 µs; km and km/s; error code. | sgp4 2.27 documentation, Usage |
+| sgp.7 | Test cases in the publication of 2006; position of the example; implementations agree to within 0.1 mm. | Vallado §9.7.4, p. 697; sgp4 2.27 documentation, introduction |
+| sgp.8 | Repeats sgp.1 to sgp.7. | Vallado §9.7.4, pp. 696–698 |
+| acc.1 | The figure lists all fields, none is an accuracy. At best about 1 km total position error at the epoch. | Vallado §2.4.2, p. 107, Fig. 2-19; §9.7.2, p. 692 |
+| acc.2 | 1 to 3 km/day (documentation); typical growth of 1.5 km/day for four satellites with laser data, all without manoeuvres. | sgp4 2.27 documentation, introduction; Levit & Marshall 2010, §3, p. 5 |
+| acc.6 | Not accurate enough for an avoidance manoeuvre: an unacceptably large number of possible collisions, each with a very low probability. | Levit & Marshall 2010, §1, p. 2 |
+| acc.7 | Useful only for a couple of weeks to either side of the epoch. The comparison of consecutive sets is a recommendation of the lecture. | sgp4 2.27 documentation, Epoch |
+| acc.8 | Repeats acc.1 and acc.2. | Vallado §9.7.2, p. 692; Levit & Marshall 2010, §3, p. 5 |
+| teme.1 | True equator, mean equinox; true equator implies the z axis, the x axis is not the conventional mean equinox. | Vallado §3.7.4, p. 231 |
+| teme.3 | The effect of precession becomes larger with the time from 2000. The rate is computed. | Vallado §3.7.4, pp. 232–233, Table 3-6 |
+| teme.4 | r_PEF = ROT3(θ_GMST1982) r_TEME. | Vallado §3.7.4, p. 233, Eq. (3-90) |
+| teme.5 | Polynomial of the sidereal time; UTC follows UT1 within 0.9 s. The angle and the distance are computed. | Vallado §3.5.2, p. 188, Eq. (3-47); §3.5.1, p. 180 |
+| teme.6 | Polar motion is neglected for general perturbations. 16 m is the difference between ITRF and PEF in Table 3-6 (computed from the table). | Vallado §3.7.4, pp. 232–233, Table 3-6 |
+| teme.7 | No official definition; the preferred approach is to rotate to PEF and to convert from there. | Vallado §3.7.4, p. 233 |
+| teme.8 | Repeats teme.1 and teme.4. | Vallado §3.7.4, pp. 231–233, Eq. (3-90) |
+| trk.1 | Ellipsoid; geocentric and geodetic latitude; maps use the geodetic latitude. | Vallado §3.2.2, pp. 134–136, Fig. 3-3 |
+| trk.2 | The difference between the latitudes can cause errors up to about 20 km. The numbers are computed. | Vallado §3.4.4, p. 170 |
+| trk.3 | Closed formula from geodetic to Cartesian coordinates, iteration for the inverse, separate formula for the height near the poles. | Vallado §3.2.2, p. 138, Eq. (3-7); §3.4.4, pp. 170–173 |
+| trk.4 | Locus of the points directly below the satellite; the inclination follows from the largest latitude. | Vallado §2.7, pp. 120–123 |
+| trk.5 | The end of one revolution is shifted to the west; regression of the node. The numbers are computed. | Vallado §2.7, pp. 121–122; §9.6.1, p. 659 |
+| trk.8 | Repeats trk.2, trk.4 and trk.5. | Vallado §2.7, pp. 120–123; §3.4.4, p. 170 |
+| vis.1 | Slant-range vector in Earth-fixed coordinates; sin(el) = ρ_Z/ρ, Z is the normal of the ellipsoid. | Vallado §4.4.3, pp. 262–263, Eq. (4-6) |
+| vis.3 | The troposphere delays the signals, an elevation mask removes most of it. The times are computed; 10° is the lecture's own example. | Vallado §4.2.1, p. 247 |
+| vis.9 | Repeats vis.1. | Vallado §4.4.3, pp. 262–263 |
+| recap.1 | Repeats tle.9, mean.8 and fld.6. | Vallado §2.4.2, pp. 106–107; Acciarini et al. 2024, §1, p. 2 |
+| recap.2 | Repeats acc.8, teme.8 and trk.2. | Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90) |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| card.8 | one space less: columns 18–25 read 11.2001 instead of 211.2001 | the lines |
-| orbit.10 | 1440/15.5 = 92.9 min | arithmetic |
-| orbit.11 | 0.0001° at 6790 km = 11.8 m | arithmetic |
-| time.1 | 7.66 km/s | SGP4 |
-| time.5 | day 343.69339541 of 2019: 9 December, 16:38:29 UTC | calendar |
-| time.12 | 51.6439, 51.6489 and 51.6349: the first change alters the sum, the second doesn't | the rule |
-| mean.2 | mean elements put into two-body formulas (μ of WGS-72): 7.64 km from the SGP4 position at the epoch (6.8 km radial, −2.5 km along the track, 2.3 km across) | SGP4 |
-| mean.5 | osculating a from the SGP4 states over three turns: 12.0 km from the lowest to the highest value, twice per turn | SGP4 |
-| engine.4 | one million positions in 0.45 s | measured with sgp4 2.27 |
-| engine.10 | after seven days: 8 to 22 km, and 11.5 km with 1.5 km/day | arithmetic |
-| engine.13 | 1 km / 7.66 km/s = 0.13 s | arithmetic |
-| frame.5 | θ = 327.8° at the epoch | Vallado Eq. (3-47) |
-| frame.8 | 9.78 km | Vallado, Table 3-6 |
-| track.5 | highest latitude 51.8° (geodetic), Hamburg at 53.55° N: 195 km | SGP4 and WGS-84 |
-| track.9, track.10 | crossings at 133.4° W and 157.0° W, 92.8 min apart: 23.6°. The Earth turns 23.3° in this time | the same |
-| track.11 | 5/15.5 = 0.32° | arithmetic |
-| track.12 | 23.6° on the equator: 2630 km. 15 crossings in one day | the same |
-| up.6 | largest difference of the latitudes: 0.192° | WGS-84 |
-| pass.2 | 48° N, 11° E, 500 m: rises at 16:36 UTC, 2357 km away, over 51.6° N, 20° W | SGP4 |
-| pass.4, pass.5 | 12.8° after 2.5 min, 52.4° and 522 km after 5.4 min, sets after 10.8 min | the same |
-| pass.9 | 5.2 min above 15° | the same |
-| pass.10, pass.12 | 24 hours: seven passes, 15.0 hours without one, 70 min above the horizon, 26 min above 15° | the same |
+- Element set: ISS, epoch 9 December 2019, 16:38:29 UTC, 15.501 revolutions per day, 93 minutes. 0.0001° correspond to 12 m.
+- One blank less in front of the right ascension: columns 18 to 25 read 11.2001 instead of 211.2001. One day too much or too little: position almost opposite.
+- B* = 0 against the set: 0.95 km after 1 day, 8.5 km after 3, 47 km after 7, 186 km after 14 days.
+- Osculating semi-major axis from the SGP4 states: 12.0 km from the lowest to the highest value, two periods per revolution.
+- Mean elements in two-body formulas: 7.6 km from SGP4 at the epoch (6.8 radial, 2.5 along, 2.3 across the track).
+- 225 minutes: circular orbit at 5,900 km. WGS-84 instead of WGS-72: 15 m at the epoch, 0.5 km after 14 days.
+- Orbital velocity 7.66 km/s; 7 to 21 km are 0.9 to 2.7 s. 1 m/s along the velocity: 260 km along the track after one day.
+- TEME used as J2000 at the epoch: rotation 0.28°, 17.0 km, up to 33 km in this orbit; 1.6 to 1.7 km more per year.
+- Sidereal time 327.8°; 0.9 s of the rotation are 419 m on the equator.
+- Geodetic minus geocentric latitude: at most 0.192° (45°), 21 km. Height above the ellipsoid 422 km, r − R 409 km.
+- Largest latitude 51.8°; shift per revolution 23.6° (2,600 km), rotation of the Earth in 92.8 min 23.3°; 15 crossings to the north per day.
+- Station 48° N, 11° E, 500 m: first pass 10.8 min, 52° and 520 km after 5.4 min, rise at 2,350 km; 6.5 min above 10°.
+- 24 hours from 16:28 UTC: 7 passes, 5 above 40°, 2 below 10°, 15 hours without contact, 70 min above 0°, 33 min above 10°, 3.9 Gbit with 2 Mbit/s.
+- Range rate up to 6.9 km/s, 50 kHz at 2.2 GHz. 10 km along the track: 1.3 s and 1.1° at the highest elevation.
+- 1° at 500 km: 8.7 km; with 1 km + 3 km per day after 2.6 days.
 
-## The element set
-
-The lecture shows the ISS set from the documentation of the sgp4 package (2.27, "Usage"). No source was found for the set of 2008 in the lesson.
-
-## Pictures
-
-The continents are rough outlines. The path of the axis (frame.3), the two averages (mean.11), the punch card and the angle in frame.8 are sketches.
-
-## Not shown on purpose
-
-The sum of a checksum, a semi-major axis from the mean motion, a longitude from a right ascension and GMST, the elevation and the coverage for a round Earth (drills and derivation D8), and how the difference between the learner's J2 program and SGP4 develops (the learner predicts it first). The question of "Check yourself" about a satellite that comes two minutes early isn't answered.
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L4_tle_sgp4.verification.md`.

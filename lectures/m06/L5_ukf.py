@@ -1,903 +1,682 @@
-"""m06.L5 - Unscented Kalman filter: the pictures.
+"""m06.L5 Unscented Kalman filter: the pictures (script: L5_ukf.script.md).
 
-The words are in L5_ukf.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
-the script speaks, and is asserted.
+Not shown, because they are exercises of the course: the three weighted sums as formulas, the variance of a squared variable and the parameters
+that make it exact, the values of the weights for usual parameters, the comparison of the notebook, and the answers of "Check yourself"."""
 
-Examiner rule: this lecture never shows or says the unscented variance of a square, its formula,
-or which settings make it exact (derivation D8). It does not write the three weighted sums
-("write the three formulas yourself"), it only says that they are weighted sums. Weights with
-numbers appear only for alpha^2 (n + kappa) = 2.5 and for alpha = 0.3, kappa = 0, which no drill
-can draw. The question of the notebook (which filter is too sure at the start, and why) is not
-answered, and no such run is shown.
-Sources: L5_ukf.sources.md.
-"""
+from functools import lru_cache
 
-from manim import *
-import numpy as np
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_kit import *
-from adcs_academy.lecture_orbits import *
-
-SCOUT, OLD, CURVE, SEE_ = "#ffb454", EST, "#c792ea", EST
+D = np.pi / 180
+USUAL = (1.0, 2.0, 0.0)                                                           # alpha, beta, kappa
+DT, N, SR, SB = 10.0, 60, 2.0, 0.1 * D                                             # flyby of lecture 6.1: s, steps, m, rad
+X0, P0 = np.array([-1000.0, 1500.0, 0.0, -5.0]), np.diag([1e4, 1e4, .25, .25])
+F = np.eye(4) + np.diag([DT, DT], 2)
+T = lambda A: np.swapaxes(A, -1, -2)                                              # noqa: E731
 
 
-def points(m, P, a, k=0.0, b=2.0):
-    """Scaled sigma points (Vedvik & Karlgaard 2024, Eqs. 4 and 7): points, mean weights, covariance weights."""
-    n = len(m)
+def points(x, P, par=USUAL):
+    """Sigma points as rows, weights for the mean and for the covariance."""
+    a, b, k = par
+    n = x.shape[-1]
     lam = a * a * (n + k) - n
-    L = np.linalg.cholesky((n + lam) * np.asarray(P, float))
-    X = np.vstack([m, m + L.T, m - L.T])
-    w = np.full(2 * n + 1, .5 / (n + lam))
-    w[0] = lam / (n + lam)
-    c = w.copy()
-    c[0] += 1 - a * a + b
-    return X, w, c
+    L = T(np.linalg.cholesky((n + lam) * P))
+    X = np.concatenate([x[..., None, :], x[..., None, :] + L, x[..., None, :] - L], -2)
+    wm = np.full(2 * n + 1, .5 / (n + lam))
+    wc = wm.copy()
+    wm[0] = lam / (n + lam)
+    wc[0] = wm[0] + 1 - a * a + b
+    return X, wm, wc
 
 
-# ---------------------------------------------------------------------------- the pizza baker
-WIDE, VAR = 30.0, 40.0
-PX, PW, _ = points(np.array([WIDE]), [[VAR]], 1, 1.5)
-PX = PX[:, 0]
-assert np.allclose(PX, [30, 40, 20]) and np.allclose(PW, [.6, .2, .2]) and round(np.sqrt(VAR), 1) == 6.3
-MANY = np.random.default_rng(3).normal(WIDE, np.sqrt(VAR), 100000)
-assert round((MANY ** 2).mean()) == 940 and np.isclose(PW @ PX ** 2, 940) and np.isclose(PW @ (PX - 30) ** 2, 40) and (400 + 1600) / 2 == 1000
-
-# ---------------------------------------------------------------------------- scouts for an ellipse
-COV = np.array([[1.6, .7], [.7, .9]])
-ROOT = np.linalg.cholesky(COV)
-for _a in (np.sqrt(1.5), 1.0, .6, .3):
-    _X, _w, _c = points(np.zeros(2), COV, _a)
-    assert np.isclose(_w.sum(), 1) and np.allclose(_w @ _X, 0) and np.allclose((_w[:, None] * _X).T @ _X, COV)
-assert f"{_w[0]:.0f} {_w[1]:.1f}" == "-10 2.8"
-assert np.isclose(points(np.zeros(2), COV, 1e-3)[1][0], 1 - 1e6)
+def moments(Y, wm, wc):
+    y = np.tensordot(Y, wm, (-2, 0))
+    d = Y - y[..., None, :]
+    return y, T(d * wc[:, None]) @ d, d
 
 
-# ---------------------------------------------------------------------------- the banana (one echo at 1000 m, as in lecture one)
-def place(e):
-    e = np.atleast_2d(e)
-    return np.c_[e[:, 0] * np.cos(e[:, 1]), e[:, 0] * np.sin(e[:, 1])]
+def noise(q=1e-7, n=400):
+    """Process noise of one step: sum over many short intervals, no formula on purpose."""
+    Q, h = np.zeros((4, 4)), DT / n
+    for i in range(n):
+        A = np.eye(4) + np.diag([DT - (i + .5) * h] * 2, 2)
+        Q += A[:, 2:] @ A[:, 2:].T * q * h
+    return Q
 
 
-ECHO, RE = np.array([1000.0, 0]), np.diag([10.0 ** 2, np.radians(15) ** 2])
-EX, EW, EC = points(ECHO, RE, np.sqrt(1.5), 0, .5)                                # first recipe of Table 1 for two numbers
-EY = place(EX)
-MID = EW @ EY
-PM = (EC[:, None] * (EY - MID)).T @ (EY - MID)
-_r = np.random.default_rng(1)
-SHIPS = place(np.c_[_r.normal(1000, 10, 200000), _r.normal(0, np.radians(15), 200000)])
-RULER = np.einsum("ij,jk,ik->i", SHIPS - MID, np.linalg.inv(PM), SHIPS - MID).mean()
-PB = np.diag([100, (1000 * np.radians(15)) ** 2])
-RULER0 = np.einsum("ij,jk,ik->i", SHIPS - [1000, 0], np.linalg.inv(PB), SHIPS - [1000, 0]).mean()
-assert round(np.degrees(EX[2, 1])) == 26 and round(MID[0]) == round(SHIPS[:, 0].mean()) == 966
-assert round(np.sqrt(PM[0, 0])) == 49 and round(SHIPS[:, 0].std()) == 48 and f"{RULER:.1f}" == "2.0" and RULER0 > 30
-
-# ---------------------------------------------------------------------------- the lane
-LX, LW, LC = points(np.array([400.0]), [[175 ** 2 / 2.5]], 1, 1.5, 0)
-LX = LX[:, 0]
-LZ = np.hypot(LX, 300)
-ZH = LW @ LZ
-S = LC @ (LZ - ZH) ** 2 + 20 ** 2
-GAIN = LC @ ((LX - 400) * (LZ - ZH)) / S
-NEW, SNEW = 400 + GAIN * (560 - ZH), np.sqrt(175 ** 2 / 2.5 - GAIN ** 2 * S)
-assert np.allclose(LX, [400, 575, 225]) and [round(z) for z in LZ] == [500, 649, 375] and round(175 / np.sqrt(2.5)) == 111
-assert round(ZH) == 505 and round(560 - ZH) == 55 and f"{GAIN:.1f}" == "1.2" and round(NEW) == 467 and round(GAIN * (560 - ZH)) == 67
-assert round(np.sqrt(560 ** 2 - 300 ** 2)) == 473 and round(SNEW) == 26
-assert round(np.cos(np.radians(50)), 2) == .64 and f"{np.cos(np.radians(25)):.2f}" == "0.91"
+def half(a):
+    return (a + np.pi) % (2 * np.pi) - np.pi
 
 
-class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
-    LEADS = {
-        "open.5": "a strange name",
-        "pizza.4": "30 squared = 900?",
-        "more.4": "you know this from Module 5",
-        "filter.1": "put the scouts to work",
-        "limits.6": "does it help?",
-    }
+def measure(x):
+    return np.stack([np.hypot(x[..., 0], x[..., 1]), np.arctan2(x[..., 1], x[..., 0])], -1)
 
-    # ============================================================ shared pictures
-    def pizza(self, at, d, k=.062, name=True):
-        """A pizza, d centimetres wide."""
-        o, r = pic(at), d * k / 2
-        g = VGroup(Circle(r, color="#b8843c", fill_color="#e8b54a", fill_opacity=1, stroke_width=9).move_to(o))
-        for q, a in ((.55, .4), (.6, 1.9), (.5, 3.3), (.62, 4.9), (.05, 0)):
-            g.add(Dot(o + r * q * np.array([np.cos(a), np.sin(a), 0]), radius=.17 * r, color="#c0392b"))
-        if name:
-            g.add(txt(f"{d:g} cm", 38).move_to(o + (r + .4) * DOWN))
-        g.audit_ok = True
-        return g
 
-    W = np.array([[-5.6, 1.6], [-3.6, 1.45], [-1.6, 1.0], [.3, .1], [1.9, -1.0], [3.2, -2.1]])
+def slopes(x, e=1e-2):
+    out = np.zeros(x.shape[:-1] + (2, 4))
+    for j in range(2):
+        d = measure(x + e * np.eye(4)[j]) - measure(x - e * np.eye(4)[j])
+        d[..., 1] = half(d[..., 1])
+        out[..., j] = d / (2 * e)
+    return out
 
-    def slide(self, closed=True):
-        """A closed water slide with a bend, and the water."""
-        m = VMobject(color="#2f7fb5", stroke_width=95).set_points_smoothly([pic(p) for p in self.W])
-        n = VMobject(color="#5fb3e6", stroke_width=75).set_points_smoothly([pic(p) for p in self.W])
-        w = Rectangle(width=5.4, height=.7, stroke_width=0, fill_color="#1f5f8b", fill_opacity=1).move_to([3.7, -2.75, 0])
-        g = VGroup(w, m, n)
-        if closed:
-            g.add(VMobject(color="#1d4e70", stroke_width=60).set_points_smoothly([pic(p) for p in self.W[1:5]]))
-        g.audit_ok = True
-        return g
 
-    def kid(self, at, c=SCOUT, k=1.0):
-        o = pic(at)
-        g = VGroup(Circle(.17 * k, color=c, fill_color=c, fill_opacity=1, stroke_width=0).move_to(o + .22 * k * UP), Line(o + .06 * k * UP, o + .3 * k * DOWN, color=c, stroke_width=12 * k))
-        return g
+@lru_cache
+def flyby(kind="ukf", par=USUAL, sr=SR, m=200, seed=8, steps=N):
+    """m flybys with the random numbers of lecture 6.1. NEES, position error and calculated sigma of the position for every step."""
+    r, Q, R = np.random.default_rng(seed), noise(), np.diag([sr ** 2, SB ** 2])
+    x = X0 + r.normal(size=(m, 4)) * np.sqrt(np.diag(P0))
+    P, true, L, out = np.tile(P0, (m, 1, 1)), np.tile(X0, (m, 1)), np.linalg.cholesky(Q), []
+    for k in range(steps):
+        if k:
+            true, x, P = true @ F.T + r.normal(size=(m, 4)) @ L.T, x @ F.T, F @ P @ F.T + Q
+        z = measure(true) + r.normal(size=(m, 2)) * [sr, SB]
+        if kind == "ukf":
+            X, wm, wc = points(x, P, par)
+            Y = measure(X)
+            Y[..., 1] = Y[:, :1, 1] + half(Y[..., 1] - Y[:, :1, 1])
+            y, S, dY = moments(Y, wm, wc)
+            S, dX = S + R, X - np.tensordot(X, wm, (-2, 0))[:, None]
+            K = T(dX * wc[:, None]) @ dY @ np.linalg.inv(S)
+            nu = z - y
+            nu[:, 1] = half(nu[:, 1])
+            x, P = x + (K @ nu[..., None])[..., 0], P - K @ S @ T(K)
+            P = (P + T(P)) / 2
+        else:
+            new = x
+            for _ in range(3 if kind == "iterated" else 1):
+                H, nu = slopes(new), z - measure(new)
+                nu[:, 1] = half(nu[:, 1])
+                nu = nu - (H @ (x - new)[..., None])[..., 0]
+                K = P @ T(H) @ np.linalg.inv(H @ P @ T(H) + R)
+                new = x + (K @ nu[..., None])[..., 0]
+            A = np.eye(4) - K @ H
+            x, P = new, A @ P @ T(A) + K @ R @ T(K)
+        e = true - x
+        out.append((np.einsum("mi,mi->m", e, np.linalg.solve(P, e[..., None])[..., 0]), np.hypot(e[:, 0], e[:, 1]), np.sqrt(P[:, 0, 0] + P[:, 1, 1])))
+    return [np.array(o) for o in zip(*out)]
 
-    def mats(self, x, c=GREEN):
-        return Rectangle(width=1.3, height=.22, color=c, fill_color=c, fill_opacity=1, stroke_width=0).move_to([x, -2.3, 0])
 
-    def dough(self, o=(-5.4, -2.3), w=6.6, h=4.4):
-        """Dough over width: the curve, with the function P(width, dough)."""
-        g, P = self.graph((10, 45), (0, 2050), (), xname="", yname="dough", o=o, w=w, h=h)
-        x = np.linspace(10, 45, 60)
-        g.add(self.curve(P, x, x ** 2, CURVE, 7), txt("width", 34, GREY_B).move_to(P(45, 0) + .75 * RIGHT))
-        return g, P
+# -- attitude: the satellite of lecture 6.4 -------------------------------------------------------------------------------------
+SV, SU, BIAS = 0.15 * D / 60, 1.0 * D / 3600 / 60, 0.1 * D
+REF, SUN, MAG = np.array([[1.0, 0, 0], [.5, 3 ** .5 / 2, 0]]), 0.5 * D, 2.0 * D
+ORBIT = np.array([0, -np.sqrt(398600.4415 / 6928.137 ** 3), 0])
 
-    def drop(self, P, x, c=SCOUT, label=None, r=.13):
-        g = VGroup(DashedLine(P(x, 0), P(x, x * x), color=c, stroke_width=5), DashedLine(P(x, x * x), P(10, x * x), color=c, stroke_width=5), Dot(P(x, x * x), radius=r, color=c))
-        if label:
-            g.add(txt(f"{x:g}", 36, c).move_to(P(x, 0) + .4 * DOWN))
-        return g
 
-    def bars3(self, X, W, o, k=.13, h=3.0, c=SCOUT, base=30, names=None):
-        """Weights as bars over the scouts."""
-        o = pic(o)
-        g = VGroup(Line(o + 2.4 * LEFT, o + 2.4 * RIGHT, color=GREY_B, stroke_width=5))
-        for i, (x, w) in enumerate(zip(X, W)):
-            p = o + k * (x - base) * RIGHT
-            g.add(Rectangle(width=.5, height=h * w, color=c, fill_color=c, fill_opacity=.8, stroke_width=0).move_to(p + h * w / 2 * UP), txt(f"{100 * w:.0f}%", 38).move_to(p + (h * w + .35) * UP), txt(f"{x:g}", 38, c).move_to(p + .4 * DOWN))
-        return g
+def turn(v):
+    a = np.linalg.norm(v, axis=-1, keepdims=True)
+    return np.concatenate([np.sinc(a / 2 / np.pi) * v / 2, np.cos(a / 2)], -1)
 
-    def team(self, o, k, a, color=SCOUT, r=.13, cov=COV):
-        X = points(np.zeros(2), cov, a)[0]
-        return VGroup(*[Dot(pic(o) + k * np.array([x, y, 0]), radius=r, color=color) for x, y in X])
 
-    BO, BK = (.2, -.15), .0052
+def mul(p, q):
+    pv, ps, qv, qs = p[..., :3], p[..., 3:], q[..., :3], q[..., 3:]
+    return np.concatenate([ps * qv + qs * pv - np.cross(pv, qv), ps * qs - (pv * qv).sum(-1, keepdims=True)], -1)
 
-    def m2(self, x):
-        return pic(self.BO) + self.BK * np.array([x[0], x[1], 0])
 
-    def radar(self, at, k=1.2):
-        return VGroup(Circle(.2, color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=5), Line([-.42, 0, 0], [.42, 0, 0], color=WHITE, stroke_width=10).rotate(PI / 3)).scale(k).move_to(pic(at))
+def inv(q):
+    return q * np.array([-1.0, -1, -1, 1])
 
-    def bent(self):
-        s = 1000 * np.radians(30)
-        return self.specks([self.m2(p) for p in SHIPS[:300] if abs(p[1]) < s], CLOUD, .04)
 
-    def egg(self, m, P, c, n=2.0, sw=7):
-        e = self.ell(self.m2(m), self.BK, P, c, n, sw=sw)
-        e.audit_ok = True
-        return e
+def rotate(q, x):
+    v, s = q[..., :3], q[..., 3:]
+    return x - 2 * s * np.cross(v, x) + 2 * np.cross(v, np.cross(v, x))
 
-    def five(self, r=.14):
-        g = VGroup(*[Dot(self.m2(y), radius=r, color=SCOUT) for y in EY])
-        g.audit_ok = True
-        return g
 
-    # ============================================================ opening
+def unit(v):
+    return v / np.linalg.norm(v, axis=-1, keepdims=True)
+
+
+def vec(q):
+    """Error vector: four times the modified Rodrigues parameters."""
+    q = q * np.where(q[..., 3:] < 0, -1, 1)
+    return 4 * q[..., :3] / (1 + q[..., 3:])
+
+
+def quat(e):
+    s = (e * e).sum(-1, keepdims=True) / 16
+    return np.concatenate([e / 2, 1 - s], -1) / (1 + s)
+
+
+@lru_cache
+def attitude(start=30.0, seconds=600, runs=200, seed=7):
+    """Unscented attitude filter with Sun sensor, magnetometer and gyro: rotation angle of the error for every second, in degrees."""
+    g = np.random.default_rng(seed)
+    M = lambda s=1.0: s * g.standard_normal((runs, 3))                                             # noqa: E731
+    h = 1 / 400
+    q1 = sum((np.diag([SV ** 2 * h, 0]) + np.outer(a, a) * SU ** 2 * h for a in ([1 - (i + .5) * h, 1.0] for i in range(400))), np.zeros((2, 2)))
+    L, Q = np.linalg.cholesky(q1), np.kron(q1 * np.array([[1, -1], [-1, 1]]), np.eye(3))
+    q, beta = turn(M(3.0)), M(BIAS)
+    qh, bh = mul(inv(turn(M(start * D))), q), np.zeros((runs, 3))
+    P, R = np.tile(np.diag([(start * D) ** 2] * 3 + [BIAS ** 2] * 3), (runs, 1, 1)), np.diag([SUN ** 2] * 3 + [MAG ** 2] * 3)
+    angle = lambda: 2 * np.arccos(np.clip(abs(mul(q, inv(qh))[:, 3]), 0, 1)) / D                    # noqa: E731
+    out = [angle()]
+    for _ in range(seconds):
+        z = np.einsum("ij,njm->nim", L, g.standard_normal((runs, 2, 3)))
+        gyro, beta, q = ORBIT + beta + z[:, 0], beta + z[:, 1], mul(turn(np.tile(ORBIT, (runs, 1))), q)
+        X, wm, wc = points(np.concatenate([np.zeros((runs, 3)), bh], -1), P)
+        p = mul(turn(gyro[:, None] - X[..., 3:]), mul(quat(X[..., :3]), qh[:, None]))
+        x, P, _ = moments(np.concatenate([vec(mul(p, inv(p[:, :1]))), X[..., 3:]], -1), wm, wc)
+        P, q0 = P + Q, p[:, 0]
+        X, wm, wc = points(x, P)
+        p = mul(quat(X[..., :3]), q0[:, None])
+        y, S, dY = moments(np.concatenate([rotate(p, r) for r in REF], -1), wm, wc)
+        S, dX = S + R, X - x[:, None]
+        K = T(dX * wc[:, None]) @ dY @ np.linalg.inv(S)
+        b = np.concatenate([unit(rotate(q, r) + M(s)) for r, s in zip(REF, (SUN, MAG))], -1)
+        x, P = x + (K @ (b - y)[..., None])[..., 0], P - K @ S @ T(K)
+        P, qh, bh = (P + T(P)) / 2, unit(mul(quat(x[:, :3]), q0)), x[:, 3:]
+        out.append(angle())
+    return np.array(out)
+
+
+# -- distance and direction to a position ---------------------------------------------------------------------------------------
+POLAR, SPREAD = np.array([1800.0, 0.0]), np.diag([4.0, (5 * D) ** 2])
+
+
+def place(p):
+    return np.stack([p[..., 0] * np.cos(p[..., 1]), p[..., 0] * np.sin(p[..., 1])], -1)
+
+
+@lru_cache
+def arc(n=400000):
+    return place(POLAR + np.random.default_rng(65).normal(size=(n, 2)) * np.sqrt(np.diag(SPREAD)))
+
+
+def nees(Z, m, C):
+    e = Z - m
+    return float(np.einsum("ij,ij->i", e @ np.linalg.inv(C), e).mean())
+
+
+class Lecture(ProLecture):
+
+    TX = (1.7, 6.75, -3.0, 2.3)
+
+    def _table(self, *a, at=(-6.3, 1.8), **k):
+        return Table(*a, **k).move_to([*at, 0], aligned_edge=UP + LEFT)
+
+    # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.show([FadeIn(self.slide())], rt=.6)
-        t.at("a whole school class", *[FadeIn(self.kid((-6.3 + .35 * (j % 3), 2.35 - .1 * (j % 2)), c)) for j, c in enumerate((SCOUT, GREEN, "#ff8a80"))])
-        t.at("put the mats", FadeIn(self.mats(3.2)), FadeIn(T("?", 4.6, -1.9, 60, SEE_)))
+        head = VGroup(label("Module 6   Nonlinear and attitude estimation   |   Lecture 5", CYAN, 24), para("Unscented Kalman filter", 13, 37, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
+        b = [node(s, 3.7, 1.3, c, sub=u, at=(x, -.9, 0), size=25) for s, u, c, x in (("Selected points", "instead of a tangent", CYAN, -4.6), ("Nonlinear function", "exact", AMBER, 0), ("Mean and covariance", "of the results", OKAY, 4.6))]
+        self.show([head])
+        t.at("Instead", b[0], link(b[0], b[1]), b[1])
+        t.at("calculates the mean", link(b[1], b[2]), b[2])
 
     def p_open_2(self, t):
-        self.show([FadeIn(self.slide())], rt=.4)
-        a, b = pic(self.W[0]), pic(self.W[1])
-        t.at("the first metre", FadeIn(arrow2(a, a + 1.1 * (b - a), RED, sw=12)))
-        t.at("you draw a straight line", FadeIn(DashedLine(b, b + 4.6 * (b - a), color=RED, stroke_width=8)))
-        t.at("the mats at the end of", FadeIn(self.mats(0).move_to(b + 4.75 * (b - a) + .15 * DOWN)))
-        t.at("in the wrong place", FadeIn(T("wrong place", 4.6, 1.7, 48, RED)))
+        self.steps(t, (("", callout("Uncertainty larger than the range of the linear model", ERR, 28, head="Problem at the start")), ("In the flyby of", callout("Overconfident for almost 5 minutes", AMBER, 28, head="Flyby, lecture 6.1")), ("In the attitude filter", callout("More than a quarter not converged after 10 minutes", AMBER, 28, head="Attitude, lecture 6.4"))), gap=0.7)
 
     def p_open_3(self, t):
-        self.show([FadeIn(self.slide())], rt=.4)
-        k = [self.kid((-5.6 + dx, 2.3), SCOUT, 1.2) for dx in (-.6, 0, .6)]
-        t.at("You ask three children", *[FadeIn(x) for x in k])
-        t.at("where they come out", *[x.animate.move_to([2.7 + .55 * j, -2.1, 0]) for j, x in enumerate(k)], rt=1.6)
-        t.at("you put the mats there", FadeIn(Rectangle(width=2.0, height=.22, color=GREEN, fill_color=GREEN, fill_opacity=1, stroke_width=0).move_to([3.25, -2.6, 0])), FadeIn(T("right place", 4.6, .4, 48, GREEN)))
+        self.steps(t, (("", label("Applications", CYAN, 28, weight="BOLD")), ("for example for orbit", bullet("Orbit determination, attitude estimation", size=28)), ("relative navigation", bullet("Relative navigation", size=28)), ("the reconstruction of", bullet("Reconstruction of trajectories", size=28)), ("We use the two", callout("Flyby of an asteroid, attitude after the restart", OKAY, 28, head="Examples"))), gap=0.45)
 
     def p_open_4(self, t):
-        self.show([FadeIn(self.card(["old: a straight line", "from one point"], (-3.4, .8, 0), 5.6, 42, RED))], rt=.4)
-        t.at("the extended Kalman filter", FadeIn(T("EKF", -3.4, -.9, 60, RED)))
-        t.at("The second way", FadeIn(self.card(["new: a few scouts", "through the curve"], (3.4, .8, 0), 5.6, 42, GREEN)))
-        t.at("a few scouts", FadeIn(T("today", 3.4, -.9, 60, GREEN)))
+        self.steps(t, (("", callout("Extended Kalman filter, consistency test, multiplicative error", CYAN, 28, head="Assumed")), ("Two things are your", label("Your own work", AMBER, 28, weight="BOLD")), ("You write the weighted", bullet("Weighted sums of the transform as formulas", size=28)), ("you derive the variance", bullet("Variance for the square of a random variable", size=28))), gap=0.5)
 
     def p_open_5(self, t):
-        self.show([], rt=.2)
-        t.at("the unscented Kalman", FadeIn(T("unscented Kalman filter", 0, 1.5, 54)))
-        t.at("U K F", FadeIn(T("UKF", 0, 0, 100, SCOUT)))
-        t.at("the late nineteen", FadeIn(T("late 1990s", 0, -1.7, 48, GREY_A)))
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("The first explains", "the sigma points", "their weights", "the unscented transform", "Section five treats", "section six the", "The last two sections", "discuss the implementation"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        self.show([FadeIn(self.radar(self.BO))], rt=.4)
-        t.at("The banana", FadeIn(self.bent()))
-        t.at("a straight ellipse", FadeIn(self.egg([1000, 0], PB, OLD)))
-        t.at("Here it is", FadeIn(T("today: solved", -3.4, 1.4, 52, GREEN)))
-
-    def p_open_7(self, t):
-        self.goals(t, ["Choose the scouts and their weights", "What they get exactly right", "Build a filter with them", "When it's worth the work"],
-                   ["choose the scouts", "exactly right", "build a filter", "when it's worth"], "After this lecture", 44, .6)
-
-    # ============================================================ 1 - pizza
-    def p_pizza_1(self, t):
-        self.show([FadeIn(self.pizza((-4.2, .2), 30, .075))], rt=.4)
-        t.at("some are smaller", FadeIn(self.pizza((-.6, .2), 22, .075)), FadeIn(self.pizza((3.4, .2), 38, .075)))
-        t.at("about six centimetres", FadeIn(T("average 30 cm, sigma about 6 cm", 0, -2.5, 46)))
-
-    def p_pizza_2(self, t):
-        g, P = self.dough()
-        self.show([], rt=.2)
-        t.at("on its area", FadeIn(g))
-        t.at("the width times the width", FadeIn(tex(r"d = w^2", size=110, color=CURVE).move_to([4.2, 1.4, 0])))
-        t.at("that's nine hundred", FadeIn(self.drop(P, 30, WHITE, True)), FadeIn(T("30 × 30 = 900", 4.2, -.2, 48)))
-
-    def p_pizza_3(self, t):
-        self.show([], rt=.2)
-        t.at("one thousand pizzas", *[FadeIn(self.pizza((-5.2 + 1.5 * j, 1.0), d, .035, False)) for j, d in enumerate((30, 24, 35, 28, 40, 21, 31, 33))])
-        t.at("Nine hundred", FadeIn(T("900 each?", 0, -1.3, 64, SEE_)))
-
-    def p_pizza_4(self, t):
-        self.show([], rt=.2)
-        t.at("the average dough is", FadeIn(T("30 → 900 ?", 0, 2.2, 50, GREY_A)))
-        t.at("One is twenty wide", FadeIn(self.pizza((-3.9, -.2), 20, .072)), FadeIn(self.pizza((3.9, -.2), 40, .072)))
-        t.at("the average is thirty", FadeIn(T("average 30", 0, -.2, 46)))
-
-    def p_pizza_5(self, t):
-        self.show([], rt=.2)
-        t.at("The small one needs", FadeIn(self.bar(-3.6, -2.0, 4 * .23, SCOUT, "20 cm", "400", 1.5, 42)))
-        t.at("The large one needs", FadeIn(self.bar(-1.0, -2.0, 16 * .23, SCOUT, "40 cm", "1600", 1.5, 42)))
-        t.at("is one thousand", FadeIn(DashedLine([-4.6, -2 + 2.3, 0], [1.4, -2 + 2.3, 0], color=GREEN, stroke_width=7)), FadeIn(T("average: 1000", 4.2, .3, 48, GREEN)))
-        t.at("Not nine hundred", FadeIn(T("not 900", 4.2, -.7, 48, RED)))
-
-    def p_pizza_6(self, t):
-        self.show([], rt=.2)
-        t.at("the average of the outputs", FadeIn(T("average of the outputs", 0, 1.4, 54, GREEN)))
-        t.at("isn't the output", FadeIn(tex(r"\ne", size=120).move_to([0, .1, 0])), FadeIn(T("output of the average", 0, -1.2, 54, RED)))
-
-    def p_pizza_7(self, t):
-        self.show([], rt=.2)
-        t.at("one hundred thousand", FadeIn(T("100 000 pizzas", 0, 1.9, 50)))
-        t.at("nine hundred and forty", FadeIn(T("940", 0, .3, 110, GREEN)))
-        t.at("you order dough for", FadeIn(T("ordered: 900. Out of dough.", 0, -1.6, 48, RED)))
-
-    def p_pizza_8(self, t):
-        g, P = self.dough()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("the best guess, and it", FadeIn(self.drop(P, 30, RED, True)))
-        t.at("Thirty in", FadeIn(T("30 in, 900 out", 4.2, .9, 48, RED)))
-        t.at("exactly this mistake", FadeIn(T("truth: 940", 4.2, -.2, 48, GREEN)))
-
-    def p_pizza_9(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("moves the average", "a bent curve moves the average", CURVE), ("only sends the middle", "the EKF only sends the middle", RED), ("so it misses that", "so it misses the move", RED)], 0, 1.3, 1.3, 50)
-
-    # ============================================================ 2 - scouts
-    def p_scouts_1(self, t):
-        x = np.linspace(-1.8, 1.8, 50)
-        self.show([FadeIn(T("Julier and Uhlmann", 0, 2.2, 42, GREY_A))], rt=.4)
-        t.at("we have a curve and a bell", FadeIn(VMobject(color=CURVE, stroke_width=8).set_points_as_corners([[-3.6 + u, .3 + .45 * u * u * .7 + .35 * np.sin(2.2 * u), 0] for u in x])), FadeIn(self.bell((3.4, -.3), .6, 1.6, SCOUT)))
-        t.at("keep the curve", FadeIn(T("keep it", -3.6, -1.4, 50, GREEN)))
-        t.at("replace the bell", FadeIn(T("replace it", 3.4, -1.4, 50, SCOUT)))
-
-    BB = (0, -1.4)
-
-    def p_scouts_2(self, t):
-        b = self.bell(self.BB, .13 * np.sqrt(VAR), 2.6, GREY_B)
-        o = pic(self.BB)
-        self.show([FadeIn(b), FadeIn(Line(o + 4 * LEFT, o + 4 * RIGHT, color=GREY_B, stroke_width=5))], rt=.4)
-
-        def s(x):
-            return VGroup(Dot(o + .13 * (x - 30) * RIGHT, radius=.17, color=SCOUT), txt(f"{x:g}", 42, SCOUT).move_to(o + .13 * (x - 30) * RIGHT + .5 * DOWN))
-        t.at("One in the middle", FadeIn(s(30)))
-        t.at("at forty, and at twenty", FadeIn(s(40)), FadeIn(s(20)))
-        t.at("sigma points", FadeIn(T("sigma points = scouts", 0, 2.2, 52, SCOUT)))
-
-    def p_scouts_3(self, t):
-        self.show([], rt=.2)
-        t.at("Which one should count more", *[FadeIn(self.kid((x, .5), SCOUT, 2.4)) for x in (-3, 0, 3)], FadeIn(T("Who counts more?", 0, -1.6, 56, SEE_)))
-
-    def p_scouts_4(self, t):
-        g = self.bars3(PX, PW, (0, -1.6), .24, 4.6)
-        self.show([FadeIn(g[0])], rt=.4)
-        t.at("sixty percent", FadeIn(g[1:4]))
-        t.at("twenty percent each", FadeIn(g[4:]))
-        t.at("one hundred percent", FadeIn(T("60 + 20 + 20 = 100 %", 0, 2.35, 44, GREEN)))
-
-    def p_scouts_5(self, t):
-        self.show([FadeIn(self.bars3(PX, PW, (-3.2, -1.6), .17, 4.4))], rt=.4)
-        t.at("so the average is thirty", FadeIn(T("average 30", 3.4, 1.4, 50, GREEN)))
-        t.at("The middle one has", FadeIn(T("middle: 0", 3.4, .2, 46)))
-        t.at("Ten times ten", FadeIn(T("outside: 10 × 10 = 100", 3.4, -.8, 44)))
-
-    def p_scouts_6(self, t):
-        self.show([], rt=.2)
-        t.at("Twenty percent of one", FadeIn(tex(r"0.2 \cdot 100 + 0.2 \cdot 100 = 40", size=88).move_to([0, 1.7, 0])))
-        t.at("about six point three", FadeIn(tex(r"\sqrt{40} \approx 6.3", size=100, color=GREEN).move_to([0, .1, 0])))
-        t.at("the same average, and", FadeIn(T("3 pizzas = the whole crowd", 0, -1.7, 50, SCOUT)))
-
-    def p_scouts_7(self, t):
-        g, P = self.dough()
-        self.show([FadeIn(g)], rt=.4)
-        for cue, x, s, y in (("Twenty gives", 20, "20 → 400", 1.5), ("Thirty gives", 30, "30 → 900", .6), ("Forty gives", 40, "40 → 1600", -.3)):
-            t.at(cue, FadeIn(self.drop(P, x, SCOUT, True)), FadeIn(T(s, 4.2, y, 48, SCOUT)))
-        t.at("just calculate three", FadeIn(T("no slopes", 4.2, -1.7, 48, GREEN)))
-
-    def p_scouts_8(self, t):
-        self.show([], rt=.2)
-        for cue, s, y in (("Sixty percent of nine", r"0.6 \cdot 900 = 540", 2.0), ("Twenty percent of four", r"0.2 \cdot 400 = 80", .95), ("Twenty percent of sixteen", r"0.2 \cdot 1600 = 320", -.1)):
-            t.at(cue, FadeIn(tex(s, size=80).move_to([0, y, 0])))
-        t.at("Nine hundred and forty", FadeIn(Line([-3, -.8, 0], [3, -.8, 0], color=WHITE, stroke_width=5)), FadeIn(T("940", 0, -1.7, 90, GREEN)))
-
-    def p_scouts_9(self, t):
-        self.show([], rt=.2)
-        t.at("The same as with", FadeIn(T("100 000 pizzas: 940", 0, 1.3, 54)))
-        t.at("we only needed three", FadeIn(T("3 scouts: 940", 0, 0, 54, GREEN)))
-        t.at("there must be a trick", FadeIn(T("A trick?", 0, -1.6, 54, SEE_)))
-
-    def p_scouts_10(self, t):
-        self.show([], rt=.2)
-        t.at("carry the average and", FadeIn(T("average + spread", 0, .8, 60, SCOUT)))
-        t.at("that's all you need", FadeIn(T("enough for the right average here", 0, -.8, 48, GREEN)))
-
-    def p_scouts_11(self, t):
-        self.show([], rt=.2)
-        t.at("Don't replace the curve", FadeIn(T("keep the curve", 0, 2.1, 50, CURVE)))
-        t.at("by a few chosen points", FadeIn(VGroup(*self.flow([["bell"], ["scouts"], ["curve"], ["average"]], .2, [WHITE, SCOUT, CURVE, GREEN], w=2.4, size=42))))
-        t.at("the weighted average", FadeIn(T("send, then take the weighted average", 0, -1.9, 46, GREEN)))
-
-    # ============================================================ 3 - more
-    MO, MK = (0, -.2), 1.25
-
-    def p_more_1(self, t):
-        self.show([], rt=.2)
-        t.at("east and north", FadeIn(self.cross_axes((-.2, -.4), (4.0, 2.6), ("east", "north"), back=.7)))
-        t.at("now we have an ellipse", FadeIn(self.ell((-.2, -.4), 1.1, COV, CLOUD, 1.6, sw=7)))
-        t.at("Where should they stand", FadeIn(T("Where?", 4.4, 1.7, 56, SEE_)))
-
-    def p_more_2(self, t):
-        d = self.team((-3.2, 0), 1.0, np.sqrt(1.5))
-        self.show([FadeIn(self.ell((-3.2, 0), 1.0, COV, CLOUD, np.sqrt(3), sw=6))], rt=.4)
-        t.at("One stands in the middle", FadeIn(d[0]))
-        t.at("that's two pairs", FadeIn(d[1:]))
-        t.at("two n plus one", FadeIn(tex(r"2n + 1", size=120, color=SCOUT).move_to([3.4, 1.0, 0])))
-        t.at("that's thirteen", FadeIn(T("n = 6: 13 scouts", 3.4, -.6, 48)))
-
-    def p_more_3(self, t):
-        o = pic(self.MO)
-        self.show([FadeIn(self.ell(self.MO, self.MK, COV, CLOUD, 1.7, sw=7)), FadeIn(Dot(o, radius=.15, color=SCOUT))], rt=.4)
-        t.at("in which directions", *[FadeIn(DashedLine(o, o + 2.6 * np.array([np.cos(a), np.sin(a), 0]), color=GREY_A, stroke_width=5)) for a in np.radians([0, 30, 60, 90])], FadeIn(T("?", 3.6, 1.5, 80, SEE_)))
-
-    def p_more_4(self, t):
-        self.show([], rt=.2)
-        t.at("the square root of a matrix", FadeIn(T("square root of a matrix", 0, 2.0, 50)))
-        t.at("L times L transposed", FadeIn(tex(r"\mathbf L\,\mathbf L^T = \mathbf P", size=130, color=SCOUT).move_to([0, .3, 0])))
-        t.at("The Cholesky factor", FadeIn(T("Cholesky factor", 0, -1.6, 50, GREEN)))
-
-    def p_more_5(self, t):
-        o, k, a = pic((-2.6, 0)), 1.0, np.sqrt(3)
-        d = self.team((-2.6, 0), k, np.sqrt(1.5), r=.17)
-        c = [k * a * np.array([*ROOT[:, j], 0]) for j in (0, 1)]
-        self.show([FadeIn(self.ell((-2.6, 0), k, COV, CLOUD, a, sw=6)), FadeIn(d[0])], rt=.4)
-        t.at("Each column of L", FadeIn(tex(r"\mathbf L = \begin{bmatrix}\ \mathbf l_1 & \mathbf l_2\ \end{bmatrix}", size=84).move_to([3.6, 1.3, 0])))
-        t.at("along the first column", FadeIn(arrow2(o, o + c[0], WHITE, sw=9)), FadeIn(d[1]), FadeIn(tex(r"\mathbf l_1", size=64).move_to(o + c[0] + [.55, .1, 0])))
-        t.at("the same way backwards", FadeIn(arrow2(o, o - c[0], GREY_B, sw=6)), FadeIn(d[3]))
-        t.at("with the second column", FadeIn(arrow2(o, o + c[1], WHITE, sw=9)), FadeIn(arrow2(o, o - c[1], GREY_B, sw=6)), FadeIn(d[2]), FadeIn(d[4]), FadeIn(tex(r"\mathbf l_2", size=64).move_to(o + c[1] + [0, .5, 0])))
-
-    def p_more_6(self, t):
-        o, a = pic((-2.6, 0)), np.sqrt(3)
-        w, V = np.linalg.eigh(COV)
-        self.show([FadeIn(self.ell((-2.6, 0), 1.0, COV, CLOUD, a, sw=6)), FadeIn(self.team((-2.6, 0), 1.0, np.sqrt(1.5), r=.16))], rt=.4)
-        t.at("the axes of the ellipse", *[FadeIn(DashedLine(o - a * np.sqrt(w[j]) * pic(V[:, j]), o + a * np.sqrt(w[j]) * pic(V[:, j]), color=GREY_A, stroke_width=5)) for j in (0, 1)])
-        t.at("Any square root", FadeIn(T("any root works", 3.6, 1.2, 48, GREEN)))
-        t.at("the lower Cholesky", FadeIn(T("here: lower Cholesky", 3.6, 0, 44, SCOUT)))
-
-    def p_more_7(self, t):
-        a = ValueTracker(np.sqrt(1.0))
-        o = (-3.2, .2)
-        d = always_redraw(lambda: self.team(o, .95, a.get_value(), r=.16))
-        self.show([FadeIn(self.ell(o, .95, COV, CLOUD, 1.6, sw=6)), FadeIn(d)], rt=.4)
-        t.at("the root of n plus lambda", FadeIn(tex(r"\mathbf L\,\mathbf L^T = (n + \lambda)\,\mathbf P", size=74, color=SCOUT).move_to([3.3, .9, 0])))
-        t.at("go further out", a.animate.set_value(1.45), FadeIn(T("larger λ: further out", 3.4, -.7, 44)), rt=1.6)
-        self.stop(d)
-
-    def p_more_8(self, t):
-        self.show([], rt=.2)
-        t.at("The middle gets lambda", FadeIn(tex(r"W_0 = \frac{\lambda}{n + \lambda}", size=86, color=SCOUT).move_to([-3.3, .9, 0])), FadeIn(T("middle", -3.3, -.7, 44)))
-        t.at("every other scout gets", FadeIn(tex(r"W_i = \frac{1}{2(n + \lambda)}", size=86, color=SCOUT).move_to([3.3, .9, 0])), FadeIn(T("each of the others", 3.3, -.7, 44)))
-        t.at("they count less", FadeIn(T("far away: count less. Close: count more", 0, -2.2, 46)))
-
-    def p_more_9(self, t):
-        self.show([], rt=.2)
-        for j, a in enumerate((np.sqrt(1.5), 1.0, .5)):
-            t.at(("Whatever you choose", "the right average", "the right covariance")[j], FadeIn(self.ell((-4.2 + 4.2 * j, .5), .75, COV, CLOUD, 1.7, sw=6)), FadeIn(self.team((-4.2 + 4.2 * j, .5), .75, a, r=.12)))
-        t.at("the same bell", FadeIn(T("always the same bell", 0, -2.0, 52, GREEN)))
-
-    def p_more_10(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("two n plus one", "2n + 1 scouts", SCOUT), ("a pair along each", "one middle, a pair per column of the root", WHITE), ("They always carry", "always the right average and covariance", GREEN)], 0, 1.3, 1.3, 46)
-
-    # ============================================================ 4 - knobs
-    def dials(self, hot=None, y=.6):
-        g = VGroup()
-        for j, (s, a) in enumerate(((r"\alpha", 2.3), (r"\beta", 1.2), (r"\kappa", 3.9))):
-            c = SCOUT if hot in (None, j) else GREY_D
-            o = np.array([-4 + 4 * j, y, 0])
-            g.add(VGroup(Circle(.95, color=c, fill_color=GREY_E, fill_opacity=1, stroke_width=7).move_to(o), Line(o, o + .8 * np.array([np.cos(a), np.sin(a), 0]), color=c, stroke_width=12), tex(s, size=90, color=c).move_to(o + 1.6 * DOWN)))
-        return g
-
-    def p_knobs_1(self, t):
-        self.show([], rt=.2)
-        g = self.dials()
-        t.at("You do", FadeIn(T("three knobs", 0, 2.35, 48)))
-        for j, cue in enumerate(("Alpha, beta, and", "beta, and kappa", "kappa")):
-            t.at(cue, FadeIn(g[j]), rt=.6)
-        t.at("what they do", FadeIn(T("What do they do?", 0, -2.4, 50, SEE_)))
-
-    def p_knobs_2(self, t):
-        a = ValueTracker(np.sqrt(1.5))
-        o = (-3.4, 0)
-        d = always_redraw(lambda: self.team(o, .95, a.get_value(), r=.15))
-        self.show([FadeIn(self.ell(o, .95, COV, CLOUD, 1.7, sw=6)), FadeIn(d)], rt=.4)
-        t.at("Alpha is the important", FadeIn(tex(r"\alpha", size=130, color=SCOUT).move_to([3.4, 1.7, 0])))
-        t.at("lambda is alpha squared", FadeIn(tex(r"\lambda = \alpha^2 (n + \kappa) - n", size=72).move_to([3.4, .1, 0])))
-        t.at("stay close to the middle", a.animate.set_value(.35), FadeIn(T("small α: close", 3.4, -1.4, 48)), rt=1.8)
-        self.stop(d)
-
-    def p_knobs_3(self, t):
-        self.show([], rt=.2)
-        t.at("Why would you", FadeIn(T("Why so close?", 0, .3, 64, SEE_)))
-
-    def p_knobs_4(self, t):
-        land = Polygon([2.6, 3.0, 0], [6.8, 3.0, 0], [6.8, -3.2, 0], [1.6, -3.2, 0], [2.2, -1.2, 0], [1.8, .6, 0], stroke_width=0, fill_color="#3f6b3f", fill_opacity=1)
-        land.audit_ok = True
-        o = pic((-.4, -.3))
-        self.show([FadeIn(self.boat(o, 1.0, 40))], rt=.4)
-        t.at("close to a coast", FadeIn(land))
-        d = VGroup(*[Dot(o + x, radius=.16, color=SCOUT) for x in (3.2 * RIGHT, 3.2 * LEFT, 1.8 * UP, 1.8 * DOWN)])
-        t.at("stands on the land", FadeIn(d), FadeIn(Circle(.45, color=RED, stroke_width=7).move_to(d[0])))
-        t.at("keep the scouts closer", d.animate.scale(.45, about_point=o), rt=1.2)
-
-    def p_knobs_5(self, t):
-        self.show([FadeIn(Line([-5, 0, 0], [2.6, 0, 0], color=GREY_B, stroke_width=5))], rt=.4)
-        t.at("they need huge weights", FadeIn(T("close: huge weights", 0, 2.35, 46)))
-        t.at("zero point three", FadeIn(T("α = 0.3, n = 2", 4.5, -.9, 46, SCOUT)))
-        u = .19
-        t.at("plus two point eight", *[FadeIn(Rectangle(width=.8, height=2.8 * u * 1.4, stroke_width=0, fill_color=GREEN, fill_opacity=.9).move_to([x, 2.8 * u * .7, 0])) for x in (-4.4, -2.9, .5, 2.0)], *[FadeIn(T("+2.8", x, 1.15, 40, GREEN)) for x in (-4.4, -2.9, .5, 2.0)])
-        t.at("minus ten", FadeIn(Rectangle(width=.8, height=10.1 * u * 1.2, stroke_width=0, fill_color=RED, fill_opacity=.9).move_to([-1.2, -10.1 * u * .6, 0])), FadeIn(T("−10", .1, -1.6, 50, RED)))
-
-    def p_knobs_6(self, t):
-        self.show([], rt=.2)
-        t.at("the sum is still one", FadeIn(tex(r"4 \cdot 2.78 - 10.11 = 1", size=92).move_to([0, 1.5, 0])))
-        t.at("zero point zero zero one", FadeIn(tex(r"\alpha = 0.001", size=92, color=SCOUT).move_to([0, 0, 0])))
-        t.at("minus one million", FadeIn(tex(r"W_0 \approx -1\,000\,000", size=92, color=RED).move_to([0, -1.5, 0])))
-
-    def p_knobs_7(self, t):
-        self.show([], rt=.2)
-        t.at("With negative weights", FadeIn(T("negative weights", 0, 2.0, 52, RED)))
-        t.at("a negative variance", FadeIn(T("a variance below zero?", 0, .8, 48)))
-        t.at("your square root fails", FadeIn(tex(r"\sqrt{-0.01}", size=120, color=RED).move_to([0, -.9, 0])), FadeIn(T("the filter stops", 0, -2.3, 46, RED)))
-
-    def p_knobs_8(self, t):
-        self.show([FadeIn(self.dials(1))], rt=.4)
-        t.at("The weight of the middle", FadeIn(T("the middle weight, for the covariance", 0, 2.35, 44)))
-        t.at("the papers suggest two", FadeIn(tex(r"\beta = 2", size=96, color=SCOUT).move_to([0, -2.4, 0])))
-        t.at("That's your derivation", FadeIn(T("why? D8", 4.2, -2.4, 48, SEE_)))
-
-    def p_knobs_9(self, t):
-        self.show([FadeIn(self.dials(2))], rt=.4)
-        t.at("it's zero", FadeIn(tex(r"\kappa = 0", size=96, color=SCOUT).move_to([4, -2.4, 0])))
-        t.at("a good reason", FadeIn(T("leave it at zero", -1.4, -2.4, 48, GREEN)))
-
-    def p_knobs_10(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("Alpha sets", "α: how far the scouts go", SCOUT), ("large negative weight", "small α: large negative middle weight", RED), ("Beta is two", "β = 2 for a bell, κ is usually 0", GREEN)], 0, 1.3, 1.3, 48)
-
-    # ============================================================ 5 - bend
-    def p_bend_1(self, t):
-        o, a = pic(self.BO), np.radians(15)
-        self.show([FadeIn(self.radar(self.BO))], rt=.4)
-        t.at("one thousand metres", Create(Line(o + .4 * RIGHT, self.m2([1000, 0]), color=GREY_B, stroke_width=5)), FadeIn(T("1000 m", -3.4, 1.8, 50)))
-        t.at("good to ten metres", FadeIn(T("distance: ±10 m", -3.4, .7, 44)))
-        t.at("Fifteen degrees", FadeIn(Polygon(o, o + 5 * np.array([np.cos(a), np.sin(a), 0]), o + 5 * np.array([np.cos(a), -np.sin(a), 0]), stroke_width=0, fill_color=OLD, fill_opacity=.25)), FadeIn(T("bearing: ±15°", -3.4, -.2, 44, OLD)))
-        t.at("bent around the radar", FadeIn(self.bent()))
-
-    def p_bend_2(self, t):
-        o = np.array([-1.0, -.2, 0])
-        ax = VGroup(arrow2(o + 4.6 * LEFT, o + 5.0 * RIGHT, GREY_B, sw=5), arrow2(o + 2.6 * DOWN, o + 2.7 * UP, GREY_B, sw=5), txt("bearing", 36, GREY_B).move_to(o + [5.9, 0, 0]), txt("distance", 36, GREY_B).move_to(o + [1.2, 2.6, 0]))
-        self.show([FadeIn(ax)], rt=.4)
-        t.at("One in the middle", FadeIn(Dot(o, radius=.17, color=SCOUT)))
-        t.at("more or less distance", *[FadeIn(Dot(o + 1.5 * s * UP, radius=.17, color=SCOUT)) for s in (1, -1)], FadeIn(T("+17 m", o[0] - 1.1, o[1] + 1.5, 38)), FadeIn(T("−17 m", o[0] - 1.1, o[1] - 1.5, 38)))
-        t.at("more or less bearing", *[FadeIn(Dot(o + 3.2 * s * RIGHT, radius=.17, color=SCOUT)) for s in (1, -1)])
-        t.at("twenty six degrees", FadeIn(T("+26°", o[0] + 3.2, o[1] - .55, 42)), FadeIn(T("−26°", o[0] - 3.2, o[1] - .55, 42)))
-        assert round(10 * np.sqrt(3)) == 17
-
-    def p_bend_3(self, t):
-        self.show([FadeIn(self.radar(self.BO))], rt=.4)
-        t.at("with sine and cosine", FadeIn(tex(r"\begin{aligned}x &= r\cos\theta\\ y &= r\sin\theta\end{aligned}", size=84).move_to([-3.6, .6, 0])))
-        t.at("they land on the banana", FadeIn(self.bent()), FadeIn(self.five()))
-        t.at("through the real curve", FadeIn(T("the real curve", -3.6, -1.4, 46, GREEN)))
-
-    def p_bend_4(self, t):
-        self.show([FadeIn(self.radar(self.BO)), FadeIn(self.bent()), FadeIn(self.five())], rt=.4)
-        t.at("the average of the scouts", FadeIn(T("average of the five", -3.4, 1.4, 44, GREEN)))
-        t.at("their spread around", FadeIn(T("spread of the five", -3.4, .4, 44, GREEN)))
-        t.at("simple weighted sums", FadeIn(T("weighted sums", -3.4, -1.2, 50, SCOUT)))
-
-    def p_bend_5(self, t):
-        self.show([FadeIn(self.radar(self.BO)), FadeIn(self.bent()), FadeIn(self.five())], rt=.4)
-        t.at("where's the new middle", FadeIn(T("the middle: ?", -3.4, .6, 56, SEE_)))
-
-    def p_bend_6(self, t):
-        self.show([FadeIn(self.radar(self.BO)), FadeIn(self.bent()), FadeIn(self.five())], rt=.4)
-        t.at("nine hundred and sixty six metres", FadeIn(Dot(self.m2(MID), radius=.2, color=GREEN)), FadeIn(T("scouts: 966 m", -3.4, 1.2, 48, GREEN)))
-        t.at("two hundred thousand random", FadeIn(T("200 000 ships:", -3.4, -.4, 44, CLOUD)))
-        t.at("is at nine hundred", FadeIn(T("966 m", -3.4, -1.2, 48, CLOUD)))
-
-    def p_bend_7(self, t):
-        self.show([], rt=.2)
-        for cue, x, v, c, n in (("said ten metres", -4, 10, RED, "old filter"), ("say forty nine", 0, 49, GREEN, "5 scouts"), ("ships say forty eight", 4, 48, CLOUD, "200 000 ships")):
-            t.at(cue, FadeIn(self.bar(x, -1.9, v * .075, c, n, f"{v} m", 1.7, 44)))
-
-    def p_bend_8(self, t):
-        self.show([FadeIn(self.radar(self.BO)), FadeIn(self.bent())], rt=.4)
-        t.at("For the straight ellipse", FadeIn(e := self.egg([1000, 0], PB, RED)), FadeIn(T("old: more than 30", -3.4, 1.2, 46, RED)))
-        t.at("For the new ellipse", FadeOut(e), FadeIn(self.egg(MID, PM, GREEN)), FadeIn(T("new: 2.0", -3.4, 0, 60, GREEN)))
-        t.at("honest again", FadeIn(T("honest", -3.4, -1.4, 50, GREEN)))
-
-    def p_bend_9(self, t):
-        self.show([FadeIn(self.radar(self.BO)), FadeIn(self.bent()), FadeIn(self.egg(MID, PM, GREEN))], rt=.4)
-        t.at("where no ship can be", *[FadeIn(Circle(.3, color=RED, stroke_width=6).move_to(self.m2([905, y]))) for y in (140, -140)], FadeIn(T("no ships here", -3.4, 1.2, 46, RED)))
-        t.at("the best straight bell", FadeIn(T("a straight bell", -3.4, -.4, 46, GREEN)), FadeIn(T("for a crooked cloud", -3.4, -1.1, 46, GREEN)))
-
-    def p_bend_10(self, t):
-        self.show([FadeIn(self.radar(self.BO))], rt=.4)
-        t.at("land on the banana", FadeIn(self.bent()), FadeIn(self.five()))
-        t.at("an honest ellipse", FadeIn(self.egg(MID, PM, GREEN)), FadeIn(T("an honest ellipse", -3.4, .7, 48, GREEN)))
-        t.at("still an ellipse", FadeIn(T("but still an ellipse", -3.4, -.6, 46)))
-
-    # ============================================================ 6 - exact
-    def shape(self, x, kind, c=CURVE):
-        u = np.linspace(-1.2, 1.2, 60)
-        f = {0: .7 * u, 1: 1.1 * u ** 2 - .8, 2: .8 * np.sin(3.2 * u) - .1 * u}[kind]
-        return VMobject(color=c, stroke_width=9).set_points_as_corners([[x + a, .9 + b, 0] for a, b in zip(u, f)])
-
-    def p_exact_1(self, t):
-        self.show([], rt=.2)
-        t.at("how good is this", FadeIn(T("How good is it?", 0, 2.35, 50, SEE_)))
-        t.at("three cases", *[FadeIn(self.shape(-4.2 + 4.2 * j, j)) for j in range(3)], *[FadeIn(T(s, -4.2 + 4.2 * j, -1.2, 44)) for j, s in enumerate(("a line", "a square", "the rest"))])
-
-    def p_exact_2(self, t):
-        self.show([FadeIn(self.shape(-3.6, 0))], rt=.4)
-        t.at("The average is exact", FadeIn(T("average: exact", 2.6, 1.5, 52, GREEN)))
-        t.at("the covariance is exact", FadeIn(T("covariance: exact", 2.6, .4, 52, GREEN)))
-        t.at("every setting of the knobs", FadeIn(T("with every setting", 2.6, -.9, 46)))
-
-    def p_exact_3(self, t):
-        self.show([FadeIn(T("a test for your code", 0, 2.35, 46, SEE_))], rt=.4)
-        t.at("Take a matrix", FadeIn(VGroup(*self.flow([["scouts"], ["$\\mathbf M"], ["collect"]], .8, [SCOUT, CURVE, GREEN], w=2.8, size=44, msize=70))))
-        t.at("M P M transposed", FadeIn(tex(r"\mathbf M\,\mathbf P\,\mathbf M^T", size=110, color=GREEN).move_to([0, -1.3, 0])))
-
-    def p_exact_4(self, t):
-        self.show([FadeIn(self.shape(-4.2, 1))], rt=.4)
-        t.at("the average is exact", FadeIn(T("average: exact", -4.2, -1.0, 44, GREEN)))
-        t.at("the curve at the middle", FadeIn(T("curve at the middle", 2.2, 1.7, 46)))
-        t.at("plus one extra term", FadeIn(T("+ a term with the covariance", 2.2, .7, 44, GREEN)))
-        t.at("Nine hundred, plus", FadeIn(tex(r"900 + 40 = 940", size=100).move_to([2.2, -1.0, 0])))
-
-    def p_exact_5(self, t):
-        self.show([], rt=.2)
-        t.at("x transposed M x", FadeIn(tex(r"y = \mathbf x^T\,\mathbf M\,\mathbf x", size=104, color=CURVE).move_to([0, 1.7, 0])))
-        m = tex(r"\text{average} = \hat{\mathbf x}^T\mathbf M\hat{\mathbf x}", r"+\operatorname{tr}(\mathbf M\mathbf P)", size=92).move_to([0, 0, 0])
-        t.at("the trace of M times P", FadeIn(m[0]), FadeIn(m[1].set_color(GREEN)))
-        t.at("Kalman filter doesn't", FadeIn(T("the EKF misses the green part", 0, -1.7, 48, RED)))
-
-    def p_exact_6(self, t):
-        self.show([], rt=.2)
-        t.at("the spread of a square", FadeIn(T("spread of a square", 0, 1.4, 54)))
-        t.at("only exact for some", FadeIn(T("exact only for some settings", 0, .1, 48, SCOUT)))
-        t.at("the derivation of this", FadeIn(T("which ones? D8", 0, -1.5, 54, SEE_)))
-
-    def p_exact_7(self, t):
-        self.show([FadeIn(self.shape(-4.0, 2))], rt=.4)
-        t.at("very good, but not exact", FadeIn(T("good, not exact", 2.6, 1.4, 54, SCOUT)))
-        t.at("forty nine metres", FadeIn(T("banana: 49 m, truth 48 m", 2.6, .1, 44)))
-        t.at("The wilder the curve", FadeIn(T("wilder curve, larger gap", 2.6, -1.2, 44, RED)))
-
-    def p_exact_8(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("For a straight line", "a line: all exact", GREEN), ("For a square", "a square: the average is exact", GREEN), ("For everything else", "the rest: a good approximation", SCOUT)], 0, 1.3, 1.3, 50)
-
-    # ============================================================ 7 - filter
-    def p_filter_1(self, t):
-        self.show([], rt=.2)
-        t.at("Predict, and correct", FadeIn(VGroup(*self.flow([["predict"], ["correct"]], .8, [CLOUD, GREEN], w=3.6, size=50))))
-        t.at("You already know", FadeIn(T("almost nothing new", 0, -1.3, 50, SCOUT)))
-
-    SG, SK = (3.4, -.3), 1.0
-
-    def sea(self, scouts=False, asks=False):
-        o, r = pic(self.SG), pic((-5.4, -1.9))
-        g = VGroup(self.radar(r), self.ell(self.SG, self.SK, COV, CLOUD, np.sqrt(3), sw=6))
-        d = self.team(self.SG, self.SK, np.sqrt(1.5), r=.15) if scouts else Dot(o, radius=.15, color=CLOUD)
-        if asks:
-            g.add(*[DashedLine(r + .4 * (x.get_center() - r) / np.linalg.norm(x.get_center() - r), x.get_center(), color=SCOUT, stroke_width=4) for x in d])
-        g.add(d)
-        g.audit_ok = True
-        return g
-
-    def p_filter_2(self, t):
-        self.show([FadeIn(self.sea())], rt=.4)
-        t.at("A new echo comes in", FadeIn(T("a new echo", -3.6, 1.9, 46, MEAS)))
-        t.at("What do we expect", FadeIn(T("What do we expect?", -2.8, .8, 50, SEE_)))
-
-    def p_filter_3(self, t):
-        self.show([FadeIn(self.sea())], rt=.4)
-        t.at("five scouts around", FadeIn(self.team(self.SG, self.SK, np.sqrt(1.5), r=.15)))
-        t.at("what would the radar say", FadeIn(self.sea(True, True)), FadeIn(T("5 answers", -3.8, 1.9, 48, SCOUT)))
-        t.at("is our expected echo", FadeIn(tex(r"\text{average} = \hat{\mathbf z}", size=84, color=GREEN).move_to([-3.4, .7, 0])))
-
-    def p_filter_4(self, t):
-        self.show([], rt=.2)
-        t.at("the five answers differ", FadeIn(Line([-4.5, .8, 0], [4.5, .8, 0], color=GREY_B, stroke_width=5)), *[FadeIn(Dot([x, .8, 0], radius=.18, color=SCOUT)) for x in (-3.3, -1.5, .1, 1.6, 3.2)], FadeIn(T("five answers", 0, 1.9, 46)))
-        t.at("P z z", FadeIn(tex(r"\mathbf P_{zz}", size=120, color=SCOUT).move_to([0, -.6, 0])), FadeIn(T("spread of the answers", 0, -1.9, 46)))
-
-    def p_filter_5(self, t):
-        self.show([], rt=.2)
-        t.at("go together with the places", FadeIn(self.card(["places", "state"], (-4.0, .9, 0), 3.0, 46, CLOUD)), FadeIn(self.card(["answers", "measurement"], (4.0, .9, 0), 3.6, 46, SCOUT)))
-        t.at("P x z", FadeIn(DoubleArrow([-2.4, .9, 0], [2.1, .9, 0], color=GREEN, stroke_width=11, buff=0)), FadeIn(tex(r"\mathbf P_{xz}", size=110, color=GREEN).move_to([-.1, 1.9, 0])))
-        t.at("This is the bridge", FadeIn(T("the bridge", 0, -1.2, 58, GREEN)))
-
-    def p_filter_6(self, t):
-        self.show([], rt=.2)
-        t.at("S is P z z", FadeIn(tex(r"\mathbf S = \mathbf P_{zz} + \mathbf R", size=116, color=SCOUT).move_to([0, 1.3, 0])))
-        t.at("The gain is P x z", FadeIn(tex(r"\mathbf K = \mathbf P_{xz}\,\mathbf S^{-1}", size=116, color=GREEN).move_to([0, -.4, 0])))
-        t.at("Exactly as you know it", FadeIn(T("as you know it", 0, -2.1, 48)))
-
-    def p_filter_7(self, t):
-        self.show([], rt=.2)
-        t.at("The new guess is", FadeIn(tex(r"\hat{\mathbf x}^{+} = \hat{\mathbf x}^{-} + \mathbf K\,(\mathbf z - \hat{\mathbf z})", size=104).move_to([0, 1.4, 0])))
-        t.at("the new covariance", FadeIn(tex(r"\mathbf P^{+} = \mathbf P^{-} - \mathbf K\,\mathbf S\,\mathbf K^T", size=104).move_to([0, -.2, 0])))
-        t.at("Not a single derivative", FadeIn(T("not a single derivative", 0, -2.0, 50, GREEN)))
-
-    def p_filter_8(self, t):
-        self.show([], rt=.2)
-        t.at("through the motion", FadeIn(VGroup(*self.flow([["scouts"], ["motion"], ["collect"], ["+ Q"]], 1.0, [SCOUT, CURVE, GREEN, WHITE], w=2.4, size=42))))
-        t.at("is a straight line", FadeIn(T("a line: the Kalman filter is exact", 0, -1.4, 48, GREEN)))
-
-    def p_filter_9(self, t):
-        self.show([FadeIn(T("another test", 0, 2.35, 46, SEE_))], rt=.4)
-        t.at("Give your new filter", FadeIn(tex(r"\mathbf z = \mathbf H\,\mathbf x", size=110, color=CURVE).move_to([0, 1.0, 0])))
-        t.at("exactly the same numbers", FadeIn(T("UKF = Kalman filter, number by number", 0, -.7, 46, GREEN)))
-        t.at("don't go on", FadeIn(T("not the same? Stop and search", 0, -2.0, 46, RED)))
-
-    def p_filter_10(self, t):
-        self.show([], rt=.2)
-        t.at("the expected measurement", FadeIn(tex(r"\hat{\mathbf z}\qquad \mathbf P_{zz}\qquad \mathbf P_{xz}", size=116, color=SCOUT).move_to([0, 1.1, 0])), FadeIn(T("from the scouts", 0, -.2, 46, SCOUT)))
-        t.at("it's the normal", FadeIn(T("then: the normal Kalman filter", 0, -1.8, 50, GREEN)))
-
-    # ============================================================ 8 - lane
-    LO_, LK = (-4.6, -2.3), .0125
-
-    def lp(self, x, y=300):
-        return pic(self.LO_) + self.LK * np.array([x, y, 0])
-
-    def lane(self):
-        g = VGroup(Rectangle(width=12.4, height=.7, stroke_width=0, fill_color="#1f5f8b", fill_opacity=1).move_to([.2, self.lp(0)[1], 0]), self.radar(self.LO_, 1.1), DashedLine(self.lp(0, 25), self.lp(0, 270), color=GREY_B, stroke_width=5), txt("300 m", 36, GREY_B).move_to(self.lp(0, 150) + .85 * LEFT))
-        g.audit_ok = True
-        return g
-
-    def lscout(self, x, z=None, up=.65):
-        g = VGroup(Dot(self.lp(x), radius=.15, color=SCOUT), txt(f"{x:g}", 38, SCOUT).move_to(self.lp(x) + up * UP))
-        if z:
-            g.add(Line(self.lp(0, 0), self.lp(x), color=SCOUT, stroke_width=5), txt(f"{z:g}", 36).move_to(self.lp(x) + np.array([.5, -.56, 0])))
-        g.audit_ok = True
-        return g
-
-    def p_lane_1(self, t):
-        self.show([FadeIn(self.lane()[0])], rt=.4)
-        t.at("A ship drives", FadeIn(self.boat(self.lp(430), .9)))
-        t.at("three hundred metres", FadeIn(self.lane()[1:]))
-        t.at("the distance to the ship", FadeIn(DashedLine(self.lp(0, 0), self.lp(420), color=MEAS, stroke_width=7)))
-        t.at("along the lane", FadeIn(DoubleArrow(self.lp(0) + .75 * UP, self.lp(430) + .75 * UP, color=SEE_, stroke_width=7, buff=0)), FadeIn(T("how far?", self.lp(215)[0], self.lp(0)[1] + 1.12, 38, SEE_)))
-
-    def p_lane_2(self, t):
-        self.show([FadeIn(self.lane())], rt=.4)
-        t.at("Your guess is", FadeIn(T("400 m, sigma 111 m", 2.6, -1.6, 46)))
-        t.at("One at four hundred", FadeIn(self.lscout(400)))
-        t.at("two hundred and twenty", FadeIn(self.lscout(225)))
-        t.at("five hundred and seventy", FadeIn(self.lscout(575)))
-
-    def p_lane_3(self, t):
-        self.show([FadeIn(self.lane())], rt=.4)
-        t.at("with Pythagoras", FadeIn(tex(r"\sqrt{x^2 + 300^2}", size=80).move_to([3.6, -1.7, 0])))
-        t.at("The first scout says", FadeIn(self.lscout(400, 500)))
-        t.at("The near one says", FadeIn(self.lscout(225, 375)))
-        t.at("the far one says", FadeIn(self.lscout(575, 649)))
-
-    def three(self, marks=True):
-        """The three answers on one axis."""
-        x = lambda z: -5 + (z - 350) * .033                                       # noqa: E731
-        g = VGroup(Line([-5.6, .2, 0], [5.6, .2, 0], color=GREY_B, stroke_width=5))
-        for z in (375, 500, 649):
-            g.add(VGroup(Dot([x(z), .2, 0], radius=.17, color=SCOUT), txt(f"{z}", 46, SCOUT).move_to([x(z), -.4, 0])))
-        return g, x
-
-    def p_lane_4(self, t):
-        g, x = self.three()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("one hundred and twenty five", FadeIn(DoubleArrow([x(375), .75, 0], [x(500), .75, 0], color=WHITE, stroke_width=7, buff=.05)), FadeIn(T("125", x(437), 1.3, 48)))
-        t.at("one hundred and forty nine", FadeIn(DoubleArrow([x(500), .75, 0], [x(649), .75, 0], color=WHITE, stroke_width=7, buff=.05)), FadeIn(T("149", x(575), 1.3, 48)))
-        t.at("What does this", FadeIn(T("Why not the same?", 0, -1.8, 52, SEE_)))
-
-    def p_lane_5(self, t):
-        g, x = self.three()
-        self.show([FadeIn(g)], rt=.4)
-        t.at("The curve bends", FadeIn(T("the curve bends", 0, 2.1, 52, CURVE)))
-        t.at("five hundred and five metres", FadeIn(Line([x(505), -.1, 0], [x(505), .9, 0], color=GREEN, stroke_width=10)), FadeIn(T("505", x(505) + .4, 1.3, 50, GREEN)))
-        t.at("would say five hundred", FadeIn(T("EKF: 500     scouts: 505", 0, -1.8, 50)))
-
-    def p_lane_6(self, t):
-        self.show([FadeIn(self.lane()), FadeIn(self.lscout(225, 375)), FadeIn(self.lscout(575, 649))], rt=.4)
-        t.at("P x z is positive", FadeIn(tex(r"P_{xz} > 0", size=96, color=GREEN).move_to([3.6, -1.1, 0])))
-        t.at("further down the lane", FadeIn(T("longer echo: further", 3.4, -2.2, 42, GREEN)))
-
-    def p_lane_7(self, t):
-        self.show([], rt=.2)
-        t.at("the real echo", FadeIn(T("the real echo", 0, 2.35, 40, GREY_A)))
-        t.at("Five hundred and sixty", FadeIn(T("echo: 560 ± 20 m", 0, 1.5, 50, MEAS)))
-        t.at("fifty five more", FadeIn(T("surprise: 560 − 505 = 55", 0, .5, 50)))
-        t.at("The gain is", FadeIn(T("gain: 1.2", 0, -.5, 50, SCOUT)))
-        t.at("sixty seven metres", FadeIn(T("400 + 67 = 467 m", 0, -1.8, 60, GREEN)))
-
-    def p_lane_8(self, t):
-        k, o = .0085, (-3.4, -1.6)
-        x = lambda v: o[0] + k * (v - 400) * 1.6                                   # noqa: E731
-        self.show([FadeIn(Line([-6.4, -1.6, 0], [2.4, -1.6, 0], color=GREY_B, stroke_width=5)), FadeIn(self.bell((x(400), -1.6), k * 1.6 * 111, .9, GREY_B, span=1.95))], rt=.4)
-        t.at("four hundred and seventy three", FadeIn(DashedLine([x(473), -1.6, 0], [x(473), 2.4, 0], color=TRUTH, stroke_width=6)), FadeIn(T("truth 473", x(473) + 1.5, 2.1, 42)))
-        t.at("six metres off", FadeIn(T("467: 6 m off", 4.4, 1.0, 46, GREEN)))
-        t.at("twenty six metres", FadeIn(self.bell((x(467), -1.6), k * 1.6 * SNEW, .9 * 111 / SNEW * .85, GREEN)), FadeIn(T("sigma 111 → 26 m", 4.2, -.1, 42, GREEN)))
-
-    def p_lane_9(self, t):
-        self.show([], rt=.2)
-        t.at("It only asks questions", FadeIn(VGroup(*self.flow([["scouts"], ["your sensor"], ["answers"]], 1.0, [SCOUT, CURVE, GREEN], w=3.4, size=44))))
-        t.at("a formula, a table", FadeIn(T("formula, table, computer program: all fine", 0, -1.3, 46)))
-
-    def p_lane_10(self, t):
-        self.show([], rt=.2)
-        t.at("Place the scouts", FadeIn(VGroup(*self.flow([["place"], ["ask"], ["collect"], ["correct"]], 1.0, [SCOUT, CURVE, GREEN, WHITE], w=2.4, size=44))))
-        t.at("never has to look inside", FadeIn(T("it never looks inside", 0, -1.4, 50, GREEN)))
-
-    # ============================================================ 9 - limits
-    def clock(self, o, R=1.9):
-        o = pic(o)
-        g = VGroup(Circle(R, color=GREY_B, stroke_width=4).move_to(o), arrow2(o, o + R * UP, GREY_B, sw=5), txt("0°", 38, GREY_B).move_to(o + (R + .35) * UP))
-        g.audit_ok = True
-        return g
+        self.steps(t, (("", label("Objectives", CYAN, 28, weight="BOLD")), ("construct sigma points", bullet("Construct sigma points, select the parameters", size=28)), ("transform a mean", bullet("Transform a mean and a covariance", size=28)), ("state when the result", bullet("State when the result is exact", size=28)), ("write the equations", bullet("Write the equations of the filter", size=28)), ("decide whether it has", bullet("Decide whether it has an advantage", size=28))), self.WIDE, 0.42)
+
+    # -- 1 idea ---------------------------------------------------------------------------------------------------------------
+    def _curve(self, box=None):
+        f = lambda x: .35 * x ** 2 + .5 * x                                                        # noqa: E731
+        p = Plot(box or self.FIG, (-3, 3), (-3, 5), "State", "Measurement", [], [])
+        x = np.linspace(-3, 3, 121)
+        return p, f, p.line(x, f(x), CYAN, 5)
+
+    def p_idea_1(self, t):
+        p, f, c = self._curve()
+        x = np.array([-3, 2.6])
+        s = lambda a: f(a) + (.7 * a + .5) * (x - a)                                               # noqa: E731
+        led = self.ledger(self.TXT, callout("Tangent at the estimate", AMBER, 28, head="Approximation"), callout("Depends on the curvature", CYAN, 28, head="Quality"), callout("Wrong place, wrong slope", ERR, 28, head="Poor estimate"), gap=0.5)
+        self.show([p, c])
+        t.at("the function is replaced", p.line(x, s(1.5), AMBER, 4), p.dots([1.5], [f(1.5)], AMBER, .13), led[0])
+        t.at("The quality of this", led[1])
+        t.at("If the estimate is", p.dots([-.6], [f(-.6)], ERR, .13), p.tag("true state", -.6, f(-.6), ERR, side=DOWN, buff=.2), led[2])
+
+    def p_idea_2(self, t):
+        assert 4 + 4 * 5 // 2 == 14
+        self.steps(t, (("", callout("Approximate the distribution, not the function", OKAY, 29, head="Unscented filter")), ("A normal distribution is", callout("Mean and covariance", CYAN, 28, head="Normal distribution")), ("For four states these", eq(r"4 + 10 = 14 \text{ numbers}", size=52, color=AMBER, cap="Four states: mean and symmetric covariance"))), gap=0.65)
+
+    def p_idea_3(self, t):
+        n = [node(s, 3.7, 1.35, c, sub=u, at=(x, .9, 0), size=25) for s, u, c, x in (("Points", "same mean and covariance", CYAN, -4.6), ("Exact function", "for each point", AMBER, 0), ("Result", "mean and covariance", OKAY, 4.6))]
+        self.show([n[0]])
+        t.at("Each point is transformed", link(n[0], n[1]), n[1])
+        t.at("The mean and the covariance", link(n[1], n[2]), n[2])
+        t.at("The function itself", callout("The function isn't changed or simplified", CYAN, 28)(12.9).move_to([0, -1.6, 0]))
 
     @staticmethod
-    def beam(o, deg, R, c):
-        a = np.radians(90 - deg)
-        return arrow2(pic(o), pic(o) + R * np.array([np.cos(a), np.sin(a), 0]), c, sw=10)
+    @lru_cache
+    def _range():
+        u, w = np.polynomial.hermite_e.hermegauss(60)
+        w = w / w.sum()
+        G = np.hypot(1800 + 100 * u[:, None], 100 * u[None])
+        m = (w[:, None] * w * G).sum()
+        X, a, b = points(POLAR, np.eye(2) * 1e4)
+        return m - 1800, float(np.sqrt((w[:, None] * w * (G - m) ** 2).sum())), float(a @ np.hypot(X[:, 0], X[:, 1]) - 1800)
 
-    def p_limits_1(self, t):
-        o = (-3.0, .1)
-        self.show([FadeIn(self.clock(o))], rt=.4)
-        t.at("plus one hundred and seventy", FadeIn(self.beam(o, 170, 1.9, SCOUT)), FadeIn(T("+170°", -1.7, -2.2, 46, SCOUT)))
-        t.at("has minus one hundred", FadeIn(self.beam(o, -170, 1.9, SCOUT)), FadeIn(T("−170°", -4.4, -2.2, 46, SCOUT)))
-        t.at("almost in the same direction", FadeIn(T("almost the same", 3.4, .3, 50)))
+    def p_idea_4(self, t):
+        m, s, u = self._range()
+        assert round(m, 2) == 2.78 and round(u, 2) == 2.77 and .095 < s / 1000 < .105, (m, s, u)
+        tab = self._table(["Mean of the distance", "Function calls", "Increase"], [["Exact", "", "2.78 m"], ["Tangent", "1", "0 m"], ["Random samples", "1 000 000", "2.8 ± 0.1 m"], ["Sigma points", "5", "2.77 m"]], align="lrr", size=28, dy=.88, width=12.8, colors={1: ERR, 3: OKAY}, at=(-6.4, 2.3))
+        self.show([callout("Distance 1800 m, uncertainty 100 m per axis", CYAN, 27)(12.8).move_to([0, -2.65, 0])])
+        t.at("The mean of the", tab.head, tab.r[0], tab.r[1])
+        t.at("Random samples need one", tab.r[2])
+        t.at("Five selected points", tab.r[3])
 
-    def p_limits_2(self, t):
-        self.show([], rt=.2)
-        t.at("What's the average", FadeIn(tex(r"\frac{170 + (-170)}{2} =\ ?", size=120, color=SEE_).move_to([0, .3, 0])))
+    def p_idea_5(self, t):
+        self.steps(t, (("", callout("No derivatives", OKAY, 29, head="Requirement for the function")), ("The function can be", bullet("Table of an atmosphere model", size=28)), ("an existing simulation program", bullet("Existing simulation program", size=28)), ("or a branch in", bullet("Branch in the software", size=28)), ("This removes the derivation", callout("No derivation and no test of Jacobian matrices", CYAN, 28))), gap=0.45)
 
-    def p_limits_3(self, t):
-        o = (-3.0, .1)
-        self.show([FadeIn(self.clock(o)), FadeIn(self.beam(o, 170, 1.9, SCOUT)), FadeIn(self.beam(o, -170, 1.9, SCOUT))], rt=.4)
-        t.at("Straight ahead", FadeIn(self.beam(o, 0, 1.9, RED)), FadeIn(T("raw average: 0°", 3.2, 1.6, 48, RED)))
-        t.at("one direction as a reference", FadeIn(T("reference 170°:", 3.2, .3, 46)), FadeIn(T("differences 0° and 20°", 3.2, -.5, 46)))
-        t.at("wrap the result", FadeIn(self.beam(o, 180, 1.9, GREEN)), FadeIn(T("average: 180°", 3.2, -1.7, 50, GREEN)))
-        assert (170 + (0 + 20) / 2) == 180
+    def p_idea_6(self, t):
+        self.steps(t, (("", callout("Only mean and covariance, correction linear in the innovation", ERR, 28, head="Still a Kalman filter")), ("The method improves the", callout("Better calculation of mean and covariance", OKAY, 28, head="Improvement")), ("It doesn't turn", callout("No exact solution of the nonlinear problem", AMBER, 28))), gap=0.7)
 
-    def p_limits_4(self, t):
-        o = np.array([-3.2, -1.6, 0])
-        R = 3.0
-        u = [np.array([np.cos(a), np.sin(a), 0]) for a in np.radians([65, 115])]
-        self.show([FadeIn(Arc(radius=R, start_angle=np.radians(35), angle=np.radians(110), arc_center=o, color=GREY_B, stroke_width=5)), *[FadeIn(arrow2(o, o + R * v, SCOUT, sw=10)) for v in u]], rt=.4)
-        t.at("isn't a quaternion any", FadeIn(DashedLine(o + R * u[0], o + R * u[1], color=GREY_B, stroke_width=5)), FadeIn(arrow2(o, o + R * (u[0] + u[1]) / 2, RED, sw=11)))
-        t.at("zero point nine one", FadeIn(T("length 0.91", 2.8, 1.2, 58, RED)), FadeIn(T("not 1", 2.8, 0, 50, RED)))
+    def p_idea_7(self, t):
+        self.steps(t, (("", callout("Distribution approximated, function exact", OKAY, 29)), ("Selected points represent", callout("Points represent mean and covariance", CYAN, 29)), ("Derivatives aren't necessary", callout("No derivatives", CYAN, 29))), self.KEY, 0.7)
 
-    def p_limits_5(self, t):
-        self.show([], rt=.2)
-        a = VGroup(RoundedRectangle(width=4.2, height=1.6, corner_radius=.15, color=SEE_, stroke_width=6, fill_color="#3a3416", fill_opacity=1), tex(r"\hat{\mathbf q}", size=90, color=SEE_)).move_to([-3.3, 1.0, 0])
-        b = VGroup(Rectangle(width=4.2, height=1.6, color=CURVE, stroke_width=6, fill_color="#2b2140", fill_opacity=1), VGroup(*[Dot([x, y, 0], radius=.12, color=SCOUT) for x, y in ((0, 0), (1, 0), (-1, 0), (.3, .45), (-.3, -.45))])).move_to([3.3, 1.0, 0])
-        t.at("The address and the note", FadeIn(a), FadeIn(b), FadeIn(T("address", -3.3, -.3, 46, SEE_)), FadeIn(T("note: 3 numbers", 3.3, -.3, 46, CURVE)))
-        t.at("John Crassidis", FadeIn(T("Crassidis and Markley", 0, 2.35, 40, GREY_A)))
-        t.at("The scouts stand on", FadeIn(SurroundingRectangle(b, color=SCOUT, stroke_width=6, buff=.1)))
-        t.at("U S Q U E", FadeIn(T("USQUE", 0, -1.7, 76, GREEN)))
+    # -- 2 sigma points -------------------------------------------------------------------------------------------------------
+    def p_points_1(self, t):
+        tab = self._table(["Filter", "States n", "Points 2n + 1"], [["Flyby", "4", "9"], ["Attitude", "6", "13"], ["Navigation", "15", "31"]], align="lrr", size=30, dy=1.05, width=12.0, colors={}, at=(-6.0, 2.0))
+        self.show([tab.head])
+        t.at("The flyby with four", tab.r[0])
+        t.at("the attitude filter with", tab.r[1])
+        t.at("A navigation filter", tab.r[2])
 
-    def p_limits_6(self, t):
-        self.show([], rt=.2)
-        t.at("one hundred and sixty", FadeIn(T("start: up to 160° wrong", 0, 2.2, 48, RED)))
-        t.at("almost eight hours", FadeIn(Rectangle(width=8 * 1.15, height=.75, stroke_width=0, fill_color=RED, fill_opacity=.85).move_to([-6 + 4 * 1.15, .8, 0])), FadeIn(T("EKF: almost 8 hours", -1.4, .8, 42)))
-        t.at("less than thirty minutes", FadeIn(Rectangle(width=.5 * 1.15, height=.75, stroke_width=0, fill_color=GREEN, fill_opacity=.95).move_to([-6 + .25 * 1.15, -.8, 0])), FadeIn(T("scouts: under 30 minutes", -1.6, -.8, 42, GREEN)))
+    def p_points_2(self, t):
+        x = np.linspace(-3.6, 3.6, 181)
+        y = np.exp(-x * x / 2) / np.sqrt(2 * np.pi)
+        p = Plot(self.FIG, (-3.6, 3.6), (0, .5), "Deviation from the mean in σ", "Probability density", [-3, -2, -1, 0, 1, 2, 3], [])
+        c = 1.5
+        led = self.ledger(self.TXT, eq(r"\bar x \pm \sqrt{n + \lambda}\;\sigma", size=48, color=AMBER, cap="Outer points"), callout("Parameter, next section", CYAN, 28, head="λ"), callout("Points further outside", ERR, 28, head="Larger factor"), gap=0.6)
+        self.show([p, p.line(x, y, CYAN, 5), p.dots([0], [0], OKAY, .14)])
+        t.at("the two outer points", p.dots([-c, c], [0, 0], AMBER, .14))
+        t.at("The factor is", led[0])
+        t.at("lambda is a parameter", led[1])
+        t.at("A larger factor", p.dots([-2.4, 2.4], [0, 0], ERR, .1), led[2])
 
-    def p_limits_7(self, t):
-        self.show([], rt=.2)
-        x = np.linspace(-2.2, 2.2, 60)
-        t.at("with a good start", FadeIn(T("good start: no difference", 0, 2.3, 48, GREEN)))
-        t.at("If your bell is small", FadeIn(VMobject(color=CURVE, stroke_width=8).set_points_as_corners([[u * 1.6, -1.2 + .55 * u * u, 0] for u in x])), FadeIn(Line([.2, -1.2 + .55 * (.75 ** 2 - 1.5 * .625), 0], [2.6, -1.2 + .55 * (.75 ** 2 + 1.5 * .875), 0], color=RED, stroke_width=6)), FadeIn(d := VGroup(*[Dot([1.6 * u, -1.2 + .55 * u * u, 0], radius=.11, color=SCOUT) for u in (.6, .75, .9)])))
-        t.at("see the same thing", FadeIn(Circle(.6, color=GREEN, stroke_width=6).move_to(d)))
+    def p_points_3(self, t):
+        self.steps(t, (("", eq(r"\mathbf L\,\mathbf L^T = (n + \lambda)\,\mathbf P", size=60, color=AMBER, cap="Square root of the scaled covariance")), ("Every column of L", eq(r"\boldsymbol{\mathcal X}_0 = \bar{\mathbf x}, \qquad \boldsymbol{\mathcal X}_i = \bar{\mathbf x} + \mathbf L_{:,i}, \qquad \boldsymbol{\mathcal X}_{n+i} = \bar{\mathbf x} - \mathbf L_{:,i}", size=46, cap="Mean, plus and minus each column")), ("This gives two points", callout("Two points per column", CYAN, 28))), gap=0.65)
 
-    def p_limits_8(self, t):
-        self.show([], rt=.2)
-        t.at("one matrix square root", FadeIn(T("+ 1 matrix square root", 0, 1.9, 48, RED)))
-        t.at("two n plus one calls", FadeIn(T("+ 2n + 1 calls of your sensor function", 0, .8, 48, RED)))
-        t.at("never have to write", FadeIn(T("− no Jacobian, fewer mistakes", 0, -.9, 50, GREEN)))
+    def p_points_4(self, t):
+        P = np.array([[1.6, .9], [.9, 1.0]])
+        L = np.linalg.cholesky(P) * np.sqrt(2)
+        w, V = np.linalg.eigh(P)
+        E = V * np.sqrt(w * 2)
+        assert np.allclose(L @ L.T, E @ E.T)
+        c, k = np.array([-3.6, -.35, 0]), 1.15
+        S = lambda v: c + k * np.array([v[0], v[1], 0])                                            # noqa: E731
+        a = np.linspace(0, 2 * np.pi, 121)
+        ring = VMobject(color=DIM, stroke_width=4).set_points_as_corners([S(np.sqrt(2) * np.linalg.cholesky(P) @ [np.cos(q), np.sin(q)]) for q in a])
+        dots = lambda M, col: VGroup(*[Dot(S(s * M[:, i]), radius=.13, color=col) for i in range(2) for s in (1, -1)])      # noqa: E731
+        led = self.ledger(self.TX, callout("Triangular, quick to calculate", CYAN, 28, head="Cholesky factor"), callout("Main axes of the ellipse", AMBER, 28, head="Eigenvectors"), callout("Mean and covariance", OKAY, 28, head="Equal for both sets"), gap=0.6)
+        self.show([ring, Dot(c, radius=.13, color=OKAY)])
+        t.at("Usually the Cholesky factor", dots(L, CYAN), led[0])
+        t.at("Another possibility uses", dots(E, AMBER), led[1])
+        t.at("The points are different", led[2])
 
-    def p_limits_9(self, t):
-        x = np.linspace(-3.4, 3.4, 120)
-        s = np.sqrt(1.6 ** 2 + .25)
-        y = .5 * (np.exp(-2 * (x - 1.6) ** 2) + np.exp(-2 * (x + 1.6) ** 2)) / .5
-        g = np.exp(-x ** 2 / (2 * s * s)) / s
-        o = np.array([-2.6, -1.4, 0])
+    def p_points_5(self, t):
+        self.steps(t, (("", callout("Slightly different results of the two sets", CYAN, 28, head="After a nonlinear function")), ("The order of the", callout("Influences the Cholesky factor", AMBER, 28, head="Order of the states")), ("If you compare your", callout("Same square root, here the lower Cholesky factor", OKAY, 28, head="Comparison with a reference"))), gap=0.7)
 
-        def c(v, col):
-            return VMobject(color=col, stroke_width=8).set_points_as_corners([o + np.array([a, 2.4 * b, 0]) for a, b in zip(x, v)])
-        self.show([FadeIn(Line(o + 3.6 * LEFT, o + 3.6 * RIGHT, color=GREY_B, stroke_width=5))], rt=.4)
-        t.at("in the left harbour", FadeIn(c(y, CLOUD)), FadeIn(T("left", -4.2, -2.0, 40)), FadeIn(T("right", -1.0, -2.0, 40)))
-        t.at("puts it in the middle", FadeIn(c(g, RED)), FadeIn(T("one bell: on land", 4.1, 1.4, 40, RED)))
-        t.at("particle filters", FadeIn(T("particle filters:", 4.0, -.2, 38, GREEN)), FadeIn(T("thousands of points", 4.0, -.9, 38, GREEN)))
+    def p_points_6(self, t):
+        n = np.arange(1, 21)
+        assert 3.8 < np.sqrt(15) < 4
+        p = Plot(self.FIG, (0, 20), (0, 5), "Number of states", "Distance of the points in σ", [0, 5, 10, 15, 20], [0, 1, 2, 3, 4, 5])
+        led = self.ledger(self.TXT, eq(r"\sqrt{n}\;\sigma", size=54, color=AMBER, cap="Scaling one"), callout("Almost 4 σ", ERR, 28, head="15 states"), callout("Parameter for the distance", OKAY, 28, head="Consequence"), gap=0.6)
+        self.show([p, p.dots(n, np.sqrt(n), CYAN, .07), led[0]])
+        t.at("For fifteen states", p.dots([15], [np.sqrt(15)], ERR, .14), led[1])
+        t.at("This is the reason", led[2])
 
-    def p_limits_10(self, t):
-        r = VGroup(Polygon([-.25, 0, 0], [.25, 0, 0], [.25, 2.0, 0], [0, 2.6, 0], [-.25, 2.0, 0], color=WHITE, fill_color=GREY_C, fill_opacity=1, stroke_width=4), Polygon([-.25, 0, 0], [-.6, -.4, 0], [-.25, .6, 0], color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4), Polygon([.25, 0, 0], [.6, -.4, 0], [.25, .6, 0], color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4)).move_to([-5.0, 0, 0])
-        o = np.array([-2.4, .9, 0])
-        ch = VGroup(ArcPolygon(o + 1.1 * LEFT, o + 1.1 * RIGHT, arc_config=[{"angle": -PI * .9}, {"angle": 0}], color=SCOUT, fill_color=SCOUT, fill_opacity=.7, stroke_width=4), *[Line(o + x * RIGHT, o + 1.6 * DOWN, color=GREY_B, stroke_width=4) for x in (-1.05, -.4, .4, 1.05)], Dot(o + 1.65 * DOWN, radius=.16, color=WHITE))
-        self.show([FadeIn(r)], rt=.4)
-        t.at("tested a parachute", FadeIn(ch))
-        t.at("the real data", FadeIn(T("real flight data", 3.2, 1.3, 48)))
-        t.at("almost the same", FadeIn(T("same path", 3.2, .1, 48)))
-        t.at("a smaller uncertainty", FadeIn(T("smaller uncertainty", 3.2, -1.1, 48, GREEN)))
+    def p_points_7(self, t):
+        self.steps(t, (("", callout("Only for a positive definite covariance", CYAN, 28, head="Cholesky factor")), ("If rounding errors", callout("Calculation stops, software must react", ERR, 28, head="Rounding errors")), ("a symmetric matrix after", bullet("Symmetric matrix after each step", size=28)), ("filters that propagate", bullet("Filter that propagates the square root", size=28))), gap=0.55)
 
-    def p_limits_11(self, t):
-        self.show([], rt=.2)
-        self.rows(t, [("when the curve is strong", "strong curve or bad start: scouts help", GREEN), ("With a small bell", "small bell: both the same", WHITE), ("only one bell", "still only one bell", RED)], 0, 1.3, 1.3, 48)
+    def p_points_8(self, t):
+        self.steps(t, (("", callout("Mean and two points per state", CYAN, 29)), ("The offsets are", eq(r"\mathbf L\,\mathbf L^T = (n + \lambda)\,\mathbf P", size=54, color=AMBER)), ("The calculation requires", callout("Positive definite covariance required", ERR, 29))), self.KEY, 0.65)
 
-    # ============================================================ recap
+    # -- 3 weights ------------------------------------------------------------------------------------------------------------
+    def p_weights_1(self, t):
+        self.steps(t, (("All outer points have", eq(r"W_i = \frac{1}{2(n + \lambda)}", size=52, cap="Outer points")), ("The centre has the", eq(r"W_0^m = \frac{\lambda}{n + \lambda}", size=52, color=AMBER, cap="Centre, for the mean")), ("a correction with", eq(r"W_0^c = W_0^m + 1 - \alpha^2 + \beta", size=52, color=AMBER, cap="Centre, for the covariance"))), gap=0.55, show=())
+
+    def p_weights_2(self, t):
+        g = np.random.default_rng(3)
+        for par in ((.3, 1.2, .4), (1e-3, 2, 0), (1, .5, 3)):
+            A = g.normal(size=(4, 4))
+            X, wm, wc = points(np.arange(4.0), A @ A.T, par)
+            y, C, _ = moments(X, wm, wc)
+            assert abs(wm.sum() - 1) < 1e-8 and np.allclose(y, np.arange(4), atol=1e-6) and np.allclose(C, A @ A.T, atol=1e-4)
+        self.steps(t, (("", eq(r"\sum_j W_j^m = 1", size=52, color=AMBER, cap="Weights for the mean")), ("The weighted mean of", callout("Original mean and original covariance", OKAY, 28, head="Weighted points")), ("This is valid for", callout("For every choice of the parameters", CYAN, 28)), ("it is the first", callout("First test of the program", AMBER, 28))), gap=0.45)
+
+    def p_weights_3(self, t):
+        self.steps(t, (("", eq(r"\lambda = \alpha^2\,(n + \kappa) - n", size=62, color=AMBER)), ("Alpha determines the distance", callout("Distance of the points from the mean", CYAN, 28, head="α")), ("Kappa is a second", callout("Second scaling parameter, usually zero", CYAN, 28, head="κ"))), gap=0.7)
+
+    def p_weights_4(self, t):
+        _, wm, _ = points(np.zeros(4), np.eye(4), (1e-3, 2, 0))
+        assert abs(wm[0] / -1e6 - 1) < 1e-5 and abs(wm.sum() - 1) < 1e-6
+        self.steps(t, (("", callout("Points very close to the mean", CYAN, 28, head="α = 0.001")), ("the method behaves like", callout("Similar to a numerical differentiation", CYAN, 28)), ("The centre has a", eq(r"W_0^m \approx -10^6", size=56, color=ERR, cap="Weight of the centre")), ("The sum is still", callout("Sum 1: difference between very large numbers", ERR, 28))), gap=0.5)
+
+    def p_weights_5(self, t):
+        X, wm, _ = points(X0, P0, (1e-3, 2, 0))
+        Y, f = np.hypot(X[:, 0], X[:, 1]), np.float32
+        s = f(0)
+        for w, x in zip(wm, X):
+            s = f(s + f(w) * f(np.hypot(f(x[0]), f(x[1]))))
+        import math
+        exact = math.fsum(wm * Y)
+        assert round(exact) == 1806 and round(float(s)) == 1824 and abs(wm @ Y - exact) < 1e-6, (exact, s)
+        tab = self._table(["Arithmetic, α = 0.001", "Expected distance"], [["Correct value", "1806 m"], ["Single precision", "1824 m"], ["Double precision", "1806 m"]], align="lr", size=30, dy=.95, width=12.0, colors={1: ERR, 2: OKAY}, at=(-6.0, 2.2))
+        self.show([tab.head])
+        t.at("The correct value is", tab.r[0])
+        t.at("The program gives", tab.r[1])
+        t.at("With double precision", tab.r[2])
+        t.at("On a processor with", callout("Single precision: larger α", AMBER, 28)(12.0).move_to([0, -2.5, 0]))
+
+    def p_weights_6(self, t):
+        self.steps(t, (("", callout("Weighted sum of squares with a negative weight", ERR, 28, head="Covariance")), ("rounding errors can give", callout("Not positive definite: no Cholesky factor", ERR, 28, head="Rounding errors")), ("The report describes", callout("Covariance around the central point", OKAY, 28, head="Modified form"))), gap=0.7)
+
+    def p_weights_7(self, t):
+        self.steps(t, (("", callout("Only in the covariance weight of the centre", CYAN, 28, head="β")), ("For a normal distribution", eq(r"\beta = 2", size=60, color=AMBER, cap="Suggested for a normal distribution")), ("In your derivation", callout("Variance of a squared variable: α, β, κ", ERR, 28, head="Your derivation"))), gap=0.7)
+
+    def p_weights_8(self, t):
+        a = [flyby("ukf", (v, 2.0, 0.0), steps=1)[0][0].mean() for v in (1.0, .5, 1e-3)]
+        assert [round(v, 1) for v in a] == [3.5, 4.9, 7.8], a
+        tab = self._table(["α, with β = 2, κ = 0", "Average NEES after the first measurement"], [["1", "3.5"], ["0.5", "4.9"], ["0.001", "7.8"]], align="lr", size=28, dy=.95, width=12.8, colors={0: OKAY, 2: ERR}, at=(-6.4, 2.2))
+        self.show([])
+        t.at("With a beta of", tab.head)
+        t.at("It is three and", tab.r[0])
+        t.at("four point nine for", tab.r[1])
+        t.at("seven point eight for", tab.r[2])
+        t.at("The choice therefore belongs", callout("Document and test the parameters", CYAN, 28)(12.8).move_to([0, -2.5, 0]))
+
+    def p_weights_9(self, t):
+        self.steps(t, (("", callout("Mean and covariance correct for all parameters", OKAY, 29)), ("Alpha controls the distance", callout("α: distance. β: distribution. κ: usually 0", CYAN, 29)), ("A very small alpha", callout("Very small α: double precision", ERR, 29))), self.KEY, 0.7)
+
+    # -- 4 transform ----------------------------------------------------------------------------------------------------------
+    def p_trans_1(self, t):
+        n = [node(s, 3.7, 1.35, c, sub=u, at=(x, .9, 0), size=25) for s, u, c, x in (("1  Sigma points", "mean and covariance", CYAN, -4.6), ("2  Function", "at each point", AMBER, 0), ("3  Weighted sums", "mean and covariance", OKAY, 4.6))]
+        self.show([])
+        t.at("First", n[0])
+        t.at("Second", link(n[0], n[1]), n[1])
+        t.at("Third", link(n[1], n[2]), n[2])
+        t.at("The function can change", callout("4 states → 2 measured quantities", CYAN, 28, head="Dimension")(12.9).move_to([0, -1.6, 0]))
+
+    def p_trans_2(self, t):
+        self.steps(t, (("", callout("Weighted sum of the transformed points", CYAN, 28, head="Mean")), ("For the new covariance", callout("Weighted sum of deviation times transposed deviation", CYAN, 28, head="Covariance")), ("You write these sums", callout("Formulas: your work. Program: matrix products, no loop", AMBER, 28))), gap=0.7)
+
+    def p_trans_3(self, t):
+        self.steps(t, (("", eq(r"\mathbf P_{xy} \in \mathbb R^{n \times m}", size=54, color=AMBER, cap="Cross covariance: n states, m outputs")), ("In the extended filter", eq(r"\mathbf P\,\mathbf H^T", size=54, cap="Same role in the extended filter")), ("The cross covariance therefore", callout("Average slope over the range of the points", CYAN, 28))), gap=0.6)
+
+    def _arc(self, box=None):
+        """Lateral position to the right, position along the line of sight upwards (scale enlarged)."""
+        return Plot(box or self.FIG, (-600, 600), (1690, 1825), "Lateral position, m", "Position along the line of sight, m", [-500, 0, 500], [1700, 1750, 1800])
+
+    def _cloud(self, p, n=2000):
+        Z = arc()[:6000]
+        Z = Z[(abs(Z[:, 1]) < 600) & (Z[:, 0] > 1690) & (Z[:, 0] < 1825)][:n]
+        return p.dots(Z[:, 1], Z[:, 0], DIM, .02)
+
+    def p_trans_4(self, t):
+        p = self._arc()
+        led = self.ledger(self.TXT, callout("1800 m, σ = 2 m", CYAN, 28, head="Distance"), callout("σ = 5°", CYAN, 28, head="Direction"), callout("Curved arc", ERR, 28, head="Possible positions"), gap=0.6)
+        self.show([])
+        t.at("The position is calculated", led[0])
+        t.at("a direction with an", led[1])
+        t.at("The figure shows two", p, self._cloud(p))
+        t.at("They lie on", led[2])
+
+    def _ut(self):
+        X, wm, wc = points(POLAR, SPREAD)
+        Y = place(X)
+        m, C, _ = moments(Y, wm, wc)
+        return Y, m, C
+
+    def p_trans_5(self, t):
+        Y, m, _ = self._ut()
+        true = 1800 * np.exp(-(5 * D) ** 2 / 2)
+        assert abs(arc()[:, 0].mean() - true) < .06 and round(1800 - true, 1) == 6.8 and abs(m[0] - true) < .01, (true, m)
+        p = self._arc()
+        led = self.ledger(self.TXT, callout("End of the measured line", ERR, 28, head="Mean, extended filter"), callout("6.8 m closer to the sensor", AMBER, 28, head="True mean"), callout("Error < 1 cm with 5 points", OKAY, 28, head="Unscented transform"), gap=0.6)
+        self.show([p, self._cloud(p)])
+        t.at("at the end of", p.dots([0], [1800], ERR, .13), led[0])
+        t.at("The true mean lies", p.dots([0], [true], AMBER, .13), led[1])
+        t.at("The unscented transform with", p.dots(Y[:, 1], Y[:, 0], OKAY, .1), led[2])
+
+    def p_trans_6(self, t):
+        _, _, C = self._ut()
+        a, b = arc()[:, 0].std(), np.sqrt(C[0, 0])
+        assert round(a) == 10 and round(b) == 12, (a, b)
+        tab = self._table(["Standard deviation along the line of sight", ""], [["Linear model", "2 m"], ["Real value", "10 m"], ["Unscented transform, α = 1", "12 m"]], align="lr", size=30, dy=.95, width=12.4, colors={0: ERR, 2: OKAY}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("the linear model gives", tab.r[0])
+        t.at("the real value is", tab.r[1])
+        t.at("The unscented transform with", tab.r[2])
+        t.at("This is a little", callout("Slightly too large: on the safe side", CYAN, 28)(12.4).move_to([0, -2.5, 0]))
+
+    def p_trans_7(self, t):
+        Y, m, C = self._ut()
+        lin = np.diag([4.0, (1800 * 5 * D) ** 2])
+        a, b = nees(arc(), POLAR, lin), nees(arc(), m, C)
+        assert round(a) == 37 and round(b, 1) == 1.7, (a, b)
+        p = self._arc()
+        q = np.linspace(0, 2 * np.pi, 181)
+        ring = lambda c, S, col, sw: p.line(c[1] + 2 * np.sqrt(S[1, 1]) * np.cos(q), c[0] + 2 * np.sqrt(S[0, 0]) * np.sin(q), col, sw)      # noqa: E731
+        led = self.ledger(self.TXT, callout("Average NEES 37", ERR, 28, head="Linearisation"), callout("Average NEES 1.7", OKAY, 28, head="Unscented transform"), callout("2", CYAN, 28, head="Expected value"), gap=0.6)
+        self.show([p, self._cloud(p), ring(POLAR, lin, ERR, 4), led[0]])
+        t.at("with an expected value", led[2])
+        t.at("The unscented transform gives", ring(m, C, OKAY, 5), led[1])
+
+    def p_trans_8(self, t):
+        self.steps(t, (("", callout("Points, function, weighted sums", CYAN, 29)), ("It supplies the mean", callout("Mean, covariance, cross covariance", CYAN, 29)), ("In the example", callout("No systematic error, realistic uncertainty", OKAY, 29))), self.KEY, 0.7)
+
+    # -- 5 accuracy -----------------------------------------------------------------------------------------------------------
+    def p_exact_1(self, t):
+        self.steps(t, (("", eq(r"\mathbf y = \mathbf M\,\mathbf x + \mathbf c", size=58, cap="Linear function")), ("The mean", callout("Mean, covariance and cross covariance exact", OKAY, 28, head="Result")), ("for every choice", callout("For every choice of the parameters", CYAN, 28)), ("In this case", callout("Equal to the linear Kalman filter", CYAN, 28))), gap=0.5)
+
+    def p_exact_2(self, t):
+        e = eq(r"E\{y\} = h(\bar{\mathbf x}) + \frac{1}{2} \sum_{i,j} \frac{\partial^2 h}{\partial x_i\,\partial x_j}\,P_{ij} + \dots", size=56, color=AMBER, cap="Taylor series of the mean")(12.4).move_to([0, 1.4, 0])
+        tab = self._table(["", "First term", "Second term"], [["Extended filter", "yes", "no"], ["Unscented transform", "yes", "yes"]], align="lll", size=28, dy=.85, width=12.4, colors={0: ERR, 1: OKAY}, at=(-6.2, -.4))
+        self.show([e])
+        t.at("The unscented transform reproduces", tab.head, tab.r[1])
+        t.at("The extended filter contains", tab.r[0])
+
+    def p_exact_3(self, t):
+        m = self._range()[0]
+        s = 100 ** 2 / (2 * 1800)
+        assert round(s, 2) == 2.78 and 1.5e-3 < m - s < 2.5e-3, (m, s)
+        self.steps(t, (("", eq(r"\frac{\sigma_\perp^2}{2\,r} = \frac{(100\,\mathrm m)^2}{2 \cdot 1800\,\mathrm m} = 2.78\ \mathrm m", size=54, color=AMBER, cap="Second term for a distance")), ("This is the systematic", callout("Systematic error of the extended filter", ERR, 28)), ("The terms of higher", callout("Terms of higher order: 2 mm", OKAY, 28))), gap=0.65)
+
+    def p_exact_4(self, t):
+        g = np.random.default_rng(8)
+        for par in (USUAL, (.4, 1, .7)):
+            A, M, x = g.normal(size=(3, 3)), g.normal(size=(3, 3)), g.normal(size=3)
+            X, wm, _ = points(x, A @ A.T, par)
+            assert abs(wm @ np.einsum("ij,jk,ik->i", X, M, X) - x @ M @ x - np.trace(M @ A @ A.T)) < 1e-9
+        self.steps(t, (("", eq(r"y = \mathbf x^T\,\mathbf M\,\mathbf x", size=54, cap="Quadratic function")), ("The mean from the", callout("Exact for all parameters", OKAY, 28, head="Mean of the unscented transform")), ("The exact value contains", eq(r"E\{y\} = \bar{\mathbf x}^T\,\mathbf M\,\bar{\mathbf x} + \operatorname{tr}(\mathbf M\,\mathbf P)", size=54, color=AMBER, cap="Exact value for the test"))), gap=0.6)
+
+    def p_exact_5(self, t):
+        self.steps(t, (("", callout("Symmetric points: all odd moments are zero", CYAN, 28, head="Moments")), ("For a skewed distribution", callout("Wrong for a skewed distribution", ERR, 28)), ("The covariance is also", callout("Accurate up to the second order, depends on the parameters", AMBER, 28, head="Covariance"))), gap=0.7)
+
+    def p_exact_6(self, t):
+        self.steps(t, (("", callout("Mean and covariance, not the shape", CYAN, 28, head="Result of the transform")), ("If the next step", callout("Normal distribution assumed again: approximation", AMBER, 28, head="Next step")), ("Several strongly nonlinear steps", callout("Several nonlinear steps without a measurement: critical", ERR, 28))), gap=0.7)
+
+    def p_exact_7(self, t):
+        tab = self._table(["Test", "Checks"], [["Linear function", "points and weights"], ["Quadratic function", "mean"], ["Real function", "comparison with random samples"]], align="ll", size=30, dy=.95, width=12.4, colors={}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("A linear function", tab.r[0])
+        t.at("A quadratic function", tab.r[1])
+        t.at("Finally", tab.r[2])
+        t.at("Do this with", callout("Use the largest covariance of the application", AMBER, 28)(12.4).move_to([0, -2.5, 0]))
+
+    def p_exact_8(self, t):
+        self.steps(t, (("", callout("Linear function: exact", OKAY, 29)), ("The mean is correct", callout("Mean up to the second order, quadratic functions exact", OKAY, 29)), ("Errors of higher order", callout("Higher orders and the shape aren't transferred", ERR, 29))), self.KEY, 0.7)
+
+    # -- 6 filter -------------------------------------------------------------------------------------------------------------
+    def p_filter_1(self, t):
+        self.steps(t, (("In the prediction", eq(r"\boldsymbol{\mathcal X}_j^- = f(\boldsymbol{\mathcal X}_j)", size=54, color=AMBER, cap="Prediction of every point")), ("For an orbit", callout("One numerical integration for each point", CYAN, 28, head="Orbit")), ("The weighted mean is", callout("Weighted mean, weighted covariance + Q", OKAY, 28, head="Predicted state"))), gap=0.65)
+
+    def p_filter_2(self, t):
+        self.steps(t, (("", callout("Prediction of the Kalman filter already exact", OKAY, 28, head="Linear motion model")), ("The transform would give", callout("Same result with more effort", CYAN, 28, head="Unscented prediction")), ("a filter can combine", callout("Linear prediction, unscented update", AMBER, 28, head="Combination, used in the lesson"))), gap=0.7)
+
+    def p_filter_3(self, t):
+        n = [node(s, 2.95, 1.35, c, sub=u, at=(x, .9, 0), size=23) for s, u, c, x in (("Prediction", "with Q", CYAN, -5.1), ("New points", "from mean, P", AMBER, -1.7), ("Function h", "at each point", AMBER, 1.7), ("Result", "ẑ, covariances", OKAY, 5.1))]
+        self.show([n[0], link(n[0], n[1]), n[1]])
+        t.at("This is necessary because", callout("The old points don't contain the process noise", ERR, 28)(12.9).move_to([0, -1.6, 0]))
+        t.at("The points are transformed", link(n[1], n[2]), n[2])
+        t.at("The result is", link(n[2], n[3]), n[3])
+
+    def p_filter_4(self, t):
+        self.steps(t, (("", eq(r"\mathbf S = \mathbf P_{zz} + \mathbf R", size=54, cap="Covariance of the innovation")), ("The gain is", eq(r"\mathbf K = \mathbf P_{xz}\,\mathbf S^{-1}", size=56, color=AMBER, cap="Gain")), ("The state is corrected", eq(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + \mathbf K\,(\mathbf z - \hat{\mathbf z})", size=54, cap="Correction"))), gap=0.55)
+
+    def p_filter_5(self, t):
+        self.steps(t, (("", eq(r"\mathbf P^+ = \mathbf P^- - \mathbf K\,\mathbf S\,\mathbf K^T", size=60, color=AMBER, cap="Covariance after the update")), ("The Joseph form", callout("No Jacobian matrix, no Joseph form", CYAN, 28)), ("The result should therefore", callout("Make symmetric, monitor the eigenvalues", OKAY, 28, head="Rounding errors"))), gap=0.7)
+
+    def p_filter_6(self, t):
+        tab = self._table(["Extended filter", "Unscented filter"], [["h(x) at the estimate", "weighted mean of the points"], ["H P Hᵀ", "weighted covariance"], ["P Hᵀ", "cross covariance"]], align="ll", size=29, dy=.95, width=12.6, colors={}, at=(-6.3, 2.2))
+        self.show([tab.head])
+        t.at("The products with the", *tab.r)
+        t.at("For a linear measurement", callout("Same result as the linear Kalman filter: first test", OKAY, 28, head="Linear measurement")(12.6).move_to([0, -2.4, 0]))
+
+    def p_filter_7(self, t):
+        self.steps(t, (("", callout("Repeat the update at the improved estimate", CYAN, 28, head="Iterated form")), ("The report uses this", callout("Reconstruction of trajectories, with a smoother", CYAN, 28, head="Application")), ("The gain is recalculated", callout("New points and new gain until the change is small", AMBER, 28, head="Iteration"))), gap=0.7)
+
+    def p_filter_8(self, t):
+        self.steps(t, (("", callout("Points through f, add Q. New points through h, add R", CYAN, 29)), ("The gain is", eq(r"\mathbf K = \mathbf P_{xz}\,\mathbf S^{-1}", size=56, color=AMBER)), ("for linear models", callout("Linear models: result of the linear Kalman filter", OKAY, 29))), self.KEY, 0.65)
+
+    # -- 7 comparison ---------------------------------------------------------------------------------------------------------
+    def p_comp_1(self, t):
+        a, b = flyby("ekf")[0].mean(1), flyby()[0].mean(1)
+        assert round(a[0]) == 13 and round(b[0], 1) == 3.5, (a[0], b[0])
+        tab = self._table(["After the first measurement", "Average NEES"], [["Expected value", "4"], ["Extended filter", "13"], ["Unscented filter", "3.5"]], align="lr", size=30, dy=.95, width=12.0, colors={1: ERR, 2: OKAY}, at=(-6.0, 2.2))
+        self.show([callout("200 flybys, same random numbers", CYAN, 28, head="Simulation of lecture 6.1")(12.0).move_to([0, -2.4, 0])])
+        t.at("the average NEES of", tab.head, tab.r[0], tab.r[1])
+        t.at("The unscented filter has", tab.r[2])
+
+    def p_comp_2(self, t):
+        a, b = flyby("ekf")[0].mean(1), flyby()[0].mean(1)
+        x = np.arange(N) * DT / 60
+        k = int(np.argmax(a < 4.4014))
+        assert 4.5 <= x[k] < 5 and b.min() > 3.45 and b.max() < 4.25 and abs(a[37:] - b[37:]).max() < .1, (x[k], b.min(), b.max(), abs(a[37:] - b[37:]).max())
+        p = Plot(self.FIG, (0, 10), (0, 14), "Time, min", "Average NEES of 200 flybys", [0, 2, 4, 6, 8, 10], [0, 4, 8, 12])
+        led = self.ledger(self.TXT, callout("Correct after almost 5 minutes", ERR, 28, head="Extended filter"), callout("3.5 to 4.2 all the time", OKAY, 28, head="Unscented filter"), callout("No difference", CYAN, 28, head="After 6 minutes"), gap=0.6)
+        self.show([p, p.line([0, 10], [4, 4], DIM, 3, dash=True)])
+        t.at("The extended filter needs", p.line(x, a, ERR, 5), led[0])
+        t.at("The unscented filter remains", p.line(x, b, OKAY, 5), led[1])
+        t.at("After six minutes", led[2])
+
+    def p_comp_3(self, t):
+        a, b = (flyby(k, sr=.5)[0][0].mean() for k in ("ekf", "ukf"))
+        assert 90 < a < 97 and round(b, 1) == 3.5, (a, b)
+        tab = self._table(["Noise of the range finder", "Extended filter", "Unscented filter"], [["2 m", "13", "3.5"], ["0.5 m", "93", "3.5"]], align="lrr", size=29, dy=1.1, width=12.8, colors={1: AMBER}, at=(-6.4, 1.9))
+        self.show([tab.head, tab.r[0]])
+        t.at("With a noise of", tab.r[1])
+        t.at("The method therefore tolerates", callout("Large initial uncertainty and precise sensor: tolerated", OKAY, 28)(12.8).move_to([0, -1.8, 0]))
+
+    def p_comp_4(self, t):
+        r = lambda v: float(np.sqrt((v[0] ** 2).mean()))                                           # noqa: E731
+        v = {k: (r(flyby(k)[1]), r(flyby(k)[2])) for k in ("ekf", "ukf", "iterated")}
+        assert round(v["ekf"][0]) == 8 and round(v["ukf"][0]) == 8 and round(v["ekf"][1], 1) == 3.7 and round(v["ukf"][1], 1) == 9.5 and round(v["iterated"][0], 1) == 3.6 and round(v["iterated"][1], 1) == 3.7, v
+        tab = self._table(["Position after the first measurement", "Real error", "Calculated σ"], [["Extended filter", "8.5 m", "3.7 m"], ["Unscented filter", "8.1 m", "9.5 m"], ["Iterated extended filter", "3.6 m", "3.7 m"]], align="lrr", size=28, dy=.95, width=12.8, colors={0: ERR, 2: OKAY}, at=(-6.4, 2.2))
+        assert round(v["ekf"][0], 2) in (8.45, 8.46) and round(v["ukf"][0], 1) == 8.1, v
+        self.show([tab.head])
+        t.at("both filters have a", tab.r[0], tab.r[1])
+        t.at("The iterated extended filter", tab.r[2])
+
+    def p_comp_5(self, t):
+        self.steps(t, (("", callout("Three-component attitude error", CYAN, 28, head="State")), ("Crassidis and Markley", callout("Unscented quaternion estimator, USQUE", AMBER, 28, head="Published filter")), ("The sigma points are", callout("Small rotations, multiplied into the estimate", CYAN, 28, head="Sigma points")), ("After the update", callout("Error reset to zero", OKAY, 28))), gap=0.42)
+
+    def p_comp_6(self, t):
+        e = attitude()
+        s = (e[600] > 1).mean()
+        assert .01 <= s <= .03, s
+        x = np.arange(0, 601, 5) / 60
+        p = Plot(self.FIG, (0, 10), (-2, 2.3), "Time, min", "Attitude error of 40 runs, °", [0, 2, 4, 6, 8, 10], [-2, -1, 0, 1, 2], logy=True)
+        c = VGroup(*[p.line(x, np.maximum(e[::5, i], .011), ERR if e[600, i] > 1 else OKAY, 2) for i in range(40)])
+        led = self.ledger(self.TXT, callout("30° per axis", CYAN, 28, head="Initial error"), callout("28 % above 1°", ERR, 28, head="Extended, 10 min"), callout("2 % above 1°", OKAY, 28, head="Unscented, 10 min"), gap=0.6)
+        self.show([p])
+        t.at("The initial error is", led[0])
+        t.at("After ten minutes", led[1])
+        t.at("With the unscented filter", c, p.line([0, 10], [1, 1], AMBER, 3, dash=True), led[2])
+
+    def p_comp_7(self, t):
+        tab = self._table(["Initial error", "Extended filter", "Unscented filter"], [["Up to 160°, time to 0.1°", "almost 8 h", "< 30 min"], ["Small", "same result", "same result"]], align="lll", size=29, dy=1.1, width=12.8, colors={}, at=(-6.4, 1.9))
+        self.show([tab.head])
+        t.at("The extended filter needed", tab.r[0])
+        t.at("With good initial values", tab.r[1], callout("Difference below 1 µrad", OKAY, 28, head="Good initial values")(12.8).move_to([0, -1.8, 0]))
+
+    def p_comp_8(self, t):
+        self.steps(t, (("", callout("Only with a large uncertainty", CYAN, 28, head="Advantage of the unscented filter")), ("In normal operation", callout("Same result", CYAN, 28, head="Normal operation")), ("According to this survey", callout("Multiplicative extended filter for the great majority", OKAY, 28, head="Attitude applications"))), gap=0.7)
+
+    def p_comp_9(self, t):
+        self.steps(t, (("", callout("Consistent with a large initial uncertainty", OKAY, 29)), ("With small errors", callout("Small errors: no difference", CYAN, 29)), ("Consistency doesn't mean", callout("Compare consistency and accuracy", AMBER, 29))), self.KEY, 0.7)
+
+    # -- 8 implementation -----------------------------------------------------------------------------------------------------
+    def p_impl_1(self, t):
+        tab = self._table(["15 states, per cycle", "Function calls"], [["Prediction", "31 integrations of the orbit"], ["Update", "31 evaluations of h"], ["Cholesky factor", "small in comparison"]], align="ll", size=30, dy=.95, width=12.4, colors={0: AMBER}, at=(-6.2, 2.2))
+        self.show([tab.head])
+        t.at("With fifteen states", tab.r[0])
+        t.at("each update needs", tab.r[1])
+        t.at("The Cholesky factor is", tab.r[2])
+        t.at("If the function is", callout("Expensive function: check the feasibility on board", ERR, 28)(12.4).move_to([0, -2.5, 0]))
+
+    @staticmethod
+    def _limit():
+        X, wm, wc = points(np.array([-1000.0, 0, 0, -5]), np.diag([1.0, 1, 1e-4, 1e-4]))
+        a = measure(X)[:, 1:]
+        y, C, _ = moments(a, wm, wc)
+        b = a[:1] + half(a - a[:1])
+        z, B, _ = moments(b, wm, wc)
+        return y[0] / D, np.sqrt(C[0, 0]) / D, z[0] / D, np.sqrt(B[0, 0]) / D
+
+    def p_impl_2(self, t):
+        m, s, *_ = self._limit()
+        assert round(m) == 135 and s > 100, (m, s)
+        c = np.array([-4.0, -.3, 0])
+        ray = lambda a, col, r=2.1: arrow2(c, c + r * np.array([np.cos(a * D), np.sin(a * D), 0]), col, 5)      # noqa: E731
+        led = self.ledger((-.8, 6.75, -3.0, 2.3), callout("Almost +180° and almost −180°", CYAN, 28, head="Directions of the points"), callout("135°", ERR, 28, head="Weighted mean"), callout("More than 100°", ERR, 28, head="Standard deviation"), gap=0.6)
+        self.show([Circle(radius=2.1, color=FAINT, stroke_width=3).move_to(c), label("±180°", DIM, 22).move_to(c + np.array([-1.5, -.45, 0]))])
+        t.at("Some points then have", ray(176, CYAN), ray(184, CYAN), led[0])
+        t.at("The weighted sum gives", ray(m, ERR), led[1])
+        t.at("a standard deviation", led[2])
+
+    def p_impl_3(self, t):
+        *_, m, s = self._limit()
+        assert abs(m - 180) < .01 and s < .1, (m, s)
+        self.steps(t, (("", callout("Measurement ignored, uncertainty far too large", ERR, 28, head="Effect")), ("The solution uses", callout("Direction of the central point", OKAY, 28, head="Reference")), ("All other directions", callout("Difference, reduce to half a turn, average", CYAN, 28, head="Other points")), ("The innovation must", callout("Same reduction for the innovation", CYAN, 28))), gap=0.4)
+
+    def p_impl_4(self, t):
+        q = [np.array([0, 0, np.sin(a * D / 2), np.cos(a * D / 2)]) for a in (-30, 30)]
+        assert round(float(np.linalg.norm(sum(q) / 2)), 3) == .966
+        self.steps(t, (("", eq(r"\Big\|\tfrac{1}{2}(\mathbf q_1 + \mathbf q_2)\Big\| = 0.966", size=56, color=AMBER, cap="Attitudes that differ by 60°")), ("The filter should therefore", callout("Error vectors, quaternion only as the reference", OKAY, 28, head="Attitude")), ("The same applies", callout("Every state with a constraint", CYAN, 28))), gap=0.65)
+
+    def p_impl_5(self, t):
+        self.steps(t, (("", label("Points outside the valid range", ERR, 28, weight="BOLD")), ("A mass can become", bullet("Negative mass", size=28)), ("an altitude can be", bullet("Altitude below the surface", size=28)), ("or a friction coefficient", bullet("Friction coefficient with the wrong sign", size=28)), ("The function must handle", callout("Handle such inputs or reduce the distance", OKAY, 28, head="Measure"))), gap=0.42)
+
+    def p_impl_6(self, t):
+        x = np.linspace(-4, 4, 241)
+        g = lambda m, s: np.exp(-(x - m) ** 2 / 2 / s ** 2) / s                                    # noqa: E731
+        y = g(-2, .55) + g(2, .55)
+        p = Plot(self.FIG, (-4, 4), (0, 2.4), "State", "Probability density", [], [])
+        led = self.ledger(self.TXT, callout("One mean, one covariance", CYAN, 28, head="Filter"), callout("Mean between the peaks: wrong", ERR, 28, head="Two peaks"), callout("Many random samples", AMBER, 28, head="Particle filter"), gap=0.6)
+        self.show([p, led[0]])
+        t.at("If a distribution has", p.line(x, y, CYAN, 5))
+        t.at("the mean lies between", p.line([0, 0], [0, 2.1], ERR, 4, dash=True), p.tag("mean", 0, 2.1, ERR), led[1])
+        t.at("Particle filters represent", led[2])
+
+    def p_impl_7(self, t):
+        self.steps(t, (("", label("Not corrected by the method", ERR, 28, weight="BOLD")), ("A bias that isn't", bullet("Bias that isn't in the state", size=28)), ("a wrong time stamp", bullet("Wrong time stamp, mounting error", size=28)), ("The normalised innovations must", callout("Monitor the innovations, reject wrong measurements", OKAY, 28, head="Still necessary"))), gap=0.55)
+
+    def p_impl_8(self, t):
+        self.steps(t, (("", callout("Effort: number of function calls", CYAN, 29)), ("Average angles relative", callout("Angles: reference. Attitudes: error vectors", CYAN, 29)), ("The distribution must have", callout("One peak, correct models and noise parameters", ERR, 29))), self.KEY, 0.7)
+
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.show([FadeIn(self.slide())], rt=.4)
-        k = [self.kid((-5.6 + dx, 2.3), SCOUT, 1.2) for dx in (-.6, 0, .6)]
-        t.at("You send a few scouts", *[FadeIn(x) for x in k])
-        t.at("where they come out", *[x.animate.move_to([2.7 + .55 * j, -2.1, 0]) for j, x in enumerate(k)], rt=1.6)
+        self.steps(t, (("", callout("No Jacobian matrices", OKAY, 28, head="Unscented transform")), ("Two n plus one", callout("2n + 1 points through the exact function", CYAN, 28, head="Sigma points")), ("Alpha controls their distance", callout("Very small α: double precision", ERR, 28, head="Distance α"))), gap=0.7)
 
     def p_recap_2(self, t):
-        self.show([], rt=.2)
-        t.at("Each scout has a weight", FadeIn(VGroup(*self.flow([["scouts", "+ weights"], ["curve"], ["average", "+ spread"], ["Kalman", "filter"]], .6, [SCOUT, CURVE, GREEN, WHITE], w=2.4, size=38))))
-        t.at("tell you what to expect", FadeIn(T("what do we expect?", 0, -1.6, 48, GREEN)))
+        self.steps(t, (("", callout("Linear: exact. Quadratic: mean exact", OKAY, 28, head="Accuracy")), ("The filter keeps", callout("Prediction and update as before", CYAN, 28, head="Structure")), ("The cross covariance takes", eq(r"\mathbf P_{xz} \;\text{ instead of }\; \mathbf P\,\mathbf H^T", size=52, color=AMBER))), gap=0.65)
 
     def p_recap_3(self, t):
-        self.show([], rt=.2)
-        for cue, s, y, c in (("One places", "sigma_points", 2.0, SCOUT), ("One sends them", "unscented_transform", .9, CURVE), ("one is the update", "ukf_update", -.2, GREEN)):
-            t.at(cue, FadeIn(self.mono(s, 0, y, 48, c)))
-        t.at("against each other", FadeIn(T("then: old filter against new filter", 0, -1.8, 46)))
+        self.steps(t, (("", callout("Large uncertainty, precise sensors, start of the filter", OKAY, 28, head="Advantage")), ("With small errors", callout("Extended filter: same result, less effort", CYAN, 28, head="Small errors")), ("Angles and quaternions", callout("Reference for the average", AMBER, 28, head="Angles and quaternions"))), gap=0.7)
 
     def p_recap_4(self, t):
-        self.show([FadeIn(T("module 6: done", 0, 2.4, 46, GREEN))], rt=.4)
-        for k, (cue, s) in enumerate((("for curved worlds", "a filter for curves"), ("Models of real sensors", "real sensors"), ("from two arrows", "attitude from two arrows"), ("The attitude filter that", "the attitude filter"), ("without a single", "no derivatives"))):
-            t.at(cue, FadeIn(T(f"{k + 1} · {s}", 0, 1.4 - .85 * k, 46)), rt=.6)
-
-    def p_recap_5(self, t):
-        self.show([FadeIn(sat((-3.4, .3, 0), 2.6))], rt=.4)
-        t.at("where we are, and", FadeIn(T("we know where we are", 2.6, 1.0, 46, GREEN)))
-        t.at("We've only watched", FadeIn(T("we've only watched", 2.6, -.4, 46, SEE_)))
-
-    def p_recap_6(self, t):
-        o = np.array([-3.4, .2, 0])
-        w = VGroup(Circle(1.6, color=WHITE, stroke_width=18).move_to(o), Circle(.35, color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=6).move_to(o), *[Line(o + .35 * d, o + 1.55 * d, color=WHITE, stroke_width=14) for d in (np.array([np.cos(a), np.sin(a), 0]) for a in (PI, 0, -PI / 2))])
-        self.show([], rt=.2)
-        t.at("We take the wheel", FadeIn(w))
-        t.at("just hard enough", Rotate(w, -.7, about_point=o), rt=1.0)
-        t.at("That's control", FadeIn(T("module 7: control", 2.8, .3, 54, GREEN)))
+        self.steps(t, (("", callout("Points, transform, update, comparison", CYAN, 28, head="Lesson")), ("This completes module six", callout("Module 6 complete", OKAY, 28)), ("Module seven uses", callout("Control: linear systems, stability, transfer functions", AMBER, 28, head="Module 7"))), gap=0.7)

@@ -1,10 +1,13 @@
-# m05.L4 Tuning, consistency and smoothing: verification (v7)
+# m05.L4 Tuning, consistency and smoothing: verification (v8)
 
-Date: 2026-12-25. Lecture: `L4_consistency.py` with `L4_consistency.script.md`.
+Date: 2026-12-28. Lecture: `L4_consistency.py` with `L4_consistency.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of M&C, NFBP, Chen et al. (2018, 2023) and Åström and Murray were read again as text. M&C pp. 213 and 468, Chen et al. 2023 pp. 6 and 7 and NFBP p. 4 were also opened as page images and compared with the narration and the formulas on screen. | 57 of 57 cited passages confirmed |
-| numbers | `verification/m05/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page was read for this version on 28 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m05/L4_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

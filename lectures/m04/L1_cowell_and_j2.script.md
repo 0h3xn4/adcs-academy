@@ -1,385 +1,157 @@
 # m04.L1 Cowell's method and the J2 acceleration
 
-## open | Eleven hundred kilometres off
-
-[open.1 | normal | -]
-It's morning in a control room. Yesterday, at the same time, somebody measured the position and the velocity of a satellite. It flies four hundred and twenty kilometres above the ground. Now you want to know where it is today.
-
+## open | Introduction
+[open.1 | normal | Vallado §8.2, p. 519]
+Module three treated the two-body problem, in which the orbit never changes. Module four treats real orbits. They change continuously, because the Earth isn't a sphere, and because there are other forces besides its attraction. This lecture introduces the numerical propagation of a perturbed orbit and the largest perturbation, the flattening of the Earth.
 [open.2 | normal | -]
-You have everything that you need. In Module three, you wrote a program for exactly this. You put in yesterday's position and velocity, you let it run for one day, and it gives you a new position. The orbit is a perfect circle, and the mathematics is correct.
-
+The previous lecture on propagation ended with a result. A satellite at five hundred and fifty kilometres is more than six hundred kilometres away from the two-body prediction after one day. Without a model for the flattening, neither the pointing of an antenna nor the planning of an image is possible.
 [open.3 | normal | -]
-So you turn your antenna to this place in the sky, and you listen. And there's nothing. The satellite isn't there. It's more than eleven hundred kilometres away.
-
-[open.4 | question | -]
-That's farther than from Berlin to Paris. And your program had no bug. So what went wrong?
-
-[open.5 | normal | Vallado §8.2, p. 519]
-The program solved the wrong problem. It took the Earth as one single point. But the real Earth is a little bit thicker at the equator, and the extra mass there also pulls. If you leave this out, you can't say where a satellite will be after a long time.
-
-[open.6 | normal | - | pause]
-In this module, we repair that. We add the forces that Module three left out, one after the other. The biggest one comes today. And with it comes a method that's so simple that you can use it for every other force as well.
-
-[open.7 | normal | - | pause]
-From before, you need the equation of two bodies, with the pull of mu over r squared. You need the state with its six numbers. And you need the frame that stands still among the stars.
-
-[open.8 | key | -]
-By the end, you will be able to do three things. Write the pull of the thick equator as the slope of one function. Let a computer fly the orbit, and know how far you can trust it. And name the two quantities that stay constant, even on the real Earth.
-
-## miss | 1 · What the point leaves out
-
-[miss.1 | normal | Vallado §8.2, p. 519]
-Let's collect what pulls and pushes on a real satellite. First, the Earth isn't a perfect ball. Then there's still a little bit of air. The Sun and the Moon pull. The light of the Sun pushes. And if the satellite has an engine, that pushes too.
-
-[miss.2 | normal | Vallado §8.2, p. 519]
-Each of these is called a perturbation. The word means that something disturbs the ideal motion. The orbit is still almost an ellipse. But it's not exactly an ellipse any more, and the difference grows with time.
-
-[miss.3 | question | -]
-Which one of them is the biggest? Take a satellite a few hundred kilometres above the ground, and make a guess.
-
-[miss.4 | normal | Vallado §8.6.2, p. 551]
-Close to the Earth, it's the shape of the Earth. The air comes second. But that order isn't fixed. In the last few turns, before a satellite burns up, the air can become stronger than the shape. And far away from the Earth, the Sun, the Moon and the light are more important than both.
-
-[miss.5 | normal | Vallado §3.2.2, p. 135, Fig. 3-2]
-So how far is the Earth from being a ball? Its radius at the equator is about twenty one kilometres larger than at the poles. In the picture, I've made this much bigger than it is. If I drew it to scale, you couldn't see any difference from a circle.
-
-[miss.6 | normal | -]
-Think of it as a ball that wears a belt. The belt lies around the equator, and it's made of rock and water. It's thin, but it goes all the way around the Earth.
-
-[miss.7 | question | -]
-Twenty one kilometres out of more than six thousand. Why should a satellite care about something so small?
-
-[miss.8 | normal | -]
-Because it never stops. The belt pulls in every second, on every turn, and a low satellite makes more than fifteen turns per day. A tiny push that comes back again and again can add up to something large. After one day, we were eleven hundred kilometres off.
-
-[miss.9 | normal | -]
-To be honest, that number depends on where you start. In our example, the satellite starts above the equator. If I start the same circle farther north, the difference after one day is only about three hundred kilometres. But it's never small enough to forget.
-
-[miss.10 | key | Vallado §8.2, p. 519; §8.6.2, p. 551]
-So the point is only the beginning. Close to the Earth, the largest correction is the thick equator, and the next one is the air.
-
-## cowell | 2 · One equation for everything
-
-[cowell.1 | question | -]
-Now we have a list of forces. How do we get them into the orbit? The ellipse was a formula. Do we need a new formula for each force?
-
-[cowell.2 | normal | Vallado §8.4, p. 525, Eq. (8-3)]
-There's a much simpler way. Go back to the equation of motion. The acceleration is minus mu over r cubed, times the arrow r. Now just add the other accelerations on the right side. The thick equator is one term, the air is one term, the Moon is one term. That's all.
-
-[cowell.3 | normal | Vallado §8.1, p. 518; §8.4, p. 526]
-This is called Cowell's formulation, and in everyday language, Cowell's method. Philip Cowell used it more than one hundred years ago. He followed a small moon of Jupiter, step by step. And together with a colleague, he calculated when Halley's comet comes back.
-
-[cowell.4 | normal | Vallado §8.4, p. 526]
-For the computer, we write it as six equations of first order, as we did before. The state is the position and the velocity. The position changes with the velocity. And the velocity changes with the sum of all accelerations.
-
-[cowell.5 | normal | -]
-Look at how little you have to change in your program. The state stays the same. The solver stays the same. You only write one new function that takes a position, and gives back an acceleration. Then you put a plus sign in front of it.
-
-[cowell.6 | normal | Vallado §8.6.1, p. 549]
-There's one rule that you must not forget. All of this happens in the frame that stands still, in E C I. If a force is easier to describe in the frame of the Earth, you compute it there, and then you turn the arrow back into E C I, before you add it.
-
-[cowell.7 | question | -]
-But isn't that a waste? The pull of the point is almost everything, and we know its solution. Why do we compute the whole motion again, and not only the small rest?
-
-[cowell.8 | normal | Vallado §8.1, p. 518; §8.3, p. 523]
-You can do that. It's called Encke's method. You let the ellipse run along as a reference, and you only add up the small difference. When people had very little computing power, this was a big advantage. Today, a computer does the whole thing so quickly that the simple way is usually the better one.
-
-[cowell.9 | normal | Vallado §8.2, pp. 519–520]
-The simple way also has a price. The result is one path, for one satellite, from one starting point. If you change the start by a metre, you have to compute everything again. A formula can tell you why something happens. Steps only tell you what happens. In the next lecture, we'll need the why.
-
-[cowell.10 | key | Vallado §8.4, p. 525, Eq. (8-3)]
-So Cowell's method is one equation for everything. Take the pull of the point, add each other acceleration, and go forward step by step.
-
-## steps | 3 · How a computer walks
-
-[steps.1 | normal | -]
-Step by step. We've said that a few times now, but what does a computer really do there? It's worth a closer look, because this is the place where good equations give bad orbits.
-
-[steps.2 | normal | Vallado §8.2, pp. 520–521, Examples 8-1 and 8-2]
-Let's take the easiest example from the book. A quantity starts at zero. Its rate of change is the cosine of the time. We want the value after half a second. Here we know the true answer. It's the sine of one half, and that's zero point four seven nine.
-
-[steps.3 | normal | Vallado §8.2, p. 521, Example 8-2]
-Now we act as if we didn't know it. At the start, the rate is one. So we go straight forward with this rate, for the whole half second. We arrive at zero point five. That's too much, because the curve bends down, and we haven't noticed it.
-
-[steps.4 | normal | Vallado §8.2, p. 521, Example 8-2]
-Next, we take five small steps. After each step, we look at the rate again, and we correct the direction. Now we arrive at zero point four eight five. It's still too much, but the error is almost four times smaller.
-
-[steps.5 | question | -]
-So smaller steps are better. Why don't we simply take a billion of them?
-
-[steps.6 | normal | Vallado §8.2, pp. 520–521]
-For two reasons. It takes much more time. And a computer keeps only a limited number of digits. Every step rounds a little bit, and after very many steps, these small errors add up as well. At some point, more steps don't help you any more.
-
-[steps.7 | normal | Vallado §8.5, pp. 528–529, Eq. (8-6), Fig. 8-2]
-The better idea is to take cleverer steps. That's what the Runge Kutta method does. Before it moves, it looks at the rate in four places. At the start, twice in the middle, and at the end. Then it takes an average, and goes one step with that.
-
-[steps.8 | normal | Vallado §8.5, p. 536]
-How long may a step be for an orbit? There's an old rule of thumb. For a nearly circular orbit, take about one hundred steps for each turn. In a low orbit, that's about one step per minute.
-
-[steps.9 | question | Vallado §8.5, p. 536]
-And here are real numbers. Two satellites called Landsat, about eight hundred kilometres high. With steps of one minute, the error was about forty seven metres. Now somebody is in a hurry, and takes steps of three minutes. How big is the error now? Three times bigger?
-
-[steps.10 | normal | Vallado §8.5, p. 536]
-It's nine hundred and thirty six metres. The steps are three times longer, but the error is twenty times larger. So a step that's only a bit too long doesn't make your orbit a bit worse. It can ruin it.
-
-[steps.11 | normal | Vallado §8.5, p. 527 and p. 536]
-And what about a long ellipse? Down at the lowest point, the satellite races around the Earth, and the direction of the pull changes quickly. Far out, it almost stands still for hours. One fixed step can't fit both. It's too long at the bottom, and it's a waste of time at the top.
-
-[steps.12 | key | Vallado §8.5, p. 527 and p. 536]
-So the step decides how good your orbit is. For a circle, one step length is fine. For a long ellipse, the step has to change on the way.
-
-## trust | 4 · Small steps where it's fast
-
-[trust.1 | question | -]
-How can a program find the right step on its own? It doesn't know the true answer. So how should it know that its step was too long?
-
-[trust.2 | normal | Vallado §8.5, p. 530]
-There's a beautiful trick. The program makes each step twice, with two methods of different quality. Then it compares the two answers. If they agree, the step was fine. If they don't, the step was too long, and it tries again with a shorter one.
-
-[trust.3 | normal | -]
-Here's a satellite on a long ellipse, from five hundred up to thirty nine thousand kilometres. Each dot is one step of such a program. Near the Earth, it takes a step every few minutes. Far away, one step takes almost an hour. Nobody told it to do that.
-
-[trust.4 | normal | SciPy 1.18 documentation, solve_ivp]
-You only tell the program how close the two answers have to be. That's called a tolerance, and you give two of them. The relative tolerance is a share of the value itself. The absolute tolerance is a fixed amount. The error of each number may be as large as both together.
-
-[trust.5 | normal | SciPy 1.18 documentation, solve_ivp]
-Now comes the most common trap of this whole module. If you don't say anything, the solver in Python takes its own values. The relative tolerance is one part in a thousand. That sounds fine, doesn't it? Think about what it means for an orbit.
-
-[trust.6 | normal | -]
-Our satellite is about six thousand eight hundred kilometres away from the centre. One part in a thousand of that is almost seven kilometres. So in each single step, the solver is happy with an error of seven kilometres. And the next step starts from this wrong place.
-
-[trust.7 | normal | -]
-I've tried it. The orbit is a circle at four hundred and twenty kilometres, and there's no force except the pull of the point. After eighty minutes, the computed satellite is lower than one hundred kilometres. And after less than two and a half hours, it's under the ground.
-
-[trust.8 | normal | -]
-The equations were correct. The start was correct. There was no error message. Only the tolerance was wrong. So never use a solver for orbits without setting the tolerances yourself.
-
-[trust.9 | normal | -]
-The absolute tolerance has another trap. It's a number without a unit, so it takes the units of your state. If you work in metres, it means metres. If you work in kilometres, the same number is a thousand times more generous. And it counts for the velocity as well.
-
-[trust.10 | question | -]
-So how small is small enough? I could give you two numbers now. But that wouldn't help you with your next orbit. How can you find out on your own?
-
-[trust.11 | normal | -]
-You can ask your program. Compute the orbit, and then compute it again, with both tolerances cut in half. If the end point moves by more than you can accept, you weren't there yet. And later in this lecture, you'll get a second test that's even better.
-
-[trust.12 | key | Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp]
-So a good solver chooses its steps on its own. But you choose the tolerance. The default values are made for a quick look at some curve, and not for orbits.
-
-## hill | 5 · A pull is a slope
-
-[hill.1 | normal | -]
-Now we need the new term itself, the pull of the belt. We could cut the belt into a million small pieces, and add a million small arrows. That would work. But there's a much more elegant way, and it's used everywhere in physics.
-
-[hill.2 | normal | Vallado §8.2, p. 522]
-Think of a map of the mountains. For each place, the map gives you one number, the height. From this single number, you can find an arrow. It points where the ground goes up most steeply. And its length tells you how steep it is.
-
-[hill.3 | normal | Vallado §8.2, p. 522]
-This arrow is called the gradient. In space, we have three directions, so it has three parts. How much does the number grow if you go a little bit along x? How much along y? How much along z?
-
-[hill.4 | normal | Vallado §8.2, pp. 522–523]
-Gravity has such a map too. For each place around the Earth, there's one number, and it's called the potential. For a point, it's as simple as it can be. It's mu divided by r. And its gradient is the acceleration.
-
-[hill.5 | normal | -]
-Let's test that with real numbers. At a height of five hundred kilometres, mu over r is fifty seven point nine five one eight. One kilometre higher, it's fifty seven point nine four three four. So over one kilometre, it falls by zero point zero zero eight four.
-
-[hill.6 | normal | -]
-In metres, that's eight point four metres per second squared. And that's exactly the gravity of the Earth at this height. We've found the acceleration, and we only used two numbers from the map.
-
-[hill.7 | question | -]
-The number is larger near the Earth. So the map has a high peak, with the Earth inside. But a ball rolls down a hill. Why does the satellite fall towards the peak?
-
-[hill.8 | normal | Vallado §8.2, p. 522]
-Because of a choice of sign. In this book and in our course, the potential is the energy of height with the opposite sign. So here, the force points uphill. Other books don't change the sign, and then the force points downhill. Both are correct. But if you mix them, your satellite flies away from the Earth.
-
-[hill.9 | question | -]
-And why is one number better than an arrow?
-
-[hill.10 | normal | Vallado §8.6.1, p. 538]
-Because numbers are easy to add. For an Earth with a strange shape, each piece gives a number, and the potential is just the sum. You only have to think about directions once, at the very end, when you take the gradient.
-
-[hill.11 | key | Vallado §8.2, pp. 522–523, Eqs. (8-1) and (8-2)]
-So the potential is a map with one number for each place. Its gradient is the acceleration. For the Earth as a point, the number is mu over r.
-
-## belt | 6 · What the belt does
-
-[belt.1 | question | -]
-Before we look at the formula, let's guess what it has to say. Imagine that you hang above the equator, and then above a pole. The distance to the centre is the same. Where does the thick Earth pull harder?
-
-[belt.2 | normal | -]
-Let's replace the belt by a ring of small weights, and we compare it with the same weight in one point at the centre. First, you're above the equator, in the plane of the ring. One side of the ring is closer to you than the centre. The other side is farther away.
-
-[belt.3 | normal | -]
-You might think that this cancels out. But gravity gets weaker with the square of the distance. So the close side wins more than the far side loses. If the ring reaches out to three tenths of your distance, it pulls seven percent harder than the point.
-
-[belt.4 | normal | -]
-Now go above the pole, and look down at the ring. Every single weight is farther away from you than the centre is. And every weight also pulls a bit to the side, and these parts cancel. So the ring pulls less than the point. In our example, it's twelve percent less.
-
-[belt.5 | normal | -]
-So the effect has two faces. Over the equator, the belt adds something to the pull, and the extra arrow points in, to the Earth. Over the poles, something is missing. We draw that as an extra arrow that points out.
-
-[belt.6 | normal | Vallado §8.6.1, p. 545, Eq. (8-21); p. 540]
-Here's the same picture, computed for the real Earth. Every arrow is only the extra part, so the pull of the point isn't in it. Over the equator, it points in. Over the poles, it points out, and it's twice as long. And in between, it turns.
-
-[belt.7 | question | -]
-Wait a moment. If you stand on the ground at the North Pole, a scale shows more than at the equator. We've just said that gravity is weaker there. Is that a contradiction?
-
-[belt.8 | normal | -]
-It isn't. At the pole, you stand about twenty one kilometres closer to the centre, and that counts more than the missing part. And at the equator, the Earth also turns under you, and that takes a little from your weight. In our picture, we've always compared places with the same distance from the centre.
-
-[belt.9 | normal | -]
-And now look at the places in between. There, the extra arrow doesn't point straight to the centre, and it doesn't point straight away from it. It pulls the satellite towards the plane of the equator. Keep this sideways pull in mind. In the next lecture, it will turn the whole orbit.
-
-[belt.10 | key | -]
-So the belt pulls harder over the equator, and weaker over the poles, twice as strongly. And in between, it pulls towards the equator.
-
-## formula | 7 · Reading the formula
-
-[formula.1 | normal | Vallado §8.6.1, p. 545, Eq. (8-21)]
-Now we're ready for the formula. This is the part of the potential that comes from the belt. It looks long. But it's only a product of four things, and you can read them one after the other.
-
-[formula.2 | normal | Vallado §8.6.1, p. 545, Eq. (8-21)]
-The first one is mu over r. That's the potential of the point. So everything else just says which share of it the belt adds or takes away.
-
-[formula.3 | normal | Vallado §8.6.1, pp. 545–547, Eqs. (8-20) and (8-23); constants table]
-The second one is J two. It's a pure number, and it says how strong the belt is. For the Earth, it's about zero point zero zero one zero eight. It's a measured value. People found it by watching how satellites move.
-
-[formula.4 | normal | Vallado §8.6.1, p. 545, Eq. (8-21)]
-The third one is the radius of the Earth, divided by r, and squared. This makes the belt fade away with height. The pull of the point gets weaker too, but the belt gets weaker much faster. From very far away, any planet looks like a point.
-
-[formula.5 | normal | Vallado §8.6.1, p. 540 and p. 545]
-The fourth one is called P two, and it's one of the polynomials of Legendre. It only asks for z over r. That's the sine of your latitude, as seen from the centre of the Earth. So it says how far north or south you are.
-
-[formula.6 | normal | Vallado §8.6.1, p. 540, Eq. (8-11)]
-Let's put in two places. On the equator, z is zero, and P two is minus one half. Over a pole, z over r is one, and P two is plus one. So it changes its sign on the way, and at the pole, it's twice as large. That fits what we've seen with the ring.
-
-[formula.7 | question | -]
-Why J two? What happened to J zero and J one?
-
-[formula.8 | normal | Vallado §8.6.1, p. 545 and p. 547]
-The formula is part of a long list. The term with number zero is the point itself. Number one is zero, because we've put the origin into the centre of mass. Number two is the belt. Then come three, four, five, with finer and finer bands around the Earth.
-
-[formula.9 | normal | Vallado, constants table, inside back cover]
-But J two is by far the largest. If you divide it by J three, you get more than four hundred. That's why the first correction is also the most important one.
-
-[formula.10 | normal | -]
-So how strong is it in the end? Take a height of five hundred kilometres, above the equator. The extra pull is one point four parts in a thousand of the normal pull. If a person weighs seventy kilograms, the belt is like an extra one hundred grams in the pocket.
-
-[formula.11 | normal | -]
-What's still missing is the acceleration itself. For that, you take the gradient of this formula, in x, y and z. You do that yourself, in derivation D one. And you already have two checks for your result. In over the equator, out over the poles, and twice as strong.
-
-[formula.12 | key | Vallado §8.6.1, p. 545, Eq. (8-21)]
-So the belt is one extra term in the potential. J two says how strong it is. R over r squared lets it fade with height. And P two says what your latitude does.
-
-## spin | 8 · Why the spin doesn't matter
-
-[spin.1 | question | -]
-There's something that should make you nervous. The Earth turns. Our formula is for the Earth, and we use it in a frame that stands still. In the last lecture, we needed a matrix with the angle of the Earth for that. Where is this angle now?
-
-[spin.2 | normal | Vallado §8.6.1, p. 547]
-We don't need it, and the reason is simple. Turn a wheel that's perfectly round, and take one picture before and one after. You can't tell them apart. Our belt is like that. It looks the same from each longitude. So it doesn't matter how far the Earth has turned.
-
-[spin.3 | normal | -]
-You can see that in the formula as well. There's r, and there's z. There's no longitude in it, and there's no time in it. For a satellite, the field of the belt stands completely still.
-
-[spin.4 | normal | Vallado §3.7, pp. 206–207]
-But this only works if z points along the axis of the Earth. In this module, we also say that this axis doesn't move. Really, it wanders very slowly, by about fifty seconds of arc per year, and it nods a little. For a few days, we can leave that out.
-
-[spin.5 | question | -]
-And what if the Earth also has a bump on one side only? Not a belt around everything, but one heavy region at one longitude?
-
-[spin.6 | normal | Vallado §8.6.1, pp. 548–549]
-There are such regions, and there are terms for them. Some of them look like the slices of an orange, and some look like the tiles of a floor. These patterns turn together with the Earth. So for them, you do need the angle of the Earth, and their field changes with time.
-
-[spin.7 | normal | Vallado §8.6.1, p. 549]
-In this course, we only keep the belt. But a program for real missions uses many of these terms. At each step, it turns the position into the frame of the Earth, computes the force there, and turns it back.
-
-[spin.8 | key | Vallado §8.6.1, p. 547]
-So the belt is the same all the way around. That's why its field doesn't change with time, as long as z is the axis of the Earth.
-
-## keep | 9 · What still stays constant
-
-[keep.1 | normal | -]
-In Module three, we had three wonderful constants. The energy, the vector h, and the eccentricity vector. We used them to test our program. Now the Earth isn't a point any more. So let's look at what's left of them.
-
-[keep.2 | normal | -]
-We begin with the energy, half of v squared, minus mu over r. Here it is over three turns, computed with the belt. It isn't constant any more. It goes up and down, twice in each turn.
-
-[keep.3 | question | -]
-Is energy being lost here? Or did we forget something?
-
-[keep.4 | normal | Vallado §8.2, pp. 521–522]
-We forgot something. Gravity doesn't waste any energy, and the belt is gravity too. When the satellite moves through the field of the belt, the belt also gives and takes some energy. So we have to put it into our sum.
-
-[keep.5 | normal | Vallado §8.2, pp. 521–522]
-The energy of height is the potential with a minus sign. So we subtract the potential of the point, and we also subtract the potential of the belt. Now look at the new sum. It's a flat line. In my computation, it stays the same for more than twelve digits.
-
-[keep.6 | normal | -]
-This also has a strange effect on the size of the orbit. You know that we get the semi major axis from the energy of two bodies. If that energy goes up and down, then the size does it too. For our satellite, it swings by twelve kilometres, twice in each turn.
-
-[keep.7 | normal | -]
-The orbit doesn't really grow and shrink like a balloon. At each moment, we ask which ellipse would fit, if the belt vanished right now. And the answer changes a little all the time. In the next lecture, this will get its own name.
-
-[keep.8 | question | -]
-Now the vector h. It stands at a right angle to the orbit. It changes when something pulls the satellite sideways. Does the belt do that?
-
-[keep.9 | normal | -]
-Yes, it does. We've seen that the belt pulls the satellite towards the equator. So the vector h can't stay where it is. The plane of the orbit slowly turns.
-
-[keep.10 | normal | Vallado §8.6.1, p. 550, Eq. (8-25)]
-But one part of h survives. The belt looks the same from all sides, so it can't pull to the left or to the right around the axis of the Earth. Its pull always goes towards the axis, or along it. And a pull like that can't turn anything around this axis.
-
-[keep.11 | normal | -]
-So the z part of h stays exactly the same. You can imagine it like this. The tip of h moves sideways, but it always keeps the same height above the plane of the equator.
-
-[keep.12 | normal | Vallado §8.2, pp. 521–522; §8.6.2, p. 551]
-But be careful, both constants need our two assumptions. The field must not change with time, and there must be no force that wastes energy. As soon as you add the bumps that turn with the Earth, or the air, the energy isn't constant any more.
-
-[keep.13 | key | -]
-So with the belt, two things stay constant. The energy, if you count the belt in. And the z part of h. The old energy, the size, and the direction of h all move.
-
-## test | 10 · Can I trust my own program?
-
-[test.1 | question | -]
-Back to the control room. You've added the belt to your program, and it gives you a new position. Who says that it's right this time?
-
-[test.2 | normal | -]
-Now you have your second test. You don't need another program for it, and you don't need a true orbit. Compute the energy with the belt at every step, and compute the z part of h. Then look at how much they move.
-
-[test.3 | question | -]
-Let's say that the energy of your satellite slowly drifts away. What could be the reason?
-
-[test.4 | normal | -]
-There are two suspects. Either the tolerance is too loose. Then the drift gets much smaller when you make it tighter. Or there's a mistake in your new function. Then the drift stays, no matter how small the steps are. So the test even tells you where to look.
-
-[test.5 | normal | -]
-But there is a blind spot. Imagine that you've typed a wrong value for J two, and you use it everywhere, in the acceleration and in the energy. Then your energy is perfectly constant, and the orbit is still wrong. So a constant energy says that your program fits together. It doesn't say that your numbers are right.
-
-[test.6 | normal | -]
-For that, you need simple cases that you can check by hand. Set J two to zero, and you must get your old circle back. Go above the equator, and the new arrow must point in. Go above the pole, and it must point out, twice as long.
-
-[test.7 | normal | -]
-And there are two classic mistakes. The first one is the units. If mu is in kilometres, and the radius of the Earth is in metres, the belt becomes a million times too strong. The second one is the axis. The z in the formula is the axis of the Earth, and not some other z.
-
-[test.8 | key | -]
-So test it in three ways. Tighten the tolerance, and see if the end point moves. Watch the two constants. And check the cases where you already know the answer.
-
-## recap | The whole story in two minutes
-
-[recap.1 | normal | Vallado §8.2, p. 519]
-Let's go back to the empty sky above the antenna. The program flew around a point. The real Earth has a belt around its equator, about twenty one kilometres thick, and this belt pulls in every second.
-
-[recap.2 | normal | Vallado §8.4, p. 525, Eq. (8-3)]
-So we took Cowell's method. One equation, and each force is one more term. The computer goes forward step by step. It finds the step on its own, but you have to choose the tolerance.
-
-[recap.3 | normal | Vallado §8.6.1, p. 545, Eq. (8-21)]
-The belt came as a potential, one number for each place. Its size is J two. It fades with height, and it depends on the latitude. Its slope is the pull. In over the equator, and out over the poles.
-
-[recap.4 | normal | Vallado §8.2, pp. 521–522]
-And because the belt looks the same from all sides, two things stay constant. The energy with the belt in it, and the z part of h. They're the best test that your program can get.
-
-[recap.5 | normal | -]
-Now it's your turn. In derivation D one, you take the gradient. In D two, you show why the energy stays constant. Then you add the belt to your propagator. In the lesson, you'll also compare two solvers with different tolerances. Before you run that, draw the curves that you expect.
-
-[recap.6 | normal | -]
-And after that, you'll have an orbit that wobbles, and a plane that slowly turns. But the steps only tell you that it happens. How fast does the plane turn? And can we choose an orbit that turns exactly as fast as we want? There's a formula for that, and whole missions are built on it. That's the next lecture.
+A numerical propagator is also a tool for verification. Analytical models of the later lectures are compared with it, and the simulation of the attitude control receives its environment from it. Its own errors must therefore be known and smaller than the effects that are studied.
+[open.4 | normal | - | pause]
+The model contains the point mass and the second zonal harmonic, called J two. The rotation axis of the Earth is fixed in space, and other forces are neglected in this lecture. Drag follows in the third lecture of the module. The components of the acceleration aren't shown, because their derivation is your task.
+[open.5 | normal | - | pause]
+The lecture has eight sections. We compare the perturbations by size, and we formulate the equation of motion after Cowell. Two sections treat its numerical integration and the control of the error. Then we develop the gravitational potential and the J two term. The last two sections treat the reference frame and the quantities that are conserved.
+[open.6 | key | -]
+After this lecture you can name the dominant perturbations for a given orbit, write the equation of motion with perturbations, select and control a numerical integrator, derive the J two acceleration from its potential, and verify a propagator without a reference solution.
+
+## pert | 1 · Orbit perturbations
+[pert.1 | normal | Vallado §8.2, p. 519]
+A perturbation is a deviation from the ideal two-body motion. Its sources are the shape of the Earth, the atmosphere, the attraction of the Sun and the Moon, the pressure of the sunlight, and the thrust of the satellite itself. Tides and relativistic effects are smaller and matter only for precise orbit determination.
+[pert.2 | normal | Vallado §8.6.1, p. 547; §8.6.2, p. 567, Table 8-4]
+The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. The flattening is about one part in a thousand. The next terms of the gravity field are about one part in one hundred thousand. For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram.
+[pert.3 | normal | -]
+Drag is then about two parts in one hundred million, and the Moon, the Sun and the solar pressure have similar or smaller values. The flattening is more than one hundred times larger than all the others. A propagator for this orbit begins with the point mass and J two.
+[pert.4 | normal | Vallado §8.6.2, p. 551]
+The order depends on the altitude. In a low orbit drag is the second most important effect, and shortly before re-entry it can be larger than the flattening. In high orbits the atmosphere is negligible, and the Sun, the Moon and the solar pressure dominate over the flattening.
+[pert.5 | normal | -]
+The size alone doesn't decide. The effect of a small acceleration depends on its direction and on its variation along the orbit. Drag always acts against the motion, so its effect accumulates. A periodic acceleration can cancel over one revolution. Drag therefore decides the lifetime of the orbit, although it is the smaller force.
+[pert.6 | normal | Vallado §8.2, pp. 519–520]
+There are two groups of methods. Analytical methods give formulas for the change of the orbital elements. They are fast and show the structure of the effect. Numerical methods integrate the equation of motion. They are general and accurate, but each result is valid only for one set of initial conditions and parameters.
+[pert.7 | key | Vallado §8.2, p. 519; §8.6.2, p. 551]
+In a low orbit the flattening of the Earth is the largest perturbation. Drag is much smaller, but its effect accumulates.
+
+## cow | 2 · Cowell's formulation
+[cow.1 | normal | Vallado §8.4, p. 525, Eq. (8-3)]
+The numerical approach is direct. The perturbing accelerations are added to the acceleration of the two-body problem. The equation is written in an inertial frame with Cartesian coordinates. This is called Cowell's formulation. Each perturbation is one additional term, so a model can be extended step by step.
+[cow.2 | normal | Vallado §8.4, p. 526]
+Standard integrators need a system of first order. We combine position and velocity into a state vector with six components. The derivative of the position is the velocity, and the derivative of the velocity is the sum of all accelerations. This is the same state-space form as in the simulation of the attitude in module two.
+[cow.3 | normal | -]
+The software follows this structure. One function computes the derivative of the state. It calls one function for each force. Every force model has the same interface, position and velocity as input and an acceleration as output, and can be tested separately. A configuration decides which models are active.
+[cow.4 | normal | Vallado §8.6.1, p. 549]
+The frames need attention. The integration is done in the inertial frame. A detailed gravity model needs the position in the Earth-fixed frame, and its acceleration must be transformed back. For the J two term alone this transformation isn't necessary. Section seven gives the reason.
+[cow.5 | normal | Vallado §8.1, p. 518; §8.3, p. 523]
+The formulation isn't the only one. Encke's method integrates only the deviation from a two-body orbit. Other methods integrate the orbital elements, which change slowly. Both allow longer steps. With modern computers this advantage has become less important, and Cowell's formulation is the usual choice.
+[cow.6 | normal | -]
+The price is the number of evaluations. The state changes completely within one revolution, so many steps per revolution are needed, even if the perturbation is small. For one satellite over one day this takes less than a second. For the analysis of a large constellation over years it becomes relevant.
+[cow.7 | key | Vallado §8.4, p. 525, Eq. (8-3)]
+Cowell's formulation integrates position and velocity in an inertial frame. Perturbations are added as separate accelerations.
+
+## num | 3 · Numerical integration
+[num.1 | normal | Vallado §8.5, pp. 528–529, Eq. (8-6)]
+An integrator advances the state from one time to the next with a step h. The classical Runge-Kutta method evaluates the derivative four times per step and combines the values in a weighted mean. It agrees with the Taylor series of the solution up to the fourth order in h.
+[num.2 | normal | Vallado §8.2, p. 520]
+Two kinds of error occur. The truncation error results from the terms of the series that are left out. It decreases when the step becomes smaller. The rounding error results from the finite number of digits. It increases with the number of steps. A very small step is therefore not only slow, it can also be less accurate.
+[num.3 | normal | -]
+We integrate the orbit at five hundred and fifty kilometres over one day with fixed steps. With two minutes the error is fifty-five kilometres. With one minute it is one point eight kilometres, and with thirty seconds sixty-six metres. A step of half the size reduces the error by a factor of almost thirty.
+[num.4 | normal | Vallado §8.5, p. 536]
+As a rule of thumb one hundred steps per revolution are satisfactory for standard applications. In our orbit this is about one minute. The result shows the meaning of the word satisfactory. After one day the error is almost two kilometres. The requirement of the application has to decide, not the rule.
+[num.5 | normal | Vallado §8.2, p. 520]
+The error isn't distributed equally. A small error in the energy changes the orbital period, and the difference in time accumulates along the track. The radial and the cross-track errors remain small. This is the same behaviour that module three showed for an error in the initial state.
+[num.6 | normal | Vallado §8.5, pp. 527 and 536]
+Eccentric orbits are a special problem for a fixed step. In the communication orbit with an eccentricity of zero point seven two the acceleration at the perigee is thirty-eight times larger than at the apogee. A step that is suitable for the apogee is too large for the perigee, and the reverse is a waste of time.
+[num.7 | key | Vallado §8.5, pp. 527–529]
+A smaller step reduces the truncation error until rounding dominates. A fixed step is suitable for almost circular orbits only.
+
+## tol | 4 · Error control
+[tol.1 | normal | Vallado §8.5, p. 530]
+Modern integrators select the step themselves. They compute each step with two formulas of different order that use the same evaluations. The difference of the two results is an estimate of the local error. If it is larger than the tolerance, the step is repeated with a smaller size. If it is much smaller, the next step becomes larger.
+[tol.2 | normal | -]
+The plot shows the result for the communication orbit with a method of eighth order. Near the perigee the step is about three minutes, and near the apogee it is more than one hour. The complete revolution of twelve hours needs only forty-five steps. No setting is made for this orbit, the control does it.
+[tol.3 | normal | SciPy 1.18 documentation, solve_ivp]
+In the function solve I V P of the SciPy library the limit for each component of the state is the absolute tolerance plus the relative tolerance times the magnitude of the component. The state has mixed units. A position is of the order of seven million metres, a velocity of the order of seven thousand metres per second.
+[tol.4 | normal | SciPy 1.18 documentation, solve_ivp]
+The default relative tolerance is one part in a thousand. For a position this permits a local error of almost seven kilometres in each step. The default values are made for general problems, not for orbits.
+[tol.5 | normal | -]
+The consequence is drastic. With the default settings the propagated altitude of our satellite falls below the surface of the Earth after one hundred and forty-two minutes. No warning appears, because the integrator has met the tolerance that was requested.
+[tol.6 | normal | Vallado §8.2, p. 520]
+The tolerance limits the error of one step, not the error of the result. The errors of thousands of steps add up. From the tolerance alone the final error can't be concluded. It has to be determined by a separate test. In the lesson you select the tolerances and show that they are sufficient.
+[tol.7 | normal | -]
+Flight software often uses a fixed step in spite of this. The reason is the constant execution time, which simplifies the verification of the real-time behaviour. The orbits are usually almost circular, and new orbit data limit the length of the propagation. On the ground a variable step is the better choice.
+[tol.8 | key | Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp]
+A variable step is controlled by an estimate of the local error. Default tolerances aren't suitable for orbits, and the final error needs its own test.
+
+## pot | 5 · Gravitational potential
+[pot.1 | normal | Vallado §8.2, p. 522]
+Gravity can be described by one scalar function instead of three components. The gravitational potential U assigns a number to each point in space. The acceleration is the gradient of U. The gradient is the vector of the three partial derivatives, and it points in the direction of the steepest increase.
+[pot.2 | normal | Vallado §8.2, pp. 522–523]
+For a point mass the potential is mu divided by r. The derivative with respect to a coordinate gives minus mu over r cubed times this coordinate. This is the acceleration of the two-body problem. The surfaces of constant potential are spheres, and the acceleration is perpendicular to them.
+[pot.3 | normal | Vallado §8.2, p. 522]
+Two sign conventions exist. In physics the potential is often defined with a negative sign, and the acceleration is the negative gradient. We follow geodesy and Vallado. The potential is positive, and the acceleration is the positive gradient. The acceleration is the same in both cases, but a mixture of formulas gives a wrong sign.
+[pot.4 | normal | Vallado §8.6.1, p. 538]
+The potential has two advantages. The contributions of all mass elements of a body can be added as numbers, without components. And a scalar function shows its symmetries directly. If the potential doesn't depend on a coordinate, there is no acceleration in this direction.
+[pot.5 | normal | -]
+The potential also gives a test for software. The gradient can be computed numerically with small differences and compared with the analytical formula. The test finds an error in any of the three components, and it needs no reference data. We use a step of a few metres, because the potential of the Earth is a large number.
+[pot.6 | key | Vallado §8.2, pp. 522–523]
+The acceleration is the gradient of the potential. For the point mass the potential is mu over r.
+
+## jtwo | 6 · The J2 term
+[jtwo.1 | normal | Vallado §3.2.2, pp. 134–135; §8.6.1, p. 547]
+The equatorial radius of the Earth is twenty-one kilometres larger than the polar radius. The additional mass at the equator is called the equatorial bulge. Its effect on the potential is described by the first term of a series beyond the point mass.
+[jtwo.2 | normal | Vallado §8.6.1, p. 545, Eq. (8-21)]
+The term consists of four factors. The first is the potential of the point mass. The second is the coefficient J two, a number that describes the size of the flattening. The third is the ratio of the equatorial radius to the distance, squared. The fourth is a function of the latitude.
+[jtwo.3 | normal | Vallado §8.6.1, p. 547, Eq. (8-23)]
+J two has the value one point zero eight three times ten to the minus three. It has no unit. It is determined from the observed motion of satellites. The coefficient and the radius belong together. A coefficient from one gravity model must not be combined with the radius of another one.
+[jtwo.4 | normal | Vallado §8.6.1, p. 540]
+The function of the latitude is the second Legendre polynomial. Its argument is the sine of the geocentric latitude, which is z divided by r. At the equator its value is minus one half, and at the poles it is one. It vanishes at a latitude of thirty-five degrees.
+[jtwo.5 | normal | -]
+The arrows show the gradient of this term at an altitude of five hundred and fifty kilometres. Above the equator it points towards the Earth, so the total attraction is stronger. Above the poles it points away from the Earth and is twice as large. In between it has a component towards the equatorial plane.
+[jtwo.6 | normal | -]
+This component is important for the orbit. The attraction no longer points to the centre of the Earth. The force has a torque about the centre, and the angular momentum of the orbit isn't constant any more. The orbital plane rotates slowly. The next lecture computes this rotation.
+[jtwo.7 | normal | -]
+Above the equator the additional acceleration at five hundred and fifty kilometres is one point four parts in a thousand of the central attraction. The ratio decreases with the square of the distance. In the geostationary orbit it is only thirty-seven parts in a million.
+[jtwo.8 | normal | Vallado §8.6.1, pp. 545–547; constants table]
+The complete series contains many more terms. Zonal terms depend only on the latitude, others also on the longitude. The next zonal coefficient, J three, is about four hundred times smaller than J two. Operational orbit determination uses fields with a degree of fifty and more.
+[jtwo.9 | key | Vallado §8.6.1, p. 545, Eq. (8-21)]
+The J two term describes the equatorial bulge. Its gradient points inwards above the equator and outwards above the poles, and in general not to the centre of the Earth.
+
+## sym | 7 · Reference frame and symmetry
+[sym.1 | normal | Vallado §8.6.1, p. 547]
+The J two term depends on the distance and on the latitude. It doesn't depend on the longitude, because the field is symmetric about the rotation axis. The daily rotation of the Earth therefore doesn't change it. In the inertial frame the potential is constant in time.
+[sym.2 | normal | -]
+This gives the reason for the simplification in section two. The acceleration can be computed directly from the inertial position. Neither the sidereal time nor a rotation matrix is needed. The only condition is that the z axis of the frame agrees with the rotation axis of the Earth.
+[sym.3 | normal | Vallado §3.7, pp. 206–207]
+This condition is an approximation. The rotation axis moves with precession and nutation. In twenty twenty-seven it deviates from the z axis of the J two thousand frame by zero point one five degrees. If the J two model is used with a position in this frame, the bulge has a wrong orientation by this angle.
+[sym.4 | normal | -]
+How large is the error? We compare two propagations of our orbit over one day, with the correct and with the inclined axis. The positions differ by seven kilometres. For a study this is acceptable, for operational predictions it isn't. The course neglects this effect and states it as an assumption.
+[sym.5 | normal | Vallado §8.6.1, pp. 548–549]
+Terms that depend on the longitude are different. They describe for example the elliptical shape of the equator. They rotate with the Earth, so in the inertial frame their potential changes with time. For these terms the transformation into the Earth-fixed frame is unavoidable.
+[sym.6 | key | Vallado §8.6.1, p. 547]
+The J two field is symmetric about the rotation axis. It can be evaluated in an inertial frame whose z axis is the rotation axis.
+
+## con | 8 · Conserved quantities and verification
+[con.1 | normal | Vallado §8.2, pp. 521–522]
+The two-body problem has several constants of the motion. With J two most of them are lost. The two-body energy, the direction of the angular momentum and the eccentricity vector all vary with time. For the test of a propagator we need quantities that remain constant with this perturbation.
+[con.2 | normal | -]
+The first is the total energy. It contains the kinetic energy, the potential of the point mass and the J two term. The J two term must have the correct sign. In the lesson you derive it in terms of position, and you show that the sum is constant.
+[con.3 | normal | Vallado §8.6.1, p. 550, Eq. (8-25)]
+The second is the z component of the angular momentum. The field has no component in the direction of the longitude, so there is no torque about the rotation axis. The two other components vary, because the orbital plane rotates.
+[con.4 | normal | -]
+The plot shows our orbit over four revolutions. The two-body energy oscillates by almost three parts in a thousand, twice in each revolution. The total energy is constant. In the numerical solution over one day its relative variation is about three parts in a trillion, which is the error of the integration.
+[con.5 | normal | -]
+The semi-major axis is computed from the two-body energy, so it oscillates as well, by nineteen kilometres in this orbit. This is not an error of the propagator. The osculating elements describe the ellipse that belongs to the present state, and this ellipse changes during the revolution.
+[con.6 | normal | -]
+A test with conserved quantities has a limit. A wrong value of J two in both the acceleration and the energy isn't detected, because the energy is then constant for the wrong field. The same is true for a wrong radius. Constants need a separate comparison with a published value.
+[con.7 | normal | -]
+The verification therefore has several parts. The acceleration is compared with a numerical gradient. The conserved quantities show errors of the integration. A comparison with an independent program detects wrong constants and wrong units. And a test without J two must reproduce the analytical solution of module three.
+[con.8 | key | Vallado §8.2, pp. 521–522; §8.6.1, p. 550]
+With J two the total energy and the z component of the angular momentum are constant. The two-body energy and the osculating semi-major axis oscillate.
+
+## recap | Summary
+[recap.1 | normal | Vallado §8.4, p. 525, Eq. (8-3); §8.6.2, p. 551]
+The flattening of the Earth is the largest perturbation in a low orbit. Cowell's formulation adds it to the equation of motion and integrates the Cartesian state. The step is controlled by an estimate of the local error, and the tolerances have to be selected for the problem.
+[recap.2 | normal | Vallado §8.6.1, p. 545, Eq. (8-21)]
+The J two acceleration is the gradient of a potential that depends on the distance and the latitude. It is symmetric about the rotation axis. The total energy and the z component of the angular momentum are conserved, and they are the first test of a propagator.
+[recap.3 | normal | -]
+In the lesson you implement both accelerations, the energy, the derivative function and the propagator. You investigate the effect of the tolerances. On paper you derive the z component of the acceleration and the J two part of the energy.
+[recap.4 | normal | -]
+A numerical propagation shows what happens, but not why. The next lecture averages the effect of J two over one revolution. The result is a set of simple formulas for the rotation of the orbital plane, and with them the design of the sun-synchronous orbit.
