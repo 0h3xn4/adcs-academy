@@ -176,8 +176,11 @@ class Lecture(ProLecture):
     def p_pert_3(self, t):
         assert self.sz[0] > 100 * self.sz[1]
         t.at("Drag is then about", self.pb[2])
-        t.at("the Moon, the Sun", *self.pb[3:])
-        t.at("The flattening is more", label("more than 100 times larger", AMBER, 24).move_to([4.3, 0.86, 0]))
+        assert round(self.sz[4] / self.sz[2]) == 3 and round(self.sz[3] / self.sz[2]) == 6 and self.sz[5] < self.sz[2]
+        t.at("The attraction of the Sun", self.pb[4])
+        t.at("the attraction of the Moon", self.pb[3])
+        t.at("The solar pressure is", self.pb[5])
+        t.at("The flattening is more", label("J2: > 100 × all others", AMBER, 22).move_to([2.9, 0.86, 0], aligned_edge=LEFT))
 
     def p_pert_4(self, t):
         tab = Table(["Region", "Order of the perturbations"], [["Low orbit", "Flattening, drag"], ["Shortly before re-entry", "Drag, flattening"], ["Geostationary orbit", "Flattening, Moon, Sun"], ["Farther out", "Moon and Sun, flattening"]], align="ll", size=28, dy=1.05, width=13.0, colors={0: CYAN, 1: ERR, 2: AMBER, 3: AMBER}).move_to([-6.5, 2.0, 0], aligned_edge=UP + LEFT)
