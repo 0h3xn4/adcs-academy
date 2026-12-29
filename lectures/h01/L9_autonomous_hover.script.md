@@ -46,7 +46,7 @@ The worst case of the execution time is below half of the period. The outputs ag
 ## hil | 2 · Hardware in the loop
 
 [hil.1 | normal | labs, Module 10, "Stage 2"; PX4 Guide, "Hardware in the Loop Simulation (HITL)"]
-In the second stage, the flight controller operates in a closed loop with a simulation. The board runs its complete software, with the estimator, the controller and the allocation. The motors are off, and the vehicle exists only as a model on the computer.
+In the second stage, the flight controller operates in a closed loop with a simulation. The board runs all of its software, with the estimator, the controller and the allocation. The motors are off, and the vehicle exists only as a model on the computer.
 
 [hil.2 | normal | labs, Module 10, "Stage 2"]
 In each step, the computer sends the simulated measurements of the gyroscope, the accelerometer, the range and the optical flow. The flight controller returns four motor commands. The model applies these commands, computes the next state, and the cycle is repeated.
@@ -70,7 +70,7 @@ Each message contains a sequence number and a checksum. The sequence number show
 The measured latency is then added to the simulation on the computer. The hover and the step response are repeated in both environments with the same random numbers. The results must agree within a tolerance that was predicted. If they don't, the difference is caused by the target or by the interface.
 
 [hil.9 | normal | labs, Module 10, "Stage 2"]
-The most important use of this set up is the test of faults. The loss of the range sensor is injected during the simulated flight, and the vehicle has to change to the gentle descent. A tilt of forty degrees is injected, and the motors have to be disarmed. These tests can't be done safely with the real vehicle.
+The most important use of this set up is the test of faults. The loss of the range sensor is injected during the simulated flight, and the vehicle has to change to the gentle descent. A tilt of forty degrees is injected, and the motors have to be disarmed. With the real vehicle, these tests would be dangerous.
 
 [hil.10 | normal | -]
 The method also has a limit. The dynamics, the noise and the aerodynamics are still models. If the simulated thrust is wrong, the test with hardware in the loop agrees with the simulation, and the flight doesn't. The next stage addresses the largest uncertainty of the model.
@@ -93,7 +93,7 @@ The set up itself can falsify the measurement. The propeller accelerates air dow
 The command is increased in steps, and the thrust is recorded at each step. The relation isn't linear, because the thrust is proportional to the square of the rotor speed. If the speed is doubled, the thrust is four times larger. A curve is fitted to the points, and its inverse is used in the allocation.
 
 [thr.5 | normal | PX4 Guide, "Multicopter PID Tuning Guide"]
-The battery voltage has to be recorded with every point. As an approximation, the rotor speed at a constant command is proportional to the voltage. If the voltage decreases by one seventh, about a quarter of the thrust is lost.
+The battery voltage has to be recorded with every point. As an approximation, the speed of the rotors at a constant command is proportional to the voltage. If the voltage decreases by one seventh, about a quarter of the thrust is lost.
 
 [thr.6 | normal | -]
 The effect on the hover command follows directly. The rotor speed for the hover is constant, so the command has to increase by the inverse ratio of the voltages, which is seventeen percent in this example. A measurement without the voltage could therefore reject a correct model, or accept a wrong one.
@@ -186,7 +186,7 @@ The same principle is applied in the lab. The vehicle leaves the ground with a d
 The climb follows a smooth reference up to eighty centimetres, and not a step. The error of the controller remains small, and the thrust stays far from its limits. The hover then lasts thirty seconds. In the first flights, the safety pilot performs the landing manually.
 
 [fly.6 | normal | labs, Module 10, "Stage 4" and "Stage 5"]
-The criterion for the hover is met in five consecutive flights. The altitude error is below five centimetres, and the horizontal error below fifteen, both as a root mean square. The autonomous landing is added after this result, and five complete cycles without an intervention are required.
+The criterion for the hover is met in five consecutive flights. The altitude error is below five centimetres, and the horizontal error below fifteen, both as a root mean square. The autonomous landing is added after this result, and five full cycles without an intervention are required.
 
 [fly.7 | normal | m10.L4]
 The statistical value of five successes is limited. If the true probability of success were only fifty five percent, five consecutive successes would still occur in one of twenty cases. The five flights confirm that the simulation campaign describes the vehicle. The probability of success is derived from the hundreds of simulated flights.
@@ -203,7 +203,7 @@ The last stage determines the quality of the model. Each flight is repeated in t
 The comparison is quantitative. A table contains the hover command, the noise of the attitude, the overshoot of the altitude and the settling time. For each quantity, it states the value from the simulation, the value from the flight, and the difference.
 
 [cmp.3 | normal | labs, Module 10, "Stage 6"]
-Each difference needs a physical explanation. The model of Module ten neglects several effects on purpose. These are the aerodynamic drag, the dynamics of the motors, the gyroscopic torque of the rotors, and the ground effect. Each of them leaves a characteristic trace in the data.
+Each difference needs a physical explanation. The model of Module ten neglects several effects on purpose. These are the aerodynamic drag, the dynamics of the motors, the gyroscopic torque of the rotors, and the ground effect. Each effect produces a characteristic trace in the data.
 
 [cmp.4 | normal | -]
 An explanation remains a hypothesis until a measurement supports it. If the ground effect is suspected, the flight is repeated at a larger altitude. If the vibration of the motors is suspected, the spectrum of the attitude noise is compared with the rotor speed. One experiment tests one hypothesis.

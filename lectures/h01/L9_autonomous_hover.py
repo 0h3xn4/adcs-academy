@@ -187,7 +187,7 @@ class Lecture(HardwareProLecture):
     def p_hil_9(self, t):
         tab = self.table(["Injected fault", "Required reaction"], [["Loss of the range sensor in flight", "gentle descent"], ["Tilt of 40°", "motors disarmed"]], dy=1.05, size=29)
         self.show([tab.head])
-        self.lines(t, [("The loss of the", tab.r[0][0]), ("change to the gentle", tab.r[0][1:]), ("A tilt of forty", tab.r[1][0]), ("have to be disarmed", tab.r[1][1:]), ("can't be done safely", self.mark("Not possible safely with the real vehicle", AMBER, y=-1.6))])
+        self.lines(t, [("The loss of the", tab.r[0][0]), ("change to the gentle", tab.r[0][1:]), ("A tilt of forty", tab.r[1][0]), ("have to be disarmed", tab.r[1][1:]), ("With the real vehicle, these", self.mark("Not possible safely with the real vehicle", AMBER, y=-1.6))])
 
     def p_hil_10(self, t):
         a, b = self.two(("Verified", "Processor, timing, communication", "Fault reactions"), ("Still a model", "Dynamics, noise, aerodynamics", bullet("Thrust: largest uncertainty", ERR, mark=ERR)))
@@ -232,7 +232,7 @@ class Lecture(HardwareProLecture):
     def p_thr_5(self, t):
         g = self.g = self.ledger((CX0, CX1, CY0, 2.3), eq(r"n \propto U,\qquad F \propto n^2 \quad\Rightarrow\quad \frac{F}{F_0} = \left(\tfrac{6}{7}\right)^2 = 0.73", size=44, color=ERR, cap="Constant command, voltage lower by one seventh"), eq(r"n_\mathrm{hover} = \text{const} \quad\Rightarrow\quad \frac{u}{u_0} = \frac{7}{6} = 1.17", size=44, color=AMBER, cap="Command for the hover"), callout("Voltage recorded with every point", OKAY), gap=.5)
         self.show([])
-        self.lines(t, [("the rotor speed at", g[0])])
+        self.lines(t, [("the speed of the rotors", g[0])])
 
     def p_thr_6(self, t):
         self.lines(t, [("the command has to", self.g[1]), ("A measurement without", self.g[2])])
@@ -405,7 +405,7 @@ class Lecture(HardwareProLecture):
     def p_fly_6(self, t):
         tab = self.table(["Step", "Criterion", "Repetitions"], [["Hover, 30 s", "altitude RMS below 5 cm", "5 in a row"], ["", "horizontal RMS below 15 cm", ""], ["Take-off, hover, landing", "no intervention", "5 in a row"]], dy=.95, size=28)
         self.show([tab.head])
-        self.lines(t, [("five consecutive flights", tab.r[0][0], tab.r[0][2]), ("The altitude error is", tab.r[0][1], tab.r[0][3:]), ("the horizontal error below", tab.r[1]), ("five complete cycles", tab.r[2])])
+        self.lines(t, [("five consecutive flights", tab.r[0][0], tab.r[0][2]), ("The altitude error is", tab.r[0][1], tab.r[0][3:]), ("the horizontal error below", tab.r[1]), ("five full cycles", tab.r[2])])
 
     def p_fly_7(self, t):
         g = self.ledger((CX0, CX1, CY0, 2.3), eq(r"0.55^5 = 0.05", size=56, color=ERR, cap="Five consecutive successes with a success probability of 55 %"), bullet("Five flights: confirm that the simulation describes the vehicle", CYAN, mark=CYAN), callout("Probability of success: from the hundreds of simulated flights", OKAY), gap=.6)
