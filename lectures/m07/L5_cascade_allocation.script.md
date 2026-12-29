@@ -1,320 +1,167 @@
 # m07.L5 Cascaded loops and allocation
 
-## open | Four propellers and a window
-
-[open.1 | normal | -]
-A small drone hangs in the air in front of you. You want it to fly to the window, three metres to the right. That's a simple wish, isn't it?
-
+## open | Introduction
+[open.1 | normal | FBS §1.5, pp. 1-16 to 1-17]
+This lecture is about the structure of an attitude controller and about the commands to its actuators. A cascade divides the controller into an inner loop for the rate and an outer loop for the attitude. The allocation then distributes the commanded torque to several wheels or rotors.
 [open.2 | normal | -]
-Now look at what the drone can do. It has four propellers, and all four push in the same direction. Upwards. There's no propeller that pushes to the right.
-
+In the last lecture, one law calculated the torque directly from attitude and rate. Real vehicles need more. The torque comes from four rotors or from four reaction wheels, each of them has limits, and several disturbances and delays act at different places. A clear structure makes these effects manageable.
 [open.3 | normal | -]
-So how does it get to the window? It has to lean. When the whole drone leans to the right, the push leans too, and a part of it now points to the window.
-
-[open.4 | normal | -]
-But to lean, it has to turn. To turn, it needs a torque. And a torque only comes from one place. Some propellers have to push harder than the others.
-
-[open.5 | question | - | pause]
-So your wish is go to the window. And what arrives at the end is four numbers, one for each motor. How do we get from the one to the other?
-
+We use two vehicles. The first is a drone with four rotors, because its actuators are strongly coupled and saturate often. The second is a satellite with four reaction wheels, which has more actuators than axes. Both use the same two ideas, a cascade and an allocation.
+[open.4 | normal | - | pause]
+We assume that you know crossover frequency, phase margin and integral action from the lecture about loop shaping, and the quaternion controller from the last lecture. Two results are your own work. You derive the inverse of the mixer matrix and the damping ratio of a simple cascade.
+[open.5 | normal | - | pause]
+The lecture has eight sections. Section one explains the cascade, section two the rate loop, and section three the attitude loop. Section four treats limits inside the cascade. Section five describes the forces of a quadrotor, and section six redundant reaction wheels. Section seven is about allocation with limits, and section eight about implementation and verification.
 [open.6 | key | -]
-By the end of this lecture, you'll know how to split one hard job into a chain of easy ones. You'll know how far apart in speed the parts of this chain have to be. You'll know how four propellers share the work. And you'll know what to give up when a motor cannot give more.
+After this lecture you can design a rate loop and an attitude loop with sufficient separation. You can describe how actuators produce force and torque and invert this relation. You can define what the software gives up when an actuator reaches its limit, and you can verify this behaviour.
 
-## chain | A captain and a helmsman
-
-[chain.1 | normal | -]
-Think of a big ship. On the bridge, there's a captain. The captain looks at the map, and says, steer north west. The captain doesn't touch the wheel.
-
+## chain | 1 · Cascade structure
+[chain.1 | normal | FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13]
+The attitude controller compares the attitude with its reference and calculates a rate command. The rate controller compares this command with the measured rate and calculates a torque command. The output of one controller is the reference of the next one. This is called a cascade.
 [chain.2 | normal | -]
-At the wheel, there's a helmsman. The helmsman doesn't look at the map. There's only the compass, and the order. A wave pushes the ship to one side, and the helmsman corrects it at once. The captain doesn't even notice.
+How is this related to the quaternion controller? If both controllers are only proportional and nothing is limited, the cascade gives exactly the same torque as the law of the last lecture. Only the grouping of the terms is different. The advantages appear when integral action, limits and different cycle times are added.
+[chain.3 | normal | FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13; PX4 Guide, "Controller Diagrams"]
+This structure is common in engineering. An electrical drive uses three loops, for the current, the velocity and the position. The flight software P X four for drones uses four, for position, velocity, attitude and rate. In a satellite, the wheel electronics often close another loop inside the rate loop.
+[chain.4 | normal | M&C §12.2.1.1, p. 440]
+The first reason for the cascade is the measurement. A gyro measures the rate directly. The difference of two noisy attitudes amplifies the noise. With zero point zero three degrees of noise and two hundred and fifty measurements per second, the difference has a noise of more than ten degrees per second.
+[chain.5 | normal | FBS §1.5, p. 1-17]
+The second reason is disturbances. A disturbance torque changes the rate first and the attitude later. The rate loop reacts immediately and reduces the effect, before a large attitude error appears. A controller that uses only the attitude would have to wait for the error.
+[chain.6 | normal | FBS §1.5, p. 1-17]
+The third reason is the design process. The loops are designed and tested one after another, starting with the inner loop. If a motor is replaced, only the rate controller is designed again. As long as the closed rate loop behaves as before, the attitude controller remains unchanged.
+[chain.7 | key | FBS §1.5, pp. 1-16 to 1-17]
+In a cascade, the outer controller sets the reference of the inner controller. The inner loop uses the direct measurement of the rate and reduces disturbances early. Each loop has a clear interface, so it can be designed, limited and tested separately.
 
-[chain.3 | normal | -]
-So there are two jobs, and two speeds. The captain thinks slowly, and far ahead. The helmsman is quick, and thinks only about the next moment. And what goes from one to the other is an order. A number that should be reached.
+## rate | 2 · Rate loop
+[rate.1 | normal | -]
+We design the roll axis of a drone. The controlled system of the rate loop has two parts. The motors follow a torque command with a lag of first order. The torque then accelerates the inertia, so the rate is the integral of torque divided by inertia.
+[rate.2 | normal | -]
+Our drone has a mass of one point five kilograms and a roll inertia of zero point zero one five kilogram metres squared. The time constant of the motors is twenty-five milliseconds. Each rotor produces between zero point two and nine newtons. These values are chosen for the example.
+[rate.3 | normal | -]
+The rate controller has a proportional and an integral term. The integral term compensates a constant torque, for example from a centre of mass that isn't exactly in the middle. Its corner frequency is one tenth of the crossover frequency, so it costs only about six degrees of phase margin.
+[rate.4 | normal | -]
+We select a crossover frequency of twenty-five radians per second. The figure shows the magnitude of the open loop. Above the crossover, the motor lag makes the curve steeper. The phase margin is fifty-two degrees, and most of the lost phase comes from the motors.
+[rate.5 | normal | -]
+Every additional delay reduces this margin. The gyro filter, the calculation and the transfer to the motor controllers together easily need five milliseconds, and this costs seven degrees. The complete margin is used up after thirty-seven milliseconds. The inner loop is therefore the most time-critical part of the software.
+[rate.6 | normal | FBS §12.1, pp. 12-3 to 12-4]
+The figure shows the closed rate loop. At low frequencies the loop gain is large, and the rate follows its command almost exactly. At five radians per second the deviation is eight percent. Above about forty radians per second, the rate can't follow any more.
+[rate.7 | normal | -]
+The rate loop is tested first and alone. The attitude loop is switched off, and a small step of the rate command is applied. The response must agree with the simulation, in sign, in rise time and in overshoot. An error at this level can't be corrected by the outer loop.
+[rate.8 | key | FBS §12.1, pp. 12-3 to 12-4]
+The rate loop is as fast as actuators and delays permit. Its integral term removes the effect of constant torques. Below its bandwidth, the closed loop behaves like an ideal actuator for the rate. This property is the basis for the attitude loop.
 
-[chain.4 | normal | FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13]
-In control, we call this a cascade. Loops inside loops. Many electric drives work like this. The outer loop cares for the position, and it gives an order to the loop for the speed. And this one gives an order to the loop for the current.
+## att | 3 · Attitude loop
+[att.1 | normal | FBS §1.5, p. 1-17]
+For the attitude controller, the closed rate loop is part of the controlled system. If it is fast, the attitude is simply the integral of the commanded rate. An integrator needs only a proportional controller. The attitude loop therefore has a single gain for each axis.
+[att.2 | normal | -]
+With an ideal rate loop, the crossover frequency of the attitude loop would be equal to this gain. Our design value is five radians per second, one fifth of the inner crossover. The real rate loop changes the gain by about eight percent, so the calculation should use the real one.
+[att.3 | normal | -]
+The figure shows the response to a step of the attitude reference. With a ratio of five, the attitude reaches the new value without overshoot. It is within two percent after zero point eight five seconds. This is the behaviour of a simple system of first order.
+[att.4 | normal | -]
+What happens if the outer loop is made faster? With a ratio of two, the overshoot is six and a half percent. With equal crossover frequencies it is forty-five percent, and the oscillation lasts for more than one second. The higher gain has made the response worse.
+[att.5 | normal | -]
+The reason is the phase lag of the inner loop. The table shows the phase margin of the attitude loop. It is eighty-two degrees for a ratio of five, sixty-four degrees for two, and only twenty-six degrees for one. Without separation, the inner loop isn't an ideal actuator any more.
+[att.6 | normal | FBS §12.6, Example 12.9, pp. 12-27 to 12-28]
+How large must the ratio be? In an example of Åström and Murray for a vertical take-off aircraft, the inner loop has ten times the bandwidth of the outer loop. Smaller ratios are possible, but then the assumption of an ideal inner loop must be verified with the complete model.
+[att.7 | normal | -]
+We apply a constant torque of zero point zero five newton metres. The attitude deviates by zero point eight degrees and returns below zero point one degrees after one point three seconds. Without the integral term in the rate loop, a constant error of one point four degrees remains.
+[att.8 | normal | M&C §7.2, p. 291, Eq. (7.12)]
+In three dimensions, the attitude error is the vector part of the error quaternion, with the sign of the scalar part. The rate command is proportional to this vector and has the opposite sign. Remember the factor one half between the vector part and the angle. If it is forgotten, the attitude loop is slower by a factor of two.
+[att.9 | key | FBS §12.6, pp. 12-27 to 12-28]
+The attitude loop needs only a proportional gain if the rate loop is much faster. If the crossover frequencies are close to each other, the phase margin decreases and the attitude oscillates. Select the separation, and verify it with the real inner loop.
 
-[chain.5 | normal | PX4 Guide, "Controller Diagrams"]
-And drones work like this too. In P X four, a flight software that everybody can read, there are four loops. Position, velocity, attitude, and rate. Each loop gives its order to the next one.
+## limits | 4 · Limits in the cascade
+[limits.1 | normal | PX4 Guide, "Controller Diagrams"]
+An important advantage of the cascade is that its internal signals have a physical meaning. The rate command can be limited directly, for example to protect the structure or to keep a gyro within its range. P X four limits the commanded velocity and the commanded rate in this way.
+[limits.2 | normal | -]
+A step of sixty degrees demonstrates the effect. Without a limit, the rate command is two hundred and seventy-seven degrees per second, and the torque command is almost the full available torque. With a limit of two hundred and twenty degrees per second, a reserve of one fifth remains, and the turn takes nearly the same time.
+[limits.3 | normal | -]
+Integral action needs special care. If the actuator is saturated or the vehicle can't move, the error remains, and the integral term continues to increase. When the vehicle is free again, this stored value first has to be reduced. The result is a large overshoot, which is called windup.
+[limits.4 | normal | -]
+The figure shows a typical case. The drone stands on the ground, and its reference differs from the ground by three degrees. The rate controller integrates for two seconds. After take-off, the drone turns by ten degrees instead of three. A start with an empty integrator doesn't show this error.
+[limits.5 | normal | -]
+Three measures are common. The integrator is stopped while the actuator is saturated in the same direction. Its value is limited. And it is held at zero as long as the vehicle can't move, for example on the ground, or on a satellite before separation from the launch vehicle.
+[limits.6 | normal | -]
+Saturation of the inner loop also affects the outer loop. While the torque is at its limit, the rate doesn't follow its command, and the design of the attitude loop isn't valid. The limits of the commands should therefore be selected such that the inner loop normally keeps some reserve.
+[limits.7 | key | -]
+In a cascade, rate and torque commands can be limited at the place where they occur. Every integrator needs a protection against windup and a defined state before the start. Limit the outer command such that the inner loop doesn't saturate during normal operation.
 
-[chain.6 | normal | -]
-Let's follow our wish down the chain. You're too far to the left, so fly to the right. For that, lean by ten degrees. For that, turn, with thirty degrees per second. And for that, give me this torque.
-
-[chain.7 | question | -]
-In the last lecture, one rule did all of this in a single step. It took the attitude error and the turning speed, and gave us the torque. That worked. So why should we cut it in two?
-
-[chain.8 | key | -]
-A cascade is a chain of loops. The outer loop is slow and gives orders. The inner loop is fast and carries them out.
-
-## split | Four good reasons
-
-[split.1 | normal | -]
-Here's the cut. The outer loop looks at the attitude error, and orders a rate. Turn that way, this fast. The inner loop compares this order with the real rate, and orders the torque.
-
-[split.2 | normal | -]
-The first reason is the sensor. There's a gyro on board, and a gyro measures exactly what the inner loop needs, the rate. It measures it directly, and hundreds of times per second.
-
-[split.3 | normal | M&C §12.2.1.1, p. 440]
-You could also get the rate from the attitude. Take two attitudes, and divide the difference by the time between them. But this makes the noise bigger. And the shorter the time, the worse it gets.
-
-[split.4 | normal | -]
-Let's look at an example. The attitude has a noise of only zero point zero five degrees. You measure two hundred times per second, and you take the differences. Then the noise in the rate is fourteen degrees per second. The real motion here is about as big. You can hardly see it.
-
-[split.5 | normal | FBS §1.5, p. 1-17]
-The second reason is the wave that hits the ship. A gust of wind pushes on a propeller. The rate changes first, long before the attitude has gone wrong. The inner loop sees that, and corrects it right there.
-
-[split.6 | normal | FBS §1.5, p. 1-17]
-The third reason is your own life. You don't have to tune everything at once. You start with the inner loop, until it's good. Then you close the next one around it. And if you change the motors later, you only repair the inner loop.
-
-[split.7 | normal | -]
-And the fourth reason. There's an order in the middle, and you can limit an order. Never faster than this. Do you remember our satellite with the weak wheels? It flew almost sixty degrees past its target, because it started to brake too late.
-
-[split.8 | normal | -]
-We take the same satellite, with the same weak wheels. But now it has two loops, and the outer loop may never order more than four degrees per second. The satellite turns, slows down in time, and stops. No swing past the target, and it's there after one minute. Before, it took nearly two.
-
-[split.9 | plain | -]
-That's strange, if you think about it. We gave it a speed limit, and it arrives earlier. But you know that from the bicycle. If you can stop, you don't have to come back.
-
-[split.10 | key | -]
-The order between the loops is a rate. The gyro measures it directly, disturbances are caught early, you tune one loop after the other, and you can set a speed limit.
-
-## inner | The fast one first
-
-[inner.1 | normal | -]
-So let's build it, from the inside to the outside. The inner loop gets an order, a rate. It measures the real rate, and there's a P I controller, just like in lecture two.
-
-[inner.2 | normal | -]
-You also know how to judge it. Draw the open loop, over the frequency. Where the curve crosses one, that's the crossover, and that's the speed of the loop.
-
-[inner.3 | normal | FBS §12.1, pp. 12-3 to 12-4]
-Now close the loop, and ask what comes out for an order that goes in. At low frequencies, the loop gain is very large. So the closed loop is almost exactly one. You order ten degrees per second, and you get ten degrees per second.
-
-[inner.4 | normal | FBS §12.1, p. 12-4]
-At high frequencies, the loop gain gets small, and nearly nothing comes out. If you order faster than the loop can work, nobody follows. The limit between the two is about at the crossover.
-
-[inner.5 | question | -]
-Now put yourself in the place of the captain, the outer loop. As long as your orders are slow, what do you notice of the helmsman, of the waves, and of the motors?
-
-[inner.6 | normal | FBS §1.5, p. 1-17]
-Nothing. You say a rate, and the rate is there. All the difficult things have disappeared into one box, and on the box, there's a one. For the outer loop, only one thing is left. A rate becomes an angle, and that's an integrator.
-
-[inner.7 | normal | -]
-And an integrator is the nicest plant there is. A single gain is enough. If the angle is wrong by one degree, order k degrees per second. The larger k is, the faster the outer loop. Its crossover is simply k.
-
-[inner.8 | normal | -]
-Let's test that with numbers. The inner loop has a speed of forty radians per second, and k is four. If the box were really a one, the crossover would be at four. With the real inner loop, it's at three point nine eight. You cannot see the difference.
-
-[inner.9 | key | -]
-Inside its speed, a closed loop is almost a one. So for the outer loop, the inner loop disappears, and only an integrator is left.
-
-## apart | Keep your distance
-
-[apart.1 | normal | -]
-But all of this hangs on one small word. As long as your orders are slow. What happens when the captain gets impatient?
-
-[apart.2 | normal | -]
-The captain shouts, left. The ship starts to turn, but that takes time. The captain sees no change, and shouts, more left. Now the ship turns quickly, and it's already too far. Right, right! And the ship swings from one side to the other.
-
-[apart.3 | normal | -]
-Nobody made a mistake at the wheel. Every order was carried out. But the orders changed faster than the ship could follow.
-
-[apart.4 | normal | -]
-Let's look at that in our loop. The gain of the outer loop stays at four. We only change the speed of the inner loop. First, it's ten times faster than the outer one. The angle goes to its target, quietly.
-
-[apart.5 | normal | -]
-Now the inner loop is only two times faster. The angle goes a little bit too far. And when both have the same speed, it goes clearly too far, and comes back.
-
-[apart.6 | normal | -]
-And if the inner loop is even slower than the outer one, they fight. The angle swings, and it takes a long time until there's peace. And notice that we didn't touch the outer loop at all.
-
-[apart.7 | question | -]
-So how far apart should they be? Is there a number that you can remember?
-
-[apart.8 | normal | FBS §12.6, Example 12.9, pp. 12-27 to 12-28]
-There's an example in the book, an aircraft that can hover. For the position, they want a speed of one radian per second. For the loop inside, the roll angle, they take ten. A factor of ten. And they say clearly that the simple picture is only an assumption, and that you have to check it at the end.
-
-[apart.9 | normal | -]
-With a smaller factor you lose damping. How much exactly? That's your derivation, number eight. Take the simple model of the inner loop, close the outer loop around it, and you'll find a good old friend from lecture one.
-
-[apart.10 | normal | -]
-Then why not make the inner loop a hundred times faster? Because of the motors. A propeller needs some time to change its speed. This lag costs phase, as you know from lecture two, and it sets the limit for the innermost loop. Every loop outside has to be slower than that.
-
-[apart.11 | normal | -]
-So in practice, you work like this. First the rate loop, as fast as the motors allow, and with a healthy margin. Then you look at what the closed loop really does. Only then you choose k, well below that. And at the end, you test the two together, because the one in the box was only an assumption.
-
-[apart.12 | plain | -]
-So the motor decides how fast the rate loop can be. The rate loop decides how fast the attitude loop can be. And the attitude loop decides how fast you get to the window.
-
-[apart.13 | key | -]
-The outer loop has to be clearly slower than the inner one. A factor of ten is comfortable. If they come close to each other, they start to swing.
-
-## props | Four that only push
-
-[props.1 | normal | -]
-Our chain now ends with a torque, and with a total thrust that carries the drone. But a motor doesn't understand torque. It only understands, push this hard. So let's look at the drone from above.
-
-[props.2 | normal | -]
-Four arms, like an X, and a motor at the end of each. The front is at the top of this picture. So there are two motors in front and two at the back, two on the left and two on the right.
-
-[props.3 | normal | Lee et al. (arXiv:1003.2005) §II, p. 2]
-Each propeller pushes straight up, out of the plane of the drone. If you add up all four, that's the total thrust. It always points along the same axis of the body, however the drone leans.
-
-[props.4 | normal | -]
-Now the torques. A push at the end of an arm is a lever, like a child on a seesaw. If the two motors on one side push harder than the two on the other side, the drone tips over to the weaker side. That's roll. With front and back, it's pitch.
-
-[props.5 | normal | -]
-You know the formula from Module two. The torque is the arm, cross the force. The arm goes from the middle to the motor, and the force is the thrust. In the notebook, you'll work this out for all four motors.
-
-[props.6 | question | -]
-So we can go up, and we can tip in two directions. But the drone should also turn on the spot, to look at something else. All four push straight up. Where should this torque come from?
-
-[props.7 | normal | Demirbilek (arXiv:2202.07021) §II, p. 1]
-It comes from the air. A propeller doesn't only push. It also has to fight its way through the air, and the air holds it back. That's drag. More speed gives more thrust, and in the same way, it gives more drag.
-
-[props.8 | normal | Lee et al. (arXiv:1003.2005) §II, p. 2]
-So every propeller also twists the drone a little, about the vertical axis. And this twist is proportional to its thrust. We call the factor k yaw. The direction depends on which way the propeller spins.
-
-[props.9 | normal | Lee et al. (arXiv:1003.2005) §I, p. 1]
-Now you see why two of them spin one way, and two spin the other way. When all four push equally, the twists cancel, and the drone stands still in the air. If all four turned the same way, it would spin like a carousel.
-
-[props.10 | normal | -]
-And if you want to turn, you make one pair a bit faster, and the other pair a bit slower. The total thrust stays the same, and nothing tips over. But the twists don't cancel any more. Which pair is it for which direction? Find that out yourself, it's part of your work.
-
-[props.11 | key | -]
-Differences between left and right give roll. Differences between front and back give pitch. And differences between the two directions of spin give yaw.
-
-## mixer | Four in, four out
-
-[mixer.1 | normal | -]
-Let's count. We have four motors, so there are four numbers that we can choose. And what we want is also four numbers. The total thrust, and three torques.
-
-[mixer.2 | normal | Lee et al. (arXiv:1003.2005) §II, p. 2, Eq. (1)]
-Each of the four results is a simple sum. A bit of motor one, a bit of motor two, and so on. No squares, no angles. So it can be written as a matrix, four by four, and this matrix is called the mixer.
-
-[mixer.3 | plain | -]
-The name fits. Think of a tap with one handle for hot water, and one for cold. You don't want hot or cold. You want warm, and a lot of it. So you have to translate your wish into the two handles.
-
-[mixer.4 | normal | -]
-The matrix goes from the motors to the thrust and the torques. But we need the other direction. We know what we want, and we ask for the motors. So we need the inverse.
-
-[mixer.5 | question | -]
-Can we be sure that there is an inverse? What would have to go wrong, so that there's none?
-
+## mixer | 5 · Forces of a quadrotor
+[mixer.1 | normal | Lee et al. 2010, §II, p. 2, Eq. (1)]
+We now know the required torque, but the motors need individual commands. A quadrotor has four rotors, and the controllers command four quantities. These are the total thrust and the torque about the roll, pitch and yaw axes. The software that converts them is called a mixer.
+[mixer.2 | normal | Lee et al. 2010, §II, p. 2]
+Each rotor produces a force perpendicular to the plane of the rotors, upwards. The rotor has a distance from the centre of mass, so the force also produces a torque. The cross product of position and force gives the contribution to roll and pitch. More force on one side tilts the drone.
+[mixer.3 | normal | Lee et al. 2010, §I and §II, pp. 1–2]
+Yaw works differently. The air resists the rotation of the rotor, and the body receives a reaction torque in the opposite direction. Two rotors turn clockwise and two counter-clockwise, so the reaction torques cancel in hover. A difference between the two pairs turns the drone about its vertical axis.
+[mixer.4 | normal | Demirbilek 2022, §II, p. 1; Lee et al. 2010, §II, p. 2]
+Force and reaction torque both increase with the square of the rotor speed. Their ratio is therefore constant and has the unit of a length. We call it the yaw coefficient. For our drone it is zero point zero one five metres, and the lever arm for roll and pitch is zero point one five six metres.
+[mixer.5 | normal | Lee et al. 2010, §II, p. 2, Eq. (1)]
+All these relations are linear in the rotor forces. A four by four matrix therefore converts the four forces to total thrust and torque. Its inverse gives the four forces for any command. You derive both from the geometry in the lesson, including the signs.
 [mixer.6 | normal | -]
-There would be a wish that the motors cannot make. If k yaw were zero, for example, no propeller could twist the drone, and there would be no way to turn it. Or if all the motors sat on one line, you couldn't tip it to both directions. With an X and real propellers, all four wishes are possible.
-
+Most errors in a mixer are errors of signs or of the motor numbers. Some checks are independent of the derivation. Equal forces must give no torque. Each torque command alone must not change the total thrust. And the matrix multiplied by its inverse must give the identity matrix.
 [mixer.7 | normal | -]
-And there's a second good thing. The four wishes don't disturb each other. If you ask for more roll, some motors go up, and others go down, by the same amount. The total thrust stays as it was, and so do pitch and yaw.
+The geometry also determines the largest torque. In hover, our drone needs three point seven newtons for each rotor. With constant total thrust, the largest roll torque is two point two newton metres, and the largest yaw torque only zero point two one. Yaw is weaker by a factor of ten.
+[mixer.8 | key | Lee et al. 2010, §II, p. 2, Eq. (1)]
+Four rotor forces determine the total thrust and three torques. Roll and pitch use a lever arm, yaw uses the reaction torque of the rotors and is much weaker. The relation is linear and can be inverted, and simple checks find wrong signs.
 
-[mixer.8 | normal | -]
-In your derivation, number seven, you'll build this for our X, and turn it around. Be careful with the signs. The z axis of our drone points down, and the thrust points up. That's where most mistakes are made.
+## wheels | 6 · Redundant reaction wheels
+[wheels.1 | normal | M&C §4.8.3, p. 153, Eqs. (4.64) and (4.65)]
+A satellite with reaction wheels has the same task. Each wheel produces torque and stores angular momentum along its spin axis. The unit vectors of all spin axes are the columns of the distribution matrix. This matrix multiplied by the wheel torques gives the torque on the body.
+[wheels.2 | normal | M&C §4.8.3, p. 153]
+Three wheels are sufficient for three axes, and the matrix can be inverted. Many satellites carry a fourth wheel, because the mission must continue after a failure. With four wheels, the solution isn't unique any more. The software must select one of infinitely many combinations.
+[wheels.3 | normal | M&C §4.8.3, pp. 154 and 163]
+A common arrangement is a pyramid, with all wheels inclined to the body axes. In our example, each wheel produces twenty millinewton metres. Together they produce thirty-three about the roll axis, forty-six about the pitch axis and thirty-three about the yaw axis. The preferred axis is selected by the angle of the wheels.
+[wheels.4 | normal | M&C §4.8.3, p. 156, Eqs. (4.71) and (4.73)]
+The standard solution is the pseudoinverse of the distribution matrix. It produces the required torque and minimises the sum of the squares of the wheel torques. The calculation is a multiplication with a constant matrix, so it is simple and predictable in flight software.
+[wheels.5 | normal | M&C §4.8.3, pp. 157 and 163, Table 4.2]
+The pseudoinverse doesn't use the full capability. Another method minimises the largest torque of any wheel. For the pyramid, the capacity in the least favourable direction increases from one point three three to one point six three times that of a single wheel. The price is a more complicated algorithm.
+[wheels.6 | normal | M&C §4.8.3, pp. 153 and 162]
+The free combination of the wheels is called the null space. It changes the speeds of all wheels, but the torques on the body cancel. The software uses it to move wheels away from zero speed, where friction disturbs the pointing, or away from a speed that excites a vibration of the structure.
+[wheels.7 | normal | M&C §4.8.3, p. 163, Table 4.2]
+After a failure, the matrix has only three columns and is inverted directly. The capacity in the least favourable direction falls to zero point eight two of a single wheel. In our example this is sixteen instead of twenty-seven millinewton metres. The limits of the turn planning must then be changed as well.
+[wheels.8 | key | M&C §4.8.3, pp. 153–163]
+Four wheels provide redundancy and an additional degree of freedom. The pseudoinverse is the usual distribution. The null space controls the wheel speeds without a torque on the satellite. Verify the performance with one failed wheel, because this case determines the size of the wheels.
 
-[mixer.9 | key | -]
-The mixer is one matrix. It translates four motors into one thrust and three torques. Its inverse translates your wishes into four motors.
+## alloc | 7 · Allocation with limits
+[alloc.1 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
+Every actuator has limits. The rotors of our drone can't produce a negative force, and not more than nine newtons. A combination of total thrust and torque can require a force outside this range. The allocation must then decide which part of the command isn't fulfilled.
+[alloc.2 | normal | -]
+In our example, the drone climbs with a thrust of twenty-four newtons, and roll, pitch and yaw torque are commanded at the same time. The mixer requires nine point eight newtons from one motor. The three other motors are within their limits. The simplest reaction is to set this motor to nine newtons.
+[alloc.3 | normal | -]
+This changes all four quantities. The thrust falls by three percent. Only eighty-five percent of the roll torque and seventy-six percent of the pitch torque remain, but eighty-nine percent of the yaw torque. The tilt axis has also changed its direction. Nobody has decided this result, it is accidental.
+[alloc.4 | normal | Lee et al. 2010, §II, p. 2]
+A better allocation uses priorities. The thrust of a quadrotor always points along the vertical axis of its body. Roll and pitch determine this direction, and with it the acceleration of the drone. A rotation about the vertical axis doesn't change it. Yaw is therefore the first quantity that is reduced.
+[alloc.5 | normal | PX4 Parameter Reference, MC_YAW_WEIGHT]
+P X four uses the same argument in its attitude controller. Its documentation says that yaw has much less control authority and isn't critical for stable hovering or navigation. A parameter reduces the weight of yaw in comparison with roll and pitch.
+[alloc.6 | normal | -]
+In our example, the software keeps thrust, roll and pitch exactly and reduces the yaw torque to about one half. The most loaded motor is then at its limit of nine newtons. The heading reacts more slowly for a short time, but the flight path isn't affected.
+[alloc.7 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
+If roll and pitch don't fit even without yaw, there are two options. Both torques are reduced by the same factor, or the total thrust is changed to make room for them. P X four offers both. More thrust at low throttle keeps the attitude control active, but the drone can climb against the command.
+[alloc.8 | normal | -]
+For a satellite, the same question has a different answer. The torque vector is normally scaled as a whole, so that the axis of the turn doesn't change. If the mission needs only the direction of a camera, the rotation about the line of sight can have a lower priority.
+[alloc.9 | key | -]
+Limiting each actuator separately gives an accidental result. A good allocation defines which quantities are kept and which are reduced first. This order depends on the mission, so it is a requirement and not a detail of the implementation.
 
-## weak | The weak one
+## verify | 8 · Implementation and verification
+[verify.1 | normal | -]
+The loops can run at different rates. The rate loop runs at the rate of the gyro, often several hundred times per second for a drone. The attitude loop can be slower, because its bandwidth is lower. The allocation belongs to the inner loop and runs in every cycle.
+[verify.2 | normal | -]
+The allocation returns the torque that was really possible. This information is important for the rate controller, because its integrator must stop when the actuators are saturated. A saturation flag without a direction isn't sufficient. The integrator may still move away from the limit.
+[verify.3 | normal | -]
+On the hardware, the first test uses one actuator at a time. Each motor or wheel receives a small command, and the direction of rotation and of the torque are compared with the model. This finds exchanged connectors and wrong signs before any loop is closed. For a drone, the propellers are removed first.
+[verify.4 | normal | -]
+Then the loops are closed from the inside to the outside. The rate loop is tested on a stand that permits rotation about one axis, then the attitude loop. For each step, the measured response is compared with the simulation. Differences are explained before the next step.
+[verify.5 | normal | -]
+The simulation varies the uncertain parameters. If the motors are twice as slow as assumed, with fifty instead of twenty-five milliseconds, the phase margin of the rate loop falls from fifty-two to thirty-seven degrees. The attitude loop hardly changes, because the separation is still sufficient.
+[verify.6 | normal | -]
+Further cases are a saturated actuator with a simultaneous command on all axes, a constant disturbance torque, a release from the ground, and the failure of one wheel. For each case, the requirement states which error is permitted, for how long, and which axis has priority.
+[verify.7 | key | -]
+Test actuators individually, then the rate loop, then the attitude loop. Return the achieved torque to the controller. Verify saturation and failures as normal operating cases, because in these situations the structure of the controller determines the result.
 
-[weak.1 | normal | -]
-So on paper, all four wishes are equal. But they aren't equally easy. Let's look at a real drone, from a well known paper.
-
-[weak.2 | normal | Lee et al. (arXiv:1003.2005) §VII, p. 7]
-Its arms are thirty one and a half centimetres long. That's the lever for roll and pitch. And its factor k yaw is eight millimetres.
-
-[weak.3 | question | -]
-Both are lengths, so we can compare them. What do these two numbers tell you?
-
-[weak.4 | normal | -]
-Take one motor, and push a little harder. The torque that tips the drone is this little bit, times thirty one and a half centimetres. The torque for the yaw turn is the same little bit, times eight millimetres. That's thirty nine times less.
-
-[weak.5 | plain | -]
-It's like opening a heavy door. For roll and pitch, you push at the handle. But for the yaw turn, you have to push right next to the hinge.
-
-[weak.6 | normal | -]
-So for a little bit of yaw, the motors have to work hard. One pair goes far up, and the other one goes far down. And that brings us to the next problem. A motor cannot go up forever.
-
-[weak.7 | key | -]
-Yaw is weak, because its lever is only a few millimetres. A small yaw torque needs large differences between the motors.
-
-## full | When a motor is full
-
-[full.1 | normal | -]
-In our model of the drone, a motor can only push, and it cannot push harder than its limit. Say, not less than zero point three newtons, and not more than six.
-
-[full.2 | normal | -]
-Now we send an order. A lot of thrust, some roll, some pitch, and a bit of yaw. We ask the inverse of the mixer, and it gives us four numbers. Three of them are fine. But one motor should push with six point eight newtons.
-
-[full.3 | question | -]
-It cannot. The simplest idea is to give this motor its six newtons, and leave the others as they are. What's wrong with that?
-
-[full.4 | normal | -]
-You only wanted to cut a little bit. But this motor worked for all four wishes. So now, all of them are wrong. In our example, only about half of the roll is left, and only a third of the pitch. The drone leans less than you wanted, and in a different direction.
-
-[full.5 | normal | -]
-And you don't even notice it, because nobody has decided that. It just happened. It's much better if we choose what we give up.
-
-[full.6 | question | -]
-So let's choose. You have thrust, roll, pitch, and yaw. What does the drone need most, and what can wait?
-
-[full.7 | normal | Lee et al. (arXiv:1003.2005) §II, p. 2]
-Think about where the thrust points. It always points along the axis of the body. Roll and pitch tilt this axis, so they decide where the drone flies, and if it falls. Yaw only turns the drone around this axis. The thrust still points in the same direction.
-
-[full.8 | normal | PX4 parameter reference, MC_YAW_WEIGHT]
-So yaw can wait. If the drone looks at the window a second later, nothing happens. P X four thinks the same way. Its manual says that yaw isn't critical for hovering or for finding the way, and that it's weak anyway. So it gets a lower priority.
-
-[full.9 | normal | -]
-This gives us a simple plan. First, make sure that the total thrust is possible. Then try the whole order. If it fits, take it. If not, keep the thrust, the roll and the pitch, and turn the yaw down, only as much as needed.
-
-[full.10 | normal | -]
-In our example, about half of the yaw remains. The full motor is now exactly at its limit. And the thrust, the roll and the pitch are exactly what we ordered.
-
-[full.11 | normal | -]
-And if it still doesn't fit, even without any yaw? Then the roll and the pitch have to shrink too, but both by the same factor. So the drone tips more slowly, but in the right direction. You know that idea from the torque of the satellite.
-
-[full.12 | key | -]
-When a motor is full, choose what you give up. Yaw goes first. Roll and pitch come last, and they shrink together.
-
-## empty | When a motor should pull
-
-[empty.1 | normal | -]
-There's also the other end. Imagine that the drone comes down quickly. The thrust is low, and all the motors are nearly off. And just now, a gust tips it over.
-
-[empty.2 | normal | -]
-To correct that, one side has to push more, and the other side less. But the other side is already almost at zero. Less than nothing isn't possible. A normal propeller cannot pull.
-
-[empty.3 | question | -]
-You have two choices, and both have a price. Can you see them?
-
-[empty.4 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
-The first one is to keep the thrust, and correct less. The drone comes down as you want it, but it stays tipped for longer. And with no thrust at all, it cannot correct anything.
-
-[empty.5 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
-The second one is to raise all motors together, until the weakest one is just at zero. Now there's room for the full correction. But the drone gets more thrust than you ordered. P X four calls this air mode.
-
-[empty.6 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
-And that has a price too. If the attitude loop is badly tuned, and swings all the time, it asks for corrections all the time. Then the thrust is raised all the time. And the drone climbs, although you've told it to come down.
-
-[empty.7 | plain | -]
-So there's no perfect answer, only a decision. And decisions like that belong in your design, written down, and tested. In the project, you'll compare the two.
-
-[empty.8 | key | -]
-At the lower end, you can correct less, or you can raise the thrust to make room. Both have a price. So decide it on purpose.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-Let's look back at our wish. Go to the window. It went down a chain of loops, and each loop gave an order to the next one, faster and faster, down to the motors.
-
-[recap.2 | normal | -]
-Inside its speed, the inner loop disappears. But only if the outer loop keeps its distance. A captain who's too impatient makes the ship swing.
-
+## recap | Summary
+[recap.1 | normal | FBS §1.5, pp. 1-16 to 1-17]
+A cascade consists of a fast rate loop and a slower attitude loop. The rate loop uses the gyro and removes disturbances. The attitude loop needs only a proportional gain, if the bandwidths are sufficiently separated.
+[recap.2 | normal | Lee et al. 2010, §II, p. 2, Eq. (1); M&C §4.8.3, p. 156, Eq. (4.71)]
+The allocation converts force and torque to commands for the actuators. For a quadrotor it is the inverse of a matrix. For redundant wheels it is usually the pseudoinverse, and the null space controls the wheel speeds.
 [recap.3 | normal | -]
-Then came the mixer. Four motors, four wishes, one matrix. Yaw is the weak one, and so it's the first one that has to wait when a motor is full.
-
+Limits need a decision. Stop the integrators during saturation, limit the rate command, and define which quantity is given up first. For a drone this is yaw, for a satellite it depends on the mission.
 [recap.4 | normal | -]
-And with that, Module seven is complete. You can describe a system with a matrix. You can shape a loop, and read its margins. You can feed back a whole state, point a satellite, and split a hard job into easy ones.
-
-[recap.5 | plain | -]
-Now it's your turn. In the notebook, you'll tune the two loops, build the mixer, and write the plan for the full motors. Then there's the project, and at the end, a real drone on a test stand, if you like.
-
-[recap.6 | plain | -]
-In the next module, we leave the drone, and go back to space. We know how to point a spacecraft. Now we want to send it somewhere else. How much fuel does that cost, and which way is the cheapest? See you there.
+In the lesson you design a cascade, derive the mixer and write an allocation with limits. This lecture completes the module about control. The next module treats orbital manoeuvres and navigation. Its first lecture explains impulsive manoeuvres and the budget of velocity changes for a mission.
