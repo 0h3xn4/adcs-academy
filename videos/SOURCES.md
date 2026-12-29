@@ -34,7 +34,7 @@ authors and publishers.
 - **Doehring et al. 2024**: D. Doehring, L. Christmann, M. Schlottke-Lakemper, G. J. Gassner, M. Torrilhon: "Fourth-Order Paired-Explicit Runge-Kutta Methods", 2024, https://arxiv.org/abs/2408.05470
 - **EASA FAQ**: European Union Aviation Safety Agency (EASA): FAQ "I build my own drones", https://www.easa.europa.eu/en/the-agency/faqs/i-build-my-own-drones-privately-built-open-category
 - **Ebeigbe et al. 2021**: D. Ebeigbe, T. Berry, M. M. Norton, A. J. Whalen, D. Simon, T. Sauer, S. J. Schiff: "A Generalized Unscented Transformation for Probability Distributions", 2021, https://arxiv.org/abs/2104.01958
-- **ECSS-Q-ST-40C Rev.1**: European Cooperation for Space Standardization: "Space product assurance - Safety", 15 February 2017, https://ecss.nl/standard/ecss-q-st-40c-rev-1-safety-15-february-2017/
+- **ECSS-Q-ST-40C Rev.1**: ECSS: "Space product assurance: Safety", standard ECSS-Q-ST-40C Rev.1, 2017, https://ecss.nl/standard/ecss-q-st-40c-rev-1-safety-15-february-2017/
 - **eoPortal**: eoPortal: "Transit", web page on the satellite programme, https://eoportal.org/satellite-missions/transit
 - **Everett & Iyer 2020**: J. M. Everett, A. R. Iyer: "Path-Adaptive Guidance Algorithm Trades for a Two-Stage Lunar Descent Vehicle", 2020, https://ntrs.nasa.gov/citations/20230009339
 - **ExpressLRS docs**: ExpressLRS: documentation, https://www.expresslrs.org
