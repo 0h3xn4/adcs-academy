@@ -393,7 +393,7 @@ class Lecture(HardwareProLecture):
         l = [Line(x.box.get_right(), [-3.0, x.get_y(), 0], color=DIM, stroke_width=3) for x in a]
         self.m, self.q = m, q
         self.show([])
-        self.lines(t, [("the method of Van", m), ("the system matrix", a[0], bus, l[0], link((-3.0, .55), m)), ("the noise input", a[1], l[1]), ("the densities and", a[2], l[2]), ("and the step size", a[3], l[3]), ("The output is", q, link(m, q))])
+        self.lines(t, [("the method of Charles", m), ("the system matrix", a[0], bus, l[0], link((-3.0, .55), m)), ("the noise input", a[1], l[1]), ("the densities and", a[2], l[2]), ("and the step size", a[3], l[3]), ("The output is", q, link(m, q))])
 
     def p_qd_5(self, t):
         h = node("Derivation by hand", 3.6, .9, OKAY, at=(.2, -1.9))
