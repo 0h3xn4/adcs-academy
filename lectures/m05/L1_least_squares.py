@@ -78,6 +78,7 @@ D2 = np.array([7.21, 5.66, 3.16])
 GOOD, BAD = gauss(LINE, D2, (5, 2)), gauss(LINE, D2, (5, -3))
 RG, RB = [np.abs(D2 - np.linalg.norm(w[-1] - LINE, axis=1)) * 1e3 for w in (GOOD, BAD)]
 assert RG.max() < 5 and 200 < RB.min() and RB.max() < 1200 and 6.6 < np.linalg.norm(GOOD[-1] - BAD[-1]) < 7
+assert (round(RB.min(), -2), round(RB.max(), -2)) == (600, 800)
 
 
 class Lecture(ProLecture):
@@ -283,7 +284,7 @@ class Lecture(ProLecture):
         e1 = [np.append(v, 0) for v in np.eye(2)]
         e2 = [np.append(v, 0) for v in A]
         led = self.ledger(self.TX, callout("Radial 10 m, along the track 60 m, ρ = 0", GREYN, 27, head="Orbital frame"), callout("Rotation by 40°", CYAN, 27, head="A"), callout("39 m, 46 m, ρ = 0.94", AMBER, 26, head="Frame of the instrument"), gap=0.6)
-        self.show([self._ellipse(C, k, o), *[arrow2(c, c + 2.7 * v, GREYN, 4) for v in e1], label("radial", GREYN, 22).move_to(c + np.array([2.6, -.35, 0])), label("along the track", GREYN, 22).move_to(c + np.array([1.05, 2.75, 0])), led[0]])
+        self.show([self._ellipse(C, k, o), *[arrow2(c, c + 2.7 * v, GREYN, 4) for v in e1], label("radial", GREYN, 22).move_to(c + np.array([2.6, -.35, 0])), label("along the track", GREYN, 22).move_to(c + np.array([1.35, 2.6, 0])), led[0]])
         t.at("We rotate the matrix", *[arrow2(c, c + 2.4 * v, CYAN, 5) for v in e2], label("instrument", CYAN, 22).move_to(c + 2.75 * e2[1] + .1 * UP), led[1])
         t.at("The standard deviations become", led[2])
 
@@ -314,11 +315,11 @@ class Lecture(ProLecture):
     # -- 4 least squares ------------------------------------------------------------------------------------------------------
     def p_ls_1(self, t):
         p = self._plot()
-        led = self.ledger(self.TXT, callout("9 measurements, 2 unknowns", CYAN, 27, head="Overdetermined"), callout("Smallest sum of the squared residuals", AMBER, 27, head="Criterion"), callout("Gauss, Legendre", OKAY, 27, head="Origin"), gap=0.6)
+        led = self.ledger(self.TXT, callout("9 measurements, 2 unknowns", CYAN, 27, head="Overdetermined"), callout("Smallest sum of the squared residuals", AMBER, 27, head="Criterion"), callout("Legendre, Gauss", OKAY, 27, head="Origin"), gap=0.6)
         x = np.array([-28.0, 68.0])
         self.show([p, p.dots(T, Y, AMBER, .08), led[0]])
         t.at("Least squares selects", p.line(x, 1.45 + .008 * x, GREYN, 4), VGroup(*[Line(p.at(a, b), p.at(a, 1.45 + .008 * a), color=ERR, stroke_width=4) for a, b in zip(T, Y)]), led[1])
-        t.at("Gauss and Legendre", led[2])
+        t.at("Legendre and Gauss", led[2])
 
     def p_ls_2(self, t):
         self.steps(t, (("", callout("Divide each residual by its standard deviation", CYAN, 28, head="Weights")), ("In matrix form", eq(r"J = (\mathbf y - \mathbf H\,\mathbf x)^T\ \mathbf W\ (\mathbf y - \mathbf H\,\mathbf x)", size=54, color=AMBER, cap="Cost function")), ("The weight matrix is", eq(r"\mathbf W = \mathbf R^{-1}", size=54)), ("This form also includes", note("Also for correlated errors", DIM, 27))), gap=0.6)
@@ -545,7 +546,7 @@ class Lecture(ProLecture):
     def p_nonl_6(self, t):
         q, g = self._mirror()
         self.show([g, Dot(q(GOOD[-1]), radius=.13, color=OKAY), Dot(q(BAD[-1]), radius=.13, color=ERR)])
-        led = self.ledger(self.TX, callout("Below 5 m and above 200 m", AMBER, 27, head="Residuals of the two solutions"), callout("Several first estimates", CYAN, 27, head="Protection"), callout("Stations not on one line", OKAY, 27, head="Remedy"), gap=0.6)
+        led = self.ledger(self.TX, callout("Below 5 m against 600 to 800 m", AMBER, 27, head="Residuals of the two solutions"), callout("Several first estimates", CYAN, 27, head="Protection"), callout("Stations not on one line", OKAY, 27, head="Remedy"), gap=0.6)
         t.at("In the correct case", label("below 5 m", OKAY, 23).move_to(q(GOOD[-1]) + np.array([-1.1, .1, 0])), label(f"{round(RB.min(), -2):.0f} to {round(RB.max(), -2):.0f} m", ERR, 23).move_to(q(BAD[-1]) + np.array([-1.5, -.1, 0])), led[0])
         t.at("A second protection", led[1])
         t.at("A better geometry", led[2])

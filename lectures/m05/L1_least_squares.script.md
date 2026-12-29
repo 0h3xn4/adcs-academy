@@ -66,7 +66,7 @@ For a linear transformation, the mean becomes A times the mean plus b, and the c
 
 ## ls | 4 · Weighted least squares
 [ls.1 | normal | M&C §12.3.2, p. 451; Vallado §10.1, p. 731]
-There are nine measurements and two unknowns, so in general no line passes through all points. Least squares selects the estimate for which the sum of the squared residuals is smallest. Gauss and Legendre developed the method independently at the beginning of the nineteenth century, and Gauss used it for the determination of orbits.
+There are nine measurements and two unknowns, so in general no line passes through all points. Least squares selects the estimate for which the sum of the squared residuals is smallest. Legendre and Gauss published the method independently at the beginning of the nineteenth century, and Gauss used it for the determination of orbits.
 [ls.2 | normal | M&C §12.3.2, p. 452, Eq. (12.80); Vallado §10.2.2, p. 750]
 Measurements of different quality need weights. Each residual is divided by the standard deviation of its measurement before it is squared. In matrix form, the cost function is the residual transposed times the weight matrix W times the residual. The weight matrix is the inverse of R. This form also includes measurements with correlated errors.
 [ls.3 | normal | M&C §12.3.2, p. 452, Eqs. (12.80)–(12.81)]
