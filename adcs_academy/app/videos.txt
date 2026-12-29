@@ -1356,41 +1356,49 @@ m05.L4 1537.5 32683170 77f976032cb3c942a03140c942a7dc45ad394e81 bda0dd43b1632320
   source 1458.0 Chen et al. 2023, §III, pp. 6–7, Eqs. (7)–(14)
   source 1480.3 NFBP §4.1, pp. 33–34; §2.3.2, p. 27
 
-m06.L1 1673.7 29082704 66141ccda404fe1281972795c6047fe41a78de2a 61ee068a6c5856e0aa1c46ebd5e16fa48107a92b
-  chapter 0.0 A ship in the fog
-  chapter 128.033 What a curve does to a bell
-  chapter 270.633 Pretend that it's straight
-  chapter 409.167 Two roads through the filter
-  chapter 578.567 Our ship, in numbers
-  chapter 735.3 The matrix of slopes
-  chapter 932.133 Two minutes to midnight
-  chapter 1094.067 Let it run
-  chapter 1228.367 The banana
-  chapter 1377.2 A good sensor makes it worse
-  chapter 1572.3 What stays
-  source 49.4 M&C §12.3.7, p. 463; M&C §12.3.7.2, pp. 466–467
-  source 92.3 NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467
-  source 141.633 ADAC, Bremsweg berechnen
-  source 205.833 M&C §12.3.7.2, p. 467
-  source 234.533 M&C §12.3.7.2, pp. 466–467
-  source 429.067 M&C §12.3.7.2, p. 467, Table 12.3
-  source 495.367 M&C §12.3.7.2, p. 467, Table 12.3; M&C §12.3.7.1, p. 466, Eq. (12.131)
-  source 527.867 M&C §12.3.7.1, p. 464, Eq. (12.126); M&C §12.3.7.2, p. 467, Table 12.3
-  source 552.767 M&C §12.3.7.1, p. 465, Table 12.1; M&C §12.3.7.2, p. 467
-  source 633.667 NumPy arctan2
-  source 700.967 M&C §6.2.4, p. 258, Eq. (6.84)
-  source 839.5 Vallado §10.4.1, pp. 763–764, Eq. (10-17)
-  source 858.6 Vallado §10.4.1, p. 764, Eq. (10-17)
-  source 1150.967 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14)
-  source 1170.667 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (11)–(14)
-  source 1310.967 Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)
-  source 1330.167 Chen et al. 2023, §III.B, p. 7
-  source 1359.967 M&C §12.3.7.4, p. 469
-  source 1439.9 NFBP §4.1, pp. 33–34
-  source 1464.0 NFBP §4.3.3, p. 39, Eq. (4.36)
-  source 1498.7 M&C §12.3.7.1, pp. 464–465, Eqs. (12.124) and (12.127); M&C §12.3.7.4, p. 468
-  source 1518.3 M&C Ch. 1, p. 2
-  source 1538.4 NFBP, Editor's Preface, p. v
+m06.L1 1412.4 29106852 7252f6181ec29aff61f7bf769abbe9169c068fbe 07720b31754cbdf45a4f1bad78ddea2b82ca85a1
+  chapter 0.0 Introduction
+  chapter 124.9 1 · Nonlinear models
+  chapter 259.4 2 · Linearisation at the current estimate
+  chapter 400.3 3 · Equations of the filter
+  chapter 534.3 4 · Model of the flyby
+  chapter 700.9 5 · Jacobian matrix and its test
+  chapter 866.4 6 · Innovation of an angle
+  chapter 1006.7 7 · Linearisation error
+  chapter 1171.3 8 · Verification and measures
+  chapter 1340.5 Summary
+  source 0.0 M&C §12.3.7.2, pp. 466–467
+  source 21.0 NFBP Editor's Preface, p. v
+  source 124.9 NFBP §1.1.1–§1.1.2, pp. 1–2, Eqs. (1.1), (1.7)
+  source 163.3 NFBP §1.1.1, p. 2
+  source 204.9 NFBP §1.1.4, p. 5, Eq. (1.34)
+  source 223.2 M&C Ch. 1, p. 2
+  source 242.6 NFBP §1.1.1–§1.1.4, pp. 1–5
+  source 259.4 M&C §12.3.7.2, p. 467
+  source 278.7 M&C §12.3.7.2, p. 467, Table 12.3
+  source 341.6 NFBP §4.3, p. 38
+  source 400.3 M&C §12.3.7.2, p. 467, Table 12.3; NFBP §1.1.4, p. 5, Eq. (1.26)
+  source 420.1 M&C §12.3.7.1, p. 466, Eq. (12.131); NFBP §1.1.4, p. 5, Eq. (1.30)
+  source 440.4 M&C §12.3.7.2, p. 467, Table 12.3; NFBP §1.1.4, p. 5, Eq. (1.32)
+  source 480.2 NFBP §1.1.4, pp. 6–7, Eqs. (1.41), (1.52)
+  source 517.7 M&C §12.3.7.2, p. 467, Table 12.3; NFBP §1.1.4, p. 7
+  source 596.6 M&C §6.2.4, p. 258
+  source 642.8 NumPy arctan2
+  source 745.0 Vallado §10.4.1, p. 764, Eq. (10-17)
+  source 765.4 Vallado §10.4.1, p. 764
+  source 803.5 Vallado §10.4.1, p. 763
+  source 971.7 NFBP §9.1, p. 93
+  source 1006.7 NFBP §4.2.3, p. 37
+  source 1026.0 Wang & Bao 2020, §II, p. 2
+  source 1087.8 NFBP §4.2.3, pp. 37–38
+  source 1109.0 NFBP §4.1, p. 34
+  source 1153.1 NFBP §4.2.3–§4.3, pp. 37–38
+  source 1171.3 Chen et al. 2023, §III.B, p. 7, Eqs. (12)–(14)
+  source 1192.0 NFBP §4.3.3, p. 39, Eq. (4.36)
+  source 1235.0 M&C §12.3.5, p. 458
+  source 1303.6 NFBP §1.1.4, p. 5, Eq. (1.36), and Editor's Preface, p. v
+  source 1323.9 NFBP §4.3.3, p. 39; Chen et al. 2023, §III.B, p. 7
+  source 1357.4 Vallado §10.4.1, p. 764, Eq. (10-17); NFBP §4.2.3, pp. 37–38
 
 m06.L2 1554.6 27819777 5d58ef492469bd99142e040e4340d3dfd8444369 3566358d5a1236beb912da295702c49a6a24ee64
   chapter 0.0 Ten hours in the dark
