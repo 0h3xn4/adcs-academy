@@ -20,7 +20,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | tle.4 | Fields of line 2. | Vallado §2.4.2, p. 107, Fig. 2-19 |
 | tle.5 | Sum of the digits of the first 68 columns, a minus sign counts as 1, modulo 10. The statements about wrong and exchanged digits follow from the rule. | sgp4/io.py, compute_checksum |
 | tle.6 | Sensitive to the right number of spaces. The example with one blank less is computed. | sgp4 2.27 documentation, Double-checking your TLE lines |
-| tle.8 | Satellite numbers will soon run out; Alpha-5; Orbit Mean Elements Message as CSV, JSON or XML. | sgp4 2.27 documentation, Using OMM elements instead of TLE |
+| tle.8 | Six-digit catalogue numbers since 2026-07-11; Alpha-5; Orbit Mean Elements Message as CSV, JSON or XML. | CelesTrak GP data; sgp4 2.27 documentation, Using OMM elements instead of TLE |
 | tle.9 | Repeats tle.2 and tle.5. | sgp4/io.py, twoline2rv and compute_checksum |
 | fld.1 | Units and the implied decimal point. | Vallado §2.4.2, pp. 106–107, Fig. 2-19 |
 | fld.2 | Mean motion instead of the semi-major axis; Kozai value in the published set, Brouwer value inside (footnote). | Vallado §2.4.2, p. 106, Eq. (2-97) |
@@ -38,7 +38,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | sgp.3 | A few zonal terms, static density field with exponential decay, third-body and resonance effects partially modelled. | Vallado §9.7.4, p. 698 |
 | sgp.4 | Limit of 225 minutes, automatic selection; deep-space perturbations in SDP4. The altitude is computed. | sgp4 2.27 documentation, introduction; Vallado §9.7.4, p. 697 |
 | sgp.5 | WGS-72 is the default; TLEs are most likely generated with it; WGS-84 gives in general less accurate results. The differences are computed. | sgp4 2.27 documentation, Gravity |
-| sgp.6 | Julian date in two numbers, resolution of a single number 20.1 µs; km and km/s; error code. | sgp4 2.27 documentation, Usage |
+| sgp.6 | Julian date in two numbers, resolution of a single number 20.1 µs (rounding, half of the spacing of 40.2 µs); km and km/s; error code. | sgp4 2.27 documentation, Usage |
 | sgp.7 | Test cases in the publication of 2006; position of the example; implementations agree to within 0.1 mm. | Vallado §9.7.4, p. 697; sgp4 2.27 documentation, introduction |
 | sgp.8 | Repeats sgp.1 to sgp.7. | Vallado §9.7.4, pp. 696–698 |
 | acc.1 | The figure lists all fields, none is an accuracy. At best about 1 km total position error at the epoch. | Vallado §2.4.2, p. 107, Fig. 2-19; §9.7.2, p. 692 |
