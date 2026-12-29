@@ -1198,65 +1198,53 @@ m05.L1 1508.4 31489039 c2d031d3ddca1c1538e226883256ebf23e2888eb f074940dc1560942
   source 1437.5 M&C §12.3.2, p. 452, Eq. (12.81); §12.3.4, p. 456, Eq. (12.102)
   source 1457.6 Vallado §10.2.1, p. 746, Eq. (10-8); Ipsen 2025, §1, p. 1
 
-m05.L2 1806.5 33103880 ca6fafe8a4a45864b66ad9d494cb1173c9f46081 420fba21dbdec323d27dbabcddfc04829921784a
-  chapter 0.0 The satellite that has to stop
-  chapter 118.7 1 · The old answer is a measurement too
-  chapter 299.1 2 · What moves, and what shakes
-  chapter 483.4 3 · First beat, you close your eyes
-  chapter 655.2 4 · Second beat, you look
-  chapter 782.3 5 · How much do you believe?
-  chapter 992.1 6 · Back to the satellite
-  chapter 1193.5 7 · When P goes bad
-  chapter 1408.4 8 · Is it really the same as least squares?
-  chapter 1544.5 9 · Listen to the surprises
-  chapter 1694.6 What stays
-  source 45.2 Vallado §10.1, p. 732; M&C §12.3.7, pp. 462–463
-  source 59.2 Vallado §10.1, p. 732
-  source 80.3 NFBP p. v; NFBP §7.1, p. 63
-  source 118.7 M&C §12.3.6, p. 462
-  source 158.0 M&C §12.3.3, p. 453
-  source 190.1 M&C §12.3.3, p. 453, Eq. (12.86)
-  source 205.5 M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)
-  source 232.1 M&C §12.3.3, p. 453; §12.3.7.1, p. 464
-  source 257.3 M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90)
-  source 299.1 M&C §12.3.7, p. 462
-  source 332.8 NFBP §1.1.2, p. 2
-  source 345.3 M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13)
-  source 361.9 M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.1, p. 1
-  source 379.3 NFBP §1.1.1, p. 1; Vallado §10.1, p. 733
-  source 391.4 M&C §12.3.7.1, p. 464, Eq. (12.121)
-  source 406.8 NFBP §1.1, pp. 2–3, Eqs. (1.8), (1.9), (1.16)
-  source 436.0 M&C Table 12.2, p. 467
-  source 451.2 M&C §12.3.7.1, p. 464, Eq. (12.122)
-  source 469.9 M&C §12.3.7.1, pp. 464–466
-  source 526.3 M&C §12.3.7.1, p. 465, Eq. (12.129)
-  source 561.1 M&C Example 12.4, p. 460; §12.3.7.1, p. 466, Eq. (12.131)
-  source 588.2 M&C §12.3.7.1, p. 466, Eq. (12.131)
-  source 605.6 M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131)
-  source 679.7 NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122)
-  source 715.9 Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13); M&C §12.3.7.1, p. 464, Eq. (12.126)
-  source 770.1 Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13)
-  source 827.0 M&C §12.3.3, pp. 453–454
-  source 939.3 M&C §12.3.7, p. 463; §12.3.7.1, p. 464, Eq. (12.125)
-  source 955.9 M&C §12.3.7.1, p. 464, Eqs. (12.125)–(12.126)
-  source 978.8 M&C §12.3.7.1, p. 464, Eqs. (12.122), (12.125)
-  source 1149.9 NFBP §1.1.3, pp. 3–4
-  source 1179.3 NFBP §1.1.3, p. 3
-  source 1193.5 M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6
-  source 1210.3 NFBP §1.1.5, p. 6; M&C §12.3.7.1, pp. 464–465
-  source 1224.1 NFBP §1.1.5, p. 6
-  source 1265.7 M&C §12.3.7.1, p. 464, Eq. (12.124); NFBP §1.1.5, p. 6, Eq. (1.41)
-  source 1342.2 M&C §12.3.7.4, p. 468; NFBP §7.1, p. 63
-  source 1357.8 NFBP §1.1.5, p. 6; M&C §12.3.3, p. 453
-  source 1372.9 NFBP §7.1, p. 63; M&C §12.3.7.4, p. 469
-  source 1392.9 NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464
-  source 1488.4 M&C §12.3.7.1, p. 464; §12.3.3, p. 453
-  source 1504.7 Vallado §10.6, p. 778, Fig. 10-7
-  source 1518.7 M&C §12.3.7.3, p. 468
-  source 1529.4 M&C §12.3.7.1, p. 464
-  source 1573.4 FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15)
-  source 1604.1 FBS §8.4, p. 8-18
-  source 1649.0 NFBP §3.1, p. 29
+m05.L2 1383.5 28648859 4172c1dd30cf32fca522ab40f6fe2d63cf3e65ab 88cb8050489e2019aab9f83930cac6db8b5fef99
+  chapter 0.0 Introduction
+  chapter 136.8 1 · Recursive least squares
+  chapter 281.5 2 · State-space model
+  chapter 432.5 3 · Prediction
+  chapter 551.2 4 · Innovation and update
+  chapter 699.5 5 · The Kalman gain
+  chapter 868.1 6 · Example: approach to a target
+  chapter 1013.9 7 · Covariance update in software
+  chapter 1157.1 8 · Verification and operation
+  chapter 1311.1 Summary
+  source 0.0 M&C §12.3.7, pp. 462–463
+  source 136.8 M&C §12.3.6, p. 462
+  source 159.9 M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)
+  source 178.6 M&C §12.3.3, p. 453, Eq. (12.86)
+  source 222.6 M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90); §12.3.6, p. 462
+  source 244.4 M&C §12.3.3, p. 453
+  source 265.5 M&C §12.3.3, p. 453, Eqs. (12.86)–(12.90)
+  source 281.5 NFBP §1.1.1, p. 1; §1.1.2, pp. 2–3
+  source 303.3 M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13)
+  source 322.8 NFBP §1.1.1, p. 1; Vallado §10.1, p. 733
+  source 347.8 M&C §12.3.7.1, p. 464, Eq. (12.121)
+  source 370.3 NFBP §1.1, pp. 2–3, Eqs. (1.4), (1.6), (1.8), (1.9), (1.16)
+  source 393.4 NFBP §1.1.3, p. 3; M&C §12.3.7.4, p. 469
+  source 415.6 M&C §12.3.7.1, pp. 464–465, Eqs. (12.121), (12.128)
+  source 432.5 M&C §12.3.7.1, p. 465, Eq. (12.129)
+  source 450.9 M&C §12.3.7.1, p. 466, Eq. (12.131); Example 12.4, p. 460
+  source 536.1 M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131)
+  source 551.2 NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122)
+  source 575.3 Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13)
+  source 596.5 M&C §12.3.7.1, p. 464, Eq. (12.122)
+  source 618.5 M&C §12.3.3, pp. 453–454
+  source 699.5 M&C §12.3.7.1, p. 464, Eqs. (12.123)–(12.125)
+  source 782.2 M&C §12.3.7.1, p. 464; §12.3.3, p. 453
+  source 803.0 NFBP §1.1.3, pp. 3–4; M&C §12.3.8, p. 470
+  source 829.1 NFBP §1.1.3, p. 4; M&C §12.3.7.1, p. 466, Eq. (12.133)
+  source 850.5 M&C §12.3.7.1, p. 464, Eq. (12.125)
+  source 1013.9 M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6
+  source 1053.7 NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464
+  source 1098.7 NFBP §1.1.5, p. 6; §2.2.3.6, p. 22
+  source 1117.5 M&C §12.3.7.4, p. 469; NFBP §7.1, p. 63
+  source 1203.3 Åström and Murray §8.4, p. 8-18; Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15)
+  source 1250.9 NFBP §3.1, p. 29
+  source 1272.7 M&C §12.3.7.4, p. 469; Vallado §10.6.5, p. 799
+  source 1294.6 M&C §12.3.7.1, p. 464; Åström and Murray §8.4, p. 8-18
+  source 1311.1 M&C §12.3.3, p. 453, Eq. (12.86); §12.3.7.1, pp. 464–466
+  source 1330.0 NFBP §1.1.3, pp. 3–4; §1.1.5, p. 6
 
 m05.L3 1986.8 35838987 6c0c7f36ce70e30f4994f4a295d7ef0d28debc7c ddca1224627528b69ea59209b74b1e7a0eb04132
   chapter 0.0 Three times worse, and nobody touched the wind

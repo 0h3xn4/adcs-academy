@@ -1,1651 +1,1135 @@
 WEBVTT
 
-00:00:00.020 --> 00:00:04.300
-You're turning a small satellite, so that its telescope looks at a new star.
+00:00:00.000 --> 00:00:03.340
+This lecture develops the Kalman filter for linear systems.
 
-00:00:05.100 --> 00:00:08.820
-There are eighty degrees to go, and the wheels are already braking.
+00:00:04.030 --> 00:00:06.530
+It estimates quantities that change with time,
 
-00:00:09.540 --> 00:00:11.560
-It turns with four degrees per second.
+00:00:07.110 --> 00:00:10.910
+for example position and velocity or attitude and gyro bias,
 
-00:00:12.340 --> 00:00:14.480
-That's once around in a minute and a half.
+00:00:11.370 --> 00:00:13.750
+from measurements that arrive one after the other.
 
-00:00:15.125 --> 00:00:17.765
-Normally, a gyro tells you how fast you turn.
+00:00:14.420 --> 00:00:18.720
+Many satellites use such a filter for attitude determination or navigation,
 
-00:00:18.355 --> 00:00:20.115
-But yours broke last week.
+00:00:19.220 --> 00:00:22.980
+because the control needs a current estimate and not the evaluation of
 
-00:00:20.840 --> 00:00:24.280
-There's only a simple camera, and it tells you how far it is to the star.
+00:00:22.980 --> 00:00:23.980
+a completed test.
 
-00:00:24.900 --> 00:00:29.040
-You get one number every eight seconds, and each number is wrong by
+00:00:24.600 --> 00:00:28.705
+The previous lecture treated constant unknowns and a complete set of measurements.
 
-00:00:29.020 --> 00:00:29.820
-about one degree.
+00:00:29.215 --> 00:00:30.935
+Two restrictions have to be removed.
 
-00:00:30.650 --> 00:00:33.165
-What you really want to know is your rate.
+00:00:31.375 --> 00:00:34.695
+The processing of all data at once isn't practical on board,
 
-00:00:33.875 --> 00:00:34.795
-Nobody measures it.
+00:00:35.095 --> 00:00:37.375
+so we first make least squares recursive.
 
-00:00:35.260 --> 00:00:37.400
-And you can't wait until you've got all the measurements,
+00:00:37.895 --> 00:00:41.235
+Then we add a model for the motion of the system between the measurements.
 
-00:00:37.680 --> 00:00:40.720
-because then the telescope has already turned past the star.
+00:00:42.150 --> 00:00:43.830
+The result is the Kalman filter.
 
-00:00:41.375 --> 00:00:42.015
-So what do you do?
+00:00:44.500 --> 00:00:48.635
+The example is the approach of a servicing satellite to a target along
 
-00:00:45.200 --> 00:00:48.440
-For this kind of question, there's a method that never waits.
+00:00:48.635 --> 00:00:49.295
+a straight line.
 
-00:00:48.990 --> 00:00:50.323
-It keeps one good guess.
+00:00:49.835 --> 00:00:53.455
+Two hundred metres remain, and the approach velocity is about ten
 
-00:00:50.910 --> 00:00:54.746
-It moves this guess forward with physics, and with each new number,
+00:00:53.395 --> 00:00:54.675
+centimetres per second.
 
-00:00:55.086 --> 00:00:56.126
-it corrects it a little.
+00:00:55.355 --> 00:00:59.435
+A range finder measures the distance every ten seconds with a standard
 
-00:00:56.807 --> 00:00:58.567
-It's called the Kalman filter.
+00:00:59.375 --> 00:01:00.775
+deviation of one metre.
 
-00:00:59.233 --> 00:01:01.913
-Rudolf Kalman published it in nineteen sixty.
+00:01:01.335 --> 00:01:02.775
+The velocity isn't measured.
 
-00:01:02.693 --> 00:01:07.113
-Two years before, Peter Swerling had written down almost the same equations,
+00:01:03.315 --> 00:01:08.035
+The filter has to estimate distance and velocity together with their uncertainties.
 
-00:01:07.153 --> 00:01:08.273
-to find orbits.
+00:01:08.700 --> 00:01:11.055
+We assume the results of the previous lecture,
 
-00:01:09.013 --> 00:01:10.858
-He wrote to a journal and complained.
+00:01:11.635 --> 00:01:15.335
+the covariance of a linear transformation and weighted least squares.
 
-00:01:11.353 --> 00:01:12.369
-But the name stayed.
+00:01:15.980 --> 00:01:17.820
+The matrices of the model are given.
 
-00:01:12.953 --> 00:01:19.653
-The book by Vallado says, it's really a variation on what Gauss and Legendre did.
+00:01:18.475 --> 00:01:22.155
+The calculation of these matrices from the differential equation is the topic
 
-00:01:20.287 --> 00:01:21.667
-And then it flew to the Moon.
+00:01:22.075 --> 00:01:22.955
+of the next lecture.
 
-00:01:22.407 --> 00:01:27.807
-It was in the computers on board of Apollo, in the capsule and in the lander.
+00:01:23.600 --> 00:01:28.940
+The derivation of the optimal gain and of the covariance for an arbitrary gain are
 
-00:01:28.577 --> 00:01:32.097
-Later, it flew on more than a hundred missions of the Space Shuttle.
+00:01:28.960 --> 00:01:30.180
+your tasks on paper.
 
-00:01:32.817 --> 00:01:37.736
-And in all these years, N A S A writes, no failure was ever blamed on this filter.
+00:01:32.307 --> 00:01:33.987
+The lecture has eight sections.
 
-00:01:39.817 --> 00:01:43.037
-By the end of this lecture, you will be able to do three things.
+00:01:34.637 --> 00:01:38.297
+We start with recursive least squares and the model of the system.
 
-00:01:43.617 --> 00:01:48.858
-Say in your own words what happens in the two steps, predict and update.
+00:01:38.897 --> 00:01:42.937
+Then follow the prediction, the correction with a measurement, and the optimal gain.
 
-00:01:49.517 --> 00:01:53.237
-Read the covariance, before and after each step.
+00:01:43.382 --> 00:01:46.422
+Section six shows the complete filter with numbers.
 
-00:01:53.844 --> 00:01:56.578
-And see when a filter starts to believe nonsense.
+00:01:46.882 --> 00:01:51.442
+The last two sections treat the numerical form of the covariance update and the
 
-00:01:58.720 --> 00:02:02.420
-Let's begin with what we have from last time, least squares.
+00:01:51.422 --> 00:01:52.982
+verification of a filter.
 
-00:02:03.120 --> 00:02:05.860
-All the measurements lie on the table, and then you solve.
+00:01:55.083 --> 00:01:58.383
+After this lecture you can derive recursive least squares,
 
-00:02:06.606 --> 00:02:07.520
-That's called a batch.
+00:01:58.783 --> 00:02:01.463
+state the model and the assumptions of the Kalman filter,
 
-00:02:08.266 --> 00:02:10.720
-It works very well, as long as you have time.
+00:02:01.823 --> 00:02:04.703
+explain prediction and update with their covariances,
 
-00:02:11.353 --> 00:02:14.613
-Now think of a satellite with one measurement per second.
+00:02:05.003 --> 00:02:06.843
+and interpret the results of a filter.
 
-00:02:15.173 --> 00:02:18.173
-After an hour, you have three thousand six hundred rows.
+00:02:07.393 --> 00:02:12.353
+You can also select a robust covariance update and verify an implementation against
 
-00:02:18.793 --> 00:02:21.273
-After a day, more than eighty six thousand.
+00:02:12.353 --> 00:02:14.713
+a batch solution and with the innovations.
 
-00:02:22.191 --> 00:02:26.571
-And with each new second, you'd have to do it all again, for one more row.
+00:02:16.940 --> 00:02:19.720
+A batch estimator processes all measurements together.
 
-00:02:27.537 --> 00:02:30.757
-Your answer from one second ago was already good.
+00:02:20.225 --> 00:02:24.965
+With one measurement per second, the matrix H has more than eighty-six thousand rows
 
-00:02:31.425 --> 00:02:32.437
-Why throw it away?
+00:02:24.965 --> 00:02:25.645
+after one day.
 
-00:02:33.355 --> 00:02:34.909
-Is there a way to use it again?
+00:02:26.285 --> 00:02:29.805
+The memory and the calculation time increase with every measurement,
 
-00:02:38.000 --> 00:02:40.820
-Here's the trick, and it's a very simple one.
+00:02:30.085 --> 00:02:32.965
+and a new result requires the complete solution again.
 
-00:02:41.610 --> 00:02:44.217
-You treat the old estimate as if it were a measurement.
+00:02:33.455 --> 00:02:37.775
+An on-board computer needs an algorithm with constant memory and constant
 
-00:02:44.977 --> 00:02:47.257
-It has a value, x hat.
+00:02:37.735 --> 00:02:39.395
+calculation time per step.
 
-00:02:48.007 --> 00:02:49.707
-And it has an uncertainty, P.
+00:02:39.933 --> 00:02:41.533
+The solution uses a simple idea.
 
-00:02:50.494 --> 00:02:52.077
-That's all that a measurement needs.
+00:02:42.263 --> 00:02:46.283
+The previous estimate with its covariance is treated like a measurement of the
 
-00:02:52.753 --> 00:02:54.873
-You know the picture with the boat.
+00:02:46.263 --> 00:02:47.603
+complete vector x.
 
-00:02:55.623 --> 00:02:58.063
-Here's the old estimate, an ellipse.
+00:02:48.293 --> 00:02:52.073
+Together with the new measurement it forms a small least squares problem.
 
-00:02:59.009 --> 00:03:02.229
-And now a radar gives you a new strip.
+00:02:52.673 --> 00:02:55.673
+The previous estimate contains all information of the old data,
 
-00:03:02.671 --> 00:03:07.490
-The strip and the ellipse overlap, and in the overlap, there's the new estimate.
+00:02:55.693 --> 00:02:57.953
+so the old data themselves aren't needed any more.
 
-00:03:08.129 --> 00:03:09.509
-Smaller than both.
+00:02:58.633 --> 00:03:01.493
+We apply the normal equations to these two measurements.
 
-00:03:10.153 --> 00:03:13.293
-In the last lecture, we said that information can be added.
+00:03:02.138 --> 00:03:05.678
+The first has the measurement matrix identity and the covariance P minus.
 
-00:03:13.864 --> 00:03:15.793
-Information was the inverse of P.
+00:03:06.348 --> 00:03:09.088
+The second has the matrix H and the covariance R.
 
-00:03:16.424 --> 00:03:21.026
-So the new information is the old information, plus what the new measurement brings.
+00:03:09.808 --> 00:03:11.068
+Both terms are added.
 
-00:03:21.834 --> 00:03:24.694
-And that's H transpose, times R inverse, times H.
+00:03:11.638 --> 00:03:17.118
+The new information matrix is the old one plus H transposed times R inverse times H.
 
-00:03:25.487 --> 00:03:27.527
-The estimate follows the same idea.
+00:03:17.778 --> 00:03:21.318
+The superscripts minus and plus mean before and after the measurement.
 
-00:03:28.467 --> 00:03:32.027
-Each side is weighted with its own information, and then you add them.
+00:03:21.933 --> 00:03:24.043
+The right-hand side is formed in the same way.
 
-00:03:32.747 --> 00:03:35.847
-So a sharp old estimate has a loud voice.
+00:03:24.703 --> 00:03:29.323
+The information matrix times the estimate is the weighted sum of the old estimate
 
-00:03:36.719 --> 00:03:38.399
-A vague one has a quiet voice.
+00:03:29.503 --> 00:03:30.543
+and the new measurement.
 
-00:03:39.257 --> 00:03:41.097
-Now be sceptical for a moment.
+00:03:31.123 --> 00:03:34.383
+Each contribution has the weight of its own inverse covariance.
 
-00:03:41.817 --> 00:03:46.837
-We threw away all the old measurements, and we kept only x hat and P.
+00:03:35.053 --> 00:03:37.753
+This is the information form of recursive least squares.
 
-00:03:47.815 --> 00:03:49.056
-Didn't we lose something?
+00:03:38.403 --> 00:03:41.963
+It requires the inverse of a matrix with the size of the state.
 
-00:03:52.153 --> 00:03:52.973
-Nothing at all.
+00:03:42.600 --> 00:03:47.485
+The matrix inversion lemma transforms the equations into the covariance form.
 
-00:03:53.633 --> 00:03:57.506
-For a linear problem, you get the same answer as with all the rows at once.
+00:03:47.985 --> 00:03:52.505
+In this form, the matrix to be inverted has only the size of the measurement.
 
-00:03:58.195 --> 00:03:59.355
-Not almost the same.
+00:03:53.205 --> 00:03:56.965
+A filter with fifteen states and a single distance measurement needs
 
-00:03:59.893 --> 00:04:00.421
-The same.
+00:03:57.005 --> 00:03:57.985
+only a division.
 
-00:04:00.982 --> 00:04:03.842
-All that the old rows had to say is in these two things.
+00:03:58.620 --> 00:04:03.640
+This is the reason why the covariance form is the usual one in on-board software.
 
-00:04:04.492 --> 00:04:06.672
-And see what this does to your memory.
+00:04:04.400 --> 00:04:08.315
+Both forms are only rearrangements of the batch solution.
 
-00:04:07.459 --> 00:04:12.459
-For a state of six numbers, you keep six numbers, and a matrix of six by six.
+00:04:08.830 --> 00:04:11.810
+No information is lost and no approximation is made.
 
-00:04:13.073 --> 00:04:16.613
-After one minute, after one year, it's always the same size.
+00:04:12.290 --> 00:04:16.710
+After the last measurement, the recursive result is identical to the batch result
 
-00:04:17.287 --> 00:04:20.087
-There's a second way to write it, and it saves work.
+00:04:16.650 --> 00:04:19.850
+from all data, except for rounding errors.
 
-00:04:20.747 --> 00:04:24.312
-Here you'd have to invert a matrix as large as the state.
+00:04:20.570 --> 00:04:24.670
+We will use this property at the end of the lecture as a test for the software.
 
-00:04:25.030 --> 00:04:29.010
-A little piece of algebra, the matrix inversion lemma, turns it around.
+00:04:25.937 --> 00:04:29.437
+Recursive least squares treats the previous estimate as a measurement.
 
-00:04:29.944 --> 00:04:33.184
-Then you only invert a matrix as large as the measurement.
+00:04:30.047 --> 00:04:33.747
+The information of the new measurement is added to the existing information.
 
-00:04:33.787 --> 00:04:38.167
-If your radar gives you one number, that's a matrix of one by one.
+00:04:34.347 --> 00:04:38.707
+The covariance form needs only the inverse of a matrix with the size
 
-00:04:38.748 --> 00:04:40.328
-So you just divide by a number.
+00:04:38.667 --> 00:04:39.407
+of the measurement.
 
-00:04:41.134 --> 00:04:44.989
-For a small computer on board of a satellite, that's good news.
+00:04:41.500 --> 00:04:45.560
+The state vector contains all quantities that are necessary to predict the
 
-00:04:46.108 --> 00:04:47.208
-So keep this in mind.
+00:04:45.520 --> 00:04:46.720
+future of the system.
 
-00:04:47.778 --> 00:04:51.168
-The past fits into two things, x hat and P.
+00:04:47.280 --> 00:04:50.060
+For the approach these are the distance and the velocity.
 
-00:04:51.848 --> 00:04:54.248
-And a new measurement is simply added on top.
+00:04:50.640 --> 00:04:54.400
+The distance alone isn't sufficient, because the next distance depends
 
-00:04:54.865 --> 00:04:56.948
-This is called recursive least squares.
+00:04:54.400 --> 00:04:55.220
+on the velocity.
 
-00:04:59.067 --> 00:05:00.367
-But something is missing.
+00:04:55.780 --> 00:05:00.460
+If the state is complete, the past contains no further information about the future.
 
-00:05:00.937 --> 00:05:03.437
-So far, we had a boat that lies still.
+00:05:01.040 --> 00:05:02.520
+This is the Markov property.
 
-00:05:03.992 --> 00:05:05.832
-Real ships and satellites don't.
+00:05:03.267 --> 00:05:08.007
+The change from one time step to the next is described by the transition matrix F.
 
-00:05:06.302 --> 00:05:10.202
-Between two measurements, the thing you're looking for has moved.
+00:05:08.732 --> 00:05:12.512
+The new state is F times the old state plus the process noise w.
 
-00:05:10.787 --> 00:05:13.427
-So first, we have to say what we want to know.
+00:05:13.162 --> 00:05:17.082
+In our example the new distance is the old distance plus ten seconds
 
-00:05:14.289 --> 00:05:17.287
-For a boat on a straight river, that's two numbers.
+00:05:17.062 --> 00:05:17.982
+times the velocity.
 
-00:05:17.879 --> 00:05:20.279
-Where is it, and how fast is it?
+00:05:18.687 --> 00:05:22.187
+The velocity remains constant, except for the process noise.
 
-00:05:21.045 --> 00:05:24.638
-We put them into one column, and call it the state, x.
+00:05:22.833 --> 00:05:26.363
+The process noise represents everything that the model doesn't contain.
 
-00:05:25.483 --> 00:05:26.983
-Why do we take the speed with us?
+00:05:26.968 --> 00:05:29.768
+For a satellite these are the errors of the thrusters,
 
-00:05:27.863 --> 00:05:29.619
-The radar only gives us the place.
+00:05:29.768 --> 00:05:34.028
+the variations of the atmospheric density and the simplified gravity model.
 
-00:05:32.880 --> 00:05:37.160
-Because without the speed, you can't say where the boat will be in one second.
+00:05:34.683 --> 00:05:36.603
+Its covariance is the matrix Q.
 
-00:05:37.660 --> 00:05:41.666
-The state is everything that you need to know now, to say what comes next.
+00:05:37.393 --> 00:05:43.373
+In the example, unknown forces change the velocity in every step by a random value
 
-00:05:42.348 --> 00:05:44.547
-It's not a list of what you can measure.
+00:05:43.853 --> 00:05:47.213
+with a standard deviation of five millimetres per second.
 
-00:05:45.307 --> 00:05:46.567
-Now one second goes by.
+00:05:47.800 --> 00:05:50.100
+The measurement model is known from the previous lecture.
 
-00:05:47.197 --> 00:05:50.580
-The new place is the old place, plus the speed times one second.
+00:05:50.815 --> 00:05:55.255
+The measurement z is H times the state plus the measurement noise v
 
-00:05:51.177 --> 00:05:53.116
-And the new speed is the old speed.
+00:05:55.815 --> 00:05:57.175
+with the covariance R.
 
-00:05:53.587 --> 00:05:55.318
-You can write this as a matrix.
+00:05:58.070 --> 00:06:00.130
+H selects the measured quantity.
 
-00:05:55.857 --> 00:05:59.757
-It takes the state now, and gives you the state one step later.
+00:06:00.790 --> 00:06:05.090
+For the range finder it is a row with a one for the distance and a zero
 
-00:06:00.317 --> 00:06:01.251
-We call it F.
+00:06:05.130 --> 00:06:05.970
+for the velocity.
 
-00:06:01.907 --> 00:06:02.807
-Is that really true?
+00:06:06.565 --> 00:06:09.665
+The filter obtains no direct information about the velocity.
 
-00:06:03.987 --> 00:06:06.011
-There's wind, and there's a current.
+00:06:10.300 --> 00:06:13.180
+The derivation makes four assumptions about the noise.
 
-00:06:06.707 --> 00:06:09.334
-The boat never does exactly what F says.
+00:06:13.840 --> 00:06:17.020
+Process noise and measurement noise have a mean of zero.
 
-00:06:09.887 --> 00:06:12.657
-So we add a small random push in each step.
+00:06:17.710 --> 00:06:21.510
+They are white, which means that values at different times aren't correlated.
 
-00:06:13.377 --> 00:06:16.217
-This is w, the process noise.
+00:06:22.080 --> 00:06:26.900
+They aren't correlated with each other, and they aren't correlated with the error of
 
-00:06:16.923 --> 00:06:18.503
-Its covariance is called Q.
+00:06:26.840 --> 00:06:27.920
+the initial state.
 
-00:06:19.327 --> 00:06:21.427
-Q is a very honest thing.
+00:06:28.480 --> 00:06:32.740
+For the interpretation with probabilities, normal distributions are added.
 
-00:06:22.437 --> 00:06:27.117
-It says, my model isn't perfect, and that's about how wrong it is in each step.
+00:06:33.430 --> 00:06:35.870
+Real sensors violate these assumptions.
 
-00:06:27.182 --> 00:06:30.752
-For a satellite, it could be the air that's a bit thicker today than you thought.
+00:06:36.655 --> 00:06:40.175
+A star tracker has errors that change slowly over the field of view,
 
-00:06:31.387 --> 00:06:32.847
-The measurement, you know already.
+00:06:40.835 --> 00:06:43.995
+and a magnetometer has errors with the orbital period.
 
-00:06:33.337 --> 00:06:35.293
-It's H times the state, plus noise v.
+00:06:44.660 --> 00:06:46.120
+Such errors aren't white.
 
-00:06:36.017 --> 00:06:36.906
-We call it z now.
+00:06:46.750 --> 00:06:50.750
+They must be included as additional states or considered in the tuning.
 
-00:06:37.842 --> 00:06:40.282
-And the covariance of v is R.
+00:06:51.350 --> 00:06:54.890
+The assumptions are therefore a checklist for the data of every sensor.
 
-00:06:41.157 --> 00:06:43.500
-Our radar sees the place and not the speed.
+00:06:56.050 --> 00:06:59.140
+The linear model consists of the transition matrix F,
 
-00:06:44.021 --> 00:06:46.101
-So H is just one, and zero.
+00:06:59.540 --> 00:07:03.980
+the process noise covariance Q, the measurement matrix H and the
 
-00:06:46.772 --> 00:06:49.148
-And there are rules for the noise.
+00:07:03.960 --> 00:07:05.520
+measurement noise covariance R.
 
-00:06:49.872 --> 00:06:50.845
-Its mean is zero.
+00:07:06.300 --> 00:07:10.380
+The noises are assumed to be zero-mean, white and not correlated.
 
-00:06:51.812 --> 00:06:57.012
-It's white, and that means, the noise now doesn't remember the noise from before.
+00:07:12.467 --> 00:07:16.747
+The filter works in a cycle with two steps, prediction and update.
 
-00:06:57.994 --> 00:06:59.974
-And the wind knows nothing about the radar.
+00:07:17.332 --> 00:07:21.232
+The prediction transfers the estimate from the previous time to the time of
 
-00:07:00.633 --> 00:07:02.573
-So w and v are independent.
+00:07:21.172 --> 00:07:22.192
+the next measurement.
 
-00:07:03.363 --> 00:07:05.603
-So let's sort these four letters once more.
+00:07:22.792 --> 00:07:26.072
+The best prediction of the state is F times the previous estimate.
 
-00:07:06.483 --> 00:07:08.443
-F, Q, H and R.
+00:07:26.657 --> 00:07:30.177
+The process noise doesn't appear, because its mean value is zero.
 
-00:07:09.287 --> 00:07:12.867
-Which two describe the world, and which two describe your sensor?
+00:07:30.867 --> 00:07:34.047
+The covariance follows from the rule for linear transformations.
 
-00:07:16.020 --> 00:07:17.680
-F and Q are the world.
+00:07:34.652 --> 00:07:38.052
+The error of the previous estimate is multiplied by F,
 
-00:07:18.180 --> 00:07:20.403
-How it moves, and how much it shakes.
+00:07:38.492 --> 00:07:41.472
+so its covariance becomes F P F transposed.
 
-00:07:21.026 --> 00:07:22.542
-H and R are the sensor.
+00:07:42.027 --> 00:07:47.387
+The process noise is independent of this error, and its covariance Q is added.
 
-00:07:23.166 --> 00:07:24.655
-What it sees, and how well.
+00:07:47.992 --> 00:07:51.412
+This equation describes how the uncertainty increases while no
 
-00:07:25.377 --> 00:07:30.456
-If somebody shows you a filter, these are the first four things you should ask for.
+00:07:51.452 --> 00:07:52.652
+measurement is available.
 
-00:07:31.200 --> 00:07:33.080
-One small thing before we start.
+00:07:53.300 --> 00:07:54.180
+We use numbers.
 
-00:07:33.890 --> 00:07:36.310
-There will be two estimates for the same moment.
+00:07:54.720 --> 00:07:59.220
+The initial estimate is two hundred metres with a standard deviation of five metres,
 
-00:07:36.990 --> 00:07:40.183
-One just before the new measurement, and it gets a little minus.
+00:07:59.520 --> 00:08:03.680
+and minus zero point one metres per second with five centimetres per second.
 
-00:07:40.800 --> 00:07:43.293
-And one just after it, and it gets a plus.
+00:08:04.370 --> 00:08:08.650
+After ten seconds, the predicted distance is one hundred and ninety-nine metres.
 
-00:07:44.170 --> 00:07:46.570
-This isn't mathematics, it's only a name tag.
+00:08:09.315 --> 00:08:13.215
+The variance of the distance increases from twenty-five to twenty-five point two
 
-00:07:47.180 --> 00:07:49.208
-But if you mix them up, nothing works.
+00:08:13.175 --> 00:08:14.195
+five square metres.
 
-00:07:50.090 --> 00:07:53.610
-From now on, the whole filter is a rhythm with two beats.
+00:08:14.887 --> 00:08:18.067
+More important is the new element outside the diagonal.
 
-00:07:54.180 --> 00:07:55.499
-Predict, update.
+00:08:18.592 --> 00:08:21.232
+If the true velocity is higher than the estimate,
 
-00:07:56.020 --> 00:07:57.280
-Predict, update.
+00:08:21.532 --> 00:08:24.832
+then the true distance is higher as well after ten seconds.
 
-00:07:57.800 --> 00:07:59.482
-In the first beat, you think.
+00:08:25.307 --> 00:08:27.167
+The two errors are now correlated.
 
-00:08:00.000 --> 00:08:01.298
-In the second, you look.
+00:08:27.557 --> 00:08:32.277
+The prediction has created a relation between a measured and an unmeasured quantity.
 
-00:08:03.463 --> 00:08:05.043
-Let's do it with real numbers.
+00:08:32.797 --> 00:08:35.357
+In the next section, the update makes use of it.
 
-00:08:06.213 --> 00:08:08.772
-Right now, we believe that the boat is at zero,
+00:08:35.900 --> 00:08:40.455
+The figure shows the predicted uncertainty of a filter that has worked for ten
 
-00:08:09.432 --> 00:08:11.352
-and that it does two metres per second.
+00:08:40.415 --> 00:08:42.555
+minutes and then loses the range finder.
 
-00:08:12.053 --> 00:08:17.173
-Our sigma is two metres for the place, and one metre per second for the speed.
+00:08:43.210 --> 00:08:46.650
+The standard deviation is six tenths of a metre after ten seconds,
 
-00:08:17.807 --> 00:08:20.367
-So P has a four and a one on its diagonal.
+00:08:46.930 --> 00:08:50.650
+six metres after five minutes and fifteen metres after ten minutes.
 
-00:08:21.057 --> 00:08:26.077
-And the zeros in the corners say, the two errors have nothing to do with each other.
+00:08:51.315 --> 00:08:55.455
+From this curve we read how long the approach may continue without measurements.
 
-00:08:26.878 --> 00:08:28.278
-Let's draw this cloud.
+00:08:56.555 --> 00:09:02.175
+The prediction multiplies the estimate by F and transforms the covariance with F P F
 
-00:08:29.197 --> 00:08:30.904
-Place to the right, speed upwards.
+00:09:02.155 --> 00:09:03.375
+transposed plus Q.
 
-00:08:31.802 --> 00:08:33.942
-Now we close our eyes for one second.
+00:09:04.150 --> 00:09:06.450
+The uncertainty of the distance increases,
 
-00:08:34.562 --> 00:08:35.621
-Where's the boat?
+00:09:06.790 --> 00:09:09.170
+and distance and velocity become correlated.
 
-00:08:36.662 --> 00:08:38.513
-That's easy, it's at two metres.
+00:09:11.273 --> 00:09:12.513
+Now a measurement arrives.
 
-00:08:39.372 --> 00:08:40.769
-But what happens to the cloud?
+00:09:13.023 --> 00:09:17.783
+The filter calculates which value it expects, H times the predicted state.
 
-00:08:41.592 --> 00:08:43.155
-Try to see it before I show it to you.
+00:09:18.423 --> 00:09:22.023
+The difference between the actual and the expected measurement is
 
-00:08:46.347 --> 00:08:47.307
-Look at the points.
+00:09:22.003 --> 00:09:23.383
+called the innovation.
 
-00:08:48.213 --> 00:08:50.933
-A point at the top is a boat that's faster than we think.
+00:09:24.083 --> 00:09:26.343
+It contains the only new information.
 
-00:08:51.491 --> 00:08:53.413
-So in one second, it goes further.
+00:09:27.048 --> 00:09:31.508
+In the example, one hundred and ninety-nine metres are expected and two hundred and
 
-00:08:54.313 --> 00:08:57.834
-A point at the bottom is slower, and it stays behind.
+00:09:31.468 --> 00:09:34.688
+one are measured, so the innovation is two metres.
 
-00:08:58.596 --> 00:09:01.613
-The top moves to the right, and the bottom moves to the left.
+00:09:35.338 --> 00:09:37.438
+Is two metres a large value?
 
-00:09:02.267 --> 00:09:04.067
-And the cloud leans over.
+00:09:38.533 --> 00:09:41.293
+The covariance of the innovation gives the answer.
 
-00:09:04.777 --> 00:09:07.897
-Before, the two errors were independent.
+00:09:41.963 --> 00:09:44.323
+It is H P H transposed plus R,
 
-00:09:08.582 --> 00:09:09.802
-Now they hold hands.
+00:09:44.903 --> 00:09:48.803
+the uncertainty of the prediction plus the uncertainty of the sensor.
 
-00:09:10.777 --> 00:09:16.157
-If the boat is further than we think, then it's probably also faster than we think.
+00:09:49.463 --> 00:09:52.703
+In the example, the standard deviation is five point one metres.
 
-00:09:16.708 --> 00:09:18.388
-Nobody has measured anything.
+00:09:53.203 --> 00:09:55.763
+The innovation is well within the expected range.
 
-00:09:19.045 --> 00:09:20.448
-Time alone did that.
+00:09:56.607 --> 00:09:59.847
+The update adds a part of the innovation to the prediction.
 
-00:09:21.133 --> 00:09:23.133
-You already know the mathematics.
+00:10:00.607 --> 00:10:03.187
+This part is determined by the gain matrix K.
 
-00:09:23.863 --> 00:09:25.960
-In the last lecture, it was one line.
+00:10:04.032 --> 00:10:07.712
+It has one row for every state and one column for every measurement.
 
-00:09:26.662 --> 00:09:32.862
-If you send a cloud through a matrix A, the new covariance is A, P, A transpose.
+00:10:08.322 --> 00:10:10.542
+So a single measurement corrects all states.
 
-00:09:33.284 --> 00:09:35.162
-And now our A is called F.
+00:10:11.257 --> 00:10:13.757
+The unmeasured velocity is corrected as well,
 
-00:09:35.967 --> 00:09:36.987
-Here's what comes out.
+00:10:14.017 --> 00:10:17.897
+provided that its error is correlated with the error of the distance.
 
-00:09:37.525 --> 00:09:40.247
-The variance of the place grows from four to five.
+00:10:18.530 --> 00:10:22.090
+The size of the gain depends on the ratio of the uncertainties.
 
-00:09:40.935 --> 00:09:43.235
-The one for the speed stays at one.
+00:10:22.730 --> 00:10:25.510
+If the prediction is much less accurate than the sensor,
 
-00:09:43.957 --> 00:09:45.757
-And in the corners, there's a one now.
+00:10:25.950 --> 00:10:27.630
+the filter follows the measurement.
 
-00:09:46.665 --> 00:09:47.517
-That's the leaning.
+00:10:28.135 --> 00:10:30.195
+If the prediction is much more accurate,
 
-00:09:48.233 --> 00:09:49.233
-And then the wind.
+00:10:30.455 --> 00:10:33.075
+the measurement changes the estimate only slightly.
 
-00:09:49.763 --> 00:09:52.649
-It pushes each point a little, in some direction.
+00:10:33.595 --> 00:10:38.055
+In a system with several states, this weighting is different for every
 
-00:09:53.393 --> 00:09:56.173
-So the cloud gets a bit wider everywhere.
+00:10:38.035 --> 00:10:39.355
+state and every direction.
 
-00:09:56.993 --> 00:09:57.803
-That's plus Q.
+00:10:39.933 --> 00:10:44.953
+In the first update, the prediction has an uncertainty of five metres and the sensor
 
-00:09:58.546 --> 00:10:01.883
-Here, I take a quarter for the place, and a quarter for the speed.
+00:10:45.073 --> 00:10:46.153
+one of one metre.
 
-00:10:02.465 --> 00:10:05.003
-So we get five and a quarter, and one and a quarter.
+00:10:46.843 --> 00:10:50.923
+The new distance is two hundred point nine metres, close to the measurement.
 
-00:10:06.083 --> 00:10:08.563
-That's the whole first beat, two lines.
+00:10:51.488 --> 00:10:56.348
+The standard deviation decreases from five metres to zero point nine eight metres.
 
-00:10:09.273 --> 00:10:10.510
-The estimate goes through F.
+00:10:56.988 --> 00:10:59.248
+This is slightly better than the sensor alone,
 
-00:10:11.163 --> 00:10:15.023
-And the covariance goes through F from both sides, and then you add Q.
+00:10:59.628 --> 00:11:02.228
+because the prediction also contributes information.
 
-00:10:16.443 --> 00:10:18.183
-What would happen if we never looked?
+00:11:02.800 --> 00:11:05.940
+The velocity changes by only two millimetres per second,
 
-00:10:19.123 --> 00:10:21.543
-If we predict again, and again, and again?
+00:11:06.320 --> 00:11:09.660
+and its standard deviation remains at five centimetres per second.
 
-00:10:24.667 --> 00:10:26.627
-The cloud gets longer and longer.
+00:11:10.140 --> 00:11:12.600
+The correlation after one step is still small.
 
-00:10:27.497 --> 00:10:31.417
-After one second, sigma for the place is two point three metres.
+00:11:13.235 --> 00:11:17.035
+Several distances are necessary before the filter can determine the velocity.
 
-00:10:32.147 --> 00:10:33.884
-After ten, it's thirteen.
+00:11:17.705 --> 00:11:22.005
+The covariance contains this fact, and no separate logic for the start is required.
 
-00:10:34.498 --> 00:10:37.098
-After a minute, it's almost a hundred and fifty.
+00:11:23.037 --> 00:11:25.957
+The innovation is the measurement minus its prediction.
 
-00:10:37.873 --> 00:10:41.838
-Your estimate still gives you a number, and it looks just as nice as before.
+00:11:26.677 --> 00:11:30.257
+Its covariance is H P H transposed plus R.
 
-00:10:42.638 --> 00:10:44.938
-Only P tells you that it's worth nothing.
+00:11:31.057 --> 00:11:35.897
+The update adds K times the innovation, and the correlations in P also correct
 
-00:10:45.777 --> 00:10:47.897
-So prediction makes you less certain.
+00:11:35.817 --> 00:11:37.397
+states that aren't measured.
 
-00:10:48.577 --> 00:10:49.794
-That isn't a mistake.
+00:11:39.500 --> 00:11:42.710
+The update works with any gain, but not with the same accuracy.
 
-00:10:50.357 --> 00:10:53.076
-That's what time does, if you don't look.
+00:11:43.330 --> 00:11:45.710
+We need a criterion for the best gain.
 
-00:10:55.260 --> 00:10:56.800
-Now you open your eyes.
+00:11:46.340 --> 00:11:51.100
+Kalman's criterion is the smallest mean squared error of the updated estimate.
 
-00:10:57.380 --> 00:11:01.426
-The radar has a new number, and it says four metres.
+00:11:51.625 --> 00:11:55.745
+The mean squared errors of the states are the diagonal elements of the covariance
 
-00:11:02.541 --> 00:11:04.221
-But you had expected something.
+00:11:55.885 --> 00:11:58.725
+after the update, and their sum is the trace.
 
-00:11:04.462 --> 00:11:05.141
-What exactly?
+00:11:59.433 --> 00:12:01.318
+The derivation has three steps.
 
-00:11:05.800 --> 00:11:07.520
-You thought that the boat is at two.
+00:12:02.063 --> 00:12:06.803
+First, the error after the update is written with the error before the update and
 
-00:11:08.320 --> 00:11:11.080
-So a perfect radar would have shown you two.
+00:12:06.723 --> 00:12:07.603
+the measurement noise.
 
-00:11:11.930 --> 00:11:15.250
-In general, that's H, times the predicted state.
+00:12:08.278 --> 00:12:12.478
+Second, the covariance of this expression is calculated for an arbitrary gain.
 
-00:11:16.000 --> 00:11:19.040
-It's your guess for the measurement, before you see it.
+00:12:13.118 --> 00:12:16.198
+Third, the trace is minimised with respect to the gain.
 
-00:11:19.667 --> 00:11:24.207
-And the difference between what you see and what you expected is the most important
+00:12:16.918 --> 00:12:20.098
+In the lesson you do this for one state on paper.
 
-00:11:24.167 --> 00:11:25.647
-number in the whole filter.
+00:12:20.700 --> 00:12:23.160
+The figure shows the principle for a single state,
 
-00:11:26.271 --> 00:11:29.631
-It's called the innovation, and we write it with the Greek letter nu.
+00:12:23.500 --> 00:12:25.420
+with the values at the end of the approach.
 
-00:11:30.357 --> 00:11:31.809
-I like to call it the surprise.
+00:12:26.120 --> 00:12:31.100
+The horizontal axis is the gain, the vertical axis the variance after the update.
 
-00:11:32.397 --> 00:11:33.539
-Here, it's two metres.
+00:12:31.670 --> 00:12:35.830
+With a gain of zero, the measurement is ignored and the variance is that
 
-00:11:34.390 --> 00:11:35.650
-Is two metres a lot?
+00:12:35.810 --> 00:12:36.590
+of the prediction.
 
-00:11:36.451 --> 00:11:37.431
-Should you be worried?
+00:12:37.180 --> 00:12:40.700
+With a gain of one, the prediction is ignored and the variance is that
 
-00:11:40.560 --> 00:11:43.240
-You can't say, not without a sigma.
-
-00:11:43.930 --> 00:11:46.279
-There are two reasons why a surprise is never zero.
-
-00:11:46.980 --> 00:11:49.230
-Your prediction was a bit wrong.
-
-00:11:49.924 --> 00:11:51.564
-And the radar is a bit wrong too.
-
-00:11:52.090 --> 00:11:55.333
-These two have nothing to do with each other, so their variances add up.
-
-00:11:55.907 --> 00:11:57.447
-We call this sum S.
-
-00:11:58.139 --> 00:12:02.747
-First, take the covariance of the prediction, and look at it with the eyes
-
-00:12:02.747 --> 00:12:03.467
+00:12:40.660 --> 00:12:41.400
 of the sensor.
 
-00:12:04.039 --> 00:12:06.021
-That's H, P, H transpose.
+00:12:42.067 --> 00:12:46.127
+Between these values, the curve is a parabola with exactly one minimum.
 
-00:12:06.962 --> 00:12:09.802
-And then add R, the noise of the sensor.
+00:12:46.592 --> 00:12:48.192
+Near the minimum it is flat.
 
-00:12:10.520 --> 00:12:13.640
-In our case, the prediction brings five and a quarter.
+00:12:48.937 --> 00:12:51.697
+A small error of the gain therefore costs little accuracy.
 
-00:12:14.230 --> 00:12:17.484
-The radar has a sigma of one metre, so it brings one.
+00:12:52.352 --> 00:12:56.352
+This is the reason why filters with stored or simplified gains can work well.
 
-00:12:18.322 --> 00:12:20.044
-Together, that's six and a quarter.
+00:12:56.832 --> 00:13:00.592
+The calculation of the covariance, however, must match the gain that
 
-00:12:20.822 --> 00:12:23.482
-And the square root is two and a half metres.
+00:13:00.492 --> 00:13:01.592
+is actually used.
 
-00:12:24.287 --> 00:12:28.047
-So the filter had expected a surprise of about two and a half metres.
+00:13:02.200 --> 00:13:06.400
+The result of the minimisation is identical to the gain of recursive least squares.
 
-00:12:28.786 --> 00:12:30.526
-And it got two.
+00:13:07.065 --> 00:13:09.725
+Two different derivations lead to the same equations.
 
-00:12:31.393 --> 00:12:33.453
-All is well, that's an ordinary day.
+00:13:10.265 --> 00:13:13.825
+The first one uses weights, the second one the mean squared error.
 
-00:12:34.287 --> 00:12:38.127
-If the radar had said, forty metres, that would be different.
+00:13:14.365 --> 00:13:17.805
+For normally distributed noise, no other estimator is better.
 
-00:12:38.925 --> 00:12:39.867
-Fifteen sigmas.
+00:13:18.340 --> 00:13:22.380
+For other distributions, the Kalman filter is still the best linear estimator.
 
-00:12:40.508 --> 00:12:45.788
-Then something is broken, the radar, or the model, or your own program.
+00:13:23.035 --> 00:13:26.835
+Neither the covariance nor the gain depends on the measured values.
 
-00:12:46.377 --> 00:12:49.417
-And you should know this before you put this number into your filter.
+00:13:27.535 --> 00:13:30.475
+The complete sequence can be calculated before the flight.
 
-00:12:50.577 --> 00:12:53.377
-So a good filter doesn't only know its estimate.
+00:13:31.055 --> 00:13:34.055
+This is called linear covariance analysis.
 
-00:12:54.017 --> 00:12:56.437
-It also knows how much it may be surprised.
+00:13:34.755 --> 00:13:39.395
+It answers design questions, for example which sensor is required,
 
-00:12:56.869 --> 00:13:00.161
-Keep an eye on S, we come back to it at the end.
+00:13:39.875 --> 00:13:44.655
+how often it must measure, and how accurate the velocity is at a certain time.
 
-00:13:02.297 --> 00:13:02.937
-You thought two.
+00:13:45.355 --> 00:13:48.495
+No measured data and no simulation of the noise are necessary.
 
-00:13:03.757 --> 00:13:05.850
-The radar says four.
+00:13:49.120 --> 00:13:53.160
+If F, H, Q and R are constant and the system is observable,
 
-00:13:06.737 --> 00:13:07.983
-Somebody has to decide now.
+00:13:53.860 --> 00:13:56.140
+the covariance converges to a constant value.
 
-00:13:08.758 --> 00:13:10.258
-So where's the boat?
+00:13:56.855 --> 00:13:58.395
+Then the gain is constant too.
 
-00:13:10.920 --> 00:13:13.100
-You could be stubborn, and stay at two.
+00:13:59.135 --> 00:14:03.955
+The steady-state value is the solution of the discrete algebraic Riccati equation.
 
-00:13:13.980 --> 00:13:15.760
-Then you don't need a radar.
-
-00:13:16.670 --> 00:13:19.075
-Or you could believe everything, and jump to four.
-
-00:13:19.788 --> 00:13:21.028
-Then you don't need a model.
-
-00:13:21.620 --> 00:13:23.215
-The truth is somewhere in between.
-
-00:13:23.853 --> 00:13:27.353
-So we take the prediction, and add a part of the surprise.
-
-00:13:28.073 --> 00:13:31.164
-How large this part is, that's the job of the gain, K.
-
-00:13:32.113 --> 00:13:34.052
-This one line is the heart of the filter.
-
-00:13:34.917 --> 00:13:36.557
-What should K depend on?
-
-00:13:37.392 --> 00:13:40.212
-Think about two people who tell you two different things.
-
-00:13:40.927 --> 00:13:44.007
-When do you listen to the first one, and when to the second?
-
-00:13:47.020 --> 00:13:48.880
-You listen to the one who knows better.
-
-00:13:49.630 --> 00:13:52.810
-If your prediction is vague, and the cloud is large,
-
-00:13:53.110 --> 00:13:54.830
-then the measurement gets the word.
-
-00:13:55.500 --> 00:13:59.611
-If your prediction is sharp, and the radar is noisy, then you hardly move.
-
-00:14:00.347 --> 00:14:01.047
-Let me show you.
-
-00:14:01.647 --> 00:14:05.027
-If P is much larger, say, a sigma of ten metres,
-
-00:14:05.387 --> 00:14:07.947
-then the new estimate is at three point nine eight.
+00:14:04.575 --> 00:14:08.675
+Simple systems use this constant gain and save the calculation of the
 
 00:14:08.655 --> 00:14:09.875
-That's almost the radar.
+covariance on board.
 
-00:14:10.709 --> 00:14:14.029
-And if sigma is only ten centimetres, it's at two point zero two.
+00:14:10.917 --> 00:14:14.857
+The Kalman gain minimises the trace of the covariance after the update.
 
-00:14:14.898 --> 00:14:16.069
-The measurement is the same.
+00:14:15.427 --> 00:14:21.487
+It depends on F, H, Q, R and the initial covariance, but not on the measured values.
 
-00:14:16.838 --> 00:14:18.418
-The surprise is the same.
+00:14:22.212 --> 00:14:26.072
+So the accuracy of a filter can be analysed before the flight.
 
-00:14:19.429 --> 00:14:20.909
-Only the trust has changed.
+00:14:28.138 --> 00:14:32.258
+We now apply the complete filter to a simulated approach of ten minutes
 
-00:14:21.497 --> 00:14:25.077
-And with our numbers, we end up at three point seven metres.
+00:14:32.398 --> 00:14:33.598
+with sixty measurements.
 
-00:14:25.826 --> 00:14:30.546
-Our prediction was much less certain than the radar, so we go most of the way.
+00:14:34.238 --> 00:14:37.658
+The simulation knows the true distance and the true velocity,
 
-00:14:31.403 --> 00:14:32.843
-But now look at the speed.
+00:14:38.138 --> 00:14:40.958
+so the errors of the estimates can be calculated.
 
-00:14:33.375 --> 00:14:35.415
-The radar hasn't said a word about it.
+00:14:41.503 --> 00:14:43.003
+The plot shows the distance.
 
-00:14:36.215 --> 00:14:38.535
-So does the estimate of the speed change?
+00:14:43.563 --> 00:14:46.903
+The measurements scatter around the true value by one metre,
 
-00:14:41.553 --> 00:14:42.073
-It does.
+00:14:47.363 --> 00:14:49.703
+and the estimate follows with a smaller error.
 
-00:14:42.923 --> 00:14:46.143
-From two metres per second, it goes up to two point three.
+00:14:50.367 --> 00:14:55.292
+The plot shows the estimation error of the distance together with the limits of two
 
-00:14:46.913 --> 00:14:49.825
-And you know why, because you have seen the cloud.
+00:14:55.292 --> 00:14:57.152
+standard deviations from the covariance.
 
-00:14:50.405 --> 00:14:51.385
-It's leaning.
+00:14:57.802 --> 00:15:02.282
+The standard deviation decreases to fifty-two centimetres and then remains constant.
 
-00:14:52.208 --> 00:14:53.724
-The boat is further than we thought.
+00:15:03.102 --> 00:15:06.062
+The filter is twice as accurate as a single measurement,
 
-00:14:54.288 --> 00:14:56.502
-So it was probably faster too.
+00:15:06.402 --> 00:15:09.222
+because the model connects the measurements at different times.
 
-00:14:57.207 --> 00:14:58.367
-See it in the picture.
+00:15:09.892 --> 00:15:12.352
+This plot shows the error of the velocity.
 
-00:14:58.949 --> 00:15:02.729
-The radar cuts a strip out of the cloud, straight up and down.
+00:15:13.062 --> 00:15:16.122
+The initial standard deviation is five centimetres per second.
 
-00:15:03.237 --> 00:15:06.432
-But because the cloud leans, this piece of it sits higher.
+00:15:16.722 --> 00:15:19.002
+After four measurements it is three point four,
 
-00:15:07.027 --> 00:15:10.325
-So the new middle is further to the right, and further up.
+00:15:19.502 --> 00:15:23.302
+and after twenty measurements one point three centimetres per second.
 
-00:15:10.987 --> 00:15:13.747
-This is the magic of the filter, if there's any.
+00:15:23.822 --> 00:15:25.722
+The velocity was never measured.
 
-00:15:14.497 --> 00:15:17.102
-You measure one thing, and you learn about another.
+00:15:26.302 --> 00:15:29.902
+The filter obtains it from the change of the distance and from the model.
 
-00:15:17.827 --> 00:15:21.186
-And it only works because the prediction has tied them together.
+00:15:30.572 --> 00:15:33.972
+In the steady state, the two steps of the cycle balance each other.
 
-00:15:21.907 --> 00:15:24.616
-That's why these corners of P are so precious.
+00:15:34.447 --> 00:15:38.887
+The prediction increases the standard deviation of the distance from fifty-two to
 
-00:15:25.354 --> 00:15:27.234
-And how certain are we now?
+00:15:38.847 --> 00:15:42.987
+sixty-one centimetres, and the update decreases it again to fifty-two.
 
-00:15:28.368 --> 00:15:32.948
-The sigma of the place falls from two point three metres to nine tenths of a metre.
+00:15:43.797 --> 00:15:47.237
+A lower process noise or a better sensor would reduce both values.
 
-00:15:33.898 --> 00:15:36.038
-That's even a bit better than the radar alone.
+00:15:47.982 --> 00:15:50.822
+A longer interval between the measurements would increase them.
 
-00:15:37.078 --> 00:15:38.718
-And the speed gets a little better too.
+00:15:51.487 --> 00:15:55.567
+In this simulation, fifty-nine of sixty distance errors are within
 
-00:15:39.327 --> 00:15:40.347
-So what's the best K?
+00:15:55.567 --> 00:15:56.807
+two standard deviations.
 
-00:15:41.398 --> 00:15:43.818
-First, you have to say what best means.
+00:15:57.262 --> 00:16:00.682
+For normal distributions, about ninety-five percent are expected,
 
-00:15:44.308 --> 00:15:45.728
-We want small errors.
+00:16:00.802 --> 00:16:01.862
+which is fifty-seven.
 
-00:15:46.309 --> 00:15:49.469
-So we add up the variances on the diagonal of P plus.
+00:16:02.322 --> 00:16:05.262
+The covariance describes the real errors correctly,
 
-00:15:50.145 --> 00:15:51.845
-This sum is called the trace.
+00:16:05.502 --> 00:16:08.382
+because the simulation uses the same model as the filter.
 
-00:15:52.457 --> 00:15:55.136
-And we take the K that makes it as small as possible.
+00:16:08.897 --> 00:16:11.417
+In flight this agreement can't be assumed.
 
-00:15:55.867 --> 00:15:59.847
-Again, that's a bowl with one lowest point, just like for the best line
+00:16:11.882 --> 00:16:12.922
+It has to be tested.
 
-00:15:59.907 --> 00:16:00.907
-in lecture one.
+00:16:13.500 --> 00:16:15.795
+We change the reality, not the filter.
 
-00:16:01.452 --> 00:16:03.332
-And at the bottom, it's flat.
+00:16:16.630 --> 00:16:21.710
+A leaking valve accelerates the satellite by half a millimetre per second squared.
 
-00:16:03.847 --> 00:16:05.567
-So you can find it with the same idea.
+00:16:22.305 --> 00:16:23.665
+The filter doesn't know this.
 
-00:16:06.252 --> 00:16:08.672
-That's your derivation D three.
+00:16:24.325 --> 00:16:28.845
+The error of the velocity now has a mean value of two point seven centimetres per
 
-00:16:09.432 --> 00:16:11.492
-Do it with single numbers first.
+00:16:28.805 --> 00:16:31.845
+second, twice the calculated standard deviation.
 
-00:16:12.117 --> 00:16:16.757
-And before you begin, say what must come out if the sensor is perfect,
+00:16:32.405 --> 00:16:34.805
+The covariance is exactly the same as before,
 
-00:16:16.997 --> 00:16:18.117
-and what if it's useless.
+00:16:35.205 --> 00:16:37.105
+because it doesn't depend on the measurements.
 
-00:16:19.227 --> 00:16:23.807
-The new estimate is the prediction, plus the gain times the surprise.
+00:16:38.303 --> 00:16:42.863
+A filter estimates unmeasured states through the model and reaches a steady state
 
-00:16:24.537 --> 00:16:26.453
-And the gain is nothing mysterious.
+00:16:42.823 --> 00:16:44.363
+between prediction and update.
 
-00:16:27.037 --> 00:16:29.869
-It's a fair balance between what you thought and what you see.
+00:16:45.043 --> 00:16:48.043
+Its covariance is only valid if the model is correct.
 
-00:16:32.147 --> 00:16:34.567
-Now you have all the pieces.
+00:16:48.603 --> 00:16:51.783
+The filter itself doesn't notice an error of the model.
 
-00:16:35.257 --> 00:16:38.937
-So let's go back to our satellite with the broken gyro.
+00:16:53.920 --> 00:16:57.780
+For the optimal gain, the covariance update can be simplified to a short form,
 
-00:16:39.562 --> 00:16:43.122
-The numbers are our own, and we computed them for this lecture.
+00:16:58.100 --> 00:17:00.420
+identity minus K H, times P.
 
-00:16:43.822 --> 00:16:46.622
-If you like, check them later with your own program.
+00:17:01.180 --> 00:17:04.440
+Many textbooks and programs use it because it is cheap.
 
-00:16:47.200 --> 00:16:49.380
-The state has three numbers here.
+00:17:04.925 --> 00:17:06.125
+It has a hidden condition.
 
-00:16:50.105 --> 00:16:53.425
-The angle to the star, the rate, and how hard we brake.
+00:17:06.635 --> 00:17:11.075
+It is only correct if the gain is the optimal gain for exactly this covariance.
 
-00:16:54.040 --> 00:16:57.620
-At the start, we believe eighty degrees, plus or minus five.
+00:17:11.733 --> 00:17:12.713
+We test the condition.
 
-00:16:58.200 --> 00:17:02.080
-Four degrees per second towards the star, plus or minus one half.
+00:17:13.163 --> 00:17:16.523
+In the first update we use a gain that is ten percent too large.
 
-00:17:02.610 --> 00:17:06.810
-And the brakes take away one tenth of a degree per second in each second,
+00:17:17.083 --> 00:17:21.443
+The true variance of the distance after the update is one point two square metres.
 
-00:17:07.250 --> 00:17:08.670
-plus or minus half of that.
+00:17:22.183 --> 00:17:25.183
+The short form gives minus one point five square metres.
 
-00:17:09.310 --> 00:17:12.050
-Eight seconds go by, and we predict.
+00:17:25.948 --> 00:17:28.408
+A negative variance is physically impossible.
 
-00:17:12.470 --> 00:17:14.370
-We should be at fifty one degrees.
+00:17:29.073 --> 00:17:33.073
+With this value, the next gain has the wrong sign or an arbitrary size.
 
-00:17:14.850 --> 00:17:15.770
-But look at sigma.
+00:17:33.735 --> 00:17:38.495
+Such gains occur in practice, for example with a stored gain, a limited gain,
 
-00:17:16.410 --> 00:17:19.710
-It has grown, from five to six point six degrees.
+00:17:38.795 --> 00:17:42.355
+or in the extended filter, whose matrices are only approximations.
 
-00:17:20.175 --> 00:17:23.555
-We weren't sure about the rate, and in eight seconds, this adds up.
+00:17:43.095 --> 00:17:45.135
+The alternative is the Joseph form.
 
-00:17:24.133 --> 00:17:25.733
-And there's the camera.
+00:17:45.695 --> 00:17:49.935
+It is the covariance for an arbitrary gain, the second step of the derivation.
 
-00:17:26.523 --> 00:17:27.223
-Fifty six.
+00:17:50.795 --> 00:17:53.835
+It consists of two symmetric terms that can't be negative.
 
-00:17:27.948 --> 00:17:30.928
-So we're almost five degrees further away than we thought.
+00:17:54.255 --> 00:17:56.835
+You derive and implement it in the lesson.
 
-00:17:31.683 --> 00:17:33.408
-What does this tell you about the rate?
+00:17:57.467 --> 00:17:59.007
+The second problem is rounding.
 
-00:17:34.253 --> 00:17:36.973
-Do we turn faster than we believed, or slower?
+00:17:59.437 --> 00:18:02.237
+The filter starts with an uncertainty of ten kilometres,
 
-00:17:40.087 --> 00:17:40.507
-Slower.
+00:18:02.257 --> 00:18:03.617
+and the sensor has one metre.
 
-00:17:41.127 --> 00:17:44.087
-The prediction was three point two degrees per second.
+00:18:04.342 --> 00:18:08.702
+In single precision with about seven digits, the short form returns a variance of
 
-00:17:44.747 --> 00:17:47.107
-After the update, it's two point nine.
+00:18:08.622 --> 00:18:11.082
+exactly zero after the first update.
 
-00:17:47.782 --> 00:17:50.342
-And the sigma of the angle is down to one degree.
+00:18:11.697 --> 00:18:14.377
+The filter then regards its estimate as perfect.
 
-00:17:51.107 --> 00:17:55.567
-We trusted the camera almost completely, because our own guess was so poor.
+00:18:14.832 --> 00:18:17.992
+The Joseph form returns the correct value of one square metre.
 
-00:17:56.527 --> 00:17:57.727
-And so it goes on.
+00:18:18.700 --> 00:18:22.055
+The Joseph form reduces this risk, but doesn't exclude it.
 
-00:17:58.467 --> 00:18:00.419
-Predict, and the uncertainty grows.
+00:18:22.675 --> 00:18:26.275
+Many programs also set the matrix to the mean of itself and its
 
-00:18:01.076 --> 00:18:02.559
-Update, and it shrinks.
+00:18:26.255 --> 00:18:27.715
+transpose after every step.
 
-00:18:03.376 --> 00:18:06.956
-If you draw sigma over time, it looks like the teeth of a saw.
+00:18:28.145 --> 00:18:32.365
+This removes an asymmetry, but it doesn't guarantee positive eigenvalues.
 
-00:18:07.846 --> 00:18:10.586
-You'll see this picture in each filter of your life.
+00:18:33.020 --> 00:18:36.840
+The software should therefore check the diagonal elements and report an error.
 
-00:18:11.333 --> 00:18:12.183
-Now watch the rate.
+00:18:37.500 --> 00:18:40.255
+Factorised filters solve the problem completely.
 
-00:18:12.758 --> 00:18:15.958
-In the beginning, we knew it to half a degree per second.
+00:18:40.915 --> 00:18:46.095
+They don't store P, but a triangular factor or the U D factorisation,
 
-00:18:16.593 --> 00:18:20.533
-After three numbers from the camera, it's one fifth of a degree.
+00:18:46.335 --> 00:18:48.935
+and P is always positive by construction.
 
-00:18:21.198 --> 00:18:22.298
-We never measured it.
+00:18:49.585 --> 00:18:52.125
+The Apollo navigation used a square root filter,
 
-00:18:22.943 --> 00:18:25.543
-And for the brakes, sigma has fallen to less than half.
+00:18:52.485 --> 00:18:55.845
+and the absolute navigation of Orion uses the U D form.
 
-00:18:26.233 --> 00:18:27.113
-And the surprises?
+00:18:56.310 --> 00:19:00.170
+The effort is only justified for large states or limited precision.
 
-00:18:28.148 --> 00:18:33.308
-The first one was almost five degrees, but the filter had expected about seven.
+00:19:01.217 --> 00:19:03.852
+The short form is only valid for the optimal gain.
 
-00:18:33.918 --> 00:18:35.278
-The second one was minus four.
+00:19:04.437 --> 00:19:06.617
+The Joseph form is valid for every gain.
 
-00:18:36.063 --> 00:18:39.003
-And the third one was only two tenths of a degree.
+00:19:07.222 --> 00:19:10.662
+Factorised filters guarantee a positive covariance.
 
-00:18:39.723 --> 00:18:41.843
-So all of them are smaller than one sigma.
+00:19:11.202 --> 00:19:14.982
+Independent of the form, monitor the variances in the software.
 
-00:18:42.508 --> 00:18:45.888
-If they're too large again and again, you should ask questions.
+00:19:17.120 --> 00:19:20.180
+An implementation is verified in two stages.
 
-00:18:46.538 --> 00:18:49.318
-After twenty four seconds, there are fourteen degrees left,
+00:19:20.840 --> 00:19:23.940
+The first test compares the filter with batch least squares.
 
-00:18:49.698 --> 00:18:52.458
-and we still turn with almost two degrees per second.
+00:19:24.640 --> 00:19:29.120
+Without process noise, every state follows exactly from the initial state,
 
-00:18:53.048 --> 00:18:56.508
-The filter also says that our brakes are weaker than we'd thought.
+00:19:29.500 --> 00:19:33.100
+and the complete problem is a linear least squares problem.
 
-00:18:57.128 --> 00:18:57.928
-So look ahead.
+00:19:33.695 --> 00:19:37.695
+The filter must return the same estimate and the same covariance as the batch
 
-00:18:58.448 --> 00:19:03.188
-If you do nothing, the telescope turns past the star, by almost nine degrees.
+00:19:37.775 --> 00:19:40.475
+solution, except for rounding errors.
 
-00:19:04.098 --> 00:19:05.418
-But now you know it in time.
+00:19:41.187 --> 00:19:45.307
+For the approach with sixty measurements, both solutions give a distance of one
 
-00:19:06.063 --> 00:19:09.223
-You brake a little harder, and it stops at the star.
+00:19:45.247 --> 00:19:49.707
+hundred and thirty-seven point eight metres, and the relative difference is below
 
-00:19:10.103 --> 00:19:11.403
-Now here's a puzzle.
+00:19:49.807 --> 00:19:51.167
+ten to the minus ten.
 
-00:19:12.173 --> 00:19:16.573
-I give you all the values of P for this turn, before it has even begun.
+00:19:51.852 --> 00:19:56.472
+This test finds wrong signs, transposed matrices and an incorrect order of
 
-00:19:17.188 --> 00:19:19.228
-No number from the camera is needed.
+00:19:56.452 --> 00:19:57.692
+prediction and update.
 
-00:19:19.708 --> 00:19:20.668
-How can I do that?
+00:19:58.332 --> 00:20:02.692
+It uses an independent algorithm and needs no reference data from outside.
 
-00:19:23.710 --> 00:19:25.210
-Look at the equations for P.
+00:20:03.300 --> 00:20:07.920
+The second test works with real data, where the truth is unknown.
 
-00:19:26.055 --> 00:19:28.015
-There's F and Q, H and R.
+00:20:08.560 --> 00:20:09.980
+It uses the innovations.
 
-00:19:28.685 --> 00:19:29.665
-But z isn't there.
+00:20:10.740 --> 00:20:16.420
+For a correct filter they have a mean of zero, the calculated covariance S,
 
-00:19:30.295 --> 00:19:33.735
-So P follows its own way, whatever the camera says.
+00:20:16.900 --> 00:20:17.780
+and they are white.
 
-00:19:34.415 --> 00:19:38.575
-And the gain comes from P, so you can compute it before the flight too.
+00:20:18.325 --> 00:20:22.625
+Whiteness means that the previous innovation says nothing about the next one.
 
-00:19:39.457 --> 00:19:43.477
-That's the same gift as in least squares, and the same trap.
+00:20:23.255 --> 00:20:25.075
+All information has been used.
 
-00:19:44.147 --> 00:19:46.566
-P doesn't see that something went wrong.
+00:20:25.700 --> 00:20:29.340
+The left plot shows the normalised innovations of our approach.
 
-00:19:47.343 --> 00:19:51.223
-It tells you how good the filter would be, if your four letters were true.
+00:20:30.065 --> 00:20:33.005
+Fifty-six of sixty are within two standard deviations,
 
-00:19:53.507 --> 00:19:56.347
-There's one step that I went over quickly.
+00:20:33.345 --> 00:20:36.665
+and the correlation between neighbours is zero point zero eight.
 
-00:19:57.037 --> 00:20:00.377
-How do you get the new P, after the update?
+00:20:37.265 --> 00:20:39.925
+The right plot shows the case with the leaking valve.
 
-00:20:01.548 --> 00:20:04.568
-In most books, you find a very short formula for this.
+00:20:40.500 --> 00:20:45.580
+The mean is minus zero point eight, and the correlation is zero point four three.
 
-00:20:05.137 --> 00:20:09.620
-The unit matrix, minus K times H, and all that times P minus.
+00:20:46.340 --> 00:20:50.140
+The innovations reveal the wrong model that the covariance can't show.
 
-00:20:10.307 --> 00:20:13.207
-It's correct, but there's some small print.
+00:20:50.953 --> 00:20:54.253
+In operation, the time of the measurement is a frequent source of errors.
 
-00:20:13.927 --> 00:20:18.096
-It's only true if K is the best gain, exactly the best one.
+00:20:54.828 --> 00:20:57.248
+A measurement is processed later than it was made,
 
-00:20:18.882 --> 00:20:20.536
-On paper, that's no problem.
+00:20:57.428 --> 00:20:59.708
+because the sensor and the data bus need time.
 
-00:20:21.292 --> 00:20:23.446
-In the real world, it is.
+00:21:00.408 --> 00:21:04.388
+A satellite in a low orbit moves seven point five kilometres per second.
 
-00:20:24.160 --> 00:20:27.860
-For example, you save time, and take K from a table.
+00:21:04.958 --> 00:21:07.798
+One millisecond corresponds to seven and a half metres.
 
-00:20:28.670 --> 00:20:32.130
-Or your problem is nonlinear, and your P is only an approximation.
+00:21:08.293 --> 00:21:12.093
+The filter must use the time of the measurement, not the time of its arrival.
 
-00:20:32.710 --> 00:20:34.307
-Then your K isn't quite the best.
+00:21:12.733 --> 00:21:16.623
+The start needs an initial estimate and an honest initial covariance.
 
-00:20:35.098 --> 00:20:37.558
-It still works, the estimate is still useful.
+00:21:17.413 --> 00:21:20.633
+A value that is too small makes the filter ignore the first measurements.
 
-00:20:38.356 --> 00:20:39.286
-But how good is it?
+00:21:21.113 --> 00:21:24.093
+In operation, telemetry should contain the state,
 
-00:20:39.953 --> 00:20:44.393
-Let's try it with our boat, and a gain that somebody just made up.
+00:21:24.373 --> 00:21:27.213
+the diagonal of the covariance and the innovations with their
 
-00:20:45.053 --> 00:20:47.361
-The short formula gives you this matrix.
+00:21:27.313 --> 00:21:29.053
+calculated standard deviations.
 
-00:20:48.104 --> 00:20:48.961
-Look at the corners.
+00:21:29.573 --> 00:21:34.033
+Without the innovations, a problem of the filter can hardly be analysed on ground.
 
-00:20:49.554 --> 00:20:50.325
-What's wrong with it?
+00:21:35.143 --> 00:21:39.183
+Verify the implementation without process noise against batch least squares.
 
-00:20:50.953 --> 00:20:52.373
-The two corners are different.
+00:21:39.923 --> 00:21:43.063
+Verify the model with the innovations, which must have a mean of zero,
 
-00:20:52.893 --> 00:20:55.570
-One is positive, and the other one is negative.
+00:21:43.423 --> 00:21:46.743
+the calculated covariance and no correlation in time.
 
-00:20:56.080 --> 00:20:58.140
-In a covariance, they have to be the same,
+00:21:47.353 --> 00:21:48.933
+Send them to the ground with the telemetry.
 
-00:20:58.580 --> 00:21:02.400
-because the error of place and speed is the same as the error of speed and place.
+00:21:51.087 --> 00:21:54.587
+Recursive least squares treats the previous estimate as a measurement.
 
-00:21:02.969 --> 00:21:05.009
-So this isn't the shape of any cloud.
+00:21:55.187 --> 00:21:59.527
+The Kalman filter adds a model of the motion and repeats two steps.
 
-00:21:05.677 --> 00:21:10.137
-There's a longer formula, and it's true for any gain, good or bad.
+00:22:00.212 --> 00:22:04.212
+The prediction transforms the estimate and the covariance to the time of
 
-00:21:10.757 --> 00:21:12.315
-It's called the Joseph form.
+00:22:04.152 --> 00:22:05.112
+the next measurement.
 
-00:21:13.117 --> 00:21:16.237
-I'm not going to show it to you, because you will find it yourself.
+00:22:05.612 --> 00:22:09.432
+The update corrects the prediction with the innovation and the Kalman gain.
 
-00:21:17.004 --> 00:21:20.464
-In derivation D four, you do it with single numbers.
+00:22:10.033 --> 00:22:13.563
+The gain minimises the trace of the covariance and doesn't depend on
 
-00:21:21.133 --> 00:21:22.793
-But I can show you that it's right.
+00:22:13.483 --> 00:22:14.343
+the measured values.
 
-00:21:23.398 --> 00:21:28.733
-We take four hundred boats, with the bad gain, and we look at their real errors.
+00:22:14.963 --> 00:22:18.043
+The short covariance update is only valid for this gain.
 
-00:21:29.308 --> 00:21:30.402
-That's this cloud.
+00:22:18.653 --> 00:22:20.633
+The covariance is only as good as the model,
 
-00:21:31.038 --> 00:21:33.658
-And here's the ellipse of the Joseph form.
+00:22:21.053 --> 00:22:23.533
+so the innovations have to be tested with real data.
 
-00:21:34.368 --> 00:21:35.076
-It fits.
+00:22:24.233 --> 00:22:28.133
+In the lesson you implement prediction, update and the Joseph form,
 
-00:21:36.077 --> 00:21:39.137
-So with the best gain, you could use the short one, couldn't you?
+00:22:28.553 --> 00:22:31.853
+combine them into a filter, and compare it with batch least squares.
 
-00:21:40.349 --> 00:21:42.469
-On paper, both are the same.
+00:22:32.553 --> 00:22:38.093
+On paper you derive the optimal gain and the covariance for an arbitrary gain
 
-00:21:45.740 --> 00:21:46.320
-On paper.
+00:22:38.193 --> 00:22:39.293
+for a single state.
 
-00:21:46.948 --> 00:21:50.560
-But now we compute it, with numbers that have only about seven digits.
+00:22:39.773 --> 00:22:42.873
+After that, the matrix equations have the same structure.
 
-00:21:51.348 --> 00:21:54.488
-Small computers like to do that, because it's fast.
+00:22:43.600 --> 00:22:46.195
+This lecture used given matrices F and Q.
 
-00:21:55.298 --> 00:21:58.296
-We don't know much, our sigma is a hundred metres.
+00:22:46.920 --> 00:22:50.440
+Real models are differential equations with continuous noise.
 
-00:21:59.140 --> 00:22:02.896
-And then a very sharp sensor comes along, with one centimetre.
+00:22:51.075 --> 00:22:55.535
+The next lecture shows how the transition matrix and the process noise covariance
 
-00:22:03.567 --> 00:22:06.407
-The new sigma should be one centimetre.
+00:22:55.775 --> 00:22:59.855
+are calculated from them, and how the units of noise densities in
 
-00:22:07.197 --> 00:22:09.457
-The short formula gives us zero.
-
-00:22:10.228 --> 00:22:11.268
-Exactly zero.
-
-00:22:12.067 --> 00:22:14.887
-The filter now thinks that it's perfect.
-
-00:22:15.457 --> 00:22:19.651
-And one of the corners isn't zero, so the matrix has even become a bit
-
-00:22:19.631 --> 00:22:21.531
-negative in one direction.
-
-00:22:22.187 --> 00:22:23.247
-You know what happened.
-
-00:22:23.887 --> 00:22:27.447
-Two almost equal numbers were subtracted, and the digits were gone.
-
-00:22:28.217 --> 00:22:30.997
-It's the same enemy as in lecture one.
-
-00:22:31.691 --> 00:22:34.271
-And do you remember the Cholesky factor?
-
-00:22:35.197 --> 00:22:37.132
-This is the moment where it stops with an error.
-
-00:22:37.767 --> 00:22:40.767
-The Joseph form gives us one centimetre, as it should be.
-
-00:22:41.467 --> 00:22:43.844
-It costs a few more multiplications.
-
-00:22:44.617 --> 00:22:47.557
-But it adds up things that can't be negative.
-
-00:22:48.138 --> 00:22:49.558
-So it's much harder to break.
-
-00:22:50.209 --> 00:22:52.389
-Harder, but not impossible.
-
-00:22:52.938 --> 00:22:55.173
-And that brings us back to Apollo.
-
-00:22:55.948 --> 00:22:58.928
-They didn't store P, but a square root of it.
-
-00:22:59.688 --> 00:23:03.648
-If you multiply a square root by itself, nothing negative can come out.
-
-00:23:04.419 --> 00:23:08.359
-A man called James Potter had this idea, and his method flew on board.
-
-00:23:09.038 --> 00:23:12.138
-The filter of the Orion capsule still does something like this.
-
-00:23:13.337 --> 00:23:14.497
-So remember this.
-
-00:23:15.057 --> 00:23:18.498
-The estimate can look fine while P is already nonsense.
-
-00:23:19.223 --> 00:23:22.578
-And with a bad P, the next gain is bad too.
-
-00:23:23.373 --> 00:23:26.293
-In your filter, you use the Joseph form.
-
-00:23:28.387 --> 00:23:30.147
-At the beginning, I made a claim.
-
-00:23:30.897 --> 00:23:35.097
-I said that you lose nothing, if you only keep x hat and P.
-
-00:23:35.957 --> 00:23:36.721
-That's a big claim.
-
-00:23:37.203 --> 00:23:39.883
-So let's test it, with an old friend.
-
-00:23:40.500 --> 00:23:42.875
-Here's the turning satellite from lecture one again.
-
-00:23:43.475 --> 00:23:49.315
-Five, eleven, nineteen, twenty five, thirty three, thirty four, forty one.
-
-00:23:49.760 --> 00:23:53.740
-There, we had all seven points, and we got a line with a slope of six.
-
-00:23:54.510 --> 00:23:57.890
-Now we give the points to a Kalman filter, one after the other.
-
-00:23:58.595 --> 00:24:00.815
-The state is the angle, and the rate.
-
-00:24:01.515 --> 00:24:04.835
-F says that each second adds the rate to the angle.
-
-00:24:05.470 --> 00:24:07.230
-And nobody touches the satellite.
-
-00:24:07.845 --> 00:24:10.465
-So there's no wind, and Q is zero.
-
-00:24:11.167 --> 00:24:15.232
-In the beginning, the filter knows nothing, so we give it a huge P.
-
-00:24:16.077 --> 00:24:19.177
-After the first point, it knows the angle, but no rate.
-
-00:24:19.792 --> 00:24:22.632
-After the second, it says, six degrees per second.
-
-00:24:23.312 --> 00:24:24.952
-That's what these two points tell you.
-
-00:24:25.633 --> 00:24:29.093
-Then comes the third point, and the rate jumps up to seven.
-
-00:24:29.573 --> 00:24:30.793
-Six point eight.
-
-00:24:31.358 --> 00:24:32.018
-Seven again.
-
-00:24:32.558 --> 00:24:33.578
-Six point two.
-
-00:24:34.458 --> 00:24:37.098
-The filter changes its mind with each point.
-
-00:24:37.688 --> 00:24:39.048
-But it never runs far away.
-
-00:24:40.070 --> 00:24:41.190
-And now the last one.
-
-00:24:41.780 --> 00:24:42.640
-What do you think?
-
-00:24:43.650 --> 00:24:45.190
-Will it be close to six?
-
-00:24:48.367 --> 00:24:49.007
-It's six.
-
-00:24:49.567 --> 00:24:53.467
-And the angle is forty two degrees, exactly the end of our line.
-
-00:24:54.112 --> 00:24:56.972
-It isn't close to the answer of least squares.
-
-00:24:57.657 --> 00:24:59.397
-It is the answer of least squares.
-
-00:24:59.957 --> 00:25:04.097
-The filter found it, and it never saw more than one point at a time.
-
-00:25:04.733 --> 00:25:06.785
-There's one difference that you should see.
-
-00:25:07.582 --> 00:25:10.582
-Least squares gave us one line for the whole time,
-
-00:25:10.882 --> 00:25:12.442
-and it's looking back from the end.
-
-00:25:13.203 --> 00:25:18.023
-The filter gives us an answer for each moment, only with what it knew until then.
-
-00:25:18.667 --> 00:25:22.587
-If you want the best answer for the past, with all that you learned later,
-
-00:25:23.067 --> 00:25:24.707
-then you have to go back once more.
-
-00:25:25.357 --> 00:25:26.679
-This is called smoothing.
-
-00:25:27.418 --> 00:25:28.598
-We'll do it in lecture four.
-
-00:25:29.557 --> 00:25:33.297
-In the lesson, your own filter has to pass this test.
-
-00:25:33.718 --> 00:25:37.657
-It must agree with least squares in the first seven or eight digits.
-
-00:25:38.258 --> 00:25:39.404
-It's a wonderful test.
-
-00:25:39.948 --> 00:25:42.361
-If you have one index wrong, it will tell you.
-
-00:25:44.540 --> 00:25:46.060
-One question is left.
-
-00:25:46.840 --> 00:25:47.880
-Your filter runs.
-
-00:25:48.610 --> 00:25:50.124
-It gives you nice numbers.
-
-00:25:50.723 --> 00:25:52.043
-How do you know that it's healthy?
-
-00:25:52.913 --> 00:25:54.980
-In flight, nobody tells you the truth.
-
-00:25:55.600 --> 00:25:56.920
-You don't know the truth.
-
-00:25:57.563 --> 00:25:59.220
-But you do know the surprises.
-
-00:25:59.943 --> 00:26:05.003
-In each second, the filter says what it expects, and then it hears the answer.
-
-00:26:05.683 --> 00:26:08.450
-So let's draw all these surprises over time.
-
-00:26:09.163 --> 00:26:12.643
-And around them, plus and minus two times the square root of S.
-
-00:26:13.400 --> 00:26:18.420
-In a healthy filter, about ninety five out of a hundred are inside this band.
-
-00:26:19.310 --> 00:26:21.444
-And they jump around like rain on a roof.
-
-00:26:22.202 --> 00:26:23.144
-There's no pattern.
-
-00:26:24.042 --> 00:26:26.403
-One surprise says nothing about the next one.
-
-00:26:27.162 --> 00:26:30.302
-We call such innovations white, like white noise.
-
-00:26:31.070 --> 00:26:32.190
-Why must it be like that?
-
-00:26:32.920 --> 00:26:37.609
-Imagine that you see five positive surprises in a row, and then five negative ones,
-
-00:26:37.929 --> 00:26:39.729
-and then five positive ones again.
-
-00:26:40.254 --> 00:26:40.929
-What would you do?
-
-00:26:44.087 --> 00:26:45.367
-You'd say, wait a minute.
-
-00:26:45.947 --> 00:26:47.107
-I can guess the next one.
-
-00:26:47.681 --> 00:26:52.227
-But if you can guess it, then the filter could have done that too, and it didn't.
-
-00:26:52.707 --> 00:26:54.168
-It left something on the table.
-
-00:26:54.884 --> 00:26:57.724
-A good filter takes all that can be known out of the past,
-
-00:26:57.684 --> 00:26:59.643
-and only the really new part is left.
-
-00:27:00.171 --> 00:27:01.765
-That's why it's called innovation.
-
-00:27:02.367 --> 00:27:03.887
-Here's a sick filter.
-
-00:27:04.627 --> 00:27:09.126
-The boat goes up and down in long waves, and the model knows nothing about them.
-
-00:27:09.847 --> 00:27:11.867
-The estimate still looks quite good.
-
-00:27:12.547 --> 00:27:13.820
-But look at the surprises.
-
-00:27:14.396 --> 00:27:15.781
-You can see the waves in them.
-
-00:27:16.500 --> 00:27:19.680
-So you don't need the truth to see that something is wrong.
-
-00:27:20.220 --> 00:27:22.796
-You need the surprises, and you need patience.
-
-00:27:23.616 --> 00:27:28.256
-In lecture four, we make a real test out of this, with numbers and limits.
-
-00:27:29.007 --> 00:27:31.627
-And there's one more thing that goes wrong all the time,
-
-00:27:31.567 --> 00:27:33.807
-and it has nothing to do with mathematics.
-
-00:27:34.383 --> 00:27:35.227
-It's the time.
-
-00:27:36.050 --> 00:27:38.170
-Which measurement belongs to which moment?
-
-00:27:38.931 --> 00:27:41.651
-In a real satellite, a number may come late.
-
-00:27:42.196 --> 00:27:45.756
-If you take it for the wrong second, your boat is in the wrong place.
-
-00:27:46.527 --> 00:27:48.287
-So in our course, there's a rule.
-
-00:27:49.017 --> 00:27:52.537
-The number zero is the start, and there's no measurement yet.
-
-00:27:53.099 --> 00:27:55.799
-And then, for each step, you first predict,
-
-00:27:56.159 --> 00:27:58.679
-and then you update with the measurement of this step.
-
-00:27:59.279 --> 00:28:00.369
-It's written in the lesson.
-
-00:28:00.944 --> 00:28:03.164
-Read it before you write the first line of code.
-
-00:28:04.067 --> 00:28:06.127
-A filter talks to you all the time.
-
-00:28:06.817 --> 00:28:09.077
-Its surprises should sound like noise.
-
-00:28:09.787 --> 00:28:12.606
-If you hear a melody, look for the mistake.
-
-00:28:14.600 --> 00:28:15.400
-Let's put it together.
-
-00:28:15.950 --> 00:28:18.633
-The past fits into two things, x hat and P.
-
-00:28:19.602 --> 00:28:21.822
-An old estimate is just one more measurement.
-
-00:28:22.382 --> 00:28:24.682
-So you never have to start again from the beginning.
-
-00:28:25.287 --> 00:28:27.267
-First beat, predict.
-
-00:28:27.847 --> 00:28:29.609
-The estimate goes through F.
-
-00:28:30.237 --> 00:28:33.017
-P goes through F from both sides, plus Q.
-
-00:28:33.817 --> 00:28:37.071
-The cloud leans over and grows, and you know less than before.
-
-00:28:37.800 --> 00:28:39.680
-The second beat is the update.
-
-00:28:40.240 --> 00:28:42.860
-You compare what you see with what you expected.
-
-00:28:43.670 --> 00:28:48.710
-A part of this surprise goes into the estimate, and the gain says how much.
-
-00:28:49.490 --> 00:28:50.443
-The cloud shrinks.
-
-00:28:51.010 --> 00:28:54.586
-And because it was leaning, you also learn what you never measured.
-
-00:28:55.153 --> 00:28:57.773
-P has to stay a real covariance.
-
-00:28:58.492 --> 00:29:00.672
-So you use the Joseph form.
-
-00:29:01.770 --> 00:29:05.510
-And you listen to the surprises, because they are the only witness on board.
-
-00:29:06.173 --> 00:29:07.033
-Now it's your turn.
-
-00:29:07.553 --> 00:29:10.310
-In the lesson, you write the filter in four functions.
-
-00:29:11.138 --> 00:29:14.090
-In derivation D three, you find the best gain.
-
-00:29:14.635 --> 00:29:17.710
-In D four, you find the true variance for any gain.
-
-00:29:18.325 --> 00:29:22.459
-And there's a picture where you can run your own filter, with wind and without.
-
-00:29:23.031 --> 00:29:25.139
-Play with it, and look closely at what happens.
-
-00:29:25.903 --> 00:29:27.683
-And think about this until next time.
-
-00:29:28.363 --> 00:29:30.918
-Today, F and Q fell from the sky.
-
-00:29:31.883 --> 00:29:36.003
-I just said, a quarter for the place, and a quarter for the speed.
-
-00:29:36.673 --> 00:29:37.840
-But where do they come from?
-
-00:29:38.633 --> 00:29:42.421
-And what if you measure ten times per second, and not once?
-
-00:29:43.623 --> 00:29:45.623
-Is it then the same Q?
-
-00:29:48.820 --> 00:29:49.300
-It isn't.
-
-00:29:49.830 --> 00:29:51.218
-Physics doesn't come in steps.
-
-00:29:51.715 --> 00:29:53.475
-It's written in differential equations.
-
-00:29:54.215 --> 00:29:56.195
-And the wind doesn't push once per second.
-
-00:29:56.565 --> 00:29:58.004
-It pushes all the time.
-
-00:29:58.735 --> 00:30:02.935
-How you turn this into a clean F and a clean Q, that's lecture three.
-
-00:30:03.805 --> 00:30:04.365
-See you there.
+00:22:59.795 --> 00:23:01.355
+datasheets are converted.
