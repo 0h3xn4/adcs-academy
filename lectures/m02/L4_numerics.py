@@ -464,7 +464,9 @@ class Lecture(ProLecture):
         self.cp = p = Plot(self.FIG, (-1, 1), (-2, 3), "Step size, s", "Momentum drift in 5 min, parts per million", [-1, 0, 1], [-2, -1, 0, 1, 2, 3], logx=True, logy=True)
         self.cl = led = self.ledger(self.TXT, callout("21,  1.3,  0.08 ppm", OKAY, head="Steps 2 s, 1 s, 0.5 s"), callout("about 70 ppm for all steps", ERR, head="With a torque of 1 µN m"), callout("Drift constant: error in the model", AMBER), gap=0.65)
         self.show([p])
-        t.at("With a step of two", p.line([2, 1, 0.5], self.good, OKAY, 5), p.dots([2, 1, 0.5], self.good, OKAY, 0.1), led[0])
+        t.at("With a step of two", p.dots([2], self.good[:1], OKAY, 0.1), led[0])
+        t.at("With one second", p.dots([1], self.good[1:2], OKAY, 0.1), p.line([2, 1], self.good[:2], OKAY, 5))
+        t.at("with half a second", p.dots([0.5], self.good[2:], OKAY, 0.1), p.line([1, 0.5], self.good[1:], OKAY, 5))
 
     def p_cons_3(self, t):
         bad = [drift(h, unmodelled) for h in (2, 1, 0.5)]
