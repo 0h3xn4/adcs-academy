@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adcs-academy"
-version = "0.33.0"
+version = "0.34.0"
 description = "Course on spacecraft attitude control (ADCS) and GNC: lessons, automatically checked code, derivations, drills and exams."
 requires-python = ">=3.11"
 dependencies = [

@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.34.0] - 2026-12-29
+
+Module 4 of the video lectures is new.
+
+### Changed
+
+- **Lectures 4.1 to 4.4 are new**, with a new script, new slides and a new
+  recording: Cowell's method and the flattening of the Earth, secular effects
+  and Sun-synchronous orbits, drag, and two-line element sets with SGP4 and
+  ground tracks. They have the same style as the lectures of modules 1 to 3.
+- The recording tool speaks two to three times faster on processors without
+  bfloat16, with the same sound.
+
+### Fixed
+
+- The slides of modules 4 to 10 were compared with their texts before the
+  recording. 19 wrong or inexact statements were corrected.
+
 ## [0.33.0] - 2026-12-29
 
 Module 3 of the video lectures is new, three lectures of module 1 are corrected,
