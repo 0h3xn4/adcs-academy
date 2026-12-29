@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.0] - 2026-12-29
+
+Module 5 of the video lectures is new.
+
+### Changed
+
+- **Lectures 5.1 to 5.4 are new**, with a new script, new slides and a new
+  recording: random vectors and least squares, recursive least squares and the
+  Kalman filter, the step from continuous to discrete models, and tuning,
+  consistency and smoothing. They have the same style as the lectures of
+  modules 1 to 4.
+
 ## [0.34.0] - 2026-12-29
 
 Module 4 of the video lectures is new.
