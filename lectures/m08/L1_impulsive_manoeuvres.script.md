@@ -6,7 +6,7 @@ This lecture is about orbital manoeuvres and the velocity changes that they requ
 [open.2 | normal | -]
 The velocity change is usually called delta vee. It is a convenient quantity for planning, because it depends only on the orbits and not on the mass or the thruster of the satellite. The propulsion system enters later, when the sum is converted into propellant mass.
 [open.3 | normal | -]
-This is a central number in the design of every satellite. It decides between chemical and electric propulsion, it defines the size of the tank, and it limits the lifetime. An error in this calculation is expensive, because propellant can't be refilled on almost any satellite.
+This is a central number in the design of every satellite. It decides between chemical and electric propulsion, it defines the size of the tank, and it limits the lifetime. An error in this calculation is expensive, because hardly any satellite can be refuelled in orbit.
 [open.4 | normal | - | pause]
 We assume that you know the orbital elements, the energy of an orbit and Kepler's third law from module three. One result is your own work. You derive the velocity change of the first burn of a Hohmann transfer as a formula, with the two orbit radii.
 [open.5 | normal | - | pause]
@@ -138,7 +138,7 @@ The table shows our Earth observation satellite. The correction of the launcher 
 [budget.3 | normal | -]
 The largest entry is the disposal. It lowers the perigee to two hundred and fifty kilometres, so that the atmosphere removes the satellite quickly. This propellant must be reserved until the end. An operator who uses it for a longer mission can't fulfil the disposal requirement any more.
 [budget.4 | normal | -]
-With a margin of ten percent, the total is two hundred and five metres per second. For a dry mass of one hundred and eighty kilograms and a specific impulse of two hundred and twenty seconds, this requires about eighteen kilograms of propellant. The electric thruster needs only two and a half, but it must operate for twenty-eight days.
+With a margin of ten percent, the total is two hundred and five metres per second. For a dry mass of one hundred and eighty kilograms and a specific impulse of two hundred and twenty seconds, this requires about eighteen kilograms of propellant. The electric thruster needs only two and a half, but it must operate for twenty-nine days.
 [budget.5 | normal | -]
 The margin covers execution errors. If the disposal burn is one percent too small, the perigee is three kilometres too high. If its direction is wrong by one degree, the loss along the orbit is negligible, but one and a half metres per second act sideways. The last lecture of this module quantifies such errors with a Monte Carlo analysis.
 [budget.6 | normal | -]
