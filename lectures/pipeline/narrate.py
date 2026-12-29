@@ -108,7 +108,7 @@ RESPELL = {
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
     "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Izzo": ("Eetso", "Izzo"),
     "Cowell": ("Cowwell", "Cow-ell"), "RADARSAT": ("Radar-sat", "Radar sat"),
-    "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
+    "osculating": ("os-cue-lating", "oss-kew-lating"), "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
 
