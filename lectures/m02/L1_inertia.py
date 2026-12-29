@@ -662,7 +662,7 @@ class Lecture(ProLecture):
         p = Plot((-6.75, 1.0, -3.2, 2.7), (0, 0.5), (0, 25), "Error of the product of inertia, kg m²", "Rotation of the axes, deg", [0, 0.1, 0.2, 0.3, 0.4, 0.5], [0, 5, 10, 15, 20, 25])
         led = self.ledger((1.8, 6.75, -3, 2.3), callout("22.5°", ERR, head="Moments 100 and 101"), callout("0.24°", OKAY, head="Moments 36 and 133"), gap=0.7)
         self.show([p])
-        t.at("If the two moments", Create(p.line(x, near, ERR, 5)), led[0])
+        t.at("If the first moment", Create(p.line(x, near, ERR, 5)), led[0])
         t.at("In our satellite", Create(p.line(x, far, OKAY, 5)), led[1])
 
     def p_num_8(self, t):
@@ -750,7 +750,7 @@ class Lecture(ProLecture):
     def p_recap_4(self, t):
         g = self.ledger((-5.8, 6.2, -2.7, 2.2), label("Work in the lesson", CYAN, 29, weight="BOLD"), bullet("Shift, composition, transformation, principal axes", size=28), bullet("Automatic test with a cloud of point masses", size=28), bullet("Notebook: panel on a boom", size=28), bullet("Derivations D1 and D2: cylinder, two by two block", size=28), gap=0.5)
         self.show([g[0]])
-        t.at("you implement", g[1])
+        t.at("functions for shift", g[1])
         t.at("the automatic test", g[2])
         t.at("In the notebook", g[3])
         t.at("Two derivations", g[4])

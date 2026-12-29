@@ -592,7 +592,7 @@ class Lecture(ProLecture):
         g = self.ledger((-6.0, 6.0, -3.1, 2.4), label("Validity check", CYAN, 28, weight="BOLD"), eq(r"\max_{i,j}\left|\,A A^T - I\,\right|_{ij} < \varepsilon"),
                         eq(r"\left|\det A - 1\right| < \varepsilon"), gap=0.5)
         tab = Table(["Data", "Example of a tolerance"], [["Double precision, computed", r"$10^{-12}$"], ["Single precision, computed", r"$10^{-6}$"],
-                                                    ["Typed with four decimals", r"$10^{-3}$"]], size=26, dy=0.68, width=9.0)
+                                                    ["Typed with four decimals", r"$10^{-3}$"]], size=26, dy=0.68, width=9.8)
         tab.move_to([-6.0, -0.55, 0], aligned_edge=UP + LEFT)
         self.show([g[0]])
         t.at("The largest element", g[1])
@@ -683,7 +683,7 @@ class Lecture(ProLecture):
         L, R = self.split(0.42)
         v, th = View(35, 24).at((-3.95, -0.4), 1.5), ValueTracker(0.01)
         n = self.axes_n(v, 1.55)
-        e = frame3(v, lambda: R3(th.get_value()), [r"\mathbf e_1", r"\mathbf e_2", None], [CYAN] * 3, 1.25, sw=SW, size=EQS, loffs=[(0.2, 0.2, 0), (0, 0, 0), (0, 0, 0)])
+        e = frame3(v, lambda: R3(th.get_value()), [r"\mathbf e_1", r"\mathbf e_2", None], [CYAN] * 3, 1.25, sw=SW, size=EQS, loffs=[(0.62, -0.1, 0), (0, 0, 0), (0, 0, 0)])
         led = self.ledger(R, eq(r"\mathbf r_E = A_{EN}\,\mathbf r_N"), eq(r"A_{EN} = R_3(\theta_\mathrm{GMST})", color=AMBER, cap="Simplified model"),
                           callout("Precession, nutation and polar motion are treated in the orbit modules.", head="Precise model adds"), gap=0.55)
         self.show([globe(v, 0.85), n])

@@ -1,98 +1,83 @@
-# m06.L2 Sensor models and Allan variance: claims table (v7)
+# m06.L2 Sensor models and Allan variance: claims table (v8)
 
-Lecture: `L2_sensor_models.py`, script: `L2_sensor_models.script.md` (102 passages, 58 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L2_sensor_models.py`, script: `L2_sensor_models.script.md` (75 passages, 48 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
-**Wheeler et al. 2022** = J. M. Wheeler, J. N. Chamoun, V. Dangui, M. J. F. Digonnet, "Analytic Method for Estimating Aircraft Fix Displacement from Gyroscope's Allan-Deviation Parameters", arXiv:2202.09360 (pages of the PDF).
-**Malkin 2016** = Z. Malkin, "Application of the Allan Variance to Time Series Analysis in Astrometry and Geodesy: A Review", arXiv:1607.04712.
-**Solà 2017** = J. Solà, "Quaternion kinematics for the error-state Kalman filter", arXiv:1711.02508v1.
-**De Silva & Mann 2016** = O. De Silva, G. K. I. Mann, "The Right Invariant Nonlinear Complementary Filter for Low Cost Attitude and Heading Estimation of Platforms", arXiv:1611.10346v2.
-**NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018.
-Pages are printed page numbers. 
+**M&C** = F. L. Markley and J. L. Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014. Printed page numbers.
+**NFBP** = J. R. Carpenter and C. N. D'Souza, *Navigation Filter Best Practices*, NASA/TP-2018-219822, 2018. Printed page numbers.
+**Wheeler et al. 2022** = J. M. Wheeler, J. N. Chamoun, V. Dangui and M. J. F. Digonnet, "Analytic Method for Estimating Aircraft Fix Displacement from Gyroscope's Allan-Deviation Parameters", arXiv:2202.09360, 2022. Pages of the PDF.
+**Malkin 2016** = Z. Malkin, "Application of the Allan Variance to Time Series Analysis in Astrometry and Geodesy: A Review", arXiv:1607.04712, 2016. Pages of the PDF.
+**Solà 2017** = J. Solà, "Quaternion kinematics for the error-state Kalman filter", arXiv:1711.02508, 2017. Pages of the PDF.
+**De Silva and Mann 2016** = O. De Silva and G. K. I. Mann, "The Right Invariant Nonlinear Complementary Filter for Low Cost Attitude and Heading Estimation of Platforms", arXiv:1611.10346, 2016. Pages of the PDF.
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.1 | Inertial navigation takes over when satellite navigation is not available. The flight in the script is an invented example. | Wheeler et al. 2022, §I, p. 1 |
-| open.2 | The gyroscopes measure the rotation rate of the aircraft, and the angle comes from the integral of the rate. | Wheeler et al. 2022, §I, pp. 1–2 |
-| open.4 | RNP 10: position known within 10 nautical miles with a probability of 95 %. For a flight of ten hours this is an error of 1 nautical mile per hour. | Wheeler et al. 2022, §I, p. 1 |
-| table.5 | Measured rate = true rate + bias + white noise. The bias drifts. The curve is a sketch. | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32) |
-| table.6 | ω(t) = ω^true(t) + β^true(t) + η_v(t). The lesson writes ω̃ for the measured rate. | M&C §4.7.1, p. 143, Eq. (4.31a) |
-| table.7 | dβ^true/dt = η_u(t). | M&C §4.7.1, p. 143, Eq. (4.31b) |
-| table.8 | Gyroscopes measure the rate relative to an inertial frame. | M&C §4.7, p. 141 |
-| table.9 | Rate relative to an inertial frame. Rotation rate of the Earth 7.292115·10⁻⁵ rad/s, which is 15.04° per hour. | M&C §4.7, p. 141; M&C §4.6, p. 139 |
-| table.10 | Repeats table.6 and table.7. | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32) |
-| walk.5 | The variance of the accumulated angle grows with t, so its σ grows with √t. | Wheeler et al. 2022, §III.A, p. 4, Eq. (7) |
-| walk.6 | N is the angle random walk. Units of σ_v in Example 6.2: rad/s^(1/2). | Wheeler et al. 2022, §II, p. 4; M&C Example 6.2, p. 261 |
-| walk.8 | σ_u, unit rad/s^(3/2) in Example 6.2. The name "rate random walk" is the name of the lesson. | M&C Example 6.2, p. 261 |
-| walk.9 | 0.01° per hour as the drift of a gyro for this task. 60 nautical miles for one degree of arc. | Wheeler et al. 2022, §I, p. 2 |
-| walk.11 | Repeats walk.5. | Wheeler et al. 2022, §III.A, p. 4, Eq. (7) |
-| paper.1 | MEMS gyros: low cost, low mass, low performance. Ring laser gyros: 0.001° per hour. | M&C §4.7, p. 143 |
-| paper.2 | N in (deg/h)/√Hz. deg/√h is the unit of the lesson and of many datasheets. | Wheeler et al. 2022, §II, pp. 2–4 |
-| paper.8 | Repeats walk.6. | M&C Example 6.2, p. 261 |
-| sample.1 | White noise is uncorrelated between any two moments. Its covariance is a Dirac delta, which is infinite at zero. | NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 144, Eqs. (4.32)–(4.33) |
-| sample.2 | σ_v² is a spectral density and not a variance. | NFBP §1.1.1, p. 2, Eq. (1.5) |
-| sample.3 | A sample is the integral of the rate over Δt, divided by Δt. | M&C §4.7.1, p. 144, Eq. (4.35) |
-| sample.6 | The two scalings are named, but not assigned. The derivation is on the cited pages. | M&C §4.7.1, pp. 144–147 |
-| sample.8 | Pointer to the derivation and to the simulation equations. | M&C §4.7.1, pp. 144–147 |
-| sample.9 | Repeats sample.2. | NFBP §1.1.1, p. 2, Eq. (1.5) |
-| blocks.1 | An Allan deviation curve is measured to characterize the noise and the drift of a gyro. | Wheeler et al. 2022, §II, p. 3 |
-| blocks.5 | Definition with the averages of neighbouring intervals. The Allan variance was first made for frequency standards (p. 1). | Malkin 2016, p. 1; §2, p. 5, Eq. (6) |
-| blocks.6 | The definition with small numbers. | Malkin 2016, §2, p. 5, Eq. (6) |
-| blocks.7 | The factor one half of the definition. The deviation is the root. | Malkin 2016, §2, p. 5, Eq. (6) |
-| blocks.9 | σ²(τ) = ½ ⟨(ȳ_i − ȳ_{i+1})²⟩. | Wheeler et al. 2022, §II, p. 3, Eq. (4); Malkin 2016, §2, p. 5, Eq. (6) |
-| blocks.10 | The averages can start at any time of the record. | Wheeler et al. 2022, §II, p. 3, Eq. (4) |
-| blocks.12 | Repeats blocks.9. | Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4) |
-| curve.4 | The noise makes a line with the slope −1/2 at short times. | Wheeler et al. 2022, §II, p. 4 |
-| curve.5 | The drift makes the curve reach a minimum and rise with the slope +1/2. | Wheeler et al. 2022, §II, p. 4 |
-| curve.7 | Repeats curve.4 and curve.5. | Wheeler et al. 2022, §II, p. 4 |
-| curve.8 | The value at τ = 1 s gives the angle random walk N. | Wheeler et al. 2022, §II, p. 4 |
-| curve.9 | The height of the rising line is given by K. Where to read K is derivation D4. | Wheeler et al. 2022, §II, p. 4 |
-| curve.10 | Slopes of the variance: −1 white noise, 0 flicker noise, +1 random walk. | Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4 |
-| curve.11 | Wheeler et al. get N and K from the curve. M&C: tuning of the filter. | Wheeler et al. 2022, §II, p. 4; M&C §12.3.7.4, p. 469 |
-| curve.12 | Repeats curve.4 and curve.5. | Wheeler et al. 2022, §II, p. 4 |
-| floor.3 | The accelerometer measures the acceleration minus gravity, in body axes. | Solà 2017, §5.3.1, p. 55, Eq. (231) |
-| floor.5 | a_m = Rᵀ(a − g) + bias + noise, with Rᵀ = A. | Solà 2017, §5.3.1, p. 55, Eq. (231) |
-| floor.8 | One direction gives two of the three numbers of the attitude. | M&C §5.1, p. 184 |
-| floor.9 | Filters often treat the acceleration of the vehicle as noise. | De Silva & Mann 2016, §2.1, p. 3 |
-| floor.11 | Repeats floor.3 and floor.8. | Solà 2017, §5.3.1, p. 55, Eq. (231); M&C §5.1, p. 184 |
-| north.1 | Magnetometers measure the field of the Earth, which is compared with a model. | M&C §4.5, pp. 135–136 |
-| north.2 | The sensor also measures the magnetic fields of the spacecraft. | M&C §4.5, p. 136 |
-| north.6 | Magnetometers sit on a boom, away from the spacecraft. Indoors the field is disturbed. | M&C §4.5, p. 136; De Silva & Mann 2016, §2.1, p. 3 |
-| north.7 | Repeats north.2. | M&C §4.5, p. 136 |
-| stars.1 | Digital camera and star catalogue, full attitude. | M&C §4.2.1, p. 125 |
-| stars.2 | Accuracy of a few arcseconds. Star trackers put out quaternions. | M&C §4.2.1, p. 125; M&C §6.2.1, p. 242 |
-| stars.3 | The accuracy around the boresight is worse than across it. | M&C §4.2.1, p. 125 |
-| stars.5 | A turn around the boresight moves the stars near the centre very little. | M&C §4.2.3, p. 128 |
-| stars.6 | The ratio of the two errors follows from the mean angle of the stars from the boresight. The value 14 is computed. | M&C §4.2.3, p. 128, Eqs. (4.6)–(4.8) |
-| stars.7 | q ⊗ q̂⁻¹ = δq. With δq on the left, the error is in the body frame. | M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239 |
-| stars.8 | With δq on the right, the error is in the reference frame. | M&C §6.1.3, p. 239 |
-| stars.9 | Repeats stars.3. | M&C §4.2.3, p. 128 |
-| recap.1 | Repeats table.6 and table.7. | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32) |
-| recap.2 | Repeats curve.4 and curve.5. | Wheeler et al. 2022, §II, pp. 3–4 |
-| recap.3 | Repeats floor.8, north.2 and stars.3. | M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128 |
+| role.1 | Measurement as a function of the state plus an error. | NFBP §1.1.2, p. 2, Eq. (1.7) |
+| role.4 | Gyro information as part of the dynamic model (dynamic model replacement) instead of a measurement update. | M&C §6.2.1.4, pp. 245–246 |
+| role.6 | Repeats role.4. | M&C §6.2.1.4, pp. 245–246 |
+| gyro.1 | Spinning-mass gyros, optical gyros (Sagnac effect), Coriolis vibratory gyros; MEMS gyros are Coriolis vibratory gyros. | M&C §4.7, pp. 141–143 |
+| gyro.2 | Ring laser gyros 0.001 deg/h, fibre optic gyros typically about 0.1 deg/h; MEMS gyros with low cost, mass and power, but low performance. | M&C §4.7, pp. 141–143 |
+| gyro.3 | Measured rate = true rate + bias + white noise. | M&C §4.7.1, p. 143, Eq. (4.31a) |
+| gyro.4 | The derivative of the bias is white noise; both processes independent, covariances σ²δ(t−s)I. | M&C §4.7.1, pp. 143–144, Eqs. (4.31b), (4.32) |
+| gyro.5 | Model with the matrix S of scale factors and misalignments. Numbers computed. | M&C §4.7.1, p. 144, Eq. (4.34) |
+| gyro.6 | Rotation rate of the Earth 7.292115·10⁻⁵ rad/s. Numbers computed. | M&C §4.6, p. 139 |
+| gyro.7 | Flicker noise as a noise type between white noise and random walk; the drift is a bounded random walk; sources of drift from temperature. | Malkin 2016, §2, p. 5, Eq. (7); Wheeler et al. 2022, §II, pp. 2–3 |
+| gyro.8 | Repeats gyro.3 to gyro.5. | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.34) |
+| dens.1 | The spectral density isn't a covariance; white noise is described with the delta function. | NFBP §1.1.1, p. 2, Eq. (1.5) |
+| dens.2 | The variance of the accumulated angle grows with t. | Wheeler et al. 2022, §III.A, p. 4, Eq. (7) |
+| dens.3 | Units rad/s^(1/2) of σ_v. | M&C Example 6.2, p. 261 |
+| dens.4 | N in (deg/h)/√Hz and in deg/√h. Conversion computed. | Wheeler et al. 2022, §II, pp. 2–4 |
+| dens.6 | Units rad/s^(3/2) of σ_u. | M&C Example 6.2, p. 261 |
+| dens.8 | Repeats dens.2, dens.5 and dens.6. | Wheeler et al. 2022, §III.A, p. 4, Eq. (7) |
+| disc.1 | Division by the sampling interval and integration. | M&C §4.7.1, p. 144, Eq. (4.35) |
+| disc.2 | Pointer to the derivation. The two laws aren't given. | M&C §4.7.1, pp. 144–147 |
+| disc.5 | Average of the two bias values and additional term of σ_u in the variance. The size is computed. | M&C §4.7.1, pp. 145–147, Eq. (4.54) |
+| disc.8 | Repeats disc.1 and disc.2. | M&C §4.7.1, pp. 144–147 |
+| allan.1 | Introduced for frequency standards; statistical tool for the noise of time series. | Malkin 2016, abstract and §1, p. 1 |
+| allan.2 | Definition with the averages of adjacent intervals. | Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4) |
+| allan.4 | The average runs over every start time. Counts computed. | Wheeler et al. 2022, §II, p. 3, Eq. (4) |
+| allan.5 | Slope −1/2 at short times, minimum, slope +1/2. The values of the example are computed. | Wheeler et al. 2022, §II, p. 4 |
+| allan.6 | The value at 1 s gives N; the height of the rising line is given by K. The reading point of K is a derivation of the lesson. | Wheeler et al. 2022, §II, p. 4 |
+| allan.7 | Slope 0 for flicker noise; the Allan deviation of a bounded drift falls again; the minimum isn't sufficient as a measure of the drift. | Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4; Wheeler et al. 2022, §II, p. 4 |
+| allan.10 | Repeats allan.2, allan.5 and allan.6. | Wheeler et al. 2022, §II, pp. 3–4 |
+| vect.1 | A unit vector gives two of the three attitude parameters. | M&C §5.1, p. 184 |
+| vect.2 | Accelerometer: R^T(a − g) + bias + noise. | Solà 2017, §5.3.1, p. 55, Eq. (231) |
+| vect.4 | Accelerations of the platform are absorbed in the measurement noise. Numbers computed. | De Silva and Mann 2016, §2.1, p. 3 |
+| vect.5 | Sum of the ambient field and local fields; the need for a known field limits the use for attitude to low orbits. | M&C §4.5, pp. 135–136 |
+| vect.6 | Local fields, also from torquers; field of a dipole falls with 1/r³. Numbers computed. | M&C §4.5, p. 136; M&C §11.1.1, pp. 404–405, Eq. (11.5) |
+| vect.7 | The magnitudes give an attitude-independent observation; bias, scale factors, non-orthogonality. | M&C §6.4, pp. 269–270 |
+| vect.8 | Repeats vect.1, vect.5 and vect.6. | M&C §5.1, p. 184; M&C §4.5, p. 136 |
+| opt.1 | Current proportional to n·s, zero for a cell that faces away; six cells give the vector. | M&C §4.3, pp. 133–134, Eqs. (4.18)–(4.22) |
+| opt.2 | Least sensitive near normal incidence; albedo and glint up to 20°; fine sensors 1° to better than 1 arcmin. Numbers computed. | M&C §4.3, pp. 133–134 |
+| opt.3 | Digital camera, defocused image, centroid 0.1 pixel, catalogue, attitude. | M&C §4.2.1–§4.2.2, pp. 125–127 |
+| opt.4 | Formulas for the accuracy across and about the boresight. Numbers computed with own values. | M&C §4.2.3, p. 128, Eqs. (4.6), (4.8) |
+| opt.5 | δq on the left: error in the body frame, on the right: in the reference frame. | M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239 |
+| opt.7 | Aberration about 20 arcsec from the motion of the Earth, about 5 arcsec from the orbit; correction. Both numbers computed. | M&C §4.2.5, pp. 130–133 |
+| opt.9 | Repeats opt.4, opt.5 and opt.7. | M&C §4.2.3, p. 128; M&C §6.2.1, p. 242, Eq. (6.21) |
+| bud.6 | Tuning of the process noise until the performance is acceptable. | M&C §12.3.7.4, p. 469 |
+| bud.7 | Covariance analysis of a filter with gyro and star tracker; repeated calibration during the mission (magnetometer). | M&C §6.3–§6.4, pp. 262–270 |
+| recap.1 | Repeats gyro.3, gyro.4 and disc.4. | M&C §4.7.1, pp. 143–147, Eqs. (4.31)–(4.54) |
+| recap.2 | Repeats allan.5. | Wheeler et al. 2022, §II, pp. 3–4 |
+| recap.3 | Repeats vect.1 and opt.4. | M&C §5.1, p. 184; M&C §4.2.3, p. 128 |
+| recap.4 | Content of the next lecture. | M&C §5.1–§5.2, pp. 184–187 |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| table.9 | 7.292115·10⁻⁵ rad/s = 15.04° per hour | unit conversion |
-| walk.5 | σ after 400 steps / σ after 100 steps = 2.0 | 2,000 simulated random walks, fixed seed |
-| walk.9 | 0.01° per hour × 60 nautical miles per degree = 0.6 nautical miles per hour | arithmetic |
-| walk.10 | hour hand: 360° in 12 h = 30° per hour, 3,000 times 0.01° per hour | arithmetic |
-| blocks.6, blocks.7 | averages 3, 5, 4: changes 2 and −1, mean square 2.5, half 1.25, root 1.12 | arithmetic |
-| blocks.10 | 6 h at one sample per second, blocks of 1 h: 5 changes, or 21,600 − 7,200 + 1 = 14,401 with every start | counting |
-| blocks.1 to curve.12 | record of 6 h, one sample per second, noise 1° per hour in each sample, bias step 0.02° per hour: bias from −1.8 to 2.5, Allan deviation 1.0 at 1 s, valley 0.15 at about 80 s | simulation, fixed seed. The strengths are free choices for a cheap gyro |
-| floor.10 | 9.81 up and 3 sideways: length 10.26 m/s², 17° | right triangle |
-| stars.2 | 1″ at 4 km: 2 cm | arc length |
-| stars.6 | mean square angle from the boresight in a field of 10° × 10°: (4.08°)², ratio 14 | integral over the square |
+- Gyros of the example (free choice): micromechanical 0.15 °/√h = 9 (°/h)/√Hz, residual bias 0.3 °/h; fibre optic 0.01 °/√h = 0.6 (°/h)/√Hz, residual bias 0.02 °/h; initial error 0.003°, limit 0.02°, failure 10 minutes. The densities of the bias noise are only in the program, because they would show the reading point of the Allan plot.
+- After 10 minutes: micromechanical 0.061°, 0.050°, 0.039°, total 0.088° (limit after 1.0 min); fibre optic 0.0041°, 0.0033°, 0.0008°, total 0.0061° (limit after 47 min). 20,000 simulated failures agree within 1 %.
+- Filter with only the angle random walk: predicted 0.061°, NEES 2.1.
+- Angle error after 10 minutes with a fixed scatter per sample at 1, 10, 100 Hz: 0.19°, 0.06°, 0.02°; correct scaling: 0.06°.
+- Additional term of the exact discrete model at 10 Hz: 2.9·10⁻⁹ of the variance.
+- 16 bit, ± 250 °/s: step 27 °/h, rounding error 7.9 °/h.
+- Allan deviation of the micromechanical gyro: 9.0 °/h at 1 s, minimum 0.42 °/h at about 15 minutes. Scatter of 200 recordings of 10 h: 0.3 % at 1 s, 10 % at 1000 s, 24 % at 1 h.
+- Overlap: 10 h at 10 Hz, 1000 s: 35 or 340,001 differences.
+- Accelerometer: 2 m/s² horizontal: 11.5°, magnitude + 2.1 %. Magnetometer: 1 µT in 40 µT: 1.4°. Torquer 10 A m²: 16 µT at 0.5 m, 2 µT at 1 m on the axis.
+- Photocell: 1 % current error: 3.3° at 10°, 0.66° at 60°.
+- Star tracker 12°, 2048 pixels, 0.1 pixel, 9 stars: 0.70″ and 8.2″. Two units at right angles: 0.70″, 0.70″, 0.50″.
+- Aberration: 20.5″ (29.78 km/s), 5.2″ (550 km orbit, 7.59 km/s). M&C write "less than 5 arcsec" for the second value; the exact number is slightly larger, so the lecture says "about five".
+- Earth-pointing satellite at 550 km: 0.0627 °/s, 0.1 s: 22.6″.
 
-## Pictures
-
-Sketches without data: the flight in open.1, the gyro line of table.5, the river of noise in sample.1, the rain and the numbers above the buckets in sample.3, the blocks in blocks.5, the flat valley in curve.10, the circle in north.5, the stars in stars.1 and stars.5 (the shift is drawn much larger than in reality), the three bars in stars.7. In blocks.1 to curve.1 the line shows every 36th sample.
-
-## Not shown on purpose
-
-Which spread of one sample grows with Δt and which one shrinks (the open question of the lesson). A formula of the Allan variance for white noise or a random walk (D3, D4). The place where K is read (D4), and a number for σ_u. A reading of the curve at another τ than one second as a value of N. A converted angle random walk in radians. The reading of a tilted accelerometer at rest, and a formula for roll or pitch. Why the overlapping changes are preferred is not discussed beyond the count.
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L2_sensor_models.verification.md`.

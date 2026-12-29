@@ -1,10 +1,13 @@
-# m04.L4 TLEs, SGP4 and ground tracks: verification (v7)
+# m04.L4 TLEs, SGP4 and ground tracks: verification (v8)
 
-Date: 2026-12-25. Lecture: `L4_tle_sgp4.py` with `L4_tle_sgp4.script.md`.
+Date: 2026-12-28. Lecture: `L4_tle_sgp4.py` with `L4_tle_sgp4.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of Vallado, the two papers and the package files were read again as text. Vallado pp. 106, 107, 233 and 262 were also opened as page images and compared with the narration and the formulas on screen. | 77 of 77 cited passages confirmed |
-| numbers | `verification/m04/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page and web document was read for this version on 28 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m04/L4_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

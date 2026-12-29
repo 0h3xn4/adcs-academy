@@ -117,10 +117,13 @@ def test_no_long_narration_over_an_empty_screen(path):
     for b in load_script(path).blocks:
         m = methods["p_" + b.id.replace(".", "_")]
         first = next((c for c in ast.walk(m) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
-                      and c.func.attr in ("show", "do")), None)
-        if first is None or first.func.attr != "show" or b.id in leads:
+                      and c.func.attr in (("show", "do", "steps") if _professional(path) else ("show", "do"))), None)
+        if first is None or first.func.attr == "do" or b.id in leads:
             continue
-        if not (first.args and isinstance(first.args[0], ast.List) and not first.args[0].elts):
+        if first.func.attr == "steps":                                # ProLecture.steps: a slide with a cue for each part
+            if any(k.arg == "show" for k in first.keywords):
+                continue
+        elif not (first.args and isinstance(first.args[0], ast.List) and not first.args[0].elts):
             continue
         calls = [c for c in ast.walk(m) if isinstance(c, ast.Call)]
         if any(getattr(c.func, "attr", "") == "do" for c in calls) or any(      # a loop over cues: not checked here

@@ -1,395 +1,153 @@
 # m05.L2 Recursive least squares and the Kalman filter
 
-## open | The satellite that has to stop
-
-[open.1 | normal | -]
-You're turning a small satellite, so that its telescope looks at a new star. There are eighty degrees to go, and the wheels are already braking. It turns with four degrees per second. That's once around in a minute and a half.
-
+## open | Introduction
+[open.1 | normal | M&C §12.3.7, pp. 462–463]
+This lecture develops the Kalman filter for linear systems. It estimates quantities that change with time, for example position and velocity or attitude and gyro bias, from measurements that arrive one after the other. Nearly every satellite uses such a filter for attitude determination or navigation, because the control needs a current estimate and not the evaluation of a completed test.
 [open.2 | normal | -]
-Normally, a gyro tells you how fast you turn. But yours broke last week. There's only a simple camera, and it tells you how far it is to the star. You get one number every eight seconds, and each number is wrong by about one degree.
-
-[open.3 | question | -]
-What you really want to know is your rate. Nobody measures it. And you can't wait until you've got all the measurements, because then the telescope has already turned past the star. So what do you do?
-
-[open.4 | normal | Vallado §10.1, p. 732; M&C §12.3.7, pp. 462–463]
-For this kind of question, there's a method that never waits. It keeps one good guess. It moves this guess forward with physics, and with each new number, it corrects it a little. It's called the Kalman filter.
-
-[open.5 | normal | Vallado §10.1, p. 732]
-Rudolf Kalman published it in nineteen sixty. Two years before, Peter Swerling had written down almost the same equations, to find orbits. He wrote to a journal and complained. But the name stayed. The book by Vallado says, it's really a variation on what Gauss and Legendre did.
-
-[open.6 | normal | NFBP p. v; NFBP §7.1, p. 63 | pause]
-And then it flew to the Moon. It was in the computers on board of Apollo, in the capsule and in the lander. Later, it flew on more than a hundred missions of the Space Shuttle. And in all these years, N A S A writes, no failure was ever blamed on this filter.
-
-[open.7 | key | -]
-By the end of this lecture, you will be able to do three things. Say in your own words what happens in the two steps, predict and update. Read the covariance, before and after each step. And see when a filter starts to believe nonsense.
-
-## old | 1 · The old answer is a measurement too
-
-[old.1 | normal | M&C §12.3.6, p. 462]
-Let's begin with what we have from last time, least squares. All the measurements lie on the table, and then you solve. That's called a batch. It works very well, as long as you have time.
-
-[old.2 | normal | M&C §12.3.6, p. 462]
-Now think of a satellite with one measurement per second. After an hour, you have three thousand six hundred rows. After a day, more than eighty six thousand. And with each new second, you'd have to do it all again, for one more row.
-
-[old.3 | question | -]
-Your answer from one second ago was already good. Why throw it away? Is there a way to use it again?
-
-[old.4 | normal | M&C §12.3.3, p. 453]
-Here's the trick, and it's a very simple one. You treat the old estimate as if it were a measurement. It has a value, x hat. And it has an uncertainty, P. That's all that a measurement needs.
-
-[old.5 | normal | -]
-You know the picture with the boat. Here's the old estimate, an ellipse. And now a radar gives you a new strip. The strip and the ellipse overlap, and in the overlap, there's the new estimate. Smaller than both.
-
-[old.6 | normal | M&C §12.3.3, p. 453, Eq. (12.86)]
-In the last lecture, we said that information can be added. Information was the inverse of P. So the new information is the old information, plus what the new measurement brings. And that's H transpose, times R inverse, times H.
-
-[old.7 | normal | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)]
-The estimate follows the same idea. Each side is weighted with its own information, and then you add them. So a sharp old estimate has a loud voice. A vague one has a quiet voice.
-
-[old.8 | question | -]
-Now be sceptical for a moment. We threw away all the old measurements, and we kept only x hat and P. Didn't we lose something?
-
-[old.9 | normal | M&C §12.3.3, p. 453; §12.3.7.1, p. 464]
-Nothing at all. For a linear problem, you get the same answer as with all the rows at once. Not almost the same. The same. All that the old rows had to say is in these two things.
-
-[old.10 | normal | M&C §12.3.6, p. 462]
-And see what this does to your memory. For a state of six numbers, you keep six numbers, and a matrix of six by six. After one minute, after one year, it's always the same size.
-
-[old.11 | normal | M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90)]
-There's a second way to write it, and it saves work. Here you'd have to invert a matrix as large as the state. A little piece of algebra, the matrix inversion lemma, turns it around. Then you only invert a matrix as large as the measurement.
-
-[old.12 | normal | M&C §12.3.6, p. 462]
-If your radar gives you one number, that's a matrix of one by one. So you just divide by a number. For a small computer on board of a satellite, that's good news.
-
-[old.13 | key | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)]
-So keep this in mind. The past fits into two things, x hat and P. And a new measurement is simply added on top. This is called recursive least squares.
-
-## model | 2 · What moves, and what shakes
-
-[model.1 | normal | M&C §12.3.7, p. 462]
-But something is missing. So far, we had a boat that lies still. Real ships and satellites don't. Between two measurements, the thing you're looking for has moved.
-
-[model.2 | normal | -]
-So first, we have to say what we want to know. For a boat on a straight river, that's two numbers. Where is it, and how fast is it? We put them into one column, and call it the state, x.
-
-[model.3 | question | -]
-Why do we take the speed with us? The radar only gives us the place.
-
-[model.4 | normal | NFBP §1.1.2, p. 2]
-Because without the speed, you can't say where the boat will be in one second. The state is everything that you need to know now, to say what comes next. It's not a list of what you can measure.
-
-[model.5 | normal | M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13)]
-Now one second goes by. The new place is the old place, plus the speed times one second. And the new speed is the old speed. You can write this as a matrix. It takes the state now, and gives you the state one step later. We call it F.
-
-[model.6 | normal | M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.1, p. 1]
-Is that really true? There's wind, and there's a current. The boat never does exactly what F says. So we add a small random push in each step. This is w, the process noise. Its covariance is called Q.
-
-[model.7 | normal | NFBP §1.1.1, p. 1; Vallado §10.1, p. 733]
-Q is a very honest thing. It says, my model isn't perfect, and that's about how wrong it is in each step. For a satellite, it could be the air that's a bit thicker today than you thought.
-
-[model.8 | normal | M&C §12.3.7.1, p. 464, Eq. (12.121)]
-The measurement, you know already. It's H times the state, plus noise v. We call it z now. And the covariance of v is R. Our radar sees the place and not the speed. So H is just one, and zero.
-
-[model.9 | normal | NFBP §1.1, pp. 2–3, Eqs. (1.8), (1.9), (1.16)]
-And there are rules for the noise. Its mean is zero. It's white, and that means, the noise now doesn't remember the noise from before. And the wind knows nothing about the radar. So w and v are independent.
-
-[model.10 | question | -]
-So let's sort these four letters once more. F, Q, H and R. Which two describe the world, and which two describe your sensor?
-
-[model.11 | normal | M&C Table 12.2, p. 467]
-F and Q are the world. How it moves, and how much it shakes. H and R are the sensor. What it sees, and how well. If somebody shows you a filter, these are the first four things you should ask for.
-
-[model.12 | normal | M&C §12.3.7.1, p. 464, Eq. (12.122)]
-One small thing before we start. There will be two estimates for the same moment. One just before the new measurement, and it gets a little minus. And one just after it, and it gets a plus. This isn't mathematics, it's only a name tag. But if you mix them up, nothing works.
-
-[model.13 | plain | M&C §12.3.7.1, pp. 464–466]
-From now on, the whole filter is a rhythm with two beats. Predict, update. Predict, update. In the first beat, you think. In the second, you look.
-
-## predict | 3 · First beat, you close your eyes
-
-[predict.1 | normal | -]
-Let's do it with real numbers. Right now, we believe that the boat is at zero, and that it does two metres per second. Our sigma is two metres for the place, and one metre per second for the speed.
-
-[predict.2 | normal | -]
-So P has a four and a one on its diagonal. And the zeros in the corners say, the two errors have nothing to do with each other. Let's draw this cloud. Place to the right, speed upwards.
-
-[predict.3 | question | -]
-Now we close our eyes for one second. Where's the boat? That's easy, it's at two metres. But what happens to the cloud? Try to see it before I show it to you.
-
-[predict.4 | normal | M&C §12.3.7.1, p. 465, Eq. (12.129)]
-Look at the points. A point at the top is a boat that's faster than we think. So in one second, it goes further. A point at the bottom is slower, and it stays behind. The top moves to the right, and the bottom moves to the left.
-
-[predict.5 | normal | -]
-And the cloud leans over. Before, the two errors were independent. Now they hold hands. If the boat is further than we think, then it's probably also faster than we think. Nobody has measured anything. Time alone did that.
-
-[predict.6 | normal | M&C Example 12.4, p. 460; §12.3.7.1, p. 466, Eq. (12.131)]
-You already know the mathematics. In the last lecture, it was one line. If you send a cloud through a matrix A, the new covariance is A, P, A transpose. And now our A is called F.
-
-[predict.7 | normal | -]
-Here's what comes out. The variance of the place grows from four to five. The one for the speed stays at one. And in the corners, there's a one now. That's the leaning.
-
-[predict.8 | normal | M&C §12.3.7.1, p. 466, Eq. (12.131)]
-And then the wind. It pushes each point a little, in some direction. So the cloud gets a bit wider everywhere. That's plus Q. Here, I take a quarter for the place, and a quarter for the speed. So we get five and a quarter, and one and a quarter.
-
-[predict.9 | key | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131)]
-That's the whole first beat, two lines. The estimate goes through F. And the covariance goes through F from both sides, and then you add Q.
-
-[predict.10 | question | -]
-What would happen if we never looked? If we predict again, and again, and again?
-
-[predict.11 | normal | -]
-The cloud gets longer and longer. After one second, sigma for the place is two point three metres. After ten, it's thirteen. After a minute, it's almost a hundred and fifty. Your estimate still gives you a number, and it looks just as nice as before. Only P tells you that it's worth nothing.
-
-[predict.12 | plain | M&C §12.3.7.1, p. 466, Eq. (12.131)]
-So prediction makes you less certain. That isn't a mistake. That's what time does, if you don't look.
-
-## surprise | 4 · Second beat, you look
-
-[surprise.1 | normal | -]
-Now you open your eyes. The radar has a new number, and it says four metres. But you had expected something. What exactly?
-
-[surprise.2 | normal | M&C §12.3.7.1, p. 464, Eq. (12.122)]
-You thought that the boat is at two. So a perfect radar would have shown you two. In general, that's H, times the predicted state. It's your guess for the measurement, before you see it.
-
-[surprise.3 | normal | NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122)]
-And the difference between what you see and what you expected is the most important number in the whole filter. It's called the innovation, and we write it with the Greek letter nu. I like to call it the surprise. Here, it's two metres.
-
-[surprise.4 | question | -]
-Is two metres a lot? Should you be worried?
-
-[surprise.5 | normal | -]
-You can't say, not without a sigma. There are two reasons why a surprise is never zero. Your prediction was a bit wrong. And the radar is a bit wrong too. These two have nothing to do with each other, so their variances add up.
-
-[surprise.6 | normal | Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13); M&C §12.3.7.1, p. 464, Eq. (12.126)]
-We call this sum S. First, take the covariance of the prediction, and look at it with the eyes of the sensor. That's H, P, H transpose. And then add R, the noise of the sensor.
-
-[surprise.7 | normal | -]
-In our case, the prediction brings five and a quarter. The radar has a sigma of one metre, so it brings one. Together, that's six and a quarter. And the square root is two and a half metres.
-
-[surprise.8 | normal | -]
-So the filter had expected a surprise of about two and a half metres. And it got two. All is well, that's an ordinary day.
-
-[surprise.9 | normal | -]
-If the radar had said, forty metres, that would be different. Fifteen sigmas. Then something is broken, the radar, or the model, or your own program. And you should know this before you put this number into your filter.
-
-[surprise.10 | key | Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13)]
-So a good filter doesn't only know its estimate. It also knows how much it may be surprised. Keep an eye on S, we come back to it at the end.
-
-## gain | 5 · How much do you believe?
-
-[gain.1 | normal | -]
-You thought two. The radar says four. Somebody has to decide now. So where's the boat?
-
-[gain.2 | normal | -]
-You could be stubborn, and stay at two. Then you don't need a radar. Or you could believe everything, and jump to four. Then you don't need a model. The truth is somewhere in between.
-
-[gain.3 | normal | M&C §12.3.7.1, p. 464, Eq. (12.122)]
-So we take the prediction, and add a part of the surprise. How large this part is, that's the job of the gain, K. This one line is the heart of the filter.
-
-[gain.4 | question | -]
-What should K depend on? Think about two people who tell you two different things. When do you listen to the first one, and when to the second?
-
-[gain.5 | normal | M&C §12.3.3, pp. 453–454]
-You listen to the one who knows better. If your prediction is vague, and the cloud is large, then the measurement gets the word. If your prediction is sharp, and the radar is noisy, then you hardly move.
-
-[gain.6 | normal | M&C §12.3.3, pp. 453–454]
-Let me show you. If P is much larger, say, a sigma of ten metres, then the new estimate is at three point nine eight. That's almost the radar. And if sigma is only ten centimetres, it's at two point zero two. The measurement is the same. The surprise is the same. Only the trust has changed.
-
-[gain.7 | normal | -]
-And with our numbers, we end up at three point seven metres. Our prediction was much less certain than the radar, so we go most of the way.
-
-[gain.8 | question | -]
-But now look at the speed. The radar hasn't said a word about it. So does the estimate of the speed change?
-
-[gain.9 | normal | -]
-It does. From two metres per second, it goes up to two point three. And you know why, because you have seen the cloud. It's leaning. The boat is further than we thought. So it was probably faster too.
-
-[gain.10 | normal | -]
-See it in the picture. The radar cuts a strip out of the cloud, straight up and down. But because the cloud leans, this piece of it sits higher. So the new middle is further to the right, and further up.
-
-[gain.11 | normal | -]
-This is the magic of the filter, if there's any. You measure one thing, and you learn about another. And it only works because the prediction has tied them together. That's why these corners of P are so precious.
-
-[gain.12 | normal | -]
-And how certain are we now? The sigma of the place falls from two point three metres to nine tenths of a metre. That's even a bit better than the radar alone. And the speed gets a little better too.
-
-[gain.13 | normal | M&C §12.3.7, p. 463; §12.3.7.1, p. 464, Eq. (12.125)]
-So what's the best K? First, you have to say what best means. We want small errors. So we add up the variances on the diagonal of P plus. This sum is called the trace. And we take the K that makes it as small as possible.
-
-[gain.14 | normal | M&C §12.3.7.1, p. 464, Eqs. (12.125)–(12.126)]
-Again, that's a bowl with one lowest point, just like for the best line in lecture one. And at the bottom, it's flat. So you can find it with the same idea. That's your derivation D three. Do it with single numbers first. And before you begin, say what must come out if the sensor is perfect, and what if it's useless.
-
-[gain.15 | key | M&C §12.3.7.1, p. 464, Eqs. (12.122), (12.125)]
-The new estimate is the prediction, plus the gain times the surprise. And the gain is nothing mysterious. It's a fair balance between what you thought and what you see.
-
-## slew | 6 · Back to the satellite
-
-[slew.1 | normal | -]
-Now you have all the pieces. So let's go back to our satellite with the broken gyro. The numbers are our own, and we computed them for this lecture. If you like, check them later with your own program.
-
-[slew.2 | normal | -]
-The state has three numbers here. The angle to the star, the rate, and how hard we brake. At the start, we believe eighty degrees, plus or minus five. Four degrees per second towards the star, plus or minus one half. And the brakes take away one tenth of a degree per second in each second, plus or minus half of that.
-
-[slew.3 | normal | -]
-Eight seconds go by, and we predict. We should be at fifty one degrees. But look at sigma. It has grown, from five to six point six degrees. We weren't sure about the rate, and in eight seconds, this adds up.
-
-[slew.4 | normal | -]
-And there's the camera. Fifty six. So we're almost five degrees further away than we thought.
-
-[slew.5 | question | -]
-What does this tell you about the rate? Do we turn faster than we believed, or slower?
-
-[slew.6 | normal | -]
-Slower. The prediction was three point two degrees per second. After the update, it's two point nine. And the sigma of the angle is down to one degree. We trusted the camera almost completely, because our own guess was so poor.
-
-[slew.7 | normal | M&C §12.3.7.1, pp. 464–466]
-And so it goes on. Predict, and the uncertainty grows. Update, and it shrinks. If you draw sigma over time, it looks like the teeth of a saw. You'll see this picture in each filter of your life.
-
-[slew.8 | normal | -]
-Now watch the rate. In the beginning, we knew it to half a degree per second. After three numbers from the camera, it's one fifth of a degree. We never measured it. And for the brakes, sigma has fallen to less than half.
-
-[slew.9 | normal | -]
-And the surprises? The first one was almost five degrees, but the filter had expected about seven. The second one was minus four. And the third one was only two tenths of a degree. So all of them are smaller than one sigma. If they're too large again and again, you should ask questions.
-
-[slew.10 | normal | -]
-After twenty four seconds, there are fourteen degrees left, and we still turn with almost two degrees per second. The filter also says that our brakes are weaker than we'd thought. So look ahead. If you do nothing, the telescope turns past the star, by almost nine degrees. But now you know it in time. You brake a little harder, and it stops at the star.
-
-[slew.11 | question | NFBP §1.1.3, pp. 3–4]
-Now here's a puzzle. I give you all the values of P for this turn, before it has even begun. No number from the camera is needed. How can I do that?
-
-[slew.12 | normal | NFBP §1.1.3, pp. 3–4]
-Look at the equations for P. There's F and Q, H and R. But z isn't there. So P follows its own way, whatever the camera says. And the gain comes from P, so you can compute it before the flight too.
-
-[slew.13 | plain | NFBP §1.1.3, p. 3]
-That's the same gift as in least squares, and the same trap. P doesn't see that something went wrong. It tells you how good the filter would be, if your four letters were true.
-
-## break | 7 · When P goes bad
-
-[break.1 | normal | M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6]
-There's one step that I went over quickly. How do you get the new P, after the update? In most books, you find a very short formula for this. The unit matrix, minus K times H, and all that times P minus.
-
-[break.2 | normal | NFBP §1.1.5, p. 6; M&C §12.3.7.1, pp. 464–465]
-It's correct, but there's some small print. It's only true if K is the best gain, exactly the best one. On paper, that's no problem. In the real world, it is.
-
-[break.3 | normal | NFBP §1.1.5, p. 6]
-For example, you save time, and take K from a table. Or your problem is nonlinear, and your P is only an approximation. Then your K isn't quite the best. It still works, the estimate is still useful. But how good is it?
-
-[break.4 | normal | -]
-Let's try it with our boat, and a gain that somebody just made up. The short formula gives you this matrix. Look at the corners. What's wrong with it?
-
-[break.5 | normal | -]
-The two corners are different. One is positive, and the other one is negative. In a covariance, they have to be the same, because the error of place and speed is the same as the error of speed and place. So this isn't the shape of any cloud.
-
-[break.6 | normal | M&C §12.3.7.1, p. 464, Eq. (12.124); NFBP §1.1.5, p. 6, Eq. (1.41)]
-There's a longer formula, and it's true for any gain, good or bad. It's called the Joseph form. I'm not going to show it to you, because you will find it yourself. In derivation D four, you do it with single numbers.
-
-[break.7 | normal | -]
-But I can show you that it's right. We take four hundred boats, with the bad gain, and we look at their real errors. That's this cloud. And here's the ellipse of the Joseph form. It fits.
-
-[break.8 | question | -]
-So with the best gain, you could use the short one, couldn't you? On paper, both are the same.
-
-[break.9 | normal | -]
-On paper. But now we compute it, with numbers that have only about seven digits. Small computers like to do that, because it's fast. We don't know much, our sigma is a hundred metres. And then a very sharp sensor comes along, with one centimetre.
-
-[break.10 | normal | -]
-The new sigma should be one centimetre. The short formula gives us zero. Exactly zero. The filter now thinks that it's perfect. And one of the corners isn't zero, so the matrix has even become a bit negative in one direction.
-
-[break.11 | normal | M&C §12.3.7.4, p. 468; NFBP §7.1, p. 63]
-You know what happened. Two almost equal numbers were subtracted, and the digits were gone. It's the same enemy as in lecture one. And do you remember the Cholesky factor? This is the moment where it stops with an error.
-
-[break.12 | normal | NFBP §1.1.5, p. 6; M&C §12.3.3, p. 453]
-The Joseph form gives us one centimetre, as it should be. It costs a few more multiplications. But it adds up things that can't be negative. So it's much harder to break. Harder, but not impossible.
-
-[break.13 | normal | NFBP §7.1, p. 63; M&C §12.3.7.4, p. 469]
-And that brings us back to Apollo. They didn't store P, but a square root of it. If you multiply a square root by itself, nothing negative can come out. A man called James Potter had this idea, and his method flew on board. The filter of the Orion capsule still does something like this.
-
-[break.14 | key | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464]
-So remember this. The estimate can look fine while P is already nonsense. And with a bad P, the next gain is bad too. In your filter, you use the Joseph form.
-
-## same | 8 · Is it really the same as least squares?
-
-[same.1 | normal | -]
-At the beginning, I made a claim. I said that you lose nothing, if you only keep x hat and P. That's a big claim. So let's test it, with an old friend.
-
-[same.2 | normal | -]
-Here's the turning satellite from lecture one again. Five, eleven, nineteen, twenty five, thirty three, thirty four, forty one. There, we had all seven points, and we got a line with a slope of six.
-
-[same.3 | normal | -]
-Now we give the points to a Kalman filter, one after the other. The state is the angle, and the rate. F says that each second adds the rate to the angle. And nobody touches the satellite. So there's no wind, and Q is zero.
-
-[same.4 | normal | -]
-In the beginning, the filter knows nothing, so we give it a huge P. After the first point, it knows the angle, but no rate. After the second, it says, six degrees per second. That's what these two points tell you.
-
-[same.5 | normal | -]
-Then comes the third point, and the rate jumps up to seven. Six point eight. Seven again. Six point two. The filter changes its mind with each point. But it never runs far away.
-
-[same.6 | question | -]
-And now the last one. What do you think? Will it be close to six?
-
-[same.7 | normal | M&C §12.3.7.1, p. 464; §12.3.3, p. 453]
-It's six. And the angle is forty two degrees, exactly the end of our line. It isn't close to the answer of least squares. It is the answer of least squares. The filter found it, and it never saw more than one point at a time.
-
-[same.8 | normal | Vallado §10.6, p. 778, Fig. 10-7]
-There's one difference that you should see. Least squares gave us one line for the whole time, and it's looking back from the end. The filter gives us an answer for each moment, only with what it knew until then.
-
-[same.9 | normal | M&C §12.3.7.3, p. 468]
-If you want the best answer for the past, with all that you learned later, then you have to go back once more. This is called smoothing. We'll do it in lecture four.
-
-[same.10 | plain | M&C §12.3.7.1, p. 464]
-In the lesson, your own filter has to pass this test. It must agree with least squares in the first seven or eight digits. It's a wonderful test. If you have one index wrong, it will tell you.
-
-## white | 9 · Listen to the surprises
-
-[white.1 | normal | -]
-One question is left. Your filter runs. It gives you nice numbers. How do you know that it's healthy? In flight, nobody tells you the truth.
-
-[white.2 | normal | -]
-You don't know the truth. But you do know the surprises. In each second, the filter says what it expects, and then it hears the answer. So let's draw all these surprises over time. And around them, plus and minus two times the square root of S.
-
-[white.3 | normal | FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15)]
-In a healthy filter, about ninety five out of a hundred are inside this band. And they jump around like rain on a roof. There's no pattern. One surprise says nothing about the next one. We call such innovations white, like white noise.
-
-[white.4 | question | -]
-Why must it be like that? Imagine that you see five positive surprises in a row, and then five negative ones, and then five positive ones again. What would you do?
-
-[white.5 | normal | FBS §8.4, p. 8-18]
-You'd say, wait a minute. I can guess the next one. But if you can guess it, then the filter could have done that too, and it didn't. It left something on the table. A good filter takes all that can be known out of the past, and only the really new part is left. That's why it's called innovation.
-
-[white.6 | normal | -]
-Here's a sick filter. The boat goes up and down in long waves, and the model knows nothing about them. The estimate still looks quite good. But look at the surprises. You can see the waves in them.
-
-[white.7 | normal | -]
-So you don't need the truth to see that something is wrong. You need the surprises, and you need patience. In lecture four, we make a real test out of this, with numbers and limits.
-
-[white.8 | normal | NFBP §3.1, p. 29]
-And there's one more thing that goes wrong all the time, and it has nothing to do with mathematics. It's the time. Which measurement belongs to which moment? In a real satellite, a number may come late. If you take it for the wrong second, your boat is in the wrong place.
-
-[white.9 | normal | -]
-So in our course, there's a rule. The number zero is the start, and there's no measurement yet. And then, for each step, you first predict, and then you update with the measurement of this step. It's written in the lesson. Read it before you write the first line of code.
-
-[white.10 | plain | FBS §8.4, p. 8-18]
-A filter talks to you all the time. Its surprises should sound like noise. If you hear a melody, look for the mistake.
-
-## recap | What stays
-
-[recap.1 | normal | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)]
-Let's put it together. The past fits into two things, x hat and P. An old estimate is just one more measurement. So you never have to start again from the beginning.
-
-[recap.2 | normal | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131)]
-First beat, predict. The estimate goes through F. P goes through F from both sides, plus Q. The cloud leans over and grows, and you know less than before.
-
-[recap.3 | normal | M&C §12.3.7.1, p. 464, Eq. (12.122)]
-The second beat is the update. You compare what you see with what you expected. A part of this surprise goes into the estimate, and the gain says how much. The cloud shrinks. And because it was leaning, you also learn what you never measured.
-
-[recap.4 | normal | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464]
-P has to stay a real covariance. So you use the Joseph form. And you listen to the surprises, because they are the only witness on board.
-
-[recap.5 | normal | -]
-Now it's your turn. In the lesson, you write the filter in four functions. In derivation D three, you find the best gain. In D four, you find the true variance for any gain. And there's a picture where you can run your own filter, with wind and without. Play with it, and look closely at what happens.
-
-[recap.6 | question | -]
-And think about this until next time. Today, F and Q fell from the sky. I just said, a quarter for the place, and a quarter for the speed. But where do they come from? And what if you measure ten times per second, and not once? Is it then the same Q?
-
-[recap.7 | normal | -]
-It isn't. Physics doesn't come in steps. It's written in differential equations. And the wind doesn't push once per second. It pushes all the time. How you turn this into a clean F and a clean Q, that's lecture three. See you there.
+The previous lecture treated constant unknowns and a complete set of measurements. Two restrictions have to be removed. The processing of all data at once isn't practical on board, so we first make least squares recursive. Then we add a model for the motion of the system between the measurements. The result is the Kalman filter.
+[open.3 | normal | -]
+The example is the approach of a servicing satellite to a target along a straight line. Two hundred metres remain, and the approach velocity is about ten centimetres per second. A range finder measures the distance every ten seconds with a standard deviation of one metre. The velocity isn't measured. The filter has to estimate distance and velocity together with their uncertainties.
+[open.4 | normal | - | pause]
+We assume the results of the previous lecture, the covariance of a linear transformation and weighted least squares. The matrices of the model are given. The calculation of these matrices from the differential equation is the topic of the next lecture. The derivation of the optimal gain and of the covariance for an arbitrary gain are your tasks on paper.
+[open.5 | normal | - | pause]
+The lecture has eight sections. We start with recursive least squares and the model of the system. Then follow the prediction, the correction with a measurement, and the optimal gain. Section six shows the complete filter with numbers. The last two sections treat the numerical form of the covariance update and the verification of a filter.
+[open.6 | key | -]
+After this lecture you can derive recursive least squares, state the model and the assumptions of the Kalman filter, explain prediction and update with their covariances, and interpret the results of a filter. You can also select a robust covariance update and verify an implementation against a batch solution and with the innovations.
+
+## rls | 1 · Recursive least squares
+[rls.1 | normal | M&C §12.3.6, p. 462]
+A batch estimator processes all measurements together. With one measurement per second, the matrix H has more than eighty-six thousand rows after one day. The memory and the calculation time increase with every measurement, and a new result requires the complete solution again. An on-board computer needs an algorithm with constant memory and constant calculation time per step.
+[rls.2 | normal | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)]
+The solution uses a simple idea. The previous estimate with its covariance is treated like a measurement of the complete vector x. Together with the new measurement it forms a small least squares problem. The previous estimate contains all information of the old data, so the old data themselves aren't needed any more.
+[rls.3 | normal | M&C §12.3.3, p. 453, Eq. (12.86)]
+We apply the normal equations to these two measurements. The first has the measurement matrix identity and the covariance P minus. The second has the matrix H and the covariance R. Both terms are added. The new information matrix is the old one plus H transposed times R inverse times H. The superscripts minus and plus mean before and after the measurement.
+[rls.4 | normal | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)]
+The right-hand side is formed in the same way. The information matrix times the estimate is the weighted sum of the old estimate and the new measurement. Each contribution has the weight of its own inverse covariance. This is the information form of recursive least squares. It requires the inverse of a matrix with the size of the state.
+[rls.5 | normal | M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90); §12.3.6, p. 462]
+The matrix inversion lemma transforms the equations into the covariance form. In this form, the matrix to be inverted has only the size of the measurement. A filter with fifteen states and a single distance measurement needs only a division. This is the reason why the covariance form is the usual one in on-board software.
+[rls.6 | normal | M&C §12.3.3, p. 453]
+Both forms are only rearrangements of the batch solution. No information is lost and no approximation is made. After the last measurement, the recursive result is identical to the batch result from all data, except for rounding errors. We will use this property at the end of the lecture as a test for the software.
+[rls.7 | key | M&C §12.3.3, p. 453, Eqs. (12.86)–(12.90)]
+Recursive least squares treats the previous estimate as a measurement. The information of the new measurement is added to the existing information. The covariance form needs only the inverse of a matrix with the size of the measurement.
+
+## model | 2 · State-space model
+[model.1 | normal | NFBP §1.1.1, p. 1; §1.1.2, pp. 2–3]
+The state vector contains all quantities that are necessary to predict the future of the system. For the approach these are the distance and the velocity. The distance alone isn't sufficient, because the next distance depends on the velocity. If the state is complete, the past contains no further information about the future. This is the Markov property.
+[model.2 | normal | M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13)]
+The change from one time step to the next is described by the transition matrix F. The new state is F times the old state plus the process noise w. In our example the new distance is the old distance plus ten seconds times the velocity. The velocity remains constant, except for the process noise.
+[model.3 | normal | NFBP §1.1.1, p. 1; Vallado §10.1, p. 733]
+The process noise represents everything that the model doesn't contain. For a satellite these are the errors of the thrusters, the variations of the atmospheric density and the simplified gravity model. Its covariance is the matrix Q. In the example, unknown forces change the velocity in every step by a random value with a standard deviation of five millimetres per second.
+[model.4 | normal | M&C §12.3.7.1, p. 464, Eq. (12.121)]
+The measurement model is known from the previous lecture. The measurement z is H times the state plus the measurement noise v with the covariance R. H selects the measured quantity. For the range finder it is a row with a one for the distance and a zero for the velocity. The filter obtains no direct information about the velocity.
+[model.5 | normal | NFBP §1.1, pp. 2–3, Eqs. (1.4), (1.6), (1.8), (1.9), (1.16)]
+The derivation makes four assumptions about the noise. Process noise and measurement noise have a mean of zero. They are white, which means that values at different times aren't correlated. They aren't correlated with each other, and they aren't correlated with the error of the initial state. For the interpretation with probabilities, normal distributions are added.
+[model.6 | normal | NFBP §1.1.3, p. 3; M&C §12.3.7.4, p. 469]
+Real sensors violate these assumptions. A star tracker has errors that change slowly over the field of view, and a magnetometer has errors with the orbital period. Such errors aren't white. They must be included as additional states or considered in the tuning. The assumptions are therefore a checklist for the data of every sensor.
+[model.7 | key | M&C §12.3.7.1, pp. 464–465, Eqs. (12.121), (12.128)]
+The linear model consists of the transition matrix F, the process noise covariance Q, the measurement matrix H and the measurement noise covariance R. The noises are assumed to be zero-mean, white and not correlated.
+
+## pred | 3 · Prediction
+[pred.1 | normal | M&C §12.3.7.1, p. 465, Eq. (12.129)]
+The filter works in a cycle with two steps, prediction and update. The prediction transfers the estimate from the previous time to the time of the next measurement. The best prediction of the state is F times the previous estimate. The process noise doesn't appear, because its mean value is zero.
+[pred.2 | normal | M&C §12.3.7.1, p. 466, Eq. (12.131); Example 12.4, p. 460]
+The covariance follows from the rule for linear transformations. The error of the previous estimate is multiplied by F, so its covariance becomes F P F transposed. The process noise is independent of this error, and its covariance Q is added. This equation describes how the uncertainty increases while no measurement is available.
+[pred.3 | normal | -]
+We use numbers. The initial estimate is two hundred metres with a standard deviation of five metres, and minus zero point one metres per second with five centimetres per second. After ten seconds, the predicted distance is one hundred and ninety-nine metres. The variance of the distance increases from twenty-five to twenty-five point two five square metres.
+[pred.4 | normal | -]
+More important is the new element outside the diagonal. If the true velocity is higher than the estimate, then the true distance is higher as well after ten seconds. The two errors are now correlated. The prediction has created a relation between a measured and an unmeasured quantity. In the next section, the update makes use of it.
+[pred.5 | normal | -]
+The figure shows the predicted uncertainty of a filter that has worked for ten minutes and then loses the range finder. The standard deviation is six tenths of a metre after ten seconds, six metres after five minutes and fifteen metres after ten minutes. From this curve we read how long the approach may continue without measurements.
+[pred.6 | key | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131)]
+The prediction multiplies the estimate by F and transforms the covariance with F P F transposed plus Q. The uncertainty of the distance increases, and distance and velocity become correlated.
+
+## upd | 4 · Innovation and update
+[upd.1 | normal | NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122)]
+Now a measurement arrives. The filter calculates which value it expects, H times the predicted state. The difference between the actual and the expected measurement is called the innovation. It contains the only new information. In the example, one hundred and ninety-nine metres are expected and two hundred and one are measured, so the innovation is two metres.
+[upd.2 | normal | Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13)]
+Is two metres a large value? The covariance of the innovation gives the answer. It is H P H transposed plus R, the uncertainty of the prediction plus the uncertainty of the sensor. In the example, the standard deviation is five point one metres. The innovation is well within the expected range.
+[upd.3 | normal | M&C §12.3.7.1, p. 464, Eq. (12.122)]
+The update adds a part of the innovation to the prediction. This part is determined by the gain matrix K. It has one row for every state and one column for every measurement. So a single measurement corrects all states. The unmeasured velocity is corrected as well, provided that its error is correlated with the error of the distance.
+[upd.4 | normal | M&C §12.3.3, pp. 453–454]
+The size of the gain depends on the ratio of the uncertainties. If the prediction is much less accurate than the sensor, the filter follows the measurement. If the prediction is much more accurate, the measurement changes the estimate only slightly. In a system with several states, this weighting is different for every state and every direction.
+[upd.5 | normal | -]
+In the first update, the prediction has an uncertainty of five metres and the sensor one of one metre. The new distance is two hundred point nine metres, close to the measurement. The standard deviation decreases from five metres to zero point nine eight metres. This is slightly better than the sensor alone, because the prediction also contributes information.
+[upd.6 | normal | -]
+The velocity changes by only two millimetres per second, and its standard deviation remains at five centimetres per second. The correlation after one step is still small. Several distances are necessary before the filter can determine the velocity. The covariance contains this fact, and no separate logic for the start is required.
+[upd.7 | key | M&C §12.3.7.1, p. 464, Eq. (12.122)]
+The innovation is the measurement minus its prediction. Its covariance is H P H transposed plus R. The update adds K times the innovation, and the correlations in P also correct states that aren't measured.
+
+## gain | 5 · The Kalman gain
+[gain.1 | normal | M&C §12.3.7.1, p. 464, Eqs. (12.123)–(12.125)]
+The update works with any gain, but not with the same accuracy. We need a criterion for the best gain. Kalman's criterion is the smallest mean squared error of the updated estimate. The mean squared errors of the states are the diagonal elements of the covariance after the update, and their sum is the trace.
+[gain.2 | normal | M&C §12.3.7.1, p. 464, Eqs. (12.123)–(12.125)]
+The derivation has three steps. First, the error after the update is written with the error before the update and the measurement noise. Second, the covariance of this expression is calculated for an arbitrary gain. Third, the trace is minimised with respect to the gain. In the lesson you do this for one state on paper.
+[gain.3 | normal | -]
+The figure shows the principle for a single state, with the values at the end of the approach. The horizontal axis is the gain, the vertical axis the variance after the update. With a gain of zero, the measurement is ignored and the variance is that of the prediction. With a gain of one, the prediction is ignored and the variance is that of the sensor.
+[gain.4 | normal | -]
+Between these values, the curve is a parabola with exactly one minimum. Near the minimum it is flat. A small error of the gain therefore costs little accuracy. This is the reason why filters with stored or simplified gains can work well. The calculation of the covariance, however, must match the gain that is actually used.
+[gain.5 | normal | M&C §12.3.7.1, p. 464; §12.3.3, p. 453]
+The result of the minimisation is identical to the gain of recursive least squares. Two different derivations lead to the same equations. The first one uses weights, the second one the mean squared error. For normally distributed noise, no other estimator is better. For other distributions, the Kalman filter is still the best linear estimator.
+[gain.6 | normal | NFBP §1.1.3, pp. 3–4; M&C §12.3.8, p. 470]
+Neither the covariance nor the gain depends on the measured values. The complete sequence can be calculated before the flight. This is called linear covariance analysis. It answers design questions, for example which sensor is required, how often it must measure, and how accurate the velocity is at a certain time. No measured data and no simulation of the noise are necessary.
+[gain.7 | normal | NFBP §1.1.3, p. 4; M&C §12.3.7.1, p. 466, Eq. (12.133)]
+If F, H, Q and R are constant and the system is observable, the covariance converges to a constant value. Then the gain is constant too. The steady-state value is the solution of the discrete algebraic Riccati equation. Simple systems use this constant gain and save the calculation of the covariance on board.
+[gain.8 | key | M&C §12.3.7.1, p. 464, Eq. (12.125)]
+The Kalman gain minimises the trace of the covariance after the update. It depends on F, H, Q, R and the initial covariance, but not on the measured values. So the accuracy of a filter can be analysed before the flight.
+
+## exa | 6 · Example: approach to a target
+[exa.1 | normal | -]
+We now apply the complete filter to a simulated approach of ten minutes with sixty measurements. The simulation knows the true distance and the true velocity, so the errors of the estimates can be calculated. The plot shows the distance. The measurements scatter around the true value by one metre, and the estimate follows with a smaller error.
+[exa.2 | normal | -]
+The plot shows the estimation error of the distance together with the limits of two standard deviations from the covariance. The standard deviation decreases to fifty-two centimetres and then remains constant. The filter is twice as accurate as a single measurement, because the model connects the measurements at different times.
+[exa.3 | normal | -]
+This plot shows the error of the velocity. The initial standard deviation is five centimetres per second. After four measurements it is three point four, and after twenty measurements one point three centimetres per second. The velocity was never measured. The filter obtains it from the change of the distance and from the model.
+[exa.4 | normal | -]
+In the steady state, the two steps of the cycle balance each other. The prediction increases the standard deviation of the distance from fifty-two to sixty-one centimetres, and the update decreases it again to fifty-two. A lower process noise or a better sensor would reduce both values. A longer interval between the measurements would increase them.
+[exa.5 | normal | -]
+In this simulation, fifty-nine of sixty distance errors are within two standard deviations. For normal distributions, about ninety-five percent are expected, which is fifty-seven. The covariance describes the real errors correctly, because the simulation uses the same model as the filter. In flight this agreement can't be assumed. It has to be tested.
+[exa.6 | normal | -]
+We change the reality, not the filter. A leaking valve accelerates the satellite by half a millimetre per second squared. The filter doesn't know this. The error of the velocity now has a mean value of two point seven centimetres per second, twice the calculated standard deviation. The covariance is exactly the same as before, because it doesn't depend on the measurements.
+[exa.7 | key | -]
+A filter estimates unmeasured states through the model and reaches a steady state between prediction and update. Its covariance is only valid if the model is correct. The filter itself doesn't notice an error of the model.
+
+## num | 7 · Covariance update in software
+[num.1 | normal | M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6]
+For the optimal gain, the covariance update can be simplified to a short form, identity minus K H, times P. Many textbooks and programs use it because it is cheap. It has a hidden condition. It is only correct if the gain is the optimal gain for exactly this covariance.
+[num.2 | normal | -]
+We test the condition. In the first update we use a gain that is ten percent too large. The true variance of the distance after the update is one point two square metres. The short form gives minus one point five square metres. A negative variance is physically impossible. With this value, the next gain has the wrong sign or an arbitrary size.
+[num.3 | normal | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464]
+Such gains occur in practice, for example with a stored gain, a limited gain, or in the extended filter, whose matrices are only approximations. The alternative is the Joseph form. It is the covariance for an arbitrary gain, the second step of the derivation. It consists of two symmetric terms that can't be negative. You derive and implement it in the lesson.
+[num.4 | normal | -]
+The second problem is rounding. The filter starts with an uncertainty of ten kilometres, and the sensor has one metre. In single precision with about seven digits, the short form returns a variance of exactly zero after the first update. The filter then regards its estimate as perfect. The Joseph form returns the correct value of one square metre.
+[num.5 | normal | NFBP §1.1.5, p. 6; §2.2.3.6, p. 22]
+The Joseph form reduces this risk, but doesn't exclude it. Many programs also set the matrix to the mean of itself and its transpose after every step. This removes an asymmetry, but it doesn't guarantee positive eigenvalues. The software should therefore check the diagonal elements and report an error.
+[num.6 | normal | M&C §12.3.7.4, p. 469; NFBP §7.1, p. 63]
+Factorised filters solve the problem completely. They don't store P, but a triangular factor or the U D factorisation, and P is always positive by construction. The Apollo navigation used a square root filter, and the absolute navigation of Orion uses the U D form. The effort is only justified for large states or limited precision.
+[num.7 | key | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464]
+The short form is only valid for the optimal gain. The Joseph form is valid for every gain. Factorised filters guarantee a positive covariance. Independent of the form, monitor the variances in the software.
+
+## ver | 8 · Verification and operation
+[ver.1 | normal | M&C §12.3.7.1, p. 464; §12.3.3, p. 453]
+An implementation is verified in two stages. The first test compares the filter with batch least squares. Without process noise, every state follows exactly from the initial state, and the complete problem is a linear least squares problem. The filter must return the same estimate and the same covariance as the batch solution, except for rounding errors.
+[ver.2 | normal | -]
+For the approach with sixty measurements, both solutions give a distance of one hundred and thirty-seven point eight metres, and the relative difference is below ten to the minus ten. This test finds wrong signs, transposed matrices and an incorrect order of prediction and update. It uses an independent algorithm and needs no reference data from outside.
+[ver.3 | normal | Åström and Murray §8.4, p. 8-18; Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15)]
+The second test works with real data, where the truth is unknown. It uses the innovations. For a correct filter they have a mean of zero, the calculated covariance S, and they are white. Whiteness means that the previous innovation says nothing about the next one. All information has been used.
+[ver.4 | normal | -]
+The left plot shows the normalised innovations of our approach. Fifty-six of sixty are within two standard deviations, and the correlation between neighbours is zero point zero eight. The right plot shows the case with the leaking valve. The mean is minus zero point eight, and the correlation is zero point four three. The innovations reveal the wrong model that the covariance can't show.
+[ver.5 | normal | NFBP §3.1, p. 29]
+In operation, the time of the measurement is a frequent source of errors. A measurement is processed later than it was made, because the sensor and the data bus need time. A satellite in a low orbit moves seven point five kilometres per second. One millisecond corresponds to seven and a half metres. The filter must use the time of the measurement, not the time of its arrival.
+[ver.6 | normal | M&C §12.3.7.4, p. 469; Vallado §10.6.5, p. 799]
+The start needs an initial estimate and an honest initial covariance. A value that is too small makes the filter ignore the first measurements. In operation, telemetry should contain the state, the diagonal of the covariance and the innovations with their calculated standard deviations. Without the innovations, a problem of the filter can hardly be analysed on ground.
+[ver.7 | key | M&C §12.3.7.1, p. 464; Åström and Murray §8.4, p. 8-18]
+Verify the implementation without process noise against batch least squares. Verify the model with the innovations, which must have a mean of zero, the calculated covariance and no correlation in time. Send them to the ground with the telemetry.
+
+## recap | Summary
+[recap.1 | normal | M&C §12.3.3, p. 453, Eq. (12.86); §12.3.7.1, pp. 464–466]
+Recursive least squares treats the previous estimate as a measurement. The Kalman filter adds a model of the motion and repeats two steps. The prediction transforms the estimate and the covariance to the time of the next measurement. The update corrects the prediction with the innovation and the Kalman gain.
+[recap.2 | normal | NFBP §1.1.3, pp. 3–4; §1.1.5, p. 6]
+The gain minimises the trace of the covariance and doesn't depend on the measured values. The short covariance update is only valid for this gain. The covariance is only as good as the model, so the innovations have to be tested with real data.
+[recap.3 | normal | -]
+In the lesson you implement prediction, update and the Joseph form, combine them into a filter, and compare it with batch least squares. On paper you derive the optimal gain and the covariance for an arbitrary gain for a single state. After that, the matrix equations have the same structure.
+[recap.4 | normal | -]
+This lecture used given matrices F and Q. Real models are differential equations with continuous noise. The next lecture shows how the transition matrix and the process noise covariance are calculated from them, and how the units of noise densities in datasheets are converted.

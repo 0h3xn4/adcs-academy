@@ -1,10 +1,13 @@
-# m04.L1 Cowell's method and the J2 acceleration: verification (v7)
+# m04.L1 Cowell's method and the J2 acceleration: verification (v8)
 
-Date: 2026-12-25. Lecture: `L1_cowell_and_j2.py` with `L1_cowell_and_j2.script.md`.
+Date: 2026-12-28. Lecture: `L1_cowell_and_j2.py` with `L1_cowell_and_j2.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages were read again as text. The pages with the main equations and numbers (Vallado pp. 521, 536, 545, 547) were also opened as page images and compared with the narration and the formulas on screen. | 56 of 56 cited passages confirmed |
-| numbers | `verification/m04/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page was read for this version; formulas compared with the lesson | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m04/L1_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

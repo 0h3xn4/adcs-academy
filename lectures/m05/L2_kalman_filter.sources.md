@@ -1,108 +1,71 @@
-# m05.L2 Recursive least squares and the Kalman filter: claims table (v7)
+# m05.L2 Recursive least squares and the Kalman filter: claims table (v8)
 
-Lecture: `L2_kalman_filter.py`, script: `L2_kalman_filter.script.md` (124 passages, 62 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L2_kalman_filter.py`, script: `L2_kalman_filter.script.md` (66 passages, 41 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
-**Vallado** = Vallado, *Fundamentals of Astrodynamics and Applications*.
-**NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018.
-**Åström and Murray** ("FBS" on the screen) = K. J. Åström, R. M. Murray, *Feedback Systems*, 2nd ed., chapter 8 (free edition of 24 July 2020). They write A, C, L for F, H, K.
+**M&C** = F. L. Markley and J. L. Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014. Printed page numbers. They write Φ for F.
+**NFBP** = J. R. Carpenter and C. N. D'Souza, *Navigation Filter Best Practices*, NASA/TP-2018-219822, 2018. Printed page numbers.
+**Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and Applications*, 4th ed., Microcosm Press 2013. Printed page numbers.
+**Åström and Murray** = K. J. Åström, R. M. Murray, *Feedback Systems*, 2nd ed., chapter 8 (free edition of 24 July 2020).
 **Chen et al. 2018** = Z. Chen, C. Heckman, S. Julier, N. Ahmed, "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", arXiv:1807.08855. They define the innovation with the opposite sign.
-Pages are printed page numbers. 
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.4 | Recursive algorithm for orbit determination. The filter is a sequential process that uses a state model for dynamic propagation. | Vallado §10.1, p. 732; M&C §12.3.7, pp. 462–463 |
-| open.5 | Swerling 1958, Kalman 1960, "Swerling wrote to the AIAA Journal and complained". Recursive formulations are "a variation on the fundamental contributions of Gauss and Legendre". | Vallado §10.1, p. 732 |
-| open.6 | Kalman filters flew on the Apollo command module and lunar module (Kachmar quotation in the front matter), on well over one hundred Shuttle missions, "without a failure ever attributed to an EKF". NFBP writes of the extended Kalman filter. | NFBP p. v; NFBP §7.1, p. 63 |
-| old.1 | Batch estimators process all observations together. | M&C §12.3.6, p. 462 |
-| old.2 | A large number of observations increases the storage. The row counts are ours: 3600 s and 86 400 s. | M&C §12.3.6, p. 462 |
-| old.4 | The sequential estimate uses the previous estimate and its covariance. "The old estimate is a measurement" is the lesson's wording of the same equations. | M&C §12.3.3, p. 453 |
-| old.6 | P⁻¹ of the new step = P⁻¹ of the old step + HᵀR⁻¹H. | M&C §12.3.3, p. 453, Eq. (12.86) |
-| old.7 | Follows from Eqs. (12.84) to (12.86): (P⁺)⁻¹x̂⁺ = (P⁻)⁻¹x̂⁻ + HᵀR⁻¹z. | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86) |
-| old.9 | The batch problem can be run as a sequential process. The Kalman gain is identical to the sequential least squares gain. | M&C §12.3.3, p. 453; §12.3.7.1, p. 464 |
-| old.10 | With sequential estimators, the storage is kept to a minimum. | M&C §12.3.6, p. 462 |
-| old.11 | The matrix inversion lemma gives the covariance recursion form, which inverts H P Hᵀ + R. | M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90) |
-| old.12 | The inverse of an n × n matrix can be reduced to a scalar inverse. | M&C §12.3.6, p. 462 |
-| old.13 | Repeats old.4 and old.6. | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86) |
-| model.1 | Least squares is for static problems. A varying state needs dynamic methods. | M&C §12.3.7, p. 462 |
-| model.4 | We almost never measure all state components directly. The future state depends on the past only through the present value (Markov property, p. 3). | NFBP §1.1.2, p. 2 |
-| model.5 | x_(k+1) = Φ x_k. The lecture writes F, as in the lesson. | M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13) |
-| model.6 | Process noise w reflects the uncertainty in the dynamics, covariance Q (discrete model). | M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.1, p. 1 |
-| model.7 | The same. Vallado: atmospheric conditions and gravity anomalies aren't known completely. | NFBP §1.1.1, p. 1; Vallado §10.1, p. 733 |
-| model.8 | y = H x + v, v is zero-mean Gaussian white noise with covariance R. | M&C §12.3.7.1, p. 464, Eq. (12.121) |
-| model.9 | v and w have zero mean, are uncorrelated in time, and are uncorrelated with each other. | NFBP §1.1, pp. 2–3, Eqs. (1.8), (1.9), (1.16) |
-| model.11 | The model of the discrete filter: Φ, Q, H, R. | M&C Table 12.2, p. 467 |
-| model.12 | − and + are the times just before and just after the measurement update. | M&C §12.3.7.1, p. 464, Eq. (12.122) |
-| model.13 | Propagation and update. | M&C §12.3.7.1, pp. 464–466 |
-| predict.4 | x̂⁻ = Φ x̂⁺. The points of the cloud move in the same way. | M&C §12.3.7.1, p. 465, Eq. (12.129) |
-| predict.6 | Covariance of a linear map, and the propagation of P. | M&C Example 12.4, p. 460; §12.3.7.1, p. 466, Eq. (12.131) |
-| predict.8 | P⁻ = Φ P⁺ Φᵀ + Q (with Υ = I). | M&C §12.3.7.1, p. 466, Eq. (12.131) |
-| predict.9 | Both propagation equations. | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131) |
-| predict.12 | Repeats predict.8. | M&C §12.3.7.1, p. 466, Eq. (12.131) |
-| surprise.2 | The predicted measurement is H x̂⁻. | M&C §12.3.7.1, p. 464, Eq. (12.122) |
-| surprise.3 | The innovation is the measurement minus the predicted measurement. | NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122) |
-| surprise.6 | S = H P⁻ Hᵀ + R. In M&C it is the bracket in the gain. | Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13); M&C §12.3.7.1, p. 464, Eq. (12.126) |
-| surprise.10 | The innovation has zero mean and covariance S. | Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13) |
-| gain.3 | x̂⁺ = x̂⁻ + K (y − H x̂⁻). | M&C §12.3.7.1, p. 464, Eq. (12.122) |
-| gain.5 | Large covariance: more weight on the residual. Small covariance: more weight on the previous estimate. | M&C §12.3.3, pp. 453–454 |
-| gain.6 | The same, with numbers of our own. | M&C §12.3.3, pp. 453–454 |
-| gain.13 | The optimal gain minimises the trace of the updated covariance. | M&C §12.3.7, p. 463; §12.3.7.1, p. 464, Eq. (12.125) |
-| gain.14 | The same. The gain itself isn't shown (derivation D3). The bowl shows the shape only. | M&C §12.3.7.1, p. 464, Eqs. (12.125)–(12.126) |
-| gain.15 | Repeats gain.3 and gain.13. | M&C §12.3.7.1, p. 464, Eqs. (12.122), (12.125) |
-| slew.7 | Prediction and update repeat: P grows with F P Fᵀ + Q and shrinks with the update. | M&C §12.3.7.1, pp. 464–466 |
-| slew.11 | The covariance recursion doesn't depend on the measurements, so the gain sequence can be computed off-line. | NFBP §1.1.3, pp. 3–4 |
-| slew.12 | The same. | NFBP §1.1.3, pp. 3–4 |
-| slew.13 | The same. That P can't see a wrong model is our own conclusion. | NFBP §1.1.3, p. 3 |
-| break.1 | P⁺ = (I − K H) P⁻. | M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6 |
-| break.2 | The short form holds only for the optimal gain and the true covariance. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, pp. 464–465 |
-| break.3 | In the extended filter, the covariance is approximate, so the gain can't be the optimal one. | NFBP §1.1.5, p. 6 |
-| break.6 | The Joseph form is valid for any gain. The lecture doesn't show it (derivation D4). | M&C §12.3.7.1, p. 464, Eq. (12.124); NFBP §1.1.5, p. 6, Eq. (1.41) |
-| break.11 | Round-off can make P non-positive definite, and the condition number measures the risk. These problems were seen almost as soon as Kalman filters were used. | M&C §12.3.7.4, p. 468; NFBP §7.1, p. 63 |
-| break.12 | Symmetric and additive form, "much less likely (but not impossible!)" to give a non-positive definite P. More computations. | NFBP §1.1.5, p. 6; M&C §12.3.3, p. 453 |
-| break.13 | Potter square root factorization in the on-board Apollo navigation filters, UDU factorization in the Orion navigation system. M&C: square root and UDUᵀ forms. | NFBP §7.1, p. 63; M&C §12.3.7.4, p. 469 |
-| break.14 | The Joseph form is preferred when numerical instabilities are a concern. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464 |
-| same.7 | The Kalman update is identical to sequential least squares. | M&C §12.3.7.1, p. 464; §12.3.3, p. 453 |
-| same.8 | Differential correction finds one state at one epoch, the filter finds a state at each observation time. | Vallado §10.6, p. 778, Fig. 10-7 |
-| same.9 | Smoothing uses all data, also later data, for each past state. | M&C §12.3.7.3, p. 468 |
-| same.10 | The same identity. The tolerances are those of the lesson. | M&C §12.3.7.1, p. 464 |
-| white.3 | The residuals of the Kalman filter are white, with covariance S. 95 % within ±2σ is the Gaussian value (95.45 %). | FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15) |
-| white.5 | "There is no remaining dynamic information content in the error." | FBS §8.4, p. 8-18 |
-| white.8 | Measurement time tags are not equal to the filter time in general. The delay must be accounted for. | NFBP §3.1, p. 29 |
-| white.10 | Repeats white.3 and white.5. | FBS §8.4, p. 8-18 |
-| recap.1 | Repeats old.4 and old.6. | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86) |
-| recap.2 | Repeats predict.9. | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131) |
-| recap.3 | Repeats gain.3. | M&C §12.3.7.1, p. 464, Eq. (12.122) |
-| recap.4 | Repeats break.2, break.6 and break.12. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464 |
+| open.1 | The Kalman filter is a sequential process that estimates a varying state with a dynamic model. | M&C §12.3.7, pp. 462–463 |
+| rls.1 | The storage of batch estimators increases with the observations; sequential estimators keep it at a minimum. 86,400 rows: one measurement per second for one day. | M&C §12.3.6, p. 462 |
+| rls.2 | The sequential estimate is based on the previous estimate and its covariance. The view as a measurement is the wording of the lesson for the same equations. | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86) |
+| rls.3 | (P⁺)⁻¹ = (P⁻)⁻¹ + HᵀR⁻¹H. | M&C §12.3.3, p. 453, Eq. (12.86) |
+| rls.4 | Follows from Eqs. (12.84) to (12.86). | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86) |
+| rls.5 | Covariance form with the matrix inversion lemma; the inverse of an n × n matrix can be reduced to a scalar inverse. | M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90); §12.3.6, p. 462 |
+| rls.6 | The batch problem can be run as a sequential process. | M&C §12.3.3, p. 453 |
+| rls.7 | Repeats rls.3 and rls.5. | M&C §12.3.3, p. 453, Eqs. (12.86)–(12.90) |
+| model.1 | State vector; the future depends on the past only through the present value (Markov property). | NFBP §1.1.1, p. 1; §1.1.2, pp. 2–3 |
+| model.2 | Discrete model x(k+1) = Φ x(k) + noise. | M&C §12.3.7.1, p. 465, Eq. (12.128); NFBP §1.1.3, p. 3, Eq. (1.13) |
+| model.3 | Process noise reflects the uncertainty in the dynamics; atmosphere and gravity anomalies are incompletely known. | NFBP §1.1.1, p. 1; Vallado §10.1, p. 733 |
+| model.4 | y = Hx + v with covariance R. | M&C §12.3.7.1, p. 464, Eq. (12.121) |
+| model.5 | Zero mean, uncorrelated in time, with each other and with the initial state; Gaussian. | NFBP §1.1, pp. 2–3, Eqs. (1.4), (1.6), (1.8), (1.9), (1.16) |
+| model.6 | The assumptions are almost never valid for real problems; magnetometer errors with orbital period. The star tracker is an example of our own (lecture 3.3). | NFBP §1.1.3, p. 3; M&C §12.3.7.4, p. 469 |
+| model.7 | Repeats model.2 and model.4. | M&C §12.3.7.1, pp. 464–465, Eqs. (12.121), (12.128) |
+| pred.1 | x̂⁻(k+1) = Φ x̂⁺(k). | M&C §12.3.7.1, p. 465, Eq. (12.129) |
+| pred.2 | P⁻(k+1) = Φ P⁺(k) Φᵀ + Q. | M&C §12.3.7.1, p. 466, Eq. (12.131); Example 12.4, p. 460 |
+| pred.6 | Repeats pred.1 and pred.2. | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131) |
+| upd.1 | Innovation = measurement minus predicted measurement. | NFBP §1.1.5, p. 5; M&C §12.3.7.1, p. 464, Eq. (12.122) |
+| upd.2 | S = H P⁻ Hᵀ + R; the innovations have the covariance S. | Chen et al. 2018, §II.A, p. 2, Eqs. (9), (13) |
+| upd.3 | x̂⁺ = x̂⁻ + K (z − H x̂⁻). | M&C §12.3.7.1, p. 464, Eq. (12.122) |
+| upd.4 | Large covariance: more weight on the residual. Small covariance: more weight on the previous estimate. | M&C §12.3.3, pp. 453–454 |
+| upd.7 | Repeats upd.1 to upd.3. | M&C §12.3.7.1, p. 464, Eq. (12.122) |
+| gain.1 | The optimal gain minimises the trace of the updated covariance. | M&C §12.3.7.1, p. 464, Eqs. (12.123)–(12.125) |
+| gain.2 | The three steps of the derivation. The formulas aren't shown (task of the lesson). | M&C §12.3.7.1, p. 464, Eqs. (12.123)–(12.125) |
+| gain.5 | The gain is identical to that of sequential least squares. That the filter is the best linear estimator for other distributions follows from the derivation, which uses only the covariances. | M&C §12.3.7.1, p. 464; §12.3.3, p. 453 |
+| gain.6 | The covariance recursion doesn't depend on the measurements; linear covariance analysis and its use. | NFBP §1.1.3, pp. 3–4; M&C §12.3.8, p. 470 |
+| gain.7 | Steady state of the covariance; discrete algebraic Riccati equation. | NFBP §1.1.3, p. 4; M&C §12.3.7.1, p. 466, Eq. (12.133) |
+| gain.8 | Repeats gain.1 and gain.6. | M&C §12.3.7.1, p. 464, Eq. (12.125) |
+| num.1 | P⁺ = (I − K H) P⁻ follows with the optimal gain. | M&C §12.3.7.1, p. 465, Eq. (12.127); NFBP §1.1.5, p. 6 |
+| num.3 | The Joseph form holds for any gain; the gain of the extended filter can't be optimal. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464 |
+| num.5 | The Joseph form is much less likely, but not impossible, to lose positive definiteness; enforcing symmetry doesn't always ensure positive eigenvalues. | NFBP §1.1.5, p. 6; §2.2.3.6, p. 22 |
+| num.6 | Square root and U-D filters; Potter square root filter in the Apollo navigation, UDU in the Orion absolute navigation. 50 to 150 % more computing time for square root filters. | M&C §12.3.7.4, p. 469; NFBP §7.1, p. 63 |
+| num.7 | Repeats num.1, num.3 and num.6. | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464 |
+| ver.1 | The Kalman update is identical to sequential least squares, which is the batch problem in sequence. | M&C §12.3.7.1, p. 464; §12.3.3, p. 453 |
+| ver.3 | The innovations are white with covariance S; no remaining dynamic information in the error. | Åström and Murray §8.4, p. 8-18; Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15) |
+| ver.5 | Measurement time tags aren't equal to the filter time in general; the difference must be accounted for. | NFBP §3.1, p. 29 |
+| ver.6 | Initialisation and convergence; a covariance that is too small makes the filter ignore new data. The telemetry list is a recommendation of the lecture. | M&C §12.3.7.4, p. 469; Vallado §10.6.5, p. 799 |
+| ver.7 | Repeats ver.1 and ver.3. | M&C §12.3.7.1, p. 464; Åström and Murray §8.4, p. 8-18 |
+| recap.1 | Repeats rls.3, pred.1, pred.2 and upd.3. | M&C §12.3.3, p. 453, Eq. (12.86); §12.3.7.1, pp. 464–466 |
+| recap.2 | Repeats gain.6 and num.1. | NFBP §1.1.3, pp. 3–4; §1.1.5, p. 6 |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| open.1, open.2 | our own example: 80 degrees to go, 4 degrees per second (360/4 = 90 s for one turn), a camera with σ = 1 degree every 8 s | chosen for this lecture |
-| slew.2 to slew.10 | state: angle to the star, rate, braking. x̂ = (80, −4, 0.1), σ = (5, 0.5, 0.05), Q = diag(0.2², 0.02², 0.001²), R = 1, z = 56, 32, 14 degrees | the filter equations |
-| slew.3, slew.4, slew.6 | first prediction 51.2 ± 6.6 degrees, −3.2 degrees per second. Innovation +4.8. After the update: σ = 0.99 degrees, −2.9 degrees per second | the same |
-| slew.7, slew.8 | σ of the angle 5 → 6.6 → 1.0 → 5.3 → 1.0 → 3.4 → 1.0 degrees. σ of the rate 0.50, 0.50, 0.25, 0.20 degrees per second. σ of the braking 0.05 → 0.02 | the same |
-| slew.9 | innovations +4.8, −4.0, +0.2 degrees, expected σ 6.7, 5.4, 3.6 | S = H P⁻ Hᵀ + R |
-| slew.10 | after 24 s: 14.0 degrees, −1.94 degrees per second, 0.083 degrees per second squared. Without more braking it stops at 14.0 − 1.94²/(2·0.083) = −8.8 degrees | constant braking |
-| same.4 to same.7 | the seven angles of lecture 1 through a filter with Q = 0 and P₀ = 10⁸ I: rates 6, 7, 6.8, 7, 6.2, 6, last angle 42.0. After each point it is the least squares line of all points until then | update equations |
-| predict.1 to predict.8 | x̂ = (0 m, 2 m/s), P = diag(4, 1), F = [1, 1; 0, 1], Q = diag(0.25, 0.25): F P Fᵀ = [5, 1; 1, 1], P⁻ = [5.25, 1; 1, 1.25] | propagation equations |
-| predict.11 | σ of the place without measurements: 2.3 m after 1 s, 13.3 m after 10 s, 145.5 m after 60 s | the same, repeated |
-| surprise.3 to surprise.9 | z = 4 m, R = 1 m²: ν = 2 m, S = 6.25 m², √S = 2.5 m. A reading of 40 m is 15.2 σ away | S = H P⁻ Hᵀ + R |
-| gain.6 | the same update with P⁻ scaled to σ = 10 m and 0.1 m: 3.98 m and 2.02 m | update |
-| gain.7 to gain.12 | x̂⁺ = (3.68 m, 2.32 m/s), σ = 0.92 m and 1.04 m/s (before: 2.29 m and 1.12 m/s) | update |
-| break.4, break.5 | short form with a gain that isn't optimal: [2.62, 0.50; −1.62, 0.75] | Eq. (12.127) |
-| break.7 | 400 samples with the exact sample covariance P⁻ and R, corrected with the same gain. Their covariance is the Joseph form | simulation |
-| break.9 to break.12 | single precision, P⁻ = [10⁴, 90; 90, 1], R = 10⁻⁴ m²: the short form gives [0, 0; 7.6·10⁻⁶, 0.19], the Joseph form a variance of 1.0·10⁻⁴ m² | IEEE single precision |
-| white.2, white.3 | 60 steps, Q = diag(0.01, 0.04), R = 9 m²: 57 of 60 innovations inside ±2√S, correlation of neighbours 0.01 | simulation, fixed seed |
-| white.6 | the same filter, the boat also moves by 7 m · sin(2πk/14): correlation of neighbours 0.65 | simulation, fixed seed |
+- Approach: 200 m, −0.10 m/s, σ 5 m and 0.05 m/s; one distance every 10 s with σ = 1 m; velocity noise 5 mm/s per step (own example).
+- First prediction 199 m, variance 25.25 m², correlation 0.1; innovation 2 m with σ 5.1 m; estimate 200.9 m, σ 0.98 m; velocity +2 mm/s, σ 0.050 m/s.
+- Steady state 0.61 m before and 0.52 m after the update; σ of the velocity 3.4 cm/s after 4 and 1.3 cm/s after 20 measurements.
+- Without measurements from the steady state: 0.6 m after 10 s, 6 m after 5 min, 15 m after 10 min.
+- Simulation (seed 2): 59 of 60 distance errors and 56 of 60 innovations inside 2σ, correlation of neighbours 0.08.
+- Unmodelled acceleration of 0.5 mm/s²: mean error of the velocity 2.7 cm/s, mean innovation −0.8 σ, correlation 0.43.
+- Gain 10 % too large in the first update: true variance 1.2 m², short form −1.5 m².
+- Single precision, 10 km and 1 m: short form 0, Joseph form 1 m².
+- Without process noise: 137.8 m from the filter and from batch least squares, relative difference below 10⁻¹⁰.
 
-## Pictures
-
-All ellipses and strips in one picture have the same number of sigmas (two). The bowl of gain.14, the Moon flight (open.6) and the surprises of white.4 are sketches.
-
-## Not shown on purpose
-
-A formula or a number for the Kalman gain (D3), the Joseph form and the true variance for any gain (D4), the updated error in terms of the old one, an element-wise formula for F P Fᵀ + Q, a process noise matrix of the constant velocity model (lecture 3), the variance of a random constant after k measurements. The questions of "Check yourself" aren't answered: no list of the reasons for the Joseph form, nothing about the gain for Q = 0 or a target that manoeuvres, nothing about steps without a measurement.
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L2_kalman_filter.verification.md`.

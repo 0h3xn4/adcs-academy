@@ -1,815 +1,594 @@
-"""m08.L2 - Universal variables and Lambert's problem: the pictures.
+"""m08.L2 Lambert's problem: the pictures (script: L2_lambert.script.md).
 
-The words are in L2_lambert.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
-(see adcs_academy/lecture_kit.py). Every number on screen is computed here from the same values that
-the script speaks, and is asserted.
+This file holds no Lambert solver, no propagator with the universal variable and no series for the Stumpff functions, because they are
+exercises of the course. The transfers are drawn from start velocities that are given as numbers, and each one is integrated numerically
+and compared with the target. The map of the transfer to Mars is a table of numbers (L2_earth_mars_2028.csv).
 
-Examiner rule: no terms of the series of C (D3), no size of the ellipse with minimum energy and no chord (D2),
-no formula for v1 or v2 (lesson: "get them yourself"), no injection from a parking orbit (drill), no transfer angle
-for given vectors (drill). The map of the notebook isn't shown: the learner predicts it. This file holds no solver
-that could be copied: the transfers are found by flying a start velocity until it arrives (a plain search with
-an integrator), and only the results of the course's method stand here as numbers.
-Sources: L2_lambert.sources.md.
-"""
+Not shown: the semi-major axis of the transfer with minimum energy, the terms of the series, the step from f and g to the two velocities,
+the injection from a parking orbit, and the valleys and the ridge of the map in the notebook."""
 
-from manim import *
-import numpy as np
+from functools import lru_cache
+from pathlib import Path
+
+import contourpy
 from scipy.integrate import solve_ivp
-from scipy.optimize import fsolve
 
-from adcs_academy.lecture_attitude import *
-from adcs_academy.lecture_bodies import *
-from adcs_academy.lecture_control import *
-from adcs_academy.lecture_estimate import *
-from adcs_academy.lecture_kit import *
-from adcs_academy.lecture_orbits import *
-from adcs_academy.lecture_orbits import MU, RE, Conic, On, sat
+from adcs_academy.lecture_pro import *  # noqa: F403
 
-START, MEET, WAY, LONG, HYP = "#7fc4ff", "#c792ea", EST, "#ff9e64", RED
-
-A110 = np.radians(110)
-P1, P2 = np.array([7000.0, 0, 0]), 12000 * np.array([np.cos(A110), np.sin(A110), 0])
-
-
-def flight(r, v, minutes, n=200):
-    """Two-body motion, integrated: positions (3 x n) and the last velocity."""
-    s = solve_ivp(lambda _, y: np.r_[y[3:], -MU * y[:3] / np.linalg.norm(y[:3]) ** 3], (0, minutes * 60), np.r_[r, v], rtol=1e-10, atol=1e-8, dense_output=True)
-    y = s.sol(np.linspace(0, minutes * 60, n))
-    return y[:3], y[3:, -1]
+MU, RE, DEG = 398600.4418, 6378.137, np.pi / 180                                                                  # km, s
+A, B, ANG = RE + 560, RE + 2000, 120 * DEG
+P1, P2 = np.array([A, 0, 0]), B * np.array([np.cos(ANG), np.sin(ANG), 0])
+S35 = (.01602233259701375, 8.049930182842056)
+# time of flight in minutes: start velocity in km/s
+SHORT = {20: (-5.066241, 9.874524), 25: (-2.752163, 9.002272), 30: (-1.156665, 8.441086), 35: S35, 60: (3.121703, 7.101417)}
+LONG = {35: (-4.557444, -6.705172), 90: (.273661, -8.144869)}
+# z and the time of flight in minutes, short way
+CURVE = ((-6.95, 1.03), (-6.8, 2.23), (-6.5, 3.64), (-6, 5.33), (-5.5, 6.73), (-5, 8.02), (-4, 10.46), (-3, 12.88), (-2, 15.38), (-1, 18.03), (0, 20.88), (1, 23.97),
+         (2, 27.37), (3, 31.13), (4, 35.3), (5, 39.97), (6, 45.23), (7, 51.16), (8, 57.9), (9, 65.59), (10, 74.41), (11, 84.58), (12, 96.37), (13, 110.11), (14, 126.22))
 
 
-def shoot(minutes, guess):
-    """The start velocity that arrives at P2 in time, found by trying."""
-    v = fsolve(lambda u: (flight(P1, np.r_[u, 0], minutes, 2)[0][:2, -1] - P2[:2]) / 1e4, guess, xtol=1e-11)
-    return np.r_[v, 0]
+def fly(r, v, seconds, j2=0.0, n=160):
+    """Numerical integration; states at n equal times (columns). The last row is the universal variable, from its rate."""
+    def f(t, x):
+        d = np.linalg.norm(x[:3])
+        k = 1.5 * j2 * MU * RE ** 2 / d ** 5
+        s = 5 * x[2] ** 2 / d ** 2
+        return np.r_[x[3:6], -MU * x[:3] / d ** 3 - k * x[:3] * np.array([1 - s, 1 - s, 3 - s]), np.sqrt(MU) / d]
+    return solve_ivp(f, (0, seconds), np.r_[r, v, 0], method="DOP853", rtol=1e-11, atol=1e-9, t_eval=np.linspace(0, seconds, n)).y
 
 
-def shape(v):
-    """(1 / a, eccentricity) of the orbit that leaves P1 with v."""
-    r = np.linalg.norm(P1)
-    return 2 / r - v @ v / MU, np.linalg.norm(((v @ v - MU / r) * P1 - (P1 @ v) * v) / MU)
+@lru_cache
+def arc(minutes, way=1):
+    """The arc, the lowest altitude (km) and both burns (km/s) from and to the circular orbits with the same sense of motion."""
+    v = np.array([*(SHORT if way > 0 else LONG)[minutes], 0])
+    x = fly(P1, v, 60 * minutes)
+    assert np.linalg.norm(x[:3, -1] - P2) < .05, (minutes, way)
+    c1, c2 = np.array([0, np.sqrt(MU / A), 0]), np.sqrt(MU / B) * np.array([-np.sin(ANG), np.cos(ANG), 0])
+    return x, np.linalg.norm(x[:3], axis=0).min() - RE, np.linalg.norm(v - way * c1), np.linalg.norm(x[3:6, -1] - way * c2)
 
 
-GUESS = {27: (-2.6, 10.6), 40: (.39, 8.89), 70: (3.41, 7.52), 120: (5.3, 6.79)}
-VS = {m: shoot(m, g) for m, g in GUESS.items()}
-PATHS = {m: flight(P1, v, m)[0] for m, v in VS.items()}
-VL = shoot(40, (-6.36, -6.42))
-PL = flight(P1, VL, 40)[0]
-for _m, _p in list(PATHS.items()) + [(40, PL)]:
-    assert np.linalg.norm(_p[:, -1] - P2) < 1
-RAD = {m: np.linalg.norm(p, axis=0) for m, p in PATHS.items()}
-assert shape(VS[27])[0] < 0 < shape(VS[40])[0] and RAD[27].min() > RE + 100 and RAD[120].max() > 16000 and RAD[70].max() > 12500
-assert np.linalg.norm(PL, axis=0).min() < 3000 and f"{np.linalg.norm(VS[40]):.1f}" == "8.9" and 0 < VS[40][0] < 1
+def alpha(v):
+    return 2 / A - np.dot(v, v) / MU
 
 
-def kicks(m, v):
-    """From the circle through P1 to the circle through P2 (km/s)."""
-    c1, c2 = np.sqrt(MU / 7000), np.sqrt(MU / 12000)
-    return np.linalg.norm(v - [0, c1, 0]) + np.linalg.norm(c2 * np.array([-np.sin(A110), np.cos(A110), 0]) - flight(P1, v, m, 2)[1])
+def closed(z):
+    """C(z) from its closed equation."""
+    return (1 - np.cos(np.sqrt(z))) / z if z > 0 else (np.cosh(np.sqrt(-z)) - 1) / -z
 
 
-# the two kicks for 40 minutes (km/s)
-K1 = VS[40] - [0, np.sqrt(MU / 7000), 0]
-K2 = np.sqrt(MU / 12000) * np.array([-np.sin(A110), np.cos(A110), 0]) - flight(P1, VS[40], 40, 2)[1]
-_g, COST = np.array(GUESS[40]), {}
-for _m in range(40, 95, 5):
-    _v = shoot(_m, _g)
-    COST[_m], _g = kicks(_m, _v), _v[:2]
-assert f"{COST[40]:.1f} {COST[50]:.1f}" == "3.7 3.0" and 7.1 < COST[90] < 7.4
-
-# C near zero, with the closed form on purpose (the trap)
-TINY = (1 - np.cos(1e-6)) / 1e-12
-assert f"{TINY:.6f}" == "0.500044" and round(7.7 ** .5, 1) == 2.8
+def closed_s(z):
+    return (np.sqrt(z) - np.sin(np.sqrt(z))) / z ** 1.5 if z > 0 else (np.sinh(np.sqrt(-z)) - np.sqrt(-z)) / (-z) ** 1.5
 
 
-def cs(z):
-    """The two helper functions as the lesson writes them. Only for plots: not good close to zero."""
-    if abs(z) < 1e-2:
-        return np.nan, np.nan
-    s = np.sqrt(abs(z))
-    return ((1 - np.cos(s)) / z, (s - np.sin(s)) / s ** 3) if z > 0 else ((np.cosh(s) - 1) / -z, (np.sinh(s) - s) / s ** 3)
+@lru_cache
+def mars():
+    d = np.loadtxt(Path(__file__).with_name("L2_earth_mars_2028.csv"), delimiter=",")
+    x, y = np.unique(d[:, 0]), np.unique(d[:, 1])
+    return x, y, d[:, 2].reshape(len(y), len(x)), d[:, 3].reshape(len(y), len(x))
 
 
-# results of the course's method for the example, computed and checked in gnclab-sources (verification/m08/lectures_v7_check.py)
-NEWTON = (143.22, 161.94, 161.42, 161.42)                                                  # chi after 0, 1, 2, 3 steps (root of km)
-F_, G_ = -.51, 1419
-KNOB = np.array([[-5.5, 3.9], [-5, 7.2], [-4, 11.7], [-3, 15.7], [-2, 19.6], [-1, 23.6], [0, 27.8], [1, 32.4], [2, 37.4], [3, 42.8], [4, 48.9], [5, 55.7], [6, 63.3], [7, 71.9], [8, 81.7], [9, 92.8], [10, 105.6], [11, 120.3], [12, 137.4]])   # z, minutes
-TRIES = ((4, 48.9), (0, 27.8), (2, 37.4), (3, 42.8), (2.5, 40.0))
+class Lecture(ProLecture):
 
+    TX = (1.7, 6.75, -3.0, 2.3)
+    O, S = np.array([-3.3, -.75]), 2.3 / 10300
 
-def ok(m):
-    """This one may touch other things on purpose."""
-    m.audit_ok = True
-    return m
+    def _table(self, *a, at=(-6.3, 1.8), **k):
+        return Table(*a, **k).move_to([*at, 0], aligned_edge=UP + LEFT)
 
+    def _q(self, r):
+        return np.array([self.O[0] + self.S * r[0], self.O[1] + self.S * r[1], 0])
 
-class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
-    LEADS = {
-        "fly.1": "the first tool",
-        "knob.4": "one single number",
-        "recap.5": "from the telescope to the orbit",
-    }
+    def _earth(self):
+        return Circle(radius=RE * self.S, color="#3d6f9e", fill_opacity=.55, stroke_width=2).move_to([*self.O, 0])
 
-    O, K = np.array([-3.0, -1.55, 0]), 2.75 / 12000
+    def _ring(self, r, c=FAINT, sw=3):
+        return Circle(radius=r * self.S, color=c, stroke_width=sw).move_to([*self.O, 0])
 
-    # ============================================================ shared pictures
-    def at(self, p):
-        """A place in space (km) on the screen. The meeting point lies to the left of the top."""
-        p = np.asarray(p, float)
-        return self.O + self.K * np.array([p[0], p[1], 0]) if p.ndim == 1 else [self.at(q) for q in p.T]
+    def _path(self, x, c, sw=5):
+        return VMobject(color=c, stroke_width=sw).set_points_as_corners([self._q(p) for p in x[:3].T])
 
-    def path(self, p, color, sw=8, dash=False):
-        m = VMobject(color=color, stroke_width=sw).set_points_as_corners(self.at(p))
-        return DashedVMobject(m, 40) if dash else m
-
-    def dots(self, names=True):
-        a, b = self.at(P1), self.at(P2)
-        g = VGroup(Dot(a, radius=.17, color=START), Dot(b, radius=.17, color=MEET))
+    def _points(self, names=True):
+        g = VGroup(Dot(self._q(P1), .11, color=INK), Dot(self._q(P2), .11, color=INK))
         if names:
-            g.add(T("start", a[0] + .75, a[1] - .3, 38, START), T("meet", b[0] - .85, b[1] + .1, 38, MEET))
+            g.add(label("1", INK, 24).next_to(self._q(P1), RIGHT, .16), label("2", INK, 24).next_to(self._q(P2), UP + LEFT, .1))
         return g
 
-    def earth(self):
-        return self.globe(tuple(self.O[:2]), RE * self.K)
-
-    def scene(self, names=True):
-        return VGroup(self.earth(), self.dots(names))
-
-    def fly_along(self, p, k=1.4):
-        q = self.at(p)
-        n = len(q) - 1
-
-        def at(f):
-            j = min(int(f * n), n - 1)
-            d = q[j + 1] - q[j]
-            return sat(q[j] + (f * n - j) * d, k, np.arctan2(d[1], d[0]))
-        m = at(0)
-        return m, self.go(m, at)
-
-    def human(self, x, y=-1.9, color="#3b6ea5"):
-        g = VGroup(RoundedRectangle(width=.7, height=1.1, corner_radius=.2, stroke_width=0, fill_color=color, fill_opacity=1).move_to([x, y + .55, 0]), Circle(.34, stroke_width=0, fill_color=SKIN, fill_opacity=1).move_to([x, y + 1.45, 0]))
-        g.audit_ok = True
-        return g
-
-    def throw(self, h, color, n=60):
-        x = np.linspace(-4.9, .9, n)
-        return VMobject(color=color, stroke_width=8).set_points_smoothly([np.array([a, -.7 + h * (1 - ((a + 2.0) / 2.9) ** 2), 0]) for a in x])
-
-    def ground(self):
-        g = VGroup(Line([-6.3, -1.95, 0], [1.9, -1.95, 0], color=GROUND, stroke_width=9), self.human(-5.3), self.human(1.3, color="#a05a8c"))
-        g.audit_ok = True
-        return g
-
-    def helpers(self, o=(-5.6, -2.0), w=7.2, h=4.0):
-        """The curves of C and S."""
-        g, P = self.chart(o, w, h, (-20, 40), (0, 1.0), None, None, 34)
-        z = np.array([q for q in np.linspace(-20, 40, 241) if abs(q) > .1])
-        y = np.array([cs(q) for q in z])
-        k = y[:, 0] < 1.0
-        return g, P, self.curve(P, z[k], y[k, 0], START, 9), self.curve(P, z, y[:, 1], LONG, 9)
-
-    def knobplot(self, w=7.2):
-        g, P = self.graph((-6, 12.5), (0, 145), (60, 120), xname="z", yname="flight time (minutes)", o=(-5.4, -2.2), w=w, h=4.2)
-        return g, P, self.curve(P, KNOB[:, 0], KNOB[:, 1], WAY, 10)
-
-    def dial_(self, at, a=0.0, k=1.0):
-        o = pic(at)
-        d = np.array([np.sin(a), np.cos(a), 0])
-        g = VGroup(Circle(.95 * k, color=WHITE, fill_color="#2a3140", fill_opacity=1, stroke_width=7).move_to(o), Line(o + .3 * k * d, o + .85 * k * d, color=EST, stroke_width=12))
-        g.audit_ok = True
-        return g
-
-    # ============================================================ opening
+    # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        self.show([FadeIn(self.earth())], rt=.4)
-        a = self.at(P1)
-        t.at("The first one is yours", FadeIn(sat(a, 1.2)), FadeIn(T("you", a[0] + .7, a[1] - .5, 42, START)))
-        p = np.array([12000 * np.array([np.cos(x), np.sin(x), 0]) for x in np.linspace(.3, A110, 60)]).T
-        m, fly = self.fly_along(p, 1.6)
-        t.at("The second one needs help", FadeIn(m))
-        t.at("meet it at this point", fly, FadeIn(Dot(self.at(P2), radius=.18, color=MEET)), rt=2.0)
-        t.at("exactly forty minutes", FadeIn(T("in 40 minutes", 3.7, .8, 54, EST)))
+        head = VGroup(label("Module 8   Flight dynamics   |   Lecture 2", CYAN, 24), para("Lambert's problem", 13, 40, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
+        b = [node(s, 3.6, 1.2, c, at=(x, y, 0), size=24) for s, c, x, y in (("Two positions", CYAN, -4.7, -.4), ("Time of flight", AMBER, -4.7, -2.1), ("Orbit", OKAY, 2.2, -1.25))]
+        self.show([head])
+        t.at("Two positions and the", b[0])
+        t.at("the time of flight", b[1])
+        t.at("the orbit that connects", link(b[0], b[2]), link(b[1], b[2]), b[2])
 
     def p_open_2(self, t):
-        self.show([FadeIn(T("what is fixed?", 0, 2.3, 44, GREY_B))], rt=.4)
-        self.rows(t, [("we could take the cheapest way", "last time: way fixed, time follows", GREY_A), ("The time is fixed", "now: the time is fixed", EST), ("The start is fixed", "the start is fixed", START), ("The end is fixed", "the end is fixed", MEET)], 0, 1.2, 1.15, 50)
+        self.steps(t, (("", label("Applications", CYAN, 28, weight="BOLD")), ("used for rendezvous", bullet("Rendezvous and intercept", size=28)), ("for transfers to other", bullet("Transfers to other planets", size=28)), ("for the determination of", bullet("Orbit from two measured positions", size=28)), ("In all these cases", callout("The time of flight is given, not calculated", AMBER, 28))), gap=0.55)
 
     def p_open_3(self, t):
-        self.show([FadeIn(self.scene())], rt=.4)
-        t.at("the orbit between them", FadeIn(self.path(PATHS[40], WAY, 8, True)), FadeIn(T("which orbit?", 3.7, 1.2, 52, WAY)))
-        a = self.at(P1)
-        t.at("In which direction", *[FadeIn(arrow2(a, a + 1.3 * np.array([np.cos(x), np.sin(x), 0]), GREEN, sw=9, tip=.28)) for x in (.9, 1.5, 2.1)], FadeIn(T("which velocity?", 3.7, 0, 52, GREEN)))
+        self.steps(t, (("", callout("Many thousands of calls", CYAN, 28, head="Planning tool")), ("Each call must return", callout("Correct result or clear error message", AMBER, 28, head="Each call")), ("The numerical properties", callout("Equations and numerical properties", OKAY, 28, head="This lecture"))), gap=0.7)
 
     def p_open_4(self, t):
-        self.show([FadeIn(self.scene(False))], rt=.4)
-        t.at("seventeen sixty one", FadeIn(T("1761", 3.7, 1.4, 80, EST)))
-        t.at("Lambert's problem", FadeIn(T("Lambert's problem", 3.7, 0, 48)))
+        self.steps(t, (("", callout("Kepler's equation, conservation laws, velocity changes", CYAN, 28, head="Assumed (module 3, lecture 8.1)")), ("Three results are", label("Your own work", AMBER, 28, weight="BOLD")), ("You derive the semi-major", bullet("Semi-major axis of the transfer with minimum energy", size=28)), ("a series for a", bullet("Series for a function", size=28)), ("the step to the", bullet("Step to the two velocities", size=28))), gap=0.5)
 
     def p_open_5(self, t):
-        self.show([FadeIn(T("where do we need it?", 0, 2.4, 44, GREY_B))], rt=.4)
-        t.at("a space station", FadeIn(self.block("to a space station", (-3.4, 1.2), START, 5.8, 1.4, 46)))
-        t.at("A flight to Mars", FadeIn(self.block("to Mars", (3.4, 1.2), RED, 5.4, 1.4, 46)))
-        t.at("every point on this map", FadeIn(T("each point of a launch map:", 0, -.8, 46)), FadeIn(T("one Lambert problem", 0, -1.7, 50, EST)))
+        rows = self.agenda()
+        self.show([])
+        for s, r in zip(("Section one states", "section two describes", "Section three introduces", "section four its", "Section five uses", "Section six solves", "Section seven is", "section eight about"), rows):
+            t.at(s, r)
 
     def p_open_6(self, t):
-        self.goals(t, ["What Lambert's problem asks", "One number for every kind of orbit", "Why computers fail close to zero", "How to search, and how to check", "How to read a launch map"],
-                   ["what Lambert's problem asks", "every kind of orbit", "wrong close to zero", "how the solution is searched", "read a map"], "After this lecture", 42, .42)
-
-    # ============================================================ 1 - throw
-    def p_throw_1(self, t):
-        self.show([FadeIn(self.ground())], rt=.4)
-        t.at("throw a ball", FadeIn(Dot([-4.8, -.7, 0], radius=.16, color=EST)))
-        t.at("when a clock says now", FadeIn(T("catch it exactly now", 4.25, 1.2, 35, EST)))
-        t.at("the direction and the speed", FadeIn(arrow2([-4.7, -.6, 0], [-3.7, .7, 0], GREEN, sw=11, tip=.32)), FadeIn(T("you choose the throw", 4.25, .2, 35, GREEN)))
-
-    def p_throw_2(self, t):
-        self.show([FadeIn(self.ground())], rt=.4)
-        t.at("throw hard and flat", FadeIn(self.throw(.35, HYP)), FadeIn(T("little time: flat", 4.25, -.4, 35, HYP)))
-        t.at("high into the air", FadeIn(self.throw(2.7, START)), FadeIn(T("much time: high", 4.25, 1.6, 35, START)))
-        t.at("exactly one", FadeIn(self.throw(1.4, WAY)), FadeIn(T("one time, one throw", 4.25, .6, 35, WAY)))
-
-    def p_throw_3(self, t):
-        self.show([FadeIn(self.scene(False)), FadeIn(self.path(PATHS[40], WAY))], rt=.4)
-        t.at("on a conic", FadeIn(T("a conic:", 3.7, 1.5, 48)))
-        t.at("An ellipse", FadeIn(T("ellipse", 3.7, .5, 52, WAY)))
-        t.at("a hyperbola", FadeIn(T("or hyperbola", 3.7, -.4, 52, HYP)))
-
-    def p_throw_4(self, t):
-        self.show([FadeIn(self.earth())], rt=.4)
-        a, b = self.at(P1), self.at(P2)
-        t.at("seven thousand kilometres", FadeIn(Line(self.O, a, color=START, stroke_width=8)), FadeIn(self.dots()), FadeIn(T("7000 km", 3.7, 1.6, 48, START)))
-        t.at("twelve thousand kilometres", FadeIn(Line(self.O, b, color=MEET, stroke_width=8)), FadeIn(T("12 000 km", 3.7, .6, 48, MEET)))
-        t.at("one hundred and ten degrees", FadeIn(Arc(1.0, 0, A110, color=WHITE, stroke_width=8).shift(self.O)), FadeIn(T("110°", 3.7, -.4, 52)))
-
-    TC = {27: HYP, 40: WAY, 70: GREEN, 120: START}
-
-    def p_throw_5(self, t):
-        self.show([FadeIn(self.scene())], rt=.4)
-        for j, (m, cue) in enumerate(((27, "Twenty seven minutes"), (40, "forty minutes"), (70, "seventy minutes"), (120, "two hours"))):
-            t.at(cue, FadeIn(T(f"{m} min", 3.7, 1.8 - .85 * j, 48, self.TC[m])), rt=.5)
-        t.at("What do the paths look like", FadeIn(T("the paths?", 3.7, -2.0, 50, EST)))
-
-    def p_throw_6(self, t):
-        self.show([FadeIn(self.scene())], rt=.3)
-        for m, cue, s in ((120, "Two hours give", "120 min: high"), (70, "With seventy", "70 min: lower"), (40, "With forty", "40 min: direct"), (27, "with twenty seven", "27 min: hyperbola")):
-            t.at(cue, Create(self.path(PATHS[m], self.TC[m])), FadeIn(T(s, 4.4, {120: 1.8, 70: .9, 40: 0, 27: -.9}[m], 36, self.TC[m])), rt=1.0)
-
-    def p_throw_7(self, t):
-        self.show([FadeIn(self.scene()), *[FadeIn(self.path(p, GREY_D, 5)) for p in PATHS.values()]], rt=.4)
-        t.at("the smallest size", FadeIn(self.path(PATHS[70], GREEN, 9)), FadeIn(T("the smallest ellipse", 3.7, 1.5, 42, GREEN)))
-        t.at("minimum energy", FadeIn(T("minimum energy", 3.7, .6, 42)))
-        t.at("on paper", FadeIn(self.card(["how large?", "derivation D2"], (3.7, -1.1, 0), 4.2, 42, EST)))
-
-    def p_throw_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("two points alone", "two points: a whole family of orbits", GREY_A), ("The time picks one", "the time picks one of them", WAY)], 0, .7, 1.6, 54)
-
-    # ============================================================ 2 - ways
-    def p_ways_1(self, t):
-        self.show([FadeIn(self.scene()), FadeIn(self.path(PATHS[40], WAY))], rt=.4)
-        t.at("the Earth is round", FadeIn(T("a second way?", 3.7, .5, 52, EST)))
-
-    def sweep(self, long=False):
-        r = .75 if not long else .95
-        return Arc(r, A110 if long else 0, (TAU - A110) if long else A110, color=LONG if long else WAY, stroke_width=9).shift(self.O)
-
-    def p_ways_2(self, t):
-        self.show([FadeIn(self.scene())], rt=.4)
-        t.at("One way sweeps", FadeIn(self.sweep()), FadeIn(T("short way: 110°", 3.7, 1.4, 46, WAY)))
-        t.at("The other one sweeps", FadeIn(self.sweep(True)), FadeIn(T("long way: 250°", 3.7, .4, 46, LONG)))
-        t.at("both take the same time", FadeIn(T("both: 40 minutes", 3.7, -1.0, 46)))
-
-    def p_ways_3(self, t):
-        self.show([FadeIn(self.scene()), FadeIn(self.path(PATHS[40], WAY, 5))], rt=.4)
-        t.at("dive down towards the Earth", Create(self.path(PL, LONG, 9)), rt=2.2)
-        t.at("less than three thousand", FadeIn(T("down to 2900 km", 3.7, 1.0, 46, LONG)))
-        t.at("a radius of more than six", FadeIn(T("the Earth: 6378 km", 3.7, 0, 44, RED)))
-
-    def p_ways_4(self, t):
-        self.show([FadeIn(self.scene()), FadeIn(self.path(PL, LONG, 9))], rt=.4)
-        t.at("never heard of rock", FadeIn(T("the formulas see a point,", 3.7, 1.1, 38)), FadeIn(T("not a planet", 3.7, .5, 38)))
-        t.at("check that yourself", FadeIn(T("check it yourself!", 3.7, -1.0, 46, RED)))
-
-    def p_ways_5(self, t):
-        self.show([FadeIn(self.scene()), FadeIn(Line(self.O, self.at(P1), color=START, stroke_width=8)), FadeIn(Line(self.O, self.at(P2), color=MEET, stroke_width=8))], rt=.4)
-        t.at("the angle between", FadeIn(self.sweep()), FadeIn(tex(r"\Delta\theta", size=64).move_to(self.O + [.75, .95, 0])))
-        t.at("The dot product", FadeIn(tex(r"\cos\Delta\theta = \frac{\mathbf r_1\cdot\mathbf r_2}{r_1\, r_2}", size=80).move_to([3.6, .8, 0])))
-        t.at("the arc cosine", FadeIn(T("then the arc cosine", 3.7, -.9, 42)))
-
-    def p_ways_6(self, t):
-        self.show([], rt=.1)
-        t.at("only gives angles from", FadeIn(T("arc cosine: from 0° to 180°", 0, 1.4, 54)))
-        t.at("What does it say", FadeIn(T("and for 250°?", 0, -.3, 66, LONG)))
-
-    def p_ways_7(self, t):
-        o = np.array([-3.6, -.3, 0])
-        d = lambda x, r=2.1: o + r * np.array([np.cos(x), np.sin(x), 0])  # noqa: E731
-        self.show([FadeIn(Circle(2.1, color=GREY_D, stroke_width=5).move_to(o)), FadeIn(Line(o, d(0), color=START, stroke_width=8))], rt=.4)
-        t.at("one hundred and ten", FadeIn(Line(o, d(A110), color=WAY, stroke_width=9)), FadeIn(Line(o, d(-A110), color=LONG, stroke_width=9)), FadeIn(T("110°", *(d(A110, 2.6)[:2]), 40, WAY)), FadeIn(T("250°", *(d(-A110, 2.55)[:2]), 40, LONG)))
-        t.at("the same for both", FadeIn(DashedLine(d(A110), d(-A110), color=RED, stroke_width=7)), FadeIn(T("the same cosine", 3.4, 1.0, 50, RED)))
-        t.at("the direction in which", FadeIn(T("so you also need", 3.4, -.5, 46)), FadeIn(T("a direction", 3.4, -1.2, 50, EST)))
-
-    def p_ways_8(self, t):
-        self.show([], rt=.1)
-        t.at("the cross product", FadeIn(tex(r"\mathbf r_1 \times \mathbf r_2", size=110).move_to([-3.6, 1.2, 0])))
-        t.at("points up, or it points down", FadeIn(arrow2([.1, .5, 0], [.1, 2.1, 0], GREEN, sw=12, tip=.36)), FadeIn(arrow2([1.2, 1.9, 0], [1.2, .3, 0], RED, sw=12, tip=.36)), FadeIn(T("up or down?", 3.9, 1.2, 46)))
-        t.at("If they agree", FadeIn(tex(r"\text{agrees: } \Delta\theta", size=80, color=GREEN).move_to([-3.4, -1.0, 0])))
-        t.at("If they don't", FadeIn(tex(r"\text{if not: } 360^\circ - \Delta\theta", size=80, color=RED).move_to([2.8, -1.0, 0])))
-
-    def p_ways_9(self, t):
-        o = np.array([-2.8, -.2, 0])
-        self.show([FadeIn(self.globe((-2.8, -.2), .9))], rt=.4)
-        a, b = o + [2.4, 0, 0], o - [2.4, 0, 0]
-        t.at("exactly opposite", FadeIn(Dot(a, radius=.17, color=START)), FadeIn(Dot(b, radius=.17, color=MEET)), FadeIn(T("180°", 3.8, 1.6, 60, RED)))
-        t.at("lie on one line", FadeIn(DashedLine(b, a, color=EST, stroke_width=7)))
-        t.at("turn a plane around", *[FadeIn(VMobject(color=c, stroke_width=6).set_points_smoothly([o + [2.4 * np.cos(q), h * np.sin(q), 0] for q in np.linspace(0, PI, 40)])) for h, c in ((2.2, WAY), (1.5, GREEN), (-1.5, START), (-2.2, LONG))], FadeIn(T("which plane?", 3.8, .2, 50)))
-        t.at("Most methods fail", FadeIn(T("most methods fail", 3.8, -1.2, 42, RED)))
-
-    def p_ways_10(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("two points, a time", "2 points + time + direction = 1 orbit", WAY), ("Keep away", "keep away from 180°", RED), ("above the ground", "stay above the ground", GREEN)], 0, 1.2, 1.4, 54)
-
-    # ============================================================ 3 - plan
-    def p_plan_1(self, t):
-        self.show([FadeIn(self.scene())], rt=.4)
-        t.at("There's no formula", FadeIn(T("no formula", 3.7, 1.2, 50, RED)))
-        t.at("we have to search", FadeIn(T("a search", 3.7, 0, 56, EST)))
-
-    def p_plan_2(self, t):
-        self.show([FadeIn(self.block("place, velocity", (-4.2, .6), START, 4.4, 1.5, 44))], rt=.4)
-        t.at("fly the satellite forward", FadeIn(arrow2([-1.9, .6, 0], [-.7, .6, 0], WHITE)), FadeIn(self.block("fly", (.6, .6), EST, 2.2, 1.5, 54)))
-        t.at("where it is after", FadeIn(arrow2([1.8, .6, 0], [3.0, .6, 0], WHITE)), FadeIn(self.block("new place", (4.7, .6), MEET, 3.2, 1.5, 44)))
-        t.at("the work of Module three", FadeIn(T("Module 3", .6, -.8, 44, GREY_A)))
-
-    def p_plan_3(self, t):
-        self.show([], rt=.1)
-        t.at("Guess an orbit", FadeIn(self.block("guess an orbit", (-3.8, 1.2), WAY, 4.8, 1.3, 48)))
-        t.at("Calculate how long", FadeIn(arrow2([-1.3, 1.2, 0], [1.1, 1.2, 0], WHITE)), FadeIn(self.block("how long?", (3.4, 1.2), START, 4.4, 1.3, 48)))
-        t.at("Too short", FadeIn(T("too short, too long:", 0, -.4, 46)))
-        t.at("And so on", FadeIn(T("the next guess", 0, -1.3, 52, EST)))
-
-    def p_plan_4(self, t):
-        self.show([], rt=.1)
-        t.at("one formula for the ellipse", FadeIn(self.block("ellipse", (-3.8, .8), WAY, 4.0, 1.6, 54)))
-        t.at("a different one", FadeIn(self.block("hyperbola", (3.8, .8), HYP, 4.0, 1.6, 54)))
-        t.at("from one kind of orbit into", FadeIn(DashedVMobject(ArcBetweenPoints(np.array([-1.7, .8, 0]), np.array([1.7, .8, 0]), -1.6, color=EST, stroke_width=8), 14)), FadeIn(T("?", 0, .6, 90, EST)))
-
-    def p_plan_5(self, t):
-        g, P = self.chart((-5.8, -2.2), 7.4, 4.4, (0, 10), (-5, 5), None, None, 34)
-        x1, x2 = np.linspace(.4, 4.8, 60), np.linspace(5.2, 9.6, 60)
-        self.show([FadeIn(g), FadeIn(T("size of the orbit", -4.1, 2.35, 36, GREY_B))], rt=.4)
-        t.at("jump from one formula", FadeIn(DashedLine(P(5, -5), P(5, 5), color=GREY_B, stroke_width=6)), FadeIn(T("ellipse", -4.0, -1.4, 40, WAY)), FadeIn(T("hyperbola", .3, 1.4, 40, HYP)))
-        t.at("grows without limit", FadeIn(self.curve(P, x1, np.minimum(1 / (5 - x1), 5), WAY, 9)), FadeIn(self.curve(P, x2, np.maximum(1 / (5 - x2), -5), HYP, 9)), FadeIn(T("no limit here", 4.2, .4, 48, RED)))
-
-    def p_plan_6(self, t):
-        self.show([], rt=.1)
-        t.at("works for every orbit", FadeIn(T("one description for every orbit", 0, 1.5, 54)))
-        t.at("Karl Sundman", FadeIn(T("Karl Sundman, 1912", 0, .2, 46, GREY_A)))
-        t.at("the universal variable", FadeIn(T("the universal variable", 0, -1.2, 60, EST)))
-
-    def p_plan_7(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("one tool that flies", "1 · one tool that flies every orbit", START), ("search for the right one", "2 · the same parts for the search", WAY)], 0, .7, 1.6, 54)
-
-    # ============================================================ 4 - chi
-    def ellipse_steps(self, even_time):
-        """Points on a long ellipse: after equal times, or after equal steps of chi."""
-        orb = Conic.radii(7000, 40000)
-        on = On(orb, (-1.3, -.3), 4.4 / 40000, PI)
-        f = np.arange(24) / 24
-        q = [orb.nu(x) for x in f] if even_time else [2 * np.arctan2(np.sqrt(1 + orb.e) * np.sin(x * PI), np.sqrt(1 - orb.e) * np.cos(x * PI)) for x in f]
-        return on, [on.at(x) for x in q]
-
-    def orbit_steps(self, even_time, color):
-        on, pts = self.ellipse_steps(even_time)
-        c = on.o
-        return VGroup(self.globe((c[0], c[1]), RE * on.k), on.path(GREY_B, 5)), VGroup(*[Dot(p, radius=.12, color=color) for p in pts])
-
-    def p_chi_1(self, t):
-        a, d = self.orbit_steps(True, RED)
-        self.show([FadeIn(a)], rt=.4)
-        t.at("a normal clock", FadeIn(d), FadeIn(T("equal times", -4.5, 1.7, 44, RED)))
-        t.at("you take giant steps", FadeIn(T("giant steps", -4.2, -.3, 40)), FadeIn(T("tiny steps", 4.8, -.3, 40)))
-
-    def p_chi_2(self, t):
-        a, d = self.orbit_steps(True, RED)
-        b, e = self.orbit_steps(False, GREEN)
-        self.show([FadeIn(a), FadeIn(d)], rt=.4)
-        t.at("a clock that fits", *[m.animate.move_to(n) for m, n in zip(d, e)], FadeIn(T("a clock that fits", -4.3, 1.7, 44, GREEN)), rt=1.6)
-        t.at("Half the distance", FadeIn(T("fast here", -4.2, -.3, 40)), FadeIn(T("slow here", 4.8, -.3, 40)))
-        t.at("the Greek letter chi", FadeIn(tex(r"\chi", size=200, color=GREEN).move_to([5.0, 1.6, 0])))
-        for m in d:
-            m.audit_ok = True
-
-    def p_chi_3(self, t):
-        self.show([], rt=.1)
-        t.at("The eccentric anomaly", FadeIn(tex(r"E", size=130).move_to([-3.4, 1.0, 0])), FadeIn(T("Module 3", -3.4, -.3, 40, GREY_A)))
-        t.at("the change of this angle", FadeIn(tex(r"\chi = \sqrt a\; \Delta E", size=130, color=GREEN).move_to([2.2, 1.0, 0])))
-        t.at("no ellipse at all", FadeIn(T("and it works without an ellipse", 0, -1.6, 50, EST)))
-
-    def alphaline(self):
-        g = VGroup(Line([-5.6, 0, 0], [5.6, 0, 0], color=WHITE, stroke_width=7), Line([0, -.3, 0], [0, .3, 0], color=WHITE, stroke_width=7), T("0", 0, -.7, 44))
-        g.audit_ok = True
-        return g
-
-    def p_chi_4(self, t):
-        self.show([FadeIn(self.alphaline())], rt=.4)
-        t.at("one over a", FadeIn(tex(r"\alpha = \frac{1}{a}", size=100, color=EST).move_to([0, 1.7, 0])))
-        t.at("For an ellipse", FadeIn(T("ellipse: +", 4.2, .7, 48, WAY)))
-        t.at("For a hyperbola", FadeIn(T("hyperbola: −", -4.2, .7, 48, HYP)))
-        d = Dot([-5, 0, 0], radius=.2, color=EST)
-        t.at("smoothly through zero", FadeIn(d), self.go(d, lambda a: Dot([-5 + 10 * smooth(a), 0, 0], radius=.2, color=EST)), FadeIn(T("parabola: 0", 0, -1.6, 44)), rt=2.4)
-
-    def p_chi_5(self, t):
-        self.show([FadeIn(T("why 1 / a, and not a?", 0, 2.0, 52, EST))], rt=.4)
-        o = np.array([-5.2, -.7, 0])
-        t.at("longer and longer", *[FadeIn(On(Conic.radii(7000, ra), tuple(o[:2]), 7.2e-5, PI).path(c, 6)) for ra, c in ((16000, GREY_D), (40000, GREY_B), (110000, WAY))])
-
-    def p_chi_6(self, t):
-        g, P = self.chart((-6.0, -2.2), 5.4, 4.3, (0, 10), (-5, 5), None, None, 34)
-        h, Q = self.chart((.8, -2.2), 5.4, 4.3, (0, 10), (-5, 5), None, None, 34)
-        x1, x2 = np.linspace(.4, 4.8, 60), np.linspace(5.2, 9.6, 60)
-        self.show([FadeIn(g), FadeIn(T("a", -5.6, 2.35, 48))], rt=.3)
-        t.at("runs away to infinity", FadeIn(self.curve(P, x1, np.minimum(1 / (5 - x1), 5), WAY, 9)))
-        t.at("from minus infinity", FadeIn(self.curve(P, x2, np.maximum(1 / (5 - x2), -5), HYP, 9)))
-        t.at("one divided by a just", FadeIn(h), FadeIn(T("1 / a", 1.6, 2.35, 48)), FadeIn(self.curve(Q, [0, 5], [4, 0], WAY, 9)), FadeIn(self.curve(Q, [5, 10], [0, -4], HYP, 9)))
-
-    def p_chi_7(self, t):
-        self.show([], rt=.1)
-        t.at("Alpha times chi squared", FadeIn(tex(r"z = \alpha\, \chi^2", size=140, color=EST).move_to([0, 1.5, 0])))
-        t.at("Positive means ellipse", FadeIn(T("z > 0: ellipse", -4.0, -.4, 44, WAY)))
-        t.at("zero means parabola", FadeIn(T("z = 0: parabola", 0, -1.2, 44)))
-        t.at("negative means hyperbola", FadeIn(T("z < 0: hyperbola", 3.7, -.4, 44, HYP)))
-        t.at("the change of the eccentric", FadeIn(tex(r"\text{ellipse: } z = \Delta E^2", size=66, color=GREY_A).move_to([0, -2.3, 0])))
-
-    def p_chi_8(self, t):
-        self.show([], rt=.1)
-        t.at("capital C and capital S", FadeIn(tex("C(z)", size=74, color=START).move_to([-3.6, 2.2, 0])), FadeIn(tex("S(z)", size=74, color=LONG).move_to([3.6, 2.2, 0])))
-        t.at("For positive z", FadeIn(tex(r"\frac{1 - \cos\sqrt z}{z}", size=70).move_to([-3.6, .7, 0])), FadeIn(tex(r"\frac{\sqrt z - \sin\sqrt z}{\sqrt{z^3}}", size=70).move_to([3.6, .7, 0])))
-        t.at("For negative z", FadeIn(tex(r"\frac{\cosh\sqrt{-z} - 1}{-z}", size=70, color=GREY_A).move_to([-3.6, -1.7, 0])), FadeIn(tex(r"\frac{\sinh\sqrt{-z} - \sqrt{-z}}{\sqrt{(-z)^3}}", size=70, color=GREY_A).move_to([3.6, -1.7, 0])))
-
-    def p_chi_9(self, t):
-        g, P, a, b = self.helpers()
-        self.show([FadeIn(g)], rt=.3)
-        t.at("look at the curves", FadeIn(a), FadeIn(b), FadeIn(tex("C", size=64, color=START).move_to(P(5, .58))), FadeIn(tex("S", size=64, color=LONG).move_to(P(-15, .14))), FadeIn(T("z", 1.4, -2.4, 40, GREY_B)))
-        t.at("C is one half", FadeIn(DashedLine(P(0, 0), P(0, .8), color=GREY_B, stroke_width=5)), FadeIn(Dot(P(0, .5), radius=.15, color=START)), FadeIn(T("C(0) = 1/2", 3.7, 1.2, 46, START)))
-        t.at("S is one sixth", FadeIn(Dot(P(0, 1 / 6), radius=.15, color=LONG)), FadeIn(T("S(0) = 1/6", 3.7, .3, 46, LONG)))
-        t.at("An ellipse turns into", FadeIn(T("hyperbola", P(-11, 0)[0], -2.4, 34, HYP)), FadeIn(T("ellipse", P(18, 0)[0], -2.4, 34, WAY)), FadeIn(T("no jump at all", 3.7, -1.2, 46, GREEN)))
-
-    def p_chi_10(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("a clock that fits", tex(r"\chi\text{: a clock that fits the satellite}", size=76, color=GREEN), GREEN), ("which orbit it is", tex(r"z\text{: which kind of orbit}", size=76, color=EST), EST), ("one single formula", "with C and S: one formula for all", START)], 0, 1.2, 1.4, 54)
-
-    # ============================================================ 5 - near
-    def cform(self):
-        return tex(r"C(z) = \frac{1 - \cos\sqrt z}{z}", size=110)
-
-    def p_near_1(self, t):
-        self.show([FadeIn(self.alphaline().shift([0, -1.2, 0]))], rt=.4)
-        t.at("At zero itself", FadeIn(ok(Circle(.6, color=RED, stroke_width=8).move_to([0, -1.2, 0]))))
-        t.at("the formula for C", FadeIn(self.cform().move_to([0, 1.2, 0])))
-
-    def p_near_2(self, t):
-        self.show([FadeIn(self.cform().scale(.85).move_to([0, 1.6, 0]))], rt=.4)
-        t.at("it's one half", FadeIn(T("on paper: 0.5", -3.4, -.5, 50, GREEN)))
-        t.at("One divided by a million", FadeIn(tex(r"z = 10^{-12}", size=84).move_to([3.4, -.5, 0])))
-        t.at("What do you get", FadeIn(T("the computer says?", 0, -1.8, 52, EST)))
-
-    def p_near_3(self, t):
-        self.show([], rt=.1)
-        t.at("You get zero point", FadeIn(self.mono("0.500044", 0, 1.3, 110, RED)))
-        t.at("That's not one half", FadeIn(self.mono("0.500000", 0, .1, 80, GREEN)))
-        t.at("sixteen digits", FadeIn(T("normally: 16 digits right", 0, -1.2, 46)))
-        t.at("the first four", FadeIn(T("here: 4", 0, -2.0, 50, RED)))
-
-    def p_near_4(self, t):
-        self.show([FadeIn(T("cosine of a tiny angle:", 0, 1.9, 44, GREY_A))], rt=.4)
-        m = self.mono("0.9999999999995000000000", 0, .7, 62)
-        t.at("Zero point nine nine nine", FadeIn(m))
-        x = (m[17].get_right()[0] + m[18].get_left()[0]) / 2
-        t.at("cut it off after sixteen", FadeIn(Line([x, 1.3, 0], [x, 0, 0], color=RED, stroke_width=7)), m[18:].animate.set_opacity(.25), FadeIn(T("cut after 16 digits", 3.0, -.7, 44, RED)))
-
-    def p_near_5(self, t):
-        a, b, c = [self.mono(v, .3, y, 58) for v, y in (("1.0000000000000000", 1.9), ("0.9999999999995000", 1.0), ("0.0000000000005000", -.1))]
-        self.show([FadeIn(a), FadeIn(b), FadeIn(T("−", b.get_left()[0] - .6, 1.0, 58))], rt=.4)
-        t.at("All the nines disappear", FadeIn(Line([-5.4, .5, 0], [5.4, .5, 0], color=WHITE, stroke_width=5)), FadeIn(c))
-        t.at("the last few digits", FadeIn(ok(SurroundingRectangle(c[-4:], color=RED, stroke_width=7, buff=.14))), FadeIn(T("only these are left", 3.0, -1.1, 42, RED)))
-        t.at("kept the dirt", FadeIn(T("the good digits are gone", -2.4, -2.1, 44, EST)))
-
-    def p_near_6(self, t):
-        def truck(x, y, letter=False):
-            g = VGroup(Rectangle(width=2.4, height=1.2, stroke_width=0, fill_color="#5d7a8c", fill_opacity=1).move_to([x, y + .75, 0]), Rectangle(width=.9, height=.9, stroke_width=0, fill_color="#c0563f", fill_opacity=1).move_to([x + 1.7, y + .6, 0]), *[Circle(.26, stroke_width=0, fill_color=GREY_B, fill_opacity=1).move_to([x + q, y + .1, 0]) for q in (-.8, .5, 1.7)])
-            if letter:
-                g.add(Rectangle(width=.4, height=.26, color=WHITE, fill_color=WHITE, fill_opacity=1, stroke_width=2).move_to([x - .2, y + 1.5, 0]))
-            g.audit_ok = True
-            return g
-        self.show([FadeIn(T("one letter?", 0, 2.0, 46, EST))], rt=.4)
-        t.at("the truck with the letter", FadeIn(truck(-4.6, -.6, True)), FadeIn(Line([-6.2, -.8, 0], [-2.4, -.8, 0], color=WHITE, stroke_width=8)))
-        t.at("the truck without it", FadeIn(T("−", -1.6, .1, 80)), FadeIn(truck(1.0, -.6)), FadeIn(Line([-.6, -.8, 0], [3.2, -.8, 0], color=WHITE, stroke_width=8)))
-        t.at("The letter gets lost", FadeIn(T("= ?", 4.8, .1, 80, RED)), FadeIn(T("lost in the error of the scale", 0, -2.0, 46, RED)))
-
-    def p_near_7(self, t):
-        self.show([FadeIn(self.alphaline().shift([0, .2, 0]))], rt=.4)
-        t.at("Close to zero", FadeIn(Rectangle(width=2.6, height=1.0, stroke_width=0, fill_color=GREEN, fill_opacity=.45).move_to([0, .2, 0])), FadeIn(T("here: a series", 0, 1.4, 50, GREEN)))
-        t.at("a short sum", FadeIn(T("formula", -4.0, 1.0, 42, GREY_A)), FadeIn(T("formula", 3.7, 1.0, 42, GREY_A)))
-        t.at("your decision in the notebook", FadeIn(T("how far? how many terms? notebook", 0, -1.4, 42)))
-        t.at("your derivation", FadeIn(T("the terms: derivation D3", 0, -2.2, 42, EST)))
-
-    def p_near_8(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("two numbers that are nearly", "nearly equal numbers: don't subtract", RED), ("without this subtraction", "find a formula without it", GREEN)], 0, .7, 1.6, 54)
-
-    # ============================================================ 6 - fly
-    def p_fly_1(self, t):
-        self.show([], rt=.1)
-        m = MathTex(r"\sqrt\mu\,\Delta t", "=", r"\frac{r_0 v_{r0}}{\sqrt\mu}\chi^2 C", "+", r"(1 - \alpha r_0)\,\chi^3 S", "+", r"r_0\,\chi", font_size=64).move_to([0, .9, 0])
-        m[0].set_color(EST)
-        t.at("On the left", FadeIn(m[0]))
-        t.at("three terms", FadeIn(m[1:]))
-        t.at("You don't have to remember", FadeIn(T("the universal Kepler equation: in the lesson", 0, -1.2, 44, GREY_A)))
-
-    def p_fly_2(self, t):
-        g, P = self.graph((0, 10), (0, 6), (), xname="chi", yname="time", o=(-5.6, -2.2), w=6.8, h=4.2)
-        x = np.linspace(0, 10, 100)
-        y = lambda q: .28 * q + .0028 * q ** 3  # noqa: E731
-        s = lambda q: .28 + .0084 * q ** 2  # noqa: E731
-        self.show([FadeIn(g), FadeIn(self.curve(P, x, y(x), WHITE, 9)), FadeIn(DashedLine(P(0, 3.6), P(10, 3.6), color=EST, stroke_width=6))], rt=.4)
-        q = 5.2
-        n = q + (3.6 - y(q)) / s(q)
-        t.at("a first guess", FadeIn(Dot(P(q, y(q)), radius=.15, color=LONG)), FadeIn(T("guess", 3.9, 1.5, 46, LONG)))
-        t.at("Follow the slope", FadeIn(Line(P(q, y(q)), P(n, 3.6), color=LONG, stroke_width=8)), FadeIn(Dot(P(n, 3.6), radius=.15, color=GREEN)), FadeIn(T("better", 3.9, .7, 46, GREEN)))
-        t.at("the distance from the Earth", FadeIn(T("slope: the distance", 3.7, -.8, 42)))
-
-    def p_fly_3(self, t):
-        self.show([], rt=.1)
-        t.at("seven thousand kilometres", FadeIn(T("7000 km, 8.7 km/s, 40 min", 0, 2.0, 46, GREY_A)))
-        for j, (cue, v) in enumerate(zip(("one hundred and forty three", "one hundred and sixty one point nine", "one hundred and sixty one point four"), ("143.2", "161.9", "161.4"))):
-            t.at(cue, FadeIn(self.mono(v, -3.8 + 3.8 * j, .3, 72, (LONG, EST, GREEN)[j])), *([FadeIn(arrow2([-6.0 + 3.8 * j + .1, .3, 0], [-6.0 + 3.8 * j + .7, .3, 0], WHITE, sw=7, tip=.22))] if j else []))
-        t.at("there it stays", FadeIn(T("done", 3.8, -1.0, 50, GREEN)))
-
-    def fgpic(self):
-        """The test: r0 along x, v0 = (1.5, 8.6). Lengths: r0 is 2.4 units, v0 is 1.5 units."""
-        o = np.array([-1.4, -1.9, 0])
-        r0, v0 = np.array([2.4, 0, 0]), unit(np.array([1.5, 8.6, 0])) * 1.5
-        a = F_ * r0
-        b = G_ * np.array([1.5, 8.6, 0]) / 7000 * 2.4
-        return o, r0, v0, a, b
-
-    def p_fly_4(self, t):
-        o, r0, v0, a, b = self.fgpic()
-        self.show([FadeIn(Dot(o, radius=.2, color=LAND))], rt=.4)
-        t.at("the old position", FadeIn(arrow2(o, o + r0, START, sw=12, tip=.34)), FadeIn(tex(r"\mathbf r_0", size=70, color=START).move_to(o + r0 + [-.6, -.5, 0])))
-        t.at("the old velocity", FadeIn(arrow2(o + r0, o + r0 + v0, GREEN, sw=12, tip=.34)), FadeIn(tex(r"\mathbf v_0", size=70, color=GREEN).move_to(o + r0 + v0 + [.6, 0, 0])))
-
-    def p_fly_5(self, t):
-        self.show([], rt=.1)
-        t.at("a piece of the first one", FadeIn(T("a piece of the old position", 0, 2.0, 44, START)))
-        t.at("a piece of the second one", FadeIn(T("a piece of the old velocity", 0, 1.3, 44, GREEN)))
-        t.at("the new position is", FadeIn(tex(r"\mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0", size=150).move_to([0, -.6, 0])))
-
-    def p_fly_6(self, t):
-        o, r0, v0, a, b = self.fgpic()
-        self.show([FadeIn(Dot(o, radius=.2, color=LAND)), FadeIn(arrow2(o, o + r0, START, sw=8, tip=.28)), FadeIn(arrow2(o + r0, o + r0 + v0, GREEN, sw=8, tip=.28))], rt=.4)
-        t.at("minus zero point five one", FadeIn(T("f = −0.51", 4.6, 1.6, 48, START)))
-        t.at("one thousand four hundred seconds", FadeIn(T("g = 1419 s", 4.6, .8, 48, GREEN)))
-        t.at("Go backwards", FadeIn(arrow2(o, o + a, START, sw=14, tip=.32)))
-        t.at("Then follow the velocity", FadeIn(arrow2(o + a, o + a + b, GREEN, sw=14, tip=.38)))
-        t.at("there's the satellite", FadeIn(sat(o + a + b, 1.8)))
-
-    def p_fly_7(self, t):
-        self.show([], rt=.1)
-        t.at("The new velocity", FadeIn(tex(r"\mathbf v = \dot f\,\mathbf r_0 + \dot g\,\mathbf v_0", size=140).move_to([0, 1.1, 0])))
-        t.at("All four come from", FadeIn(tex(r"f,\; g,\; \dot f,\; \dot g \;\leftarrow\; \chi,\; C,\; S", size=90, color=EST).move_to([0, -.6, 0])))
-        t.at("in the lesson", FadeIn(T("formulas: in the lesson", 0, -2.0, 42, GREY_A)))
-
-    def p_fly_8(self, t):
-        self.show([], rt=.1)
-        t.at("F times g dot", FadeIn(tex(r"f\,\dot g - \dot f\,g = 1", size=150, color=GREEN).move_to([0, 1.0, 0])))
-        t.at("the angular momentum", FadeIn(T("the angular momentum stays", 0, -.8, 48)))
-        t.at("there's a mistake", FadeIn(T("not 1? a mistake in the code", 0, -1.8, 48, RED)))
-
-    def p_fly_9(self, t):
-        self.show([FadeIn(self.block("fly", (-.6, .5), EST, 2.6, 2.6, 64))], rt=.4)
-        t.at("a place, a velocity", FadeIn(T("place", -5.2, 1.3, 46, START)), FadeIn(T("velocity", -5.2, .5, 46, GREEN)), FadeIn(T("time", -5.2, -.3, 46)), FadeIn(arrow2([-3.6, .5, 0], [-2.1, .5, 0], WHITE, sw=10, tip=.32)))
-        t.at("the new place", FadeIn(arrow2([.9, .5, 0], [2.4, .5, 0], WHITE, sw=10, tip=.32)), FadeIn(T("new place", 4.4, .9, 44, START)), FadeIn(T("new velocity", 4.4, .1, 44, GREEN)))
-        t.at("every kind of orbit", FadeIn(T("for every kind of orbit", 0, -1.8, 50, EST)))
-
-    # ============================================================ 7 - knob
-    def lam(self, size=140, y=1.2):
-        m = MathTex(r"\mathbf r_2", "=", "f", r"\,\mathbf r_1", "+", "g", r"\,\mathbf v_1", font_size=size).move_to([0, y, 0])
-        m[0].set_color(MEET), m[3].set_color(START), m[6].set_color(RED)
-        return m
-
-    def p_knob_1(self, t):
-        m = self.lam()
-        self.show([], rt=.1)
-        t.at("The second position is", FadeIn(m))
-        t.at("we know both positions", FadeIn(T("known", m[0].get_x(), -.2, 42, MEET)), FadeIn(T("known", m[3].get_x(), -.2, 42, START)))
-        t.at("What we don't know", FadeIn(T("unknown", m[6].get_x() + .2, -.2, 42, RED)))
-
-    def p_knob_2(self, t):
-        m = self.lam()
-        self.show([FadeIn(m)], rt=.3)
-        t.at("f and g", m[2].animate.set_color(GREEN), m[5].animate.set_color(GREEN), FadeIn(T("if we had f and g?", 0, -.9, 56, EST)))
-
-    def p_knob_3(self, t):
-        m = self.lam()
-        m[2].set_color(GREEN), m[5].set_color(GREEN)
-        self.show([FadeIn(m)], rt=.4)
-        t.at("only one thing in it", FadeIn(SurroundingRectangle(m[6], color=RED, stroke_width=7, buff=.15)), FadeIn(T("one unknown", 0, -.4, 50, RED)))
-        t.at("only have to find f and g", FadeIn(T("so: find f and g", 0, -1.7, 56, GREEN)))
-
-    def p_knob_4(self, t):
-        d = self.dial_((-3.8, .5), -2.0, 1.5)
-        self.show([], rt=.1)
-        t.at("one single number", FadeIn(d), FadeIn(T("z", -3.8, -1.6, 72, EST)))
-        t.at("you know the whole orbit", FadeIn(arrow2([-1.8, .5, 0], [.4, .5, 0], WHITE)), FadeIn(T("the whole orbit", 3.4, .5, 54, WAY)))
-        t.at("we can turn it", self.go(d, lambda a: self.dial_((-3.8, .5), -2.0 + 3.6 * smooth(a), 1.5)), rt=1.6)
-
-    def p_knob_5(self, t):
-        self.show([], rt=.1)
-        t.at("a time of flight", FadeIn(T("z to time, in two steps", 0, 2.25, 42, GREY_A)))
-        t.at("First a helper", FadeIn(tex(r"y = r_1 + r_2 + A\,\frac{z S - 1}{\sqrt C}", size=84, color=START).move_to([0, .7, 0])))
-        t.at("Then the time", FadeIn(tex(r"\sqrt\mu\,\Delta t = \left(\frac{y}{C}\right)^{3/2} S + A\sqrt y", size=84, color=EST).move_to([0, -1.5, 0])))
-
-    def p_knob_6(self, t):
-        g, P, c = self.knobplot()
-        self.show([FadeIn(g)], rt=.3)
-        k = KNOB[:, 0]
-        a, b = k <= 0, k >= 0
-        t.at("Hyperbolas, very fast", Create(self.curve(P, k[a], KNOB[a, 1], HYP, 10)), FadeIn(T("hyperbolas", 4.2, -1.4, 44, HYP)))
-        t.at("there's the parabola", FadeIn(Dot(P(0, 27.8), radius=.16, color=WHITE)), FadeIn(T("parabola: 28 min", 4.2, -.4, 44)))
-        t.at("the ellipses", Create(self.curve(P, k[b], KNOB[b, 1], WAY, 10)), FadeIn(T("ellipses", 4.2, .8, 44, WAY)), rt=1.4)
-
-    def p_knob_7(self, t):
-        g, P, c = self.knobplot()
-        self.show([FadeIn(g), FadeIn(c)], rt=.4)
-        t.at("makes our life easy", FadeIn(T("what is nice here?", 4.2, .8, 38, EST)))
-
-    def p_knob_8(self, t):
-        g, P, c = self.knobplot()
-        self.show([FadeIn(g), FadeIn(c)], rt=.2)
-        t.at("It only goes up", FadeIn(T("only up", 4.2, 1.4, 56, GREEN)))
-        t.at("a longer flight", FadeIn(T("larger z:", 4.2, .3, 44)), FadeIn(T("longer flight", 4.2, -.3, 44, WAY)))
-        t.at("You never get lost", FadeIn(T("you can't get lost", 4.2, -1.6, 42)))
-
-    def p_knob_9(self, t):
-        x = lambda q: -5.4 + 10.8 * q  # noqa: E731
-        f = lambda a, b, y, c: Rectangle(width=10.8 * (b - a), height=.6, stroke_width=0, fill_color=c, fill_opacity=.8).move_to([x((a + b) / 2), y, 0])  # noqa: E731
-        self.show([], rt=.1)
-        t.at("Take a range", FadeIn(f(0, 1, 1.7, GREY_D)))
-        t.at("Try the middle", FadeIn(Line([x(.5), 1.3, 0], [x(.5), 2.1, 0], color=EST, stroke_width=9)))
-        t.at("the left half", FadeIn(f(.5, 1, .7, GREY_B)), FadeIn(T("too short", x(.22), .7, 36)))
-        t.at("Throw away the right half", FadeIn(f(.5, .75, -.3, GREEN)), FadeIn(T("too long", x(.89), -.3, 36)))
-        t.at("bisection", FadeIn(T("bisection", 0, -1.6, 56, EST)))
-
-    def p_knob_10(self, t):
-        g, P, c = self.knobplot()
-        self.show([FadeIn(g), FadeIn(c), FadeIn(DashedLine(P(-6, 40), P(12.5, 40), color=GREEN, stroke_width=6))], rt=.4)
-        for j, (cue, (z, m)) in enumerate(zip(("forty nine", "twenty eight", "thirty seven", "forty three", "and forty"), TRIES)):
-            t.at(cue, FadeIn(Dot(P(z, m), radius=.15, color=GREEN if j == 4 else LONG)), FadeIn(T(f"{m:.0f} min", 4.2, 2.0 - .62 * j, 38, GREEN if j == 4 else LONG)), rt=.4)
-        t.at("After thirty one steps", FadeIn(T("31 steps", 4.2, -1.5, 44)))
-        t.at("two and a half", FadeIn(T("z = 2.5: ellipse", 4.2, -2.3, 42, WAY)))
-
-    def p_knob_11(self, t):
-        self.show([], rt=.1)
-        t.at("Would Newton be faster", FadeIn(self.block("Newton", (-3.4, 1.1), LONG, 4.6, 1.4, 54)))
-        t.at("sometimes jumps away", FadeIn(T("sometimes jumps away", -3.4, -.3, 42, RED)))
-        t.at("Bisection always arrives", FadeIn(self.block("bisection", (3.4, 1.1), GREEN, 4.6, 1.4, 54)), FadeIn(T("always arrives", 3.4, -.3, 42, GREEN)))
-        t.at("five per cent slower", FadeIn(T("only about 5 % slower", 3.4, -1.1, 42)))
-
-    def p_knob_12(self, t):
-        g, P, c = self.knobplot()
-        self.show([FadeIn(g), FadeIn(c)], rt=.4)
-        t.at("too far to the left", FadeIn(DashedLine(P(-5.74, 0), P(-5.74, 140), color=RED, stroke_width=7)))
-        t.at("becomes negative", FadeIn(tex("y < 0", size=90, color=RED).move_to([4.4, 1.3, 0])), FadeIn(T("no such orbit", 4.2, .3, 44, RED)))
-        t.at("move the left end", FadeIn(arrow2(P(-5.7, 100), P(-2.6, 100), GREEN, sw=12, tip=.34)), FadeIn(T("move the left end", 4.2, -1.1, 42, GREEN)))
-
-    def p_knob_13(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("has one knob", "Lambert's problem has one knob: z", EST), ("until the time is right", "turn it until the time is right", WAY), ("with them the velocity", "then f, g, and the velocity", GREEN)], 0, 1.2, 1.4, 54)
-
-    # ============================================================ 8 - check
-    def p_check_1(self, t):
-        self.show([FadeIn(self.scene())], rt=.4)
-        a = self.at(P1)
-        t.at("Eight point nine", FadeIn(arrow2(a, a + .26 * VS[40], GREEN, sw=13, tip=.38)), FadeIn(T("8.9 km/s", 3.7, 1.2, 56, GREEN)))
-        t.at("Is it right", FadeIn(T("is it right?", 3.7, -.1, 52, EST)))
-
-    def p_check_2(self, t):
-        self.show([], rt=.1)
-        t.at("How would you check it", FadeIn(T("how to check it?", 0, 1.0, 66, EST)))
-        t.at("everything that you need", FadeIn(T("you have the tool already", 0, -.7, 48)))
-
-    def p_check_3(self, t):
-        self.show([FadeIn(self.scene(False))], rt=.2)
-        m, fly = self.fly_along(PATHS[40])
-        t.at("the place where you start", FadeIn(m))
-        t.at("wait for forty minutes", fly, FadeIn(self.path(PATHS[40], WAY, 6)), rt=2.4)
-        t.at("three millimetres", FadeIn(T("missed by 3 mm", 3.7, .5, 50, GREEN)))
-
-    def p_check_4(self, t):
-        self.show([], rt=.1)
-        t.at("knows nothing about Lambert", FadeIn(self.block("Lambert solver", (-3.6, 1.0), WAY, 5.2, 1.5, 48)), FadeIn(self.block("flying machine", (3.6, 1.0), START, 5.2, 1.5, 48)))
-        t.at("If both agree", FadeIn(T("both agree", 0, -.8, 56, GREEN)))
-        t.at("both are wrong", FadeIn(T("both wrong? very unlikely", 0, -1.9, 46, GREY_A)))
-
-    def p_check_5(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("hard to find", "hard to find, easy to test", WHITE), ("always write the test", "always write the test", GREEN), ("The grader for this lesson", "the grader flies your answer too", GREY_A)], 0, 1.2, 1.4, 54)
-
-    # ============================================================ 9 - map
+        self.steps(t, (("", label("Objectives", CYAN, 28, weight="BOLD")), ("propagate every type", bullet("Propagate every type of orbit with one set of equations", size=28)), ("You can explain which", bullet("Explain the solutions and how a solver finds them", size=28)), ("You can read a", bullet("Read a map of departure and arrival dates", size=28)), ("you can check whether", bullet("Check whether a solution is a possible flight", size=28))), self.WIDE, 0.45)
+
+    # -- 1 problem statement --------------------------------------------------------------------------------------------------
+    def p_prob_1(self, t):
+        b = [node(s, 3.5, 1.1, c, sub=u, at=(x, y, 0), size=24) for s, u, c, x, y in (("Position 1", "from the centre", CYAN, -4.7, 1.5), ("Position 2", "from the centre", CYAN, -4.7, 0), ("Time of flight", None, AMBER, -4.7, -1.5), ("Lambert solver", None, INK, 0, 0), ("Velocity 1", "at the departure", OKAY, 4.7, .75), ("Velocity 2", "at the arrival", OKAY, 4.7, -.75))]
+        L = lambda i, j: link(b[i], b[j])                                                                                           # noqa: E731
+        self.show([b[0], b[1]])
+        t.at("and a time of flight", b[2])
+        t.at("The result consists", b[3], L(0, 3), L(1, 3), L(2, 3), L(3, 4), L(3, 5), b[4], b[5])
+
+    def p_prob_2(self, t):
+        tab = self._table(["", "Propagation", "Lambert's problem"], [["Given", "position, velocity, time", "two positions, time"], ["Unknown", "later state", "two velocities"], ["Type", "initial value problem", "boundary value problem"]], align="lll", size=28, dy=1.0, width=12.7, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-6.35, 2.2))
+        self.show([tab.head])
+        t.at("position and velocity are", tab.r[0])
+        t.at("the state at a", tab.r[1])
+        t.at("This is an initial", tab.r[2])
+        t.at("always needs an iteration", callout("Always needs an iteration", AMBER, 28, head="Lambert's problem")(12.7).move_to([0, -2.4, 0]))
+
+    def _case(self):
+        return [self._earth(), self._ring(A), self._ring(B)]
+
+    def p_prob_3(self, t):
+        led = self.ledger(self.TX, callout("Circular orbit, 560 km", CYAN, 28, head="Departure"), callout("2000 km, 120° ahead", OKAY, 28, head="Target point"), callout("Only the time of flight", AMBER, 28, head="Varied"), gap=0.6)
+        w = np.linspace(0, ANG, 40)
+        c = np.array([*self.O, 0])
+        self.show([*self._case(), Dot(self._q(P1), .11, color=INK), label("1", INK, 24).next_to(self._q(P1), RIGHT, .16), led[0]])
+        t.at("It has to reach", Dot(self._q(P2), .11, color=INK), label("2", INK, 24).next_to(self._q(P2), UP + LEFT, .1), Line(c, self._q(P1), color=DIM, stroke_width=3), Line(c, self._q(P2), color=DIM, stroke_width=3),
+             VMobject(color=AMBER, stroke_width=4).set_points_as_corners([c + .5 * np.array([np.cos(x), np.sin(x), 0]) for x in w]), label("120°", AMBER, 24).move_to(c + np.array([.55, .75, 0])), led[1])
+        t.at("We vary only the", led[2])
+
+    def p_prob_4(self, t):
+        assert alpha(SHORT[20]) < 0 and all(alpha(SHORT[k]) > 0 for k in (25, 35, 60))
+        up = np.linalg.norm(arc(60)[0][:3], axis=0).max()
+        assert up > B + 1000
+        led = self.ledger(self.TX, callout("20 min", ERR, 28, head="Hyperbola"), callout("25, 35, 60 min", OKAY, 28, head="Ellipses"), callout("Climbs above the target", CYAN, 28, head="Longer time"), gap=0.6)
+        self.show([*self._case(), self._points()])
+        t.at("For twenty minutes", self._path(arc(20)[0], ERR), led[0])
+        t.at("For twenty-five", self._path(arc(25)[0], AMBER), self._path(arc(35)[0], OKAY), self._path(arc(60)[0], CYAN), led[1])
+        t.at("With a longer time", led[2])
+
+    def p_prob_5(self, t):
+        v = {k: arc(k)[2] + arc(k)[3] for k in (20, 35, 60)}
+        assert round(v[20], 1) == 11.7 and round(v[35], 2) == 1.29 and round(v[60], 1) == 5.8, v
+        tab = self._table(["Time of flight", "Orbit", "Sum of both burns"], [["20 min", "hyperbola", "11.7 km/s"], ["35 min", "ellipse", "1.29 km/s"], ["60 min", "ellipse", "5.8 km/s"]], align="llr", size=30, dy=1.0, width=12.4, colors={0: ERR, 1: OKAY, 2: CYAN}, at=(-6.2, 2.1))
+        self.show([tab.head])
+        t.at("eleven point seven", tab.r[0])
+        t.at("one point two nine", tab.r[1])
+        t.at("five point eight", tab.r[2])
+        t.at("A time that differs", callout("Some minutes away from the best value are expensive", AMBER, 28)(12.4).move_to([0, -2.4, 0]))
+
+    def p_prob_6(self, t):
+        self.steps(t, (("", label("Assumptions", CYAN, 28, weight="BOLD")), ("The motion follows", callout("Only the central gravity", CYAN, 28, head="Two-body dynamics")), ("The burns are", callout("Instant change of the velocity", AMBER, 28, head="Impulsive burns")), ("the arc isn't checked", callout("Not checked by the solver", ERR, 28, head="Collision with the Earth"))), gap=0.42)
+
+    def p_prob_7(self, t):
+        self.steps(t, (("", callout("Orbit between two positions in a given time", CYAN, 29)), ("The results are the", callout("Results: velocities at both ends", OKAY, 29)), ("The time of flight", callout("The time selects the orbit and determines the cost", AMBER, 29))), self.KEY, 0.7)
+
+    # -- 2 geometry -----------------------------------------------------------------------------------------------------------
+    def p_geo_1(self, t):
+        self.steps(t, (("", eq(r"\cos\Delta\nu = \frac{\mathbf r_1\cdot\mathbf r_2}{r_1\,r_2}", size=62, color=AMBER, cap="Transfer angle")), ("This equation gives", callout("Only from 0° to 180°", ERR, 28, head="Result of this equation")), ("although the spacecraft", callout("Can be larger than 180°", CYAN, 28, head="Real angle"))), gap=0.65)
+
+    def p_geo_2(self, t):
+        led = self.ledger(self.TX, callout("Angle below 180°", OKAY, 28, head="Short way"), callout("Angle above 180°", CYAN, 28, head="Long way"), callout("Exactly one solution", AMBER, 28, head="Way specified, no revolution"), gap=0.6)
+        self.show([self._earth(), self._points()])
+        t.at("The short way", self._path(arc(35)[0], OKAY), led[0])
+        t.at("The long way", self._path(arc(90, -1)[0], CYAN), led[1])
+        t.at("If the way is", led[2])
+
+    def p_geo_3(self, t):
+        self.steps(t, (("", callout("The user specifies the direction of motion", CYAN, 28, head="In practice")), ("A prograde orbit moves", eq(r"\text{prograde:}\quad h_z > 0", size=48, color=OKAY)), ("The cross product of", callout("Sign of the z component of r₁ × r₂", AMBER, 28, head="Direction of the short way")), ("If not", callout("Otherwise the long way is prograde", CYAN, 28))), gap=0.5)
+
+    def p_geo_4(self, t):
+        x, low, a, b = arc(35, -1)
+        y, low2, c, d = arc(90, -1)
+        assert -3000 < low < -2850 and low2 > 500 and round(c + d, 1) == 1.7, (low, low2, c + d)
+        led = self.ledger(self.TX, callout("120° or 240°", CYAN, 28, head="Transfer angle"), callout("Through the Earth", ERR, 28, head="Long way, 35 min"), callout("1.7 km/s", OKAY, 28, head="Long way, 90 min"), gap=0.6)
+        self.show([self._earth(), self._points(), led[0]])
+        t.at("In thirty-five minutes", self._path(x, ERR), led[1])
+        t.at("It needs about ninety", self._path(y, OKAY), led[2])
+
+    def p_geo_5(self, t):
+        led = self.ledger(self.TX, callout("Defined by both vectors", CYAN, 28, head="Transfer plane"), callout("Every plane is possible", ERR, 28, head="Exactly 180°"), callout("Exactly this case", AMBER, 28, head="Hohmann transfer"), gap=0.6)
+        c = np.array([-3.3, -.35, 0])
+        p, q = c + RIGHT * 2.1, c + LEFT * 2.5
+
+        def plane(k, col):
+            w = np.linspace(0, np.pi, 60)
+            rr = 2.1 * (1 + w / np.pi * (2.5 / 2.1 - 1))
+            return VMobject(color=col, stroke_width=4).set_points_as_corners([c + np.array([r * np.cos(x), k * r * np.sin(x), 0]) for r, x in zip(rr, w)])
+        self.show([Circle(radius=.75, color="#3d6f9e", fill_opacity=.55, stroke_width=2).move_to(c), led[0]])
+        t.at("This fails if the", Line(p, q, color=DIM, stroke_width=3), Dot(p, .11, color=INK), Dot(q, .11, color=INK), label("1", INK, 24).next_to(p, RIGHT, .16), label("2", INK, 24).next_to(q, LEFT, .16), led[1])
+        t.at("and every plane through", plane(1, AMBER), plane(.6, CYAN), plane(.25, OKAY), plane(-.5, ERR))
+        t.at("Most solvers", led[2])
+
+    def p_geo_6(self, t):
+        tab = self._table(["Angle 179°, 45 min", "Target in the plane", "0.5° outside"], [["Tilt of the transfer plane", "0°", "27°"], ["Departure burn", "1.3 km/s", "3.8 km/s"]], align="lrr", size=28, dy=1.1, width=12.7, colors={0: AMBER, 1: ERR}, at=(-6.35, 2.0))
+        self.show([tab.head])
+        t.at("The transfer plane is", tab.r[0])
+        t.at("the departure burn", tab.r[1])
+        t.at("from one point three", callout("A small change of the target causes a large change of the burn", ERR, 28)(12.7).move_to([0, -1.9, 0]))
+
+    def p_geo_7(self, t):
+        c = np.array([*self.O, 0])
+        a, b = self._q(P1), self._q(P2)
+        led = self.ledger(self.TX, callout("Semi-major axis", CYAN, 28, head="1"), callout("Sum of the distances", OKAY, 28, head="2"), callout("Chord", AMBER, 28, head="3"), gap=0.6)
+        self.show([self._earth(), self._points(), label("Time depends on:", INK, 26, weight="BOLD").move_to([-6.45, 2.35, 0], aligned_edge=LEFT)])
+        t.at("the semi-major axis", self._path(arc(35)[0], CYAN), led[0])
+        t.at("the sum of the", Line(c, a, color=OKAY, stroke_width=5), Line(c, b, color=OKAY, stroke_width=5), led[1])
+        t.at("the chord", Line(a, b, color=AMBER, stroke_width=5), led[2])
+
+    def p_geo_8(self, t):
+        self.steps(t, (("", callout("Energy depends only on the semi-major axis", CYAN, 28, head="Ellipse")), ("below a certain value", callout("Below it, no ellipse reaches both points", ERR, 28, head="Smallest semi-major axis")), ("This limit is the", callout("Exercise: use the distances to the two foci", AMBER, 28, head="Transfer with minimum energy"))), gap=0.7)
+
+    def p_geo_9(self, t):
+        self.steps(t, (("", callout("Angle from the scalar product, way from the direction", CYAN, 29)), ("At one hundred and", callout("180°: the plane is undefined", ERR, 29)), ("Close to this angle", callout("Near 180°: large changes of the velocity", AMBER, 29))), self.KEY, 0.7)
+
+    # -- 3 universal variable -------------------------------------------------------------------------------------------------
+    def p_uni_1(self, t):
+        self.steps(t, (("", callout("Ellipse, parabola, hyperbola", CYAN, 28, head="Types of orbits")), ("The classical form", callout("Different equation for each type", ERR, 28, head="Classical form")), ("During an iteration", callout("Type can change from step to step", AMBER, 28, head="Iteration")), ("Therefore we need one", callout("One formulation for all orbits", OKAY, 28))), gap=0.42)
+
+    def p_uni_2(self, t):
+        self.steps(t, (("", callout("New independent variable instead of the time", CYAN, 28, head="Sundman, 1912")), ("Its rate of change", eq(r"\frac{d\chi}{dt} = \frac{\sqrt\mu}{r}", size=62, color=AMBER, cap="Universal variable")), ("Close to the Earth", callout("Quick close to the Earth, slow far away", OKAY, 28))), gap=0.6)
+
+    def p_uni_3(self, t):
+        c = 2 * np.pi * np.sqrt(A)
+        assert round(c) == 523 and abs(fly(P1, np.array([0, np.sqrt(MU / A), 0]), 2 * np.pi * np.sqrt(A ** 3 / MU))[6, -1] - c) < 1e-3
+        self.steps(t, (("", eq(r"\chi = \sqrt a\,\Delta E", size=66, color=AMBER, cap="Ellipse")), ("It starts at zero", callout("Same increase in every revolution", CYAN, 28, head="Revolutions")), ("In our circular orbit", callout("523 √km per revolution", OKAY, 28, head="Orbit at 560 km"))), gap=0.6)
+
+    def p_uni_4(self, t):
+        e = eq(r"\alpha = \frac1a = \frac{2}{r_0} - \frac{v_0^2}{\mu}", size=54, color=AMBER)(8).move_to([-6.2, 1.75, 0], aligned_edge=LEFT)
+        tab = self._table(["Orbit", "Alpha", "Semi-major axis"], [["Ellipse", "positive", "positive"], ["Parabola", "zero", "infinite"], ["Hyperbola", "negative", "negative"]], align="lll", size=28, dy=.85, width=12.4, colors={0: OKAY, 1: AMBER, 2: ERR}, at=(-6.2, .7))
+        self.show([e])
+        t.at("Alpha is positive for", tab.head, tab.r[0])
+        t.at("zero for a parabola", tab.r[1])
+        t.at("negative for a hyperbola", tab.r[2])
+
+    def p_uni_5(self, t):
+        assert round(4 * np.pi ** 2, 1) == 39.5
+        self.steps(t, (("", eq(r"z = \alpha\,\chi^2", size=66, color=AMBER, cap="Number without a unit")), ("For an ellipse", eq(r"z = \Delta E^2", size=50, color=OKAY, cap="Ellipse")), ("One complete revolution", callout("4π² = 39.5", CYAN, 28, head="One revolution")), ("For a hyperbola", callout("z is negative", ERR, 28, head="Hyperbola"))), gap=0.42)
+
+    def p_uni_6(self, t):
+        a = eq(r"C = \frac{1-\cos\sqrt z}{z},\quad S = \frac{\sqrt z-\sin\sqrt z}{\sqrt{z^3}}", size=42, color=OKAY, cap="z > 0")(12.4)
+        b = eq(r"C = \frac{\cosh\sqrt{-z}-1}{-z},\quad S = \frac{\sinh\sqrt{-z}-\sqrt{-z}}{\sqrt{(-z)^3}}", size=42, color=ERR, cap="z < 0")(12.4)
+        c = eq(r"C(0) = \tfrac12,\quad S(0) = \tfrac16", size=42, color=AMBER, cap="z = 0")(12.4)
+        for m, y in ((a, 2.2), (b, .4), (c, -1.5)):
+            m.move_to([-6.2, y, 0], aligned_edge=UP + LEFT)
+        self.show([label("Stumpff functions", CYAN, 28, weight="BOLD").move_to([6.4, 2.1, 0], aligned_edge=RIGHT)])
+        t.at("For positive values", a)
+        t.at("for negative values", b)
+        t.at("At zero they have", c)
+
+    def p_uni_7(self, t):
+        x = np.r_[np.linspace(-20, -.05, 90), np.linspace(.05, 40, 120)]
+        P = Plot(self.FIG, (-20, 40), (0, 2.2), "z", "Stumpff functions", [-20, -10, 0, 10, 20, 30, 40], [0, .5, 1, 1.5, 2])
+        led = self.ledger(self.TX, callout("Smooth", OKAY, 28, head="Transition at z = 0"), callout("One program, no separate case", CYAN, 28, head="All types of orbits"), gap=0.8)
+        self.show([P, P.line(x, [closed(v) for v in x], CYAN, 5), P.tag("C", -16, closed(-16), CYAN, UP + RIGHT), P.line(x, [closed_s(v) for v in x], AMBER, 5), P.tag("S", -16, closed_s(-16), AMBER, UP)])
+        t.at("They pass smoothly", P.line([0, 0], [0, 2.2], DIM, 3, dash=True), P.dots([0, 0], [.5, 1 / 6], INK, .1), led[0])
+        t.at("This smooth transition is", led[1])
+
+    def p_uni_8(self, t):
+        self.steps(t, (("", callout("χ replaces the eccentric anomaly for all orbits", CYAN, 29)), ("Alpha is the reciprocal", callout("Sign of α: type of the orbit", AMBER, 29)), ("The Stumpff functions C", callout("C and S depend only on z, smooth at the parabola", OKAY, 29))), self.KEY, 0.7)
+
+    # -- 4 numerical evaluation -----------------------------------------------------------------------------------------------
+    def p_num_1(self, t):
+        self.steps(t, (("", eq(r"C = \frac{1-\cos\sqrt z}{z}", size=62, color=AMBER, cap="Closed equation, small z")), ("The cosine of a", callout("Almost one", CYAN, 28, head="Cosine of a small angle")), ("Two nearly equal numbers", callout("Two nearly equal numbers: most digits cancel", ERR, 28, head="Loss of significance"))), gap=0.6)
+
+    def p_num_2(self, t):
+        v = {k: closed(10.0 ** -k) for k in (8, 12, 16)}
+        assert 1e-9 < abs(v[8] / .5 - 1) < 1e-8 and 5e-5 < abs(v[12] / .5 - 1) < 1e-4 and v[16] == 0, v
+        tab = self._table(["z", "C, double precision", "Correct digits"], [["$10^{-8}$", f"{v[8]:.12f}", "8"], ["$10^{-12}$", f"{v[12]:.12f}", "4"], ["$10^{-16}$", "0", "none"]], align="lrr", size=30, dy=1.0, width=12.0, colors={0: OKAY, 1: AMBER, 2: ERR}, at=(-6.0, 2.1))
+        self.show([tab.head])
+        t.at("ten to the minus eight", tab.r[0])
+        t.at("ten to the minus twelve", tab.r[1])
+        t.at("ten to the minus sixteen", tab.r[2])
+        t.at("although the correct value", callout("Correct value: 0.5", CYAN, 28)(12.0).move_to([0, -2.4, 0]))
+
+    def p_num_3(self, t):
+        assert round(MU / A ** 3 * 1e6, 1) == 1.2
+        self.steps(t, (("", label("Where small values of z occur", CYAN, 28, weight="BOLD")), ("A time step of", callout("Time step of 1 s: z of about 10⁻⁶", AMBER, 28, head="Low orbit")), ("Orbits close to", callout("Small z for every time step", CYAN, 28, head="Orbits close to a parabola")), ("every iteration that crosses", callout("From hyperbola to ellipse", ERR, 28, head="Iteration"))), gap=0.42)
+
+    def p_num_4(self, t):
+        import math
+        q = 2 * math.sin(5e-4) ** 2 / 1e-6                    # without cancellation
+        assert 7e-8 < 1 - q / .5 < 9e-8
+        self.steps(t, (("", callout("Constants ½ and ⅙ if |z| < 10⁻⁶", CYAN, 28, head="Vallado, Algorithm 1")), ("but at the limit", callout("About 7 correct digits at the limit", AMBER, 28, head="Accuracy")), ("A general library should", callout("Accurate for every argument", OKAY, 28, head="General library"))), gap=0.7)
+
+    def p_num_5(self, t):
+        self.steps(t, (("", callout("Taylor series close to zero", OKAY, 28, head="Better solution")), ("You derive the first", label("Your own work", AMBER, 28, weight="BOLD")), ("Then you decide", bullet("Number of terms", size=28)), ("where the program changes", bullet("Point of change to the closed equation", size=28)), ("Both errors must be", callout("Both errors must be small at this point", ERR, 28))), gap=0.5)
+
+    def p_num_6(self, t):
+        self.steps(t, (("", callout("Calculation in higher precision", CYAN, 28, head="Reference")), ("Use arguments on both", bullet("Both sides of the change", size=28)), ("on a logarithmic scale", bullet("Logarithmic scale, positive and negative", size=28)), ("A test at a", callout("A few round values wouldn't find the error", ERR, 28))), gap=0.6)
+
+    def p_num_7(self, t):
+        with np.errstate(over="ignore"):
+            assert np.isfinite(np.cosh(710.0)) and np.isinf(np.cosh(711.0))
+        self.steps(t, (("", callout("Hyperbolic functions grow exponentially", CYAN, 28, head="Negative z")), ("the largest double precision", eq(r"\sqrt{-z} > 710", size=56, color=ERR, cap="Overflow in double precision")), ("A solver that searches", callout("Restrict the search interval", OKAY, 28, head="Solver"))), gap=0.6)
+
+    def p_num_8(self, t):
+        self.steps(t, (("", callout("Closed equations lose digits close to zero", ERR, 29)), ("Use a series there", callout("Series, tested against higher precision", OKAY, 29)), ("The same loss of", callout("Avoid the subtraction of nearly equal numbers", AMBER, 29))), self.KEY, 0.7)
+
+    # -- 5 propagation --------------------------------------------------------------------------------------------------------
+    def p_prop_1(self, t):
+        self.steps(t, (("", callout("Position, velocity, time step", CYAN, 28, head="Given")), ("The equation connects", eq(r"\sqrt\mu\,\Delta t = \frac{r_0 v_{r0}}{\sqrt\mu}\,\chi^2 C + (1-\alpha r_0)\,\chi^3 S + r_0\,\chi", size=46, color=AMBER, cap="Kepler's equation in universal form")), ("It contains the initial", callout("Initial distance, radial speed, α, C and S", OKAY, 28, head="Known quantities"))), gap=0.6)
+
+    def p_prop_2(self, t):
+        x = arc(35)[0]
+        P = Plot(self.FIG, (0, 190), (0, 37), "χ, √km", "Time, min", [0, 50, 100, 150], [0, 10, 20, 30])
+        led = self.ledger(self.TX, eq(r"\sqrt\mu\,\frac{dt}{d\chi} = r", size=46, color=AMBER, cap="Slope"), callout("Always positive", OKAY, 28, head="Distance r"), callout("Exactly one", CYAN, 28, head="Solutions"), gap=0.5)
+        self.show([P, P.line(x[6], np.linspace(0, 35, x.shape[1]), CYAN, 5)])
+        t.at("It is the distance", led[0])
+        t.at("The distance is always", led[1])
+        t.at("there is exactly one", P.line([0, x[6, -1]], [35, 35], DIM, 3, dash=True), P.dots([x[6, -1]], [35], AMBER, .12), led[2])
+
+    def p_prop_3(self, t):
+        first = np.sqrt(MU) * alpha(S35) * 2100
+        end = fly(P1, np.array([*S35, 0]), 2100)[6, -1]
+        assert round(first) == 167 and abs(end - 176.854035) < 2e-5, (first, end)
+        tab = self._table(["Newton's method", "χ, √km"], [["First estimate", "166.642262"], ["Step 1", "176.921591"], ["Step 2", "176.854038"], ["Step 3", "176.854035"]], align="lr", size=29, dy=.9, width=11.6, colors={0: DIM, 1: AMBER, 2: CYAN, 3: OKAY}, at=(-5.8, 2.2))
+        self.show([tab.head])
+        t.at("The first estimate assumes", tab.r[0])
+        t.at("The first Newton step", tab.r[1])
+        t.at("the next one", tab.r[2])
+        t.at("The third step changes", tab.r[3])
+
+    def p_prop_4(self, t):
+        x = arc(35)[0]
+        f, g = np.linalg.solve(np.column_stack([P1[:2], S35]), x[:2, -1])
+        assert round(f, 2) == -.61 and round(g) == 901, (f, g)
+        self.steps(t, (("", eq(r"\mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0", size=62, color=AMBER, cap="New position")), ("In our example", callout("f = −0.61,  g = 901 s", CYAN, 28, head="Lagrange coefficients, 35 min")), ("The motion stays in", callout("Two vectors are sufficient in one plane", OKAY, 28))), gap=0.65)
+
+    def p_prop_5(self, t):
+        self.steps(t, (("", eq(r"\mathbf v = \dot f\,\mathbf r_0 + \dot g\,\mathbf v_0", size=56, color=CYAN, cap="New velocity")), ("The four coefficients", eq(r"f\,\dot g - \dot f\,g = 1", size=56, color=AMBER, cap="Condition")), ("This follows from", callout("From the constant angular momentum, a cheap test", OKAY, 28))), gap=0.6)
+
+    def p_prop_6(self, t):
+        self.steps(t, (("", callout("Numerical integration", CYAN, 28, head="Reference")), ("The difference is below", callout("Below 1 mm", OKAY, 28, head="Ellipse, 35 min")), ("also for the hyperbola", callout("Below 1 mm", OKAY, 28, head="Hyperbola, 20 min")), ("The same program calculated", callout("Same program for both types", AMBER, 28))), gap=0.45)
+
+    def p_prop_7(self, t):
+        tab = self._table(["", "Universal variable", "Integration"], [["Effort", "nearly constant", "grows with the time"], ["Forces", "central gravity only", "all relevant forces"], ["Use", "planning tools", "precise predictions"]], align="lll", size=28, dy=1.0, width=12.7, colors={0: OKAY, 1: ERR, 2: CYAN}, at=(-6.35, 2.0))
+        self.show([tab.head])
+        t.at("the constant effort", tab.r[0])
+        t.at("The disadvantage is", tab.r[1])
+        t.at("For precise predictions", tab.r[2])
+
+    def p_prop_8(self, t):
+        self.steps(t, (("", callout("Time as a function of χ", CYAN, 29)), ("Newton's method solves it", callout("Newton's method, the derivative is the distance", OKAY, 29)), ("The Lagrange coefficients", callout("f and g give the new position and velocity", AMBER, 29))), self.KEY, 0.7)
+
+    # -- 6 solution -----------------------------------------------------------------------------------------------------------
+    def p_sol_1(self, t):
+        self.steps(t, (("", callout("Initial velocity and α", ERR, 28, head="Unknown")), ("The two positions are", callout("Two positions, transfer angle", OKAY, 28, head="Known")), ("express everything else", callout("Everything else is a function of z", AMBER, 28, head="Idea")), ("Every value of z", callout("One z: one orbit with its own time of flight", CYAN, 28))), gap=0.42)
+
+    def p_sol_2(self, t):
+        self.steps(t, (("", eq(r"A = \sin\Delta\nu\,\sqrt{\frac{r_1 r_2}{1-\cos\Delta\nu}}", size=50, color=CYAN, cap="Constant")), ("It is positive for", callout("Short way: A > 0, long way: A < 0", CYAN, 28)), ("The second one", eq(r"y = r_1 + r_2 + A\,\frac{z\,S - 1}{\sqrt C}", size=50, color=AMBER, cap="Depends on z"))), gap=0.5)
+
+    def _time(self):
+        P = Plot(self.FIG, (-10, 15), (0, 130), "z", "Time of flight, min", [-10, -5, 0, 5, 10, 15], [0, 30, 60, 90, 120])
+        z, m = zip(*CURVE)
+        return P, P.line(z, m, CYAN, 5, smooth=True)
+
+    def p_sol_3(self, t):
+        P, c = self._time()
+        x = arc(20)[0]                                  # z of the hyperbola from the integration lies on the curve
+        assert abs(np.interp(alpha(SHORT[20]) * x[6, -1] ** 2, *zip(*CURVE)) - 20) < .1
+        led = self.ledger(self.TX, callout("20.9 min", AMBER, 28, head="Parabola, z = 0"), callout("Hyperbolas, faster", ERR, 28, head="Left"), callout("Ellipses, slower", OKAY, 28, head="Right"), gap=0.6)
+        self.show([P, c])
+        t.at("The parabola needs", P.dots([0], [20.88], AMBER, .13), led[0])
+        t.at("Faster transfers are", P.tag("hyperbolas", -5, 27, ERR, UP), led[1])
+        t.at("Slower ones are", P.tag("ellipses", 5, 62, OKAY, UP), led[2])
+
+    def p_sol_4(self, t):
+        P, c = self._time()
+        x = arc(35)[0]
+        z = alpha(S35) * x[6, -1] ** 2
+        assert round(z, 2) == 3.93, z
+        led = self.ledger(self.TX, callout("Increases everywhere", CYAN, 28, head="Curve"), callout("z = 3.93", AMBER, 28, head="35 min"), callout("Search for one number", OKAY, 28, head="Main idea"), gap=0.6)
+        self.show([P, c, led[0]])
+        t.at("for thirty-five minutes", P.line([-10, z], [35, 35], AMBER, 3, dash=True), P.line([z, z], [0, 35], AMBER, 3, dash=True), P.dots([z], [35], AMBER, .13), led[1])
+        t.at("The solution of a", led[2])
+
+    def p_sol_5(self, t):
+        P, c = self._time()
+        led = self.ledger(self.TX, callout("Mustn't be negative", CYAN, 28, head="Quantity y"), callout("z above −7.0", ERR, 28, head="Short way, example"), callout("No such limit", OKAY, 28, head="Long way"), gap=0.6)
+        w = P.at(-10, 0), P.at(-6.99, 125)
+        bad = Rectangle(width=w[1][0] - w[0][0], height=w[1][1] - w[0][1], color=ERR, fill_opacity=.22, stroke_width=0).move_to((w[0] + w[1]) / 2)
+        self.show([P, c])
+        t.at("The quantity y", led[0])
+        t.at("In our example", bad, led[1])
+        t.at("On the long way", led[2])
+
+    def p_sol_6(self, t):
+        tab = self._table(["35 min, accuracy 1 µs", "Steps", "Property"], [["Bisection", "33", "always converges"], ["Newton, start at z = 0", "4", "fast"]], align="lrl", size=29, dy=1.0, width=12.6, colors={0: OKAY, 1: AMBER}, at=(-6.3, 2.1))
+        self.show([tab.head])
+        t.at("The interval is divided", callout("Keep the half that contains the solution", CYAN, 28, head="Bisection")(12.6).move_to([0, -1.9, 0]))
+        t.at("our example needs", tab.r[0])
+        t.at("Newton's method needs", tab.r[1])
+
+    def p_sol_7(self, t):
+        self.steps(t, (("", callout("Can fail for difficult hyperbolic cases", ERR, 28, head="Newton's method")), ("If we require a", callout("1 min: step 2 leaves the valid range", AMBER, 28, head="Example")), ("A robust solver therefore", callout("Newton step inside the interval, otherwise bisection", OKAY, 28, head="Robust solver"))), gap=0.7)
+
+    def p_sol_8(self, t):
+        self.steps(t, (("", label("Other solvers", CYAN, 28, weight="BOLD")), ("An example is the", callout("Izzo, 2015", CYAN, 28, head="Example")), ("It uses a different", bullet("Different variable, very good first estimate", size=28)), ("it converges in only", callout("Two iterations without complete revolutions", OKAY, 28))), gap=0.55)
+
+    def p_sol_9(self, t):
+        tab = self._table(["Short way, 3 hours", "Semi-major axis", "Lowest point of the orbit"], [["No revolution", "11 624 km", "inside the Earth"], ["One revolution, first", "9345 km", "285 km altitude"], ["One revolution, second", "7576 km", "inside the Earth"]], align="lrl", size=28, dy=.95, width=12.8, colors={0: CYAN, 1: OKAY, 2: AMBER}, at=(-6.4, 1.7))
+        self.show([label("Time long enough: complete revolutions possible", INK, 26, weight="BOLD").move_to([-6.45, 2.2, 0], aligned_edge=LEFT)])
+        t.at("one complete revolution is", callout("Possible above 145 min", CYAN, 28, head="One revolution")(12.8).move_to([0, -2.6, 0]))
+        t.at("For three hours", tab.head, tab.r[0])
+        t.at("two with a complete", tab.r[1], tab.r[2])
+
+    def p_sol_10(self, t):
+        self.steps(t, (("", eq(r"f = 1 - \frac{y}{r_1},\quad g = A\sqrt{\frac{y}{\mu}},\quad \dot g = 1 - \frac{y}{r_2}", size=48, color=AMBER, cap="Lagrange coefficients")), ("They connect the two", callout("Step to both velocities", CYAN, 28, head="Your own work")), ("Check afterwards", callout("Same angular momentum at both ends", OKAY, 28, head="Check"))), gap=0.65)
+
+    def p_sol_11(self, t):
+        self.steps(t, (("", callout("Search for one number z", CYAN, 29)), ("Keep y positive", callout("Keep y positive, protect Newton's method", ERR, 29)), ("remember that longer times", callout("Longer times: also complete revolutions", AMBER, 29))), self.KEY, 0.7)
+
+    # -- 7 porkchop plots -----------------------------------------------------------------------------------------------------
     def p_map_1(self, t):
-        self.show([FadeIn(self.scene())], rt=.4)
-        t.at("it must be forty minutes", FadeIn(self.path(PATHS[40], WAY)), FadeIn(T("why 40 minutes?", 3.7, 1.2, 46, WAY)))
-        t.at("What does each time cost", *[FadeIn(self.path(PATHS[m], self.TC[m], 5)) for m in (27, 70, 120)], FadeIn(T("what does each cost?", 3.7, 0, 42, EST)))
+        c = np.array([-3.3, -.35, 0])
+        k = 2.3 / 1.62
+        w = np.linspace(0, 1, 90)
+        led = self.ledger(self.TX, callout("Position of the Earth", CYAN, 28, head="Departure date"), callout("Position of the planet", ERR, 28, head="Arrival date"), callout("Around the Sun", AMBER, 28, head="Lambert's problem"), gap=0.6)
+        th = 160 * DEG * w
+        rr = k * (1 + .52 * w ** 1.5)
+        p, q = c + np.array([k, 0, 0]), c + 1.52 * k * np.array([np.cos(160 * DEG), np.sin(160 * DEG), 0])
+        self.show([Dot(c, .17, color=AMBER), label("Sun", AMBER, 24).next_to(c, DOWN, .2)])
+        t.at("from the position of", Circle(radius=k, color=CYAN, stroke_width=3).move_to(c), Dot(p, .11, color=CYAN), label("Earth", CYAN, 24).next_to(p, LEFT, .16), led[0])
+        t.at("to the position of", Circle(radius=1.52 * k, color=ERR, stroke_width=3).move_to(c), Dot(q, .11, color=ERR), label("planet", ERR, 24).next_to(q, UP + LEFT, .08), led[1])
+        t.at("Lambert's problem gives", VMobject(color=AMBER, stroke_width=5).set_points_smoothly([c + r * np.array([np.cos(x), np.sin(x), 0]) for r, x in zip(rr, th)]), led[2])
 
     def p_map_2(self, t):
-        a, b = self.at(P1), self.at(P2)
-        ring = lambda r, c: Arc(r * self.K, -.6 if r < 1e4 else .9, 1.4 if r < 1e4 else 1.6, color=c, stroke_width=6).shift(self.O)  # noqa: E731
-        self.show([FadeIn(self.earth()), FadeIn(self.path(PATHS[40], WAY)), FadeIn(ring(7000, START)), FadeIn(ring(12000, MEET)), FadeIn(self.dots(False))], rt=.4)
-        t.at("One to get onto the path", FadeIn(arrow2(a, a + .75 * K1, RED, sw=11, tip=.3)), FadeIn(T("kick 1", 3.7, .4, 48, RED)))
-        t.at("one at the meeting point", FadeIn(arrow2(b, b + .75 * K2, RED, sw=11, tip=.3)), FadeIn(T("kick 2", 3.7, 1.3, 48, RED)))
-        t.at("What I want", FadeIn(T("want − have", 3.7, -1.0, 48, EST)))
+        self.steps(t, (("", eq(r"\mathbf v_\infty = \mathbf v_{\text{spacecraft}} - \mathbf v_{\text{planet}}", size=52, color=CYAN, cap="Velocity relative to the planet, large distance")), ("At departure", eq(r"C_3 = v_\infty^2", size=60, color=AMBER, cap="Departure")), ("the payload tables of", callout("Payload tables of launch vehicles use C₃", OKAY, 28))), gap=0.6)
 
     def p_map_3(self, t):
-        g, P = self.graph((38, 92), (0, 8), (2, 4, 6), xname="flight time (minutes)", yname="both kicks (km/s)", o=(-5.4, -2.2), w=7.0, h=4.2)
-        g[-2].move_to([-.6, -2.95, 0])
-        x = np.array(sorted(COST))
-        self.show([FadeIn(g)], rt=.3)
-        d = lambda m, c: VGroup(Dot(P(m, COST[m]), radius=.16, color=c), T(str(m), P(m, 0)[0], -2.45 + .05, 32, GREY_A))  # noqa: E731
-        t.at("With forty minutes", FadeIn(d(40, WAY)), FadeIn(T("40 min: 3.7", 4.2, 1.6, 44, WAY)))
-        t.at("With fifty minutes", FadeIn(d(50, GREEN)), FadeIn(T("50 min: 3.0", 4.2, .7, 44, GREEN)))
-        t.at("with ninety minutes", FadeIn(d(90, RED)), Create(self.curve(P, x, [COST[m] for m in x], WHITE, 7)), FadeIn(T("90 min: 7.2", 4.2, -.2, 44, RED)))
+        P = Plot(self.FIG, (0, 10), (0, 10), "Departure date", "Arrival date", [2, 4, 6, 8], [2, 4, 6, 8], fx=lambda v: " ", fy=lambda v: " ")
+        led = self.ledger(self.TX, callout("Departure date", CYAN, 28, head="Horizontal axis"), callout("Arrival date", OKAY, 28, head="Vertical axis"), callout("One Lambert solution", AMBER, 28, head="Each point"), gap=0.6)
+        self.show([P])
+        t.at("The departure date is", led[0])
+        t.at("the arrival date on", led[1])
+        t.at("Each point is the", P.dots(*(v.ravel() for v in np.meshgrid(np.arange(1, 10), np.arange(1, 10))), AMBER, .06), led[2])
+
+    MON = {17: "Nov", 47: "Dec", 78: "Jan"}
+    ARR = {0: "Jun 2029", 61: "Aug", 122: "Oct", 183: "Dec", 245: "Feb 2030"}
+
+    def _map(self, levels, arrival=False):
+        """Contours; the line breaks where the two regions meet. Returns the axes, the lines and their names."""
+        x, y, c3, vi = mars()
+        P = Plot(self.FIG, (0, 100), (0, 256), "Departure 2028–2029", "Arrival", [*self.MON], [*self.ARR], fx=self.MON.get, fy=self.ARR.get)
+        g = VGroup()
+        cs = contourpy.contour_generator(x, y, vi if arrival else c3)
+        for v, col in levels:
+            for q in cs.lines(v):
+                if len(q) > 4:
+                    g.add(P.line(q[:, 0], q[:, 1], col, 4))
+        return P, g
+
+    LV = ((9.5, OKAY), (12, CYAN), (16, AMBER), (25, ERR))
 
     def p_map_4(self, t):
-        g = VGroup(Line([-5.2, -2.1, 0], [1.6, -2.1, 0], color=WHITE, stroke_width=6), Line([-5.2, -2.1, 0], [-5.2, 2.2, 0], color=WHITE, stroke_width=6))
-        c = VGroup(*[Square(.62, color=GREY_D, stroke_width=3).move_to([-4.75 + .68 * i, -1.65 + .68 * j, 0]) for i in range(9) for j in range(5)])
-        self.show([FadeIn(g)], rt=.4)
-        t.at("When you leave", FadeIn(T("when you leave", -1.8, -2.55, 40)))
-        t.at("when you arrive", FadeIn(T("when you arrive", -5.75, 0, 40).rotate(PI / 2)))
-        t.at("you get a map", FadeIn(c))
-        t.at("one Lambert problem", FadeIn(Square(.62, color=EST, fill_color=EST, fill_opacity=1, stroke_width=3).move_to([-4.75 + .68 * 5, -1.65 + .68 * 3, 0])), FadeIn(T("one point =", 4.3, 1.2, 46, EST)), FadeIn(T("one Lambert problem", 4.3, .5, 36, EST)))
-        t.at("what it costs", FadeIn(T("colour = cost", 4.3, -.9, 44)))
+        P, g = self._map(self.LV)
+        led = self.ledger(self.TX, VGroup(*[VGroup(Line(ORIGIN, RIGHT * .7, color=c, stroke_width=6), label(f"{v:g} km²/s²", c, 24)).arrange(RIGHT, buff=.25) for v, c in self.LV]).arrange(DOWN, buff=.18, aligned_edge=LEFT), callout("Short way", CYAN, 28, head="Lower region"), callout("Long way", OKAY, 28, head="Upper region"), gap=0.55)
+        self.show([P])
+        t.at("The lines show C three", g, led[0])
+        t.at("The lower one belongs", led[1])
+        t.at("the upper one to", led[2])
 
     def p_map_5(self, t):
-        self.show([], rt=.1)
-        P = [(0, 1.5), (1.4, 1.2), (1.9, .2), (1.1, -.9), (0, -1.3), (-1.5, -1.0), (-1.8, .1), (-1.1, 1.1), (0, 1.5)]
-        t.at("have a funny shape", *[FadeIn(VMobject(color=c, stroke_width=7).set_points_smoothly([np.array([-3.4 + k * x, k * y - .1, 0]) for x, y in P])) for k, c in ((1.35, RED), (1.0, LONG), (.62, EST), (.3, GREEN))], FadeIn(T("(sketch)", -3.4, -2.4, 32, GREY_B)))
-        t.at("a porkchop plot", FadeIn(T("porkchop plot", 3.3, .9, 60, EST)))
-        t.at("shows the good dates", FadeIn(T("the good dates at one look", 3.2, -.5, 36, GREEN)))
+        x, y, c3, vi = mars()
+        assert 8.9 < c3.min() < 9.1 and all(abs(c3[np.argmin(abs(y - q)), np.argmin(abs(x - p))] - 9) < .1 for p, q in ((56, 49), (45, 131)))
+        P, g = self._map(self.LV)
+        a, b = (56, 49), (45, 131)                      # 2028-12-10 to 2029-07-20 and 2028-11-29 to 2029-10-10
+        led = self.ledger(self.TX, callout("10 December, 222 days", CYAN, 28, head="Short way: 9.0 km²/s²"), callout("29 November, 315 days", OKAY, 28, head="Long way: 9.0 km²/s²"), callout("Why is there a ridge?", AMBER, 28, head="Question of the lesson"), gap=0.6)
+        self.show([P, g])
+        t.at("The short way starts", P.dots([a[0]], [a[1]], INK, .11), led[0])
+        t.at("The long way starts", P.dots([b[0]], [b[1]], INK, .11), led[1])
+        t.at("The lesson asks you", led[2])
 
     def p_map_6(self, t):
-        self.show([FadeIn(self.globe((-4.9, -1.2), .75))], rt=.4)
-        t.at("C three", FadeIn(tex(r"C_3 = v_\infty^2", size=110, color=EST).move_to([4.2, 1.0, 0])))
-        nu = np.linspace(0, 1.98, 60)                                                       # a hyperbola, e = 1.4
-        P = [np.array([-4.9, -1.2, 0]) + 2.28 / (1 + 1.4 * np.cos(n)) * np.array([np.sin(n), -np.cos(n), 0]) for n in nu]
-        t.at("you've escaped", Create(VMobject(color=HYP, stroke_width=8).set_points_smoothly(P)), rt=1.2)
-        t.at("some speed left", FadeIn(arrow2(P[-1], P[-1] + .9 * unit(P[-1] - P[-4]), GREEN, sw=12, tip=.32)), FadeIn(tex(r"v_\infty", size=72, color=GREEN).move_to(P[-1] + [-.3, .9, 0])))
-        t.at("this speed squared", FadeIn(T("far away, still some speed", 3.6, -.8, 36)))
+        tab = self._table(["Transfer", "Departure", "Arrival", "C₃, km²/s²", "Arrival speed"], [["Short way", "10 Dec", "20 Jul", "9.0", "4.9 km/s"], ["Long way", "29 Nov", "10 Oct", "9.0", "3.2 km/s"], ["Long way", "20 Nov", "17 Sep", "9.3", "3.0 km/s"]], align="lllrr", size=27, dy=.95, width=12.9, colors={0: CYAN, 1: AMBER, 2: OKAY}, at=(-6.45, 2.1))
+        self.show([tab.head])
+        t.at("On the short way", tab.r[0])
+        t.at("on the long way", tab.r[1])
+        t.at("If it leaves nine", tab.r[2])
+        t.at("This saves propellant", callout("Lower arrival speed: less propellant at Mars", OKAY, 28)(12.9).move_to([0, -2.3, 0]))
 
     def p_map_7(self, t):
-        self.show([FadeIn(T("Mars, 2018", 0, 2.1, 50, RED))], rt=.4)
-        t.at("seven point seven", FadeIn(tex(r"C_3 \approx 7.7\ \text{km}^2/\text{s}^2", size=100, color=EST).move_to([0, .8, 0])))
-        t.at("two point eight. So", FadeIn(tex(r"v_\infty \approx 2.8\ \text{km/s}", size=100, color=GREEN).move_to([0, -.9, 0])))
+        d, v = np.arange(26, 58, 2), [11.0, 10.6, 10.1, 9.8, 9.5, 9.3, 9.1, 9.1, 9.1, 9.2, 9.4, 9.8, 10.2, 10.9, 11.8, 13.1]
+        x, y, c3, vi = mars()
+        row = c3[np.argmin(abs(y - 112))]                                                       # 2029-09-21
+        assert y[np.argmin(abs(y - 112))] == 112 and np.allclose(np.interp(x[9:19], d, v), row[9:19], atol=.12), (x, row)
+        P = Plot(self.FIG, (24, 58), (8, 14), "Departure 2028", "C₃, km²/s²", [27, 37, 47, 57], [8, 10, 12, 14], fx={27: "11 Nov", 37: "21 Nov", 47: "1 Dec", 57: "11 Dec"}.get)
+        led = self.ledger(self.TX, callout("Weather, technical delays", CYAN, 28, head="Launch period"), callout("14 November to 4 December", OKAY, 28, head="20 days below 10.3"), callout("For the largest value", AMBER, 28, head="Launch vehicle"), gap=0.6)
+        self.show([P, P.line(d, v, CYAN, 5, smooth=True), led[0]])
+        t.at("C three stays below", P.line([30, 50], [10.3, 10.3], OKAY, 5), P.dots([30, 50], [10.1, 10.2], OKAY, .11), led[1])
+        t.at("The launch vehicle is", led[2])
 
     def p_map_8(self, t):
-        self.show([], rt=.1)
-        t.at("draw such a map yourself", FadeIn(self.card(["notebook", "your own map"], (-3.4, .5, 0), 5.4, 50, EST)))
-        t.at("the cheap valleys", FadeIn(T("where are the valleys?", 3.3, 1.2, 44, GREEN)))
-        t.at("the expensive mountains", FadeIn(T("and the mountains?", 3.3, .1, 44, RED)))
+        assert 101 * 257 > 20000
+        self.steps(t, (("", callout("More than 20 000 points", CYAN, 28, head="Resolution of one day")), ("The solver must therefore", callout("Fast, and never fails silently", AMBER, 28, head="Solver")), ("Mark a point without", callout("Mark as invalid, not as zero", ERR, 28, head="Point without a solution"))), gap=0.7)
 
     def p_map_9(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("one Lambert solution", "one Lambert solution: one point", WAY), ("a thousand times", "a thousand of them: the whole map", GREEN)], 0, .7, 1.6, 54)
+        self.steps(t, (("", callout("Map of Lambert solutions over two dates", CYAN, 29)), ("C three determines", callout("C₃: launch vehicle, arrival speed: braking burn", AMBER, 29)), ("Their minima are at", callout("Different dates: a compromise", OKAY, 29))), self.KEY, 0.7)
 
-    # ============================================================ recap
+    # -- 8 verification -------------------------------------------------------------------------------------------------------
+    def p_ver_1(self, t):
+        b = [node(s, 3.7, 1.3, c, sub=u, at=(x, .7, 0), size=24) for s, u, c, x in (("Lambert solver", "initial velocity", CYAN, -4.6), ("Integration", "independent method", AMBER, 0), ("Final position", "equal to the target?", OKAY, 4.6))]
+        x = fly(P1, np.array([*S35, 0]), 2100)
+        assert np.linalg.norm(x[:3, -1] - P2) < 1e-6
+        self.show([b[0]])
+        t.at("propagate it over", link(b[0], b[1]), b[1])
+        t.at("The final position must", link(b[1], b[2]), b[2])
+        t.at("the difference is", callout("Difference far below 1 mm", OKAY, 28, head="Example, 35 min")(12.9).move_to([0, -1.7, 0]))
+
+    def p_ver_2(self, t):
+        self.steps(t, (("", callout("Two points on a circle: circular speed", CYAN, 28, head="Known result")), ("Exchange the two points", callout("Same velocities, opposite sign", OKAY, 28, head="Backwards")), ("Test short and long", callout("Both ways, hyperbolas, angles near 0° and 180°", AMBER, 28, head="Special cases"))), gap=0.7)
+
+    def p_ver_3(self, t):
+        v = {k: arc(k)[1] for k in (20, 25, 30, 35)}
+        assert round(v[20]) == -812 and round(v[25]) == -244 and round(v[30]) == 270 and round(v[35]) == 560, v
+        tab = self._table(["Time of flight", "Lowest altitude on the arc", "Flight"], [["20 min", "−812 km", "impossible"], ["25 min", "−244 km", "impossible"], ["30 min", "270 km", "possible"], ["35 min", "560 km", "possible"]], align="lrl", size=28, dy=.85, width=12.5, colors={0: ERR, 1: ERR, 2: OKAY, 3: OKAY}, at=(-6.25, 2.25))
+        self.show([tab.head])
+        t.at("For twenty minutes", tab.r[0])
+        t.at("for twenty-five minutes", tab.r[1])
+        t.at("For thirty minutes", tab.r[2], tab.r[3])
+        t.at("so check the path", callout("The solver reports all of them as valid", AMBER, 28)(12.5).move_to([0, -2.65, 0]))
+
+    def p_ver_4(self, t):
+        a = (A + B) / 2
+        d = np.sqrt(MU * (2 / A - 1 / a)) - np.sqrt(MU / A) + np.sqrt(MU / B) - np.sqrt(MU * (2 / B - 1 / a))
+        T = np.pi * np.sqrt(a ** 3 / MU) / 60
+        assert round(d, 2) == .68 and round(T) == 56 and 1.8 < (arc(35)[2] + arc(35)[3]) / d < 2, (d, T)
+        tab = self._table(["560 km to 2000 km", "Velocity change", "Time"], [["Hohmann transfer", "0.68 km/s", "56 min"], ["Lambert, 35 min", "1.29 km/s", "35 min"]], align="lrr", size=30, dy=1.05, width=12.4, colors={0: OKAY, 1: AMBER}, at=(-6.2, 2.0))
+        self.show([tab.head])
+        t.at("The Hohmann transfer between", tab.r[0])
+        t.at("Our best case", tab.r[1])
+        t.at("The difference is the", callout("Price of the condition on the time", CYAN, 28)(12.4).move_to([0, -1.9, 0]))
+
+    @staticmethod
+    @lru_cache
+    def _real():
+        """The 35-minute solution on an orbit with 50 degrees of inclination, with the flattening of the Earth: miss in km."""
+        i = 50 * DEG
+        R = np.array([[1, 0, 0], [0, np.cos(i), -np.sin(i)], [0, np.sin(i), np.cos(i)]])
+        return np.linalg.norm(fly(R @ P1, R @ np.array([*S35, 0]), 2100, 1.08262668e-3)[:3, -1] - R @ P2)
+
+    def p_ver_5(self, t):
+        assert round(self._real()) == 18, self._real()
+        self.steps(t, (("", callout("Central gravity", CYAN, 28, head="Lambert's model")), ("the spacecraft misses the", callout("18 km from the target point after 35 min", ERR, 28, head="With the flattening, inclination 50°")), ("For flights over many", callout("Only a first estimate", AMBER, 28, head="Many revolutions"))), gap=0.7)
+
+    def p_ver_6(self, t):
+        tab = self._table(["Accurate model", "Miss"], [["Lambert's solution", "18 km"], ["First correction", "20 m"], ["Second correction", "below 1 mm"]], align="lr", size=30, dy=.9, width=12.0, colors={0: ERR, 1: AMBER, 2: OKAY}, at=(-6.0, 1.7))
+        self.show([label("Propagate, measure the miss, correct the velocity", CYAN, 26, weight="BOLD").move_to([-6.0, 2.2, 0], aligned_edge=LEFT)])
+        t.at("In our example", tab.head, tab.r[0], tab.r[1])
+        t.at("the second one to", tab.r[2])
+        t.at("The total change is", callout("10.5 m/s in total", OKAY, 28, head="Change of the velocity")(12.0).move_to([0, -2.45, 0]))
+
+    def p_ver_7(self, t):
+        v = np.array([*S35, 0])
+        J = np.array([(fly(P1, v + 1e-3 * e, 2100)[:3, -1] - fly(P1, v - 1e-3 * e, 2100)[:3, -1]) / 2e-3 for e in np.eye(3)]).T
+        assert round(np.linalg.svd(J)[1][0] / 1e3, 1) == 4.9, np.linalg.svd(J)[1]
+        self.steps(t, (("", callout("Up to 4.9 km after 35 min", ERR, 28, head="Error of 1 m/s at departure")), ("No thruster is perfect", callout("At least one correction burn", AMBER, 28, head="Real transfer")), ("its propellant must be", callout("Include its propellant", OKAY, 28, head="Budget"))), gap=0.7)
+
+    def p_ver_8(self, t):
+        self.steps(t, (("", callout("Propagate, check the lowest altitude", CYAN, 29)), ("Use Lambert's solution as", callout("First estimate for a model with all relevant forces", OKAY, 29)), ("Then correct it in", callout("Correct in a few steps, plan a correction burn", AMBER, 29))), self.KEY, 0.7)
+
+    # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.show([FadeIn(self.scene()), FadeIn(self.path(PATHS[40], WAY))], rt=.4)
-        t.at("with a direction", FadeIn(T("2 points + time", 3.7, 1.5, 44)), FadeIn(T("+ direction", 3.7, .8, 44)), FadeIn(T("= 1 orbit", 3.7, .1, 50, WAY)))
-        t.at("doesn't go through the Earth", FadeIn(T("check the path!", 3.7, -1.3, 46, RED)))
+        self.steps(t, (("", callout("Orbit between two positions in a given time", CYAN, 28, head="Lambert's problem")), ("The direction of motion", callout("Selects the short or the long way", OKAY, 28, head="Direction of motion")), ("At a transfer angle", callout("Plane isn't defined", ERR, 28, head="180°"))), gap=0.7)
 
     def p_recap_2(self, t):
-        self.show([], rt=.1)
-        self.rows(t, [("a clock that fits", tex(r"\chi\text{: a clock that fits}", size=80, color=GREEN), GREEN), ("And z, which says", tex(r"z\text{: ellipse, parabola, hyperbola}", size=80, color=EST), EST), ("use a series", "close to zero: a series", RED)], 0, 1.2, 1.4, 54)
+        self.steps(t, (("", callout("Same equations for all types of orbits", CYAN, 28, head="Universal variable")), ("The solver searches one", callout("One number with the correct time of flight", OKAY, 28, head="Solver")), ("Close to zero", callout("Series close to zero", AMBER, 28, head="Stumpff functions"))), gap=0.7)
 
     def p_recap_3(self, t):
-        self.show([FadeIn(tex(r"\mathbf r_2 = f\,\mathbf r_1 + g\,\mathbf v_1", size=110).move_to([0, 1.7, 0]))], rt=.4)
-        d = self.dial_((-3.8, -.9), -2.0, 1.1)
-        t.at("from one knob", FadeIn(d))
-        t.at("Turn it until", self.go(d, lambda a: self.dial_((-3.8, -.9), -2.0 + 2.6 * smooth(a), 1.1)), FadeIn(T("until the time is right", 1.6, -.4, 46, WAY)), rt=1.4)
-        t.at("fly the result", FadeIn(T("then fly it", 1.6, -1.5, 50, GREEN)))
+        self.steps(t, (("", callout("Best dates for departure and arrival", CYAN, 28, head="Porkchop plot")), ("A mathematical solution must", label("Verification", OKAY, 28, weight="BOLD")), ("verified by propagation", bullet("Propagation, lowest altitude", size=28)), ("with an accurate model", bullet("Accurate model of the forces", size=28))), gap=0.6)
 
     def p_recap_4(self, t):
-        self.show([], rt=.1)
-        t.at("In the notebook", FadeIn(self.card(["notebook", "C and S,", "the flying machine,", "your Lambert solver"], (-3.4, 0, 0), 5.6, 42, EST)))
-        t.at("On paper", FadeIn(self.card(["paper", "D2: smallest ellipse", "D3: series for C"], (3.4, 0, 0), 5.4, 42, GREEN)))
-
-    def p_recap_5(self, t):
-        rng = np.random.default_rng(4)
-        s = VGroup(*[Dot([-3.4 + 2.2 * r * np.cos(q), -.2 + 2.2 * r * np.sin(q), 0], radius=.045, color=GREY_A) for r, q in zip(rng.uniform(.1, .95, 40) ** .5, rng.uniform(0, TAU, 40))])
-        s.audit_ok = True
-        self.show([], rt=.1)
-        t.at("there's a telescope", FadeIn(Circle(2.35, color=GREY_B, stroke_width=9, fill_color="#05080f", fill_opacity=1).move_to([-3.4, -.2, 0])), FadeIn(s))
-        t.at("a small dot", FadeIn(Dot([-2.7, .4, 0], radius=.12, color=EST)), FadeIn(arrow2([-1.2, 1.9, 0], [-2.5, .6, 0], EST, sw=8, tip=.26)))
-        t.at("How do you get an orbit", FadeIn(T("an orbit from a few dots?", 3.3, .3, 38, EST)))
+        self.steps(t, (("", callout("Stumpff functions, propagation, Lambert solver", CYAN, 28, head="Lesson")), ("you create a map", bullet("Map of the velocity change", size=28)), ("The next lecture is", callout("Orbit from a few positions or directions", OKAY, 28, head="Lecture 8.3: Initial orbit determination"))), gap=0.7)

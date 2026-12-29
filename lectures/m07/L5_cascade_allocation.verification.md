@@ -1,10 +1,13 @@
-# m07.L5 Cascaded loops and allocation: verification (v7)
+# m07.L5 Cascaded loops and allocation: verification (v8)
 
-Date: 2026-12-25. Lecture: `L5_cascade_allocation.py` with `L5_cascade_allocation.script.md`.
+Date: 2026-12-29. Lecture: `L5_cascade_allocation.py` with `L5_cascade_allocation.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | All cited pages were read again as text. FBS pp. 1-16 and 1-17 were also opened as page images and compared with the narration and the formulas on screen. | 20 of 20 cited passages confirmed |
-| numbers | `verification/m07/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | the cited pages of FBS, M&C, Lee et al., Demirbilek and the PX4 documentation were read for this version on 29 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m07/L5_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.

@@ -1,329 +1,171 @@
 # m06.L5 Unscented Kalman filter
 
-## open | Opening
-
-[open.1 | normal | -]
-Imagine a big water slide. It's closed on all sides, so you can't look inside. It has a bend somewhere. Soon, a whole school class will go down. And your job is to put the mats in the water, exactly where the children will come out.
-
+## open | Introduction
+[open.1 | normal | Vedvik and Karlgaard 2024, §1, p. 3]
+This lecture covers the unscented Kalman filter. Like the extended filter, it estimates the state of a nonlinear system with a mean and a covariance. But it doesn't linearise the functions. Instead, it evaluates them at a small number of selected points and calculates the mean and the covariance from the results.
 [open.2 | normal | -]
-How could you do that? You could look at the first metre of the slide, at the top. It points a bit to the right. So you draw a straight line, and you put the mats at the end of the line. But the slide has a bend. So the mats are in the wrong place.
-
-[open.3 | normal | -]
-Or you do something much easier. You ask three children to go first. One from the left side, one from the middle, and one from the right side. You look where they come out. And you put the mats there. You still don't know what the slide looks like inside. And you don't care.
-
-[open.4 | normal | -]
-The first way is the extended Kalman filter. It looks at the slope at one point, and it follows the straight line. The second way is today's filter. It sends a few scouts, and it looks where they land.
-
-[open.5 | normal | Vedvik & Karlgaard 2024, §1, p. 3]
-It's called the unscented Kalman filter. That's a strange name, and it doesn't help you at all. So most people just say U K F. It's quite young. The first papers are from the late nineteen nineties.
-
-[open.6 | plain | - | pause]
-In the first lecture of this module, we had a problem that we couldn't solve. The banana. The filter had a straight ellipse, and the real cloud was bent. I promised you another idea. Here it is.
-
-[open.7 | key | -]
-After this lecture, you can choose the scouts, and you know how much each of them counts. You know what they get exactly right, and what they don't. You can build a filter with them. And you know when it's worth the work.
-
-## pizza | The pizza baker
-
-[pizza.1 | normal | -]
-Let's start in a pizza shop. The baker makes the pizzas by hand, so they're never the same. On average, they're thirty centimetres wide. But some are smaller, and some are larger. The sigma is about six centimetres. It's not a very good baker.
-
-[pizza.2 | normal | -]
-How much dough does a pizza need? That depends on its area. And the area grows with the square of the width. So let's say, the dough is the width times the width. For thirty centimetres, that's nine hundred. Nine hundred what? We don't care. Let's call them dough points.
-
-[pizza.3 | question | -]
-Now the baker makes one thousand pizzas. How much dough does the baker need for each pizza, on average? Nine hundred?
-
-[pizza.4 | normal | -]
-That's what almost everybody says. The average pizza is thirty wide, so the average dough is nine hundred. But let's check with two pizzas. One is twenty wide, and one is forty wide. Together, the average is thirty.
-
-[pizza.5 | normal | -]
-The small one needs four hundred. The large one needs sixteen hundred. The average of these two is one thousand. Not nine hundred. The large pizza needs much more extra dough than the small pizza saves.
-
-[pizza.6 | plain | -]
-So here's a sentence that's worth writing down. If the curve bends, then the average of the outputs isn't the output of the average.
-
-[pizza.7 | normal | -]
-I tried it with one hundred thousand pizzas on the computer. The true average is nine hundred and forty. So if you order dough for nine hundred, you're out of dough every single evening.
-
-[pizza.8 | normal | M&C §12.3.7.2, p. 467, Table 12.3]
-And now look at the extended Kalman filter. To predict a measurement, it takes the best guess, and it puts it into the curve. One guess in, one number out. Thirty in, nine hundred out. It makes exactly this mistake.
-
-[pizza.9 | key | -]
-A bent curve moves the average. The extended Kalman filter only sends the middle through the curve, so it misses that.
-
-## scouts | Three scouts
-
-[scouts.1 | normal | Markley et al. 2005, §VI, p. 17]
-Now the new idea. It comes from two researchers, Julier and Uhlmann. They said, we have a curve and a bell. The old way is to replace the curve by something simple. But a curve can look like anything. A bell is much easier. So let's keep the curve as it is, and replace the bell.
-
-[scouts.2 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4) and (7)]
-And we replace it by three points. One in the middle, at thirty. One to the right, and one to the left, with the same distance. Let's say at forty, and at twenty. These points are called sigma points. I'll call them scouts.
-
-[scouts.3 | question | -]
-But not every scout is equally important. Which one should count more, the one in the middle, or the ones outside?
-
-[scouts.4 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7)]
-In our case, the one in the middle. Most pizzas are close to thirty. So we give it a weight of sixty percent. The other two get twenty percent each. Together, that's one hundred percent.
-
-[scouts.5 | normal | -]
-Let's check if these three can stand for the whole crowd. The average is easy. Twenty and forty are on both sides, so the average is thirty. Good. And the variance? The middle one has no distance, so it adds nothing. The other two are ten away. Ten times ten is one hundred.
-
-[scouts.6 | normal | -]
-Twenty percent of one hundred is twenty. And we have two of them, so that's forty. And the root of forty is about six point three. That's exactly the sigma of our baker. So three pizzas have the same average, and the same spread, as one hundred thousand.
-
-[scouts.7 | normal | -]
-Now we send them through the real curve. Twenty gives four hundred. Thirty gives nine hundred. Forty gives sixteen hundred. No slopes, no derivatives. We just calculate three pizzas.
-
-[scouts.8 | normal | -]
-And then the weighted average. Sixty percent of nine hundred is five hundred and forty. Twenty percent of four hundred is eighty. Twenty percent of sixteen hundred is three hundred and twenty. Add them up. Nine hundred and forty.
-
-[scouts.9 | normal | -]
-Nine hundred and forty. The same as with one hundred thousand pizzas. And we only needed three. When I saw this for the first time, I thought that there must be a trick.
-
-[scouts.10 | plain | -]
-There's no trick. The three scouts carry the average and the spread. And for this curve, that's all you need to get the right average.
-
-[scouts.11 | key | Markley et al. 2005, §VI, p. 17; Vedvik & Karlgaard 2024, §1, p. 3]
-Don't replace the curve. Replace the bell by a few chosen points, send them through the real curve, and take the weighted average.
-
-## more | Scouts in many dimensions
-
-[more.1 | normal | -]
-A pizza has one number. But our ship has at least two, east and north. So now we have an ellipse, and we need scouts for an ellipse. Where should they stand?
-
-[more.2 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (4)]
-One stands in the middle. And then we take one pair for each number. For two numbers, that's two pairs. So we have five scouts. In general, it's two n plus one. For the six numbers of our attitude filter, that's thirteen.
-
-[more.3 | question | -]
-And the ellipse can lie at an angle. So in which directions do we send the pairs?
-
-[more.4 | normal | -]
-You've solved this already, in module five. There, you wanted to make noise with a given covariance. You needed the square root of a matrix. A matrix L, so that L times L transposed gives you P. The Cholesky factor.
-
-[more.5 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)]
-And here it is again. Each column of L is a small arrow. You go from the middle along the first column, and there's a scout. You go the same way backwards, and there's the next one. Then you do the same with the second column. That's all.
-
-[more.6 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5]
-The columns don't point along the axes of the ellipse. That looks a bit strange, but it's fine. Any square root of the matrix works. In our course, we always take the lower Cholesky factor. Then your points and the points of the grader are in the same order.
-
-[more.7 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4) and (7)]
-How far do they go? This is set by one number, lambda. We don't take the root of P, but the root of n plus lambda, times P. If lambda is larger, the scouts go further out.
-
-[more.8 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7)]
-And the weights fit to that. The middle gets lambda over n plus lambda. And every other scout gets one over two times n plus lambda. If the scouts are far away, they count less. If they're close, they count more.
-
-[more.9 | normal | Luo et al. 2010, §3.1, p. 6, Eq. (5)]
-And now comes the nice part. Whatever you choose, the scouts always have the right average, and the right covariance. They always stand for the same bell. That's how these weights were made.
-
-[more.10 | key | Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4) and (7)]
-For n numbers, we need two n plus one scouts. One in the middle, and a pair along each column of the matrix square root. They always carry the right average, and the right covariance.
-
-## knobs | Three knobs
-
-[knobs.1 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5]
-So who chooses lambda? You do, but not directly. There are three knobs with Greek names. Alpha, beta, and kappa. In the papers, they often fall from the sky. So let's see what they do.
-
-[knobs.2 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5]
-Alpha is the important one. It sets how far the scouts go out. In a formula, lambda is alpha squared, times n plus kappa, minus n. So with a small alpha, the scouts stay close to the middle.
-
-[knobs.3 | question | -]
-Why would you want that? If they all stand together, they don't see much of the curve.
-
-[knobs.4 | normal | -]
-Sometimes, that's exactly what you want. Imagine that your ship is close to a coast. A scout that goes too far stands on the land. Its answer is nonsense. So you keep the scouts closer, where the answers mean something.
-
-[knobs.5 | normal | -]
-But it has a price. The scouts still have to stand for the full width of the bell. So if they're close together, they need huge weights. With an alpha of zero point three and two numbers, each of the outer scouts gets a weight of plus two point eight. And the middle one gets minus ten.
-
-[knobs.6 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Table 1]
-Minus ten. A negative weight. That feels wrong, but the sum is still one, and the mathematics still works. In one popular recipe, alpha is zero point zero zero one. Then the weight in the middle is minus one million.
-
-[knobs.7 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6]
-But be careful. With negative weights, a covariance can become negative too. And a negative variance doesn't exist. Then your square root fails, and the filter stops. It's a rounding problem, and it really happens.
-
-[knobs.8 | normal | Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7]
-Then there's beta. It changes only one single number. The weight of the middle scout, when we compute the covariance. For a bell, the papers suggest two. And why two? That's your derivation. It's a nice one.
-
-[knobs.9 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Table 1]
-And kappa? In all three recipes of the report that we use, it's zero. So leave it at zero, until you have a good reason.
-
-[knobs.10 | key | Vedvik & Karlgaard 2024, §2.1, pp. 5–6]
-Alpha sets how far the scouts go. A small alpha gives a large negative weight in the middle. Beta is two for a bell, and kappa is usually zero.
-
-## bend | Back to the banana
-
-[bend.1 | normal | -]
-Now we're ready for the banana. You remember the ship. It's one thousand metres away. The distance is good to ten metres, but the bearing is really bad. Fifteen degrees. And the real cloud was bent around the radar.
-
-[bend.2 | normal | -]
-We have two numbers, the distance and the bearing. So we have five scouts. One in the middle. Two with a bit more or less distance. And two with a bit more or less bearing. With our setting, these two are twenty six degrees to the left, and to the right.
-
-[bend.3 | normal | -]
-Now each scout gets the same question. If this were the echo, where would the ship be? We calculate it with the real formulas, with sine and cosine. And look, they land on the banana. Of course they do. They went through the real curve.
-
-[bend.4 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)]
-And then we collect them. We need the average of the scouts, and their spread around this average. Both are simple weighted sums. You'll write them yourself in the lesson.
-
-[bend.5 | question | -]
-So where's the new middle? Still at one thousand metres?
-
-[bend.6 | normal | -]
-No. It's at nine hundred and sixty six metres. It moved towards the radar, because the two outer scouts are closer. As a test, I also took two hundred thousand random ships. Their middle is at nine hundred and sixty six, too.
-
-[bend.7 | normal | -]
-And the depth of the cloud, along the line of sight? The old filter said ten metres. The scouts say forty nine. And the two hundred thousand ships say forty eight. That's really good, for five points.
-
-[bend.8 | normal | Chen et al. 2023, §III.B, p. 7]
-You remember the ruler from the last module. For two numbers, it should say two. For the straight ellipse, it said more than thirty. For the new ellipse, it says two point zero. So the filter is honest again.
-
-[bend.9 | normal | -]
-But look closely. The new ellipse is still an ellipse. It isn't bent. There are places inside where no ship can be. The scouts didn't make the bell crooked. They only found the best straight bell for a crooked cloud.
-
-[bend.10 | key | -]
-The scouts land on the banana. Their average and their spread give an honest ellipse. But it's still an ellipse.
-
-## exact | What's exact, and what isn't
-
-[exact.1 | question | -]
-So how good is this method? Is it always this good? Let's go through three cases.
-
-[exact.2 | normal | Luo et al. 2010, §3.1, p. 6, Eq. (5)]
-First, a straight line. There, the scouts are perfect. The average is exact, and the covariance is exact, with every setting of the knobs. That's no surprise, because the scouts have the right average and the right spread, and a straight line doesn't bend anything.
-
+In the last lectures, the linearisation caused problems at the start. In the flyby of the asteroid, the extended filter was overconfident for almost five minutes. In the attitude filter, more than a quarter of the runs hadn't converged after ten minutes, if the initial error was thirty degrees per axis. In both cases, the uncertainty was large compared with the range in which the linear model is valid.
+[open.3 | normal | Vedvik and Karlgaard 2024, §1, pp. 3–4]
+Filters of this type have been used since the late nineties, for example for orbit determination, attitude estimation, relative navigation, and the reconstruction of trajectories after a flight. We use the two known examples again, the flyby with distance and direction, and the attitude of the satellite after its restart.
+[open.4 | normal | - | pause]
+We assume the extended Kalman filter, the consistency test, and the multiplicative attitude error. Two things are your own work and aren't given here. You write the weighted sums of the transform as formulas, and you derive the variance that the method gives for the square of a random variable.
+[open.5 | normal | - | pause]
+The lecture has eight sections. The first explains the basic idea. Then follow the sigma points, their weights, and the unscented transform. Section five treats its accuracy, section six the equations of the filter. The last two sections compare it with the extended filter and discuss the implementation and the limits.
+[open.6 | key | -]
+After this lecture you can construct sigma points, select the parameters, transform a mean and a covariance through a nonlinear function, state when the result is exact, write the equations of the filter, and decide whether it has an advantage for your application.
+
+## idea | 1 · Approximating the distribution
+[idea.1 | normal | M&C §12.3.7.2, p. 467]
+The extended filter keeps the distribution and approximates the function. At the estimate, the function is replaced by its tangent. The quality of this approximation depends on the curvature over the range of the uncertainty. If the estimate is far from the true state, the tangent is taken at the wrong place and has the wrong slope.
+[idea.2 | normal | Markley et al. 2005, §VI, p. 17]
+The unscented filter exchanges the roles. With a fixed number of parameters, it should be easier to approximate a normal distribution than an arbitrary nonlinear function. A normal distribution is completely described by its mean and its covariance. For four states these are fourteen numbers, no matter how complicated the function is.
+[idea.3 | normal | Markley et al. 2005, §VI, pp. 17–18]
+The distribution is therefore represented by a few points that have the same mean and the same covariance. Each point is transformed with the exact nonlinear function. The mean and the covariance of the transformed points are the result. The function itself isn't changed or simplified.
+[idea.4 | normal | -]
+We compare this with random numbers. A target is one thousand eight hundred metres away, with an uncertainty of one hundred metres on each axis. The mean of the distance is two point seven eight metres larger than one thousand eight hundred. Random samples need one million points to determine it to a tenth of a metre. Five selected points give two point seven seven metres.
+[idea.5 | normal | Markley et al. 2005, §I, p. 2]
+No derivatives are necessary. The function can be a table of an atmosphere model, an existing simulation program or a branch in the software. It only has to deliver a value for each point. The function doesn't even have to be differentiable. This removes the derivation and the test of the Jacobian matrices.
+[idea.6 | normal | -]
+The assumption of the Kalman filter remains, however. The filter still works only with a mean and a covariance, and the correction is still linear in the innovation. The method improves the calculation of these two quantities. It doesn't turn the Kalman filter into an exact solution of the nonlinear problem.
+[idea.7 | key | Markley et al. 2005, §VI, p. 17]
+The extended filter approximates the function, the unscented filter approximates the distribution. Selected points represent the mean and the covariance, and they are transformed with the exact function. Derivatives aren't necessary.
+
+## points | 2 · Sigma points
+[points.1 | normal | Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4)]
+The points are called sigma points. For n states, there are two n plus one of them, one at the mean and two for every dimension. The flyby with four states needs nine points, the attitude filter with six states needs thirteen. A navigation filter with fifteen states needs thirty-one.
+[points.2 | normal | Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4)]
+For a single variable, the two outer points lie symmetrically around the mean. Their distance is the standard deviation times a factor. The factor is the square root of n plus lambda, and lambda is a parameter that we will discuss in the next section. A larger factor moves the points outwards.
+[points.3 | normal | Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)]
+For several variables, the standard deviation is replaced by a square root of the covariance matrix. We need a matrix L whose product with its own transpose gives the scaled covariance. Every column of L is added to the mean once and subtracted once. This gives two points per column.
+[points.4 | normal | Vedvik and Karlgaard 2024, §2.1, p. 5]
+The square root of a matrix isn't unique. Usually the Cholesky factor is selected, because it is a triangular matrix and quick to calculate. Another possibility uses the eigenvectors. The figure shows both for the same covariance. The points are different, but both sets have the same mean and the same covariance.
+[points.5 | normal | -]
+After a nonlinear function, the two sets give slightly different results. The order of the states also has an influence on the Cholesky factor. If you compare your program with a reference, both must use the same square root. In our course, this is the lower Cholesky factor.
+[points.6 | normal | -]
+The distance of the points grows with the number of states, if the scaling is one. For fifteen states, the points are almost four standard deviations away from the mean. There, the function may behave quite differently from the vicinity of the estimate. This is the reason for a parameter that controls the distance.
+[points.7 | normal | -]
+The Cholesky factor exists only if the covariance is positive definite. If rounding errors violate this condition, the calculation stops with an error. This is a useful warning, but flight software must react to it. Typical measures are a symmetric matrix after each step, and filters that propagate the square root directly.
+[points.8 | key | Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4)]
+The mean and two points for each state represent the distribution. The offsets are the columns of a square root of the scaled covariance, usually the lower Cholesky factor. The calculation requires a positive definite covariance.
+
+## weights | 3 · Weights and parameters
+[weights.1 | normal | Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7)]
+Each point has a weight for the mean and a weight for the covariance. All outer points have the same weight, one divided by two times n plus lambda. The centre has the weight lambda divided by n plus lambda for the mean. For the covariance, a correction with the parameters alpha and beta is added.
+[weights.2 | normal | Luo et al. 2010, §3.1, p. 6, Eq. (5)]
+The weights are chosen such that the points reproduce the distribution. The weights for the mean have the sum one. The weighted mean of the points is the original mean, and their weighted covariance is the original covariance. This is valid for every choice of the parameters, and it is the first test of a program.
+[weights.3 | normal | Vedvik and Karlgaard 2024, §2.1, pp. 5–6 and Table 1]
+Lambda is calculated from two parameters. It is alpha squared times the sum of n and kappa, minus n. Alpha determines the distance of the points from the mean. Kappa is a second scaling parameter. The common settings in the report of Vedvik and Karlgaard all use a kappa of zero.
+[weights.4 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6, Table 1]
+One of these settings uses an alpha of one thousandth. The points then lie very close to the mean, and the method behaves like a numerical differentiation. The centre has a weight of about minus one million, and the outer points have large positive weights. The sum is still one, but it is a difference between very large numbers.
+[weights.5 | normal | -]
+This has consequences for the arithmetic. We calculate the expected distance of the asteroid with single precision numbers. The correct value is one thousand eight hundred and six metres. The program gives one thousand eight hundred and twenty-four. With double precision, the error is less than a millionth of a metre. On a processor with single precision, alpha must be larger.
+[weights.6 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6]
+A negative weight of the centre has a second disadvantage. The covariance is a weighted sum of squares, and with a negative weight, rounding errors can give a matrix that isn't positive definite. The next Cholesky factor then doesn't exist. The report describes a modified form that calculates the covariance around the central point.
+[weights.7 | normal | Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7]
+Beta appears only in the covariance weight of the centre. It allows the use of additional knowledge about the distribution. For a normal distribution, a beta of two is suggested. In your derivation you calculate the variance of a squared variable, and you find out how it depends on alpha, beta and kappa.
+[weights.8 | normal | -]
+The parameters influence the result of the flyby. With a beta of two and a kappa of zero, we calculate the average NEES after the first measurement, with an expected value of four. It is three and a half for an alpha of one, four point nine for one half, and seven point eight for one thousandth. The choice therefore belongs in the documentation and in the tests.
+[weights.9 | key | Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eq. (7) and Table 1]
+Mean and covariance of the points are correct for all parameters. Alpha controls the distance, beta contains knowledge about the distribution, and kappa is usually zero. A very small alpha gives large weights of opposite sign, and this requires double precision.
+
+## trans | 4 · Unscented transform
+[trans.1 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (8)–(9)]
+The complete transform has three steps. First, the sigma points are calculated from the mean and the covariance. Second, the function is evaluated at each point. Third, the results are combined with the weights. The function can change the dimension, for example from four states to two measured quantities.
+[trans.2 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (9)]
+The new mean is the weighted sum of the transformed points. For the new covariance, the deviation of each point from this mean is multiplied by its own transpose, and the products are added with the covariance weights. You write these sums as formulas yourself. In the program, both are matrix products without a loop.
+[trans.3 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (9)–(10)]
+A third quantity is the cross covariance between the input and the output. It has one row per state and one column per output. In the extended filter, this role is played by the product of the covariance and the transposed Jacobian matrix. The cross covariance therefore contains the average slope of the function over the range of the points.
+[trans.4 | normal | -]
+We apply the transform to the example of lecture six point one. The position is calculated from a distance with an error of two metres and a direction with an error of five degrees. The distance is one thousand eight hundred metres. The figure shows two thousand possible positions. They lie on a curved arc.
+[trans.5 | normal | -]
+The extended filter places the mean at the end of the measured line. The true mean lies six point eight metres closer to the sensor, because all lateral deviations on the arc go in this direction. The unscented transform with five points finds it with an error of less than one centimetre.
+[trans.6 | normal | -]
+The difference is even more distinct for the covariance. Along the line of sight, the linear model gives a standard deviation of two metres, but the real value is ten metres. The unscented transform with an alpha of one gives twelve metres. This is a little too large, but it is on the safe side.
+[trans.7 | normal | -]
+In lecture six point one, the linearisation gave an average NEES of thirty-seven for this case, with an expected value of two. The unscented transform gives one point seven. The ellipse now contains the arc, although it can't describe its curved shape.
+[trans.8 | key | Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (8)–(9)]
+The unscented transform calculates points, evaluates the function and forms weighted sums. It supplies the mean, the covariance and the cross covariance. In the example, it removes the systematic error of the linearisation and gives a realistic uncertainty.
+
+## exact | 5 · Accuracy of the transform
+[exact.1 | normal | Luo et al. 2010, §3.1, p. 6, Eq. (5)]
+For a linear function, the result is exact. The points have the correct mean and covariance, and a linear function preserves this property. The mean, the covariance and the cross covariance are all correct, for every choice of the parameters. In this case, the method agrees with the linear Kalman filter up to rounding errors.
+[exact.2 | normal | Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)]
+For a nonlinear function, we compare the Taylor series of the mean. The first term is the function at the mean. The second one contains the second derivatives and the covariance. The unscented transform reproduces both terms. The extended filter contains only the first one.
 [exact.3 | normal | -]
-And that's a wonderful test for your code. Take a matrix, and send the scouts through it. If the result isn't exactly M P M transposed, you have a mistake. You don't need any statistics for that.
-
-[exact.4 | normal | Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9) and (10)]
-Second, a square, like our pizza. There, the average is exact. The true average is the curve at the middle, plus one extra term, and this term only depends on the covariance. For the pizza, it's simply the variance. Nine hundred, plus forty.
-
-[exact.5 | normal | -]
-If you have several numbers, the square looks like this. x transposed M x. And the extra term is the trace of M times P. The scouts find it. And the extended Kalman filter doesn't.
-
+For the distance to a target, the second term can be calculated by hand. It is the lateral variance divided by twice the distance, here two point seven eight metres. This is the systematic error of the extended filter. The terms of higher order contribute only two millimetres in this case.
+[exact.4 | normal | Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)]
+A quadratic function has no terms above the second order. The mean from the unscented transform is therefore exact, for all parameters. This gives a second test for the program, with a random matrix, a random mean and a random covariance. The exact value contains the trace of the matrix times the covariance.
+[exact.5 | normal | Ebeigbe et al. 2021, §II.A–B, pp. 3–4]
+In general, the terms of higher order are wrong. The points are symmetric, so all odd moments are zero. For a skewed distribution, this is incorrect. The covariance is also accurate only up to the second order. Its error depends on the parameters, and your derivation shows this for the simplest case.
 [exact.6 | normal | -]
-And the spread of a square? That's only exact for some settings of the knobs. I won't tell you which ones. But you know now where you can find out. It's the derivation of this lesson.
+The transform describes the mean and the covariance after the function, but not the shape. The positions on the arc still don't have a normal distribution. If the next step of the filter assumes one, this is again an approximation. Several strongly nonlinear steps without a measurement therefore remain a problem.
+[exact.7 | normal | -]
+A program should be tested in three stages. A linear function with random numbers tests the points and the weights. A quadratic function tests the mean. Finally, the real function is compared with a simulation of many random samples. Do this with the largest covariance that occurs in the application.
+[exact.8 | key | Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)]
+The transform is exact for linear functions. The mean is correct up to the second order, and thus exact for quadratic functions. Errors of higher order remain, and the shape of the distribution isn't transferred.
 
-[exact.7 | normal | Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)]
-And third, everything else. All the curves that you meet in navigation. There, the scouts are usually very good, but not exact. With the banana, we had forty nine metres and not forty eight. The wilder the curve, the larger the gap.
-
-[exact.8 | key | Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)]
-For a straight line, everything is exact. For a square, the average is exact. For everything else, it's a good approximation.
-
-## filter | Build the filter
-
-[filter.1 | normal | -]
-Let's put the scouts to work, in a filter. It has the same two steps as always. Predict, and correct. And I have good news. You already know almost everything.
-
+## filter | 6 · Equations of the filter
+[filter.1 | normal | Luo et al. 2010, §3.2.1, p. 9, Eq. (11)]
+The filter uses the transform twice per cycle. In the prediction, the sigma points of the last estimate are propagated with the function f. For an orbit, each point is integrated numerically to the next measurement time. The weighted mean is the predicted state, and the process noise Q is added to the covariance.
 [filter.2 | normal | -]
-We start with the correction. We have a guess of the ship, and a covariance. A new echo comes in. The first question is always the same. What do we expect to measure?
+If the motion model is linear, as in the flyby, the normal prediction of the Kalman filter is already exact. The transform would give the same result with more effort. The two steps are independent, so a filter can combine a linear prediction with an unscented update. This is also the variant in the lesson.
+[filter.3 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (8)–(9)]
+For the update, new sigma points are calculated from the predicted mean and covariance. This is necessary because the old points don't contain the process noise. The points are transformed with the measurement function h. The result is the expected measurement, its covariance and the cross covariance with the state.
+[filter.4 | normal | Markley et al. 2005, §VI, pp. 17–18, Eq. (88)]
+The covariance of the innovation is the covariance of the expected measurement plus the measurement noise R. The gain is the cross covariance times the inverse of the innovation covariance. The state is corrected with the gain times the innovation, as in every Kalman filter.
+[filter.5 | normal | Markley et al. 2005, §VI, p. 17, Eq. (88)]
+The covariance after the update is the predicted covariance minus K S K transposed. The Joseph form isn't used here, because there is no Jacobian matrix. The subtraction can lead to rounding errors. The result should therefore be made symmetric, and its eigenvalues should be monitored during the tests.
+[filter.6 | normal | -]
+The structure is the same as in the extended filter. The products with the Jacobian matrix are replaced by weighted sums over the points. For a linear measurement, all equations give the result of the linear Kalman filter. Test this first, because it detects most errors in the weights and in the order of the dimensions.
+[filter.7 | normal | Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (10)]
+As in the extended filter, the update can be repeated at the improved estimate. The report uses this iterated form for the reconstruction of trajectories, together with a smoother. The gain is recalculated with new points in each iteration, until the change of the state falls below a limit.
+[filter.8 | key | Markley et al. 2005, §VI, pp. 17–18, Eq. (88); Luo et al. 2010, §3.2.1, p. 9, Eq. (11)]
+Propagate the points and add Q. Calculate new points, transform them with h and add R. The gain is the cross covariance times the inverse of S. Prediction and update can use different methods, and for linear models the result is that of the linear Kalman filter.
 
-[filter.3 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eqs. (8) and (9)]
-So our guess gets five scouts around it. And we ask each of them, if you were the ship, what would the radar say? Each one gives us a distance and a bearing. The weighted average of these five answers is our expected echo.
+## comp | 7 · Comparison with the extended filter
+[comp.1 | normal | -]
+We repeat the two hundred flybys of lecture six point one with the same random numbers. The motion is linear, only the update changes. After the first measurement, the average NEES of the extended filter is thirteen, with an expected value of four. The unscented filter has three and a half.
+[comp.2 | normal | -]
+The figure shows the complete flyby. The extended filter needs almost five minutes until its covariance is correct. The unscented filter remains between three and a half and four point two during the whole time. After six minutes there is no difference, because the uncertainty is then small and both approximations are good.
+[comp.3 | normal | -]
+A more accurate range finder makes the difference larger. With a noise of half a metre instead of two, the extended filter starts with a NEES of more than ninety. The unscented filter stays at three and a half. The method therefore tolerates the critical combination of a large initial uncertainty and a precise sensor.
+[comp.4 | normal | -]
+But consistent isn't the same as accurate. After the first measurement, both filters have a position error of about eight metres. The unscented filter knows this, the extended filter assumes less than four. The iterated extended filter of lecture six point one really reaches four metres, because it uses the measurement twice more at the improved estimate.
+[comp.5 | normal | Markley et al. 2005, §VI, pp. 18–19, Eqs. (94)–(96)]
+For the attitude, the state must be the three-component error of the last lecture. Crassidis and Markley published such a filter under the name unscented quaternion estimator. The sigma points are small rotations. They are multiplied into the estimated quaternion and propagated with the gyro. After the update, the error is reset to zero.
+[comp.6 | normal | -]
+We test this with the satellite of the last lecture, with Sun sensor, magnetometer and gyro. The initial error is thirty degrees per axis. After ten minutes, twenty-eight percent of the runs with the extended filter had an error above one degree. With the unscented filter, two percent remain.
+[comp.7 | normal | Markley et al. 2005, §VI, p. 19]
+The literature shows the same behaviour. The survey of Markley, Crassidis and Cheng describes a case with initial errors of up to one hundred and sixty degrees, a magnetometer and a gyro. The extended filter needed almost eight hours to fall below a tenth of a degree, the unscented one less than thirty minutes. With good initial values, both agreed to one microradian.
+[comp.8 | normal | Markley et al. 2005, §XII, p. 27]
+The advantage is therefore limited to the phase with large uncertainty. In normal operation, the two filters give the same result. According to this survey, the multiplicative extended filter remains the method of choice for the great majority of attitude applications.
+[comp.9 | key | Markley et al. 2005, §VI, p. 19]
+The unscented filter remains consistent with a large initial uncertainty and converges more often. With small errors, there is no difference. Consistency doesn't mean a smaller error, so compare both quantities in your simulation.
 
-[filter.4 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)]
-Then we need two spreads. First, how much do the five answers differ from each other? That's the uncertainty of our expected echo. We call it P z z.
+## impl | 8 · Implementation and limits
+[impl.1 | normal | -]
+The effort is determined by the number of function calls. With fifteen states, each prediction needs thirty-one integrations of the orbit, and each update needs thirty-one evaluations of the measurement function. The Cholesky factor is small in comparison. If the function is expensive, for example with a detailed gravity field, this decides about the feasibility on board.
+[impl.2 | normal | -]
+Angles need special attention again. Assume that the asteroid crosses the limit of one hundred and eighty degrees. Some points then have a direction of almost plus one hundred and eighty degrees, others of almost minus one hundred and eighty. The weighted sum gives a mean of one hundred and thirty-five degrees and a standard deviation of more than one hundred degrees.
+[impl.3 | normal | -]
+The filter then ignores the measurement, because it expects a huge uncertainty. The solution uses the direction of the central point as a reference. All other directions are expressed as differences from it, reduced to half a turn, and then averaged. The innovation must be reduced in the same way.
+[impl.4 | normal | Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18]
+Quaternions can't be averaged directly either. The mean of two unit quaternions whose attitudes differ by sixty degrees has a length of only zero point nine six six. The filter should therefore calculate with error vectors, and use the quaternion only as the reference. The same applies to every state that is subject to a constraint.
+[impl.5 | normal | -]
+Some points can lie outside the valid range of a model. A mass can become negative, an altitude can be below the surface, or a friction coefficient can have the wrong sign. The function must handle such inputs, or the distance of the points must be reduced. An exception in one of the points must not stop the flight software.
+[impl.6 | normal | Markley et al. 2005, §I, p. 2]
+The filter still describes the state with a single mean and a covariance. If a distribution has two separate peaks, for example two possible attitudes after the measurement of a single direction, the mean lies between them and is wrong. Particle filters represent such distributions with many weighted random samples. They need much more computing time.
+[impl.7 | normal | -]
+Wrong noise parameters aren't corrected by the method. A bias that isn't in the state, a wrong time stamp or a mounting error have the same effect as in the extended filter. The normalised innovations must therefore be monitored in the same way, and the gating of wrong measurements remains necessary.
+[impl.8 | key | Markley et al. 2005, §I, p. 2]
+Calculate the effort from the number of function calls. Average angles relative to a reference and attitudes as error vectors. The distribution must have a single peak, and wrong models or noise parameters remain wrong.
 
-[filter.5 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)]
-And second, how do the answers go together with the places? If a scout stands further out, does its answer also get larger? That's the cross covariance, P x z. And remember what we learned in the last lecture. This is the bridge from what we see, to what we want to know.
-
-[filter.6 | normal | Markley et al. 2005, §VI, pp. 17–18]
-And then it's the good old Kalman filter. S is P z z, plus the noise of the sensor. The gain is P x z, times the inverse of S. That's the bridge, divided by the noise. Exactly as you know it.
-
-[filter.7 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (10); Markley et al. 2005, §VI, p. 17, Eq. (88)]
-The new guess is the old guess, plus the gain times the surprise. And the new covariance is the old one, minus K S K transposed. No Jacobian anywhere. Not a single derivative.
-
-[filter.8 | normal | Luo et al. 2010, §3.2.1, p. 9, Eq. (11)]
-And the prediction? You send the scouts through the motion, and you collect them again. Then you add Q. But for our ship, the motion is a straight line. So the normal Kalman filter is already exact there, and we don't need any scouts.
-
-[filter.9 | normal | -]
-Here's another great test. Give your new filter a sensor that's a straight line. Then it must give you exactly the same numbers as the normal Kalman filter. If it doesn't, don't go on. Find the mistake first.
-
-[filter.10 | key | Markley et al. 2005, §I, p. 2]
-The scouts tell us the expected measurement, its spread, and the bridge to the state. After that, it's the normal Kalman filter.
-
-## lane | One echo, with numbers
-
-[lane.1 | normal | -]
-That was a lot of letters. So let's do one echo with numbers. A ship drives along a straight lane. Your radar stands three hundred metres next to the lane. It only measures the distance to the ship. And you want to know how far the ship is along the lane.
-
-[lane.2 | normal | -]
-Your guess is four hundred metres, with a sigma of one hundred and eleven. So you hardly know anything. We have only one number, so we need three scouts. One at four hundred. One at two hundred and twenty five. And one at five hundred and seventy five.
-
-[lane.3 | normal | -]
-Now ask them. What would the radar say? You can do this with Pythagoras. The first scout says five hundred metres. The near one says three hundred and seventy five. And the far one says six hundred and forty nine.
-
-[lane.4 | question | -]
-Look at these three answers. The near scout is one hundred and twenty five below the middle one. The far scout is one hundred and forty nine above it. What does this difference tell you?
-
-[lane.5 | normal | -]
-The curve bends. A straight line would give the same step on both sides. So the expected distance isn't five hundred, but a little more. With our weights, it's five hundred and five metres. The extended Kalman filter would say five hundred.
-
-[lane.6 | normal | -]
-And the bridge? The far scout has the long distance, and the near scout has the short one. So they go together, and P x z is positive. If the radar says more than expected, the ship is further down the lane.
-
-[lane.7 | normal | -]
-Now the real echo comes in. Five hundred and sixty metres, with a sigma of twenty. That's fifty five more than expected. The gain is one point two. So we move the guess by sixty seven metres, to four hundred and sixty seven.
-
-[lane.8 | normal | -]
-Is that right? Pythagoras backwards says that a distance of five hundred and sixty belongs to four hundred and seventy three. So we're only six metres off. And our new sigma is twenty six metres. Before, it was one hundred and eleven. All of that, with three small calculations.
-
-[lane.9 | plain | -]
-And notice how little the filter knows about your sensor. It only asks questions, and it looks at the answers. You could give it a formula, a table, or a whole computer program. It doesn't care.
-
-[lane.10 | key | -]
-Place the scouts, ask them, collect the answers, and correct. The filter only has to ask your sensor function. It never has to look inside.
-
-## limits | Traps and limits
-
-[limits.1 | normal | -]
-Of course, some things can go wrong. The first one is an old friend. Let's say, one scout has a bearing of plus one hundred and seventy degrees. And another one has minus one hundred and seventy. They look almost in the same direction, just left and right of the line behind you.
-
-[limits.2 | question | -]
-What's the average of plus one hundred and seventy, and minus one hundred and seventy?
-
-[limits.3 | normal | lesson]
-Zero. Straight ahead. And the ship is behind you. So never average raw angles. Choose one direction as a reference, average the small differences to it, and wrap the result.
-
-[limits.4 | normal | Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18]
-The second trap is the quaternion. You can't simply average quaternions. You know why. The average of two quaternions isn't a quaternion any more. If two attitudes are one hundred degrees apart, the average has a length of zero point nine one.
-
-[limits.5 | normal | Markley et al. 2005, §VI, p. 18]
-And you also know the way out. The address and the note. John Crassidis and Landis Markley, the authors of our book, built such a filter. The scouts stand on the note, in three small numbers. And the quaternion carries the big part. It's called U S Q U E.
-
-[limits.6 | normal | Markley et al. 2005, §VI, p. 19]
-Does it help? They tested it on a satellite that only had a gyro and a magnetometer. And they started with a terrible guess, up to one hundred and sixty degrees wrong. The extended Kalman filter needed almost eight hours to find the attitude. The new one needed less than thirty minutes.
-
-[limits.7 | normal | Markley et al. 2005, §VI, p. 19]
-But with a good start, there was no difference. Both filters gave the same answer, to one millionth of a radian. That makes sense. If your bell is small, every curve looks straight. Then the scouts and the tangent see the same thing.
-
-[limits.8 | normal | Vedvik & Karlgaard 2024, §2.1, pp. 5–6]
-And it costs a bit more. For each measurement, you need one matrix square root, and two n plus one calls of your sensor function. If that function is a big simulation, you'll feel it. But you never have to write a Jacobian, and that saves you a lot of mistakes.
-
-[limits.9 | normal | Markley et al. 2005, §I, p. 2]
-And one limit stays. Everything ends in one single bell. If the ship is either in the left harbour, or in the right one, then a single bell puts it in the middle, on the land. For such cases, there are other filters. They use thousands of random points. They're called particle filters.
-
-[limits.10 | normal | Vedvik & Karlgaard 2024, §3.2, p. 21]
-And this isn't only theory. NASA tested a parachute for a Mars mission, on a rocket that started from Wallops Island. Afterwards, they wanted to know exactly how the rocket had flown. So they used scouts, with the real data from the flight. The path was almost the same as with the old filter, but with a smaller uncertainty.
-
-[limits.11 | key | Markley et al. 2005, §VI, p. 19; Markley et al. 2005, §I, p. 2]
-The scouts help when the curve is strong, or when the start is bad. With a small bell, both filters are the same. And it's still only one bell.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-Let's go back to the water slide. You don't look inside, and you don't guess from the first metre. You send a few scouts, chosen well. One in the middle, and a pair for each direction. You look where they come out.
-
-[recap.2 | normal | Vedvik & Karlgaard 2024, §2.1, pp. 5–6]
-Each scout has a weight. Together, they have the right average, and the right spread. And after the curve, their average and their spread tell you what to expect. The rest is the Kalman filter that you know.
-
-[recap.3 | normal | -]
-In the lesson, you write three functions. One places the scouts. One sends them through a curve and collects them. And one is the update. Then you let both filters run against each other, the old one and the new one.
-
-[recap.4 | plain | -]
-And with that, module six is done. Look at what you have now. A filter for curved worlds. Models of real sensors, with all their little lies. The attitude from two arrows. The attitude filter that flies on real satellites. And a filter without a single derivative.
-
-[recap.5 | question | -]
-So now we know where we are, and where we're pointing. But have you noticed something? We haven't moved a single thing. We've only watched.
-
-[recap.6 | normal | -]
-In the next module, that changes. We take the wheel in our hands. You'll learn why some systems calm down on their own, and others fall over. And you'll learn how to push, just hard enough. See you in module seven. That's control.
+## recap | Summary
+[recap.1 | normal | Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (7)]
+The unscented transform replaces the Jacobian matrices. Two n plus one sigma points represent the mean and the covariance, and they pass through the exact function. Alpha controls their distance, and a very small value requires double precision.
+[recap.2 | normal | Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)]
+The result is exact for linear functions, and the mean is exact for quadratic ones. The filter keeps the structure of prediction and update. The cross covariance takes the place of the product with the Jacobian matrix.
+[recap.3 | normal | Markley et al. 2005, §VI, p. 19]
+The advantage appears with large uncertainties and precise sensors, especially at the start. With small errors, the extended filter gives the same result with less effort. Angles and quaternions need a reference for the average.
+[recap.4 | key | -]
+In the lesson, you program the points, the transform and the update, and you compare both filters. This completes module six. Module seven uses the estimated state to control the vehicle, and it begins with linear systems, their stability and their transfer functions.

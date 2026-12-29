@@ -22,13 +22,13 @@ authors and publishers.
 - **Blaha & Gilmore 1973**: R. J. Blaha, J. P. Gilmore: "Strapdown System Performance Optimization Test Evaluations (SPOT), Volume 1", NASA CR-135484, 1973, https://ntrs.nasa.gov/citations/19730022877
 - **Caparroz et al. 2026**: M. Caparroz, K. Soltesz, T. Hägglund, J. L. Guzmán: "Anti-Windup in PID Control: Review, Analysis, and New Tuning Directions", 2026, https://arxiv.org/abs/2606.01959
 - **Chapman 1958**: D. R. Chapman: "An Approximate Analytical Method for Studying Entry into Planetary Atmospheres", NACA TN 4276, 1958, https://ntrs.nasa.gov/citations/19930085059
-- **Chen et al.**: S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu, J. Liu: "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", 2026, https://arxiv.org/abs/2601.09549
+- **Chen et al.**, **Chen et al. 2026**: S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu, J. Liu: "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", 2026, https://arxiv.org/abs/2601.09549
 - **Chen et al. 2018**, **Chen et al., arXiv 1807.08855**: Z. Chen, C. Heckman, S. Julier, N. Ahmed: "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", 2018, https://arxiv.org/abs/1807.08855
 - **Chen et al. 2023**, **Chen et al., arXiv 2306.07225**: Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman: "Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization", 2023, https://arxiv.org/abs/2306.07225
 - **Crahay et al. 2021**: F.-X. Crahay, R. Rampat, M. Tonglet, J.-M. Rakic: "Drones' side effect: facial and ocular trauma caused by an aerial drone", BMJ Case Reports 14(3), 2021, https://doi.org/10.1136/bcr-2020-238316
-- **Cunningham, Margolis and Woffinden**: D. Cunningham, B. W. L. Margolis, D. Woffinden: "Preserving Symplectic Structure in Higher Order Expansions of Relative Flow", AAS 26-795, 2026, https://ntrs.nasa.gov/citations/20260005716
-- **De Silva & Mann 2016**: O. De Silva, G. K. I. Mann, R. G. Gosine: "The Right Invariant Nonlinear Complementary Filter for Low Cost Attitude and Heading Estimation of Platforms", 2016, https://arxiv.org/abs/1611.10346
-- **Demirbilek**: B. H. Demirbilek: "QuadSim: A Quadcopter Rotational Dynamics Simulation Framework For Reinforcement Learning Algorithms", 2022, https://arxiv.org/abs/2202.07021
+- **Cunningham, Margolis and Woffinden**, **Cunningham et al. 2026**: D. Cunningham, B. W. L. Margolis, D. Woffinden: "Preserving Symplectic Structure in Higher Order Expansions of Relative Flow", AAS 26-795, 2026, https://ntrs.nasa.gov/citations/20260005716
+- **De Silva & Mann 2016**, **De Silva and Mann 2016**: O. De Silva, G. K. I. Mann, R. G. Gosine: "The Right Invariant Nonlinear Complementary Filter for Low Cost Attitude and Heading Estimation of Platforms", 2016, https://arxiv.org/abs/1611.10346
+- **Demirbilek**, **Demirbilek 2022**: B. H. Demirbilek: "QuadSim: A Quadcopter Rotational Dynamics Simulation Framework For Reinforcement Learning Algorithms", 2022, https://arxiv.org/abs/2202.07021
 - **Doehring et al. 2024**: D. Doehring, L. Christmann, M. Schlottke-Lakemper, G. J. Gassner, M. Torrilhon: "Fourth-Order Paired-Explicit Runge-Kutta Methods", 2024, https://arxiv.org/abs/2408.05470
 - **EASA FAQ**: European Union Aviation Safety Agency (EASA): FAQ "I build my own drones", https://www.easa.europa.eu/en/the-agency/faqs/i-build-my-own-drones-privately-built-open-category
 - **Ebeigbe et al. 2021**: D. Ebeigbe, T. Berry, M. M. Norton, A. J. Whalen, D. Simon, T. Sauer, S. J. Schiff: "A Generalized Unscented Transformation for Probability Distributions", 2021, https://arxiv.org/abs/2104.01958
@@ -36,7 +36,9 @@ authors and publishers.
 - **Everett & Iyer 2020**: J. M. Everett, A. R. Iyer: "Path-Adaptive Guidance Algorithm Trades for a Two-Stage Lunar Descent Vehicle", 2020, https://ntrs.nasa.gov/citations/20230009339
 - **ExpressLRS docs**: ExpressLRS: documentation, https://www.expresslrs.org
 - **Faessler et al. 2018**: M. Faessler, A. Franchi, D. Scaramuzza: "Differential Flatness of Quadrotor Dynamics Subject to Rotor Drag for Accurate Tracking of High-Speed Trajectories", 2017, https://arxiv.org/abs/1712.02402
-- **FBS**: K. J. Åström, R. M. Murray: "Feedback Systems: An Introduction for Scientists and Engineers", 2nd edition, electronic edition, 2020, https://fbswiki.org
+- **Fang et al. (2022)**: T.-W. Fang et al.: "Space Weather Environment During the SpaceX Starlink Satellite Loss in February 2022", Space Weather 20(11), 2022, https://doi.org/10.1029/2022SW003193
+- **FBS**, **Åström and Murray**: K. J. Åström, R. M. Murray: "Feedback Systems: An Introduction for Scientists and Engineers", 2nd edition, electronic edition, 2020, https://fbswiki.org
+- **FCC (2024)**: Federal Communications Commission: "Space Innovation; Mitigation of Orbital Debris in the New Space Age", Federal Register 89 FR 65217, 2024, https://www.federalregister.gov
 - **Fehlberg 1969**: E. Fehlberg: "Low-order Classical Runge-Kutta Formulas with Stepsize Control and Their Application to Some Heat Transfer Problems", NASA TR R-315, 1969, https://ntrs.nasa.gov/citations/19690021375
 - **FlightGlobal**: FlightGlobal: "Proton crash due to 'incorrectly installed' angular sensors", news report, July 2013, https://www.flightglobal.com/proton-crash-due-to-incorrectly-installed-angular-sensors/110540.article
 - **GAO/IMTEC-92-26**: U.S. General Accounting Office: "Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia", GAO/IMTEC-92-26, 1992, https://www.gao.gov/products/imtec-92-26
@@ -52,14 +54,16 @@ authors and publishers.
 - **Holzmann P10**: G. J. Holzmann: "The Power of Ten: Rules for Developing Safety Critical Code", NASA/JPL Laboratory for Reliable Software, https://spinroot.com/gerard/pdf/P10.pdf
 - **Hu et al. 2026**: Q. Hu, Y. Zou, S. Huo, H. Ge, W. Ouyang: "The Setting of IMU Parameters in Kalman Filtering-based Information Fusion", 2026, https://arxiv.org/abs/2608.21433
 - **ICM-42688-P datasheet**: TDK InvenSense: datasheet of the motion sensor ICM-42688-P, DS-000347, https://invensense.tdk.com/products/icm-42688-p/
+- **IERS Bulletin C 72**: International Earth Rotation and Reference Systems Service: "Bulletin C 72", 2026, https://www.iers.org
 - **Ipsen 2025**: I. C. F. Ipsen: "Solution of Least Squares Problems with Randomized Preconditioned Normal Equations", 2025, https://arxiv.org/abs/2507.18466
+- **Izzo 2015**: D. Izzo: "Revisiting Lambert's problem", Celestial Mechanics and Dynamical Astronomy 121, 2015, https://arxiv.org/abs/1403.2705
 - **JPL news, 19 April 2021**: NASA/JPL: "NASA's Ingenuity Mars Helicopter Succeeds in Historic First Flight", news release, 19 April 2021, https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/
-- **Kashyap**: M. Kashyap, L. Lessard: "Guaranteed Stability Margins for Decentralized Linear Quadratic Regulators", 2023, https://arxiv.org/abs/2304.07576
+- **Kashyap**, **Kashyap and Lessard 2023**: M. Kashyap, L. Lessard: "Guaranteed Stability Margins for Decentralized Linear Quadratic Regulators", 2023, https://arxiv.org/abs/2304.07576
 - **Kok et al. 2017**: M. Kok, J. D. Hol, T. B. Schön: "Using Inertial Sensors for Position and Orientation Estimation", 2017, https://arxiv.org/abs/1704.06053
 - **Kraft et al. 1970**: C. C. Kraft Jr., C. B. Parker, H. G. deVezin Jr., E. R. Schiesser: "Development of Guidance-Monitoring Techniques and Guidance-Monitoring Experience During the Apollo 11 Lunar Descent", NASA TM X-58038, 1970, https://ntrs.nasa.gov/citations/19700023940
 - **LBA**: Luftfahrt-Bundesamt (German Federal Aviation Office): "UAS-Betreiberregistrierung", web page, https://www.lba.de/DE/Drohnen/UAS_Betreiberregistrierung/UAS_Betreiberregistrierung_node.html
 - **Leake et al. 2024**: C. Leake, H. Grip, V. Steyert, T. D. Hasseler, M. Cacan, A. Jain: "HeliCAT-DARTS: A High Fidelity, Closed-Loop Rotorcraft Simulator for Planetary Exploration", Aerospace 11(9), 727, 2024, https://doi.org/10.3390/aerospace11090727
-- **Lee et al.**: T. Lee, M. Leok, N. H. McClamroch: "Control of Complex Maneuvers for a Quadrotor UAV using Geometric Methods on SE(3)", 2010, https://arxiv.org/abs/1003.2005
+- **Lee et al.**, **Lee et al. 2010**: T. Lee, M. Leok, N. H. McClamroch: "Control of Complex Maneuvers for a Quadrotor UAV using Geometric Methods on SE(3)", 2010, https://arxiv.org/abs/1003.2005
 - **Levit & Marshall 2010**: C. Levit, W. Marshall: "Improved orbit predictions using two-line elements", 2010, https://arxiv.org/abs/1002.2277
 - **Luo et al. 2010**: X. Luo, I. M. Moroz, I. Hoteit: "Scaled unscented transform Gaussian sum filter: theory and application", 2010, https://arxiv.org/abs/1005.2665
 - **M&C**: F. L. Markley, J. L. Crassidis: "Fundamentals of Spacecraft Attitude Determination and Control", Springer, 2014, https://doi.org/10.1007/978-1-4939-0802-8
@@ -72,7 +76,7 @@ authors and publishers.
 - **Martin & Sarras 2016**: P. Martin, I. Sarras: "A semi-global model-based state estimator for the quadrotor using only inertial measurements", 2015, https://arxiv.org/abs/1510.03249
 - **Matek 3901-L0X product page**: Matek Systems: product page "Optical Flow & LIDAR Sensor 3901-L0X", https://www.mateksys.com/?p=6403
 - **MIT EHS**: Massachusetts Institute of Technology, Environment, Health & Safety Office: "Lithium Battery Safety Guidance", https://ehs.mit.edu/wp-content/uploads/2019/09/Lithium_Battery_Safety_Guidance.pdf
-- **Müllhaupt**: P. Müllhaupt: "A quotient framework for single-input pole placement and associated algorithms", 2023, https://arxiv.org/abs/2311.05750
+- **Müllhaupt**, **Müllhaupt 2023**: P. Müllhaupt: "A quotient framework for single-input pole placement and associated algorithms", 2023, https://arxiv.org/abs/2311.05750
 - **N1256**: ISO/IEC JTC1/SC22/WG14: "Programming languages: C", committee draft N1256 (C99 with corrections), 2007, https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1256.pdf
 - **NASA SE Handbook**: NASA: "NASA Systems Engineering Handbook", NASA/SP-2016-6105 Rev 2, 2016, https://ntrs.nasa.gov/citations/20170001761
 - **NASA SP-4203**: B. C. Hacker, J. M. Grimwood: "On the Shoulders of Titans: A History of Project Gemini", NASA SP-4203, 1977, https://ntrs.nasa.gov/citations/19780012208
@@ -83,27 +87,30 @@ authors and publishers.
 - **NASA, H. Grip, 27 May 2021**: H. Grip: "Surviving an In-Flight Anomaly: What Happened on Ingenuity's Sixth Flight", NASA, 27 May 2021, https://science.nasa.gov/blog/surviving-an-in-flight-anomaly-what-happened-on-ingenuitys-sixth-flight/
 - **NFBP**: J. R. Carpenter, C. N. D'Souza (editors): "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018, https://ntrs.nasa.gov/citations/20180003657
 - **Nirmal et al. 2016**: K. Nirmal, A. G. Sreejith, J. Mathew, M. Sarpotdar, A. Suresh, A. Prakash, M. Safonova, J. Murthy: "Noise modeling and analysis of an IMU-based attitude sensor: improvement of performance by filtering and sensor fusion", 2016, https://arxiv.org/abs/1608.07053
-- **NTRS 19760023114**: E. A. Parrish, G. Cook, E. S. McVey: "Real Time Flight Simulation Methodology", 1976, https://ntrs.nasa.gov/citations/19760023114
+- **NRLMSIS 2.1**: J. T. Emmert et al.: "NRLMSIS 2.1: An Empirical Model of Nitric Oxide Incorporated Into MSIS", Journal of Geophysical Research: Space Physics 127(10), 2022, https://doi.org/10.1029/2022JA030896
+- **NTRS 19760023114**, **Parrish et al. 1976**: E. A. Parrish, G. Cook, E. S. McVey: "Real Time Flight Simulation Methodology", 1976, https://ntrs.nasa.gov/citations/19760023114
 - **NumPy arctan2**: NumPy: documentation of the function arctan2, https://numpy.org/doc
 - **O'Neill 2021**: B. O'Neill: "Mathematical properties and finite-population correction for the Wilson score interval", 2021, https://arxiv.org/abs/2109.12464
 - **PX4 airframe 4001_quad_x**, **PX4 parameters**: PX4 Autopilot: source code, https://github.com/PX4/PX4-Autopilot
-- **PX4 Guide**, **PX4 parameter reference**: PX4 Autopilot: User Guide, https://docs.px4.io
+- **PX4 Guide**, **PX4 parameter reference**, **PX4 Parameter Reference**: PX4 Autopilot: User Guide, https://docs.px4.io
 - **RIA Novosti, 18 July 2013**: RIA Novosti: "Proton-M Rocket Downed by Reversed Sensors", news report, 18 July 2013, copy at https://www.globalsecurity.org/space/library/news/2013/space-130718-rianovosti01.htm
 - **SciPy 1.18 documentation**, **SciPy documentation**: SciPy: documentation, https://docs.scipy.org
 - **sgp4 2.27 documentation**, **sgp4/io.py**: B. Rhodes: "sgp4", Python package, version 2.27, documentation and source code, https://pypi.org/project/sgp4
 - **Shi et al.**: H.-J. M. Shi, Y. Xie, M. Q. Xuan, J. Nocedal: "Adaptive Finite-Difference Interval Estimation for Noisy Derivative-Free Optimization", 2021, https://arxiv.org/abs/2110.06380
 - **Shi et al. 2019**: G. Shi, X. Shi, M. O'Connell, R. Yu, K. Azizzadenesheli, A. Anandkumar, Y. Yue, S.-J. Chung: "Neural Lander: Stable Drone Landing Control using Learned Dynamics", 2018, https://arxiv.org/abs/1811.08027
-- **Shukla & Sawant 2024**: A. Shukla, P. Sawant: "Plug-and-Play Drag Sail Module for LEO Satellites: Implementation and Early Testing of AirDragMod (ADM)", 2024, https://arxiv.org/abs/2408.13562
+- **Shukla & Sawant 2024**, **Shukla and Sawant (2024)**: A. Shukla, P. Sawant: "Plug-and-Play Drag Sail Module for LEO Satellites: Implementation and Early Testing of AirDragMod (ADM)", 2024, https://arxiv.org/abs/2408.13562
 - **Solà 2017**: J. Solà: "Quaternion kinematics for the error-state Kalman filter", 2017, https://arxiv.org/abs/1711.02508
 - **ST VL53L0X datasheet**: STMicroelectronics: datasheet of the distance sensor VL53L0X, DS11555, https://www.st.com/resource/en/datasheet/vl53l0x.pdf
 - **STM32F405 datasheet**: STMicroelectronics: datasheet of the microcontroller STM32F405, DS8626, https://www.st.com/resource/en/datasheet/stm32f405rg.pdf
-- **Su & Zhang**: H. Su, D. Zhang: "Attitude Control of Rigid Bodies: A Survey of Representations, Topological Obstructions, and Stabilization Techniques", 2022, https://arxiv.org/abs/2206.15077
+- **Su & Zhang**, **Su and Zhang 2022**: H. Su, D. Zhang: "Attitude Control of Rigid Bodies: A Survey of Representations, Topological Obstructions, and Stabilization Techniques", 2022, https://arxiv.org/abs/2206.15077
 - **Thulin 2013**: M. Thulin: "The cost of using exact confidence intervals for a binomial proportion", 2013, https://arxiv.org/abs/1303.1288
-- **TM-86382**: J. Iott, R. T. Haftka, H. M. Adelman: "Selecting Step Sizes in Sensitivity Analysis by Finite Differences", NASA TM-86382, 1985, https://ntrs.nasa.gov/citations/19850025225
+- **TM-86382**, **Iott et al. 1985**: J. Iott, R. T. Haftka, H. M. Adelman: "Selecting Step Sizes in Sensitivity Analysis by Finite Differences", NASA TM-86382, 1985, https://ntrs.nasa.gov/citations/19850025225
 - **Transpordiamet**: Transpordiamet (Estonian Transport Administration): FAQ on drones, web page, https://www.transpordiamet.ee/en/aviation-and-aviation-safety/flying-drones-estonia/faq
 - **University of Florida IFAS, AE560**: University of Florida, IFAS Extension: "Drone Injuries and Safety Recommendations", publication AE560, 2021, https://ask.ifas.ufl.edu/publication/AE560
 - **Vallado**: D. A. Vallado: "Fundamentals of Astrodynamics and Applications", 4th edition, Microcosm Press, 2013
-- **Vedvik & Karlgaard 2024**: S. Vedvik, C. D. Karlgaard: "Iterated Sigma-Point Kalman Filtering for Trajectory Reconstruction", NASA/TM-20240001235, 2024, https://ntrs.nasa.gov/citations/20240001235
+- **Vazquez et al. 2015**: R. Vazquez, F. Gavilan, E. F. Camacho: "Pulse-Width Predictive Control for LTV Systems with Application to Spacecraft Rendezvous", 2015, https://arxiv.org/abs/1511.00869
+- **Vedvik & Karlgaard 2024**, **Vedvik and Karlgaard 2024**: S. Vedvik, C. D. Karlgaard: "Iterated Sigma-Point Kalman Filtering for Trajectory Reconstruction", NASA/TM-20240001235, 2024, https://ntrs.nasa.gov/citations/20240001235
 - **Wang & Bao 2020**: S. Wang, Q. Bao: "Decorrelated Unbiased Converted Measurement for Bistatic Radar Tracking", 2020, https://arxiv.org/abs/2004.00793
 - **Wheeler et al. 2022**: J. M. Wheeler, J. N. Chamoun, V. Dangui, M. J. F. Digonnet: "Analytic Method for Estimating Aircraft Fix Displacement from Gyroscope's Allan-Deviation Parameters", 2022, https://arxiv.org/abs/2202.09360
 - **§ 43 (2) LuftVG**: Luftverkehrsgesetz (German Aviation Act), § 43, https://www.gesetze-im-internet.de/luftvg
+- **Yu, Wang & Samworth 2014**: Y. Yu, T. Wang, R. J. Samworth: "A useful variant of the Davis–Kahan theorem for statisticians", 2014, https://arxiv.org/abs/1405.0680

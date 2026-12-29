@@ -1,427 +1,165 @@
 # m05.L1 Random vectors and least squares
 
-## open | The planet that was lost
-
-[open.1 | normal | Vallado §7.1, p. 425]
-On the first night of eighteen hundred and one, an astronomer in Palermo saw a new point of light between the stars. He followed it for six weeks. Then the Sun came too close, and it was gone. It was a little planet, Ceres. And now nobody knew where to look for it.
-
-[open.2 | normal | Vallado §7.1, p. 425; §10.1, p. 731]
-A young man called Gauss took these few measurements. They covered only nine degrees of the orbit. He computed the orbit from them, and he said where Ceres would come back. In December, two astronomers looked there. And there it was.
-
-[open.3 | normal | M&C §12.3.1, p. 451]
-Think about how strange that is. Nobody has ever seen an orbit. You see a point of light, and you write down a direction. And each of these numbers is a little bit wrong, because no measurement is perfect.
-
-[open.4 | question | - | pause]
-So here's the question for today, and for this whole module. You have many measurements, and all of them are wrong. How do you get one good answer out of them? And how good is it?
-
-[open.5 | normal | M&C §12.3.1, p. 450 | pause]
-It's the same question for each satellite that you will ever work with. Where is it, and where does it point? The program that answers this is called an estimator. It takes measurements and a model, and it gives you its best guess. And a good one also tells you how much you can trust the guess.
-
+## open | Introduction
+[open.1 | normal | M&C §12.3.1, p. 451]
+This lecture treats the estimation of constant quantities from measurements with errors. The method is least squares. Every sensor on a satellite needs calibration constants, every orbit determination needs an initial state, and both are calculated from more measurements than unknowns. The result has two parts, the estimated value and its uncertainty.
+[open.2 | normal | -]
+The second part is the reason for the theory. A calibration constant without an uncertainty can't be used in an error budget. A state vector without a covariance can't be used for the avoidance of a collision. The covariance also shows before a test whether the planned measurements are sufficient, and it is the input of the Kalman filter in the next lecture.
+[open.3 | normal | -]
+One example accompanies us. The bias of a gyro depends on its temperature. In a thermal chamber the bias is measured at nine temperatures from minus twenty to plus sixty degrees. Each measurement has a standard deviation of zero point zero five degrees per hour. We look for a straight line with two unknowns, the bias at zero degrees and the temperature coefficient.
+[open.4 | normal | - | pause]
+We assume linear algebra and elementary statistics. The quantities to be estimated are constant during the measurement. Quantities that change with time are the subject of the next lecture. The generation of correlated samples, the solution with the orthogonal decomposition and its covariance are your tasks in the lesson, so the lecture gives only the principle.
+[open.5 | normal | - | pause]
+The lecture has eight sections. The first three introduce the measurement model, the covariance and its transformation. Then we derive the weighted least squares solution and its covariance. Section six treats the numerical solution. The last two sections cover the validation with residuals and the extension to nonlinear models.
 [open.6 | key | -]
-By the end of this lecture, you will be able to do three things. Find the best answer from too many wrong measurements. Describe the error of that answer with a covariance matrix. And compute all this without losing your digits on the way.
-
-## noise | 1 · What's wrong with a measurement?
-
-[noise.1 | normal | M&C §12.3.1, p. 451]
-Let's begin with one single measurement. There are three numbers that you have to keep apart. The true value. The value that you measured. And the value that you estimate in the end.
-
-[noise.2 | normal | M&C §12.3.1, p. 451]
-The measured value is the true value plus an error. We call this error v. You will never know the true value, so you will never know v. Not today, and not later.
-
-[noise.3 | question | -]
-But if you never know the error, what can you say about it?
-
-[noise.4 | normal | Vallado §10.2.1, p. 740; p. 743]
-You can say how it behaves when you measure again and again. The values are spread around some middle. The middle is called the mean. And how wide they spread, that's the standard deviation, sigma.
-
-[noise.5 | normal | Vallado §10.2.1, p. 744, Fig. 10-3]
-Very often, the spread has this shape, the bell curve, or Gaussian. Then about sixty eight out of a hundred values are within one sigma of the middle. So sigma is no limit. About every third value is outside.
-
-[noise.6 | normal | Vallado §10.2.1, p. 743]
-Often you will see sigma squared. That's the variance. It's the mean of the squared distance from the middle. It looks less friendly, but it's the one that you can compute with.
-
-[noise.7 | normal | Vallado §10.2.1, p. 740; p. 741, Fig. 10-2]
-There's a second kind of error, and it's more dangerous. Imagine a scale in the bathroom that always shows one kilogram too much. You can step on it a hundred times, and the mean is still wrong. This is called a bias.
-
-[noise.8 | normal | Vallado §10.2.1, p. 740]
-Today, we take the noise and leave the bias out. So we say that the mean of v is zero. Keep in mind that this is an assumption. What you learn today will not find a bias on its own.
-
-[noise.9 | key | M&C §12.3.1, p. 451]
-Last word before we start. When you have an estimate, you can compare it with the measurement. This difference is called the residual. It's not the error, because you compare with your guess, and not with the truth. But it's something you can compute. And it's all you've got.
-
-## spin | 2 · A satellite that turns
-
-[spin.1 | normal | -]
-Let's take a simple case. A small satellite has just left its rocket, and it turns slowly around one axis. Once per second, a simple sensor tells us how far it has turned. We get seven numbers.
-
-[spin.2 | normal | -]
-The first number comes at second zero, and the last one at second six. And these are the angles, in degrees. Five, eleven, nineteen, twenty five, thirty three, thirty four, forty one. We want to know how fast the satellite turns, and where it'll point in a moment.
-
-[spin.3 | normal | Vallado §10.2, p. 734]
-Somebody says, that's easy. Let's take a curve which goes through all the points. With seven points, there is always one, a polynomial of order six. It hits every measurement exactly. All residuals are zero.
-
-[spin.4 | question | -]
-That sounds perfect, doesn't it? So let's ask this curve where the satellite will point at second seven, and at second eight. What do you expect?
-
-[spin.5 | normal | -]
-At seven, the curve says one hundred and eighty degrees. But at eight, the curve says eight hundred and thirty seven degrees. So within one second, your satellite has turned around almost twice. And nobody has touched it.
-
-[spin.6 | normal | Vallado §10.2, p. 734; p. 750]
-What went wrong? The curve believed every measurement, with all its errors. It learned the noise by heart. So a perfect fit doesn't mean that you know something about the satellite.
-
-[spin.7 | normal | M&C §3.3.3.1, pp. 84–85; Vallado §10.2, pp. 734–735]
-The better way begins with physics. Nothing pushes this satellite, and it turns around one of its principal axes. You know from Module two what that means. Its rate stays the same. So the model is a line. The angle y is a plus b times t. The two numbers, a and b, are unknown, and we have seven measurements for them.
-
-[spin.8 | normal | Vallado §10.2, p. 735]
-Now, no line goes through all seven points. That's fine, we don't want that anymore. But which line is the best one? We need a number that says how bad a line is.
-
-[spin.9 | normal | Vallado §10.2, p. 735, Eq. (10-1)]
-Take any line. For each point, look at the residual, the distance between the point and the line, straight up or down. Then square each of them, and add them all up. This sum is called J.
-
-[spin.10 | question | -]
-Why do we square them? Why don't we just add up the residuals?
-
-[spin.11 | normal | -]
-Look at this flat line at the height of twenty four. The points on the left are below it, the points on the right are above it. The residuals add up to zero, and the line is terrible. Plus and minus cancel each other. Squares never cancel.
-
-[spin.12 | normal | -]
-And squares do something else. A residual of two costs four. A residual of three costs nine. So one big miss hurts much more than a few small ones. We come back to this, because it has a dark side.
-
-[spin.13 | normal | -]
-Let's try it. The flat line at twenty four has J equal to one thousand and twenty six. A line with a slope of seven through zero has one hundred and nine. And if I begin at nine, with a slope of five, I get forty six. We're getting closer.
-
-[spin.14 | normal | Vallado §10.2, p. 736]
-You could go on like this all day. But draw J for all the lines that you can think of, and you see something nice. It's a bowl. It has one lowest point, and only one. And this point is the best line.
-
-[spin.15 | key | M&C §12.3.2, p. 452; Vallado §10.2, p. 735]
-This is the method of least squares. You choose the model first. And then you take the numbers that make the sum of the squared residuals as small as possible.
-
-## solve | 3 · Down to the bottom of the bowl
-
-[solve.1 | normal | Vallado §10.2, p. 736]
-How do you find the lowest point in a round bowl? You know this from school. At the bottom, it's flat, in each direction. So the slope along a is zero, and the slope along b is zero. That gives you two equations.
-
-[solve.2 | normal | Vallado §10.2, pp. 736–737]
-And these two equations have a simple meaning. The first one says, the residuals add up to zero. The second one says, the residuals times t add up to zero too. So no shift and no tilt can make the line any better.
-
-[solve.3 | normal | Vallado §10.2, p. 737]
-Let's put in our seven points. How many points are there? Seven. The sum of all times is twenty one. The sum of all times squared is ninety one. The sum of all angles is one hundred and sixty eight. And the sum of time times angle is the largest number here, six hundred and seventy two.
-
-[solve.4 | normal | -]
-So here are the two equations. Seven times a, plus twenty one times b, is one hundred and sixty eight. And twenty one times a, plus ninety one times b, is six hundred and seventy two. Stop here for a moment, and solve them on paper.
-
-[solve.5 | normal | -]
-Multiply the first one by three. Then both begin with twenty one a, and you can subtract. What's left is twenty eight b equals one hundred and sixty eight. So b is six. And then the number a is six too.
-
-[solve.6 | normal | -]
-There's our line. It starts at six degrees, and it climbs by six degrees with each second. It doesn't hit a single point. J is eighteen, less than half of our best try before. And at second eight, it says fifty four degrees. That's where the satellite could really point.
-
-[solve.7 | normal | Vallado §10.2, pp. 737–738; M&C §12.3.2, p. 451, Eq. (12.78)]
-Now let's write it in a way that works for every problem. All measurements go into one long list, called y. The unknown numbers go into a short column, x. For our satellite, those are the two numbers, a and b.
-
-[solve.8 | normal | M&C §12.3.2, pp. 451–452, Eq. (12.78)]
-Between them, there's a matrix H. It answers one question. If I knew x, what would I measure? Each row belongs to one measurement. Here, the row is one, and then the time. So the line is simply H times x. And the noise v comes on top.
-
-[solve.9 | normal | Vallado §10.2, p. 738]
-And the two equations from before? They become this. H transpose times H, times the estimate, is H transpose times y. The estimate gets a little hat, so that you don't mistake it for the truth. These are called the normal equations, and they go back to Gauss.
-
-[solve.10 | normal | Vallado §10.2, p. 738]
-Look at the sizes. There are seven rows in H, or seven thousand. But H transpose times H is always just two by two, because there are two unknowns. For an orbit, it's six by six. You can measure for ten days, and the system that you solve stays small.
-
-[solve.11 | question | Vallado §10.2, p. 738]
-When does this fail? Imagine that all seven measurements are taken at the same moment, at second four. Can you still find the line?
-
-[solve.12 | plain | Vallado §10.2, p. 738; M&C §12.3.2, p. 452]
-No. You know very well how high the line is at four. But it can turn around this point as it likes. The measurements don't say anything about the slope, and the matrix can't be inverted. We say that the slope isn't observable. More data of the same kind doesn't help. You need different data.
-
-## weight | 4 · Not every measurement is equal
-
-[weight.1 | normal | -]
-Back to the satellite. Now something happens at second five. The sensor says fifty four, and not thirty four. Maybe a solar panel reflected the sunlight into it. All the other points are the same as before.
-
-[weight.2 | question | -]
-What will the line do? It has six good points, and one bad one.
-
-[weight.3 | normal | Vallado §10.2.1, p. 748]
-It goes up to meet the bad point. The slope grows from six to seven point four. And this is the dark side of the square. One big residual is so expensive that all the others must pay for it.
-
-[weight.4 | normal | Vallado §10.2.1, pp. 748–750]
-You could throw the bad point away. People do that when a residual is much larger than sigma allows. But be careful. If you remove everything that you don't like, you will always be right, and you will learn nothing.
-
-[weight.5 | normal | Vallado §10.2.2, p. 750]
-There's a more honest way, if you know your sensors. Say that six of the numbers come from a good one, with a sigma of two degrees. And this one comes from a cheap one, with a sigma of eight. You knew this before you measured.
-
-[weight.6 | normal | Vallado §10.2.2, p. 750]
-Then you divide each residual by its own sigma, before you square it. So you don't ask, how far is the point from the line? You ask, how many sigmas is it away? Sixteen degrees are a catastrophe for a good sensor. For the cheap one, it's just a bad day.
-
-[weight.7 | normal | Vallado §10.2.2, p. 751; M&C §12.3.2, p. 452, Eq. (12.80)]
-After the square, each residual is multiplied by one over sigma squared. That's its weight. The cheap sensor has four times the sigma, so its weight is sixteen times smaller.
-
-[weight.8 | normal | -]
-Now the slope is six point three. The bad point still says something. But it doesn't shout anymore.
-
-[weight.9 | normal | Vallado §10.1, p. 732]
-Gauss had this from the beginning. In his book, he takes the sum of the squared differences, multiplied by numbers that measure the degree of precision. And he wants this sum to be a minimum.
-
-[weight.10 | normal | M&C §12.3.2, p. 452, Eqs. (12.79)–(12.81); Vallado §10.3, p. 752, Eq. (10-9)]
-In matrix form, the noise of all sensors goes into one matrix, R. The variances stand on its diagonal. The best weight W is the inverse of R. And in the normal equations, you just put W in the middle, on both sides.
-
-[weight.11 | key | M&C §12.3.1, p. 451]
-So remember this. The measurements have a vote, and the weight says how loud it is. You have to know your sensors before you know your answer.
-
-## cloud | 5 · Two errors that hold hands
-
-[cloud.1 | normal | -]
-We have a line. But the measurements had errors, so our a and b have errors too. How large are they? Let's do an experiment that you can only do in a computer.
-
-[cloud.2 | normal | -]
-We decide what the truth is. The number a is six, and b is six. Then we make seven measurements with fresh noise, and fit a line. We get one pair of numbers, a and b. That's one point in this picture. And now again, with new noise.
-
-[cloud.3 | question | -]
-We do this four hundred times. Before you see it, make a guess. What shape will this cloud of points have? Round?
-
-[cloud.4 | normal | Vallado §10.3, p. 752]
-It's long, and it's tilted. If the line starts too high, its slope is almost always too small. Both errors go hand in hand.
-
-[cloud.5 | normal | -]
-And you can see why. The line has to pass close to the middle of the points. If it starts too high on the left, it must climb less, or it would miss them. It works like a seesaw.
-
-[cloud.6 | normal | Vallado §10.2.1, p. 747; M&C §12.3.4, p. 456]
-So two sigmas are not enough to describe this cloud. We need a third number that says how much the errors go together. And all three have a place in one matrix, the covariance matrix, P.
-
-[cloud.7 | normal | -]
-Let me show you this with something simpler. You estimate where a boat is on a map. There's an error to the east, and an error to the north. For each try, we draw one point.
-
-[cloud.8 | normal | NFBP App. A, p. 105; M&C §12.3.2, p. 452]
-Here's the definition. Take the error, as a column. Multiply it by itself, as a row. That gives a little matrix, two by two. And then you take the mean of it, over all the points.
-
-[cloud.9 | normal | NFBP App. A, p. 105; Vallado §10.2.1, p. 747]
-On the diagonal, you find the variances. If sigma is two metres to the east, and one metre to the north, then we have a four here, and a one there.
-
-[cloud.10 | normal | NFBP §2.1.1, p. 11, Eq. (2.5); Vallado §10.2.1, p. 747]
-And off the diagonal, there's the covariance. It's rho times both sigmas. And rho is the correlation. It goes from minus one to plus one. Here it's zero point six, so we get one point two, in both corners.
-
-[cloud.11 | normal | -]
-Let's play with rho. At zero, the cloud lies straight, and one error tells you nothing about the other. At zero point nine five, it's a thin cigar. If I tell you the error to the east, you almost know the one to the north. And with a minus, it leans to the other side.
-
-[cloud.12 | normal | Vallado §10.2.1, p. 747]
-And our satellite? There, rho is about minus zero point eight. Real orbits have this too. Say that you estimate the size of an orbit, and also the drag of the satellite. The drag depends on the height, so these two errors are strongly linked.
-
-[cloud.13 | normal | Vallado §10.2.1, p. 747; NFBP App. A, p. 105]
-We draw P as an ellipse. It has its middle at the mean, and it shows you where the cloud is long and where it's thin. For a Gaussian cloud, the mean and P are all you need. They describe it completely.
-
-[cloud.14 | normal | -]
-One warning. In one dimension, sixty eight out of a hundred points are inside one sigma. For an ellipse, this number is different. How many points are inside? There's a page in the lesson where you can count them. Make your guess first.
-
-[cloud.15 | key | NFBP App. A, p. 105]
-A covariance matrix is the shape of a cloud. The diagonal tells you how wide it is. And the numbers beside it tell you how the errors go together.
-
-## turn | 6 · The cloud moves with you
-
-[turn.1 | normal | Vallado §10.2.1, p. 747]
-Now you have a P for east and north. But your colleague wants the error along the way of the boat, and across it. That's a different pair of axes, turned by thirty degrees. Do you have to measure again?
-
-[turn.2 | normal | -]
-Of course not. The cloud stays where it is. You only look at it with other axes. You know this from Module one. Each error vector is multiplied by an attitude matrix. Let's call the matrix A.
-
-[turn.3 | normal | Vallado §10.2.1, p. 746, Eq. (10-8); M&C Example 12.4, p. 460]
-And what happens to P? Remember the definition. It was the mean of the error times the error, as a column and a row. If the column gets an A from the left, then the row gets an A transpose from the right. And because A is the same for all points, you can take it out of the mean.
-
-[turn.4 | key | Vallado §10.2.1, p. 746, Eq. (10-8); M&C Example 12.4, p. 460]
-So here's the rule. The new P is A, times P, times A transpose. Everything in this module is built on this one line.
-
-[turn.5 | question | -]
-Before we compute it, look at the picture. Along the way, is the cloud wider or narrower than two metres? And do the two errors still lean to the same side?
-
-[turn.6 | normal | -]
-Here are the numbers. The variance along the way is four point two nine. So sigma is two point one metres, a bit wider. Across, it's zero point eight four. And the corner is now negative, minus zero point seven. In these axes, the cloud leans the other way.
-
-[turn.7 | normal | -]
-Nothing happened to the boat, and nothing happened to the cloud. But the correlation has changed its sign. So a P without the name of its frame is just as useless as a vector without one.
-
-[turn.8 | normal | Vallado §10.2.1, pp. 745–746; M&C §12.3.2, p. 452]
-The rule isn't only for turning. The matrix A can be any matrix that doesn't change, also one that stretches, or one that makes two numbers out of six. And what if you add a constant to everything? Then the middle moves. But the shape stays, so P doesn't change at all.
-
-[turn.9 | plain | M&C Example 12.4, p. 460]
-And notice what we didn't need. We never said that the cloud must be Gaussian. The rule works for every cloud, as long as the map is linear.
-
-## trust | 7 · How good is the answer?
-
-[trust.1 | normal | M&C §12.3.2, p. 452, Eq. (12.81)]
-Now we can answer the question from before. How good are our a and b, without playing the game four hundred times? Look at the estimate again. It's a fixed matrix, times the measurements y. So it's a linear map.
-
-[trust.2 | normal | M&C §12.3.2, p. 452, Eq. (12.83)]
-Now put in what y is, H times the true x, plus noise. The first part gives you back the true x, exactly. So the estimate is the truth, plus a fixed matrix times the noise.
-
-[trust.3 | normal | M&C §12.3.2, p. 452]
-The noise has a mean of zero. So on average, the estimate is right. We say that it's unbiased. A single answer is still wrong, of course. But it's not wrong on purpose.
-
-[trust.4 | normal | M&C §12.3.4, p. 456, Eqs. (12.101)–(12.102)]
-And its covariance? That's our rule again. The matrix, times R, times the matrix transposed. It looks long. But if your weights are the inverse of R, almost everything cancels.
-
-[trust.5 | key | M&C §12.3.4, p. 456, Eq. (12.102)]
-What's left is short. P is the inverse of H transpose, times R inverse, times H. That's the matrix from the normal equations. You had it already.
-
-[trust.6 | question | M&C §12.3.4, p. 456]
-Now look closely at this formula. There's H, and there's R. What's missing?
-
-[trust.7 | normal | M&C §12.3.4, p. 456]
-The measurements are missing. There's no y. So you know how good your answer will be before you measure anything. You can sit at your desk, years before launch, and compare two sensors, or two places for a radar.
-
-[trust.8 | normal | M&C §12.3.4, p. 456]
-This is a gift, and it's also a trap. If one sensor is broken, P doesn't notice. It believes what you wrote into R. It's a promise about a world in which your assumptions are true.
-
-[trust.9 | normal | M&C §12.3.4, pp. 454–456, Eqs. (12.98)–(12.102)]
-Could a smarter method do better? If the noise is Gaussian, the answer is no. There's a lower limit for every unbiased estimator, the limit of Cramer and Rao. And least squares sits exactly on it.
-
-[trust.10 | normal | M&C §12.3.4, p. 456, Eq. (12.100)]
-The matrix inside, before you take the inverse, has its own name. It's called the information matrix. A lot of information means a small P. And information has one wonderful property. You can add it.
-
-[trust.11 | normal | -]
-Back to the boat. This radar measures only the distance. It says nothing about the side. So one measurement gives you a strip, and not a point. The boat is somewhere in this strip. The sigma is half a metre.
-
-[trust.12 | normal | -]
-A second radar looks from another direction, with a sigma of one metre. That's a second strip. Where they cross, there's the boat. Out of two strips, you get an ellipse.
-
-[trust.13 | question | -]
-Now a third one comes along. It's bad, its sigma is two metres. You have two better ones already. Should you use it, or does it make things worse?
-
-[trust.14 | normal | M&C §12.3.3, p. 453, Eq. (12.86)]
-Use it. Information is added, and what you add is never negative. The ellipse gets smaller, here by nine percent. Each honest measurement helps, even a bad one. As long as you know how bad it is.
-
-[trust.15 | normal | M&C Example 12.4, p. 461]
-But the direction counts more than the number. Here are two good strips, both with a sigma of twenty centimetres, and they cross at a right angle. Now I turn one of them, until there are only ten degrees between them. The ellipse becomes eight times longer.
-
-[trust.16 | plain | M&C Example 12.4, pp. 459–461]
-You will meet this again with attitudes. If you look at two stars that are close together in the sky, you know well where you point, but badly how you're rolled around that direction. It's the same reason. The measurements all say almost the same thing.
-
-## make | 8 · Clouds on demand
-
-[make.1 | normal | NFBP App. A, p. 105, Eq. (A.3)]
-Before you trust an estimator, you test it. You did this with the turning satellite. You choose the truth, you add noise, and you look at what comes out. For this, you need noise with exactly the covariance that you want.
-
-[make.2 | normal | NFBP App. A, pp. 105–106, Eq. (A.5)]
-But the computer gives you only one kind. Single numbers, with a mean of zero and a sigma of one, and they don't know anything about each other. Two of them give you a round cloud. Its covariance is the unit matrix. Let's call these numbers z.
-
-[make.3 | question | -]
-How do you make a tilted cigar out of a round cloud?
-
-[make.4 | normal | NFBP App. A, p. 105, Eq. (A.4); M&C §12.3.6, p. 462]
-You need a matrix that stretches and shears the round cloud. So you're looking for something like the square root of P. For matrices, there's a famous one. It's called the Cholesky factor, L. It has zeros above its diagonal. And L times L transpose gives you P.
-
-[make.5 | normal | -]
-Now you have z, you have L, and you have the rule from chapter six. What do you do with z, so that the cloud gets the covariance P, and its middle at m? I won't tell you. Write it down now. A single line is enough. And then test it, with ten thousand points.
-
-[make.6 | normal | NFBP App. A, p. 106, Eq. (A.7)]
-There's one case where this breaks. Let rho go to exactly one. The cloud becomes a line. It has no width anymore. Such a P is called semi definite, and there, Cholesky stops with an error.
-
-[make.7 | normal | NFBP App. A, p. 106, Eqs. (A.7)–(A.8); Vallado §10.2.1, p. 747]
-Then you use the axes of the ellipse. They're the eigenvectors of P. And the eigenvalues tell you the variance along each of them. Here they're five and zero. A zero is no problem for this method. It just means that nothing happens in that direction.
-
-[make.8 | plain | -]
-By the way, this error message is useful. If Cholesky suddenly stops in the middle of a long run, then your P isn't a real covariance anymore. No cloud in the world has a negative width. In lecture two, you will see how a filter can get there.
-
-## digits | 9 · The computer forgets
-
-[digits.1 | normal | -]
-The mathematics is done. Now we have to compute it, and here's a trap that you don't see coming. So let's go back to our satellite, one last time.
-
-[digits.2 | normal | -]
-The points are the same. But now we don't call the times zero to six. We read them from a clock on board that has been running for almost five years. It shows one hundred and fifty million seconds, one hundred and fifty million and one, and so on.
-
-[digits.3 | question | -]
-The satellite doesn't care about our clock. So the slope must still be six. Shall we check?
-
-[digits.4 | normal | -]
-The program uses the normal equations, in ordinary double precision. And it says, nine point two. No error, no warning. Just a wrong number.
-
-[digits.5 | normal | -]
-What happened? We need the sum of all times squared. That's a number with eighteen digits. The whole turn of our satellite sits in the last two of them, the ninety one. But the computer keeps only about sixteen digits. So it stores sixty four.
-
-[digits.6 | normal | -]
-Twenty seven is nothing, compared to such a large number. But then you subtract two giants from each other, and only a tiny rest is left. It should be one hundred and ninety six. The computer gets one hundred and twenty eight. And if the clock shows two hundred million, it gets zero. Then there's no answer at all.
-
-[digits.7 | normal | Ipsen 2025, §1.3, p. 4]
-There's a number that warns you before. It's called the condition number of H. If it's close to one, then all is well. If it's huge, then some direction in your problem is almost invisible, and small errors grow large.
-
-[digits.8 | normal | Ipsen 2025, §1, p. 1]
-And here's the bad news. When you build H transpose times H, you square this number. So a problem that was only difficult becomes hopeless. In double precision, it's over once the condition number of H reaches about ten million.
-
-[digits.9 | question | -]
-So the trouble comes from multiplying H by itself. Can we solve the problem without ever doing that?
-
-[digits.10 | normal | Ipsen 2025, §1, p. 1; §4, p. 11]
-We can. Every H can be split into two matrices, Q and R one. The columns of Q are perpendicular to each other, and each has the length one. And R one is a triangle, with zeros below its diagonal. This is called the Q R decomposition.
-
-[digits.11 | normal | Ipsen 2025, §1, p. 1]
-A matrix like Q is harmless. It only turns things, and that can't make any error larger. All the difficulty is now in the little triangle, and it's there only once, and not squared.
-
-[digits.12 | normal | -]
-Let's give our satellite to Q R, with the same clock. It says six, just as it should. The same computer, the same sixteen digits, but the right answer.
-
-[digits.13 | normal | -]
-What do you do with Q and R one? That's your job in the lesson. Put them into the normal equations, and see how much disappears. And then find P from R one alone.
-
-[digits.14 | normal | NFBP §7.1, p. 64]
-There's a second thing that helps. Count your seconds from the first measurement, and not from the beginning of time. And choose units so that your numbers have about the same size. This is called scaling. It's a good habit, but it's no cure.
-
-[digits.15 | normal | NFBP §7.1, pp. 63–64]
-In nineteen seventy six, two engineers wrote a report about this for J P L. They had heard one sentence too often. We will use the better method when we see a problem. They said, that's like a smoker who promises to stop when the doctor finds something.
-
-[digits.16 | normal | NFBP §7.1, p. 63]
-And the people who flew to the Moon knew it too. The navigation filter of Apollo didn't work with P itself. It worked with a square root of it. More about this in the next lecture.
-
-[digits.17 | key | Ipsen 2025, §1, p. 1; NFBP §7.1, p. 64]
-So write the normal equations on paper, because they show you the idea. But in your program, use Q R.
-
-## orbit | 10 · Back to the orbit
-
-[orbit.1 | normal | -]
-For the turning satellite, the model was a line, and H was a table of simple numbers. An orbit isn't a line. So does all this still help? Let's take something in between.
-
-[orbit.2 | normal | M&C §12.3.5, p. 456, Eq. (12.103)]
-You're on the boat yourself now, and you measure the distance to three lighthouses. Seven point three, five point six, and five point one kilometres. Where are you?
-
-[orbit.3 | normal | M&C §12.3.5, p. 456]
-A distance has a square root in it. So it's not a matrix times x, and there are no simple normal equations. We say that the problem is nonlinear.
-
-[orbit.4 | question | -]
-What did you do in Module one and Module three, each time when something was curved, and you wanted a straight line?
-
-[orbit.5 | normal | M&C §12.3.5, p. 457, Eqs. (12.105)–(12.107)]
-You looked at it from close up. So take a guess, even a bad one, like here. Near this point, the big circles look like straight strips. And for small steps, you know how each distance changes when you move. These changes are your H.
-
-[orbit.6 | normal | M&C §12.3.5, p. 457, Eqs. (12.109)–(12.111)]
-Then you compute what you would measure at your guess, and compare it with what you did measure. These are the residuals. Now least squares tells you the best step. Not the best place, just the best step.
-
-[orbit.7 | normal | M&C §12.3.5, p. 458, Fig. 12.8]
-So you take this step, and you're not there yet, because the strips weren't really straight. So do it again from the new place. The first step was four kilometres. The second one is one kilometre. The third is thirty four metres. And the fourth one is less than half a metre. You're done.
-
-[orbit.8 | normal | M&C §12.3.5, p. 459; Vallado §10.2, p. 734]
-This has many names. The Gauss method, or differential correction. And it's how an orbit is made from measurements. The unknown x has six numbers. The model is your orbit propagator. And H says how each measurement would change if you changed one of the six a little.
-
-[orbit.9 | plain | M&C §12.3.5, p. 459; Example 12.4, p. 461]
-There's a price for this. You need a first guess, and it must be good enough. From a really bad guess, the steps can run away. A line doesn't have this problem. An orbit does.
-
-## recap | What stays
-
-[recap.1 | normal | M&C §12.3.1, p. 451; Vallado §10.2, p. 735]
-Let's put it together. Measurements are true values plus noise. You choose a model that comes from physics. Then you look for the numbers that make the squared residuals small. That's least squares.
-
-[recap.2 | normal | M&C §12.3.2, p. 452, Eq. (12.81)]
-Each residual counts in units of its own sigma. So the weight is the inverse of R. And all of it fits into one line, the normal equations.
-
-[recap.3 | normal | Vallado §10.2.1, p. 746, Eq. (10-8); M&C §12.3.4, p. 456, Eq. (12.102)]
-A covariance is the shape of a cloud. It moves with A P A transpose. And for your estimate, it's the inverse of the information. You know it before you measure.
-
-[recap.4 | normal | Ipsen 2025, §1, p. 1]
-On paper, you use H transpose H. In the computer, you use Q R, because squares eat your digits.
-
-[recap.5 | normal | -]
-Now it's your turn. In the lesson, you write four functions, for the covariance of samples, for the linear map, for clouds on demand, and for weighted least squares. In derivation D one, you mix two errors that hold hands. And in D two, you combine two measurements of the same number. Before you compute that one, guess where the answer must lie.
-
-[recap.6 | question | -]
-And think about this until next time. Everything today happened at once. We had all the measurements on the table, and then we solved. But a satellite gets a new measurement every second, and in between, it moves. Do we start from the beginning each time?
-
-[recap.7 | normal | M&C §12.3.3, p. 453; NFBP p. v]
-We don't have to. The information adds up, so the old answer can carry everything we knew before. You keep the last estimate and its P, you let them move, and you correct them a little with each new number. That's the Kalman filter, and it has flown since the days of Gemini and Apollo. That's lecture two. See you there.
+After this lecture you can formulate a linear measurement model, interpret and transform a covariance matrix, derive the weighted least squares estimate and its covariance, select a numerically stable solution, detect a wrong model from the residuals, and extend the method to nonlinear measurements.
+
+## meas | 1 · Measurements and errors
+[meas.1 | normal | M&C §12.3.1, p. 451]
+Three values have to be distinguished. The true value is what we look for, and in practice it is never known. The measured value is the true value plus the measurement error. The estimated value is the result of the calculation. The measurement error is unknown as well, because it is the difference to the unknown true value.
+[meas.2 | normal | M&C §12.3.1, p. 451]
+The residual is the measured value minus the estimated value. It can always be calculated. The residual and the measurement error are often confused in test reports. The residuals show how well the model describes the data. They don't directly show how close the estimate is to the truth.
+[meas.3 | normal | Vallado §10.2.1, p. 740]
+The error has several components. Noise is the random scatter around the mean value. A bias is a constant offset. A drift is a slow and unpredictable change of the mean. Least squares reduces the influence of the noise. It doesn't remove a bias of the instrument, unless the bias is one of the unknowns in the model.
+[meas.4 | normal | M&C §12.3.2, pp. 451–452, Eqs. (12.78)–(12.79)]
+In the linear model all measurements are elements of one vector y. It is the matrix H multiplied by the vector of the unknowns, plus the noise vector v. The noise has a mean value of zero and the covariance matrix R. The matrix H contains only known quantities. It describes what the test measures.
+[meas.5 | normal | -]
+For the gyro, the vector y contains the nine measured values of the bias. Every row of H consists of a one and the temperature of the measurement. The vector x contains the bias at zero degrees and the temperature coefficient. The noise matrix R is diagonal, because the nine measurements are independent, and all variances are equal.
+[meas.6 | normal | -]
+The word linear refers to the unknowns, not to the temperature. A model with the square of the temperature is still a linear problem. It has a third unknown and a third column in H with the squared temperatures. This covers polynomials, scale factors, misalignments and many other calibration models, as long as the unknowns appear only as factors.
+[meas.7 | key | M&C §12.3.1–12.3.2, pp. 451–452]
+A measurement is the true value plus an error. The linear model writes all measurements as H times x plus v, with zero-mean noise and the covariance R. The residual is known, the error isn't.
+
+## cov | 2 · Mean and covariance
+[cov.1 | normal | M&C §12.3.2, p. 452; NFBP App. A, p. 105]
+A vector whose elements are random numbers is a random vector. Its mean is the vector of the expected values. Its covariance matrix is the expected value of the deviation from the mean times its transpose. The matrix is symmetric, and it is positive semi-definite, because it can't assign a negative variance to any direction.
+[cov.2 | normal | NFBP App. A, p. 105; §2.1.1, p. 11, Eq. (2.5); Vallado §10.2.1, p. 747]
+The diagonal contains the variances, the squares of the standard deviations. The elements outside the diagonal contain the covariances. They are the product of the two standard deviations and the correlation coefficient. This coefficient is between minus one and plus one. A value of zero means that the two components aren't correlated.
+[cov.3 | normal | Vallado §10.2.1, p. 747]
+The units deserve attention. For a state with position and velocity, the blocks of the matrix have the units square metres, square metres per second, and square metres per second squared. A conversion from kilometres to metres changes the first block by a factor of one million. An interface must therefore state the units and the order of the elements.
+[cov.4 | normal | NFBP App. A, p. 105; Vallado §10.2.1, pp. 747–748]
+The normal distribution is described completely by its mean and covariance. In two or three dimensions we draw the covariance as an ellipse or an ellipsoid. The eigenvectors give the directions of its axes, and the square roots of the eigenvalues give the standard deviations along them. The figure shows two components with a correlation of zero point eight.
+[cov.5 | normal | Vallado §10.2.1, p. 745, Table 10-1]
+The probability inside such an ellipsoid depends on the number of dimensions. In one dimension, one sigma contains sixty-eight percent. In three dimensions, the ellipsoid of one sigma contains only twenty percent. A requirement for the accuracy of a position has to state the number of dimensions and the probability, not only the number of sigmas.
+[cov.6 | normal | Vallado §10.2.1, p. 743, Eq. (10-5)]
+From samples, for example the runs of a Monte Carlo simulation, we calculate the sample mean and the sample covariance. The sum of the squared deviations is divided by the number of samples minus one. The lesson explains this divisor. With few samples the result is itself uncertain, and a comparison with a requirement must include this uncertainty.
+[cov.7 | key | NFBP App. A, p. 105; Vallado §10.2.1, p. 747]
+The covariance matrix contains the variances on the diagonal and the correlations outside it. Its eigenvectors and eigenvalues define the error ellipsoid. State the units, the order of the elements and the number of dimensions.
+
+## map | 3 · Linear transformations
+[map.1 | normal | -]
+Estimated quantities are seldom used in the form in which they were calculated. A position is rotated into another frame, a bias is converted to another unit, or a prediction is calculated from the constants. All these operations are linear, y equals A times x plus b, with known A and b. We need the mean and the covariance of y.
+[map.2 | normal | M&C Example 12.4, p. 460; NFBP §2.1.1, p. 11, Eqs. (2.13)–(2.14)]
+The derivation needs only one property, that the expected value of a linear function is the linear function of the expected value. So the mean of y is A times the mean of x plus b. If we subtract it from y, the constant b cancels. The deviation of y is A times the deviation of x.
+[map.3 | normal | M&C Example 12.4, p. 460; Vallado §10.2.1, p. 746, Eq. (10-8)]
+Now we insert this deviation into the definition of the covariance. The known matrix A and its transpose leave the expected value on both sides, and between them remains the covariance of x. The covariance of y is A times P times A transposed. The derivation doesn't use the normal distribution. The result is valid for every distribution with a finite covariance.
+[map.4 | normal | -]
+A numerical example is the position error of a satellite in its orbital frame. The standard deviation is ten metres in the radial direction and sixty metres along the track, without correlation. We rotate the matrix by forty degrees into the frame of an instrument. The standard deviations become thirty-nine and forty-six metres, and the correlation coefficient becomes zero point nine four.
+[map.5 | normal | -]
+The uncertainty has not changed, only its description. The ellipse is the same, and so are the eigenvalues. If only the two standard deviations are transferred to the instrument team, the information about the long and the short axis is lost. The error in one direction would be overestimated by a factor of four. A covariance is therefore always transferred as a complete matrix.
+[map.6 | normal | NFBP App. A, pp. 105–106, Eqs. (A.4)–(A.8)]
+The same rule is used in the other direction for simulations. A generator delivers independent random numbers with a variance of one. A linear transformation gives them the required covariance. For the matrix we need a square root of P, for example the Cholesky factor, a lower triangular matrix. In the lesson you derive the transformation and implement it.
+[map.7 | normal | NFBP App. A, p. 106, Eqs. (A.7)–(A.8)]
+The Cholesky factor exists only if P is positive definite. If one direction is known perfectly, its variance is zero and the function reports an error. This happens, for example, with an unused element of a state vector. A decomposition into eigenvectors and eigenvalues also works in this case. A negative eigenvalue, however, indicates a defect in the software.
+[map.8 | key | Vallado §10.2.1, p. 746, Eq. (10-8); M&C Example 12.4, p. 460]
+For a linear transformation, the mean becomes A times the mean plus b, and the covariance becomes A P A transposed. The rule doesn't depend on the distribution. Always transfer the complete matrix.
+
+## ls | 4 · Weighted least squares
+[ls.1 | normal | M&C §12.3.2, p. 451; Vallado §10.1, p. 731]
+There are nine measurements and two unknowns, so in general no line passes through all points. Least squares selects the estimate for which the sum of the squared residuals is smallest. Gauss and Legendre developed the method independently at the beginning of the nineteenth century, and Gauss used it for the determination of orbits.
+[ls.2 | normal | M&C §12.3.2, p. 452, Eq. (12.80); Vallado §10.2.2, p. 750]
+Measurements of different quality need weights. Each residual is divided by the standard deviation of its measurement before it is squared. In matrix form, the cost function is the residual transposed times the weight matrix W times the residual. The weight matrix is the inverse of R. This form also includes measurements with correlated errors.
+[ls.3 | normal | M&C §12.3.2, p. 452, Eqs. (12.80)–(12.81)]
+For the minimum, the derivative with respect to the estimate must be zero. The derivative of the quadratic form is minus two times H transposed W times the residual. We set it to zero and insert y minus H times x. The result is the system of the normal equations. It has as many equations as unknowns, independent of the number of measurements.
+[ls.4 | normal | M&C §12.3.2, p. 452, Eq. (12.82)]
+The second derivative is two times H transposed W H. This matrix is positive definite if the columns of H are linearly independent. Then the cost function has exactly one minimum. The condition has a physical meaning. The measurements must contain information about every unknown. This property is called observability.
+[ls.5 | normal | -]
+A test at only one temperature violates the condition. The two columns of H are then proportional, and the bias and the temperature coefficient can't be separated, no matter how often the measurement is repeated. The same occurs in orbit determination if all measurements come from a single short pass. More data doesn't help, the geometry must change.
+[ls.6 | normal | -]
+For the gyro the solution is a bias of one point one eight degrees per hour at zero degrees and a coefficient of zero point zero one five six degrees per hour and degree. The plot shows the measurements and the line. The largest residual is one point three standard deviations, which is plausible for nine measurements.
+[ls.7 | normal | -]
+We change one point to show the effect of the weights. The value at fifty degrees now comes from a second sensor with a five times larger standard deviation, and it is wrong by half a degree per hour. With equal weights it turns the line clearly. With the correct weights the result is nearly the original one. The weights have to come from the datasheet or from a test, not from the desired result.
+[ls.8 | key | M&C §12.3.2, p. 452, Eq. (12.81)]
+The weighted least squares estimate minimises the sum of the squared residuals, each divided by its variance. It follows from the normal equations and is unique if the columns of H are linearly independent.
+
+## acc | 5 · Covariance of the estimate
+[acc.1 | normal | M&C §12.3.2, p. 452, Eqs. (12.81)–(12.83)]
+The estimate is a linear function of the measurements, and the measurements contain random errors. So the estimate is a random vector. We insert the measurement model into the solution. The product of the inverse matrix with H transposed W H is the identity. The estimate is the true value plus a matrix times the noise.
+[acc.2 | normal | M&C §12.3.2, p. 452]
+The noise has a mean value of zero, so the expected value of the estimate is the true value. The estimator is unbiased. This is valid for every choice of the weights. Wrong weights therefore don't cause a systematic error. They make the estimate less accurate than possible, and they make the calculated covariance wrong.
+[acc.3 | normal | M&C §12.3.4, p. 456, Eqs. (12.101)–(12.102)]
+The covariance follows from the rule of section three. The matrix in front of the noise takes the role of A, and the covariance of the noise is R. With the weight equal to the inverse of R, most of the factors cancel. The covariance of the estimate is the inverse of H transposed times R inverse times H.
+[acc.4 | normal | M&C §12.3.4, p. 456]
+The measured values don't appear in this formula. It contains only the geometry of the test in H and the quality of the sensor in R. The accuracy can therefore be calculated before a single measurement exists. This makes it a tool for planning. The number of temperatures, their range and the noise are varied until the requirement is fulfilled.
+[acc.5 | normal | -]
+We use the covariance to predict the bias at other temperatures. The prediction is a linear function of the two unknowns, so the rule for transformations applies. The plot shows a band of three standard deviations around the line. At sixty degrees the standard deviation is zero point zero three one, at eighty degrees, outside of the tested range, zero point zero four two.
+[acc.6 | normal | M&C §12.3.3, p. 453, Eq. (12.86); §12.3.4, p. 456, Eq. (12.100)]
+The inverse of the covariance is called the information matrix. For independent measurements the information of the groups is simply added. A new test therefore adds its own term to the existing matrix, and the old data aren't needed again. The recursive estimator in the next lecture is based on this property.
+[acc.7 | normal | M&C §12.3.4, pp. 455–456, Eqs. (12.98)–(12.102)]
+There is a lower limit for the covariance of every unbiased estimator, the Cramer Rao bound. For normally distributed noise, weighted least squares reaches this limit. No other unbiased method can extract more from the same data. If the accuracy isn't sufficient, a different algorithm doesn't help. Better sensors, more measurements or a better geometry are necessary.
+[acc.8 | normal | -]
+The formula is only as good as its assumptions. It assumes that the model is complete, that the noise has a mean of zero and that R is correct. A bias common to all measurements, for example an error of the reference sensor, doesn't appear in it. Such contributions have to be added separately in the error budget.
+[acc.9 | key | M&C §12.3.4, p. 456, Eq. (12.102)]
+The estimate is unbiased, and its covariance is the inverse of H transposed R inverse H. It doesn't depend on the measured values, so it can be used to design the test.
+
+## num | 6 · Numerical solution
+[num.1 | normal | Ipsen 2025, §1, p. 1]
+The formulas are correct, but the inverse shouldn't be calculated in the software. The sensitivity of the solution to rounding errors is described by the condition number of H. It is the ratio of the largest to the smallest singular value. The normal equations contain H transposed H, and its condition number is the square of that of H.
+[num.2 | normal | Ipsen 2025, §1, p. 1]
+In double precision, about sixteen decimal digits are available. The square consumes them twice as fast. If the condition number of H reaches ten to the seven, the normal equations are numerically singular. The recommended methods are the orthogonal decomposition, called Q R, and the singular value decomposition. Both work with H itself and don't form the product.
+[num.3 | normal | -]
+An example shows that this isn't an academic case. A rate changes slowly, and we fit a line to eleven samples at intervals of one second. The time tags are seconds since the year two thousand, about eight hundred and fifty million. The determinant of the normal equations is one thousand two hundred and ten. In double precision the computer obtains exactly zero.
+[num.4 | normal | -]
+The reason is the subtraction of two almost equal numbers with twenty digits. The program stops with a division by zero, or with slightly different data it returns a wrong slope without a message. For samples every two seconds, the slope even has the wrong sign. The decomposition with orthogonal columns gives the correct slope with more than twelve digits from the same data.
+[num.5 | normal | Ipsen 2025, §1, p. 1]
+The decomposition writes H as the product of a matrix with orthonormal columns and an upper triangular matrix. The length of a vector doesn't change when it is multiplied by orthonormal columns, so the condition number of the triangular matrix is that of H and not its square. The final system is solved by back substitution. The complete derivation is part of the lesson.
+[num.6 | normal | NFBP §7.1, p. 64]
+Independent of the method, the problem should be scaled. If the time is counted from the first sample, the condition number of the example decreases by many orders of magnitude, and even the normal equations work. Unknowns with very different units, such as metres and radians per second, are scaled to similar magnitudes. The results are converted back at the end.
+[num.7 | normal | -]
+For a review of the software, three questions are sufficient. Does the code form H transposed H or an explicit inverse? Is the condition number calculated and compared with a limit? And is there a test with a badly conditioned problem and a known solution? A test with exact data must return the exact parameters up to rounding errors.
+[num.8 | key | Ipsen 2025, §1, p. 1; NFBP §7.1, p. 64]
+The normal equations square the condition number. Shift and scale the data first, then use an orthogonal decomposition. Monitor the condition number, and test the software with a badly conditioned problem.
+
+## res | 7 · Residuals and model validation
+[res.1 | normal | Vallado §10.2.1, p. 750]
+The calculation always returns a result, also for a wrong model. A curve can fit the data well and still have no value for a prediction. The validation is therefore a separate step. It uses the residuals, each divided by the standard deviation of its measurement. For a correct model, they are of the order of one and show no pattern.
+[res.2 | normal | -]
+The plot shows the residuals of the gyro example. They are between minus one and plus one point three, and they show no clear pattern. The sum of their squares is four point nine. Its expected value is the number of measurements minus the number of unknowns, here seven. The assumed noise and the linear model are consistent with these data.
+[res.3 | normal | -]
+Now we take a second gyro, whose bias also has a quadratic term. The straight line gives almost the same coefficients. But the residuals form an arc, positive at both ends and negative in the middle. The sum of the squares is forty-three instead of seven. The pattern indicates a missing term, and the size of the sum confirms that noise can't explain it.
+[res.4 | normal | -]
+With a third unknown for the quadratic term, the sum decreases to four point two and the pattern disappears. The consequence appears outside of the measured range. At eighty degrees the straight line predicts two point four degrees per hour, and the quadratic model almost three. The calculated standard deviation of the line was only zero point zero four. It can't show an error of the model.
+[res.5 | normal | Vallado §10.2, p. 734; §10.2.1, p. 750]
+More unknowns always reduce the sum. A polynomial of the eighth degree passes through all nine points, and its residuals are zero. Between the points and beyond them it is useless, because it describes the noise. A new term needs a physical reason, and it should be confirmed with measurements that weren't used in the fit.
+[res.6 | normal | Vallado §10.2.1, pp. 748–750]
+Single wrong measurements, called outliers, have a large influence because the residuals are squared. They can be rejected if the residual exceeds a limit of several standard deviations. With few data this is dangerous, and it must not be repeated until everything fits. Every rejected value is documented, and the cause is examined.
+[res.7 | key | Vallado §10.2.1, pp. 748–750]
+Validate every fit with the normalised residuals. A pattern indicates a missing term, and the weighted sum of squares should be near the number of measurements minus the number of unknowns. The covariance doesn't contain errors of the model.
+
+## nonl | 8 · Nonlinear least squares
+[nonl.1 | normal | M&C §12.3.5, p. 456, Eqs. (12.103)–(12.104)]
+Many measurements in space flight are nonlinear functions of the unknowns, for example a distance or a direction. The model is then y equals h of x plus v. The cost function has the same form, but in general there is no closed solution for its minimum. The linear method is used repeatedly instead.
+[nonl.2 | normal | M&C §12.3.5, p. 457, Eqs. (12.105)–(12.111)]
+We need a first estimate. The function h is replaced by its Taylor series of the first order at this point. The matrix H now contains the partial derivatives. The difference between the measurement and the predicted measurement takes the place of y. The linear solution gives a correction of the first estimate. This is repeated with the corrected value until the change is small.
+[nonl.3 | normal | -]
+The example is a position in a plane from the distances to three ground stations. A distance has a simple derivative, the unit vector from the station to the object. The first estimate is five kilometres away from the solution. The corrections are four point one kilometres, one point one kilometres, thirty-four metres and thirty-five centimetres.
+[nonl.4 | normal | M&C §12.3.5, p. 459]
+The covariance is calculated with the same formula as before, with the matrix H at the last estimate. Its result is an approximation, because the true position isn't known and the function is only locally linear. The approximation is good if the uncertainty is small compared with the distance over which the derivatives change.
+[nonl.5 | normal | M&C §12.3.5, p. 459; Example 12.4, p. 461]
+Convergence isn't guaranteed. We place the three stations almost on one line. A first estimate on the correct side leads to the correct position. A first estimate on the other side converges to a mirrored position, almost seven kilometres away. The iteration ends regularly, and the corrections become as small as in the correct case.
+[nonl.6 | normal | -]
+The residuals reveal the wrong solution. In the correct case they are a few metres, in the mirrored case several hundred metres. So the sum of the weighted squares must be checked after every iteration. A second protection is the start from several first estimates. A better geometry, with stations that aren't on one line, removes the ambiguity.
+[nonl.7 | normal | M&C §12.3.5, pp. 461–462, Eq. (12.114)]
+If the first estimate is poor, the full correction can make the cost larger. The Levenberg Marquardt method adds a term to the normal equations that shortens the step and turns it towards the steepest descent. It is more robust, but it also finds only the next minimum. Numerical libraries offer it as a standard function.
+[nonl.8 | key | M&C §12.3.5, pp. 456–459]
+Nonlinear least squares linearises at the current estimate, solves for a correction and repeats. It needs a good first estimate, and the residuals must be checked after the convergence.
+
+## recap | Summary
+[recap.1 | normal | M&C §12.3.2, p. 452, Eq. (12.81); §12.3.4, p. 456, Eq. (12.102)]
+A linear measurement model has a known matrix H and noise with the covariance R. The weighted least squares estimate is unbiased. Its covariance depends only on H and R, and it can be calculated before the test. For normally distributed noise, no other unbiased estimator is better.
+[recap.2 | normal | Vallado §10.2.1, p. 746, Eq. (10-8); Ipsen 2025, §1, p. 1]
+A covariance is transformed with A P A transposed. The software shifts and scales the data and uses an orthogonal decomposition. The normalised residuals validate the model, because the covariance doesn't contain an error of the model.
+[recap.3 | normal | -]
+In the lesson you implement the sample statistics, the transformation, the generation of correlated samples and the least squares solver, first with the normal equations and then with the orthogonal decomposition. On paper you derive the variance of a linear combination and the best combination of two measurements.
+[recap.4 | normal | -]
+The next lecture extends the method to measurements that arrive one after the other. The new measurement updates the previous estimate without the old data. Together with a model for the change of the state with time, this leads to the Kalman filter.

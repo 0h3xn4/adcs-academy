@@ -1,108 +1,85 @@
-# m04.L2 Secular J2 effects and Sun-synchronous orbits: claims table (v7)
+# m04.L2 Secular J2 effects and Sun-synchronous orbits: claims table (v8)
 
-Lecture: `L2_secular_j2.py`, script: `L2_secular_j2.script.md` (117 passages, 67 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L2_secular_j2.py`, script: `L2_secular_j2.script.md` (80 passages, 56 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
-**Vallado** = Vallado, *Fundamentals of Astrodynamics and Applications*.
-Pages are printed page numbers. 
+**Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and Applications*, 4th ed., Microcosm Press 2013.
+Pages are printed page numbers.
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.2 | Sun-synchronous orbits: the same lighting for pictures taken over a long time. | Vallado §11.4.1, p. 862 |
-| open.5 | The secular motion of the node, caused by J2, is matched to the mean motion of the Sun. | Vallado §11.4.1, p. 863 |
-| kiss.2 | A position and a velocity give six osculating elements at this time. | Vallado §9.2, p. 616 |
-| kiss.3 | The osculating ellipse: the path of two bodies that the satellite would follow, if the perturbations were removed at this moment. | Vallado §9.2, p. 616 |
-| kiss.4 | "Osculate" comes from the Latin word for "to kiss". | Vallado §9.2, p. 616 |
-| kiss.8 | A secular change grows without limit with time. | Vallado §9.2, p. 615 |
-| kiss.9 | Repeats kiss.3 and kiss.8. | Vallado §9.2, p. 616 |
-| kinds.2 | Short periodic effects repeat within about one revolution. The curve in the picture is a sketch. | Vallado §9.2, pp. 614–615, Fig. 9-1 |
-| kinds.3 | Long periodic effects have cycles much longer than a revolution, often a few weeks or months. | Vallado §9.2, p. 615 |
-| kinds.4 | Secular effects change an element linearly, or with a power of the time. | Vallado §9.2, pp. 614–615 |
-| kinds.6 | Mean elements are averaged over some time, so they are smooth. | Vallado §9.2, p. 616 |
-| kinds.7 | There are several kinds of mean elements. They are only useful together with the theory that made them. | Vallado §9.2, p. 616; §9.9, p. 708 |
-| kinds.8 | Mean elements must not be used in a numerical propagation without a conversion. The size of the error (several km) is our own number: half of 12 km, see below. | Vallado §9.9, p. 708 |
-| kinds.9 | The definition of a secular change. | Vallado §9.2, p. 615 |
-| kinds.10 | The definitions of secular and short periodic. | Vallado §9.2, p. 615 |
-| kinds.11 | Repeats kinds.2, kinds.3, kinds.4 and kinds.6. | Vallado §9.2, pp. 614–616 |
-| node.2 | The force towards the equator bends the path. | Vallado §9.6.1, pp. 658–659, Fig. 9-3 |
-| node.3 | The satellite reaches the equator before the crossing point of the undisturbed orbit. | Vallado §9.6.1, pp. 658–659, Fig. 9-3 |
-| node.4 | The node moves to the west for a prograde orbit (regression of the node). | Vallado §9.6.1, p. 659 |
-| node.6 | The extra pull of the equatorial bulge gives a torque on the orbit. | Vallado §9.6.1, p. 659 |
-| node.7 | The book compares it with a gyroscope or a spinning top: the angular momentum moves at a right angle to the pull. | Vallado §9.6.1, p. 659 |
-| node.9 | For a retrograde orbit the node moves to the east. | Vallado §9.6.1, p. 659 |
-| node.10 | At 90° the secular rate of the node is zero. | Vallado §9.6.1, p. 656 and p. 660 |
-| node.11 | Repeats node.4, node.9 and node.10. | Vallado §9.6.1, pp. 658–660 |
-| speed.2 | The potential of J2 is averaged over the mean anomaly. | Vallado §9.6.1, pp. 647–649 |
-| speed.3 | The averaged potential. The screen has the form μ J2 R²/(4 a³ (1−e²)^(3/2)) · (2 − 3 sin² i). With n² a³ = μ it is the same as Eq. (9-36). It contains only a, e and i. | Vallado §9.6.1, p. 649, Eq. (9-36) |
-| speed.4 | The equation of Lagrange for the semimajor axis. "Time along the orbit" in the narration stands for the mean anomaly. | Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, p. 656 |
-| speed.5 | J2 gives no secular change in a, e and i. | Vallado §9.6.1, p. 656 |
-| speed.6 | The equation of Lagrange for the node. The result (derivation D3) isn't shown. | Vallado §9.6.1, p. 649 |
-| speed.7 | The daily motion of the node against the inclination. | Vallado §9.6.1, p. 660, Fig. 9-4 |
-| speed.9 | The largest rate is near 0° and 180°, and the zero is at 90°. | Vallado §9.6.1, p. 660, Fig. 9-4 |
-| speed.11 | The curves for higher orbits are flatter. | Vallado §9.6.1, p. 660, Fig. 9-4 |
-| speed.12 | Repeats speed.5 and speed.6. | Vallado §9.6.1, p. 649 and p. 656 |
-| sun.4 | The local time of the ascending node names the orbit. | Vallado §11.4.1, p. 864, Fig. 11-11 |
-| sun.7 | 360° in 365.242 189 7 days: 0.985 647 36° per day. | Vallado §11.4.1, p. 863 |
-| sun.8 | The angle between the line of nodes and the Sun stays constant. | Vallado §11.4.1, pp. 862–863 |
-| sun.9 | Similar lighting on the ground, and orbits near 6:00 for the power of the solar panels. | Vallado §11.4.1, p. 862; p. 864 |
-| sun.10 | Repeats sun.7 and sun.8. | Vallado §11.4.1, pp. 862–863 |
-| design.2 | The rate must be positive (to the east), so the inclination is above 90°. | Vallado §11.4.1, p. 863; §9.6.1, p. 660, Fig. 9-4 |
-| design.7 | Example 11-2: RADARSAT, launched by Canada in 1995, a circle at 800 km, i = 98.6°. | Vallado §11.4.1, pp. 864–865, Example 11-2 |
-| design.8 | In practice, the size and the shape come from other needs of the mission, and the equation is solved for the inclination. | Vallado §11.4.1, p. 863 |
-| design.9 | The local time follows from the initial value of the node, so from the time of the launch. | Vallado §11.4.1, p. 864 |
-| design.11 | Always retrograde. The numbers are computed (below). | Vallado §11.4.1, p. 863; §9.6.1, Fig. 9-4 |
-| hold.2 | The sensitivity of the rate of the node to an error in the inclination. The value for 0.1° is computed (below). | Vallado §11.4.1, pp. 865–866, Eq. (11-17) |
-| hold.3 | The Sun causes a secular change of the inclination, because the geometry to the Sun is constant. | Vallado §11.4.1, p. 866 |
-| hold.6 | A correction of the node alone doesn't remove the cause. | Vallado §11.4.1, p. 866 |
-| hold.7 | The inclination is changed past its nominal value, and the node drifts back. | Vallado §11.4.1, pp. 866–867 |
-| hold.8 | The profile of the drift between two burns: a parabola inside the allowed band. The picture is a sketch. | Vallado §11.4.1, pp. 867–868, Fig. 11-13 |
-| hold.9 | Repeats hold.2 and hold.7. | Vallado §11.4.1, pp. 865–867 |
-| perigee.1 | J2 also gives secular changes of the argument of perigee and of the mean anomaly. | Vallado §9.6.1, p. 647 |
-| perigee.2 | The rate of the perigee. The screen has the form 5 cos² i − 1, the book has 4 − 5 sin² i. They are equal. | Vallado §9.6.1, pp. 651–652, Eq. (9-39) |
-| perigee.5 | The critical inclination: 63.4° and 116.6°. | Vallado §9.6.1, p. 660 |
-| perigee.7 | The Molniya orbits and their use. | Vallado §9.9.2, pp. 714–715 |
-| perigee.9 | Molniya orbits have an inclination close to the critical value. | Vallado §9.9.2, pp. 714–715; §9.6.1, p. 660 |
-| perigee.10 | The mean anomaly has a secular rate from J2, too. | Vallado §9.6.1, pp. 651–652 |
-| perigee.11 | Repeats perigee.1 and perigee.5. | Vallado §9.6.1, p. 647 and p. 660 |
-| frozen.4 | J3 describes the "pear shape": it is not symmetric about the equator. | Vallado §8.6.1, p. 548, Fig. 8-4; §11.4.4, p. 886 |
-| frozen.5 | For nearly circular orbits, the term with J3 has e in the denominator, so it can balance the term with J2. | Vallado §11.4.4, p. 886 |
-| frozen.6 | ω = 90° and e of about 0.001. The example of the book (Landsat 6) has 0.001 05. | Vallado §11.4.4, pp. 886–887 |
-| frozen.7 | Started beside the frozen point, e cos ω and e sin ω move on a closed circle around it. | Vallado §11.4.4, pp. 886–887 |
-| frozen.8 | The frozen values are mean elements. The short periodic part must be added before a numerical integration. | Vallado §11.4.4, p. 886 |
-| frozen.9 | Repeats frozen.5 and frozen.6. | Vallado §11.4.4, pp. 886–887 |
-| measure.6 | A secular change is a straight line in time. | Vallado §9.2, p. 614; §9.6.1, p. 660 |
-| recap.1 | Repeats kiss.3 and kinds.6. | Vallado §9.2, pp. 614–616 |
-| recap.2 | Repeats node.4, node.9 and speed.5. | Vallado §9.6.1, pp. 656–660 |
-| recap.3 | Repeats sun.7 and sun.8. | Vallado §11.4.1, pp. 862–863 |
-| recap.4 | Repeats perigee.5 and frozen.5. | Vallado §9.6.1, p. 660; §11.4.4, p. 886 |
+| open.1 | J2 changes the node, the argument of perigee and the mean anomaly secularly. | Vallado §9.6.1, p. 647 |
+| osc.1 | Definition of the osculating elements. | Vallado §9.2, p. 616 |
+| osc.3 | Short-periodic, long-periodic and secular changes. The curves are a sketch. | Vallado §9.2, pp. 614–615, Fig. 9-1 |
+| osc.4 | Series of an element. The slide shows ω, ν and typical terms instead of the letters of the book. | Vallado §9.2, p. 616, Eq. (9-1) |
+| osc.5 | Definition and use of mean elements. | Vallado §9.2, p. 616 |
+| osc.6 | Many kinds of mean elements; consistency of theory and elements. | Vallado §9.2, p. 616; §9.9, p. 708 |
+| osc.7 | A mean a replaced by an osculating a gives a drift along the track (formula 3n/(2a) Δa Δt). The numbers are computed. | Vallado §9.9, p. 708 |
+| osc.8 | Numerical methods use osculating values, analytical theories their own mean elements. | Vallado §9.9, p. 708 |
+| osc.9 | Summary of the section. | Vallado §9.2, pp. 614–616 |
+| avg.1 | Disturbing function R = U minus the two-body part. | Vallado §9.6.1, p. 647 |
+| avg.2 | sin(latitude) = sin i sin(ω + ν). | Vallado §9.6.1, p. 648 |
+| avg.3 | Average over the mean anomaly. | Vallado §9.6.1, pp. 648–649 |
+| avg.4 | Averaged disturbing function; the form (2 − 3 sin² i)/4 is equal to the form of the book with n²a³ = μ. | Vallado §9.6.1, p. 649, Eq. (9-36) |
+| avg.5 | Lagrange planetary equations. | Vallado §9.3.1, p. 626, Eq. (9-12) |
+| avg.6 | No secular change of a, e, i. | Vallado §9.6.1, p. 656 |
+| avg.7 | Secular change of node, perigee and mean anomaly. | Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, p. 647 |
+| avg.8 | First-order theory: mean or osculating values give a difference of the order J2². Singular for e = 0 and i = 0. | Vallado §9.6.1, pp. 649–650; §9.3.1, p. 626 |
+| avg.9 | Summary of the section. | Vallado §9.6.1, pp. 649 and 656 |
+| node.1 | Force component toward the equator, torque about the line of nodes. | Vallado §9.6.1, pp. 658–659, Fig. 9-3 |
+| node.2 | Gyroscopic reaction of the orbit. | Vallado §9.6.1, p. 659 |
+| node.3 | Regression for direct orbits, zero at 90°. | Vallado §9.6.1, pp. 659–660 |
+| node.4 | Lagrange equation of the node. The result is NOT shown (derivation D3). | Vallado §9.6.1, p. 649 |
+| node.5 | Shape of the curves. Own altitudes, computed numerically. | Vallado §9.6.1, p. 660, Fig. 9-4 |
+| node.9 | Summary of the section. | Vallado §9.6.1, pp. 658–660 |
+| sun.1 | Purpose: constant orientation to the Sun, power, viewing conditions. | Vallado §11.4.1, p. 862 |
+| sun.2 | 360° in 365.242 189 7 days = 0.985 647° per day; line of nodes and Sun keep a constant angle. | Vallado §11.4.1, p. 863 |
+| sun.3 | Local time of the ascending node as the name of the orbit. | Vallado §11.4.1, p. 864, Fig. 11-11 |
+| sun.4 | Mean time of the node; equation of time up to +16 minutes. | Vallado §3.5, p. 178; §11.4.1, p. 864 |
+| sun.5 | 0600 and 1800 orbits: panels perpendicular to the Sun. | Vallado §11.4.1, p. 864 |
+| sun.8 | Summary of the section. | Vallado §11.4.1, p. 863 |
+| dsg.1 | The condition is usually solved for the inclination; the initial node sets the angle to the Sun. | Vallado §11.4.1, pp. 863–864 |
+| dsg.2 | Retrograde orbits. The values are computed. The formula is NOT shown (derivation D4). | Vallado §11.4.1, p. 863; §9.6.1, p. 660 |
+| dsg.4 | Sensitivity of the node rate to the inclination; larger than to a and e. The numbers are computed. | Vallado §11.4.1, pp. 865–866, Eq. (11-17) |
+| dsg.5 | The Sun changes the inclination because of the constant geometry. | Vallado §11.4.1, p. 866 |
+| dsg.6 | Linear change of the rate, quadratic change of the node. The numbers are computed. | Vallado §11.4.1, pp. 867–868, Eq. (11-21) |
+| dsg.7 | Correction of the inclination beyond the nominal value, drift through the window. Own window and own numbers. | Vallado §11.4.1, pp. 866–868, Fig. 11-13 |
+| dsg.8 | Velocity change perpendicular to the plane, best at the equator. | Vallado §11.4.1, pp. 866–867, Eq. (11-18) |
+| dsg.9 | Summary of the section. | Vallado §11.4.1, pp. 863 and 865–867 |
+| per.1 | Lagrange equation of the argument of perigee. | Vallado §9.6.1, p. 650 |
+| per.2 | Rate of the argument of perigee; 5 cos² i − 1 = 4 − 5 sin² i. | Vallado §9.6.1, p. 651, Eq. (9-39) |
+| per.3 | Zero at 63.4° and 116.6°. The curve is computed. | Vallado §9.6.1, p. 660 |
+| per.4 | Critical inclination. | Vallado §9.6.1, p. 660 |
+| per.5 | Molniya orbits: apogee over northern latitudes for long periods. | Vallado §9.9.2, pp. 714–715 |
+| per.7 | Molniya inclination near the critical value; third-body forces act on these orbits. | Vallado §9.9.2, p. 714 |
+| per.8 | Rate of the mean anomaly. | Vallado §9.6.1, pp. 651–652, Eq. (9-41) |
+| per.10 | Summary of the section. | Vallado §9.6.1, pp. 651–652 and 660 |
+| frz.1 | Most missions don't fly at the critical inclination. | Vallado §11.4.4, p. 886 |
+| frz.2 | J3 and the asymmetry north to south; 1/e in the rate of the perigee. | Vallado §8.6.1, p. 548, Fig. 8-4; §11.4.4, p. 886 |
+| frz.3 | Closed circles of (e cos ω, e sin ω) about the frozen values. | Vallado §11.4.4, p. 886 |
+| frz.4 | ω = 90° and the eccentricity from J2 and J3. The formula is NOT shown (drill); the value is computed numerically. | Vallado §11.4.4, pp. 886–887 |
+| frz.5 | Oscillation about the frozen values; its size depends on the displacement. | Vallado §11.4.4, pp. 886–887 |
+| frz.6 | Passive control of the altitude. | Vallado §11.4.4, p. 886 |
+| frz.7 | Mean elements plus short-periodic part; Landsat 6: 0.00105 with J2 and J3, 0.00115 with harmonics up to 21 (10 %). | Vallado §11.4.4, pp. 886–887 |
+| frz.8 | Summary of the section. | Vallado §11.4.4, p. 886 |
+| recap.1 | Repeats osc.5, avg.6 and avg.7. | Vallado §9.2, p. 616; §9.6.1, pp. 649 and 656 |
+| recap.2 | Repeats sun.2, per.4 and frz.8. | Vallado §11.4.1, p. 863; §9.6.1, p. 660 |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| kiss.5, kiss.7 | the size swings between 6766.2 and 6778.2 km: 12 km (circle at 400 km, 51.6°, start at the ascending node) | integration with J2 |
-| kiss.6 | inclination 51.56° to 51.60°, node −0.97° after three turns | the same |
-| kiss.8 | 30 days · 5.0° = 150° | arithmetic |
-| node.5 | −0.32° per turn, 36 km on the equator | rate and period |
-| speed.7–speed.11 | rate of the node at 400 km: −8.05° per day near 0°, −5.00° at 51.6° (72 days for a full turn). At 1200 km: −5.45° near 0° | slope of the averaged potential, taken numerically |
-| sun.6 | three months: 90° | geometry |
-| design.3, design.6, design.7 | inclination for the Sun: 96.7° (300 km), 97.0° (400 km), 98.6° (800 km), 100.4° (1200 km) | the rate solved numerically |
-| design.10 | with the wrong sign: 180° − 98.6° = 81.4° | arithmetic |
-| hold.2 | 0.1° too much at 800 km: 4.15° in one year | rate of the node |
-| perigee.3 | +16.1° per day at 0°, −4.0° at 90° (400 km) | formula of perigee.2 |
-| perigee.5 | cos² i = 1/5: 63.43° and 116.57° | arithmetic |
-| perigee.8 | Molniya orbit (1794 km × 38 567 km) at 50°: 0.133° per day, 97° in two years | formula of perigee.2 |
-| frozen.2 | e = 0.001 at 800 km changes the height by ±7 km | a · e |
-| frozen.4 | J2/abs(J3) = 427 | table of constants |
-| measure.9 | the fit over ten turns gives −5.03° per day, the formula −5.00° per day | integration and rate |
+- Reference orbit: 550 km, e = 0.001, i = 97.6°, Ω = 30°, ω = 40°, period 95.65 min.
+- Node rate in ° per day: 53° −4.49 (550 km), −3.28 (1200 km); 97.6° +0.987 and +0.721. 350 km against 550 km at 53°: 0.485, 60° in 124 days.
+- Hohmann transfer 350 to 550 km 112 m/s; rotation of the node by 60° at 53°: 47.1° between the planes, 6058 m/s.
+- Osculating minus mean semi-major axis at the start 1.62 km: 230 km after one day.
+- Eclipse at 550 km (cylinder): node 10:30 34.1 to 35.1 min; node 6:00 up to 21.7 min on 99 days.
+- Sun-synchronous inclination: 96.7° (300 km), 97.6° (550 km), 100.4° (1200 km). +0.1°: 4.7° per year; −10 km: 1.8° per year.
+- Solar effect on the inclination, node 22:30: −0.032° per year, 4.2 m/s per year; node 0.75°, 3.0°, 6.7° after 1, 2, 3 years; window ±1.5°: 4.0 years.
+- Perigee: 14.9° per day at 0°, −3.7° at 90°, −3.40° at 97.6° (one turn in 106 days); mean anomaly −3.53°; together 839 km per day, nodal period +7.4 s.
+- 26 560 km, e = 0.72: 34.3° per year at 55°, 0.13° at 63.4°; latitude of the apogee 42.6° and 17.4°.
+- Frozen eccentricity 0.00107 (J2 and J3, numerical average).
+- Fit of the node over 15 revolutions 0.98674, formula 0.98656 ° per day. The reason of the difference is NOT given (question 3 of the lesson).
 
-## Pictures
-
-The orbits, the ring for the belt and the shifted crossing points in node.2 to node.9 aren't to scale (node.3 says so on the screen). The shadows in the pictures of the town are longer in January than in July, but they fall to the same side. The curves in the chapter "Wobble and drift", in speed.2 and in hold.8 are sketches. The curves of the size, the inclination and the node in "kiss" and "measure" come from the integration.
-
-## Not shown on purpose
-
-The closed form of the rate of the node (derivation D3), the condition for the Sun-synchronous inclination (D4), the ratio of the two rates (D5), the drift of the local time in minutes (drill), a formula for the frozen eccentricity, and the reason for the difference between 5.03 and 5.00 (question 3 of "Check yourself").
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L2_secular_j2.verification.md`.
