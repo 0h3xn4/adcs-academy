@@ -319,7 +319,7 @@ class Lecture(ProLecture):
         tab.move_to([-6.0, 2.1, 0], aligned_edge=UP + LEFT)
         e = MathTex(r"\operatorname{atan2}(\cos\theta\,\sin\psi,\ \cos\theta\,\cos\psi) = \psi,\qquad \cos\theta > 0", font_size=EQ, color=AMBER).move_to([0, -1.9, 0])
         self.show([tab.head, tab.r[0]])
-        t.at("Yaw and roll", tab.r[1], tab.r[2])
+        t.at("The yaw angle and", tab.r[1], tab.r[2])
         t.at("the common factor cancels", e)
         t.at("part of the exercise", label("Which elements: exercise D2", DIM, 25).move_to([0, -2.8, 0]))
 
@@ -628,7 +628,7 @@ class Lecture(ProLecture):
         self.show([tab.head])
         t.at("the angles of the gimbals", tab.r[0])
         t.at("no motor can follow", tab.r[1])
-        t.at("The Apollo guidance", c)
+        t.at("The guidance system of", c)
         t.at("were avoided", tab.r[2])
 
     def p_lock_9(self, t):
