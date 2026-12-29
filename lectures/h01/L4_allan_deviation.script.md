@@ -125,7 +125,7 @@ Two test signals are required. The first one is white noise with a known standar
 The acceptance criteria are quantitative. The fitted slope must agree with the theory within zero point zero five, and the recovered parameters within five percent.
 
 [val.4 | normal | -]
-A correct slope with a wrong parameter indicates an error in the scaling. Examples are a forgotten factor of one half, a confusion of variance and standard deviation, or a wrong relation between the density and the standard deviation of one sample. Such an error only shifts the curve. The slope alone isn't sufficient as a criterion.
+A correct slope with a wrong parameter indicates an error in the scaling. Examples are a forgotten factor of one half, or a wrong relation between the density and the standard deviation of one sample. Such an error only shifts the curve. A forgotten square root, in contrast, doubles the slope. The slope alone isn't sufficient as a criterion.
 
 [val.5 | normal | labs, Module 4, "Rules"]
 Established libraries for this calculation exist. The lab allows them as an independent cross-check, but not as a replacement. Two independent implementations that agree on the same data are strong evidence.

@@ -301,8 +301,8 @@ class Lecture(HardwareProLecture):
     def p_val_4(self, t):
         p = self.allan((.6, CX1, CY0, 2.6), (0, 3), (-4, -2), (0, 1, 2, 3))
         x = np.geomspace(1, 780, 20)
-        g = self.ledger((CX0, -.2, CY0, -.35), head("Scaling errors: only a shift", ERR, 25), bullet("Forgotten factor 1/2", size=24), bullet("Variance instead of standard deviation", size=24), bullet("Density and σ of one sample", size=24), gap=.26)
-        self.lines(t, [("A correct slope", p, p.line(x, arw(x), OKAY), p.tag("correct", 30, 7e-4, OKAY, UP + RIGHT)), ("an error in the scaling", g[0], p.line(x[x < 390], arw(x[x < 390]) / np.sqrt(2), ERR, dash=True), p.tag("scaling error", 1.6, 1.6e-4, ERR, RIGHT)), ("a forgotten factor", g[1]), ("a confusion of", g[2]), ("a wrong relation", g[3])])
+        g = self.ledger((CX0, -.2, CY0, -.35), head("Scaling errors: only a shift", ERR, 25), bullet("Forgotten factor 1/2", size=24), bullet("Density and σ of one sample", size=24), bullet("No square root: slope −1, no shift", AMBER, 24, mark=AMBER), gap=.26)
+        self.lines(t, [("A correct slope", p, p.line(x, arw(x), OKAY), p.tag("correct", 30, 7e-4, OKAY, UP + RIGHT)), ("an error in the scaling", g[0], p.line(x[x < 390], arw(x[x < 390]) / np.sqrt(2), ERR, dash=True), p.tag("scaling error", 1.6, 1.6e-4, ERR, RIGHT)), ("a forgotten factor", g[1]), ("a wrong relation", g[2]), ("A forgotten square root", g[3])])
 
     def p_val_5(self, t):
         a, b, c = node("Own function", 3.4, 1.05, CYAN, at=(-4.6, 2.0)), node("Library", 3.4, 1.05, at=(-4.6, .4)), node("Agreement", 3.2, 1.05, OKAY, "strong evidence", at=(2.0, 1.2))
@@ -346,7 +346,7 @@ class Lecture(HardwareProLecture):
         y = np.exp(-x / 6)
         p = Plot((.6, CX1, CY0, 2.6), (0, 45), (0, .055), "Time after power on, min", "Bias relative to the warm state, °/s", [0, 15, 30, 45], [0, .01, .02, .03, .04, .05])
         self.show([])
-        self.lines(t, [("The size of", p), ("warms up by ten", g[0], p.line(x, .05 * y, ERR), self.simulated((CX1 - .1, .9), "assumed time constant 6 min")), ("The minimum of", g[1]), ("Without the warm-up", g[2], p.line([15, 15], [0, .05], OKAY, dash=True))])
+        self.lines(t, [("The size of", p), ("warms up by ten", g[0], p.line(x, .05 * y, ERR), self.simulated((CX1 - .1, .9), "assumed time constant 6 min")), ("The minimum of", g[1]), ("Without the warm-up", g[2], p.line([15, 15], [0, .036], OKAY, dash=True))])
 
     def p_setup_5(self, t):
         self.show([self.tab.head, *self.tab.r[:4]])
@@ -384,7 +384,7 @@ class Lecture(HardwareProLecture):
 
     # -- 6 artefacts ----------------------------------------------------------------------------------------------------------------
     def p_art_1(self, t):
-        g = self.ledger((CX0, CX1, CY0, .4), callout("Compact statistic: different causes can give the same curve", AMBER), head("Two cases from Greenhall (1987)"), bullet("Single spike in the angular rate"), bullet("Linear drift of the angular rate"), gap=.45)
+        g = self.ledger((CX0, CX1, CY0, 2.0), callout("Compact statistic: different causes can give the same curve", AMBER), head("Two cases from Greenhall (1987)"), bullet("Single spike in the angular rate"), bullet("Linear drift of the angular rate"), gap=.45)
         self.show([])
         self.lines(t, [("compact statistic", g[0]), ("lists several cases", g[1]), ("Two of them are", g[2], g[3])])
 
