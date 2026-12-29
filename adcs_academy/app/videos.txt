@@ -1048,50 +1048,49 @@ m04.L2 1695.833 33012774 fbbfcb4c4ba7fbcdc63a7ece37014860c1a37509 c0d9c3ccb2cd4b
   source 1623.633 Vallado §9.6.1, pp. 656–660
   source 1649.433 Vallado §9.6.1, p. 660; §11.4.4, p. 886
 
-m04.L3 1594.767 31428748 5a253a24b1e5928e244f907d45ca5b9b0763bf73 2b92b094ceac002c4c4777ac7ecc528c1e0042c1
-  chapter 0.0 The falling station
-  chapter 107.033 1 · Wind in space
-  chapter 298.233 2 · The air turns too
-  chapter 434.733 3 · How thin is the air?
-  chapter 636.7 4 · The air breathes
-  chapter 763.467 5 · Where the energy goes
-  chapter 879.633 6 · Braked, and yet faster
-  chapter 1060.633 7 · The long ellipse gets round
-  chapter 1157.0 8 · How long does it stay up?
-  chapter 1353.867 9 · An honest answer
-  chapter 1514.167 The whole story in two minutes
-  source 0.0 Vallado §10.10.2, p. 833
-  source 14.4 Vallado §9.6.2, p. 678
-  source 107.033 Vallado §9.6.2, p. 675
-  source 118.833 Vallado §8.6.2, p. 551
-  source 153.633 Vallado §8.6.2, p. 551, Eq. (8-28)
-  source 163.033 Vallado §8.6.2, pp. 551–552, Eq. (8-28)
-  source 218.533 Vallado §8.6.2, p. 552
-  source 232.833 Vallado §8.6.2, pp. 551–552
-  source 423.433 Vallado §8.6.2, p. 552; §9.6.2, p. 675
-  source 463.133 Vallado §8.6.2, p. 565, Eq. (8-33)
-  source 490.533 Vallado §8.6.2, pp. 565–566, Eq. (8-33)
-  source 530.733 Vallado §8.6.2, p. 567, Table 8-4
-  source 546.833 Vallado §8.6.2, pp. 566–567, Table 8-4
-  source 610.533 Vallado §8.6.2, pp. 565–567, Table 8-4
-  source 648.2 Vallado §8.6.2, p. 553
-  source 662.6 Vallado §8.6.2, p. 554
-  source 692.4 Vallado §8.6.2, p. 553 and p. 555
-  source 708.0 Vallado §8.6.2, pp. 553–556
-  source 722.1 Vallado §8.6.2, pp. 565–566, Fig. 8-16
-  source 750.7 Vallado §8.6.2, pp. 553–555
-  source 776.967 Vallado §9.6.2, p. 676, Eq. (9-51)
-  source 821.567 Vallado §9.6.2, p. 676
-  source 933.633 Vallado §9.6.2, pp. 676–677, Table 9-3
-  source 944.933 Vallado §9.6.2, p. 676, Eq. (9-52)
-  source 1001.433 Vallado §9.6.2, p. 677
-  source 1104.633 Vallado §9.6.2, pp. 676–677, Fig. 9-10
-  source 1147.133 Vallado §9.6.2, pp. 676–677
-  source 1398.067 Vallado §9.6.2, pp. 678–679
-  source 1410.367 Vallado §9.6.2, p. 679
-  source 1424.067 Vallado §8.6.2, p. 552; §9.6.2, p. 678
-  source 1440.567 Shukla & Sawant 2024, abstract, p. 1
-  source 1527.267 Vallado §8.6.2, pp. 553–565
+m04.L3 1413.1 31233700 c0e748f0438e29837671a8025fb663fecfe0ce70 3ac54438b010cc21ee5de856a522a91eed20e683
+  chapter 0.0 Introduction
+  chapter 123.4 1 · Drag acceleration
+  chapter 251.6 2 · Velocity relative to the atmosphere
+  chapter 363.0 3 · Density models
+  chapter 537.3 4 · Variability of the density
+  chapter 714.4 5 · Energy and decay of a circular orbit
+  chapter 890.1 6 · Eccentric orbits
+  chapter 1003.1 7 · Orbit lifetime
+  chapter 1162.7 8 · Uncertainty and mission design
+  chapter 1337.6 Summary
+  source 0.0 Vallado §8.6.2, p. 551
+  source 123.4 Vallado §8.6.2, p. 551, Eq. (8-28)
+  source 139.6 Vallado §8.6.2, pp. 551–552
+  source 157.6 Vallado §8.6.2, p. 552
+  source 237.8 Vallado §8.6.2, pp. 551–552, Eq. (8-28)
+  source 291.0 Vallado §9.6.2, p. 675
+  source 363.0 Vallado §8.6.2, pp. 553 and 565, Eq. (8-33)
+  source 381.1 Vallado §8.6.2, p. 565, Eq. (8-33)
+  source 400.0 Vallado §8.6.2, p. 567, Table 8-4
+  source 419.9 Vallado §8.6.2, pp. 566–567, Table 8-4
+  source 502.3 Vallado §8.6.2, pp. 565 and 567
+  source 537.3 Vallado §8.6.2, p. 553
+  source 557.9 Vallado §8.6.2, p. 560
+  source 580.2 NRLMSIS 2.1 (Emmert et al., 2022)
+  source 620.2 Vallado §8.6.2, p. 555
+  source 639.1 Vallado §8.6.2, p. 554; NRLMSIS 2.1 (Emmert et al., 2022)
+  source 659.6 Fang et al. (2022), Space Weather 20
+  source 682.2 Vallado §8.6.2, pp. 553 and 565
+  source 701.3 Vallado §8.6.2, pp. 553–555
+  source 714.4 Vallado §9.6.2, p. 676, Eq. (9-51)
+  source 735.5 Vallado §9.6.2, p. 676
+  source 777.2 Vallado §9.6.2, pp. 676–677, Table 9-3
+  source 795.7 Vallado §9.6.2, p. 676, Eq. (9-52)
+  source 911.0 Vallado §9.6.2, pp. 676–677, Fig. 9-10
+  source 948.8 Vallado §9.6.2, p. 678
+  source 992.8 Vallado §9.6.2, pp. 676–677
+  source 1162.7 Vallado §10.10.2, p. 833; §9.6.2, pp. 678–679
+  source 1201.5 FCC (2024), 89 FR 65217, §25.283(e)
+  source 1260.7 Shukla and Sawant (2024), arXiv:2408.13562
+  source 1302.5 Vallado §9.6.2, p. 679
+  source 1324.2 Vallado §10.10.2, p. 833
+  source 1337.6 Vallado §8.6.2, pp. 551–552 and 565
 
 m04.L4 1870.4 39009710 b36a7ff3940cf05703bbbe46e8777e8581a9acec 4616eb943cb58440334f9edbcac2f510f4abd7f8
   chapter 0.0 Two satellites meet
