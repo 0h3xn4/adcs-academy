@@ -1,70 +1,80 @@
-# m09.L3 Convex powered-descent guidance: claims table (v7)
+# m09.L3 Fuel-optimal landing with convex optimisation: claims table (v8)
 
-Lecture: `L3_convex_descent.py`, script: `L3_convex_descent.script.md` (89 passages, 30 with a source).
-v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
+Lecture: `L3_convex_descent.py`, script: `L3_convex_descent.script.md` (74 passages, 51 with a source).
+v8 (December 2026) is a new lecture for engineers and master's students (see `lectures/pipeline/LECTURE_BRIEF.md`).
 
-**Malyuta Tutorial** = D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone, B. Açıkmeşe, "Convex Optimization for Trajectory Generation", arXiv:2106.09125v1, 2021.
-**Malyuta Survey** = D. Malyuta, Y. Yu, P. Elango, B. Açıkmeşe, "Advances in Trajectory Optimization for Space Vehicle Control", arXiv:2108.02335v2, 2021.
-Pages are printed page numbers. 
+**Malyuta Tutorial** = D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone, B. Açıkmeşe, "Convex Optimization for Trajectory Generation", arXiv:2106.09125, 2021. Printed pages.
+**Malyuta Survey** = D. Malyuta, Y. Yu, P. Elango, B. Açıkmeşe, "Advances in Trajectory Optimization for Space Vehicle Control", arXiv:2108.02335v2, 2021. Printed pages.
 
-A passage without a row explains, asks or computes. Its numbers are listed below the table.
+A passage without a row explains, recommends or computes. Its numbers are listed below the table.
 
 | passage | claim (paraphrase) | source |
 |---|---|---|
-| open.1 | Figure of the Masten Xombie near the end of a 750 m divert maneuver. | Malyuta Tutorial, Fig. 18, p. 44 |
-| open.2 | A 3-year, 7-flight test campaign. The algorithm G-FOLD computes a landing in 100 ms. | Malyuta Survey §3.1, p. 34 |
-| open.4 | Closed-form polynomial guidance cannot handle many operational constraints (p. 32). Problem (63) handles thrust bounds and glide slope. | Malyuta Survey §3.1, pp. 32–33 |
-| engine.2 | Eq. (S1): the lower limit comes from combustion instability at small thrust, the upper one from the engine. The set is a ring (Fig. S1). | Malyuta Tutorial, p. 8 |
-| engine.3 | Full 1905 kg, dry 1505 kg, thrust 4.971 to 13.258 kN, gravity of Mars 3.71 m/s². | Malyuta Tutorial, Eq. (108), p. 47 |
-| engine.6 | Mass flow −α‖T‖ with α = 1/(I_sp g_e), I_sp = 225 s. | Malyuta Tutorial, Eqs. (95d) and (96), p. 45 |
-| engine.7 | The glide slope as a cone. The source measures its angle from the vertical, the lesson and the lecture 30° above the horizontal. | Malyuta Tutorial, p. 10, Eq. (S9) |
-| engine.9 | Problem (63): dynamics, mass flow, thrust limits, glide slope, end at rest on the target, least fuel. | Malyuta Survey §3.1, Eqs. (63a)–(63f), pp. 32–33 |
-| valley.4 | Each local minimum of a convex function is a global minimum. | Malyuta Tutorial, p. 6 |
-| valley.5 | A set is convex if it contains the whole line between any two of its points. | Malyuta Tutorial, p. 5, Eq. (2) |
-| valley.7 | The ring of the allowed thrust is not convex. | Malyuta Tutorial, p. 8, Fig. S1 |
-| valley.9 | The work of an interior point method is bounded, it grows polynomially with the size of the problem (pp. 3, 6). Safer than other methods on board (p. 5). | Malyuta Tutorial, pp. 3, 5–6 |
-| trick.3 | Limits on the slack, thrust at most as large as the slack. The source calls the slack σ, the lesson Γ. | Malyuta Survey §2.3, p. 20, Eq. (38) |
-| trick.4 | Eq. (97d): the mass flow follows the slack. | Malyuta Tutorial, Eq. (97), p. 45 |
-| trick.5 | The lifted set has one more dimension and is convex. | Malyuta Tutorial, p. 8, Fig. S1 |
-| trick.11 | Açıkmeşe and Ploen (2007), the best answer lies on the boundary of the lifted set (Fig. 4). | Malyuta Survey §2.3, pp. 20–21 |
-| trick.12 | The conditions of the proof are checked for the Mars example, contact with the glide slope only for an instant is one of them. | Malyuta Tutorial, pp. 46–47 |
-| mass.1 | "Next, we approximate the nonlinearity T_c/m". | Malyuta Tutorial, Eq. (97c), p. 45 |
-| mass.3 | The source calls the scaled slack ξ, the lesson σ. | Malyuta Tutorial, Eq. (98), p. 45 |
-| mass.6 | Eq. (99): z falls with −α times the scaled slack. | Malyuta Tutorial, Eqs. (98)–(99), p. 45 |
-| mass.8 | The text after Eq. (99): the most mass at the end is the smallest integral of the scaled slack. | Malyuta Tutorial, p. 45 |
-| mass.9 | The limits of the thrust get e functions of z. | Malyuta Tutorial, Eq. (100), p. 45 |
-| mass.10 | Taylor polynomials, conservative together with bounds on z. Neither the polynomials nor the reference mass is shown (D5, D6). | Malyuta Tutorial, pp. 45–46 |
-| steps.5 | With a held input, the discrete states match the continuous ones at the nodes. | Malyuta Tutorial, p. 30 |
-| steps.6 | Rules only at the nodes can be cut between them (clipping), more nodes help. | Malyuta Tutorial, p. 52 |
-| steps.7 | "To keep the optimization problem an SOCP". | Malyuta Tutorial, p. 45 |
-| answer.3 | Max, min, max: the numerical result of Açıkmeşe & Ploen, proved for a point mass by Lawden and by Topcu et al. | Malyuta Survey §3.1, p. 33 |
-| answer.11 | As answer.3. | Malyuta Survey §3.1, p. 33 |
-| time.7 | The fuel has only one minimum over the flight time, so golden search works. | Malyuta Tutorial, p. 47 |
-| time.10 | G-FOLD needs 100 ms on a 1.4 GHz Pentium M (Survey). The Falcon 9 uses convex optimization for its landings (Tutorial). | Malyuta Survey §3.1, p. 34; Malyuta Tutorial, p. 44 |
+| open.1 | Polynomial guidance can't handle many constraints and isn't fuel optimal, because its cost penalises energy. | Malyuta Survey §3.1, p. 32 |
+| open.2 | Deterministic bound on the computation for convex problems, not for general nonlinear ones (p. 3); convex optimisation in the Falcon 9 landing, flight tests with Masten (p. 44). | Malyuta Tutorial, pp. 3, 44 |
+| open.3 | The convex relaxation finds the globally optimal solution of the original problem. | Malyuta Tutorial, p. 6 |
+| prob.1 | Eq. (63b). | Malyuta Survey §3.1, Eq. (63b), p. 33 |
+| prob.2 | Cost (63a), mass flow (63c); α = 1/(Isp g) is Eq. (96) of the Tutorial. | Malyuta Survey §3.1, Eqs. (63a), (63c), pp. 32–33 |
+| prob.3 | Upper bound: performance of the engine; lower bound: combustion instability at small thrust. | Malyuta Tutorial, p. 8 |
+| prob.4 | Glide slope as a cone (63e): sufficient elevation, no collision with terrain. The source measures the angle from the vertical, the lecture from the horizontal like the lesson. | Malyuta Survey §3.1, Eq. (63e), p. 33; Malyuta Tutorial, p. 10 |
+| prob.8 | Problem (63), complete. | Malyuta Survey §3.1, Eq. (63), pp. 32–33 |
+| convex.1 | Definition (2), intersections of convex sets are convex. | Malyuta Tutorial, p. 5, Eq. (2) |
+| convex.2 | Definition (3). | Malyuta Tutorial, p. 5, Eq. (3) |
+| convex.3 | Problem (4); equality constraints affine, therefore linear dynamics. | Malyuta Tutorial, pp. 5–6, Eq. (4) |
+| convex.4 | Every local minimum is a global minimum. That infeasibility is detected is a property of the primal-dual solvers (used in the lecture's own runs). | Malyuta Tutorial, p. 6 |
+| convex.5 | A few tens of iterations (p. 6), number of operations bounded by a polynomial (p. 3). | Malyuta Tutorial, pp. 3, 6 |
+| convex.6 | The input set is an annulus (Fig. S1). | Malyuta Tutorial, p. 8, Fig. S1 |
+| convex.7 | T/m is the nonlinearity in (97c). | Malyuta Tutorial, p. 45 |
+| convex.8 | Repeats convex.4 to convex.7. | Malyuta Tutorial, pp. 3, 6 |
+| relax.2 | Eq. (38). The source calls the slack σ, lesson and lecture Γ. | Malyuta Survey §2.3, p. 20, Eq. (38) |
+| relax.3 | Eqs. (97a) and (97d). | Malyuta Tutorial, p. 45, Eq. (97) |
+| relax.4 | The lifted set has one more dimension and is convex. | Malyuta Tutorial, p. 8, Fig. S1; Malyuta Survey, Fig. 4, p. 20 |
+| relax.5 | Inputs with |u| < ρ_min are feasible for the relaxed set only; on the boundary the input is feasible. | Malyuta Tutorial, p. 8 |
+| relax.6 | Proof with the maximum principle that the optimum lies on the boundary (Açıkmeşe and Ploen, 2007). | Malyuta Survey §2.3, pp. 20–21 |
+| relax.7 | Conditions checked for the example; the glide slope may be active only at isolated instants. | Malyuta Tutorial, pp. 46–47 |
+| relax.9 | Repeats relax.4 to relax.6. | Malyuta Survey §2.3, pp. 20–21 |
+| mass.1 | The nonlinearity T/m is treated next. | Malyuta Tutorial, p. 45, Eq. (97c) |
+| mass.2 | u = T/m (98). | Malyuta Tutorial, p. 45, Eq. (98) |
+| mass.3 | Scaled slack (98), called ξ in the source, σ in the lesson. | Malyuta Tutorial, p. 45, Eq. (98) |
+| mass.4 | z = ln m (98), Eq. (99). | Malyuta Tutorial, p. 45, Eq. (99) |
+| mass.5 | The new variables linearise the dynamics; no approximation. | Malyuta Tutorial, p. 45, Eq. (99) |
+| mass.6 | Largest final mass is equivalent to the least integral of the scaled slack. | Malyuta Tutorial, p. 45 |
+| mass.7 | Eq. (100). | Malyuta Tutorial, p. 45, Eq. (100) |
+| mass.8 | Repeats mass.2 to mass.7. | Malyuta Tutorial, p. 45, Eqs. (98)–(100) |
+| bounds.1 | The lower bound in (100) is a convex exponential cone. | Malyuta Tutorial, p. 45, Eq. (100) |
+| bounds.2 | The upper bound part is the only constraint that isn't convex. | Malyuta Tutorial, p. 45 |
+| bounds.3 | "To keep the optimization problem an SOCP". | Malyuta Tutorial, p. 45 |
+| bounds.4 | Eqs. (101), (102). Polynomials and reference aren't shown (D5, D6). | Malyuta Tutorial, pp. 45–46 |
+| bounds.5 | Eq. (103); conservative, [45, Lemma 2] = Açıkmeşe and Ploen, 2007. | Malyuta Tutorial, p. 46, Eq. (103) |
+| bounds.7 | Repeats bounds.4 and bounds.5. | Malyuta Tutorial, pp. 45–46 |
+| disc.2 | With interpolated input, the discrete states match the continuous states at the nodes. | Malyuta Tutorial, p. 30 |
+| disc.5 | Clipping, because constraints are imposed only at the nodes. | Malyuta Tutorial, p. 52 |
+| disc.6 | More nodes or a larger keep-out zone against clipping. The number is computed. | Malyuta Tutorial, p. 52 |
+| disc.7 | Repeats disc.2 and disc.5. | Malyuta Tutorial, pp. 30, 52 |
+| time.1 | Search for the optimal flight time around the convex problem. | Malyuta Tutorial, p. 47 |
+| time.5 | Golden search, unimodal cost function. 38 % follows from the golden ratio. | Malyuta Tutorial, p. 47 |
+| time.7 | Repeats time.1 and time.5. | Malyuta Tutorial, p. 47 |
+| sol.1 | Max-min-max profile, proved for 3 degrees of freedom. The times are computed. | Malyuta Survey §3.1, p. 33, Fig. 11 |
+| sol.5 | Tilt constraint with the slack, Eqs. (95f) and (97g). The numbers are computed. | Malyuta Tutorial, p. 8, Eq. (9d), and p. 45, Eq. (95f) |
+| sol.8 | 3-year, 7-flight campaign with Xombie; 100 ms on a 1.4 GHz Pentium M. | Malyuta Survey §3.1, p. 34 |
+| sol.9 | No attitude constraints other than those on the thrust vector; simulation campaign needed; 6 degrees of freedom with sequential convex programming. | Malyuta Survey §3.1, pp. 34–35 |
+| sol.10 | Repeats sol.1. | Malyuta Survey §3.1, p. 33 |
+| recap.1 | Repeats relax.6 and mass.5. | Malyuta Survey §2.3, pp. 20–21; Malyuta Tutorial, p. 45 |
+| recap.2 | Repeats time.5 and disc.5. | Malyuta Tutorial, pp. 47, 52 |
 
-## Numbers computed for the lecture
+## Computed numbers
 
-| where | numbers | from |
-|---|---|---|
-| engine.4 | weight on Mars 7068 N full, 5584 N empty, both between the two limits | arithmetic |
-| engine.6 | 2.25 kg/s at the smallest thrust, 6.0 kg/s at the largest | arithmetic |
-| answer.3 | full thrust until 15.3 s, smallest from 16.7 to 38.9 s, full until 55.5 s | cone program, solved with 40 steps |
-| answer.6 | the furthest point is 2160 m from the target | flown again with 800 points |
-| answer.7 | on the cone at 12.5 to 13.9 s and from 48.6 s, 0.9 m inside it at 13.2 s | flown again with 800 points |
-| answer.8 | largest difference of thrust and Γ less than 0.01 N | cone program |
-| answer.10 | the law of the last lecture starts with 14.1 kN | least-energy plan with the same time |
-| time.3, time.4 | no answer for 44 and 46 s, border at 47.8 s | bisection |
-| time.5, time.9 | 48 s: 277 kg, 56 s: 243 kg, best 55.5 s with 243 kg after nine landings | 25 programs, golden-section search |
-| time.6 | long flights cost 2.2 kg more for each second, the smallest thrust burns 2.25 kg/s | slope from 76 to 86 s |
+- Lander of lecture 9.2 (4000 kg, 20 kN, 320 s) with a lower thrust limit of 8 kN; start 3200 m, 2000 m, −35 and −45 m/s; gate 25 m, −1 m/s; glide slope 30° above the horizontal (elevation of the start 32.0°). Weight 6.48 kN.
+- Optimum: 63.9 s, 223.4 kg (5.6 % of the mass); 20 kN until 3.4 s, 8 kN until 51.5 s, 20 kN until the end; contact with the glide slope at 19.6 s; largest inclination 46.9°; largest difference of |T| and Γ 0.05 N.
+- Without the glide slope: 222.7 kg, 47 to 50 m below the limit (flat optimum). Without the lower limit: 214.9 kg, engine off for 28.4 s.
+- Minimum-energy law, 65 s (its best flight time with at most 5 m/s²): 228.6 kg, thrust between 8 and 20 kN, 117 to 118 m below the glide slope.
+- Inclination limited to 35°: 228.0 kg, 70 s.
+- Flight times: no solution below 48.5 s; 55 s 233.8 kg; 80 s 236.5 kg; 100 s 268.1 kg. Golden-section search from 50 to 80 s to 0.5 s: 11 solutions.
+- 12 intervals: 224.2 kg (+ 0.3 %), 1.8 m below the glide slope between the nodes; 80 intervals: 0.04 m. Unknowns 8 N + 5.
+- Solver runs (cvxpy, Clarabel, one core of a server): 14 to 20 iterations; 3, 10 and 28 ms for 20, 60 and 160 intervals.
+- Approximation of the limits at the end of the flight: 0.13 % (upper), 0.002 % (lower).
+- Thrust 2 % low: 84 m too low if the acceleration profile is stored, 86 m if the thrust profile is stored. With a new solution every 5 s (plan with 8.4 to 19 kN and 30.5°): 3.0 m from the gate, 241 kg.
+- NOT in the lecture: the Taylor polynomials (D5), the reference mass (D6), the two matrices of a step, a value of σ, a height on the glide slope, reasons for "infeasible".
 
-## The proof and the cone
-
-One condition of the proof is that the lander touches the cone only for an instant. Our example slides along it for the last seven seconds, so answer.7 says that the proof alone does not help and answer.8 compares the thrust with Γ in the numbers.
-
-## Pictures
-
-The way, the thrust and the fuel curve are the output of the solver, stored as numbers and checked again when the file is read (motion, mass, limits, cone at the nodes). The hills, the star, the fence and the curve of the push in steps.2 are sketches, and so are the two curves in mass.10, which do not show where they touch. The example lander starts with our own numbers.
-
-## Not shown on purpose
-
-The Taylor polynomials (D5), the reference mass (D6), the two matrices of a step, a value of σ from a mass, a mass or a place after a step, a height on the glide slope (drills). No fuel number for the law of the last lecture (project). time.4 leaves the reasons for "infeasible" to the learner.
+The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see
+`L3_convex_descent.verification.md`.
