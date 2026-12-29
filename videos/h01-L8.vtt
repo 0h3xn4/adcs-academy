@@ -1,1189 +1,1075 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.400
-Above the Moon, a lander comes down with two people inside.
+00:00:00.010 --> 00:00:02.890
+This video describes the altitude control of the vehicle,
 
-00:00:03.975 --> 00:00:06.755
-For a long time, the computer has followed a clever law,
+00:00:03.130 --> 00:00:05.550
+and a guided descent that ends with a landing.
 
-00:00:07.275 --> 00:00:10.055
-and has calculated its push again and again.
+00:00:06.165 --> 00:00:09.225
+It's the subject of the lab in Module nine.
 
-00:00:10.690 --> 00:00:14.870
-And then, ten seconds before the end of the plan, it throws the clever law away.
+00:00:09.805 --> 00:00:12.385
+The altitude loop is closed on a range sensor,
 
-00:00:15.567 --> 00:00:18.402
-From now on, there's only one simple order.
+00:00:12.845 --> 00:00:17.105
+and the reference of the descent comes from the guidance law that you've implemented
 
-00:00:19.067 --> 00:00:21.467
-Go straight down, with three feet per second.
+00:00:17.125 --> 00:00:17.725
+in the module.
 
-00:00:21.947 --> 00:00:25.467
-That's not quite one metre, so about the speed of a slow walk.
+00:00:18.400 --> 00:00:20.840
+The same sequence was flown by the Apollo lunar module.
 
-00:00:26.137 --> 00:00:28.377
-No curve, no plan any more.
+00:00:21.510 --> 00:00:24.430
+The guidance computed the approach with a polynomial law.
 
-00:00:29.172 --> 00:00:31.832
-Just down, until the feet touch the ground.
+00:00:24.990 --> 00:00:27.150
+Ten seconds before the end of this phase,
 
-00:00:32.550 --> 00:00:35.105
-You know the clever law from Module nine.
+00:00:27.390 --> 00:00:31.810
+the computer changed to a vertical descent with a constant rate of three feet per
 
-00:00:35.840 --> 00:00:37.240
-You've written it yourself.
+00:00:31.810 --> 00:00:34.930
+second, which is about ninety centimetres per second.
 
-00:00:37.935 --> 00:00:42.235
-Why does it need a stupid helper, exactly at the moment that matters most?
+00:00:35.410 --> 00:00:37.770
+The final phase used the simpler control,
 
-00:00:45.267 --> 00:00:48.387
-Today, you'll feel the answer in your own hands.
+00:00:37.830 --> 00:00:40.550
+because it's insensitive to a small remaining time.
 
-00:00:49.122 --> 00:00:52.322
-This is the sixth drone lab, and it belongs to Module nine.
+00:00:41.133 --> 00:00:45.248
+The requirement of the lab is a touchdown speed below thirty centimetres per second.
 
-00:00:52.917 --> 00:00:56.437
-Your drone will stand in the air, at a height that you've chosen.
+00:00:45.838 --> 00:00:50.418
+If only the guidance law acts, and the thrust is five percent lower than commanded,
 
-00:00:57.252 --> 00:00:59.872
-Then your own guidance law will bring it down,
+00:00:50.718 --> 00:00:54.978
+our simulation reaches the floor after less than three seconds instead of six.
 
-00:01:00.112 --> 00:01:02.412
-and a simple helper will put it on the floor.
+00:00:55.598 --> 00:00:58.118
+The speed is more than fifty centimetres per second.
 
-00:01:04.430 --> 00:01:05.850
-Only the height is guided today.
+00:00:58.688 --> 00:01:01.888
+This video explains the elements that reduce it to about ten.
 
-00:01:06.610 --> 00:01:09.470
-Your controller from the last lab keeps the drone level.
+00:01:02.505 --> 00:01:07.185
+We assume that the attitude controller has passed its tests on the stand and on the
 
-00:01:10.190 --> 00:01:12.710
-And the string makes sure that it doesn't slide away too far.
+00:01:07.165 --> 00:01:11.225
+tether, and that the guidance law has passed its test in the module.
 
-00:01:13.505 --> 00:01:18.605
-So we take one single direction, up and down, and we do that one properly.
+00:01:11.825 --> 00:01:14.345
+Only the vertical channel is guided in this lab.
 
-00:01:20.616 --> 00:01:23.761
-By the end, you'll know how the drone measures its height,
+00:01:14.865 --> 00:01:17.225
+The attitude controller keeps the vehicle level,
 
-00:01:24.241 --> 00:01:26.201
-and why it needs two sensors for that.
+00:01:17.425 --> 00:01:20.125
+and the tether limits the lateral drift.
 
-00:01:26.851 --> 00:01:31.591
-You'll know how to hold a height, and how to fly down on a calculated path.
+00:01:20.780 --> 00:01:23.240
+The guidance law itself isn't derived here.
 
-00:01:32.216 --> 00:01:35.356
-And you'll know how to land when the eye goes blind.
+00:01:24.067 --> 00:01:25.807
+The video has seven sections.
 
-00:01:37.382 --> 00:01:40.702
-On the belly of your drone, there's now a small board.
+00:01:26.307 --> 00:01:29.287
+They cover the range sensor, the correction for the tilt,
 
-00:01:41.207 --> 00:01:43.947
-It weighs two grams, and it has two eyes.
+00:01:29.587 --> 00:01:33.947
+the estimation of altitude and vertical speed, the simulation campaign,
 
-00:01:44.642 --> 00:01:49.202
-One of them is a camera for movement, and we leave that one for the next video.
+00:01:34.267 --> 00:01:39.247
+the altitude hold with its fault reactions, the guided descent, and the touchdown.
 
-00:01:49.832 --> 00:01:51.452
-The other one measures distance.
+00:01:41.337 --> 00:01:45.057
+After this video, you can state the limits of an optical range sensor,
 
-00:01:51.992 --> 00:01:53.112
-It looks straight down.
+00:01:45.437 --> 00:01:50.377
+compute the influence of the tilt, and justify the fusion of range and acceleration.
 
-00:01:53.767 --> 00:01:54.802
-How does it do that?
+00:01:51.082 --> 00:01:54.762
+You can also plan a simulation campaign with a pass criterion,
 
-00:01:55.737 --> 00:01:59.197
-It sends out a flash of infrared light, which you cannot see.
+00:01:55.042 --> 00:01:58.562
+and design the hand over from the guidance law to the touchdown.
 
-00:01:59.962 --> 00:02:02.582
-The light hits the floor, and it comes back.
+00:02:00.600 --> 00:02:03.135
+The sensor is a small board with a mass of two grams,
 
-00:02:03.102 --> 00:02:05.322
-And the chip measures how long that took.
+00:02:03.455 --> 00:02:05.175
+mounted on the lower side of the vehicle.
 
-00:02:05.772 --> 00:02:07.392
-It's called time of flight.
+00:02:05.820 --> 00:02:09.300
+It contains a camera for the optical flow and a range sensor.
 
-00:02:07.852 --> 00:02:11.612
-The same idea as with an echo in the mountains, only with light.
+00:02:09.980 --> 00:02:11.900
+This lab uses only the range sensor.
 
-00:02:12.383 --> 00:02:17.598
-From a height of one metre, the light has to go down and up again, so two metres.
+00:02:12.545 --> 00:02:14.965
+The camera follows in the next video.
 
-00:02:18.288 --> 00:02:22.188
-Light flies three hundred thousand kilometres in one second.
+00:02:15.672 --> 00:02:18.752
+The range sensor measures the time of flight of light.
 
-00:02:22.748 --> 00:02:25.068
-How much time does the chip have to measure that?
+00:02:19.252 --> 00:02:23.692
+It emits a short flash of infrared light, and a detector receives the part
 
-00:02:28.158 --> 00:02:30.098
-Less than seven nanoseconds.
+00:02:23.892 --> 00:02:25.012
+that the floor reflects.
 
-00:02:30.763 --> 00:02:32.843
-That's seven, divided by a billion.
+00:02:25.522 --> 00:02:29.402
+The range is the speed of light multiplied by the time, divided by two,
 
-00:02:33.283 --> 00:02:36.543
-And if you want to know the height to one centimetre,
+00:02:29.502 --> 00:02:31.802
+because the light travels the distance twice.
 
-00:02:36.903 --> 00:02:40.203
-you'd have to see a difference that's another hundred times smaller.
+00:02:32.520 --> 00:02:35.420
+The required time resolution follows from this relation.
 
-00:02:40.698 --> 00:02:42.458
-That's why one flash isn't enough.
+00:02:36.035 --> 00:02:41.075
+For a range of one metre, the light needs six point seven nanoseconds.
 
-00:02:42.958 --> 00:02:46.718
-The chip sends very many of them, and collects what comes back.
+00:02:41.890 --> 00:02:45.950
+A resolution of one centimetre corresponds to sixty seven picoseconds.
 
-00:02:47.300 --> 00:02:48.635
-And that has a consequence.
+00:02:46.650 --> 00:02:51.550
+A single pulse doesn't provide this accuracy, so the sensor averages a large number
 
-00:02:49.295 --> 00:02:51.675
-The more light comes back, the better it works.
+00:02:51.530 --> 00:02:53.330
+of pulses within one measurement.
 
-00:02:52.455 --> 00:02:57.655
-On a white surface, indoors, the maker promises at least one metre and twenty.
+00:02:53.900 --> 00:02:57.035
+The number of received photons therefore limits the range.
 
-00:02:58.475 --> 00:03:01.515
-On a dark grey one, it's only seventy centimetres.
+00:02:57.675 --> 00:03:01.795
+The datasheet specifies the maximum range for two targets indoors.
 
-00:03:02.235 --> 00:03:04.415
-The same sensor, only with a different floor.
+00:03:02.340 --> 00:03:05.840
+On a white target, it's at least one hundred and twenty centimetres.
 
-00:03:05.383 --> 00:03:07.343
-Now think of your lab.
+00:03:06.370 --> 00:03:09.710
+On a dark grey target, it's only seventy centimetres.
 
-00:03:08.008 --> 00:03:12.008
-You want to hover at eighty centimetres, and later start your landing at
+00:03:10.367 --> 00:03:12.482
+Both values are relevant for this lab.
 
-00:03:11.988 --> 00:03:12.968
-one metre twenty.
+00:03:13.082 --> 00:03:17.622
+The vehicle hovers at eighty centimetres, and the descent begins at about one
 
-00:03:13.593 --> 00:03:16.133
-And you've put a soft, dark blanket on the floor.
+00:03:17.562 --> 00:03:18.402
+hundred and twenty.
 
-00:03:16.833 --> 00:03:17.613
-What will happen?
+00:03:19.042 --> 00:03:22.482
+Over a dark floor, the measurement would be lost during the climb.
 
-00:03:20.733 --> 00:03:23.118
-You've heard it in the second video.
+00:03:23.062 --> 00:03:28.002
+Over a bright floor, the descent begins at the specified limit, without any margin.
 
-00:03:23.773 --> 00:03:27.353
-The drone climbs, and suddenly its eye doesn't see the floor any more.
+00:03:28.600 --> 00:03:31.045
+The floor is therefore part of the system.
 
-00:03:27.988 --> 00:03:29.748
-Not because something's broken.
+00:03:31.800 --> 00:03:34.420
+A bright surface with a visible pattern is selected,
 
-00:03:30.268 --> 00:03:31.968
-The blanket swallows the light.
+00:03:34.720 --> 00:03:39.440
+and the range is verified by hand at the maximum altitude before the first flight.
 
-00:03:32.488 --> 00:03:34.768
-So you take something soft, but bright.
+00:03:39.950 --> 00:03:44.210
+This test takes a few minutes, and it excludes a loss of the measurement in the air.
 
-00:03:35.363 --> 00:03:37.503
-A white sheet over the blanket, for example.
+00:03:44.967 --> 00:03:47.727
+The range also has a lower limit.
 
-00:03:38.163 --> 00:03:41.803
-And you test it before the flight, by hand, at the full height.
+00:03:48.357 --> 00:03:52.757
+The manufacturer of the board specifies a minimum of eight centimetres,
 
-00:03:42.493 --> 00:03:44.933
-There's a limit at the other end, too.
+00:03:53.317 --> 00:03:55.317
+and there's no valid reading below it.
 
-00:03:45.668 --> 00:03:50.628
-Below about eight centimetres, the sensor gives you nothing that you may trust.
+00:03:55.957 --> 00:03:59.777
+The last part of every landing takes place without a range measurement.
 
-00:03:51.228 --> 00:03:52.528
-Please remember this number.
+00:04:00.497 --> 00:04:05.077
+The software has to be designed for this case, as described in section seven.
 
-00:03:53.008 --> 00:03:53.928
-It sounds harmless.
+00:04:05.700 --> 00:04:09.460
+The first test on the bench is a record of sixty seconds at a fixed height,
 
-00:03:54.608 --> 00:03:58.868
-But it means that your drone will be blind in the last moment before the ground.
+00:04:09.560 --> 00:04:10.520
+without propellers.
 
-00:03:59.433 --> 00:04:01.178
-First, you only listen.
+00:04:11.200 --> 00:04:14.600
+The standard deviation of the range is computed from it and written down.
 
-00:04:01.633 --> 00:04:02.973
-The propellers are off.
+00:04:15.360 --> 00:04:19.300
+This value is used three times, in the filter, in the simulation,
 
-00:04:03.493 --> 00:04:06.293
-You put the drone at a fixed height, for one minute,
+00:04:19.540 --> 00:04:21.100
+and in the comparison with the flight.
 
-00:04:06.533 --> 00:04:08.313
-and you write down what the eye says.
+00:04:22.117 --> 00:04:25.142
+The maximum range depends on the reflectance of the floor,
 
-00:04:08.833 --> 00:04:10.393
-The numbers will dance a bit.
+00:04:25.802 --> 00:04:28.482
+and the minimum range is about eight centimetres.
 
-00:04:10.988 --> 00:04:14.368
-How much they dance, that's the first result of this lab.
+00:04:29.132 --> 00:04:33.572
+The noise is measured at rest, and the range is verified over the real
 
-00:04:15.113 --> 00:04:17.333
-You'll need it three more times today.
+00:04:33.552 --> 00:04:35.292
+floor before the flight.
 
-00:04:18.583 --> 00:04:21.948
-The sensor measures how long light needs to the floor and back.
+00:04:37.333 --> 00:04:42.333
+The sensor is fixed to the body, so it measures along the vertical axis of the body,
 
-00:04:22.688 --> 00:04:26.488
-It likes bright floors, and it's blind very close to the ground.
+00:04:42.753 --> 00:04:44.613
+and not along the local vertical.
 
-00:04:27.088 --> 00:04:30.408
-So check your own floor, at your own height, before you fly.
+00:04:45.213 --> 00:04:48.813
+If the vehicle tilts, the measured distance to the floor increases,
 
-00:04:32.400 --> 00:04:33.990
-The eye is fixed to the drone.
+00:04:49.153 --> 00:04:51.193
+although the altitude is constant.
 
-00:04:34.480 --> 00:04:35.620
-So it doesn't look down.
+00:04:51.800 --> 00:04:54.715
+For a flat floor, the altitude is the measured distance,
 
-00:04:36.320 --> 00:04:38.220
-It looks where the belly points.
+00:04:55.095 --> 00:04:58.555
+multiplied by the cosine of roll and the cosine of pitch.
 
-00:04:38.915 --> 00:04:41.615
-As long as the drone is level, that's the same thing.
+00:04:59.240 --> 00:05:02.460
+This product is one element of the attitude matrix,
 
-00:04:42.575 --> 00:04:44.095
-But a drone is never quite level.
+00:05:02.780 --> 00:05:05.800
+because it's the projection of the body axis on the vertical.
 
-00:04:44.950 --> 00:04:48.605
-Take a torch in your hand, and shine it straight down at the floor.
+00:05:06.510 --> 00:05:09.650
+The angles come from the attitude filter of Module six.
 
-00:04:49.305 --> 00:04:50.725
-Now tilt your hand a bit.
+00:05:10.333 --> 00:05:14.573
+The size of the error follows from the inverse of the cosine.
 
-00:04:51.530 --> 00:04:53.570
-Does the beam get longer or shorter?
+00:05:15.188 --> 00:05:20.588
+At an altitude of one metre, a tilt of ten degrees gives an error of one and
 
-00:04:56.760 --> 00:04:57.160
-Longer.
+00:05:20.588 --> 00:05:21.668
+a half centimetres.
 
-00:04:57.800 --> 00:05:01.560
-It now goes down at an angle, and the way to the floor is longer.
+00:05:22.423 --> 00:05:25.223
+A tilt of twenty degrees gives six centimetres.
 
-00:05:02.310 --> 00:05:05.710
-So your drone thinks, oh, I'm higher than I should be.
+00:05:25.743 --> 00:05:29.243
+The lab allows an average deviation of five centimetres in hover,
 
-00:05:06.430 --> 00:05:07.630
-And it goes down.
+00:05:29.803 --> 00:05:31.583
+so the correction is necessary.
 
-00:05:08.150 --> 00:05:09.710
-But it hasn't climbed at all.
+00:05:32.233 --> 00:05:36.943
+Without the correction, the error also has an unfavourable direction.
 
-00:05:10.250 --> 00:05:11.490
-It has only leaned.
+00:05:37.658 --> 00:05:41.778
+The vehicle seems to be too high, so the controller reduces the thrust.
 
-00:05:12.100 --> 00:05:13.035
-How bad is it?
+00:05:42.338 --> 00:05:46.158
+This happens during a tilt, when the vertical component of the thrust
 
-00:05:13.855 --> 00:05:18.835
-With ten degrees at a height of one metre, it's one and a half centimetres.
+00:05:46.078 --> 00:05:47.278
+is already reduced.
 
-00:05:19.340 --> 00:05:20.420
-You could live with that.
+00:05:47.933 --> 00:05:49.413
+Both effects act downwards.
 
-00:05:21.140 --> 00:05:24.640
-But with twenty degrees, it's six centimetres already.
+00:05:50.143 --> 00:05:52.203
+The correction is verified on the bench.
 
-00:05:25.315 --> 00:05:27.835
-And your lab allows you five on average.
+00:05:52.978 --> 00:05:56.498
+The vehicle is held at a constant height and tilted by twenty degrees.
 
-00:05:28.540 --> 00:05:30.840
-Luckily, you know how far it leans.
+00:05:57.113 --> 00:06:01.273
+The raw distance increases, and the corrected altitude has to remain constant.
 
-00:05:31.420 --> 00:05:33.360
-Your own attitude filter tells you.
+00:06:01.753 --> 00:06:05.053
+If the corrected altitude changes twice as much as the raw distance,
 
-00:05:34.395 --> 00:05:39.295
-So you take the measured distance, and multiply it by the cosine of the roll,
+00:06:05.373 --> 00:06:08.833
+the distance was divided by the cosine, and not multiplied.
 
-00:05:39.675 --> 00:05:41.215
-and by the cosine of the pitch.
+00:06:09.523 --> 00:06:13.463
+A wrong sign of the angle isn't detected, because the cosine doesn't depend on it.
 
-00:05:42.180 --> 00:05:43.920
-This product isn't new, by the way.
+00:06:14.000 --> 00:06:16.580
+The real sensor deviates from this simple model.
 
-00:05:44.550 --> 00:05:48.250
-It's one single element of the attitude matrix from Module two.
+00:06:17.230 --> 00:06:19.990
+It doesn't measure along a thin beam.
 
-00:05:49.237 --> 00:05:52.157
-And how do you check that you haven't made a mistake?
+00:06:20.590 --> 00:06:23.510
+The field of view is a cone of about twenty five degrees.
 
-00:05:52.942 --> 00:05:56.482
-You need a test where you know the answer before you start.
+00:06:24.070 --> 00:06:28.750
+If the vehicle tilts by twenty degrees, one edge of the cone is still within eight
 
-00:05:59.543 --> 00:06:03.643
-You hold the drone over the floor, and you tilt it by twenty degrees,
+00:06:28.710 --> 00:06:32.570
+degrees of the vertical, so the raw distance can increase less than
 
-00:06:04.083 --> 00:06:05.503
-without changing its height.
+00:06:32.510 --> 00:06:33.750
+the cosine predicts.
 
-00:06:06.043 --> 00:06:07.503
-The raw distance goes up.
+00:06:34.433 --> 00:06:37.893
+In this case, the correction would give an altitude that is too low.
 
-00:06:08.058 --> 00:06:10.518
-The corrected height should stay where it was.
+00:06:38.453 --> 00:06:42.173
+The datasheet doesn't specify the behaviour, so it's measured at ten and
 
-00:06:11.238 --> 00:06:14.178
-If it moves in the wrong direction, or twice as far,
+00:06:42.093 --> 00:06:42.993
+at twenty degrees.
 
-00:06:14.638 --> 00:06:16.218
-then something is wrong with your angle.
+00:06:43.653 --> 00:06:47.353
+If the measurement contradicts the model, the measured relation is used,
 
-00:06:16.968 --> 00:06:18.388
-You'll see that at once.
+00:06:47.593 --> 00:06:49.233
+and it's documented in the report.
 
-00:06:19.100 --> 00:06:21.580
-And here's something that the simple rule doesn't tell you.
+00:06:50.283 --> 00:06:53.928
+The distance along the body axis is converted to an altitude with
 
-00:06:22.080 --> 00:06:25.760
-The light of this sensor isn't a thin beam, like a laser pointer.
+00:06:53.868 --> 00:06:55.228
+the estimated attitude.
 
-00:06:26.290 --> 00:06:29.090
-It's a cone, about twenty five degrees wide.
+00:06:55.833 --> 00:06:58.813
+The conversion is verified by a tilt at a constant height,
 
-00:06:29.585 --> 00:06:34.325
-So even when the drone leans, one edge of the cone still looks almost straight down.
+00:06:59.033 --> 00:07:03.353
+because the wide field of view of the sensor limits the validity of the cosine.
 
-00:06:35.083 --> 00:06:38.003
-So what do you expect now, from the raw distance?
+00:07:05.400 --> 00:07:08.840
+The controller needs the altitude and the vertical speed.
 
-00:06:39.068 --> 00:06:42.428
-Will it grow as much as the cosine says, or less?
+00:07:09.480 --> 00:07:12.820
+No sensor of this vehicle measures the vertical speed directly.
 
-00:06:43.288 --> 00:06:47.508
-Write down your guess, and then measure it, at ten degrees, and at twenty.
+00:07:13.360 --> 00:07:16.540
+It could be computed as the difference of two range measurements,
 
-00:06:48.203 --> 00:06:51.883
-If your corrected height goes down when you tilt, you've found the reason.
+00:07:16.800 --> 00:07:18.440
+divided by the time between them.
 
-00:06:52.533 --> 00:06:55.093
-And then you trust the measurement, and not the rule.
+00:07:19.067 --> 00:07:21.387
+The noise makes this solution unusable.
 
-00:06:58.673 --> 00:07:01.653
-A sensor that's fixed to the body measures along the body.
+00:07:22.027 --> 00:07:25.547
+The variance of the difference is twice the variance of one measurement.
 
-00:07:02.353 --> 00:07:05.673
-With the attitude, you turn the distance into a height.
+00:07:25.982 --> 00:07:30.142
+With a standard deviation of three centimetres and thirty measurements per second,
 
-00:07:06.243 --> 00:07:11.773
-And you test it with a tilt, because the real sensor sees a cone, and not a line.
+00:07:30.382 --> 00:07:34.342
+the standard deviation of the speed is one point three metres per second.
 
-00:07:13.777 --> 00:07:15.237
-Now you have a height.
+00:07:34.802 --> 00:07:37.282
+That's four times the permitted touchdown speed.
 
-00:07:15.817 --> 00:07:18.537
-But to land softly, you need something else as well.
+00:07:37.833 --> 00:07:41.033
+The accelerometer provides the complementary information.
 
-00:07:19.157 --> 00:07:22.137
-You need to know how fast you're going down.
+00:07:41.648 --> 00:07:45.828
+After the subtraction of gravity, its integral is the vertical speed,
 
-00:07:22.807 --> 00:07:25.467
-And no sensor on this drone measures that.
+00:07:46.068 --> 00:07:47.968
+with little noise and a small delay.
 
-00:07:26.350 --> 00:07:27.335
-You could calculate it.
+00:07:48.678 --> 00:07:52.058
+However, a constant error is integrated as well.
 
-00:07:27.800 --> 00:07:29.980
-Take the height now, and the height a moment ago.
+00:07:52.573 --> 00:07:57.333
+An error of one percent of gravity gives an altitude error of five metres
 
-00:07:30.520 --> 00:07:33.660
-The difference, divided by the time, that's the speed.
+00:07:57.373 --> 00:07:58.493
+after ten seconds.
 
-00:07:34.220 --> 00:07:34.880
-What's wrong with that?
+00:07:59.167 --> 00:08:01.582
+The two sensors have opposite properties.
 
-00:07:37.967 --> 00:07:38.677
-The dancing.
+00:08:02.062 --> 00:08:06.202
+The range is accurate over a long time, and it's noisy over a short time.
 
-00:07:39.362 --> 00:07:43.862
-Say that each height is wrong by three centimetres, once up, once down.
+00:08:06.692 --> 00:08:11.152
+The integrated acceleration is accurate over a short time, and it diverges.
 
-00:07:44.512 --> 00:07:47.032
-And you measure thirty times per second.
+00:08:11.852 --> 00:08:15.692
+The same situation exists for the gyroscope and the star tracker,
 
-00:07:47.612 --> 00:07:50.752
-Then you divide this small error by a very short time.
+00:08:15.932 --> 00:08:17.312
+and the solution is the same.
 
-00:07:51.197 --> 00:07:54.417
-And your speed is wrong by more than one metre per second.
+00:08:17.987 --> 00:08:21.327
+It's a Kalman filter with a prediction and a correction.
 
-00:07:55.002 --> 00:07:57.522
-You wanted to land with less than a third of that.
+00:08:22.030 --> 00:08:26.010
+The filter has two states, the altitude and the vertical speed.
 
-00:07:58.133 --> 00:08:00.568
-There's a second sensor that knows something about it.
+00:08:26.670 --> 00:08:31.070
+The accelerometer is the input of the prediction, and it runs at the high rate.
 
-00:08:01.193 --> 00:08:02.433
-The accelerometer.
+00:08:31.750 --> 00:08:34.530
+Each new range measurement corrects both states.
 
-00:08:03.133 --> 00:08:05.293
-It feels each push, without any delay.
+00:08:35.070 --> 00:08:38.250
+The measurement noise is the value from the test at rest,
 
-00:08:05.953 --> 00:08:10.533
-If you add up its pushes, you get a speed, and it's wonderfully smooth.
+00:08:38.550 --> 00:08:40.230
+so it isn't a tuning parameter.
 
-00:08:11.167 --> 00:08:13.672
-But you know this friend from the fourth video.
+00:08:40.900 --> 00:08:45.535
+The diagram shows a simulation with a hand motion of thirty centimetres amplitude.
 
-00:08:14.312 --> 00:08:16.752
-It has a small, constant error.
+00:08:46.060 --> 00:08:48.660
+The speed from the differences has a large scatter.
 
-00:08:17.332 --> 00:08:19.092
-Say, one percent of gravity.
+00:08:49.140 --> 00:08:52.040
+The speed from the filter follows the true speed closely,
 
-00:08:19.592 --> 00:08:24.452
-You add it up twice, and after ten seconds, your height is wrong by five metres.
+00:08:52.120 --> 00:08:53.940
+although both use the same range data.
 
-00:08:25.012 --> 00:08:29.072
-Your drone thinks that it's flying under the roof, and it's lying on the floor.
+00:08:54.573 --> 00:08:57.413
+On the bench, the true speed isn't known.
 
-00:08:30.057 --> 00:08:33.837
-So one of them is right in the long run, but it's nervous.
+00:08:57.913 --> 00:09:01.833
+The vehicle is moved up and down by hand for sixty seconds,
 
-00:08:34.542 --> 00:08:37.222
-The other one is calm, but it drifts away.
+00:09:02.073 --> 00:09:06.453
+and the filtered speed is compared with the numerical derivative of the range.
 
-00:08:38.007 --> 00:08:39.427
-Does that remind you of something?
+00:09:06.963 --> 00:09:10.383
+The filtered curve has to pass through the centre of the scatter,
 
-00:08:42.510 --> 00:08:44.990
-Of the gyro, and the star tracker.
+00:09:10.663 --> 00:09:12.343
+without a visible lag.
 
-00:08:45.700 --> 00:08:48.400
-It's the same story, for the third time in this course.
+00:09:13.160 --> 00:09:16.460
+A lag indicates that the filter trusts the prediction too much,
 
-00:08:48.905 --> 00:08:52.985
-The fast sensor carries the estimate forward, and the slow one corrects it,
+00:09:16.920 --> 00:09:19.360
+or that a delay of the sensor isn't modelled.
 
-00:08:52.985 --> 00:08:54.125
-a little bit at a time.
+00:09:19.960 --> 00:09:24.180
+In the closed loop, a lag of the speed reduces the phase margin,
 
-00:08:54.725 --> 00:08:57.085
-And the tool for that is your Kalman filter.
+00:09:24.460 --> 00:09:27.660
+exactly like a delay in the rate loop of the previous video.
 
-00:08:57.785 --> 00:09:00.745
-This time, it's a really small one, with only two numbers.
+00:09:28.640 --> 00:09:33.380
+The altitude then oscillates, although the controller itself is designed correctly.
 
-00:09:01.345 --> 00:09:03.005
-The height, and the speed.
+00:09:34.475 --> 00:09:38.355
+Range and acceleration are fused in a Kalman filter with two states.
 
-00:09:03.650 --> 00:09:06.450
-And you already have the most important setting.
+00:09:39.010 --> 00:09:43.210
+The measurement noise comes from a test, and the vertical speed is verified against
 
-00:09:06.855 --> 00:09:08.815
-How much does the eye dance?
+00:09:43.170 --> 00:09:44.630
+the derivative of the range.
 
-00:09:09.660 --> 00:09:12.760
-You've measured that at the beginning, in one quiet minute.
+00:09:45.555 --> 00:09:47.175
+A lag isn't acceptable.
 
-00:09:13.220 --> 00:09:16.280
-So you don't have to guess how much the filter should trust it.
+00:09:49.333 --> 00:09:53.653
+Before the flight, the complete vertical channel is tested in a simulation
 
-00:09:17.037 --> 00:09:17.877
-Now the test.
+00:09:53.653 --> 00:09:54.373
+on the computer.
 
-00:09:18.422 --> 00:09:22.182
-Take the drone in your hand, and move it up and down for one minute.
+00:09:55.053 --> 00:09:56.813
+The model has one degree of freedom.
 
-00:09:22.872 --> 00:09:25.112
-Then look at the speed from the filter.
+00:09:57.508 --> 00:10:00.928
+The acceleration is the thrust divided by the mass, minus gravity.
 
-00:09:25.807 --> 00:09:26.787
-What must it not do?
+00:10:01.518 --> 00:10:05.958
+The motor is a first order system, with the time constant that was identified
 
-00:09:29.967 --> 00:09:31.267
-It must not come too late.
+00:10:05.938 --> 00:10:06.838
+on the hinge stand.
 
-00:09:31.902 --> 00:09:36.502
-Compare it with the speed that you calculate from the height, that nervous line.
+00:10:07.433 --> 00:10:09.833
+The model contains the errors of the real vehicle.
 
-00:09:37.102 --> 00:09:39.382
-Your smooth line should run through the middle of it.
+00:10:10.533 --> 00:10:13.693
+The range noise has the measured standard deviation,
 
-00:09:39.907 --> 00:09:42.247
-If it runs behind, your filter is asleep.
+00:10:14.113 --> 00:10:18.993
+and the thrust has a constant error of up to five percent in both directions.
 
-00:09:42.842 --> 00:09:47.362
-And a drone that learns too late that it's falling, lands hard.
+00:10:19.643 --> 00:10:23.743
+This error represents the discharge of the battery and the uncertainty of
 
-00:09:48.450 --> 00:09:50.725
-The eye knows the height, but it's nervous.
+00:10:23.683 --> 00:10:24.563
+the thrust curve.
 
-00:09:51.230 --> 00:09:53.630
-The accelerometer is calm, but it drifts.
+00:10:25.200 --> 00:10:27.715
+The effect of this error is calculated easily.
 
-00:09:54.385 --> 00:09:58.965
-A small Kalman filter makes one good height and one good speed out of both.
+00:10:28.415 --> 00:10:30.835
+If the thrust is five percent below the weight,
 
-00:09:59.640 --> 00:10:01.040
-And it must not be late.
+00:10:31.215 --> 00:10:34.515
+the vehicle accelerates downwards with five percent of gravity.
 
-00:10:03.038 --> 00:10:06.098
-Before the drone flies, it flies at your desk.
+00:10:35.335 --> 00:10:38.875
+From one hundred and twenty centimetres, it reaches the floor after two
 
-00:10:06.638 --> 00:10:08.538
-You write a very small world.
+00:10:38.935 --> 00:10:40.095
+point two seconds.
 
-00:10:08.998 --> 00:10:10.738
-It only has up and down.
+00:10:40.875 --> 00:10:45.015
+A constant thrust command can't hold an altitude, even if the model is good.
 
-00:10:11.278 --> 00:10:17.578
-Thrust pushes up, gravity pulls down, and the motor reacts a bit too slowly,
+00:10:45.633 --> 00:10:49.488
+The campaign consists of one hundred descents with random values of the errors.
 
-00:10:17.958 --> 00:10:19.638
-as you've measured it on the hinge.
+00:10:50.153 --> 00:10:55.493
+The criterion is a touchdown speed below thirty centimetres per second in
 
-00:10:20.373 --> 00:10:23.113
-And you don't make this world too friendly.
+00:10:55.553 --> 00:10:56.833
+all one hundred runs.
 
-00:10:23.743 --> 00:10:26.583
-The eye dances, just as much as the real one.
+00:10:57.648 --> 00:11:00.688
+A single violation means that the design isn't accepted.
 
-00:10:27.168 --> 00:10:29.768
-And the thrust is wrong by up to five percent.
+00:11:01.233 --> 00:11:04.448
+The diagram shows such a campaign for our example design.
 
-00:10:30.343 --> 00:10:33.903
-Because the battery gets weaker, or because your model isn't quite right.
+00:11:05.008 --> 00:11:09.248
+More than ninety percent of the touchdown speeds lie between eight and fourteen
 
-00:10:34.583 --> 00:10:37.143
-Five percent, that doesn't sound like much.
+00:11:09.208 --> 00:11:13.588
+centimetres per second, and the largest value is about half of the limit.
 
-00:10:37.728 --> 00:10:40.768
-Let's say that your drone wants to stand in the air,
+00:11:14.433 --> 00:11:17.553
+The distribution is as important as the number of successes,
 
-00:10:41.388 --> 00:10:43.728
-and it gets five percent too little.
+00:11:17.733 --> 00:11:19.093
+because it shows the margin.
 
-00:10:44.533 --> 00:10:45.973
-Nobody corrects it.
+00:11:19.840 --> 00:11:22.740
+A run that violates the criterion is valuable.
 
-00:10:46.613 --> 00:10:47.293
-What happens?
+00:11:23.430 --> 00:11:27.790
+Its random numbers are known, so it can be repeated exactly and examined
 
-00:10:50.420 --> 00:10:51.060
-It sinks.
+00:11:27.730 --> 00:11:28.630
+step by step.
 
-00:10:51.725 --> 00:10:54.365
-Slowly at first, then faster and faster.
+00:11:29.210 --> 00:11:31.390
+The cause is then corrected in the design.
 
-00:10:55.005 --> 00:10:59.085
-From one metre and twenty, it's on the floor after a bit more than two seconds.
+00:11:31.900 --> 00:11:37.140
+Changing the criterion or the random numbers until all runs pass isn't a correction.
 
-00:10:59.745 --> 00:11:02.065
-So thrust alone cannot hold a height.
+00:11:37.733 --> 00:11:41.313
+The code in the simulation should be the code of the flight controller.
 
-00:11:02.545 --> 00:11:03.945
-Not even a very good guess.
+00:11:41.953 --> 00:11:45.773
+The preferred solution is the same source file, compiled for the computer.
 
-00:11:04.633 --> 00:11:06.093
-Then you let the computer land.
+00:11:46.563 --> 00:11:51.923
+A separate version in another language is acceptable only if a back to back test has
 
-00:11:06.548 --> 00:11:08.608
-Not once, but a hundred times.
+00:11:51.963 --> 00:11:54.163
+shown that both give the same results.
 
-00:11:09.273 --> 00:11:12.633
-Each time with a different error, thrown with the dice.
+00:11:55.317 --> 00:11:59.777
+The campaign uses a simple model with realistic errors, and the code of the flight.
 
-00:11:13.333 --> 00:11:14.373
-And the rule is hard.
+00:12:00.192 --> 00:12:04.012
+The criterion is defined in advance, and all one hundred runs have to meet it.
 
-00:11:14.878 --> 00:11:19.898
-All hundred of them have to touch down with less than thirty centimetres per second.
+00:12:06.000 --> 00:12:10.265
+The first flight is a hover on the tether, over a soft and bright surface.
 
-00:11:20.568 --> 00:11:21.808
-Not ninety nine.
+00:12:10.845 --> 00:12:13.265
+An area of three by three metres is clear,
 
-00:11:22.627 --> 00:11:26.227
-Suppose that ninety eight are good, and two are too fast.
+00:12:13.845 --> 00:12:16.285
+and nobody is within the radius of the tether.
 
-00:11:26.827 --> 00:11:29.567
-Would you say, bad luck, and go and fly?
+00:12:16.985 --> 00:12:20.105
+The kill switch is tested at the start of every session.
 
-00:11:32.867 --> 00:11:35.287
-Those two are the most valuable ones that you have.
+00:12:20.685 --> 00:12:24.625
+The reactions to three faults are tested on the bench before the
 
-00:11:35.852 --> 00:11:39.852
-You know their dice, so you can play them again, as often as you like.
+00:12:24.605 --> 00:12:25.805
+propellers are mounted.
 
-00:11:40.472 --> 00:11:42.252
-You look at what was special about them.
+00:12:26.400 --> 00:12:28.095
+The first one is a height limit.
 
-00:11:43.057 --> 00:11:46.057
-At the desk, that costs you an evening.
+00:12:28.545 --> 00:12:33.065
+If the vehicle climbs above one hundred and fifty centimetres, it descends gently.
 
-00:11:46.707 --> 00:11:49.747
-In the air, it costs you a propeller, and you wouldn't even know why.
+00:12:33.730 --> 00:12:35.890
+The second one concerns the sensor.
 
-00:11:50.750 --> 00:11:51.970
-And here's one good habit.
+00:12:36.580 --> 00:12:39.340
+If there's no new range for one hundred milliseconds,
 
-00:11:52.530 --> 00:11:56.990
-The code that flies at the desk should be the same code that flies in the drone.
+00:12:39.780 --> 00:12:44.340
+or if the value is out of range, the software changes to a fixed descent
 
-00:11:57.570 --> 00:11:58.410
-Not a similar one.
+00:12:44.460 --> 00:12:45.680
+thrust and lands.
 
-00:11:59.010 --> 00:12:00.290
-The same file, if you can.
+00:12:46.355 --> 00:12:48.415
+It's tested by covering the sensor.
 
-00:12:01.055 --> 00:12:03.355
-Otherwise, you've only tested its cousin.
+00:12:49.033 --> 00:12:52.013
+The third one is a limit of the descent rate.
 
-00:12:04.568 --> 00:12:07.008
-A small world with one direction is enough.
+00:12:52.698 --> 00:12:56.098
+If the vehicle descends too fast, the thrust has to be increased.
 
-00:12:07.678 --> 00:12:11.338
-Make it as unfriendly as the real one, and land a hundred times.
+00:12:56.568 --> 00:12:58.848
+Switching the motors off would be the wrong reaction,
 
-00:12:11.978 --> 00:12:14.438
-When all hundred are soft, you may go outside.
+00:12:59.248 --> 00:13:00.708
+because the vehicle then falls.
 
-00:12:14.868 --> 00:12:16.168
-So, to the string.
+00:13:01.168 --> 00:13:05.168
+From eighty centimetres, a free fall ends with four metres per second,
 
-00:12:18.186 --> 00:12:19.666
-Now the propellers go on.
+00:13:05.468 --> 00:13:08.548
+which is more than ten times the permitted touchdown speed.
 
-00:12:20.266 --> 00:12:23.326
-The drone hangs on its string, over something soft and bright.
+00:13:09.100 --> 00:13:11.675
+The altitude controller has two parts.
 
-00:12:23.911 --> 00:12:27.011
-Around it, there are three metres of free space in each direction,
+00:13:12.425 --> 00:13:16.645
+The feedforward is the hover thrust, which is known from the model or from
 
-00:12:27.111 --> 00:12:28.431
-and nobody is inside.
+00:13:16.585 --> 00:13:17.325
+the first hover.
 
-00:12:28.856 --> 00:12:30.236
-You've tested the kill switch.
+00:13:18.050 --> 00:13:22.530
+The feedback uses the altitude error and the vertical speed of the filter.
 
-00:12:30.821 --> 00:12:34.521
-And before that, without propellers, you've tested three more things.
+00:13:23.250 --> 00:13:27.070
+It only has to correct the deviations, so its commands are small.
 
-00:12:35.166 --> 00:12:36.721
-The first one is the ceiling.
+00:13:27.700 --> 00:13:31.755
+An integral part is necessary, because the hover thrust isn't constant.
 
-00:12:37.321 --> 00:12:42.161
-If the drone climbs above one metre and fifty, it stops all its plans,
+00:13:32.315 --> 00:13:34.755
+During the flight, the battery voltage decreases,
 
-00:12:42.161 --> 00:12:43.261
-and comes down gently.
+00:13:35.095 --> 00:13:36.955
+and the same command gives less thrust.
 
-00:12:43.996 --> 00:12:45.456
-The second one is for the eye.
+00:13:37.380 --> 00:13:39.880
+The integral part compensates this slow change.
 
-00:12:46.176 --> 00:12:49.876
-If it's silent for a tenth of a second, the drone does the same.
+00:13:40.510 --> 00:13:43.970
+Without it, the altitude would decrease during the flight.
 
-00:12:50.376 --> 00:12:52.456
-You've tested that by covering the sensor.
+00:13:44.567 --> 00:13:47.337
+The integral part causes a problem on the ground.
 
-00:12:53.250 --> 00:12:57.210
-The third one is a limit for sinking, and you know it from the second video.
+00:13:47.912 --> 00:13:53.072
+Before the take off, the vehicle stands on the floor, and the reference is above it.
 
-00:12:57.890 --> 00:12:59.790
-The drone comes down too fast.
+00:13:53.712 --> 00:13:58.152
+The error is large and constant, so the integrator increases without any
 
-00:13:00.370 --> 00:13:04.070
-Something in you calls, danger, turn it off!
+00:13:58.112 --> 00:13:59.492
+effect on the altitude.
 
-00:13:04.910 --> 00:13:05.790
-Is that a good idea?
+00:14:00.132 --> 00:14:05.132
+After the take off, the vehicle overshoots until the integrator has decreased again.
 
-00:13:09.088 --> 00:13:09.248
-No.
+00:14:05.767 --> 00:14:07.207
+This is the windup of the integrator.
 
-00:13:09.968 --> 00:13:13.228
-If it's falling too fast, it needs more thrust, and not less.
+00:14:07.697 --> 00:14:11.497
+The diagram shows a simulated take off with and without the countermeasure.
 
-00:13:13.758 --> 00:13:18.238
-Turning off is right when somebody is in danger, or when the drone has lost control.
+00:14:12.042 --> 00:14:14.942
+In our example, the motors run one and a half seconds after the
 
-00:13:18.778 --> 00:13:22.658
-But a drone that just sinks too quickly doesn't get better without motors.
+00:14:14.902 --> 00:14:15.942
+reference has started.
 
-00:13:23.178 --> 00:13:27.138
-From eighty centimetres, it would hit the floor with four metres per second.
+00:14:16.547 --> 00:14:20.267
+With the countermeasure, the reference and the integrator wait for the motors,
 
-00:13:27.793 --> 00:13:29.333
-Now comes the loop itself.
+00:14:20.527 --> 00:14:24.247
+and the overshoot decreases from thirty three to thirteen centimetres.
 
-00:13:29.858 --> 00:13:32.858
-You already know what thrust it needs to float, roughly.
+00:14:25.047 --> 00:14:27.447
+A limit of the integrator is an additional measure.
 
-00:13:33.593 --> 00:13:34.793
-That's your starting value.
+00:14:28.167 --> 00:14:32.732
+The acceptance criteria refer to a hover at eighty centimetres for thirty seconds.
 
-00:13:35.473 --> 00:13:39.513
-And on top of it, there's a controller, which looks at the height and at the speed.
+00:14:33.382 --> 00:14:38.382
+The root mean square of the altitude error has to be below five centimetres,
 
-00:13:40.213 --> 00:13:42.353
-A bit too low, a bit more thrust.
+00:14:38.722 --> 00:14:40.742
+and the largest error below fifteen.
 
-00:13:42.993 --> 00:13:45.033
-Already on the way up, a bit less.
+00:14:41.367 --> 00:14:44.507
+A step to one metre has to settle in less than three seconds,
 
-00:13:45.786 --> 00:13:48.126
-And the integral part is important here.
+00:14:44.807 --> 00:14:46.347
+and no oscillation may grow.
 
-00:13:48.841 --> 00:13:53.181
-During the flight, the battery gets empty, and the same command gives less thrust.
+00:14:47.517 --> 00:14:50.857
+The controller consists of the hover thrust, a feedback,
 
-00:13:53.636 --> 00:13:56.956
-So the right starting value moves away under your feet.
+00:14:51.237 --> 00:14:54.157
+and an integral part that is inactive on the ground.
 
-00:13:57.566 --> 00:14:00.386
-The integral part follows it, quietly.
+00:14:55.142 --> 00:14:57.642
+A fault of the sensor leads to a gentle descent.
 
-00:14:01.116 --> 00:14:03.391
-Before you start, the drone sits on the floor,
+00:14:58.122 --> 00:15:01.202
+If the descent is too fast, the thrust is increased.
 
-00:14:03.831 --> 00:14:06.431
-and the target is eighty centimetres above it.
+00:15:03.233 --> 00:15:06.928
+The descent starts in the hover at one hundred and twenty centimetres.
 
-00:14:06.946 --> 00:14:08.326
-The motors are still slow.
+00:15:07.568 --> 00:15:10.868
+The target of the guidance is an altitude of five centimetres,
 
-00:14:08.986 --> 00:14:12.026
-What does the integral part do during this time?
+00:15:11.108 --> 00:15:14.488
+with a remaining descent rate of ten centimetres per second.
 
-00:14:15.066 --> 00:14:15.846
-It adds up.
+00:15:15.068 --> 00:15:19.428
+The time of flight is six seconds, and the law is evaluated about fifty
 
-00:14:16.356 --> 00:14:17.096
-More and more.
+00:15:19.408 --> 00:15:20.508
+times per second.
 
-00:14:17.686 --> 00:14:20.546
-And when the drone finally takes off, it shoots up,
+00:15:21.115 --> 00:15:25.195
+In each cycle, the law predicts the position and the velocity at the end,
 
-00:14:20.906 --> 00:14:22.906
-because all of that has to come out again.
+00:15:25.715 --> 00:15:27.975
+assuming that no further command is given.
 
-00:14:23.386 --> 00:14:24.566
-You know this from the lecture.
+00:15:28.805 --> 00:15:32.965
+The differences to the target are the zero effort miss and the zero effort velocity.
 
-00:14:25.056 --> 00:14:26.176
-It's called windup.
+00:15:33.855 --> 00:15:38.515
+The acceleration command is computed from these two values and the remaining time.
 
-00:14:26.616 --> 00:14:29.376
-So you only let it add up when the drone is really in the air.
+00:15:39.172 --> 00:15:42.352
+The interface to the altitude controller needs attention.
 
-00:14:30.241 --> 00:14:31.941
-Or you limit it.
+00:15:42.912 --> 00:15:46.792
+If gravity is included in the prediction, the output of the law is
 
-00:14:32.620 --> 00:14:33.960
-And then it stands.
+00:15:46.752 --> 00:15:48.652
+the complete thrust acceleration.
 
-00:14:34.655 --> 00:14:38.395
-Eighty centimetres above the floor, for half a minute.
+00:15:49.152 --> 00:15:53.172
+If the hover thrust is then added as well, gravity is counted twice,
 
-00:14:39.115 --> 00:14:43.095
-On average, it should be less than five centimetres away from its height.
+00:15:53.392 --> 00:15:55.492
+and the vehicle climbs instead of descending.
 
-00:14:43.745 --> 00:14:47.725
-And if you order one metre, it should be there in less than three seconds.
+00:15:56.002 --> 00:15:59.382
+The interface document has to state who compensates gravity.
 
-00:14:48.395 --> 00:14:51.315
-It's a strange feeling, when you see that for the first time.
+00:15:60.000 --> 00:16:02.480
+The required change of the thrust is small.
 
-00:14:52.010 --> 00:14:53.190
-Nobody is holding it.
+00:16:03.080 --> 00:16:07.020
+For a time of flight of six seconds, the thrust begins two percent below the hover
 
-00:14:54.216 --> 00:14:57.091
-Hover thrust as a start, and a controller on top of it.
+00:16:06.980 --> 00:16:09.020
+thrust and ends one percent above it.
 
-00:14:57.546 --> 00:15:01.866
-The integral part follows the empty battery, but it must not add up on the floor.
+00:16:09.625 --> 00:16:13.165
+The largest descent rate is twenty seven centimetres per second.
 
-00:15:02.631 --> 00:15:06.271
-And if it sinks too fast, it needs more thrust, and never less.
+00:16:13.730 --> 00:16:15.730
+The thrust command is far from its limits.
 
-00:15:08.267 --> 00:15:10.267
-And now, your law from the lecture.
+00:16:16.400 --> 00:16:18.870
+The time of flight is the main design parameter.
 
-00:15:10.987 --> 00:15:12.987
-The drone stands at one metre and twenty.
+00:16:19.670 --> 00:16:24.430
+With two seconds instead of six, the thrust begins at eighty three percent of the
 
-00:15:13.487 --> 00:15:16.507
-The target is five centimetres above the floor, and there,
+00:16:24.390 --> 00:16:27.790
+hover thrust, and the descent rate is three times larger.
 
-00:15:16.687 --> 00:15:19.627
-it should still sink with ten centimetres per second.
+00:16:28.710 --> 00:16:30.930
+A short time needs more control authority,
 
-00:15:20.267 --> 00:15:21.927
-And you give it six seconds for that.
+00:16:31.450 --> 00:16:35.170
+and a longer time increases the sensitivity to thrust errors.
 
-00:15:22.534 --> 00:15:24.549
-You remember how the law thinks.
+00:16:35.883 --> 00:16:41.303
+The change of two percent has to be compared with the thrust error of five percent.
 
-00:15:25.059 --> 00:15:28.719
-It asks, where would I end up if I did nothing from now on?
+00:16:41.768 --> 00:16:44.108
+The error is larger than the command.
 
-00:15:29.494 --> 00:15:31.814
-How far away is that from the target?
+00:16:44.578 --> 00:16:49.598
+In our simulation with the law alone, the vehicle is on the floor after less than
 
-00:15:32.569 --> 00:15:33.989
-And how wrong would my speed be?
+00:16:49.578 --> 00:16:53.998
+three seconds, with a speed of more than fifty centimetres per second.
 
-00:15:34.929 --> 00:15:37.869
-Out of these two misses, it calculates the push.
+00:16:54.458 --> 00:16:58.878
+The law corrects the error too slowly, because the remaining time in
 
-00:15:38.749 --> 00:15:41.689
-And it asks again, fifty times per second.
+00:16:58.818 --> 00:17:00.818
+its denominator is large.
 
-00:15:42.450 --> 00:15:44.745
-Here's a trap that sounds very small.
+00:17:01.505 --> 00:17:04.345
+The lab therefore keeps the altitude controller active.
 
-00:15:45.435 --> 00:15:47.475
-Your law gives you an acceleration.
+00:17:04.955 --> 00:17:09.115
+The guidance law provides the reference trajectory and the feedforward acceleration.
 
-00:15:48.075 --> 00:15:52.035
-And your controller for hovering already has a thrust that balances gravity.
+00:17:09.775 --> 00:17:12.915
+The controller compares the trajectory with the estimated state and
 
-00:15:52.695 --> 00:15:53.475
-Do you add the two?
+00:17:12.875 --> 00:17:14.035
+corrects the deviation.
 
-00:15:56.700 --> 00:15:58.435
-It depends on what's inside.
+00:17:14.755 --> 00:17:17.935
+The guidance plans, and the feedback suppresses the disturbances.
 
-00:15:58.885 --> 00:16:02.965
-If your law already knows about gravity, then its answer is the whole push,
+00:17:18.667 --> 00:17:21.847
+The second curve shows the same thrust error with this structure.
 
-00:16:03.245 --> 00:16:04.265
-with the gravity in it.
+00:17:22.337 --> 00:17:25.957
+The largest deviation from the trajectory is less than five centimetres,
 
-00:16:04.885 --> 00:16:07.645
-If you add the gravity again, you give twice as much.
+00:17:26.237 --> 00:17:28.917
+and the touchdown speed is ten centimetres per second.
 
-00:16:08.390 --> 00:16:11.430
-Then your drone doesn't land, it takes off like a rocket.
+00:17:29.417 --> 00:17:34.017
+The lab requires a deviation below ten centimetres in five consecutive descents.
 
-00:16:12.040 --> 00:16:15.200
-So ask yourself before each flight, who pays for gravity?
+00:17:34.733 --> 00:17:38.703
+The law can't be used until the end, because it divides by the remaining time.
 
-00:16:16.255 --> 00:16:17.435
-Exactly one of them.
+00:17:39.223 --> 00:17:44.823
+If this time approaches zero, a small error of the estimate gives a large command.
 
-00:16:18.217 --> 00:16:21.247
-How strong is this push, compared with hovering?
+00:17:45.583 --> 00:17:49.183
+In the lab, the command is frozen when half a second remains.
 
-00:16:22.307 --> 00:16:24.627
-Six seconds for a bit more than one metre.
+00:17:49.883 --> 00:17:53.723
+The vehicle then descends with a constant rate until the contact,
 
-00:16:25.287 --> 00:16:25.967
-Take a guess.
+00:17:53.763 --> 00:17:55.143
+as in the Apollo sequence.
 
-00:16:29.100 --> 00:16:30.450
-You'd hardly notice it.
+00:17:56.283 --> 00:17:59.143
+The guidance law provides the trajectory and the feedforward,
 
-00:16:31.080 --> 00:16:35.060
-At the beginning, the thrust is less than two percent below hovering.
+00:17:59.343 --> 00:18:01.663
+and the altitude controller holds the vehicle on it.
 
-00:16:35.720 --> 00:16:38.420
-At the end, it's one percent above.
+00:18:02.203 --> 00:18:04.383
+Gravity is compensated exactly once.
 
-00:16:39.240 --> 00:16:43.580
-The drone never sinks faster than twenty seven centimetres per second.
+00:18:05.063 --> 00:18:08.803
+Half a second before the end, a descent with a constant rate replaces the law.
 
-00:16:44.140 --> 00:16:45.980
-That's a landing for a sleeping cat.
+00:18:11.000 --> 00:18:14.195
+Below eight centimetres, the range measurement isn't valid.
 
-00:16:46.615 --> 00:16:49.135
-If you only give it two seconds, it has to work.
+00:18:14.875 --> 00:18:17.755
+This conflicts with the fault reaction of section five,
 
-00:16:49.595 --> 00:16:54.135
-Then the thrust begins at eighty three percent, and it sinks three times as fast.
+00:18:17.915 --> 00:18:21.115
+which reacts after one hundred milliseconds without a range.
 
-00:16:54.790 --> 00:16:57.070
-So the time is your knob.
+00:18:21.795 --> 00:18:24.475
+The software has to distinguish the two cases.
 
-00:16:57.740 --> 00:17:01.400
-A short time is bold, and a long time is gentle.
+00:18:25.135 --> 00:18:29.715
+The loss at one metre is a fault, and the loss close to the floor during
 
-00:17:02.217 --> 00:17:04.752
-But now think of the five percent from before.
+00:18:29.655 --> 00:18:31.115
+the landing is expected.
 
-00:17:05.327 --> 00:17:09.427
-The law wants to take away two percent, and your motors are wrong by five.
+00:18:31.733 --> 00:18:33.693
+The duration of this phase is known.
 
-00:17:09.892 --> 00:17:11.952
-What does that do to our gentle landing?
+00:18:34.158 --> 00:18:36.918
+With a descent rate of ten centimetres per second,
 
-00:17:15.020 --> 00:17:18.460
-I've calculated it, with a drone that uses only the law.
+00:18:37.198 --> 00:18:40.398
+the last eight centimetres take eight tenths of a second.
 
-00:17:19.180 --> 00:17:22.800
-With five percent too little, it's on the floor after less than three seconds,
+00:18:40.968 --> 00:18:43.888
+During this time, the filter only predicts.
 
-00:17:22.880 --> 00:17:23.720
-not after six.
+00:18:44.563 --> 00:18:47.283
+The last part of the descent is commanded as a rate,
 
-00:17:24.410 --> 00:17:27.290
-And it hits it with more than half a metre per second.
+00:18:47.703 --> 00:18:49.783
+so it doesn't need the absolute altitude.
 
-00:17:27.880 --> 00:17:30.440
-The law does calculate again and again.
+00:18:50.367 --> 00:18:54.112
+The contact with the floor has to be detected without the range sensor.
 
-00:17:31.050 --> 00:17:33.890
-But as long as there's a lot of time left, it's patient,
+00:18:54.717 --> 00:18:56.137
+Several signs are available.
 
-00:17:33.910 --> 00:17:35.230
-and it corrects only a little.
+00:18:56.797 --> 00:19:00.257
+The vehicle doesn't descend, although a descent is commanded.
 
-00:17:35.882 --> 00:17:38.602
-So the lab lets both of them work together.
+00:19:01.042 --> 00:19:04.962
+The thrust command is low, and the vertical speed is close to zero.
 
-00:17:39.197 --> 00:17:42.817
-The law draws the path, and says how much push it should need.
+00:19:05.677 --> 00:19:07.997
+The accelerometer also shows the impact.
 
-00:17:43.432 --> 00:17:45.732
-And your controller for the height stays switched on,
+00:19:08.633 --> 00:19:12.818
+The P X four autopilot combines such conditions in three stages,
 
-00:17:46.052 --> 00:17:47.732
-and holds the drone on this path.
+00:19:13.278 --> 00:19:16.718
+which are ground contact, maybe landed, and landed.
 
-00:17:48.327 --> 00:17:49.347
-One makes the plan.
+00:19:17.393 --> 00:19:21.993
+Each stage has additional conditions, and each one must hold for a minimum time.
 
-00:17:49.897 --> 00:17:52.137
-The other one takes care that it comes true.
+00:19:22.703 --> 00:19:24.983
+A single sample can't cause a transition.
 
-00:17:52.834 --> 00:17:55.849
-And when half a second is left, you stop asking the law.
+00:19:25.633 --> 00:19:28.588
+The reason for this effort is the asymmetry of the errors.
 
-00:17:56.549 --> 00:18:00.849
-You remember, there's the time to go in the fraction, and it's getting tiny.
+00:19:29.128 --> 00:19:32.428
+If the detection occurs too early, the motors stop in the air,
 
-00:18:01.509 --> 00:18:05.349
-Now each dance of the eye would become a kick for the motors.
+00:19:32.928 --> 00:19:34.068
+and the vehicle falls.
 
-00:18:05.889 --> 00:18:10.529
-So you hold the last answer, and you hand over to the simple helper.
+00:19:34.808 --> 00:19:37.368
+The documentation mentions a specific cause.
 
-00:18:11.309 --> 00:18:14.069
-Slowly down, always with the same speed.
+00:19:38.048 --> 00:19:40.408
+If the parameter for the hover thrust is wrong,
 
-00:18:14.934 --> 00:18:15.894
-Just like on the Moon.
+00:19:40.828 --> 00:19:43.788
+the detector can report ground contact during the flight.
 
-00:18:16.950 --> 00:18:21.010
-The law draws the path, and the controller holds the drone on it.
+00:19:44.400 --> 00:19:48.940
+If the detection occurs too late, the propellers continue to run on the ground.
 
-00:18:21.605 --> 00:18:23.405
-Count gravity exactly once.
+00:19:49.550 --> 00:19:54.730
+The vehicle can bounce, slide or tip over, and the integrator accumulates an error.
 
-00:18:23.985 --> 00:18:27.785
-And half a second before the end, a simple, slow descent takes over.
+00:19:55.380 --> 00:19:58.520
+The thresholds are therefore determined from recorded landings,
 
-00:18:29.860 --> 00:18:31.800
-Now the drone is almost down.
+00:19:58.620 --> 00:20:00.180
+and not from an assumption.
 
-00:18:32.405 --> 00:18:35.085
-Eight centimetres, seven, six.
+00:20:00.887 --> 00:20:03.987
+The acceptance test consists of five consecutive landings.
 
-00:18:35.800 --> 00:18:38.120
-And exactly now, its eye goes blind.
+00:20:04.657 --> 00:20:09.157
+The touchdown speed is below thirty centimetres per second, there's no bounce,
 
-00:18:38.950 --> 00:18:41.130
-That's the number that I asked you to remember.
+00:20:09.197 --> 00:20:12.477
+and the motors are off within one second after the contact.
 
-00:18:41.916 --> 00:18:44.316
-And you've built in a safety rule.
+00:20:12.927 --> 00:20:17.127
+The limit corresponds to a free fall from a height of only five millimetres,
 
-00:18:45.006 --> 00:18:47.886
-No measurement for a tenth of a second, that's a fault.
+00:20:17.527 --> 00:20:19.687
+so the load on the structure is small.
 
-00:18:48.451 --> 00:18:51.351
-What's your drone going to do, in the middle of a perfect landing?
+00:20:20.333 --> 00:20:23.318
+The report compares the flights with the simulation.
 
-00:18:54.425 --> 00:18:56.245
-It'll report a fault.
+00:20:23.893 --> 00:20:27.613
+It contains one diagram for each stage, with the altitude,
 
-00:18:56.920 --> 00:18:59.340
-So your code has to know the difference.
+00:20:27.913 --> 00:20:29.353
+the reference and the command.
 
-00:19:00.195 --> 00:19:02.635
-A blind eye at one metre is a problem.
+00:20:29.853 --> 00:20:32.613
+The remaining differences are the most useful part,
 
-00:19:03.305 --> 00:19:06.985
-A blind eye just above the floor, during the landing, that's expected.
+00:20:32.833 --> 00:20:35.813
+because they show which effects the model doesn't contain.
 
-00:19:07.590 --> 00:19:12.070
-You should plan this before the flight, and not find it out during the flight.
+00:20:36.648 --> 00:20:38.748
+The ground effect is one candidate.
 
-00:19:12.600 --> 00:19:16.020
-And how does it know its height during these last centimetres?
+00:20:39.850 --> 00:20:43.150
+The last eight centimetres are flown without a range measurement,
 
-00:19:17.030 --> 00:19:20.370
-Your filter can go on for a moment with the accelerometer alone.
+00:20:43.510 --> 00:20:44.930
+and the software expects this.
 
-00:19:20.995 --> 00:19:22.795
-That's good enough for a short time.
+00:20:45.630 --> 00:20:49.890
+The touchdown is detected with several conditions that must hold for a minimum time.
 
-00:19:23.440 --> 00:19:26.120
-And your slow descent doesn't even need to know the height.
+00:20:50.405 --> 00:20:53.025
+An early detection is more dangerous than a late one.
 
-00:19:26.770 --> 00:19:29.910
-It only goes down, until something says, I'm here.
+00:20:55.110 --> 00:21:00.270
+The altitude is measured with an optical range sensor, corrected with the attitude,
 
-00:19:30.650 --> 00:19:32.390
-But what says, I'm here?
+00:21:00.530 --> 00:21:02.410
+and fused with the acceleration.
 
-00:19:33.175 --> 00:19:35.755
-How does a drone notice that it's standing on the floor?
+00:21:03.050 --> 00:21:06.550
+The filter provides the vertical speed that no sensor measures.
 
-00:19:36.705 --> 00:19:39.385
-Think about what changes, and what it can feel.
+00:21:07.267 --> 00:21:11.442
+The guidance law provides a trajectory, and the altitude controller holds the
 
-00:19:42.466 --> 00:19:45.496
-You give the order to sink, and it doesn't sink any more.
+00:21:11.402 --> 00:21:15.062
+vehicle on it despite a thrust error of five percent.
 
-00:19:46.216 --> 00:19:48.756
-The thrust is low, and the speed is zero.
+00:21:15.802 --> 00:21:19.262
+A constant descent rate replaces the guidance law before the touchdown.
 
-00:19:49.516 --> 00:19:51.696
-Or you see the small bump in the accelerometer.
+00:21:19.897 --> 00:21:24.217
+Each fault has a defined reaction, and the reaction depends on the phase
 
-00:19:52.351 --> 00:19:56.171
-The software P X four does it in several steps.
+00:21:24.197 --> 00:21:24.897
+of the flight.
 
-00:19:56.816 --> 00:19:59.496
-First, it says, there's ground contact.
+00:21:25.362 --> 00:21:30.262
+The same loss of the range is a fault at one metre and an expected event at the end
 
-00:20:00.041 --> 00:20:01.381
-Then, maybe landed.
+00:21:30.162 --> 00:21:30.862
+of the landing.
 
-00:20:01.981 --> 00:20:03.461
-And only then, landed.
+00:21:31.617 --> 00:21:34.452
+The lab takes three to four sessions of two to three hours.
 
-00:20:03.961 --> 00:20:05.861
-Each step has to hold for a moment.
+00:21:35.127 --> 00:21:39.387
+Only one parameter is changed per flight, and all data are recorded.
 
-00:20:06.680 --> 00:20:07.620
-Why so careful?
+00:21:40.002 --> 00:21:43.722
+The first flight takes place after all one hundred simulated landings have
 
-00:20:08.770 --> 00:20:11.150
-What's the worst thing that could happen here?
+00:21:43.682 --> 00:21:44.622
+met the criterion.
 
-00:20:14.333 --> 00:20:17.398
-That it believes it has landed, and it's still in the air.
-
-00:20:18.098 --> 00:20:19.758
-Then it turns off the motors.
-
-00:20:20.423 --> 00:20:23.463
-The guide of P X four warns about exactly that.
-
-00:20:24.063 --> 00:20:26.083
-If the value for the hover thrust is wrong,
-
-00:20:26.503 --> 00:20:30.523
-the drone can believe in the middle of the air that it's on the ground.
-
-00:20:31.071 --> 00:20:32.671
-And the other way round is bad, too.
-
-00:20:33.431 --> 00:20:38.771
-If it notices the floor too late, it stands there with running propellers, it hops,
-
-00:20:39.111 --> 00:20:39.971
-and it tips over.
-
-00:20:40.511 --> 00:20:43.951
-So one mistake costs you a fall, and the other one a propeller.
-
-00:20:44.651 --> 00:20:48.311
-You have to look for a good place in between, with your own logs.
-
-00:20:49.000 --> 00:20:50.375
-And how soft is soft?
-
-00:20:51.140 --> 00:20:53.500
-Your limit is thirty centimetres per second.
-
-00:20:54.055 --> 00:20:56.855
-Do you want to know what that feels like?
-
-00:20:57.780 --> 00:21:00.820
-Lift your drone by half a centimetre, and let it fall.
-
-00:21:01.410 --> 00:21:01.990
-That's all.
-
-00:21:02.425 --> 00:21:04.085
-That's how gently it should land.
-
-00:21:04.550 --> 00:21:08.810
-Five times in a row, without a hop, and with the motors off within one second.
-
-00:21:09.816 --> 00:21:13.386
-The last centimetres are blind, and that belongs to the plan.
-
-00:21:14.041 --> 00:21:18.801
-The floor is found by several signs, and each one has to hold for a moment.
-
-00:21:19.456 --> 00:21:22.616
-Too early means a fall, and too late means a hop.
-
-00:21:24.600 --> 00:21:28.120
-Let's go back up once more, and look at the whole way.
-
-00:21:28.900 --> 00:21:32.260
-There's an eye that looks down, and it likes bright floors.
-
-00:21:32.945 --> 00:21:36.325
-There's the attitude, which turns a distance into a height.
-
-00:21:36.945 --> 00:21:40.545
-And there's a small filter, which makes a calm speed out of two sensors.
-
-00:21:41.220 --> 00:21:43.440
-At the desk, you've landed a hundred times.
-
-00:21:44.140 --> 00:21:47.080
-Then the drone stood in the air, on its string.
-
-00:21:47.715 --> 00:21:51.315
-And then your law drew a path, and your controller held it there.
-
-00:21:51.980 --> 00:21:54.320
-Gravity was counted once, and not twice.
-
-00:21:55.020 --> 00:21:59.200
-And now you know why the lander on the Moon let go of its clever law.
-
-00:21:59.920 --> 00:22:02.780
-Close to the ground, there's too little time left to be clever.
-
-00:22:03.460 --> 00:22:06.680
-You need something simple there, that cannot get nervous.
-
-00:22:07.523 --> 00:22:08.903
-Now it's your turn.
-
-00:22:09.533 --> 00:22:13.193
-The lab needs three to four sessions, of two to three hours each.
-
-00:22:13.788 --> 00:22:15.628
-Change only one thing per flight.
-
-00:22:16.148 --> 00:22:20.468
-And at the end, put the landing from your desk next to the one from the drone,
-
-00:22:21.008 --> 00:22:23.448
-and ask yourself what the model has missed.
-
-00:22:24.303 --> 00:22:26.783
+00:21:45.398 --> 00:21:48.218
 The next video is the last one of this series.
 
-00:22:27.333 --> 00:22:29.453
-Then the drone does everything by itself.
+00:21:48.918 --> 00:21:51.518
+It covers the horizontal position with optical flow,
 
-00:22:30.088 --> 00:22:35.048
-It takes off, it hovers, and it lands, and you only keep your finger on the switch.
-
-00:22:35.643 --> 00:22:36.823
-I'm looking forward to it.
-
-00:22:37.528 --> 00:22:38.028
-See you there.
+00:21:52.158 --> 00:21:56.638
+the test with hardware in the loop, and the autonomous take off, hover and landing.

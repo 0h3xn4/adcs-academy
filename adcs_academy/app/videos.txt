@@ -292,42 +292,45 @@ h01.L7 1262.7 26053453 adf4562a09929c1190edf4e93d23459dc34a900c 65872653a5f4b56c
   source 1143.3 m10.L1
   source 1232.9 labs, Module 7
 
-h01.L8 1358.933 25743955 b3775ee374c9d31796c78dabe7a2fc040d316cd9 28ebd3bb12ff1172cad8e8c0a6a5c4fb21e02faf
-  chapter 0.0 Three feet per second
-  chapter 97.4 An eye that looks down
-  chapter 272.4 When the drone leans
-  chapter 433.8 Two liars, one truth
-  chapter 603.0 A hundred landings at the desk
-  chapter 738.133 Stand still in the air
-  chapter 908.267 Down on a calculated path
-  chapter 1109.833 The blind centimetres
-  chapter 1284.633 What stays
-  source 0.0 Kraft et al. 1970, pp. 2–3
-  source 45.3 labs, Module 9, "Goal"
-  source 80.133 labs, Module 9, "Stages"
-  source 97.4 labs, Module 9, "Stage 1"; Matek 3901-L0X product page
-  source 113.8 ST VL53L0X datasheet, DS11555, p. 1
-  source 167.3 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
-  source 185.2 labs, Module 9, "Stage 3" and "Stage 4"
-  source 222.4 Matek 3901-L0X product page; labs, Module 9, "Stage 1"
-  source 239.4 labs, Module 9, "Stage 1"
-  source 258.1 labs, Module 9, "Stage 1"; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
-  source 328.5 labs, Module 9, "Stage 1"; M&C §2.9.6, p. 55
-  source 458.0 ST VL53L0X datasheet, DS11555, §6.3.1, Table 13, p. 23
-  source 522.5 labs, Module 9, "Stage 1"; m06.L2
-  source 603.0 labs, Module 9, "Stage 2"
-  source 738.133 labs, Module 9, "Safety rules"
-  source 807.733 labs, Module 9, "Stage 3"
-  source 825.733 labs, Module 9, "Stage 3"; PX4 Guide, "Multicopter PID Tuning Guide"
-  source 855.033 m07.L2
-  source 893.733 labs, Module 9, "Stage 3" and "Safety rules"
-  source 908.267 labs, Module 9, "Stage 4"
-  source 1134.433 labs, Module 9, "Stage 1" and "Safety rules"
-  source 1152.633 labs, Module 9, "Stage 4" and "Stage 5"
-  source 1182.433 labs, Module 9, "Stage 5"; PX4 Guide, "Land Detector"
-  source 1214.333 PX4 Guide, "Land Detector"
-  source 1249.033 labs, Module 9, "Stage 5"
-  source 1327.333 labs, Module 9
+h01.L8 1318.8 27185011 b1f29c83d6f8708e74040b728011746d50f93632 d5654ddf7538435cad8bf9749ac350b2fe3535c8
+  chapter 0.0 Introduction
+  chapter 120.6 1 · Range sensor
+  chapter 277.3 2 · Tilt correction
+  chapter 425.4 3 · Vertical state estimation
+  chapter 589.3 4 · Simulation campaign
+  chapter 726.0 5 · Altitude hold and fault reactions
+  chapter 903.2 6 · Guided descent
+  chapter 1091.0 7 · Touchdown
+  chapter 1255.1 Summary
+  source 0.0 labs, Module 9, "Goal"
+  source 18.4 Kraft et al. 1970, pp. 2–3
+  source 41.1 labs, Module 9, "Stage 5"
+  source 62.5 labs, Module 9, "Prerequisite" and "Goal"
+  source 100.9 labs, Module 9, "Stages"
+  source 120.6 labs, Module 9, "Stage 1"; Matek 3901-L0X product page
+  source 135.7 ST VL53L0X datasheet, DS11555, p. 1
+  source 173.9 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 190.4 labs, Module 9, "Stage 3" and "Stage 4"
+  source 208.6 labs, Module 9, "Stage 1"
+  source 225.0 Matek 3901-L0X product page; labs, Module 9, "Stage 1"
+  source 261.7 labs, Module 9, "Stage 1"; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 291.8 labs, Module 9, "Stage 1"; M&C §2.9.6, p. 55
+  source 374.0 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22; labs, Module 9, "Stage 1"
+  source 439.1 ST VL53L0X datasheet, DS11555, §6.3.1, Table 13, p. 23
+  source 479.2 labs, Module 9, "Stage 1"; m06.L2
+  source 589.3 labs, Module 9, "Stage 2"
+  source 726.0 labs, Module 9, "Safety rules"
+  source 789.1 labs, Module 9, "Stage 3"
+  source 807.7 labs, Module 9, "Stage 3"; PX4 Guide, "Multicopter PID Tuning Guide"
+  source 824.6 m07.L2
+  source 887.1 labs, Module 9, "Stage 3" and "Safety rules"
+  source 903.2 labs, Module 9, "Stage 4"
+  source 921.1 m09.L2
+  source 1091.0 Matek 3901-L0X product page; labs, Module 9, "Stage 1" and "Safety rules"
+  source 1148.6 labs, Module 9, "Stage 5"; PX4 Guide, "Land Detector"
+  source 1165.6 PX4 Guide, "Land Detector"
+  source 1220.3 labs, Module 9, "Deliverables"
+  source 1291.5 labs, Module 9
 
 h01.L9 1264.4 25736733 308e7cf1cd72bd40babfb81f4ba59ddd5f664654 02c89b307d4f6a15d9bb299e2db6c2850c1105e4
   chapter 0.0 Introduction
