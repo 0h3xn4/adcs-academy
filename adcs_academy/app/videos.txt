@@ -517,57 +517,55 @@ m01.L4 1132.8 23162286 add1cc4789f43c81f4253ff6f105ec91793e0f2b c367ed181195db37
   source 875.4 Blaha & Gilmore 1973, §5.2.2.a, pp. 5-15 and 5-21
   source 900.9 Solà 2017, §4.6.2, p. 51, Eq. (227)
 
-m02.L1 2041.833 37389716 fdd2441ffc1e804b4591f87b4a2b7c1c68aa9ffa 95c850503e132ce7921e918104293eb21f93d53b
-  chapter 0.0 Inertia
-  chapter 161.967 1 · Mass, and where it sits
-  chapter 349.233 2 · Why one number is not enough
-  chapter 586.067 3 · The definition, and three questions to ask
-  chapter 789.733 4 · Moving to another point
-  chapter 1012.733 5 · A spacecraft from its parts
-  chapter 1254.833 6 · The same body in other axes
-  chapter 1415.9 7 · The natural axes of a body
-  chapter 1624.3 8 · What the computer gives you
-  chapter 1788.433 9 · Can this matrix be true?
-  chapter 1937.033 Recap
-  source 0.0 M&C §3.3.3.2, p. 88 and Fig. 3.3
-  source 17.3 M&C §3.3.3.2, p. 88
-  source 78.667 M&C Ch. 3, p. 67
-  source 212.567 M&C Ch. 3, p. 67; §3.3.1, p. 77, Eq. (3.51)
-  source 234.267 M&C §3.3.2, p. 80, Eqs. (3.62) and (3.63)
-  source 259.067 M&C §3.3.2, p. 81, Eq. (3.69a)
-  source 408.833 M&C §3.3.1, p. 77, Eq. (3.51)
-  source 429.833 M&C Ch. 3, p. 67; §3.3.2, p. 83
-  source 461.433 M&C §3.3.2, p. 81, Eq. (3.66)
-  source 522.233 M&C §3.3.2, p. 81, Eqs. (3.69a) to (3.69d)
-  source 555.633 M&C §3.3.2, p. 81, Eq. (3.69); p. 82
-  source 586.067 M&C §3.3.2, p. 80, Eq. (3.64)
-  source 607.467 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.69)
-  source 629.567 M&C §3.3.2, p. 81, Eq. (3.69d)
-  source 676.467 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.67)
-  source 694.867 M&C §3.3.2, p. 80
-  source 708.867 M&C §3.3.2, p. 82 and footnote 6
-  source 778.867 M&C §3.3.2, pp. 80–82
-  source 827.833 M&C §3.3.1, p. 79, Eq. (3.56); §3.3.2, p. 81, Eq. (3.67)
-  source 851.733 M&C §3.3.2, p. 81, Eq. (3.67)
-  source 1012.733 M&C §3.3.2, p. 81, Eq. (3.68)
-  source 1061.633 M&C §3.3.1, p. 78, Eq. (3.54)
-  source 1243.933 M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68)
-  source 1306.733 M&C §3.3.2, p. 81, Eq. (3.66); p. 80, footnote 5
-  source 1368.133 M&C §2.1, pp. 19–20, Eqs. (2.10) and (2.11c)
-  source 1479.5 M&C §3.3.2, p. 82, Eq. (3.70)
-  source 1519.2 M&C §3.3.2, p. 82, Eqs. (3.70) and (3.71)
-  source 1567.0 M&C §3.3.3.1, pp. 84–85
-  source 1611.7 M&C §3.3.2, pp. 82–83
-  source 1634.4 M&C §3.3.2, p. 82, Eq. (3.71)
-  source 1654.1 M&C §2.8, p. 40; §2.4, p. 28
-  source 1675.6 M&C §2.4, p. 28
-  source 1701.7 M&C §3.3.2, p. 82; §3.3.3.1, p. 87
-  source 1775.3 M&C §2.4, p. 28; §2.8, p. 40
-  source 1813.433 M&C §3.3.2, p. 82, Eqs. (3.72a) to (3.72c)
-  source 1854.133 M&C §3.3.2, p. 82, Eq. (3.73)
-  source 1953.933 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.66)
-  source 1974.133 M&C §3.3.2, p. 81, Eqs. (3.66) to (3.68)
-  source 1989.233 M&C §3.3.2, p. 82, Eqs. (3.70) to (3.73)
+m02.L1 1449.4 27999102 af906bb7c0ffd1c40100f807954ab7af6e20e388 f2bddaa9fb5ee3b4bcf6a029977cbbf661ec7611
+  chapter 0.0 Introduction
+  chapter 124.1 1 · Angular momentum of a rigid body
+  chapter 278.0 2 · Elements and conventions
+  chapter 442.2 3 · The parallel axis theorem
+  chapter 608.4 4 · Composite spacecraft
+  chapter 793.7 5 · Change of frame
+  chapter 925.7 6 · Principal axes
+  chapter 1091.7 7 · Numerical computation of principal axes
+  chapter 1238.0 8 · Validity of mass property data
+  chapter 1378.0 Summary
+  source 0.0 M&C Ch. 3, p. 67; §3.3.2, p. 80
+  source 19.5 M&C §3.3.2, pp. 83–84, Eqs. (3.75) and (3.81); §3.3.6.1, p. 104
+  source 124.1 M&C §3.3.1, p. 77, Eq. (3.51); p. 79, Eq. (3.56)
+  source 143.1 M&C §3.3.2, p. 80, Eq. (3.62)
+  source 159.9 M&C §3.3.2, p. 80, Eqs. (3.63) and (3.64)
+  source 178.2 M&C §3.3.2, p. 81, Eq. (3.66)
+  source 219.6 M&C §3.3.1, p. 77, Eq. (3.51)
+  source 278.0 M&C §3.3.2, p. 80, Eq. (3.64)
+  source 293.5 M&C §3.3.2, p. 81, Eqs. (3.69a)–(3.69c)
+  source 314.2 M&C §3.3.2, pp. 81–82, Eq. (3.69d)
+  source 332.8 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.67)
+  source 352.4 M&C §3.3.2, pp. 80–81
+  source 369.3 M&C §3.3.2, p. 82, footnote 6
+  source 429.1 M&C §3.3.2, pp. 80–82
+  source 442.2 M&C §3.3.1, p. 79, Eq. (3.56)
+  source 464.8 M&C §3.3.2, p. 81, Eq. (3.67)
+  source 608.4 M&C §3.3.2, p. 81, Eq. (3.68)
+  source 646.3 M&C §3.3.1, p. 78, Eq. (3.54)
+  source 719.0 M&C §3.3.2, p. 84, Eq. (3.81)
+  source 780.2 M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68)
+  source 873.5 M&C §2.1, pp. 19–20, Eq. (2.11c)
+  source 925.7 M&C §3.3.2, p. 82, Eq. (3.70)
+  source 1001.8 M&C §3.3.2, p. 82, Eq. (3.71)
+  source 1038.8 M&C §3.3.3.1, p. 85
+  source 1058.8 M&C §3.3.2, p. 84
+  source 1080.1 M&C §3.3.2, pp. 82–83, Eq. (3.70)
+  source 1128.9 M&C §2.8, p. 40; §2.4, p. 28
+  source 1148.3 M&C §2.4, p. 28
+  source 1167.5 M&C §3.3.2, p. 82; §3.3.3.1, p. 87
+  source 1189.3 Yu, Wang & Samworth 2014, Theorem 2
+  source 1227.2 M&C §2.4, p. 28; §2.8, p. 40
+  source 1257.5 M&C §3.3.2, p. 82, Eqs. (3.72a)–(3.72c)
+  source 1271.3 M&C §3.3.2, p. 82, Eqs. (3.72a)–(3.72c) and (3.73)
+  source 1325.2 M&C §3.3.2, p. 82, Eq. (3.73)
+  source 1342.8 M&C §3.3.2, p. 81
+  source 1378.0 M&C §3.3.2, pp. 80–81, Eqs. (3.64) and (3.66)
+  source 1388.9 M&C §3.3.2, p. 81, Eqs. (3.66)–(3.68)
+  source 1405.2 M&C §3.3.2, p. 82, Eqs. (3.70)–(3.73)
 
 m02.L2 1245.5 24542859 e2d16bf25b56799300be5e9803416b8d3b58202e 1ab5c6490c5f9ea7d9a930e12bdf515a021bc342
   chapter 0.0 Introduction
