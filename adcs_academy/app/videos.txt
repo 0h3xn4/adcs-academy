@@ -823,68 +823,55 @@ m03.L2 1274.0 26153471 f0fe993fcf230a402eb7cb873c8a3c5a8f031665 95cad95e2c480145
   source 1225.4 Vallado §2.5, pp. 112–114; §2.6, pp. 116–119
   source 1259.0 Vallado §2.2, p. 49
 
-m03.L3 1571.333 29061370 843d9c1759960ff9d9440b70b43c7e4e7c21d0ea 29c78eb4c85fb6c4dc5650d021f12627291e9166
-  chapter 0.0 Where will it be in three hours?
-  chapter 136.733 1 · Why the obvious way fails
-  chapter 251.8 2 · An even clock
-  chapter 385.967 3 · The trick with the circle
-  chapter 532.067 4 · Kepler's equation
-  chapter 711.1 5 · The wrong way around
-  chapter 869.867 6 · When Newton jumps too far
-  chapter 1033.533 7 · Orbits that never come back
-  chapter 1173.0 8 · Carrying a state forward
-  chapter 1350.633 9 · Your own propagator
-  chapter 1476.133 The whole story in two minutes
-  source 0.0 Vallado §9.9.2, p. 714; Table 9-4, p. 726
-  source 57.7 Vallado §2.1, pp. 41–42
-  source 136.733 Vallado §2.2, p. 43, Eq. (2-2)
-  source 200.133 Vallado §1.3.3, p. 24, Eq. (1-18)
-  source 219.233 Vallado §2.2, p. 43
-  source 251.8 Vallado §2.2, pp. 45–46, Eqs. (2-5) and (2-6)
-  source 269.1 Vallado §2.2, pp. 45–46, Eqs. (2-4) and (2-6)
-  source 290.5 Vallado §2.2, p. 45, Eq. (2-5)
-  source 309.4 Vallado §2.2, p. 46, Eq. (2-6)
-  source 331.4 Vallado §2.2, p. 46
-  source 385.967 Vallado §2.2, p. 44, Fig. 2-2
-  source 403.167 Vallado §2.2, p. 44, Fig. 2-2; §1.2.1, Eq. (1-5)
-  source 450.367 Vallado §2.2, pp. 47–48, Eqs. (2-8) and (2-11)
-  source 473.067 Vallado §2.2, p. 48, Eq. (2-11)
-  source 494.267 Vallado §2.2, pp. 47–48
-  source 517.767 Vallado §2.2, p. 44, Fig. 2-2; pp. 47–48
-  source 545.767 Vallado §2.2, pp. 44–45
-  source 571.867 Vallado §2.2, pp. 44–45, Eq. (2-3)
-  source 589.567 Vallado §2.2, p. 45
-  source 601.867 Vallado §2.2, p. 45, Eqs. (2-2) and (2-4)
-  source 642.467 Vallado §2.3.1, p. 81
-  source 681.167 Vallado §2.2.5, p. 66
-  source 711.1 Vallado §2.2.5, p. 63
-  source 728.3 Vallado §2.2.5, p. 63; §2.3, p. 79
-  source 772.2 Vallado §2.2.5, pp. 64–65, Eq. (2-51)
-  source 793.9 Vallado §2.2.5, p. 65
-  source 858.8 Vallado §2.2.5, pp. 63–65
-  source 869.867 Vallado §2.2.5, p. 74, Fig. 2-10
-  source 976.067 Vallado §2.2.5, p. 65; §2.2, p. 46, Eq. (2-7)
-  source 1016.967 Vallado §2.2.5, p. 65; p. 74, Fig. 2-10
-  source 1033.533 Vallado §2.2.3, p. 53
-  source 1047.633 Vallado §2.2.3, p. 54
-  source 1063.233 Vallado §2.2.3, p. 54, Fig. 2-4
-  source 1077.233 Vallado §2.2.3, p. 57, Eqs. (2-38) and (2-39); p. 55, Eq. (2-33)
-  source 1099.933 Vallado §2.2.3, p. 57, Eq. (2-39)
-  source 1134.833 Vallado §2.2.5, p. 71 and p. 74
-  source 1158.533 Vallado §2.2.3, pp. 54–57
-  source 1173.0 Vallado §2.3, p. 79
-  source 1191.2 Vallado §2.3.1, pp. 80–81, Algorithm 7
-  source 1215.0 Vallado §2.3.1, pp. 82–83, Eq. (2-58)
-  source 1233.0 Vallado §2.3.1, p. 83, Eq. (2-58)
-  source 1290.0 Vallado §2.3.1, p. 84, Eq. (2-64)
-  source 1306.0 Vallado §2.3.1, p. 85, Eq. (2-65)
-  source 1321.3 Vallado §2.3.1, pp. 83–84, Eq. (2-63)
-  source 1338.4 Vallado §2.3.1, pp. 83–84, Eqs. (2-58) and (2-63)
-  source 1350.633 Vallado §2.3.1, p. 81, Algorithm 7; p. 85, Eq. (2-65)
-  source 1376.233 Vallado §2.3.1, p. 81 and p. 85, Eq. (2-65)
-  source 1460.633 Vallado §2.3.1, pp. 81–85
-  source 1489.733 Vallado §2.2, pp. 43–46
-  source 1521.833 Vallado §2.3.1, pp. 83–84
+m03.L3 1200.4 24227989 a64f5db441258528fa3e9db61cd475eea91456e8 441722a15bb559ad3d81ae8dc617da26adbd2cd8
+  chapter 0.0 Introduction
+  chapter 118.1 1 · Motion in an eccentric orbit
+  chapter 226.8 2 · Mean anomaly
+  chapter 325.5 3 · Eccentric anomaly
+  chapter 440.9 4 · Kepler's equation
+  chapter 583.1 5 · Numerical solution
+  chapter 744.5 6 · Hyperbolic orbits
+  chapter 852.3 7 · Propagation of a state vector
+  chapter 1004.1 8 · Verification and limits
+  chapter 1141.8 Summary
+  source 0.0 Vallado §2.2, p. 43; §2.3, p. 79
+  source 18.3 Vallado §2.3, p. 79
+  source 118.1 Vallado §1.3.2, p. 24, Eq. (1-18)
+  source 197.9 Vallado §2.2, p. 43
+  source 217.6 Vallado §2.2, p. 43, Eq. (2-2)
+  source 226.8 Vallado §2.2, pp. 45–46, Eqs. (2-5) and (2-6)
+  source 242.5 Vallado §2.2, p. 46
+  source 295.0 Vallado §2.4.2, p. 106
+  source 325.5 Vallado §2.2, p. 44, Fig. 2-2
+  source 360.0 Vallado §2.2, pp. 44–48, Eqs. (2-8) and (2-11)
+  source 378.7 Vallado §2.2, p. 48, Eq. (2-11)
+  source 395.4 Vallado §2.2, pp. 47–48
+  source 429.8 Vallado §2.2, pp. 44–48
+  source 440.9 Vallado §2.2, pp. 43–45, Eqs. (2-2) and (2-3)
+  source 457.1 Vallado §2.2, pp. 44–45
+  source 492.4 Vallado §2.2, p. 45, Eqs. (2-2) and (2-4)
+  source 510.8 Vallado §2.2.5, p. 63
+  source 547.3 Vallado §2.2.5, p. 66
+  source 567.7 Vallado §2.2, pp. 45–46, Eqs. (2-4) and (2-6)
+  source 583.1 Vallado §2.2.5, pp. 64–65, Eq. (2-51)
+  source 619.5 Vallado §2.2.5, p. 65; p. 74, Fig. 2-10
+  source 663.4 Vallado §2.2.5, p. 65 and pp. 74–77
+  source 678.2 Vallado §2.2.5, p. 65; §2.2, p. 46, Eq. (2-7)
+  source 732.4 Vallado §2.2.5, p. 65 and p. 74
+  source 744.5 Vallado §2.2.3, pp. 53–54
+  source 764.7 Vallado §2.2.3, p. 55, Eq. (2-33); p. 57, Eqs. (2-38) and (2-39)
+  source 784.1 Vallado §2.2.3, p. 57, Eq. (2-39)
+  source 822.5 Vallado §2.2.5, p. 71 and pp. 74–77
+  source 852.3 Vallado §2.3.1, pp. 80–81, Algorithm 7
+  source 871.1 Vallado §2.3.1, pp. 82–83, Eq. (2-58)
+  source 890.7 Vallado §2.3.1, p. 84, Eq. (2-64)
+  source 929.8 Vallado §2.3.1, p. 85, Eq. (2-65)
+  source 947.1 Vallado §2.3.1, p. 81; pp. 83–85
+  source 965.7 Vallado §2.2.4, p. 58
+  source 989.8 Vallado §2.3.1, pp. 82–84, Eqs. (2-58) and (2-63)
+  source 1004.1 Vallado §2.3.1, pp. 83–84, Eq. (2-63)
+  source 1141.8 Vallado §2.2, pp. 43–48
+  source 1155.0 Vallado §2.2.5, pp. 63–65; §2.3.1, pp. 82–84
 
 m03.L4 1857.633 36680032 b552b402917bbd6adaf44368ba7a9aab07e04f85 64e235fd70b658dabbdc659338b148ec5e520a67
   chapter 0.0 Is it above me now?
