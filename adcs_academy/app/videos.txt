@@ -255,43 +255,42 @@ h01.L6 1336.9 27284634 315242c22551cd639d55403431ab9066231473f5 082bcf0d013f4543
   source 1237.6 labs, Module 6, "Review"
   source 1311.4 labs, Module 6
 
-h01.L7 1222.833 23341685 6ea4163dda36e94cedfbb5bfdad3b707d3c34fd0 e890defe331737ad606be1ef37a9e36991656524
-  chapter 0.0 A helicopter that couldn't fly away
-  chapter 111.8 The first time with a battery
-  chapter 235.433 Which one is number one?
-  chapter 392.4 A drone like a door
-  chapter 523.8 The inner loop first
-  chapter 659.767 Hold still
-  chapter 770.233 On the ball
-  chapter 907.767 When the two lines don't agree
-  chapter 1035.867 The first few seconds in the air
-  chapter 1150.433 What stays
-  source 0.0 Grip et al. 2018, p. 1 and §VIII, p. 14
-  source 15.7 Grip et al. 2018, §VIII, p. 14
-  source 42.4 Grip et al. 2017, §8.1.2
-  source 59.5 labs, Module 7, "Goal"
-  source 78.967 hardware guide, "Rules and safety"
-  source 95.067 labs, Module 7, "Acceptance criteria"
-  source 127.2 labs, Module 7, "Safety rules"
-  source 143.6 labs, Module 7, "Safety rules"; Betaflight docs, "Motors Tab"
-  source 235.433 labs, Module 7, "Stage 0"
-  source 392.4 hardware guide, "Test stands before free flight"
-  source 433.5 labs, Module 7, "Stage 1"
-  source 523.8 m07.L5
-  source 539.3 labs, Module 7, "Stage 1"; PX4 Guide, "Multicopter PID Tuning Guide"
-  source 565.8 PX4 Guide, "Multicopter PID Tuning Guide"
-  source 601.9 labs, Module 7, "Stage 1" and "Data analysis"
-  source 715.367 m07.L2
-  source 736.467 labs, Module 7, "Stage 1" and "Acceptance criteria"
-  source 786.733 labs, Module 7, "Stage 2"
-  source 855.033 labs, Module 7, "Stage 2"; m07.L5
-  source 907.767 labs, Module 7, "Data analysis"
-  source 971.467 labs, Module 7, "Data analysis" and "Safety rules"; PX4 Guide, "Multicopter PID Tuning Guide"
-  source 1035.867 hardware guide, "Test stands before free flight"; labs, Module 9, "Prerequisite"
-  source 1053.267 Shi et al. 2019, §I, p. 1
-  source 1071.467 Grip et al. 2018, §III, pp. 5–6
-  source 1105.067 m10.L1
-  source 1191.533 labs, Module 7
+h01.L7 1262.7 26053453 adf4562a09929c1190edf4e93d23459dc34a900c 65872653a5f4b56cd73b9b41f47b2328d5fa3df1
+  chapter 0.0 Introduction
+  chapter 127.0 1 · Commissioning without propellers
+  chapter 243.7 2 · Motor numbering and polarity
+  chapter 382.3 3 · Identification on the hinge stand
+  chapter 560.4 4 · Rate loop
+  chapter 714.3 5 · Attitude loop and disturbances
+  chapter 827.1 6 · Ball-joint stand
+  chapter 978.3 7 · Comparison with the simulation
+  chapter 1084.8 8 · Hover on a tether
+  chapter 1198.6 Summary
+  source 0.0 labs, Module 7, "Goal"
+  source 20.9 Grip et al. 2018, p. 1 and §VIII, p. 14
+  source 42.7 Grip et al. 2017, §8.1.2
+  source 65.9 hardware guide, "Rules and safety"
+  source 108.6 labs, Module 7, "Acceptance criteria"
+  source 143.6 labs, Module 7, "Safety rules"
+  source 156.8 labs, Module 7, "Safety rules"; Betaflight docs, "Motors Tab"
+  source 243.7 labs, Module 7, "Stage 0"
+  source 382.3 hardware guide, "Test stands before free flight"
+  source 411.2 m07.L5
+  source 430.5 labs, Module 7, "Stage 1"
+  source 574.3 labs, Module 7, "Stage 1"; PX4 Guide, "Multicopter PID Tuning Guide"
+  source 601.8 PX4 Guide, "Multicopter PID Tuning Guide"
+  source 660.5 labs, Module 7, "Stage 1" and "Data analysis"
+  source 758.1 m07.L2
+  source 783.3 labs, Module 7, "Stage 1" and "Acceptance criteria"
+  source 845.0 labs, Module 7, "Stage 2"
+  source 923.4 labs, Module 7, "Stage 2"; m07.L5
+  source 978.3 labs, Module 7, "Data analysis"
+  source 1021.8 labs, Module 7, "Data analysis" and "Safety rules"; PX4 Guide, "Multicopter PID Tuning Guide"
+  source 1084.8 hardware guide, "Test stands before free flight"; labs, Module 9, "Prerequisite"
+  source 1102.5 Shi et al. 2019, §I, p. 1
+  source 1122.2 Grip et al. 2018, §III, pp. 5–6
+  source 1143.3 m10.L1
+  source 1232.9 labs, Module 7
 
 h01.L8 1358.933 25743955 b3775ee374c9d31796c78dabe7a2fc040d316cd9 28ebd3bb12ff1172cad8e8c0a6a5c4fb21e02faf
   chapter 0.0 Three feet per second
