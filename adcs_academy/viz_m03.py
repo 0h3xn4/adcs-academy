@@ -171,15 +171,15 @@ def eci_vs_ecef(hours=6.0):
     lon = np.degrees(np.arctan2(y, x))
     lon_plot = lon.copy()
     lon_plot[1:][np.abs(np.diff(lon)) > 180] = np.nan
-    fig, ax = plt.subplots(1, 3, figsize=(13, 4))
+    fig, ax = plt.subplots(1, 3, figsize=(13, 4), width_ratios=(1, 1, 1.4),
+                           layout="constrained")
     for k, (xx, yy, name) in enumerate([(r[0], r[1], "ECI (x-y)"), (x, y, "ECEF (x-y)")]):
         _earth(ax[k])
         ax[k].plot(xx / 1e3, yy / 1e3, lw=0.8)
-        ax[k].set(aspect="equal", title=name, xlabel="km", ylabel="km")
-        ax[k].xaxis.set_major_locator(plt.MaxNLocator(4))
+        ax[k].set(aspect="equal", title=name, xlabel="x (km)", ylabel="y (km)")
+        ax[k].xaxis.set_major_locator(plt.MaxNLocator(3))
         ax[k].yaxis.set_major_locator(plt.MaxNLocator(4))
     ax[2].plot(lon_plot, lat, lw=0.8)
     ax[2].set(xlim=(-180, 180), ylim=(-90, 90), xlabel="longitude (deg)",
               ylabel="geocentric latitude (deg)", title=f"{hours:.0f} h, GMST(0) = 0")
-    plt.tight_layout()
     plt.show()

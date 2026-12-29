@@ -258,8 +258,8 @@ Type your answers, then compare with the key points: `adcs-academy selfcheck m08
 
 1. A colleague's relative velocities differ from yours by about 1 m/s at
    1 km range. What do you check first?
-2. Why does a lower orbit move ahead, although "lower" means "behind" in
-   the radial direction?
+2. A chaser sits exactly below the target, on a slightly lower circular
+   orbit. In which direction does it drift, and why?
 3. Your Monte Carlo shows zero failures in 300 runs. What can you claim?
 
 After the lesson (optional): what was hardest, and what will you do about it?

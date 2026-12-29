@@ -4,10 +4,32 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.33.0] - 2026-12-29
+
+Module 3 of the video lectures is new, three lectures of module 1 are corrected,
+and the textbook was reviewed from cover to cover.
 
 ### Changed
 
+- **Lectures 3.1 to 3.4 are new**, with a new script, new slides and a new
+  recording: the two-body problem, classical orbital elements, Kepler
+  propagation, and reference frames and time scales. They have the same style
+  as the lectures of modules 1 and 2.
+- **The textbook was reviewed from cover to cover** (owner, 2026-12-29), and
+  the answer booklet with it. Every printed problem was solved again with a
+  second program: all printed answers are right.
+- The textbook now speaks of its own chapters and sections. "Lesson 2" is
+  "Section 3.2", and "Module 5" is "Chapter 5". Notebook wording such as "run
+  this cell" is gone.
+- Each printed figure has its own caption that says what the picture shows. A
+  note says where the notebook version has sliders.
+- The textbook prints the output of the short demo programs, the atmosphere
+  figure (4.3) and the LQR figure (7.3), and the full contract of the `PID` class.
+- The index also lists the main ideas (quaternion, Euler angles, gimbal lock,
+  Kalman filter and about 100 more), not only the abbreviations.
+- The figure of the ground station passes (8.4) covers 24 hours, so there are
+  several passes to count. The figures of 3.4, 5.3 and 5.4 have no labels on top
+  of each other and more axis numbers.
 - The front page, the common questions and the contributing guide are written
   for engineers, software developers and master's students, like the new
   videos. The module table names the topics of each module.
@@ -18,6 +40,33 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Lecture 1.2** said that an Earth-pointing satellite rotates about the negative
+  orbit normal. It rotates about the orbit normal.
+- Lecture 1.3 gives 1844 as the year in which Hamilton published his first
+  paper on quaternions, not as the year of the discovery.
+- Lecture 1.1 describes the task of attitude determination in a clearer way.
+- All scripts of modules 3 to 10 were read critically once more before the
+  recording, and wrong or inexact statements were corrected.
+- **Practice problems with impossible numbers.** Some drills described bodies
+  that cannot exist (one principal moment larger than the sum of the other two)
+  or orbits that hit the Earth. The random numbers now always describe a real
+  body and a real orbit. This also changes the numbers of some printed problems.
+- No problem is printed twice in the textbook, and an entry test no longer asks
+  for "your result" from the chapter that it tests.
+- Some explanations after a drill stated the result of a derivation task. They
+  now name the task instead.
+- A whole number as an answer prints as "6", not as "6.000".
+- Drill texts no longer show "-0.0" or "+ -3".
+- Lesson 3.1: the signs of the errors of semi-major axis and period that follow
+  from an energy error.
+- Lesson 4.1: which perturbation is the largest in low orbit and in
+  geostationary orbit, now with numbers.
+- Lesson 4.4: catalogue numbers from 100000 on have no TLE (new section on OMM).
+- Lesson 6.2: how the roll error of a star tracker follows from its cross-axis
+  error.
+- Lessons 2.1, 2.2, 5.4 and 8.5: unclear or incomplete sentences.
+- In the textbook, the practice note split some learning goals in two, and some
+  tables had columns that were too narrow.
 - A lesson opened again from Home could show as a very narrow strip in
   JupyterLab, until the window changed size. It fills the window now.
 - The Lectures page said that the videos stream from a release. They stream

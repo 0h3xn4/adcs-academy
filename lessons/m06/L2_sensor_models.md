@@ -154,9 +154,10 @@ $$ q_{meas} = \delta q(\delta\boldsymbol\theta) \otimes q_{true}, \qquad \delta\
 
 This is the error definition M&C use for quaternion-out star trackers
 (Eq. 6.21). The error about the boresight is much larger than across it:
-a rotation about the boresight needs a lever arm between the stars, so the
-roll accuracy is worse by the RMS star distance from the boresight in
-radians (M&C §4.2.1 and §4.2.3, p. 128). The grader checks that your error
+to see a rotation about the boresight, the tracker needs a lever arm between
+the stars. The roll error is the cross-axis error divided by the RMS distance
+of the stars from the boresight, in radians, which is a small number (M&C
+§4.2.3, p. 128, Eqs. 4.7–4.8). The grader checks that your error
 covariance is diagonal in **body** axes. Composing on the other side puts
 it in the reference frame (M&C p. 239).
 

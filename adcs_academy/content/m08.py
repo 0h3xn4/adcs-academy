@@ -109,8 +109,9 @@ def g_pure_plane_change(rng) -> Problem:
 
 
 def g_combined_burn(rng) -> Problem:
-    v1 = _r(rng.uniform(1.5, 1.7), 3)
-    v2 = _r(rng.uniform(3.0, 3.1), 3)
+    r_geo, rp = 42164.0, R_E / 1e3 + float(rng.integers(185, 1000))     # km
+    v1 = _r(np.sqrt(2 * MU_KM * (1 / r_geo - 1 / (r_geo + rp))), 3)     # apogee of the GTO
+    v2 = _r(np.sqrt(MU_KM / r_geo), 3)
     di = float(rng.choice([7, 10, 18, 28.5, 51.6]))
     return Problem(
         prompt=(f"GTO apogee speed {v1:.3f} km/s, GEO speed {v2:.3f} km/s, inclination to "
@@ -152,7 +153,8 @@ def g_amin(rng) -> Problem:
         prompt=(f"|r1| = {r1:.3f}, |r2| = {r2:.3f} (1000 km), transfer angle {dth:.0f} deg.\n"
                 "Give the semi-major axis of the minimum-energy transfer (1000 km)."),
         answer=(r1 + r2 + c) / 4, unit="1000 km",
-        why="Chord c from the law of cosines, semi-perimeter s = (r1 + r2 + c)/2, a_min = s/2 (Vallado §7.6).",
+        why=("Use your m08.D2 result (Vallado §7.6). Check: the minimum-energy ellipse is never "
+             "smaller than a_min = r2/2, half of the larger radius."),
     )
 
 
@@ -205,7 +207,8 @@ def g_coplanar(rng) -> Problem:
     c = np.cross(u[1], u[2])
     val = u[0] @ c / np.linalg.norm(c)
     return Problem(
-        prompt=(f"r1 = {_vec(vs[0], 2)}, r2 = {_vec(vs[1], 2)}, r3 = {_vec(vs[2], 2)}.\n"
+        prompt=(f"r1 = {_vec(vs[0], 2)}, r2 = {_vec(vs[1], 2)}, r3 = {_vec(vs[2], 2)} "
+                "(any one unit of length).\n"
                 "Give the angle (deg) between r1 and the plane of r2 and r3 (signed, + on the "
                 "side of r2 x r3)."),
         answer=np.arcsin(val) / D2R, atol=0.05, unit="deg",
@@ -243,8 +246,12 @@ def g_range_rate(rng) -> Problem:
 
 
 def g_stm_compose(rng) -> Problem:
-    A = np.round(rng.uniform(-2, 2, (2, 2)), 1)
-    B = np.round(rng.uniform(-2, 2, (2, 2)), 1)
+    def stm():           # det > 0, as for every state transition matrix
+        while True:
+            m = np.round(rng.uniform(-2, 2, (2, 2)), 1) + 0.0
+            if np.linalg.det(m) > 0.1:
+                return m
+    A, B = stm(), stm()
     i, j = int(rng.integers(0, 2)), int(rng.integers(0, 2))
     return Problem(
         prompt=(f"Phi(t1, t0) = {A.tolist()}, Phi(t2, t1) = {B.tolist()}.\n"
@@ -295,8 +302,9 @@ def g_zero_fail(rng) -> Problem:
         prompt=(f"You want to claim P(failure) < {p} with {c * 100:.0f} % confidence.\n"
                 "All runs succeed. Give the smallest number of Monte Carlo runs."),
         answer=float(np.ceil(np.log(1 - c) / np.log(1 - p))), atol=0.5,
-        why=("(1 - p)^N <= 1 - confidence, so N = ceil(ln(1 - c) / ln(1 - p)) (Hanson & Beard, "
-             "NASA/TP-2010-216447, App. A.4.1). For 95 %: N ≈ 3 / p (rule of three, ln 20 ≈ 3)."),
+        why=("N good runs have the probability (1 - p)^N. Take the smallest whole N with "
+             "(1 - p)^N <= 1 - confidence (Hanson & Beard, NASA/TP-2010-216447, App. A.4.1). "
+             "For 95 %: N ≈ 3 / p (rule of three, ln 20 ≈ 3)."),
     )
 
 
@@ -444,9 +452,7 @@ LESSONS = [
         "m08.L1", "Impulsive manoeuvres and delta-v budgets",
         "notebooks/m08/L1_impulsive_manoeuvres.ipynb", "graders/m08/test_l1_manoeuvres.py",
         ["m08.rocket", "m08.hohmann", "m08.plane-change"],
-        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
         ["Convert between delta-v and propellant mass with the rocket equation.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Compute Hohmann and bi-elliptic transfers and decide when each needs less delta-v.",
          "Combine a plane change with a speed change and apply burns as vectors."]),
     Lesson(
@@ -460,9 +466,7 @@ LESSONS = [
         "m08.L3", "Initial orbit determination",
         "notebooks/m08/L3_initial_od.ipynb", "graders/m08/test_l3_iod.py",
         ["m08.iod-angles", "m08.gibbs"],
-        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
         ["Compute a velocity from three positions with Gibbs and with Herrick-Gibbs.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Explain when each method is accurate.",
          "Determine an orbit from three angle observations with Gauss's method."]),
     Lesson(
@@ -476,7 +480,6 @@ LESSONS = [
         "m08.L5", "Relative motion and Monte Carlo",
         "notebooks/m08/L5_relative_motion_mc.ipynb", "graders/m08/test_l5_relative_mc.py",
         ["m08.cw", "m08.monte-carlo"],
-        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
         ["Propagate relative motion with the CW equations in the RIC frame and convert ECI states to RIC.",
          "Target a two-impulse rendezvous.",
          "Run a Monte Carlo of execution errors and size it with statistics."]),

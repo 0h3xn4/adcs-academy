@@ -8,8 +8,8 @@ against the sources): KEY_POINTS maps "lesson#question number" to an interview
 question whose key points answer it. A question without a match shows a pointer
 to its lesson instead; no new key points were written, so no fact is new.
 
-REVIEW (DID-09): match choice draft of 2026-12-18; check that each interview
-question answers the Check yourself question.
+The matches were checked on 2026-12-29: each interview question answers its
+Check yourself question.
 """
 
 KEY_POINTS: dict[str, str] = {

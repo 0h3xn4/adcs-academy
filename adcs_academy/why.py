@@ -1,7 +1,7 @@
 """Why spaced, mixed and difficult practice helps (DID-18): ``adcs-academy why``.
 
-REVIEW (DID-18): text draft of 2026-12-18; check the claims against the cited
-papers before release. The same text is in docs/how-it-works.md and in the
+The claims and references were checked against the papers' abstracts on
+2026-12-29. The same text is in docs/how-it-works.md and in the
 phone app (gnclab-lectures site/js/practice.js).
 """
 

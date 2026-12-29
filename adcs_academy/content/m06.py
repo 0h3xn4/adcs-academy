@@ -73,8 +73,9 @@ def g_bearing_row(rng) -> Problem:
                 "Give [d(bearing)/d(px), d(bearing)/d(py)] in mrad per m (2 numbers)."),
         atol=1e-3,
         answer=1000 * np.array([-d[1], d[0]]) / r2,
-        why=("d(atan2(dy, dx)) = (dx d(dy) - dy d(dx)) / (dx^2 + dy^2): the gradient is "
-             "perpendicular to the line of sight with magnitude 1 / range."),
+        why=("The first element is your m06.D1 result; differentiate atan2(dy, dx) with respect to "
+             "py in the same way for the second. Check: the gradient is perpendicular to the line "
+             "of sight and has magnitude 1 / range."),
     )
 
 
@@ -568,16 +569,14 @@ LESSONS = [
         ["m06.mekf-prop", "m06.mekf-update", "m06.consistency"],
         ["Explain why attitude needs a multiplicative error and a reset.",
          "Propagate the 6-state MEKF with gyro data and update it with vector measurements.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Verify that the filter is consistent and estimates the gyro bias."]),
     Lesson(
         "m06.L5", "Unscented Kalman filter",
         "notebooks/m06/L5_ukf.ipynb", "graders/m06/test_l5_ukf.py",
         ["m06.ut-weights", "m06.ut-moments"],
         ["Build scaled sigma points and their weights.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "State when the unscented transform is exact.",
-         "Run a UKF on the L1 example and compare it with the EKF."]),
+         "Run a UKF on the Lesson 1 example and compare it with the EKF."]),
 ]
 
 
