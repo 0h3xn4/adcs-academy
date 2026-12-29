@@ -1246,65 +1246,57 @@ m05.L2 1383.5 28648859 4172c1dd30cf32fca522ab40f6fe2d63cf3e65ab 88cb8050489e2019
   source 1311.1 M&C §12.3.3, p. 453, Eq. (12.86); §12.3.7.1, pp. 464–466
   source 1330.0 NFBP §1.1.3, pp. 3–4; §1.1.5, p. 6
 
-m05.L3 1986.8 35838987 6c0c7f36ce70e30f4994f4a295d7ef0d28debc7c ddca1224627528b69ea59209b74b1e7a0eb04132
-  chapter 0.0 Three times worse, and nobody touched the wind
-  chapter 108.467 1 · The world and the film
-  chapter 266.133 2 · One step, all by itself
-  chapter 476.133 3 · The shortcut that leaves the orbit
-  chapter 613.533 4 · What your command does
-  chapter 820.733 5 · A trap, and a very nice trick
-  chapter 951.1 6 · How strong is the wind?
-  chapter 1192.667 7 · What the wind leaves behind
-  chapter 1405.267 8 · One exponential for everything
-  chapter 1553.833 9 · Three programs, one wind
-  chapter 1670.233 10 · Errors that walk
-  chapter 1871.8 What stays
-  source 49.3 NFBP §2.2.3, p. 17
-  source 125.767 M&C §12.1.3, p. 434
-  source 175.367 NFBP §5.1.2, p. 42, Eqs. (5.4)–(5.5)
-  source 192.467 M&C §12.1.3, p. 435, Eq. (12.44)
-  source 209.767 NFBP §5.2.2, p. 44, Eqs. (5.17)–(5.18)
-  source 353.433 M&C §12.1.3, p. 435, Eqs. (12.46), (12.47a)
-  source 387.433 M&C §12.1.3, p. 436, Eq. (12.50)
-  source 423.633 NFBP §5.1.2, p. 42, Eq. (5.9)
-  source 459.133 M&C §12.1.3, p. 435, Eq. (12.47a)
-  source 476.133 M&C §6.2.2, p. 251, Eq. (6.59a)
-  source 565.733 NFBP §2.2.2, p. 16, Table 1
-  source 597.133 NFBP §2.2.2, p. 16
-  source 613.533 M&C §12.1.3, pp. 434–435, Fig. 12.2
-  source 629.633 M&C §12.1.3, p. 435
-  source 740.433 M&C §12.1.3, p. 435, Eqs. (12.44)–(12.47b)
-  source 756.833 M&C §12.1.3, p. 435, Eq. (12.47b)
-  source 772.833 M&C §12.1.3, pp. 435–436, Eqs. (12.46), (12.49a)
-  source 786.133 M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46)
-  source 809.233 M&C §12.1.3, pp. 435–436, Eqs. (12.47b), (12.49a)
-  source 1039.2 NFBP §1.1.1, p. 2, Eq. (1.5); §2.2.3.1, p. 18
-  source 1087.2 NFBP §2.2.3.1, p. 18
-  source 1105.2 NFBP §1.1.1, p. 2, Eq. (1.5); §5.2.1, p. 43
-  source 1122.0 NFBP §5.2.1, p. 43; §5.2.4, p. 45
-  source 1135.0 M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.50)
-  source 1155.0 M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.48), (4.50)
-  source 1173.4 NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 146, Eq. (4.50)
-  source 1220.467 NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44)
-  source 1298.967 M&C §6.2.2, p. 251, Eq. (6.59b)
-  source 1391.467 NFBP §1.1.5, p. 6, Eq. (1.42)
-  source 1405.267 M&C §6.2.2, p. 251; p. 285, ref. 40
-  source 1418.067 M&C §6.2.2, p. 251, Eq. (6.56)
-  source 1440.667 M&C §6.2.2, p. 251, Eq. (6.57)
-  source 1494.367 M&C §6.2.2, p. 251
-  source 1539.067 M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58)
-  source 1553.833 NFBP §2.2.3, p. 17; §2.2.3.1, pp. 17–18
-  source 1586.333 NFBP §2.2.3, p. 17, Eq. (2.46)
-  source 1670.233 M&C §4.7.1, p. 144, Eq. (4.31)
-  source 1684.833 M&C §4.7.1, pp. 144–146, Eqs. (4.32a), (4.50)
-  source 1694.233 M&C §4.7.1, pp. 144–145, Eqs. (4.32b), (4.39)
-  source 1708.133 NFBP §5.2.1, p. 43, Eqs. (5.12)–(5.15); M&C §4.7.1, p. 145, Eqs. (4.39)–(4.40)
-  source 1734.633 NFBP §5.2.1, pp. 43–44
-  source 1748.033 NFBP §5.2.1, p. 44
-  source 1762.833 NFBP §5.2.4, p. 45, Eq. (5.25)
-  source 1781.533 NFBP §5.2.4, p. 45
-  source 1840.933 NFBP §5.2, pp. 43–45, Eqs. (5.12), (5.18), (5.25); M&C §6.2.2, p. 251
-  source 1902.8 NFBP §1.1.1, p. 2, Eq. (1.5); §1.1.5, p. 6, Eq. (1.42)
+m05.L3 1411.6 29680331 3d8dde403cd20afbdda6dcb87e63f098c6d1def3 1bf696cd78a7fa993124407007a987704f3b0a39
+  chapter 0.0 Introduction
+  chapter 132.0 1 · Continuous model and sampled system
+  chapter 250.9 2 · State transition matrix
+  chapter 419.2 3 · Constant input during one step
+  chapter 560.9 4 · White noise and spectral density
+  chapter 730.9 5 · Covariance of the discrete process noise
+  chapter 894.1 6 · Calculation with one matrix exponential
+  chapter 1035.6 7 · Models for sensor errors
+  chapter 1202.7 8 · Verification of the discrete model
+  chapter 1339.5 Summary
+  source 0.0 M&C §12.1.3, p. 434
+  source 21.5 NFBP §2.2.3, p. 17
+  source 132.0 M&C §12.1.3, p. 435, Eq. (12.44); NFBP §5.2.2, p. 44, Eq. (5.18)
+  source 194.6 M&C §12.1.3, pp. 435–436, Eqs. (12.46)–(12.49)
+  source 235.9 M&C §12.1.3, pp. 435–436
+  source 250.9 M&C §12.1.3, p. 435, Eqs. (12.46)–(12.47)
+  source 271.7 M&C §12.1.3, p. 436, Eq. (12.50)
+  source 295.3 NFBP §5.1.2, p. 42, Eq. (5.9)
+  source 315.3 NFBP §2.2.2, p. 16, Table 1; M&C §6.2.2, p. 251, Eq. (6.59a)
+  source 355.4 NFBP §2.2.2, p. 16, Table 1
+  source 381.7 M&C §12.1.3, p. 435, Eq. (12.47)
+  source 402.6 M&C §12.1.3, pp. 435–436, Eqs. (12.47), (12.50)
+  source 419.2 M&C §12.1.3, pp. 434–435, Fig. 12.2
+  source 435.9 M&C §12.1.3, p. 435, Eqs. (12.44)–(12.47)
+  source 523.0 M&C §12.1.3, p. 435
+  source 560.9 NFBP §1.1.1, pp. 1–2, Eqs. (1.3)–(1.5)
+  source 581.9 NFBP §5.2.1, p. 43; §5.2.4, p. 45
+  source 603.5 NFBP §2.2.3.1, p. 18; §5.2.1, p. 43, Eq. (5.13)
+  source 623.3 NFBP §2.2.3.1, p. 18; M&C Example 6.1, p. 252
+  source 667.9 M&C §4.7.1, pp. 144–146, Eqs. (4.32), (4.35), (4.50)
+  source 715.7 NFBP §1.1.1, p. 2, Eq. (1.5); §5.2.1, p. 43, Eq. (5.13)
+  source 730.9 NFBP §1.1.5, p. 6, Eqs. (1.42)–(1.43)
+  source 749.3 NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44)
+  source 791.4 M&C §6.2.2, p. 251, Eq. (6.59b)
+  source 814.6 NFBP §2.2.3, p. 17, Eq. (2.46)
+  source 877.0 NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17
+  source 894.1 M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58); p. 285, ref. 40
+  source 913.3 M&C §6.2.2, p. 251, Eq. (6.56)
+  source 934.9 M&C §6.2.2, p. 251, Eqs. (6.57)–(6.58)
+  source 955.7 M&C §6.2.2, p. 251
+  source 1018.3 M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58)
+  source 1035.6 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)
+  source 1057.4 M&C §4.7.1, pp. 144–145, Eqs. (4.39)–(4.40); NFBP §5.2.1, pp. 43–44, Eqs. (5.12)–(5.15)
+  source 1079.2 NFBP §5.2.1, p. 44
+  source 1099.8 NFBP §5.2.4, p. 45, Eq. (5.25)
+  source 1120.4 NFBP §5.2.4, p. 45
+  source 1166.8 NFBP §5.2, pp. 43–45; M&C §6.2.2, p. 251
+  source 1220.5 NFBP §5.2.2, p. 44, Eq. (5.22)
+  source 1323.1 NFBP §2.2.3, p. 17; §5.2.2, p. 44, Eq. (5.22)
+  source 1357.0 NFBP §1.1.5, p. 6, Eq. (1.42); M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58)
 
 m05.L4 1625.167 29719944 3ffdfcd277bafa1037b98a4f81cb7c29d80bde22 fff8eacfb905960dd3b899bcb52d7903a896dfb7
   chapter 0.0 The filter that stopped listening

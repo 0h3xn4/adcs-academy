@@ -1,1768 +1,1123 @@
 WEBVTT
 
-00:00:00.040 --> 00:00:03.540
-You've written a filter for your boat, and it works.
+00:00:00.005 --> 00:00:02.765
+This lecture connects two descriptions of a system.
 
-00:00:04.340 --> 00:00:07.280
-In your tests, it runs once per second.
+00:00:03.395 --> 00:00:06.615
+The physics gives differential equations in continuous time.
 
-00:00:07.966 --> 00:00:12.946
-Now it moves to the real computer, and there it runs ten times per second.
+00:00:07.230 --> 00:00:12.270
+The Kalman filter of the previous lecture works in discrete steps and needs the
 
-00:00:13.606 --> 00:00:16.306
-Same boat, same river, same wind.
+00:00:12.270 --> 00:00:13.570
+matrices F and Q.
 
-00:00:16.940 --> 00:00:20.246
-You change one number in the program, the time step.
+00:00:14.325 --> 00:00:17.585
+We calculate these matrices from the differential equation,
 
-00:00:20.747 --> 00:00:24.567
-Then you let both versions run for ten seconds, with their eyes closed.
+00:00:17.965 --> 00:00:20.985
+and we treat the noise models of sensors that belong to it.
 
-00:00:25.011 --> 00:00:26.551
-No measurement, only prediction.
+00:00:21.553 --> 00:00:24.873
+Errors in this conversion are difficult to detect.
 
-00:00:27.067 --> 00:00:30.291
-The first one says, I know where the boat is, to about nine metres.
+00:00:25.533 --> 00:00:28.613
+A filter with a wrong process noise matrix still runs and still
 
-00:00:30.895 --> 00:00:33.351
-The second one says, to about twenty nine metres.
+00:00:28.553 --> 00:00:30.393
+returns plausible values.
 
-00:00:34.117 --> 00:00:35.857
-That's more than three times worse.
+00:00:31.033 --> 00:00:34.773
+If the matrix was only adjusted by hand for one time step,
 
-00:00:36.617 --> 00:00:39.337
-But the boat has done exactly the same thing.
+00:00:35.153 --> 00:00:38.593
+the filter becomes wrong as soon as the step is changed.
 
-00:00:40.027 --> 00:00:41.684
-So which of the two is right?
+00:00:39.333 --> 00:00:43.353
+A correct conversion makes the filter independent of the step and of the
 
-00:00:42.517 --> 00:00:46.336
-And tell me, who told the second one that there's so much wind?
+00:00:43.353 --> 00:00:44.513
+person who tuned it.
 
-00:00:49.393 --> 00:00:49.893
-You did.
+00:00:45.067 --> 00:00:47.417
+The example is one axis of a satellite.
 
-00:00:50.553 --> 00:00:53.032
-In each step, you added the same Q.
+00:00:47.877 --> 00:00:51.137
+The state consists of the angle and the angular rate.
 
-00:00:54.101 --> 00:00:56.221
-And now there are ten times as many steps.
+00:00:51.832 --> 00:00:54.352
+A reaction wheel produces a known torque,
 
-00:00:56.918 --> 00:00:59.638
-A report by N A S A warns about exactly this.
+00:00:54.552 --> 00:00:56.772
+and small disturbance torques act as noise.
 
-00:01:00.485 --> 00:01:03.105
-If you choose Q without looking at the physics,
+00:00:57.432 --> 00:01:00.292
+The moment of inertia is ten kilogram metres squared.
 
-00:01:03.165 --> 00:01:07.725
-then all your careful tuning is lost, as soon as somebody changes the time step.
+00:01:01.072 --> 00:01:06.052
+The on-board computer executes the control and the filter at a fixed interval.
 
-00:01:08.053 --> 00:01:10.133
-The nasty thing is that nothing breaks.
+00:01:06.733 --> 00:01:11.708
+We assume linear differential equations, the transformation of a covariance from
 
-00:01:10.724 --> 00:01:11.913
-There's no error message.
+00:01:11.668 --> 00:01:14.708
+lecture one and the Kalman filter from lecture two.
 
-00:01:12.654 --> 00:01:16.334
-The filter runs, it gives you numbers, and they look good.
+00:01:15.423 --> 00:01:19.463
+The process noise matrix of the example and the discrete form of the Gauss Markov
 
-00:01:17.049 --> 00:01:19.009
-It's only wrong about how good they are.
+00:01:19.423 --> 00:01:24.283
+process are your derivations on paper, so the lecture shows the method and numerical
 
-00:01:19.693 --> 00:01:23.653
-So today, we go back to where F and Q really come from.
+00:01:24.263 --> 00:01:26.323
+results, but not these formulas.
 
-00:01:24.233 --> 00:01:25.213
-That's the physics.
+00:01:28.440 --> 00:01:30.120
+The lecture has eight sections.
 
-00:01:25.912 --> 00:01:28.132
-And physics doesn't know your time step.
+00:01:30.790 --> 00:01:33.550
+We start with the continuous model and the transition matrix.
 
-00:01:30.117 --> 00:01:33.657
-By the end of this lecture, you will be able to do three things.
+00:01:34.190 --> 00:01:38.070
+Then we treat constant inputs, continuous white noise and the
 
-00:01:34.430 --> 00:01:37.997
-Turn a differential equation into a clean step of any length.
+00:01:38.070 --> 00:01:39.770
+process noise covariance.
 
-00:01:38.670 --> 00:01:41.430
-Say what the strength of a white noise really means.
+00:01:40.530 --> 00:01:44.450
+Section six describes a numerical method that gives all matrices at once.
 
-00:01:42.182 --> 00:01:46.442
-And explain where Q comes from, so that it fits to every time step.
+00:01:44.915 --> 00:01:48.755
+The last two sections cover models for sensor errors and the verification
 
-00:01:48.554 --> 00:01:50.654
-Think of a film in the cinema.
+00:01:48.735 --> 00:01:49.775
+of the discrete model.
 
-00:01:51.444 --> 00:01:53.864
-You see twenty four pictures per second.
+00:01:51.883 --> 00:01:55.973
+After this lecture you can calculate the transition matrix and the input matrix for
 
-00:01:54.639 --> 00:01:57.519
-A man walks across the street, and it looks smooth.
+00:01:55.973 --> 00:01:59.913
+a constant input, explain spectral densities and their units,
 
-00:01:58.364 --> 00:02:01.376
-But between two pictures, there's nothing on the screen.
+00:02:00.293 --> 00:02:03.813
+and calculate the process noise covariance from a continuous model.
 
-00:02:02.010 --> 00:02:03.436
-The man was still walking, though.
+00:02:04.283 --> 00:02:08.743
+You can also select a model for the errors of a sensor and verify a discrete model
 
-00:02:04.100 --> 00:02:05.259
-The street didn't stop.
+00:02:08.863 --> 00:02:09.903
+with simple tests.
 
-00:02:05.900 --> 00:02:07.960
-A computer sees the world like this film.
+00:02:12.000 --> 00:02:14.540
+The general linear model has three parts.
 
-00:02:08.650 --> 00:02:13.490
-It gets numbers at fixed moments, it calculates, and it sends numbers out.
+00:02:15.250 --> 00:02:20.450
+The derivative of the state is A times the state, plus B times the known input u,
 
-00:02:14.090 --> 00:02:15.950
-Between two moments, it sees nothing.
+00:02:20.950 --> 00:02:22.850
+plus G times the noise w.
 
-00:02:16.450 --> 00:02:19.302
-The time from one picture to the next is the time step.
+00:02:23.495 --> 00:02:27.635
+The matrix A describes the dynamics, B the effect of the actuators,
 
-00:02:19.718 --> 00:02:21.182
-We write it as delta t.
+00:02:27.915 --> 00:02:30.495
+and G the points where the disturbances enter.
 
-00:02:21.880 --> 00:02:23.780
-The world itself has no pictures.
+00:02:31.155 --> 00:02:34.115
+All matrices are constant during one step.
 
-00:02:24.445 --> 00:02:26.905
-A satellite doesn't jump from one second to the next.
+00:02:34.733 --> 00:02:38.943
+For the satellite axis, the derivative of the angle is the rate,
 
-00:02:27.320 --> 00:02:30.863
-At each moment, it only knows how it's changing right now.
+00:02:39.363 --> 00:02:43.583
+and the derivative of the rate is the torque divided by the moment of inertia.
 
-00:02:31.739 --> 00:02:34.419
-And that's what a differential equation says.
+00:02:44.443 --> 00:02:47.543
+The matrix A has a single one in the upper right corner.
 
-00:02:35.260 --> 00:02:37.900
-Not where you will be, only how you change.
+00:02:48.103 --> 00:02:52.263
+The torque of the wheel acts only on the rate, and so does the disturbance torque.
 
-00:02:38.600 --> 00:02:42.140
-Let's take the simplest thing that moves, a cart on a rail.
+00:02:52.967 --> 00:02:56.542
+The computer sees this system only at the sampling times.
 
-00:02:42.800 --> 00:02:46.000
-We describe it with a place, p, and a speed, v.
+00:02:57.277 --> 00:03:00.397
+An analogue to digital converter supplies the measurements,
 
-00:02:46.770 --> 00:02:48.221
-How does the place change?
+00:03:00.657 --> 00:03:04.277
+and a digital to analogue converter sends the command to the actuator.
 
-00:02:49.290 --> 00:02:50.158
-With the speed.
+00:03:04.967 --> 00:03:09.147
+Between two sampling times the physics continues without the computer.
 
-00:02:50.897 --> 00:02:52.217
-How does the speed change?
+00:03:09.712 --> 00:03:13.892
+The discrete model must describe exactly what happens during this interval.
 
-00:02:52.840 --> 00:02:54.864
-If nobody pushes, not at all.
+00:03:14.638 --> 00:03:19.058
+We look for the discrete model from the previous lecture, extended by the input.
 
-00:02:55.420 --> 00:02:58.520
-We put p and v into one column, the state x.
+00:03:19.563 --> 00:03:23.623
+The new state is F times the old state, plus Gamma times the input,
 
-00:02:59.300 --> 00:03:02.420
-Then the rule fits into one matrix, and we call it A.
+00:03:24.023 --> 00:03:25.623
+plus the discrete noise.
 
-00:03:03.088 --> 00:03:05.608
-The first row says, the change of p is v.
+00:03:26.298 --> 00:03:28.998
+F is also written as Phi in the literature.
 
-00:03:06.238 --> 00:03:09.108
-The second row says, the change of v is zero.
+00:03:29.668 --> 00:03:35.348
+We need three matrices, F, Gamma and the covariance Q d of the discrete noise.
 
-00:03:09.751 --> 00:03:11.831
-So x dot is A times x.
+00:03:36.033 --> 00:03:38.713
+The three matrices have different sources of error.
 
-00:03:12.580 --> 00:03:13.700
-Now somebody pushes.
+00:03:39.333 --> 00:03:41.153
+A wrong F shifts the prediction.
 
-00:03:14.789 --> 00:03:16.649
-It could be a motor, or a thruster.
+00:03:41.773 --> 00:03:44.393
+A wrong Gamma gives an error at every command.
 
-00:03:17.272 --> 00:03:20.168
-This is the command that you know about, because you gave it.
+00:03:44.993 --> 00:03:47.653
+A wrong Q d leaves the prediction unchanged,
 
-00:03:20.666 --> 00:03:21.386
-We call it u.
+00:03:47.993 --> 00:03:50.173
+but the covariance and the gain are wrong.
 
-00:03:22.242 --> 00:03:25.242
-And a matrix called B tells you where it goes in.
+00:03:50.953 --> 00:03:55.333
+The third error is the most difficult one, because no single result looks wrong.
 
-00:03:25.912 --> 00:03:29.148
-For our cart, it changes the speed, and not the place.
+00:03:56.383 --> 00:03:59.908
+The continuous model has the matrices A, B and G.
 
-00:03:29.807 --> 00:03:32.307
-And then there's what you don't know.
+00:04:00.453 --> 00:04:04.253
+The discrete model needs F, Gamma and Q d for one step.
 
-00:03:33.097 --> 00:03:33.790
-The wind.
+00:04:04.793 --> 00:04:08.833
+The conversion has to describe the behaviour between the sampling times.
 
-00:03:34.497 --> 00:03:35.997
-We call it w.
+00:04:10.920 --> 00:04:15.040
+Without input and noise, the solution of the differential equation is the matrix
 
-00:03:36.781 --> 00:03:40.221
-And a matrix G says where the wind goes in.
+00:04:15.020 --> 00:04:19.380
+exponential of A times delta t, multiplied by the initial state.
 
-00:03:41.140 --> 00:03:42.740
-That's also the speed.
+00:04:19.830 --> 00:04:22.810
+This matrix exponential is the transition matrix F.
 
-00:03:43.247 --> 00:03:46.427
-A gust can't move the cart from here to there in no time.
+00:04:23.475 --> 00:04:27.915
+It is the exact solution for a constant matrix A and any length of the step.
 
-00:03:47.077 --> 00:03:48.180
-It can only push.
+00:04:28.465 --> 00:04:31.005
+It isn't an approximation for small steps.
 
-00:03:49.057 --> 00:03:51.797
-So here's the whole story in one line.
+00:04:31.720 --> 00:04:35.920
+The matrix exponential is defined by the same series as the exponential
 
-00:03:52.427 --> 00:03:56.117
-x dot is A x, plus B u, plus G w.
+00:04:35.980 --> 00:04:37.000
+function of a number.
 
-00:03:57.107 --> 00:03:59.867
-But your filter from last time doesn't want this line.
+00:04:37.690 --> 00:04:40.990
+It starts with the identity matrix, plus A delta t,
 
-00:04:00.597 --> 00:04:03.437
-It wants to know, where's the cart one step later?
+00:04:41.450 --> 00:04:44.930
+plus one half A squared delta t squared, and so on.
 
-00:04:04.637 --> 00:04:06.598
-So how do we get from here to there?
+00:04:45.550 --> 00:04:50.850
+The exponential of a matrix is not the matrix of the exponentials of its elements.
 
-00:04:09.970 --> 00:04:12.970
-We need three things, one for each part.
+00:04:51.485 --> 00:04:54.605
+In NumPy, the function exp does the second and is wrong here.
 
-00:04:13.400 --> 00:04:16.050
-What the cart does by itself during one step.
+00:04:55.300 --> 00:04:58.820
+For the satellite axis, A multiplied by itself is zero.
 
-00:04:16.600 --> 00:04:18.960
-What your command does during one step.
+00:04:59.465 --> 00:05:04.785
+The series ends after two terms, and F has ones on the diagonal and delta t in the
 
-00:04:19.790 --> 00:04:21.641
-And what the wind does during one step.
+00:05:04.765 --> 00:05:05.665
+upper right corner.
 
-00:04:22.240 --> 00:04:24.120
-Let's take them one after the other.
+00:05:06.330 --> 00:05:10.110
+The new angle is the old angle plus the rate times the step.
 
-00:04:26.193 --> 00:04:29.093
-Forget the cart for a moment, and think about money.
+00:05:10.765 --> 00:05:14.625
+This is the matrix that we used without derivation in the previous lecture.
 
-00:04:29.803 --> 00:04:32.753
-You put one euro into a very generous bank.
+00:05:15.393 --> 00:05:18.173
+Many programs always stop after the second term.
 
-00:04:33.413 --> 00:04:35.341
-It pays a hundred percent per year.
+00:05:18.823 --> 00:05:23.363
+This first-order approximation is adequate only for steps that are short compared
 
-00:04:35.983 --> 00:04:37.573
-So the rate is one per year.
+00:05:23.303 --> 00:05:24.243
+with the dynamics.
 
-00:04:38.261 --> 00:04:40.194
-How much do you have after one year?
+00:05:24.848 --> 00:05:29.308
+A solar array with a natural frequency of zero point three hertz shows the limit.
 
-00:04:41.106 --> 00:04:43.206
-The simple answer is two euros.
+00:05:29.833 --> 00:05:33.633
+Without damping, the amplitude of its vibration must remain constant.
 
-00:04:43.948 --> 00:04:45.788
-One that you had, and one that you got.
+00:05:34.233 --> 00:05:39.198
+With ten steps per second, the first-order approximation increases the amplitude by
 
-00:04:46.476 --> 00:04:50.136
-But this means that your money sat there for a whole year,
+00:05:39.198 --> 00:05:41.418
+one point eight percent in every step.
 
-00:04:50.856 --> 00:04:53.756
-and only then it noticed that it had grown.
+00:05:41.938 --> 00:05:46.258
+After ten seconds the calculated amplitude is almost six times too large.
 
-00:04:54.420 --> 00:04:57.280
-A better bank pays twice a year, half of it each time.
+00:05:46.773 --> 00:05:49.913
+The model predicts an instability that doesn't exist.
 
-00:04:57.817 --> 00:04:59.957
-After six months, you have one fifty.
+00:05:50.453 --> 00:05:54.793
+The matrix exponential keeps the amplitude constant for every step size.
 
-00:05:00.549 --> 00:05:02.469
-And now this one fifty grows by half.
+00:05:55.433 --> 00:05:58.288
+For orbits, NASA has published a comparison.
 
-00:05:02.900 --> 00:05:05.252
-At the end of the year, that's two twenty five.
+00:05:58.868 --> 00:06:02.208
+The covariance was propagated for one revolution,
 
-00:05:05.736 --> 00:05:06.776
-The rate is the same.
+00:06:02.548 --> 00:06:04.948
+with an allowed error of one percent.
 
-00:05:07.320 --> 00:05:09.208
-But the new money has started to work too.
+00:06:05.478 --> 00:06:10.418
+The first-order approximation needs steps of zero point one two five seconds.
 
-00:05:10.123 --> 00:05:12.143
-So let's do it every month.
+00:06:11.148 --> 00:06:14.468
+A second-order method with the change of A allows sixteen seconds.
 
-00:05:12.614 --> 00:05:14.454
-Or every day, or every second.
+00:06:15.078 --> 00:06:19.558
+The effort per step is only slightly larger, and the number of steps decreases by a
 
-00:05:15.163 --> 00:05:16.103
-Will you get rich?
+00:06:19.558 --> 00:06:21.098
+factor of more than one hundred.
 
-00:05:19.233 --> 00:05:19.793
-Not really.
+00:06:21.700 --> 00:06:24.135
+Two simple tests check a transition matrix.
 
-00:05:20.423 --> 00:05:22.773
-With every month, it's two sixty one.
+00:06:24.695 --> 00:06:27.735
+For a step of zero, it must be the identity matrix.
 
-00:05:23.443 --> 00:05:25.563
-With every day, two seventy one.
+00:06:28.410 --> 00:06:32.770
+And the matrix for two steps must be the product of the matrices for one step.
 
-00:05:26.333 --> 00:05:29.682
-And if you never stop, you end up at two point seven one eight.
+00:06:33.335 --> 00:06:37.415
+The first-order approximation of the vibration fails the second test.
 
-00:05:30.263 --> 00:05:34.275
-It gets closer and closer to this number, and it never gets past it.
+00:06:37.880 --> 00:06:41.900
+Such tests don't need a reference solution and belong in the unit tests.
 
-00:05:34.872 --> 00:05:35.955
-This number is called e.
+00:06:43.017 --> 00:06:47.137
+The transition matrix is the matrix exponential of A times the step.
 
-00:05:36.720 --> 00:05:39.240
-So that's all that an e function is.
+00:06:47.737 --> 00:06:51.617
+The first-order approximation is only valid for steps that are short
 
-00:05:40.070 --> 00:05:43.410
-Something that changes at a rate that depends on how much is there.
+00:06:51.597 --> 00:06:52.897
+compared with the dynamics.
 
-00:05:44.260 --> 00:05:46.673
-And you let it change all the time, not in steps.
+00:06:53.847 --> 00:06:57.187
+Check the identity for a step of zero and the product rule.
 
-00:05:47.290 --> 00:05:52.894
-For any rate a, and any time, the money is multiplied by e to the a, times delta t.
+00:06:59.233 --> 00:07:03.528
+The command to the reaction wheel is calculated once per step and then held until
 
-00:05:53.466 --> 00:05:55.545
-And now comes the beautiful part.
+00:07:03.448 --> 00:07:04.668
+the next value arrives.
 
-00:05:56.196 --> 00:05:57.673
-Our cart says the same thing.
+00:07:05.293 --> 00:07:07.593
+This behaviour is called a zero-order hold.
 
-00:05:58.216 --> 00:06:00.715
-The change of x is something times x.
+00:07:08.093 --> 00:07:10.293
+The torque is therefore a staircase function.
 
-00:06:01.235 --> 00:06:04.135
-Only that this something is a matrix now, A.
+00:07:10.913 --> 00:07:15.213
+Within one step it is constant, and this makes an exact solution possible.
 
-00:06:05.006 --> 00:06:06.706
-And the answer has the same form.
+00:07:16.067 --> 00:07:20.927
+A torque that acts at the beginning of the step has more time to change the angle
 
-00:06:07.046 --> 00:06:12.314
-The state after one step is e to the A delta t, times the state before.
+00:07:21.467 --> 00:07:22.807
+than a torque at the end.
 
-00:06:13.203 --> 00:06:17.223
-Now you may ask, how do you take e to the power of a matrix?
+00:07:23.247 --> 00:07:28.147
+For each short interval, the effect is propagated with the matrix exponential
 
-00:06:18.293 --> 00:06:21.789
-Two to the power of three, that's two times two times two.
+00:07:28.227 --> 00:07:29.327
+of the remaining time.
 
-00:06:22.753 --> 00:06:24.335
-But to the power of a matrix?
+00:07:29.807 --> 00:07:32.587
+The sum over all intervals is an integral.
 
-00:06:27.506 --> 00:06:30.886
-You use the recipe with the small steps, and write it as a sum.
+00:07:33.297 --> 00:07:38.657
+Gamma is the integral of the matrix exponential over the step, multiplied by B.
 
-00:06:31.806 --> 00:06:33.066
-The unit matrix.
+00:07:39.500 --> 00:07:40.355
+We use numbers.
 
-00:06:33.806 --> 00:06:34.843
-Plus A delta t.
+00:07:40.845 --> 00:07:45.465
+The angle is half a degree, the rate minus zero point one degrees per second.
 
-00:06:35.684 --> 00:06:38.523
-Plus one half of A delta t, squared.
+00:07:45.890 --> 00:07:49.390
+The wheel produces twenty millinewton metres for one second.
 
-00:06:39.191 --> 00:06:41.463
-Plus one sixth, to the power of three.
+00:07:49.820 --> 00:07:55.080
+The angular acceleration is zero point one one five degrees per second squared.
 
-00:06:42.373 --> 00:06:42.963
-And so on.
+00:07:55.750 --> 00:08:00.650
+After one second the rate is plus zero point zero one five degrees per second and
 
-00:06:43.780 --> 00:06:47.383
-The terms get smaller and smaller, and at some point you can stop.
+00:08:00.550 --> 00:08:03.050
+the angle zero point four five seven degrees.
 
-00:06:47.933 --> 00:06:49.193
-Each term has a meaning.
+00:08:03.823 --> 00:08:08.163
+A frequent simplification multiplies B by delta t and ignores the effect of the
 
-00:06:49.873 --> 00:06:52.613
-The first one says, you are where you are.
+00:08:08.163 --> 00:08:10.663
+torque on the angle during the same step.
 
-00:06:53.433 --> 00:06:56.997
-The second one says, you move with the speed that you have now.
+00:08:11.263 --> 00:08:14.083
+The calculated angle is then zero point four degrees.
 
-00:06:57.643 --> 00:07:01.466
-The third one says, but this speed is changing too, while you're moving.
+00:08:14.723 --> 00:08:19.563
+The error of almost zero point zero six degrees occurs again with every command.
 
-00:07:02.095 --> 00:07:03.195
-And so it goes on.
+00:08:20.138 --> 00:08:23.958
+For a fine-pointing satellite this is more than the complete error budget.
 
-00:07:03.637 --> 00:07:04.857
-Let's do it with the cart.
+00:08:24.500 --> 00:08:28.215
+Textbooks sometimes give a formula for Gamma with the inverse of A.
 
-00:07:05.573 --> 00:07:09.153
-A times delta t puts one delta t into the upper right corner.
+00:08:28.965 --> 00:08:31.245
+It is valid only if this inverse exists.
 
-00:07:09.903 --> 00:07:11.563
-And what's A times A?
+00:08:31.880 --> 00:08:36.800
+For the satellite axis, A is singular, and the same is true for every model that
 
-00:07:12.829 --> 00:07:13.189
-Zero.
+00:08:36.740 --> 00:08:37.880
+contains an integration.
 
-00:07:13.836 --> 00:07:14.616
-All zeros.
+00:08:38.495 --> 00:08:42.375
+An implementation with this formula fails exactly for the most common models.
 
-00:07:15.133 --> 00:07:19.449
-So the sum is over after two terms, and this isn't an approximation.
+00:08:43.173 --> 00:08:45.953
+A better method treats the input as an additional state.
 
-00:07:19.973 --> 00:07:21.200
-It's the exact answer.
+00:08:46.588 --> 00:08:49.248
+During the step its derivative is zero.
 
-00:07:21.860 --> 00:07:22.740
-And look at it.
+00:08:49.943 --> 00:08:52.203
+The extended system has no input any more,
 
-00:07:23.269 --> 00:07:25.449
-One, delta t, zero, one.
+00:08:52.563 --> 00:08:56.843
+and a single matrix exponential contains both F and Gamma as blocks.
 
-00:07:25.982 --> 00:07:29.342
-If delta t is one second, that's the F from last time.
+00:08:57.448 --> 00:09:00.408
+No inverse and no numerical integration are necessary.
 
-00:07:29.913 --> 00:07:33.633
-The new place is the old place, plus the speed times one second.
+00:09:00.948 --> 00:09:02.848
+You develop this matrix in the lesson.
 
-00:07:34.095 --> 00:07:35.795
-So F didn't fall from the sky.
+00:09:03.917 --> 00:09:07.817
+The zero-order hold keeps the command constant during a step.
 
-00:07:36.755 --> 00:07:38.415
-It's e to the A delta t.
+00:09:08.497 --> 00:09:12.877
+Gamma is the integral of the matrix exponential over the step, times B.
 
-00:07:39.590 --> 00:07:42.650
-This matrix has a name, the state transition matrix.
+00:09:13.577 --> 00:09:17.097
+Calculate it with one matrix exponential of the extended system,
 
-00:07:43.190 --> 00:07:45.107
-It's written with the Greek letter phi.
+00:09:17.437 --> 00:09:18.617
+not with the inverse of A.
 
-00:07:45.916 --> 00:07:50.467
-It says what the system does by itself, in one step of any length.
+00:09:20.867 --> 00:09:25.062
+The disturbance torque isn't known, so it is described statistically.
 
-00:07:51.236 --> 00:07:54.176
-And in our filter, F is phi.
+00:09:25.717 --> 00:09:28.157
+Continuous white noise has a mean value of zero,
 
-00:07:56.186 --> 00:07:59.246
-For the cart, the sum stopped after two terms.
+00:09:28.557 --> 00:09:31.397
+and its values at two different times are not correlated,
 
-00:07:59.991 --> 00:08:03.351
-So many people think, two terms are always enough.
+00:09:31.697 --> 00:09:33.237
+no matter how close the times are.
 
-00:08:04.156 --> 00:08:06.379
-The unit matrix, plus A delta t.
+00:09:33.967 --> 00:09:38.607
+Its strength is given by the matrix Q c, the power spectral density.
 
-00:08:07.146 --> 00:08:11.586
-It's short, you can write it in one line, and in many cases it's good enough.
+00:09:39.327 --> 00:09:41.267
+This matrix is not a covariance.
 
-00:08:12.156 --> 00:08:14.036
-But let me show you where it goes wrong.
+00:09:41.998 --> 00:09:45.458
+A single value of continuous white noise has no finite variance.
 
-00:08:15.086 --> 00:08:16.806
-Take a mass on a spring.
+00:09:46.178 --> 00:09:50.498
+No physical signal has this property, because every real signal has
 
-00:08:17.496 --> 00:08:19.796
-It swings back and forth, forever.
+00:09:50.498 --> 00:09:51.558
+a limited bandwidth.
 
-00:08:20.566 --> 00:08:25.106
-If you draw the place to the right, and the speed upwards, you get a circle.
+00:09:52.098 --> 00:09:56.438
+White noise is a model for disturbances that change much faster than the system.
 
-00:08:25.846 --> 00:08:28.802
-Round and round, and always the same size.
+00:09:57.083 --> 00:10:00.603
+Only its integral over a certain time has a physical meaning,
 
-00:08:29.223 --> 00:08:31.583
-No energy comes in, and none goes out.
+00:10:00.763 --> 00:10:02.843
+and this integral has a finite variance.
 
-00:08:32.246 --> 00:08:36.846
-Now we go around in twenty one steps, and we use the short formula.
+00:10:03.500 --> 00:10:06.305
+The integral of white noise is a random walk.
 
-00:08:37.393 --> 00:08:38.026
-What does it do?
+00:10:06.920 --> 00:10:10.480
+Its variance is the spectral density multiplied by the time.
 
-00:08:39.193 --> 00:08:42.993
-It looks at the speed right now, and goes straight on in this direction
+00:10:10.945 --> 00:10:14.565
+For the satellite axis, the disturbance changes the angular rate.
 
-00:08:42.973 --> 00:08:43.953
-for the whole step.
+00:10:15.200 --> 00:10:20.000
+If the time is four times as long, the variance of the rate is four times as large,
 
-00:08:44.750 --> 00:08:47.490
-You're standing on a circle, and you go straight on.
+00:10:20.520 --> 00:10:22.700
+and the standard deviation only twice as large.
 
-00:08:48.190 --> 00:08:49.530
-Where do you end up?
+00:10:23.333 --> 00:10:25.368
+The units follow from this relation.
 
-00:08:52.666 --> 00:08:53.306
-Outside.
+00:10:25.828 --> 00:10:29.788
+The variance of the rate has the unit degrees squared per second squared.
 
-00:08:54.006 --> 00:08:56.466
-Only a little, about four percent.
+00:10:30.363 --> 00:10:34.023
+So the spectral density has the unit degrees squared per second cubed.
 
-00:08:57.026 --> 00:08:59.234
-But from there, you go straight on again.
+00:10:34.648 --> 00:10:38.448
+Its square root has the unit degrees per second, per square root of a second.
 
-00:09:00.090 --> 00:09:02.110
-And again, you're a bit further out.
+00:10:38.918 --> 00:10:41.658
+If a square root of a time appears in a datasheet,
 
-00:09:02.748 --> 00:09:05.308
-After one turn, you should be back where you started.
+00:10:41.878 --> 00:10:44.378
+the value is the root of a spectral density.
 
-00:09:06.086 --> 00:09:08.806
-And you're almost two and a half times too far away.
+00:10:45.033 --> 00:10:49.193
+In the example, this square root is zero point zero zero two degrees per second,
 
-00:09:09.506 --> 00:09:12.946
-So the spring got more and more energy, and it came from nowhere.
+00:10:49.693 --> 00:10:51.453
+per square root of a second.
 
-00:09:13.896 --> 00:09:15.636
-It came from your formula.
+00:10:52.118 --> 00:10:56.258
+After one hundred seconds without control, the standard deviation of the rate is
 
-00:09:16.296 --> 00:09:20.556
-With the exact matrix, all twenty one points sit on the circle.
+00:10:56.218 --> 00:10:58.538
+zero point zero two degrees per second.
 
-00:09:21.312 --> 00:09:22.812
-Same step, same computer.
+00:10:59.133 --> 00:11:01.253
+The five curves show simulated rates.
 
-00:09:23.576 --> 00:09:25.056
-Only a better phi.
+00:11:01.783 --> 00:11:04.443
+Most of them stay within two standard deviations,
 
-00:09:25.806 --> 00:09:27.186
-And this isn't a toy problem.
+00:11:04.723 --> 00:11:07.183
+and none of them returns systematically to zero.
 
-00:09:27.936 --> 00:09:31.676
-An engineer called Lear tried it for a satellite around the Earth.
+00:11:07.947 --> 00:11:09.907
+For sensors the relation is reversed.
 
-00:09:32.266 --> 00:09:36.427
-He sent a covariance around once, and he allowed an error of one percent.
+00:11:10.632 --> 00:11:14.932
+A gyro delivers the mean value of the rate during one sampling interval.
 
-00:09:37.286 --> 00:09:41.666
-With two terms, the step can't be longer than an eighth of a second.
+00:11:15.617 --> 00:11:20.517
+The mean value of white noise has a variance equal to the spectral density divided
 
-00:09:42.246 --> 00:09:45.346
-With one more term, a step of one second is fine.
+00:11:20.457 --> 00:11:21.137
+by the interval.
 
-00:09:46.056 --> 00:09:50.597
-And if you also use what happens to A on the way, you can go up to sixteen seconds.
+00:11:21.932 --> 00:11:24.612
+So the noise of a sample depends on the interval.
 
-00:09:51.236 --> 00:09:52.961
-That's more than a hundred times longer.
+00:11:25.492 --> 00:11:30.552
+A datasheet with a noise value in degrees per second is incomplete without the
 
-00:09:53.746 --> 00:09:56.466
-And it costs just a few more multiplications.
+00:11:30.572 --> 00:11:32.672
+bandwidth or the sampling interval.
 
-00:09:57.270 --> 00:09:59.030
-So the two terms aren't wrong.
+00:11:33.487 --> 00:11:36.327
+A frequent error in simulations follows from this.
 
-00:09:59.700 --> 00:10:03.400
-They're good for a very short step, and you should know how short.
+00:11:37.012 --> 00:11:41.192
+The program draws a random number with the standard deviation from the datasheet in
 
-00:10:04.120 --> 00:10:07.100
-In our course, you don't have to think about it.
+00:11:41.212 --> 00:11:43.412
+every step, independent of the step.
 
-00:10:07.780 --> 00:10:11.552
-There's a function for the matrix exponential, and you call it.
+00:11:44.027 --> 00:11:48.107
+If the step is changed, the simulated sensor becomes better or worse.
 
-00:10:13.586 --> 00:10:15.886
-Now the second part, the command.
+00:11:48.802 --> 00:11:51.942
+The spectral density must be stored in the configuration,
 
-00:10:16.396 --> 00:10:19.816
-Your computer sends out a number, let's say, push with two.
+00:11:52.282 --> 00:11:55.002
+and the variance must be calculated from it and the current step.
 
-00:10:20.536 --> 00:10:23.010
-And then it's busy with the next step.
+00:11:56.117 --> 00:12:00.087
+Continuous white noise is described by a spectral density, not by a variance.
 
-00:10:23.698 --> 00:10:26.898
-So what does the motor do until the next number comes?
+00:12:00.742 --> 00:12:04.422
+The variance of its integral is the density times the time.
 
-00:10:27.526 --> 00:10:29.008
-It keeps the last one.
+00:12:05.282 --> 00:12:08.822
+The variance of its mean value is the density divided by the time.
 
-00:10:29.686 --> 00:10:31.166
-You know this from your oven.
+00:12:10.900 --> 00:12:13.925
+During one step, the noise acts on the system continuously.
 
-00:10:31.816 --> 00:10:35.563
-You turn the knob once, and it stays there, until you turn it again.
+00:12:14.600 --> 00:12:18.480
+Every small contribution is propagated to the end of the step with the matrix
 
-00:10:36.276 --> 00:10:38.849
-If you draw it over time, you see a staircase.
+00:12:18.500 --> 00:12:22.240
+exponential of the remaining time, exactly like the constant input.
 
-00:10:39.619 --> 00:10:41.689
-This is called a zero order hold.
+00:12:22.875 --> 00:12:26.195
+The sum is a random vector with a mean value of zero.
 
-00:10:42.249 --> 00:10:46.209
-Zero order means, between two numbers, it's just flat.
+00:12:26.880 --> 00:12:28.620
+We need the covariance of this vector.
 
-00:10:46.806 --> 00:10:48.706
-For us, that's great news.
+00:12:29.267 --> 00:12:33.012
+The covariance is the expected value of the sum times its transpose.
 
-00:10:49.476 --> 00:10:52.116
-We don't know the wind during the step.
+00:12:33.662 --> 00:12:36.502
+This gives a double integral over two times.
 
-00:10:52.776 --> 00:10:55.048
-But the command, we know completely.
+00:12:37.137 --> 00:12:39.777
+The noise at two different times isn't correlated,
 
-00:10:55.646 --> 00:10:56.506
-It's constant.
+00:12:40.117 --> 00:12:42.857
+so only the contributions with equal times remain.
 
-00:10:57.006 --> 00:10:59.473
-So we should be able to say exactly what it does.
+00:12:43.337 --> 00:12:45.697
+The result is a single integral over the step.
 
-00:11:01.100 --> 00:11:02.480
-Let's take our cart.
+00:12:46.197 --> 00:12:51.237
+Its integrand has the known form, F times a covariance times F transposed.
 
-00:11:03.150 --> 00:11:06.632
-It's at zero, and it rolls with one metre per second.
+00:12:51.833 --> 00:12:54.648
+The figure shows the result for a step of ten seconds,
 
-00:11:07.393 --> 00:11:12.433
-Now we push for one second, and the push makes it faster by two metres per second,
+00:12:54.988 --> 00:12:57.488
+simulated with four hundred cases.
 
-00:11:12.473 --> 00:11:13.453
-in each second.
+00:12:58.143 --> 00:13:00.123
+The noise acts only on the rate.
 
-00:11:13.963 --> 00:11:17.583
-By itself, without the push, it would be at one metre.
+00:13:00.813 --> 00:13:04.593
+Nevertheless the angle also has a random error at the end of the step,
 
-00:11:18.370 --> 00:11:21.430
-At the end of the second, how much faster is it?
+00:13:04.833 --> 00:13:06.673
+and the two errors are correlated.
 
-00:11:22.240 --> 00:11:23.955
-That's easy, two metres per second.
+00:13:07.333 --> 00:13:10.693
+A disturbance early in the step changes both the rate and the angle.
 
-00:11:24.870 --> 00:11:27.482
-But how much further did it get, because of the push?
+00:13:11.367 --> 00:13:15.902
+The first-order approximation multiplies G Q c G transposed by delta t.
 
-00:11:28.390 --> 00:11:28.965
-Two metres?
+00:13:16.602 --> 00:13:18.902
+It ignores the propagation during the step.
 
-00:11:29.840 --> 00:11:30.380
-One metre?
+00:13:19.522 --> 00:13:23.482
+For the satellite axis, it contains only the variance of the rate.
 
-00:11:31.342 --> 00:11:32.062
-Something else?
+00:13:24.127 --> 00:13:28.747
+For short steps this is often adequate, because the next steps add the missing part.
 
-00:11:35.160 --> 00:11:38.000
-Let's cut the second into ten thin slices.
+00:13:29.347 --> 00:13:34.087
+For a long step, or for a long gap between two measurements, it isn't.
 
-00:11:38.700 --> 00:11:43.679
-In each slice, the push makes the cart faster by zero point two.
+00:13:34.693 --> 00:13:39.193
+A second approximation assumes that the disturbance is constant within a step and
 
-00:11:44.481 --> 00:11:47.281
-So we have ten little kicks, one after the other.
+00:13:39.153 --> 00:13:41.133
+changes randomly from step to step.
 
-00:11:47.906 --> 00:11:49.426
-The first kick comes early.
+00:13:41.668 --> 00:13:44.448
+It gives Gamma W Gamma transposed.
 
-00:11:50.176 --> 00:11:53.776
-The cart then rolls with this extra speed for almost the whole second.
+00:13:45.038 --> 00:13:48.638
+This is a different physical model, in which the step size is a property
 
-00:11:54.426 --> 00:11:55.955
-It has a lot of time left.
+00:13:48.618 --> 00:13:49.518
+of the disturbance.
 
-00:11:56.459 --> 00:11:58.799
-So this kick brings nineteen centimetres.
+00:13:50.138 --> 00:13:54.478
+The covariance W is then only valid for the step for which it was determined.
 
-00:11:59.570 --> 00:12:01.950
-The last kick comes just before the end.
+00:13:55.043 --> 00:13:56.023
+We compare the models.
 
-00:12:02.466 --> 00:12:06.088
-It has almost no time left, and it brings only one centimetre.
+00:13:56.653 --> 00:13:59.513
+All of them are adjusted for a step of one second,
 
-00:12:06.700 --> 00:12:08.477
-And now you add them up.
+00:13:59.793 --> 00:14:03.513
+and then the uncertainty of the angle is calculated after one
 
-00:12:09.183 --> 00:12:12.563
-Nineteen, seventeen, fifteen, and so on, down to one.
+00:14:03.433 --> 00:14:05.093
+hundred seconds without measurements.
 
-00:12:13.120 --> 00:12:14.892
-Together, that's exactly one metre.
+00:14:05.743 --> 00:14:10.103
+For a step of one second, all of them give one point one five degrees.
 
-00:12:15.670 --> 00:12:19.810
-So the push has moved the cart by one metre, and made it faster by two.
+00:14:10.818 --> 00:14:13.858
+This result alone doesn't show which model is correct.
 
-00:12:20.526 --> 00:12:23.746
-This is the idea that you need today, and you will need it twice.
+00:14:14.497 --> 00:14:15.857
+Now the step is changed.
 
-00:12:24.522 --> 00:12:29.222
-What a kick does at the end of the step depends on the time that's left.
+00:14:16.307 --> 00:14:20.987
+With a fixed matrix Q, the result is three point seven degrees for ten steps per
 
-00:12:29.936 --> 00:12:32.516
-And what carries it to the end is phi.
+00:14:20.967 --> 00:14:25.467
+second and zero point three four degrees for one step in ten seconds.
 
-00:12:33.486 --> 00:12:36.226
-Not for the whole step, but for the time that's left.
+00:14:26.117 --> 00:14:29.497
+The model with constant disturbances has the opposite error.
 
-00:12:36.840 --> 00:12:40.580
-If you make the slices thinner and thinner, the sum becomes an integral.
+00:14:30.287 --> 00:14:34.027
+Only the integral returns one point one five degrees in every case,
 
-00:12:41.290 --> 00:12:47.214
-It's e to the A s, over all the times s that can be left, from zero to delta t.
+00:14:34.307 --> 00:14:36.487
+because the physics doesn't depend on the step.
 
-00:12:47.730 --> 00:12:49.710
-And at the end, times B.
+00:14:37.483 --> 00:14:42.238
+The discrete process noise covariance is an integral of the propagated spectral
 
-00:12:50.776 --> 00:12:52.196
-This matrix is called gamma.
+00:14:42.238 --> 00:14:43.558
+density over the step.
 
-00:12:52.800 --> 00:12:57.200
-So the next state is phi times the old state, plus gamma times the command.
+00:14:44.143 --> 00:14:47.883
+Only this integral gives results that are independent of the step size.
 
-00:12:57.860 --> 00:13:01.729
-For our cart, one metre by itself, and one metre from the push.
+00:14:48.523 --> 00:14:52.123
+A fixed matrix must be adjusted again after every change of the step.
 
-00:13:02.409 --> 00:13:05.569
-It's at two metres now, and it does three metres per second.
+00:14:54.100 --> 00:14:57.195
+For small systems, the integral can be solved by hand.
 
-00:13:06.270 --> 00:13:07.670
-Is this an approximation?
+00:14:57.785 --> 00:15:00.505
+For a filter with fifteen states this isn't practical.
 
-00:13:08.528 --> 00:13:10.168
-We made slices, after all.
+00:15:01.065 --> 00:15:04.705
+Van Loan published a method in nineteen seventy-eight that needs only
 
-00:13:13.280 --> 00:13:14.480
-No, it's exact.
+00:15:04.725 --> 00:15:06.125
+one matrix exponential.
 
-00:13:15.190 --> 00:13:18.090
-The slices were only there so that you can see it.
+00:15:06.795 --> 00:15:11.295
+The method is used in attitude filters and is suitable for every constant model of
 
-00:13:18.780 --> 00:13:20.860
-As long as the motor really holds the number,
+00:15:11.235 --> 00:15:12.495
+the form that we use here.
 
-00:13:21.300 --> 00:13:24.700
-the formula lands exactly where the real cart lands.
+00:15:13.400 --> 00:15:17.460
+A matrix with twice the size of the state is assembled from four blocks.
 
-00:13:25.480 --> 00:13:28.640
-For a tenth of a second, and for ten seconds.
+00:15:18.135 --> 00:15:23.835
+The upper left block is minus A, the upper right block is G Q c G transposed,
 
-00:13:29.790 --> 00:13:32.570
-So phi says what the system does by itself,
+00:15:24.035 --> 00:15:27.955
+the lower left block is zero, and the lower right block is A transposed.
 
-00:13:32.870 --> 00:13:35.490
-and gamma says what a held command adds to it.
+00:15:28.575 --> 00:15:30.575
+Everything is multiplied by delta t.
 
-00:13:36.220 --> 00:13:38.780
-And a kick counts by the time that remains.
+00:15:31.550 --> 00:15:34.190
+Then the matrix exponential is calculated.
 
-00:13:40.786 --> 00:13:42.706
-Now, how do you compute gamma?
+00:15:34.867 --> 00:15:37.237
+The result has the same block structure.
 
-00:13:43.896 --> 00:13:46.316
-You could solve the integral by hand.
+00:15:37.957 --> 00:15:40.477
+One block is the transpose of F.
 
-00:13:46.976 --> 00:13:50.656
-And if you do that with letters, you may find a short formula.
+00:15:41.147 --> 00:15:43.647
+Another block is the inverse of F times Q d.
 
-00:13:51.416 --> 00:13:55.216
-A inverse, times phi minus the unit matrix, times B.
+00:15:44.332 --> 00:15:48.652
+The product of the two suitable blocks gives Q d without any inverse.
 
-00:13:56.168 --> 00:13:58.636
-It's in many programs, and it looks clean.
+00:15:49.342 --> 00:15:52.462
+In the lesson you identify the blocks with the satellite axis,
 
-00:13:59.483 --> 00:14:01.003
-Try it with our cart.
+00:15:52.962 --> 00:15:55.162
+for which the series can be written on paper.
 
-00:14:01.723 --> 00:14:02.511
-What goes wrong?
+00:15:55.700 --> 00:15:59.560
+The method assumes that A, G and Q c are constant during the step.
 
-00:14:03.344 --> 00:14:04.404
-Look at the matrix A.
+00:16:00.110 --> 00:16:04.730
+In attitude filters A contains the current angular rate, which changes slowly.
 
-00:14:05.185 --> 00:14:06.645
-Its second row is zero.
+00:16:05.370 --> 00:16:08.830
+The assumption is good if the rate changes little during one step.
 
-00:14:09.766 --> 00:14:11.086
-A has no inverse.
+00:16:09.430 --> 00:16:12.370
+For strongly variable systems, the step is divided,
 
-00:14:11.876 --> 00:14:15.096
-Its determinant is zero, so the formula divides by zero.
+00:16:12.590 --> 00:16:14.310
+and the covariances are combined.
 
-00:14:16.090 --> 00:14:17.510
-And that isn't bad luck.
+00:16:14.973 --> 00:16:18.813
+Rounding errors make the result slightly asymmetric.
 
-00:14:18.036 --> 00:14:21.498
-Each time that something just adds up, a place from a speed,
+00:16:19.338 --> 00:16:22.138
+The mean of the matrix and its transpose removes this error.
 
-00:14:21.638 --> 00:14:24.598
-or an angle from a rate, you get such a zero.
+00:16:22.808 --> 00:16:26.528
+With very different units, for example radians and radians per second,
 
-00:14:25.366 --> 00:14:28.446
-So in our work, that's nearly always.
+00:16:26.808 --> 00:16:30.128
+or with very long steps, the numerical accuracy decreases.
 
-00:14:29.053 --> 00:14:31.293
-Gamma itself has no problem at all.
+00:16:30.743 --> 00:16:34.743
+The matrix with minus A then contains rapidly increasing elements.
 
-00:14:31.833 --> 00:14:34.703
-We've just added it up with our ten slices.
+00:16:35.423 --> 00:16:37.443
+Several shorter steps are the better solution.
 
-00:14:35.443 --> 00:14:38.783
-So only this formula is bad, and we need another way.
+00:16:38.100 --> 00:16:41.420
+We have verified the method with an independent calculation.
 
-00:14:39.433 --> 00:14:40.073
-Here's the trick.
+00:16:41.975 --> 00:16:45.415
+For the solar array with a small damping and a step of half a second,
 
-00:14:40.653 --> 00:14:43.013
-During the step, u is constant.
+00:16:45.655 --> 00:16:47.735
+the integral was calculated numerically.
 
-00:14:43.468 --> 00:14:45.468
-So the change of u is zero.
+00:16:48.380 --> 00:16:52.380
+The relative difference to Van Loan's method is below ten to the minus ten.
 
-00:14:46.184 --> 00:14:49.664
-And that's a differential equation too, the most boring one in the world.
+00:16:53.205 --> 00:16:57.645
+A test of this kind takes a few lines and finds an exchanged block immediately.
 
-00:14:50.060 --> 00:14:52.860
-So take u, and put it into the state.
+00:16:58.780 --> 00:17:03.900
+Van Loan's method calculates F and Q d with one matrix exponential of
 
-00:14:53.520 --> 00:14:54.857
-Now you have a longer column.
+00:17:03.920 --> 00:17:04.940
+twice the size.
 
-00:14:55.422 --> 00:14:57.177
-First x, and below it, u.
+00:17:05.610 --> 00:17:08.370
+The matrices must be constant during the step.
 
-00:14:57.808 --> 00:15:00.888
-And this longer state follows a rule with one bigger matrix,
+00:17:09.050 --> 00:17:13.530
+Make the result symmetric, and verify the implementation with a numerical integral.
 
-00:15:01.168 --> 00:15:03.548
-and there's no command from outside any more.
+00:17:15.653 --> 00:17:20.333
+Sensor errors that change with time are described with the same mathematics.
 
-00:15:04.242 --> 00:15:05.752
-It does everything by itself.
+00:17:20.793 --> 00:17:23.473
+The standard model of a gyro is the best-known example.
 
-00:15:06.360 --> 00:15:09.840
-And what does a system do by itself in one step?
+00:17:24.063 --> 00:17:28.183
+The measured rate is the true rate plus a bias plus white noise.
 
-00:15:10.770 --> 00:15:11.734
-You know that already.
+00:17:28.808 --> 00:17:30.348
+The bias isn't constant.
 
-00:15:12.474 --> 00:15:14.934
-It's e to the matrix, times delta t.
+00:17:30.908 --> 00:17:33.168
+Its derivative is a second white noise.
 
-00:15:15.643 --> 00:15:19.473
-So you call the matrix exponential once, for the bigger matrix.
+00:17:34.018 --> 00:17:36.878
+The two spectral densities characterise the instrument.
 
-00:15:20.073 --> 00:15:23.733
-And phi and gamma are both in there, side by side.
+00:17:37.433 --> 00:17:40.078
+The first building block is the white noise itself.
 
-00:15:24.500 --> 00:15:27.920
-What this bigger matrix looks like, that's for you to find.
+00:17:40.713 --> 00:17:42.953
+The second is the random walk for the bias.
 
-00:15:28.458 --> 00:15:31.718
-Write the two equations below each other, x dot and u dot.
+00:17:43.633 --> 00:17:46.933
+Its variance grows linearly with time and without limit.
 
-00:15:32.358 --> 00:15:34.098
-Then read the matrix from them.
+00:17:47.538 --> 00:17:50.818
+In a filter with regular measurements this isn't a problem,
 
-00:15:34.647 --> 00:15:37.179
-Take the cart, and you can check it with our numbers.
+00:17:51.258 --> 00:17:54.338
+because the measurements limit the uncertainty of the bias.
 
-00:15:37.936 --> 00:15:38.896
-Remember this trick.
+00:17:55.038 --> 00:17:58.598
+The process noise prevents the filter from regarding the bias as known.
 
-00:15:39.414 --> 00:15:43.414
-If something bothers you from outside, and you know its equation,
+00:17:59.200 --> 00:18:02.700
+Without measurements, the unlimited growth becomes a problem.
 
-00:15:43.954 --> 00:15:45.454
-then put it into the state.
+00:18:03.340 --> 00:18:06.860
+In a long eclipse of a sensor, or if the bias isn't observable,
 
-00:15:46.155 --> 00:15:49.115
-You'll do the same later with the drift of a gyro.
+00:18:07.180 --> 00:18:10.100
+the variance reaches values that no real instrument has.
 
-00:15:51.280 --> 00:15:54.920
-Now we come to the third part, the wind, and this one is harder.
+00:18:10.760 --> 00:18:13.120
+The next measurement is then weighted incorrectly,
 
-00:15:55.510 --> 00:15:57.407
-With the command, we knew the number.
+00:18:13.420 --> 00:18:15.800
+and in the extreme case the number overflows.
 
-00:15:57.970 --> 00:16:02.203
-With the wind, we only know that it pushes, sometimes left, sometimes right,
+00:18:16.600 --> 00:18:19.180
+A model with a limited variance is preferable here.
 
-00:16:02.223 --> 00:16:03.183
-and all the time.
+00:18:19.800 --> 00:18:23.275
+The third building block is the first-order Gauss Markov process.
 
-00:16:03.903 --> 00:16:06.303
-So how do you even say how strong it is?
+00:18:23.960 --> 00:18:28.760
+Its derivative contains an additional term that pulls the value back to zero with
 
-00:16:07.203 --> 00:16:10.264
-You could say, sigma is half a metre per second.
+00:18:28.720 --> 00:18:30.260
+the time constant tau.
 
-00:16:10.763 --> 00:16:11.410
-But for what?
+00:18:31.220 --> 00:18:34.500
+A deviation at one time is still partly present later,
 
-00:16:12.223 --> 00:16:12.819
-Per second?
+00:18:34.920 --> 00:18:39.540
+but the correlation decreases to about thirty-seven percent after the time tau.
 
-00:16:13.643 --> 00:16:14.798
-Per tenth of a second?
+00:18:40.387 --> 00:18:45.027
+The figure compares both processes with the same noise and a time constant
 
-00:16:15.603 --> 00:16:16.393
-For each gust?
+00:18:45.007 --> 00:18:45.807
+of ten minutes.
 
-00:16:19.600 --> 00:16:20.740
-Let's try it.
+00:18:46.432 --> 00:18:48.632
+At the beginning they hardly differ.
 
-00:16:21.450 --> 00:16:24.690
-The wind gives our cart one random kick per second.
+00:18:49.352 --> 00:18:52.352
+After one hour, the random walk continues to spread,
 
-00:16:25.368 --> 00:16:27.748
-After ten seconds, there were ten kicks.
+00:18:52.732 --> 00:18:56.372
+while the Gauss Markov process stays within constant limits.
 
-00:16:28.450 --> 00:16:30.070
-Some went left, some went right.
+00:18:56.877 --> 00:19:00.277
+The limit depends on the spectral density and the time constant.
 
-00:16:30.690 --> 00:16:32.370
-They don't add up like money.
+00:19:00.777 --> 00:19:02.077
+You derive it in the lesson.
 
-00:16:33.050 --> 00:16:37.163
-But their variances do, because one kick knows nothing about the others.
+00:19:02.700 --> 00:19:07.890
+For this reason, the NASA guide for navigation filters recommends the Gauss Markov
 
-00:16:37.740 --> 00:16:40.880
-So we have ten times the variance of one kick.
+00:19:07.870 --> 00:19:09.050
+process for biases.
 
-00:16:41.450 --> 00:16:45.386
-And now we look more closely, and we see that there are really ten small
+00:19:09.910 --> 00:19:12.110
+The two parameters have a physical meaning.
 
-00:16:45.406 --> 00:16:46.406
-kicks per second.
+00:19:12.545 --> 00:19:16.705
+The stationary standard deviation is the instability of the bias from the datasheet
 
-00:16:46.910 --> 00:16:49.218
-So after ten seconds, there are a hundred.
+00:19:16.825 --> 00:19:17.505
+or the test.
 
-00:16:49.917 --> 00:16:54.318
-It's the same wind, so the cart must be just as uncertain at the end.
+00:19:18.375 --> 00:19:22.775
+The time constant is the time over which the bias remains approximately the same,
 
-00:16:54.897 --> 00:16:57.356
-How large may each of the small kicks be?
+00:19:23.375 --> 00:19:26.115
+often the orbital period because of the temperature.
 
-00:17:00.500 --> 00:17:02.740
-Its variance has to be ten times smaller.
+00:19:26.848 --> 00:19:29.588
+All three building blocks have the form of our continuous model.
 
-00:17:03.341 --> 00:17:06.201
-Then a hundred small ones give the same as ten large ones.
+00:19:30.428 --> 00:19:35.188
+A bias is added to the state vector as an additional state with its own row in A and
 
-00:17:06.730 --> 00:17:07.610
-And you can go on.
+00:19:35.108 --> 00:19:36.788
+its own spectral density.
 
-00:17:08.375 --> 00:17:11.375
-A hundred kicks per second, a thousand.
+00:19:37.388 --> 00:19:40.808
+The method of the previous section then gives the complete discrete model.
 
-00:17:12.245 --> 00:17:16.465
-Each time, the kicks get smaller, and one thing stays the same.
+00:19:41.528 --> 00:19:44.608
+No special code for the individual sensor is required.
 
-00:17:17.315 --> 00:17:18.660
-The variance per second.
+00:19:45.637 --> 00:19:50.217
+White noise, random walk and the first-order Gauss Markov process are the building
 
-00:17:19.233 --> 00:17:23.033
-That's the number that belongs to the wind, and not to your time step.
+00:19:50.177 --> 00:19:51.677
+blocks for sensor errors.
 
-00:17:23.743 --> 00:17:26.963
-It's written as Q c, with a c for continuous.
+00:19:52.332 --> 00:19:54.612
+The variance of the random walk has no limit,
 
-00:17:27.733 --> 00:17:30.080
-In books, it's called the power spectral density.
+00:19:54.912 --> 00:19:57.292
+the variance of the Gauss Markov process has one.
 
-00:17:30.903 --> 00:17:34.420
-For our cart, it says how much variance the speed collects per second.
+00:19:57.962 --> 00:20:00.582
+All of them become additional states of the model.
 
-00:17:35.007 --> 00:17:35.827
-Think of rain.
+00:20:02.733 --> 00:20:06.718
+The discrete model is a component of the software and is verified separately,
 
-00:17:36.537 --> 00:17:40.937
-If somebody asks you, how much rain is there, you can't answer with litres.
+00:20:07.118 --> 00:20:08.798
+before it is used in a filter.
 
-00:17:41.647 --> 00:17:44.498
-You can say, so many litres per hour.
+00:20:09.438 --> 00:20:10.918
+Four tests are sufficient.
 
-00:17:45.201 --> 00:17:49.258
-How much water you find in your bucket depends on how long it stood outside.
+00:20:11.408 --> 00:20:15.408
+They use only the properties of the exact solution and no reference data.
 
-00:17:49.880 --> 00:17:51.100
-Q c is the rain.
+00:20:16.168 --> 00:20:19.928
+A failed test therefore points directly to the conversion and not to the tuning.
 
-00:17:51.620 --> 00:17:54.019
-Q in your filter is the water in the bucket.
+00:20:20.500 --> 00:20:22.300
+The first test divides the step.
 
-00:17:54.560 --> 00:17:57.470
-And the time step says how long the bucket stood outside.
+00:20:22.880 --> 00:20:27.980
+One step of ten seconds and ten steps of one second must give the same covariance.
 
-00:17:57.960 --> 00:18:02.169
-So if you make the step ten times shorter, and you still pour in a full bucket each
+00:20:28.670 --> 00:20:31.710
+The recursion is F P F transposed plus Q d.
 
-00:18:02.149 --> 00:18:03.689
-time, you've made a flood.
+00:20:32.460 --> 00:20:37.720
+This test finds a fixed Q, a wrong unit and a missing correlation between angle and
 
-00:18:04.741 --> 00:18:06.690
-That's what happened to our boat at the beginning.
+00:20:37.660 --> 00:20:40.300
+rate, because all of them depend on the step.
 
-00:18:07.233 --> 00:18:08.553
-You can see it in the units.
+00:20:40.833 --> 00:20:44.453
+The second test compares the matrices with a numerical integration
 
-00:18:09.483 --> 00:18:13.283
-A variance of the speed is in metres per second, squared.
+00:20:44.373 --> 00:20:45.253
+of the definition.
 
-00:18:13.965 --> 00:18:15.705
-And Q c is this, per second.
+00:20:45.883 --> 00:20:48.063
+The third test checks the limits.
 
-00:18:16.373 --> 00:18:19.853
-So together, that's metres squared, per second to the third.
+00:20:48.698 --> 00:20:53.158
+For a step of zero, F must be the identity and Q d must be zero.
 
-00:18:20.533 --> 00:18:24.673
-If somebody gives you a noise without this per second, then ask.
+00:20:53.853 --> 00:20:56.133
+For a stable system and a very long step,
 
-00:18:25.233 --> 00:18:26.853
-There's one more word, white.
+00:20:56.233 --> 00:21:00.213
+Q d must approach the stationary covariance of the continuous system.
 
-00:18:27.411 --> 00:18:31.611
-White noise means, this moment knows nothing about the moment before,
+00:21:00.833 --> 00:21:02.653
+The fourth test is a simulation.
 
-00:18:32.151 --> 00:18:33.371
-no matter how close they are.
+00:21:03.293 --> 00:21:06.733
+Random samples with the covariance Q d drive the discrete model,
 
-00:18:34.153 --> 00:18:37.713
-In the formula, you see a strange sign for that, the delta function.
+00:21:07.173 --> 00:21:11.093
+and the statistics of many runs are compared with the calculated covariance.
 
-00:18:38.403 --> 00:18:41.583
-It's zero whenever the two times are different.
+00:21:11.718 --> 00:21:16.198
+For four hundred runs, the standard deviation has a statistical error of about three
 
-00:18:42.173 --> 00:18:43.953
-Nothing in nature is really like that.
+00:21:16.298 --> 00:21:17.398
+and a half percent.
 
-00:18:44.758 --> 00:18:47.078
-A real gust lasts for a moment.
+00:21:17.998 --> 00:21:22.458
+Differences of more than three times this value indicate an error in the code.
 
-00:18:47.753 --> 00:18:49.910
-But if it's much shorter than your time step,
+00:21:23.127 --> 00:21:25.447
+Three rules help in projects.
 
-00:18:50.010 --> 00:18:51.970
-then white noise is a good picture of it.
+00:21:26.102 --> 00:21:30.342
+The configuration contains spectral densities and time constants with their units,
 
-00:18:52.383 --> 00:18:54.342
-And it makes the mathematics very easy.
+00:21:30.482 --> 00:21:31.922
+not discrete variances.
 
-00:18:55.137 --> 00:18:56.497
-And now turn it around.
+00:21:32.442 --> 00:21:35.282
+The time step is a variable that is read from the clock,
 
-00:18:57.197 --> 00:19:00.377
-You don't collect the noise, you take its average.
+00:21:35.362 --> 00:21:38.202
+because real steps vary and measurements are missing.
 
-00:19:01.427 --> 00:19:02.647
-A gyro does that.
+00:21:38.897 --> 00:21:42.077
+And simulation and filter use the same conversion function,
 
-00:19:03.317 --> 00:19:07.430
-In each step, it gives you the average rate, and there's white noise on it.
+00:21:42.157 --> 00:21:44.257
+but different and documented parameters.
 
-00:19:07.994 --> 00:19:11.890
-Does a longer step make this number noisier, or quieter?
+00:21:44.933 --> 00:21:46.908
+The last point needs an explanation.
 
-00:19:15.093 --> 00:19:15.633
-Quieter.
+00:21:47.488 --> 00:21:51.408
+The process noise of the filter usually has to be larger than the noise
 
-00:19:16.393 --> 00:19:21.653
-In a long step, there are many small errors, left and right, and they cancel.
+00:21:51.388 --> 00:21:52.248
+in the simulation.
 
-00:19:22.533 --> 00:19:24.633
-In a short step, there are only a few.
+00:21:52.863 --> 00:21:57.243
+It also has to cover the errors of the model, for example a wrong moment of inertia.
 
-00:19:25.356 --> 00:19:29.378
-The variance of the average is the density, divided by delta t.
+00:21:57.788 --> 00:22:00.548
+How large it must be, and how the choice is tested,
 
-00:19:30.101 --> 00:19:32.798
-So here, delta t is below the line.
+00:22:00.868 --> 00:22:02.428
+is the topic of the next lecture.
 
-00:19:33.890 --> 00:19:36.350
-So Q c is not a covariance.
+00:22:03.630 --> 00:22:06.270
+Verify the discrete model before the filter.
 
-00:19:37.290 --> 00:19:40.250
-It's a density, the variance per second.
+00:22:06.930 --> 00:22:11.410
+Divide the step, integrate numerically, check the limits and simulate.
 
-00:19:40.930 --> 00:19:43.530
-What you collect grows with the step.
+00:22:11.950 --> 00:22:16.310
+Store spectral densities with units, and calculate the discrete matrices
 
-00:19:44.070 --> 00:19:46.542
-What you average gets quieter with the step.
+00:22:16.310 --> 00:22:17.490
+from the actual step.
 
-00:19:47.385 --> 00:19:50.702
-If you mix these two up, your filter is wrong by a lot.
+00:22:19.500 --> 00:22:23.500
+The transition matrix is the matrix exponential of A times the step.
 
-00:19:52.760 --> 00:19:54.400
-Now we know how strong the wind is.
+00:22:24.210 --> 00:22:28.550
+A constant input during the step leads to an integral of this exponential.
 
-00:19:54.914 --> 00:19:57.154
-So what does it leave behind after one step?
+00:22:29.250 --> 00:22:31.750
+Both are exact for constant matrices.
 
-00:19:57.880 --> 00:20:00.550
-We need the same thought as before, with the ten slices.
+00:22:32.340 --> 00:22:36.340
+The first-order approximation needs steps that are short compared with the dynamics.
 
-00:20:01.154 --> 00:20:05.894
-In each slice, there's a small kick, only this time, it's random.
+00:22:37.000 --> 00:22:40.280
+Continuous white noise is described by a spectral density.
 
-00:20:06.574 --> 00:20:11.734
-An early kick changes the speed, and then the cart rolls with this wrong speed for
+00:22:40.930 --> 00:22:44.890
+The discrete covariance is its propagated integral over the step,
 
-00:20:11.714 --> 00:20:12.754
-the rest of the step.
+00:22:45.250 --> 00:22:48.870
+and Van Loan's method calculates it with one matrix exponential.
 
-00:20:13.487 --> 00:20:15.207
-So it also ends up in a wrong place.
+00:22:49.580 --> 00:22:53.120
+Only this covariance gives results that don't depend on the step size.
 
-00:20:15.967 --> 00:20:19.827
-A late kick changes the speed, and the place has no time to notice.
+00:22:53.743 --> 00:22:57.543
+In the lesson you implement the conversion for a constant input,
 
-00:20:20.434 --> 00:20:25.714
-And again, it's phi that carries each kick to the end, for the time that's left.
+00:22:57.943 --> 00:23:00.403
+Van Loan's method and two noise models.
 
-00:20:26.174 --> 00:20:28.554
-But now we want a covariance.
+00:23:01.068 --> 00:23:05.788
+On paper you derive the position variance of a double integrator and the exact
 
-00:20:29.289 --> 00:20:32.709
-So phi comes in from both sides, just like F in the last lecture.
+00:23:05.848 --> 00:23:10.448
+discrete form of the Gauss Markov process, and you compare both with your code.
 
-00:20:33.409 --> 00:20:35.929
-And the variances of all the slices add up.
+00:23:11.033 --> 00:23:13.858
+We now have all components of the filter.
 
-00:20:36.367 --> 00:20:37.196
-Here's the formula.
+00:23:14.483 --> 00:23:17.423
+The remaining question is whether its covariance is true.
 
-00:20:37.937 --> 00:20:41.497
-Start in the middle, G Q c G transpose.
+00:23:18.163 --> 00:23:22.343
+The next lecture treats the statistical tests for the consistency,
 
-00:20:42.217 --> 00:20:44.067
-That's the wind, and where it goes in.
+00:23:22.723 --> 00:23:28.163
+the systematic choice of Q and R, and smoothing, which uses all data of a pass
 
-00:20:44.608 --> 00:20:48.048
-Left and right of it, e to the A s, that's the way to the end.
-
-00:20:48.787 --> 00:20:51.147
-And the integral adds up all the slices.
-
-00:20:51.907 --> 00:20:53.887
-This is the Q of your filter.
-
-00:20:54.647 --> 00:20:57.507
-We call it Q d, with a d for discrete.
-
-00:20:58.087 --> 00:21:00.707
-Let's look at it, before you compute it.
-
-00:21:01.327 --> 00:21:02.671
-Here are two thousand carts.
-
-00:21:03.465 --> 00:21:06.592
-They all start at the same place, at rest.
-
-00:21:07.338 --> 00:21:10.791
-And each one has its own wind, for one second.
-
-00:21:11.544 --> 00:21:13.624
-What shape will this cloud have?
-
-00:21:14.612 --> 00:21:15.172
-A round one?
-
-00:21:16.122 --> 00:21:16.682
-A flat one?
-
-00:21:17.894 --> 00:21:19.034
-Take your time.
-
-00:21:22.054 --> 00:21:23.754
-It's long, and it leans.
-
-00:21:24.383 --> 00:21:27.943
-If a cart was pushed to the right early, then it's fast now,
-
-00:21:28.403 --> 00:21:30.143
-and it's also far to the right.
-
-00:21:30.761 --> 00:21:33.323
-Place and speed belong together again.
-
-00:21:33.877 --> 00:21:38.417
-The wind only touches the speed, but in the end, you see it in both.
-
-00:21:38.970 --> 00:21:41.350
-And here's the popular shortcut.
-
-00:21:42.044 --> 00:21:44.964
-You take the wind in the middle, and just multiply it by delta t.
-
-00:21:45.770 --> 00:21:47.290
-No phi, no integral.
-
-00:21:47.904 --> 00:21:51.584
-The book by Markley and Crassidis has it too, for small steps.
-
-00:21:52.234 --> 00:21:55.014
-For our cart, the shortcut gives this.
-
-00:21:55.823 --> 00:21:57.603
-A line, straight up and down.
-
-00:21:58.110 --> 00:22:02.484
-It says, the speed is uncertain, but the place is known perfectly.
-
-00:22:03.230 --> 00:22:06.370
-It forgets that the cart moves during the step.
-
-00:22:06.787 --> 00:22:10.787
-And last time, I took a quarter for the place, and a quarter for the speed.
-
-00:22:11.327 --> 00:22:13.867
-That's an ellipse that doesn't lean at all.
-
-00:22:14.667 --> 00:22:16.787
-Now you see that this was only a guess.
-
-00:22:17.486 --> 00:22:20.226
-No wind in the world makes such a cloud on this cart.
-
-00:22:20.970 --> 00:22:23.330
-How can you check if a Q is good?
-
-00:22:24.670 --> 00:22:27.630
-There's a test that needs no truth and no measurement.
-
-00:22:28.170 --> 00:22:28.819
-Think about it.
-
-00:22:29.346 --> 00:22:34.966
-What must be true, if I go for one second, and you go ten times for a tenth
-
-00:22:34.966 --> 00:22:35.626
-of a second?
-
-00:22:38.620 --> 00:22:41.440
-We have to end up with the same cloud.
-
-00:22:42.110 --> 00:22:46.368
-Predict once with a long step, or ten times with short ones, the wind was the same.
-
-00:22:46.880 --> 00:22:48.021
-Here's one long step.
-
-00:22:48.400 --> 00:22:50.813
-And here are ten short ones, each with its own Q d.
-
-00:22:51.797 --> 00:22:53.717
-They lie exactly on top of each other.
-
-00:22:54.367 --> 00:22:58.887
-And now the same test with the fixed Q, the one with the two quarters.
-
-00:22:59.633 --> 00:23:01.513
-One step gives this ellipse.
-
-00:23:02.087 --> 00:23:05.022
-Ten steps give that one, and it's huge.
-
-00:23:05.827 --> 00:23:08.067
-So this Q is not physics.
-
-00:23:08.997 --> 00:23:10.777
-It only knows the number of steps.
-
-00:23:11.944 --> 00:23:16.584
-So Q d is what the wind leaves behind, collected during the step,
-
-00:23:16.924 --> 00:23:18.824
-and carried to its end by phi.
-
-00:23:19.690 --> 00:23:23.291
-And you should always get the same answer, no matter how you cut the time.
-
-00:23:25.300 --> 00:23:27.960
-You could compute this integral with many slices.
-
-00:23:28.690 --> 00:23:30.620
-But a flight computer has better things to do.
-
-00:23:31.400 --> 00:23:36.740
-And in nineteen seventy eight, Van Loan published a trick that is so short that you
-
-00:23:36.720 --> 00:23:37.520
-can't forget it.
-
-00:23:38.127 --> 00:23:40.507
-It's the same idea as with the command.
-
-00:23:41.007 --> 00:23:44.567
-Build a bigger matrix, and take the exponential once.
-
-00:23:45.227 --> 00:23:46.847
-Upper left, minus A.
-
-00:23:47.847 --> 00:23:51.787
-Upper right, the wind, G Q c G transpose.
-
-00:23:52.587 --> 00:23:54.607
-Lower right, A transpose.
-
-00:23:55.334 --> 00:23:57.087
-And lower left, zeros.
-
-00:23:57.896 --> 00:24:00.027
-And all that, times delta t.
-
-00:24:00.667 --> 00:24:04.027
-Then you take e to the power of this matrix, and you get four blocks.
-
-00:24:04.847 --> 00:24:07.107
-The lower left one is still zero.
-
-00:24:07.897 --> 00:24:10.617
-And in the others, there's everything that you need.
-
-00:24:11.327 --> 00:24:14.067
-One of them is phi transpose.
-
-00:24:14.877 --> 00:24:17.777
-And one of them is phi inverse, times Q d.
-
-00:24:18.674 --> 00:24:19.554
-Which one is which?
-
-00:24:20.694 --> 00:24:23.954
-I won't tell you, because you can find it out in ten minutes.
-
-00:24:24.744 --> 00:24:26.658
-Take the cart, and do it by hand.
-
-00:24:27.132 --> 00:24:31.172
-Most of the matrix is zero, so the sum stops after a few terms.
-
-00:24:31.914 --> 00:24:34.254
-And then you compare it with your own integral.
-
-00:24:35.087 --> 00:24:37.947
-That integral is your derivation D five.
-
-00:24:38.797 --> 00:24:42.353
-It asks for the variance of the place, after one step.
-
-00:24:42.847 --> 00:24:46.112
-You have the formula, and you have the picture with the kicks.
-
-00:24:46.784 --> 00:24:49.913
-Before you start, guess how it grows with the time step.
-
-00:24:50.793 --> 00:24:51.633
-Like delta t?
-
-00:24:52.858 --> 00:24:53.678
-Or faster?
-
-00:24:54.657 --> 00:24:59.397
-When you have it, the trick works for each linear system, small or large.
-
-00:24:59.967 --> 00:25:01.204
-But there's one condition.
-
-00:25:01.796 --> 00:25:03.276
-Look at the matrix once more.
-
-00:25:03.996 --> 00:25:05.096
-What did we assume?
-
-00:25:08.194 --> 00:25:11.634
-That A, and G, and Q c don't change during the step.
-
-00:25:12.212 --> 00:25:14.574
-For our cart on the rail, that's always true.
-
-00:25:15.262 --> 00:25:19.042
-For a satellite that turns, A is changing all the time.
-
-00:25:19.722 --> 00:25:22.494
-But if the step is short, it's almost constant,
-
-00:25:22.814 --> 00:25:24.774
-and then the method is a good approximation.
-
-00:25:25.407 --> 00:25:26.947
-And one habit from practice.
-
-00:25:27.657 --> 00:25:31.557
-At the end, take the result, add its own transpose, and divide by two.
-
-00:25:32.457 --> 00:25:35.777
-A computer rounds, and then the two corners differ in the last digit.
-
-00:25:36.287 --> 00:25:38.402
-After this, they're equal, as they should be.
-
-00:25:39.437 --> 00:25:44.497
-So you put in the physics and the time step, and you get out phi and Q d.
-
-00:25:45.418 --> 00:25:46.278
-A single call.
-
-00:25:46.807 --> 00:25:49.819
-And if somebody changes the step, you change one number,
-
-00:25:50.339 --> 00:25:51.859
-and everything else follows.
-
-00:25:53.886 --> 00:25:56.006
-Our cart is more useful than it looks.
-
-00:25:56.756 --> 00:26:01.316
-Say you want to follow something, a ship, an aircraft, or a satellite.
-
-00:26:01.986 --> 00:26:05.735
-You know that it goes almost straight, and almost with the same speed.
-
-00:26:06.475 --> 00:26:08.955
-And all that you don't know, you call wind.
-
-00:26:09.635 --> 00:26:11.635
-This is the constant velocity model.
-
-00:26:12.233 --> 00:26:14.513
-For orbits, people use the same idea.
-
-00:26:15.223 --> 00:26:18.783
-All the small forces that you didn't model become a white acceleration.
-
-00:26:19.353 --> 00:26:21.648
-It's called state noise compensation.
-
-00:26:22.323 --> 00:26:25.758
-It has proven useful on the ground, and also on board.
-
-00:26:26.300 --> 00:26:29.460
-But be careful, there's a cousin that looks almost the same.
-
-00:26:30.205 --> 00:26:34.445
-In that model, the wind picks one random push, and then keeps it for the whole step.
-
-00:26:34.860 --> 00:26:37.560
-In the next step, it picks a new one.
-
-00:26:38.300 --> 00:26:41.180
-So the wind knows when your computer starts a new step.
-
-00:26:41.823 --> 00:26:43.403
-Real wind doesn't do that.
-
-00:26:44.113 --> 00:26:47.173
-What do you think happens with this model, if you go from one step per
-
-00:26:47.173 --> 00:26:48.153
-second to ten?
-
-00:26:51.246 --> 00:26:53.406
-Let's put all three next to each other.
-
-00:26:54.288 --> 00:26:57.428
-Same boat, ten seconds, no measurements.
-
-00:26:58.056 --> 00:27:02.252
-With one step per second, they all say about nine metres.
-
-00:27:02.873 --> 00:27:04.452
-You'd never notice a difference.
-
-00:27:04.953 --> 00:27:06.933
-And now with ten steps per second.
-
-00:27:07.718 --> 00:27:10.218
-The fixed Q says twenty nine metres.
-
-00:27:10.918 --> 00:27:12.633
-The held push says less than three.
-
-00:27:13.298 --> 00:27:17.192
-The kicks are shorter now, and they cancel each other much faster.
-
-00:27:18.018 --> 00:27:20.258
-And the true Q d still says nine.
-
-00:27:21.106 --> 00:27:25.046
-So one filter is far too scared, and the other one is far too sure.
-
-00:27:26.055 --> 00:27:28.095
-And you know from last time what's worse.
-
-00:27:28.475 --> 00:27:30.675
-A filter that's too sure stops listening.
-
-00:27:31.373 --> 00:27:34.353
-If you use the held push, you have to tune it again,
-
-00:27:34.573 --> 00:27:36.333
-each time that the step changes.
-
-00:27:36.883 --> 00:27:39.505
-In our course, we use the continuous wind.
-
-00:27:40.177 --> 00:27:43.197
-Then there's only one number to choose, the density.
-
-00:27:43.993 --> 00:27:48.233
-And you choose it once, for the world, and not for the computer.
-
-00:27:50.253 --> 00:27:52.813
-Until now, the wind was something outside.
-
-00:27:53.543 --> 00:27:56.383
-But the same mathematics lives inside of your sensors.
-
-00:27:57.273 --> 00:27:57.988
-Take a gyro.
-
-00:27:58.813 --> 00:28:01.333
-It should tell you how fast you turn.
-
-00:28:02.183 --> 00:28:04.292
-But it adds two errors of its own.
-
-00:28:05.006 --> 00:28:07.766
-The first one is the white noise that you know already.
-
-00:28:08.509 --> 00:28:10.149
-The number shakes around the truth.
-
-00:28:10.891 --> 00:28:13.911
-That isn't so bad, because if you average, it gets smaller.
-
-00:28:14.340 --> 00:28:15.860
-The second one is the bias.
-
-00:28:16.720 --> 00:28:19.860
-Even if the gyro stands still, it shows a small rate.
-
-00:28:20.350 --> 00:28:22.250
-And this small rate isn't constant.
-
-00:28:22.930 --> 00:28:23.690
-It wanders.
-
-00:28:24.369 --> 00:28:27.450
-Today it's a bit more, tomorrow it's a bit less.
-
-00:28:28.160 --> 00:28:30.780
-The simplest model for this is a random walk.
-
-00:28:31.450 --> 00:28:34.057
-Imagine a man who leaves a bar, late at night.
-
-00:28:34.880 --> 00:28:39.820
-Each step goes in a random direction, and he never remembers where he came from.
-
-00:28:40.520 --> 00:28:42.740
-So b dot is white noise.
-
-00:28:43.500 --> 00:28:46.751
-And the variance grows by the same amount in each second.
-
-00:28:47.383 --> 00:28:49.563
-Where will he be tomorrow morning?
-
-00:28:50.613 --> 00:28:51.478
-What's your best guess?
-
-00:28:54.600 --> 00:28:55.100
-At the bar.
-
-00:28:55.980 --> 00:28:58.240
-On average, he doesn't go anywhere.
-
-00:28:59.320 --> 00:29:02.520
-But your sigma gets larger and larger, and there's no limit.
-
-00:29:03.000 --> 00:29:07.500
-After a very long time, the model says, he could be on another continent.
-
-00:29:08.233 --> 00:29:10.493
-For a gyro bias, that's a bit silly.
-
-00:29:11.163 --> 00:29:14.085
-As long as measurements keep coming in, it doesn't hurt,
-
-00:29:14.565 --> 00:29:16.265
-because they pull the estimate back.
-
-00:29:16.909 --> 00:29:19.325
-But if there's a long gap, this number keeps growing.
-
-00:29:20.009 --> 00:29:22.246
-It can even get too large for the computer.
-
-00:29:22.886 --> 00:29:25.706
-So we give the man a dog's leash.
-
-00:29:26.507 --> 00:29:28.827
-Now he still walks around at random.
-
-00:29:29.366 --> 00:29:32.843
-But the further he gets away, the harder the leash pulls him back.
-
-00:29:33.536 --> 00:29:35.956
-This is called a Gauss Markov process.
-
-00:29:37.009 --> 00:29:40.790
-In the equation, there's a new part, minus x, divided by tau.
-
-00:29:41.520 --> 00:29:42.720
-Tau is a time.
-
-00:29:43.505 --> 00:29:46.045
-It says how long the process remembers.
-
-00:29:46.753 --> 00:29:52.225
-Look at it now, and look again a short moment later, and it's almost the same.
-
-00:29:53.116 --> 00:29:57.605
-But after a few times tau, the old value tells you nothing any more.
-
-00:29:58.406 --> 00:30:00.106
-See the two next to each other.
-
-00:30:00.996 --> 00:30:03.796
-Both have the same noise, and both start at zero.
-
-00:30:04.536 --> 00:30:06.795
-On the left, the band opens more and more.
-
-00:30:07.526 --> 00:30:10.072
-On the right, it opens too, but then it stops.
-
-00:30:10.926 --> 00:30:15.586
-The noise pushes out, the leash pulls in, and at some width, they're equal.
-
-00:30:16.293 --> 00:30:19.093
-That's why N A S A recommends this one for a bias,
-
-00:30:19.293 --> 00:30:21.133
-in a filter that runs all the time.
-
-00:30:21.923 --> 00:30:23.529
-Its variance stays finite.
-
-00:30:24.152 --> 00:30:27.652
-In derivation D six, you find the exact step for it.
-
-00:30:28.213 --> 00:30:32.953
-And be careful there, it must also be right, if the step is longer than tau.
-
-00:30:33.856 --> 00:30:35.496
-And now look at these two models.
-
-00:30:36.171 --> 00:30:37.976
-What do they have in common with our cart?
-
-00:30:40.986 --> 00:30:42.186
-They're all of the same kind.
-
-00:30:42.976 --> 00:30:45.556
-x dot is A x, plus G w.
-
-00:30:46.256 --> 00:30:50.176
-So the big matrix works for each of them, and you don't need a new formula.
-
-00:30:50.926 --> 00:30:53.666
-For the random walk, A is simply zero.
-
-00:30:54.850 --> 00:30:56.930
-So here are your three building blocks.
-
-00:30:57.690 --> 00:30:59.390
-White noise, it shakes.
-
-00:31:00.160 --> 00:31:02.092
-The random walk, it wanders off.
-
-00:31:02.700 --> 00:31:05.640
-And Gauss Markov, it wanders on a leash.
-
-00:31:06.450 --> 00:31:09.769
-In module six, you build a whole gyro from them.
-
-00:31:11.767 --> 00:31:13.007
-Let's go through it once more.
-
-00:31:13.745 --> 00:31:17.467
-The world changes all the time, and your computer sees pictures.
-
-00:31:18.274 --> 00:31:21.354
-Between two pictures, the system follows its own rule.
-
-00:31:21.745 --> 00:31:24.214
-That gives you phi, e to the A delta t.
-
-00:31:24.985 --> 00:31:27.245
-And this is the F of your filter.
-
-00:31:27.920 --> 00:31:29.980
-Your command is held during the step.
-
-00:31:30.520 --> 00:31:35.800
-Each small piece of it is carried to the end by phi, for the time that's left.
-
-00:31:36.341 --> 00:31:37.341
-That gives you gamma.
-
-00:31:38.121 --> 00:31:42.221
-And you get it without an inverse, if you put the command into the state.
-
-00:31:42.940 --> 00:31:46.020
-The wind has a density, the variance per second.
-
-00:31:46.722 --> 00:31:48.300
-Think of the rain and the bucket.
-
-00:31:49.072 --> 00:31:51.572
-What it leaves behind after one step is Q d.
-
-00:31:52.372 --> 00:31:55.625
-It leans, because an early kick has more time than a late one.
-
-00:31:56.207 --> 00:31:59.407
-And one matrix exponential gives you all of this.
-
-00:32:00.267 --> 00:32:02.687
-Then change the step, and check.
-
-00:32:03.786 --> 00:32:07.906
-Ten short steps and one long step must give the same cloud.
-
-00:32:08.266 --> 00:32:09.946
-If they don't, something's wrong.
-
-00:32:10.627 --> 00:32:12.427
-Now it's your turn.
-
-00:32:13.177 --> 00:32:17.897
-In the lesson, you write four functions, for the held command,
-
-00:32:18.677 --> 00:32:24.937
-for the trick of Van Loan, for the constant velocity model, and for Gauss Markov.
-
-00:32:25.187 --> 00:32:28.467
-Do the derivations D five and D six on paper first.
-
-00:32:29.078 --> 00:32:30.838
-They're the best test for your code.
-
-00:32:31.517 --> 00:32:33.317
-And one question stays open.
-
-00:32:34.037 --> 00:32:37.137
-Now you know how the density of the wind becomes a clean Q.
-
-00:32:38.457 --> 00:32:40.257
-But who tells you the density?
-
-00:32:41.067 --> 00:32:42.825
-There's no label on the wind.
-
-00:32:43.357 --> 00:32:44.564
-You choose a number.
-
-00:32:45.433 --> 00:32:47.764
-And how do you find out that it was the wrong one?
-
-00:32:50.820 --> 00:32:52.600
-Your filter can tell you.
-
-00:32:53.470 --> 00:32:56.772
-Do you remember the surprises, and that they should sound like noise?
-
-00:32:57.610 --> 00:33:00.343
-Next time, we make a real test out of them.
-
-00:33:01.023 --> 00:33:04.223
-With limits, and with a clear answer, yes or no.
-
-00:33:05.003 --> 00:33:06.042
-See you in lecture four.
+00:23:28.203 --> 00:23:29.423
+or a test afterwards.
