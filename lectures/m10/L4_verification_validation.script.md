@@ -2,7 +2,7 @@
 
 ## open | Introduction
 [open.1 | normal | -]
-This lecture is about the evidence that a system fulfils its purpose. The control system of this module has been modelled, simulated and programmed. Before a flight, a review board asks two questions. Are all requirements fulfilled? And how certain is this statement? A single successful simulation answers neither of them.
+This lecture is about the evidence that a system fulfils its purpose. The control system of this module has been modelled, simulated and programmed. Before a flight, a review board has to decide whether all requirements are fulfilled, and how certain this statement is. A single successful simulation answers neither of these questions.
 [open.2 | normal | -]
 The answer needs three elements. The first is a set of requirements that can be verified at all. The second is a plan that connects each requirement with a method and a test. The third is a statistical evaluation, because the parameters of the real vehicle are never known exactly.
 [open.3 | normal | Ariane 501 report, §§2.1–2.3]

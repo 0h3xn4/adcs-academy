@@ -12,7 +12,7 @@ We assume the results of the previous lecture, the covariance of a linear transf
 [open.5 | normal | - | pause]
 The lecture has eight sections. We start with recursive least squares and the model of the system. Then follow the prediction, the correction with a measurement, and the optimal gain. Section six shows the complete filter with numbers. The last two sections treat the numerical form of the covariance update and the verification of a filter.
 [open.6 | key | -]
-After this lecture you can derive recursive least squares, state the model and the assumptions of the Kalman filter, explain prediction and update with their covariances, interpret the results of a filter, select a robust covariance update, and verify an implementation against a batch solution and with the innovations.
+After this lecture you can derive recursive least squares, state the model and the assumptions of the Kalman filter, explain prediction and update with their covariances, and interpret the results of a filter. You can also select a robust covariance update and verify an implementation against a batch solution and with the innovations.
 
 ## rls | 1 · Recursive least squares
 [rls.1 | normal | M&C §12.3.6, p. 462]

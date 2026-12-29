@@ -29,8 +29,8 @@ class Lecture(ProLecture):
     def p_open_1(self, t):
         head = VGroup(label("Module 10   Integration and verification   |   Lecture 4", CYAN, 24), para("Verification and validation", 13, 40, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.9, 0], aligned_edge=LEFT)
         self.show([head])
-        t.at("Are all requirements", callout("Are all requirements fulfilled?", CYAN, 28)(12.8).move_to([0, -.1, 0]))
-        t.at("how certain is", callout("How certain is this statement?", AMBER, 28)(12.8).move_to([0, -1.5, 0]))
+        t.at("whether all requirements", callout("Are all requirements fulfilled?", CYAN, 28)(12.8).move_to([0, -.1, 0]))
+        t.at("how certain this", callout("How certain is this statement?", AMBER, 28)(12.8).move_to([0, -1.5, 0]))
 
     def p_open_2(self, t):
         self.steps(t, (("", callout("Requirements that can be verified", CYAN, 28, head="First element")), ("The second is", callout("Plan: requirement, method, test", AMBER, 28, head="Second element")), ("The third is", callout("Statistical evaluation", OKAY, 28, head="Third element"))), gap=0.7)

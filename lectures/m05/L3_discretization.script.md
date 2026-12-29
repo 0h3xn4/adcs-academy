@@ -12,7 +12,7 @@ We assume linear differential equations, the transformation of a covariance from
 [open.5 | normal | - | pause]
 The lecture has eight sections. We start with the continuous model and the transition matrix. Then we treat constant inputs, continuous white noise and the process noise covariance. Section six describes a numerical method that gives all matrices at once. The last two sections cover models for sensor errors and the verification of the discrete model.
 [open.6 | key | -]
-After this lecture you can calculate the transition matrix and the input matrix for a constant input, explain spectral densities and their units, calculate the process noise covariance from a continuous model, select a model for the errors of a sensor, and verify a discrete model with simple tests.
+After this lecture you can calculate the transition matrix and the input matrix for a constant input, explain spectral densities and their units, and calculate the process noise covariance from a continuous model. You can also select a model for the errors of a sensor and verify a discrete model with simple tests.
 
 ## cont | 1 · Continuous model and sampled system
 [cont.1 | normal | M&C §12.1.3, p. 435, Eq. (12.44); NFBP §5.2.2, p. 44, Eq. (5.18)]

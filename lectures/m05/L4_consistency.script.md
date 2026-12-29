@@ -12,7 +12,7 @@ We assume the equations of the Kalman filter and the calculation of the process 
 [open.5 | normal | - | pause]
 The lecture has eight sections. We define consistency and then two test values, one for the estimation error and one for the innovation. Section four shows how wrong noise parameters appear in these tests, and section five describes the tuning. Then follow divergence and observability. The last two sections cover the steady state and smoothing.
 [open.6 | key | -]
-After this lecture you can define the consistency of a filter, evaluate a Monte Carlo simulation with statistical limits, monitor a filter with its innovations in flight, tune the noise covariances in a systematic order, recognise divergence and unobservable states, and decide when a smoother is useful.
+After this lecture you can define the consistency of a filter, evaluate a Monte Carlo simulation with statistical limits, monitor a filter with its innovations in flight, and tune the noise covariances in a systematic order. You can also recognise divergence and unobservable states, and decide when a smoother is useful.
 
 ## cons | 1 · Consistency
 [cons.1 | normal | Chen et al. 2018, §II.A, p. 2, Eqs. (11)–(12)]
