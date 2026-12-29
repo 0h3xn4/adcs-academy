@@ -1,278 +1,159 @@
 # m08.L5 Relative motion and Monte Carlo
 
-## open | The chase that failed
+## open | Introduction
+[open.1 | normal | -]
+This lecture is about the motion of one satellite relative to another. It is needed for docking, for inspection and servicing, for formation flying, and for the removal of debris. In all these cases, two satellites are only a few kilometres apart, and the small distance between them is the quantity of interest.
+[open.2 | normal | Vallado §6.8, pp. 388–389]
+We could propagate both orbits separately and subtract the positions. This is correct, but it doesn't show what a manoeuvre will do. The better way is a coordinate system that moves with one of the satellites. In this system, the motion follows from a set of linear equations with a simple solution.
+[open.3 | normal | Vallado §8.6.5, p. 591]
+The second topic is uncertainty. A thruster never delivers exactly the commanded velocity change, and near another satellite a small error can lead to a collision. We therefore need the probability of the possible results, not only the planned trajectory. The standard tool is the Monte Carlo simulation.
+[open.4 | normal | - | pause]
+We assume that you know rotating coordinate systems, linear systems with their transition matrix, and the propagation of a covariance matrix. Two results are your own work. You derive the radial solution of the linear equations, and you find the initial velocity that prevents a drift.
+[open.5 | normal | - | pause]
+The lecture has eight sections. Section one defines the coordinate system. Section two contains the equations of motion, and section three their typical solutions. Section four calculates a transfer with two manoeuvres. Section five is about safety and the limits of the model. Section six treats execution errors, section seven the Monte Carlo simulation, and section eight the number of runs.
+[open.6 | key | -]
+After this lecture you can describe a relative trajectory in the correct coordinate system and plan a transfer to a hold point. You can judge whether the transfer is safe if a manoeuvre fails. You can calculate the scatter of the result in two independent ways and state how certain your statistics are.
 
-[open.1 | normal | NASA SP-4203, p. 246]
-In June nineteen sixty five, two astronauts fly around the Earth in the spacecraft Gemini Four. Behind them flies the empty upper stage of their own rocket. It's only about a hundred metres away. They want to fly next to it, for practice.
+## frame | 1 · Coordinate system
+[frame.1 | normal | Vallado §6.8, pp. 388–389]
+One satellite is the reference. It is called the chief, or the target. The other one is the deputy, or the chaser. The origin of the coordinate system is the chief. The relative position is the vector from the chief to the deputy, and it is written in axes that turn with the orbit of the chief.
+[frame.2 | normal | Vallado §6.8, Fig. 6-25, p. 389]
+The first axis is radial and points away from the Earth. The third axis is perpendicular to the orbital plane, in the direction of the angular momentum. The second axis completes the right-handed system. For a circular orbit, it points in the direction of flight. We call the axes radial, in-track and cross-track.
+[frame.3 | normal | Vallado §6.8, footnote, p. 389; NASA TM-78668, p. 12]
+Other definitions are common. The local vertical, local horizontal frame of the Space Shuttle has its third axis towards the centre of the Earth and its first axis in the direction of flight. Clohessy and Wiltshire used again another order. A sign error between two teams can turn a safe approach into a collision, so write the definition into every interface document.
+[frame.4 | normal | Vallado §3.4.2, Eq. (3-25), p. 167]
+The axes rotate, and this affects the velocity. The relative velocity in the rotating system is the difference of the inertial velocities minus the cross product of the angular velocity and the relative position. This correction is the transport theorem, which you know from the attitude dynamics.
+[frame.5 | normal | -]
+An example shows its size. Two satellites fly on the same circular orbit at an altitude of five hundred and twenty kilometres, one kilometre apart. Their distance is constant, so the relative velocity in the rotating system is zero. The difference of the inertial velocities is one point one metres per second, because their directions of flight differ slightly.
+[frame.6 | normal | -]
+One point one metres per second is more than many approach manoeuvres. If a program uses the inertial difference as relative velocity, every manoeuvre is wrong by this amount. The error grows with the distance, so a test at a distance of a few metres doesn't detect it. Test the conversion with two satellites on the same orbit.
+[frame.7 | key | Vallado §3.4.2, p. 167; Vallado §6.8, p. 389]
+We describe the deputy relative to the chief in the axes radial, in-track and cross-track. The axes rotate with the orbit, so the relative velocity contains the term from the transport theorem. Always document the definition of the axes.
 
-[open.2 | normal | NASA SP-4203, p. 246]
-So the commander turns the spacecraft, aims at the rocket stage, and thrusts towards it. What would you expect? But the rocket stage seems to move away, and down. He tries again. No success. He repeats it several times, and in the end, it's some kilometres away.
+## cw | 2 · Equations of motion
+[cw.1 | normal | Vallado §6.8, pp. 389–393]
+The equations start from the two-body motion of both satellites. The difference of the two gravitational accelerations is linearised, because the distance is much smaller than the radius of the orbit. The orbit of the chief is circular. The result is known as the Clohessy-Wiltshire equations or as Hill's equations.
+[cw.2 | normal | Vallado §6.8, Eq. (6-61), p. 393]
+The slide shows the three equations without thrust. The only parameter is the mean motion n of the chief. Two types of terms appear. The terms with two n are Coriolis accelerations, and they couple the radial and the in-track direction. The other terms are proportional to the position.
+[cw.3 | normal | Vallado §6.8, Eq. (6-61), p. 393]
+In the radial equation, the acceleration is directed away from the chief. A satellite above the chief feels less gravity and a larger centrifugal acceleration, so it is pushed further up. For one kilometre in our orbit, this is three point six millimetres per second squared. In-track, there is no such term.
+[cw.4 | normal | Vallado §6.8.1, p. 393]
+The third equation is independent of the other two. It describes a harmonic oscillation through the orbital plane of the chief with the period of the orbit. The two satellites have slightly different orbital planes, and the planes intersect twice in each revolution. This part can be planned separately.
+[cw.5 | normal | -]
+The equations are linear, and their coefficients are constant. So the state at any later time is the initial state multiplied by a transition matrix, and this matrix depends only on the elapsed time. It is known in closed form with sines and cosines, so no integration is necessary. You derive its first row in the lesson.
+[cw.6 | normal | Vallado §6.8.2, p. 411]
+Remember the assumptions. The satellites are within a few kilometres, the orbit of the chief is circular, and no other forces act between the manoeuvres. In section five we check how large the errors are when these assumptions are violated.
+[cw.7 | key | Vallado §6.8, Eq. (6-61), p. 393]
+The Clohessy-Wiltshire equations are linear with constant coefficients. The radial and the in-track motion are coupled by Coriolis terms, and the cross-track motion is an independent oscillation. The transition matrix gives the state at any time in one step.
 
-[open.3 | normal | NASA SP-4203, p. 248]
-They gave up, with nearly half of their propellant gone. Later, an engineer said that nobody there had really understood the orbital mechanics behind it. But they learned from it. And a few years later, Apollo needed exactly this, on the way home from the Moon.
+## sol | 3 · Typical trajectories
+[sol.1 | normal | Vallado §6.8.2, p. 401]
+We look at the plane of the orbit, with the direction of flight to the right and the radial direction up. A satellite on a circular orbit slightly below the chief has a shorter period. It moves ahead on a straight line. A satellite above the chief falls behind in the same way.
+[sol.2 | normal | -]
+If the deputy is released two hundred metres above the chief with zero relative velocity, it doesn't stay there. The radial term accelerates it upwards, and the Coriolis term turns the motion backwards. After one revolution it is at the same height, but seven and a half kilometres behind the chief.
+[sol.3 | normal | -]
+A manoeuvre in the direction of flight has a surprising result. The deputy is four kilometres behind the chief and accelerates forward by half a metre per second. At first it approaches, but only by two hundred and seventeen metres. After one revolution, it is eight and a half kilometres further away than before.
+[sol.4 | normal | Vallado §6.8.2, p. 401; NASA SP-4203, p. 248]
+The reason is orbital mechanics. The manoeuvre raises the orbit, and a higher orbit has a longer period. The crew of Gemini four experienced this in nineteen sixty-five, when it tried to reach the upper stage of its launcher by accelerating towards it. To catch up, a satellite must first go lower.
+[sol.5 | normal | Vallado §6.8.2, Eq. (6-64), p. 400]
+There are also closed trajectories. For one particular initial velocity, both satellites have the same period, and the deputy returns to its starting point. In the orbital plane, the trajectory is an ellipse that is twice as long in-track as radially, and it can surround the chief. You find the condition for this velocity in the lesson.
+[sol.6 | normal | NASA TM-78668, pp. 37 and 41]
+The points directly in front of and behind the chief are special. A deputy at rest there stays at rest, because it is on the same orbit with the same period. These points are natural hold points. A hold point above or below the chief needs continuous thrust.
+[sol.7 | key | Vallado §6.8.2, pp. 400–401]
+A lower orbit moves ahead, a higher orbit falls behind. Most initial states lead to a drift, one condition gives a closed ellipse. Points on the orbit of the chief are hold points without thrust.
 
-[open.4 | question | - | pause]
-What went wrong? Everybody knows how to catch something. You point at it, and you go there. Why does this simple rule fail in an orbit?
-
-[open.5 | key | -]
-By the end of this lecture, you'll know how to describe the way of one satellite, seen from another one. You'll know which forces you feel there, and why the chase failed. You'll know how to aim with two burns. You'll know what small errors of the engine do. And you'll know how to test that with thousands of simulated flights.
-
-## ride | Riding along
-
-[ride.1 | normal | Vallado §6.8, pp. 388–389]
-We have two satellites now, so we need two names. The one that we want to visit is the chief. The one that comes to visit is the deputy. The chief just flies on its circle, and the deputy does all the work.
-
-[ride.2 | normal | -]
-You could describe both of them from the centre of the Earth. The chief is six thousand seven hundred and seventy eight kilometres away from it, and the deputy is six thousand seven hundred and seventy nine kilometres away. But what the pilot wants to know is the small difference. One kilometre, and in which direction.
-
-[ride.3 | normal | Vallado §6.8, Fig. 6-25, p. 389]
-So we sit down on the chief, and we ride along. We need three directions. The first one points away from the Earth, that's radial. The third one is perpendicular to the plane of the orbit, that's cross track. And the second one completes the set. On a circle, it points exactly in the direction of flight. It's called in track.
-
-[ride.4 | plain | -]
-Radial, in track, cross track. In short, R, I, C. We measure x in the radial direction, y in track, and z cross track. In my pictures, up is away from the Earth, and right is the direction of flight.
-
-[ride.5 | normal | NASA TM-78668, p. 12; Vallado §6.8, footnote, p. 389]
-Now be careful. Other people use other axes. For the Space Shuttle, one axis pointed down to the Earth, and not up. And the two people who gave today's equations their name used other axes, too. So always write down your axes. One wrong sign, and a safe approach becomes a collision.
-
-[ride.6 | question | -]
-Now a small riddle. Two satellites fly on the same circle, one kilometre behind each other, with the same speed. You sit in the first one and look at the second one. Does it move?
-
-[ride.7 | normal | -]
-No. It just stands there, one kilometre away, all the time. But now subtract the two velocities, as you would do it from the centre of the Earth. They have the same length, but not the same direction, because the circle bends. The difference is one point one three metres per second.
-
-[ride.8 | normal | Vallado §3.4.2, Eq. (3-25), p. 167; §1.3.2, Eq. (1-18), p. 24]
-So one number says that it moves, and the other one says that it stands still. Both are right. The reason is that we're sitting on something that turns. You know the carousel from Module two. The wooden horse in front of you stands still for you. But for somebody on the grass, it moves.
-
-[ride.9 | normal | Vallado §3.4.2, Eq. (3-25), p. 167]
-And you know the repair, too. The velocity that you see in the turning frame is the velocity seen from outside, minus omega cross rho. Here, omega is how fast the frame turns, and rho is the arrow from the chief to the deputy.
-
-[ride.10 | normal | -]
-In our riddle, omega cross rho is also one point one three metres per second, and it cancels exactly. If you forget it, you get about one metre per second of nonsense for each kilometre. That sounds small. But a good approach is flown with much less than that. It's the most common mistake here.
-
-[ride.11 | key | -]
-We ride along with the chief. Up is radial, right is in track. And because this frame turns, we have to subtract omega cross rho from every velocity.
-
-## push | Who pushes you there?
-
-[push.1 | normal | -]
-Now we sit on the chief, and we let the deputy go. Nobody fires an engine. How does it move? In this turning frame, it looks as if somebody pushes it. And this somebody has three hands.
-
-[push.2 | normal | Vallado §6.8, Eq. (6-61), p. 393]
-The first hand works up and down. If you're higher than the chief, gravity is a bit weaker, and the swing of the turn is a bit stronger. So you get pushed up, even further away. If you're lower, you get pulled down. In the equation, that's three n squared times x.
-
-[push.3 | normal | -]
-The letter n is how fast the chief goes around, in radians per second. For an orbit four hundred kilometres high, one round takes ninety three minutes. And the push is tiny. One kilometre above the chief, it's about four millimetres per second squared.
-
-[push.4 | normal | Vallado §6.8, Eq. (6-61), p. 393]
-The second hand only pushes you when you move. It's the same on a carousel. If you walk there, something pushes you to the side. That's called the Coriolis term. In our frame, it works like this. If you fly forward, it pushes you up. And if you fly up, it pushes you backwards. It always pushes across your way, never along it.
-
-[push.5 | normal | Vallado §6.8.1]
-The third hand works sideways, out of the plane of the orbit. It pulls you back to the plane, always, like a spring. So sideways, you just swing left and right. This swing has nothing to do with the rest, and we leave it alone.
-
-[push.6 | normal | Vallado §6.8, Eq. (6-61), p. 393]
-Together, these are the equations of Clohessy and Wiltshire. Sometimes, they also have the name of Hill. Three short lines. You can read them now. Here's the push up and down. Here are the two sideways pushes, with two n. And here's the spring.
-
-[push.7 | question | -]
-Now you can solve the riddle of Gemini. You're three kilometres behind the chief, on the same circle. You fire forward, towards it, one metre per second. What will the three hands do with you? Take your time, and think.
-
-[push.8 | normal | -]
-First, you really come closer. But you fly forward, so you get pushed up. Now you're moving up, so you get pushed backwards. After ten and a half minutes, you've gained four hundred and twenty metres. And that was all. From then on, you fall behind.
-
-[push.9 | normal | -]
-After one full round, you're back at the old height. But now you're nearly twenty kilometres behind the chief, and not three. You've aimed at it, you've burned your fuel, and you've lost almost seventeen kilometres.
-
-[push.10 | normal | Vallado §6.8.2, p. 401; NASA SP-4203, p. 248]
-You can also see it from outside. With more speed, your orbit gets bigger. A bigger orbit needs more time for one round. So the chief is back at the starting point before you are. In an orbit, the one who steps on the gas comes too late.
-
-[push.11 | question | -]
-So how do you catch somebody in front of you?
-
-[push.12 | normal | NASA SP-4203, p. 248]
-You brake. You brake, and you drop into a lower and shorter orbit, and there you're faster around. In our example, eighteen centimetres per second against the direction of flight are enough. You dive a bit below, and after one round, you come up exactly at the chief.
-
-[push.13 | normal | NASA TM-78668, p. 41; Vallado §6.8.2]
-Remember the general rule. A satellite on a lower circle moves ahead, because it needs less time for one round. A satellite on a higher circle falls behind. That's a tool. If you want to catch up, wait a little below. If you want to let somebody pass, wait above.
-
-[push.14 | key | -]
-Forward makes you rise, and rising makes you fall behind. So don't aim at the target. Aim with the equations.
-
-## dance | Three ways to be close
-
-[dance.1 | normal | Vallado §6.8.1]
-The equations are linear, and they don't change with time. So there's a solution on paper, made of sine, cosine, and time. It's again a matrix Phi that carries the start to any later time. You know it from the last lecture. You'll derive one row of it yourself, that's derivation D seven.
-
-[dance.2 | normal | Vallado §6.8.1]
-What does such a motion look like? Most of the time, it's a loop that wanders. There's a part that goes round and comes back. And there's one part that grows with time, always in the direction of flight or against it. That's the drift.
-
-[dance.3 | normal | -]
-Here's an example. We let the deputy go, two hundred and fifty metres above the chief, and at rest. It doesn't stay there. It makes an arc, falls behind, makes the next arc, and falls behind further. After a few rounds, you've lost it.
-
-[dance.4 | question | -]
-But sometimes you want to stay close for a long time, without any fuel. Perhaps you want to look at a satellite and take pictures of it. Is there a motion that doesn't wander away?
-
-[dance.5 | normal | Vallado §6.8.2]
-Yes. There's one condition for the speed at the start, and if you fulfil it, the drift is gone. Which one it is, that's your derivation, D eight. In words, both satellites must need the same time for one round.
-
-[dance.6 | normal | Vallado §6.8.2, Eq. (6-64), p. 400]
-Then your way is a closed loop, an ellipse around the chief. And it's always twice as long as it's high. In this example, one kilometre to the front and to the back, but only five hundred metres up and down. It takes exactly one round of the orbit.
-
-[dance.7 | normal | -]
-Isn't that beautiful? You circle around the other satellite, and nobody fires an engine. But nothing pulls you towards it. The two satellites don't feel each other at all. Each one just flies its own orbit around the Earth.
-
-[dance.8 | normal | -]
-There's a second way to stay, and it's even simpler. You know it already from our riddle. On the same circle, in front of the chief or behind it, and at rest. There, none of the three hands touches you. So that's a good place to wait, and to check everything before you go on.
-
-[dance.9 | question | -]
-And what about below the chief? The Space Shuttle once had to catch a satellite and bring it home. A NASA study looked at a way from below. Why would you want to come from there?
-
-[dance.10 | normal | NASA TM-78668, pp. 1, 3–4]
-Because of the brakes. If you come from behind, you have to brake at the end. Your engines then blow directly at the satellite, and it can start to turn. But from below, nature brakes for you. The first hand pulls you down, away from the target.
-
-[dance.11 | normal | NASA TM-78668, pp. 5 and 41]
-If you climb slowly from below, you get slower by yourself. And if your engine fails, you fall away from the target, and not onto it. But you cannot rest there. To hang below the chief, you have to push all the time.
-
-[dance.12 | plain | Vallado §6.8.2, p. 411]
-All of that is only true as long as our simple equations are true. The two satellites have to be close, a few kilometres apart. The chief has to fly on a circle. And there's no air and no other force. If that doesn't fit, you need better equations, or you just simulate the real motion.
-
-[dance.13 | key | -]
-Usually, the deputy drifts away. With the right speed at the start, it flies a closed loop, twice as long as high. On the same circle, it stands still. And from below, nature helps you to brake.
-
-## aim | Two burns to the target
-
+## aim | 4 · Transfer with two manoeuvres
 [aim.1 | normal | -]
-Now we want to go somewhere. We're three kilometres behind the chief, at rest. And we want to be two hundred metres behind it, in thirty two minutes. That's about a third of an orbit. What do we have to do?
-
+Our example is an inspection satellite. The chief flies at an altitude of five hundred and twenty kilometres, and one revolution takes ninety-five minutes. The deputy waits four kilometres behind it. It shall move to a new hold point three hundred metres behind the chief and stop there.
 [aim.2 | normal | Vallado §6.8.2, pp. 408–410]
-The plan is the same as with Lambert. One burn at the start, then we fly without engine, and a second burn at the end that stops us. We only have to find the right velocity at the start.
-
-[aim.3 | normal | -]
-We take the big matrix Phi, and cut it into four blocks. The upper line tells us where we'll be. It has one part that comes from the place at the start, and one part that comes from the velocity at the start. We know where we start, and we know where we want to be. So only the velocity is missing.
-
+The calculation uses four blocks of the transition matrix, each with three rows and columns. The final position is the first block times the initial position plus the second block times the initial velocity. The initial position, the final position and the time are given. So the required velocity follows from a linear system.
+[aim.3 | normal | Vallado §6.8.2, pp. 408–410]
+The first manoeuvre is the difference between this velocity and the current one. At the end, the arrival velocity must be cancelled, and this is the second manoeuvre. Compared with the Lambert problem, no iteration is necessary, because the equations are linear.
 [aim.4 | normal | -]
-And that's one small system with three equations. Solve it, and you have the velocity that you need. Take away the velocity that you already have, and that's the first burn. At the end, you look at your arrival velocity, and the second burn cancels it.
-
-[aim.5 | question | -]
-Before I show you the result, take a guess. The target is in front of you. In which direction do you have to burn?
-
+We choose a transfer time of forty-two minutes. The first manoeuvre has one point two seven metres per second, almost entirely downwards. The second one has the same magnitude. The trajectory passes below the chief's orbit, with a largest distance of about nine hundred and fifty metres, and ends at the hold point.
+[aim.5 | normal | -]
+The transfer time is a design parameter. Nineteen minutes require seven metres per second in total, forty-two minutes two point five, and seventy-six minutes only zero point seven. A longer transfer needs less propellant, but it isn't automatically better, as we'll see in the next section.
 [aim.6 | normal | -]
-Down. Nearly straight down, towards the Earth. One point three seven metres per second down, and only a third of a metre per second forward. You dive more than seven hundred metres below, there you get ahead, and then you rise to the target from below.
+For some transfer times, the linear system has no solution. The block that connects the initial velocity with the final position becomes singular. One such time is a complete revolution, because then the radial velocity has no effect on the final position. Near these times, the required manoeuvres become very large. The lesson asks you to examine this.
+[aim.7 | key | Vallado §6.8.2, pp. 408–410]
+Two manoeuvres bring the deputy from one point to another in a given time. The first one follows from a linear system with a block of the transition matrix, the second one cancels the arrival velocity. Avoid the times at which this block is singular.
 
-[aim.7 | normal | -]
-Each burn is one point four one metres per second. Together, that's two point eight two. And if you have more time? With two thirds of an orbit, the sum is less than one metre per second in this example. Patience saves fuel.
+## safe | 5 · Safety and model limits
+[safe.1 | normal | -]
+What happens if the second manoeuvre fails, for example because the computer has switched to safe mode? The deputy then continues on its trajectory without control. A transfer is called passively safe if this free trajectory doesn't come too close to the chief for a specified time.
+[safe.2 | normal | -]
+A transfer time of half a revolution has an interesting property. Both manoeuvres are purely radial, so the period of the deputy doesn't change. Without the second manoeuvre, it moves on a closed curve and is back at its starting point after one revolution. It never passes the chief.
+[safe.3 | normal | -]
+The economical transfer of seventy-six minutes is different. Its first manoeuvre lowers the orbit, and the deputy drifts forward by more than three kilometres in each revolution. Without the second manoeuvre, it passes about six hundred metres below the chief after one and a quarter revolutions. With errors, this distance is not guaranteed.
+[safe.4 | normal | NASA TM-78668, pp. 3–5]
+The direction of the final approach also matters. An approach from below along the radius uses the natural acceleration away from the chief. It brakes the deputy without thrust towards the chief. This reduces the exhaust that hits the other satellite, and a failure of the thrusters leads away from it.
+[safe.5 | normal | -]
+Now the accuracy of the model. We compare our transfer with a nonlinear calculation of both orbits. The linear model is wrong by fourteen metres at the end. If the transfer starts at twenty kilometres, the error is three hundred and forty metres. It grows with the square of the distance.
+[safe.6 | normal | -]
+The shape of the chief's orbit is even more important. With an eccentricity of only one thousandth, the error of our transfer reaches forty metres. With one hundredth it is up to two hundred and seventy metres. In comparison, the flattening of the Earth contributes only eight metres.
+[safe.7 | normal | Vazquez et al. 2015, pp. 1–3; Vallado §6.8.3, p. 411]
+For eccentric orbits, there is a corresponding linear model, the Tschauner-Hempel equations. Their transition matrix is also known explicitly. For large distances or long times, a nonlinear propagation with all forces is the reference. The linear model remains useful for the design and for the onboard software.
+[safe.8 | key | Vallado §6.8.2, p. 411]
+Check every transfer for the case that the next manoeuvre fails. Compare the linear model with a nonlinear one for your distance and your eccentricity. The propellant is only one of several criteria.
 
-[aim.8 | question | -]
-So let's take exactly one full round. That's even more time. Your program stops, and says that the matrix cannot be inverted. What happened?
+## exe | 6 · Execution errors
+[exe.1 | normal | Vallado §8.6.5, p. 591]
+Until now, the manoeuvres were perfect. A real thruster has two types of errors. The magnitude is wrong because the thrust and the burn time vary. The direction is wrong because the thruster isn't aligned perfectly and the attitude control has an error. We describe both with normal distributions.
+[exe.2 | normal | -]
+In our example, the standard deviation of the magnitude is one percent. For the direction, it is half a degree about each of the two axes perpendicular to the thrust. One percent of one point two seven metres per second is thirteen millimetres per second, and half a degree corresponds to eleven.
+[exe.3 | normal | Vallado §10.6, p. 781, Eq. (10-29); Vallado §10.8.4, p. 825]
+Such small errors act for forty-two minutes. The relative motion is linear, so the velocity error becomes a position error through the same block of the transition matrix as before. In the same way, the covariance of the velocity becomes the covariance of the final position. This method is called linear covariance analysis.
+[exe.4 | normal | -]
+The result is an ellipse around the hold point. Its standard deviations are thirty-nine metres radially and eighty-one metres in-track. An error of one centimetre per second has grown to tens of metres. The two directions are strongly correlated, so the ellipse is inclined to the axes.
+[exe.5 | normal | -]
+Is this acceptable? The hold point is only three hundred metres away from the chief. A deviation of three standard deviations in-track is already two hundred and forty-four metres. A rule could demand that the deputy never enters a sphere with a radius of two hundred metres without permission. We need the probability of a violation.
+[exe.6 | key | Vallado §10.8.4, p. 825]
+Execution errors are errors of magnitude and direction. The transition matrix converts their covariance into the covariance of the final position. This takes a fraction of a second and is suitable for comparing many designs.
 
-[aim.9 | normal | -]
-Think of a push straight up. After one full round, it brings you back to exactly the same point. The same is true for a push to the side. So after one round, these two pushes have no effect at all on where you are. If you need to be higher then, no push can do it.
+## mc | 7 · Monte Carlo simulation
+[mc.1 | normal | Hanson & Beard 2010, §1, p. 1]
+A Monte Carlo simulation calculates the process many times with random inputs. It is useful when the process is too complicated for a direct solution. Each run draws the errors from their distributions, simulates the complete trajectory, and stores the result. Afterwards, the results are evaluated statistically.
+[mc.2 | normal | -]
+We do this for our transfer with one thousand runs. Each run applies the manoeuvre with a random error of magnitude and direction. Then it propagates both satellites with the nonlinear equations of motion. The points on the slide show the final positions of all one thousand runs, and the ellipse comes from the linear method.
+[mc.3 | normal | -]
+The standard deviations of the simulation are thirty-eight and seventy-nine metres. The linear method predicted thirty-nine and eighty-one. The difference is within the statistical scatter of one thousand runs. The centre of the cloud is displaced by about sixteen metres in-track, and this is mostly the error of the linear model from section five.
+[mc.4 | normal | -]
+Two independent methods agree, which is a strong test for both. An error in the transition matrix or in the random number generation would appear as a difference. Do this comparison first with a simple case, and add further effects only afterwards.
+[mc.5 | normal | -]
+Seventy of the one thousand runs end within two hundred metres of the chief. A violation in seven percent of the cases isn't acceptable. The first design has failed, although the planned trajectory looked perfect. This is a typical result of a Monte Carlo analysis.
+[mc.6 | normal | NASA TM-78668, p. 10]
+The usual solution is a correction on the way. After half of the time, the relative position and velocity are measured, and a small manoeuvre removes the predicted error. Its mean size is only five centimetres per second. The terminal phase of the Shuttle rendezvous also contained two such corrections.
+[mc.7 | normal | -]
+With perfect measurements, the correction reduces the scatter to about one metre. With a navigation error of five metres and five millimetres per second in each axis, nineteen metres radially and fifteen in-track remain. The accuracy is now determined by the navigation and not by the thruster. It makes no sense to buy a better thruster in this case.
+[mc.8 | normal | Hanson & Beard 2010, §2, p. 9; NASA TM-78668, p. 9]
+This shows the most important rule. The simulation must contain all effects that influence the result, with realistic uncertainties. If the navigation error is missing, the simulation gives a precise but wrong answer. More runs don't repair this.
+[mc.9 | key | Hanson & Beard 2010, §1, p. 1; Hanson & Beard 2010, §2, p. 9]
+A Monte Carlo simulation repeats the process with random inputs and evaluates the results statistically. Check it with the linear covariance analysis. Its quality depends first on the model and the input uncertainties, and only then on the number of runs.
 
-[aim.10 | normal | -]
-So there are some flight times where the problem has no answer, or where the burns get huge. The full round is one of them. The lesson asks you to look at the determinant, and to find these times. Stay away from them.
+## runs | 8 · Number of runs
+[runs.1 | normal | Hanson & Beard 2010, §1, p. 2; Hanson & Beard 2010, §4.1, p. 21]
+The result of a Monte Carlo simulation is itself random. A second campaign with other random numbers gives slightly different values. The error of a mean value decreases with the square root of the number of runs. For half the error, four times as many runs are necessary.
+[runs.2 | normal | Hanson & Beard 2010, App. B.3, pp. 66–68]
+Requirements often refer to rare events, for example the deviation that isn't exceeded in ninety-nine percent of the cases. Such a value is determined by only a few runs at the edge of the distribution, so it's much less certain than the mean value. It should be reported with its uncertainty.
+[runs.3 | normal | -]
+The table shows this for our example. The true value is about two hundred and thirty metres. We repeated campaigns of each size one thousand times. With one hundred runs, nine of ten campaigns give a value between about one hundred and eighty and two hundred and sixty metres. With ten thousand runs, the interval is only ten metres wide.
+[runs.4 | normal | Hanson & Beard 2010, App. A.4.1, p. 54, Eq. (26)]
+Another situation is a campaign without any failure. In our example, no run came closer than one hundred metres to the chief. This doesn't prove that the event is impossible. With two million simplified runs, we find a probability of about two in ten thousand. In one thousand runs, such an event usually doesn't appear.
+[runs.5 | normal | Hanson & Beard 2010, App. A.4.1, p. 54, Eq. (26)]
+From zero failures, only an upper limit follows. The idea is simple. For an assumed failure probability, we calculate how likely it is that all runs succeed. If this is very unlikely, the assumed probability was too high. The result depends on the number of runs and on the desired confidence. You derive the number of runs in the lesson.
+[runs.6 | normal | Hanson & Beard 2010, §4.1, p. 24]
+In practice, campaigns with about two thousand runs were usual for the launch vehicles at NASA. This number wasn't chosen arbitrarily. It belongs to a required success rate and an accepted risk of a wrong conclusion. Decide on both before the campaign, and not after you have seen the result.
+[runs.7 | normal | Hanson & Beard 2010, §4.5, pp. 29–30]
+A campaign must be reproducible. Store the start value of the random number generator, the version of the software and all input data. With the same start value, the generator produces the same sequence. Then a single suspicious run can be repeated and examined in detail.
+[runs.8 | key | Hanson & Beard 2010, §4.1, p. 21]
+Every Monte Carlo result needs a statement about its uncertainty. The error decreases with the square root of the number of runs, and rare events need many of them. Zero failures give only an upper limit. Store the start value of the random numbers.
 
-[aim.11 | key | -]
-Aiming means solving three equations for the velocity at the start. The second burn stops you. More time often saves fuel, but some flight times are forbidden.
-
-## miss | The engine is never perfect
-
-[miss.1 | normal | Vallado §8.6.5, p. 591]
-On paper, we arrive exactly at two hundred metres. But a real engine never gives you exactly what you've asked for. Sometimes it pushes a bit too long, sometimes a bit too short. And it's never mounted perfectly straight.
-
-[miss.2 | normal | -]
-In this course, we take a simple model. The first error is the strength of the burn. It has a sigma of two percent. The second one is the direction. It's tilted by half a degree, in any direction. The two have nothing to do with each other.
-
-[miss.3 | question | -]
-Two percent of one point four metres per second, that's about three centimetres per second. The second hand of a big clock on the wall moves like that. Do we have to care about such a small thing?
-
-[miss.4 | normal | -]
-Let's try it. We take the same flight, but this time we roll the dice for the engine. A bit too strong, a bit tilted. We fly for thirty two minutes, and we write down where we arrive. Then we do it again, with new dice. And again. Two thousand times.
-
-[miss.5 | normal | NASA/TP-2010-216447, §1, p. 1]
-That's called a Monte Carlo simulation, after the casino in Monaco. You don't calculate the chance with a formula. You play the game very often, and you count.
-
-[miss.6 | normal | -]
-And here are the two thousand arrivals. They're a long, thin cloud. Up and down, the sigma is thirty six metres. But in the direction of flight, it's seventy metres. So three centimetres per second at the start have become seventy metres at the end.
-
-[miss.7 | question | -]
-We've aimed at a point two hundred metres behind the chief. Does that make you nervous?
-
-[miss.8 | normal | -]
-It should. Three sigma are two hundred and ten metres. So in rare cases, the error is as long as our whole safety distance. In my two thousand flights, it happened six times. In about one flight out of three hundred, the deputy comes as far as the chief, or even further.
-
-[miss.9 | normal | NASA TM-78668, p. 10]
-That's why nobody flies such a way with one burn alone. You measure on the way, and you correct. In the NASA study about the Space Shuttle, there were usually two small corrections, twelve and twenty four minutes after the start of the last approach.
-
-[miss.10 | normal | Vallado §10.6, Eq. (10-29), p. 781; §10.8.4, p. 825]
-Now, there's a second way to get this cloud, without any dice. The equations are linear. So an error of the velocity at the start goes through the matrix, and comes out as an error of the place at the end. You can send the whole covariance through it at once.
-
-[miss.11 | normal | -]
-This gives an ellipse. Its sigma in the direction of flight is seventy one metres, and the dice gave us seventy. Two different ways, one answer. That's how you want it.
-
-[miss.12 | question | -]
-If the short way gives the same result in one line, why do we need two thousand flights at all?
-
-[miss.13 | normal | -]
-Because the short way is only right in a world of straight lines. The simulation can take everything. The real gravity, an engine that fails, a computer that switches to another mode. So use both. The ellipse tests your simulation, and the simulation tests if straight lines were good enough.
-
-[miss.14 | normal | NASA/TP-2010-216447, §2, p. 9; NASA TM-78668, p. 9]
-But the dice only know what you've told them. If you forget an effect, it isn't in the cloud. For example, in our game, the pilot always knows exactly where they are. In real life, no trajectory is free of errors, because every burn is calculated from a place that you only know roughly.
-
-[miss.15 | key | -]
-Small errors of the engine grow on the way. Monte Carlo shows you the cloud, and the covariance gives you the ellipse. If both fit, you can start to believe it.
-
-## runs | How often do you have to play?
-
-[runs.1 | normal | NASA/TP-2010-216447, §1, pp. 1–2]
-There's one question left. We've played two thousand times. Is that enough? Let's look at a game that you can play at home. There are thirty people in a room. How big is the chance that two of them have their birthday on the same day?
-
-[runs.2 | question | -]
-Don't calculate. Just say a number. Ten percent? Thirty percent? What do you feel?
-
-[runs.3 | normal | NASA/TP-2010-216447, §1, p. 2]
-It's seventy one percent. Most people guess much less. And you can find it with dice. Take thirty random birthdays, look for a double one, and write down yes or no. Then do it again.
-
-[runs.4 | normal | -]
-I've done that with ten thousand rooms, and I got seventy point four percent. That's close. But with only one hundred rooms, I got seventy, then sixty six, then seventy two. And one time, it was fifty eight. So the result of the dice has an error, too.
-
-[runs.5 | normal | NASA/TP-2010-216447, §1, p. 2]
-How does this error get smaller? With one over the square root of the number of games. To make it half as large, you have to play four times as often. To get one more digit, you have to play a hundred times as often. That's expensive.
-
-[runs.6 | normal | -]
-Here's our approach again. I've estimated the seventy metres from one hundred flights, and I've done that forty times. The answers scatter by four point four metres. With four hundred flights, by two point two. And with sixteen hundred, by one point one. Just like the rule says.
-
-[runs.7 | question | -]
-Now to the dangerous one. You simulate a hundred and fifty approaches, and every single one is fine. Not one collision. Your boss is happy, and says, it never fails. Do you agree?
-
-[runs.8 | normal | NASA/TP-2010-216447, App. A.4.1, Eq. (26), p. 54]
-Let's test this. Suppose that the approach really fails in two percent of all cases. That would be terrible. How big is the chance that you don't see any failure in a hundred and fifty flights? Each flight goes well with ninety eight percent. A hundred and fifty times in a row, that's still five percent.
-
-[runs.9 | normal | NASA/TP-2010-216447, App. A.4.1, p. 54]
-So even such a bad approach can look perfect, if you're a little lucky. Zero failures never means that it cannot fail. It only gives you a limit. The chance of a failure is probably not larger than this. And the more often you play, the lower is this limit. The lesson shows you the rule, and in the drill, you use it.
-
-[runs.10 | normal | NASA/TP-2010-216447, §4.5, p. 29]
-One last piece of advice. The dice in a computer aren't real dice. They start from a number, the seed. With the same seed, you get exactly the same numbers again. So write it down. If flight number eight hundred goes wrong, you want to fly exactly this one again, and look what happened.
-
-[runs.11 | key | -]
-The error of a Monte Carlo gets smaller with the square root of the number of runs. Zero failures only give you a limit. And always write down the seed.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-What stays? We ride along with the chief, and we say clearly where our axes point. The frame turns, so we have to subtract omega cross rho.
-
-[recap.2 | normal | -]
-In this frame, forward makes you rise, and rising makes you fall behind. So you catch up from below. That's what the crew of Gemini Four had to learn.
-
-[recap.3 | key | -]
-Without the right speed, the deputy drifts away. With it, you get a loop, twice as long as high. Two burns bring you to any place, if you avoid the forbidden flight times.
-
+## recap | Summary
+[recap.1 | normal | Vallado §6.8, pp. 389–393]
+The relative motion near a circular orbit is described by the Clohessy-Wiltshire equations in rotating axes. Lower orbits move ahead, higher orbits fall behind, and hold points without thrust lie on the orbit of the chief.
+[recap.2 | normal | Vallado §6.8.2, pp. 408–411]
+A transfer with two manoeuvres follows from a linear system. Choose the transfer time with regard to propellant and to safety after a failure, and check the linear model against a nonlinear one.
+[recap.3 | normal | Hanson & Beard 2010, §2, p. 9]
+The scatter of the result follows from the linear covariance analysis and from a Monte Carlo simulation. Both should agree. The input uncertainties must be complete, and the number of runs limits the possible statements.
 [recap.4 | normal | -]
-And because no engine is perfect, you play the flight a few thousand times, you compare the cloud with the ellipse, and you say how sure you are.
-
-[recap.5 | normal | -]
-In the notebook, you'll build all of that. The turning frame, the matrix, the two burns, the dice, and the number of runs. On paper, there are D seven and D eight.
-
-[recap.6 | normal | -]
-That was Module eight. You can change an orbit, you can find the way from here to there in a given time, you can find an orbit from measurements, and now you can visit somebody. In the project, you'll put all of this together.
-
-[recap.7 | normal | -]
-But we've always started in space. How does a rocket get up there, through the air, with as little fuel as possible? And how does it land again, on a small spot, standing on its own fire? That's Module nine. See you there.
+In the lesson you program the conversion of the frame, the transition matrix, the transfer and the error analysis. In the project of this module, you plan a rendezvous and determine the orbit from tracking data. The next module is about guidance for ascent and landing.
