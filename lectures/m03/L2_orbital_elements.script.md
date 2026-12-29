@@ -38,7 +38,7 @@ Below ninety degrees the satellite moves in the direction of the rotation of the
 [plane.4 | normal | -]
 The inclination limits the ground coverage. The satellite never reaches a latitude higher than the inclination, or higher than one hundred and eighty degrees minus the inclination for a retrograde orbit. A satellite with an inclination of fifty-one point six degrees never passes directly over Stockholm or Oslo.
 [plane.5 | normal | Vallado §6.4, p. 338, Eqs. (6-11) and (6-12)]
-The launch site imposes a second limit. A direct launch reaches only inclinations that are at least as large as the latitude of the site. A smaller inclination requires a change of the orbital plane. In low orbit a rotation of the plane by one degree costs one hundred and thirty-two metres per second.
+The launch site imposes a second limit. A launch without a later plane change reaches only inclinations that are at least as large as the latitude of the site. A smaller inclination requires a change of the orbital plane. In low orbit a rotation of the plane by one degree costs one hundred and thirty-two metres per second.
 [plane.6 | normal | Vallado §2.4.1, p. 99]
 The inclination alone doesn't fix the plane, because the plane can still be rotated about the z axis. The orbital plane intersects the equator in a line. The satellite crosses this line from south to north at the ascending node, and from north to south at the descending node.
 [plane.7 | normal | Vallado §2.4.1, p. 99, Eqs. (2-83) and (2-84)]
