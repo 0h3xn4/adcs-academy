@@ -1,47 +1,48 @@
 <img src="docs/img/adcs-academy-logo.svg" alt="ADCS Academy logo: a satellite inside a tilted attitude ring" width="112" align="right">
 
-# ADCS Academy: learn how spacecraft find their way
+# ADCS Academy: spacecraft attitude control and GNC
 
 [![latest release](https://img.shields.io/github/v/release/0h3xn4/adcs-academy?label=release)](https://github.com/0h3xn4/adcs-academy/releases/latest)
 [![tool tests](https://github.com/0h3xn4/adcs-academy/actions/workflows/tool-tests.yml/badge.svg?branch=main)](https://github.com/0h3xn4/adcs-academy/actions/workflows/tool-tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-How does a satellite know where it points, and how does it turn? How does a
-rocket reach orbit, and how does a lander touch down softly? ADCS Academy is a
-free course that teaches you to answer these questions **by building the
-software yourself**, step by step.
+ADCS Academy is a free course on attitude determination and control (ADCS) and
+on guidance, navigation and control (GNC) of spacecraft, launchers and landers.
+You implement the methods yourself: attitude kinematics, orbit propagation,
+Kalman filters, controllers and guidance laws, first in Python and at the end as
+flight code in C. Automatic checks compare your code with independent
+references.
 
-The subject has two names that you will see everywhere:
-
-- **ADCS**: attitude determination and control system. *Attitude* means
-  which way the spacecraft points.
-- **GNC**: guidance, navigation and control. Where to go, where you are,
-  and how to get there.
+**Who it is for:** engineers and software developers who work on satellites, and
+master's students in aerospace engineering. You need Python and engineering
+mathematics, but no background in spaceflight: see
+[what you should know before](#what-you-should-know-before).
 
 ## Start here
 
 | You have | Do this |
 | --- | --- |
-| **A Windows or Linux computer** | [Install the desktop app](docs/getting-started.md#a-desktop-app-windows-or-linux). One installer, no terminal. **Best choice for most people.** |
+| **A Windows or Linux computer** | [Install the desktop app](docs/getting-started.md#a-desktop-app-windows-or-linux). One installer, no terminal. **Recommended for most people.** |
 | **An Android phone** | [Install ADCS Academy](docs/getting-started.md#b-phone-app-android). The course as an offline app. |
 | **Python and git on your computer** | [Set it up yourself](docs/getting-started.md#c-python-and-git). Best for the drone labs. |
-| **Only five minutes** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L1.mp4). |
+| **A few minutes, to look at it** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L1.mp4). |
 
-Not sure if the course is for you? Read
-[what you should know before](#what-you-should-know-before) and the
-[common questions](docs/faq.md).
+More about the course: [common questions](docs/faq.md) and the
+[roadmap](docs/roadmap.md) with the reasons for the order of the modules.
 
 ![The home screen of the desktop app on the first day: the next step, and buttons for each step](docs/img/screenshots/desktop-home.png)
 
 ## How a lesson works
 
-1. **Watch or read.** One video lecture and a 10-minute text.
-2. **Build it.** You write a few short Python functions. An automatic
-   check tells you at once which ones are right.
-3. **Work it out on paper.** You derive a formula, type your result, and
-   the computer checks it.
-4. **Practise.** Short problems with new numbers each time. They come back
-   some days later, so that you do not forget them.
+1. **Lecture and text.** A video lecture with the theory, a computed example and
+   the limits of the method, and a text for reference (10 minutes).
+2. **Implementation.** You write the functions of the lesson in Python (in
+   Module 10 also in C). Automatic checks test them against physical properties
+   and independent references, and name what is wrong.
+3. **Derivation.** You derive a key result on paper and type the final
+   expression. Any equivalent form is accepted.
+4. **Practice.** Short numerical problems with new numbers each time. They come
+   back after days and weeks, so that you keep the material.
 
 Each module ends with a project for your portfolio and an exam. The
 command `adcs-academy next`, or the home screen of the app, always tells you what
@@ -52,18 +53,18 @@ to do now. More: [how the course works](docs/how-it-works.md).
 Every lesson and every video, with links:
 **[list of all lessons](lessons/README.md)**.
 
-| # | Module | You learn to |
+| # | Module | Topics |
 | --- | --- | --- |
-| 1 | [Attitude](lessons/README.md#module-1-attitude-representations-and-kinematics) | describe which way a spacecraft points |
-| 2 | [Rotating bodies](lessons/README.md#module-2-rigid-body-dynamics-and-numerics) | predict how it spins and tumbles |
-| 3 | [Orbits I](lessons/README.md#module-3-orbital-mechanics-i-the-two-body-problem) | compute where a satellite is on its orbit |
-| 4 | [Orbits II](lessons/README.md#module-4-orbital-mechanics-ii-perturbations-and-propagation) | add the Earth's shape and air drag |
-| 5 | [Estimation I](lessons/README.md#module-5-estimation-i-least-squares-and-the-kalman-filter) | get a good estimate from noisy measurements |
-| 6 | [Estimation II](lessons/README.md#module-6-estimation-ii-ekf-mekf-and-ukf-for-navigation) | find the attitude from sensor data |
-| 7 | [Control](lessons/README.md#module-7-control) | make a vehicle turn and hold its attitude |
-| 8 | [Flight dynamics](lessons/README.md#module-8-flight-dynamics-manoeuvres-lambert-orbit-determination) | plan manoeuvres and determine orbits |
-| 9 | [Guidance](lessons/README.md#module-9-guidance-ascent-and-powered-descent) | steer a launcher up and a lander down |
-| 10 | [All together](lessons/README.md#module-10-6-dof-integration-flight-code-in-c-and-vv) | simulate, code and test a full vehicle |
+| 1 | [Attitude](lessons/README.md#module-1-attitude-representations-and-kinematics) | direction cosine matrices, Euler angles, quaternions, attitude kinematics |
+| 2 | [Rigid-body dynamics](lessons/README.md#module-2-rigid-body-dynamics-and-numerics) | inertia tensor, Euler's equations, spin stability, gravity-gradient torque, integrators |
+| 3 | [Orbits I](lessons/README.md#module-3-orbital-mechanics-i-the-two-body-problem) | two-body problem, orbital elements, Kepler's equation, frames and time systems |
+| 4 | [Orbits II](lessons/README.md#module-4-orbital-mechanics-ii-perturbations-and-propagation) | J2, Sun-synchronous orbits, atmospheric drag and lifetime, TLEs and SGP4 |
+| 5 | [Estimation I](lessons/README.md#module-5-estimation-i-least-squares-and-the-kalman-filter) | least squares, Kalman filter, discretisation, consistency tests, smoothing |
+| 6 | [Estimation II](lessons/README.md#module-6-estimation-ii-ekf-mekf-and-ukf-for-navigation) | EKF, sensor models, Allan variance, static attitude determination, MEKF, UKF |
+| 7 | [Control](lessons/README.md#module-7-control) | linear systems, PID and loop shaping, state feedback, attitude control, cascaded loops |
+| 8 | [Flight dynamics](lessons/README.md#module-8-flight-dynamics-manoeuvres-lambert-orbit-determination) | impulsive manoeuvres, Lambert's problem, orbit determination, relative motion, Monte Carlo |
+| 9 | [Guidance](lessons/README.md#module-9-guidance-ascent-and-powered-descent) | gravity turn, linear tangent steering, polynomial and convex powered descent |
+| 10 | [Integration](lessons/README.md#module-10-6-dof-integration-flight-code-in-c-and-vv) | 6-DOF simulation, software-in-the-loop, flight code in C, verification and validation |
 
 The whole course takes about 34 weeks at 5 to 10 hours per week. There is
 also an optional [drone project](labs/README.md): your own code flies a
@@ -75,10 +76,11 @@ small drone.
 
 ## What you should know before
 
-- **Python, the basics:** you can write a function and use numpy arrays.
-- **Maths:** vectors, matrices, derivatives, and what a differential
-  equation is.
-- **Spacecraft:** nothing. The course starts at the beginning.
+- **Python:** you can write and call functions and work with numpy arrays.
+- **Mathematics:** vectors, matrices and eigenvalues, derivatives, and ordinary
+  differential equations.
+- **Spaceflight:** no background. The lessons define the terms that they use, and
+  there is a [glossary](docs/glossary.md).
 
 You need C only for Module 10 and the drone labs.
 
@@ -89,7 +91,7 @@ You need C only for Module 10 and the drone labs.
 - 75 derivations on paper
 - Practice problems for 123 concepts, with new numbers each time
 - 10 portfolio projects and 10 offline exams
-- 119 interview questions, for a job in the field
+- 119 interview questions for ADCS, GNC and flight dynamics jobs
 - 8 drone labs with 9 videos, one of them on NASA's flight software cFS
 - A [printable textbook](docs/getting-started.md#d-printable-textbook) (PDF)
 

@@ -23,6 +23,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The figure of the ground station passes (8.4) covers 24 hours, so there are
   several passes to count. The figures of 3.4, 5.3 and 5.4 have no labels on top
   of each other and more axis numbers.
+- The front page, the common questions and the contributing guide are written
+  for engineers, software developers and master's students, like the new
+  videos. The module table names the topics of each module.
+- New screenshots of the desktop app and the phone app. The old ones still
+  showed the old name of the program and the old videos.
+- Newer versions of the Python packages (among them JupyterLab 4.7, CVXPY 1.10
+  and Pygments 2.21.1) and of the parts of the desktop app.
 
 ### Fixed
 
@@ -46,6 +53,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Lessons 2.1, 2.2, 5.4 and 8.5: unclear or incomplete sentences.
 - In the textbook, the practice note split some learning goals in two, and some
   tables had columns that were too narrow.
+- A lesson opened again from Home could show as a very narrow strip in
+  JupyterLab, until the window changed size. It fills the window now.
+- The Lectures page said that the videos stream from a release. They stream
+  from the course's repository.
 
 ## [0.32.0] - 2026-12-29
 

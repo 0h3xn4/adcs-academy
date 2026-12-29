@@ -20,8 +20,10 @@ private data.
   [sources policy](docs/sources-policy.md). Add the source with authors, full
   title, year and link to the [list of all sources](docs/sources.md). A test
   looks for missing papers.
-- Write short sentences in plain English. Many readers are beginners, and
-  many do not speak English as their first language.
+- Write for engineers, software developers and master's students: precise terms,
+  units and assumptions, no stories or everyday comparisons. Keep the sentences
+  short. Many readers do not speak English as their first language, and many are
+  new to ADCS and GNC: define a term when it first appears.
 - Lesson texts are in `lessons/`. If you add a lesson, add it to the
   [list of lessons](lessons/README.md) too. A test compares them.
 
