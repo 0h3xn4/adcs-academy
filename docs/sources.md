@@ -57,6 +57,7 @@ In the order of the first author's name.
 - Eagle Engineering, Inc.: "LANDER Program Manual: A Lunar Ascent and Descent Simulation", EEI Report 88-195, NASA-CR-172088, 1988, [NASA NTRS 19890005786](https://ntrs.nasa.gov/citations/19890005786)
 - D. Ebeigbe, T. Berry, M. M. Norton, A. J. Whalen, D. Simon, T. Sauer, S. J. Schiff: "A Generalized Unscented Transformation for Probability Distributions", 2021, [arXiv:2104.01958](https://arxiv.org/abs/2104.01958)
 - ECSS: "Space engineering: Verification", standard ECSS-E-ST-10-02C Rev.1, 2018, [ecss.nl](https://ecss.nl/standard/ecss-e-st-10-02c-rev-1-verification-1-february-2018/)
+- ECSS: "Space product assurance: Safety", standard ECSS-Q-ST-40C Rev.1, 2017, [ecss.nl](https://ecss.nl/standard/ecss-q-st-40c-rev-1-safety-15-february-2017/)
 - J. T. Emmert et al.: "NRLMSIS 2.1: An Empirical Model of Nitric Oxide Incorporated Into MSIS", Journal of Geophysical Research: Space Physics 127(10), 2022, [doi:10.1029/2022JA030896](https://doi.org/10.1029/2022JA030896)
 - J. M. Everett, A. R. Iyer: "Path-Adaptive Guidance Algorithm Trades for a Two-Stage Lunar Descent Vehicle", 2020, [NASA NTRS 20230009339](https://ntrs.nasa.gov/citations/20230009339)
 - M. Faessler, A. Franchi, D. Scaramuzza: "Differential Flatness of Quadrotor Dynamics Subject to Rotor Drag for Accurate Tracking of High-Speed Trajectories", 2017, [arXiv:1712.02402](https://arxiv.org/abs/1712.02402)
@@ -164,9 +165,12 @@ Web pages change. The course read them in December 2026.
 - SciPy: documentation, [docs.scipy.org](https://docs.scipy.org)
 - STMicroelectronics: datasheet of the distance sensor VL53L0X, DS11555, [st.com](https://www.st.com/resource/en/datasheet/vl53l0x.pdf)
 - STMicroelectronics: datasheet of the microcontroller STM32F405, DS8626, [st.com](https://www.st.com/resource/en/datasheet/stm32f405rg.pdf)
+- STMicroelectronics: product page of the microcontrollers STM32F405 and STM32F415, [st.com](https://www.st.com/en/microcontrollers-microprocessors/stm32f405-415.html)
 - TDK InvenSense: datasheet of the motion sensor ICM-42688-P, DS-000347, [invensense.tdk.com](https://invensense.tdk.com/products/icm-42688-p/)
+- The CubeSat Program, Cal Poly SLO: "CubeSat Design Specification (1U - 12U)", Rev. 14.1, 2022, [nasa.gov](https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf)
 - Transpordiamet (Estonian Transport Administration): FAQ on drones, web page, [transpordiamet.ee](https://www.transpordiamet.ee/en/aviation-and-aviation-safety/flying-drones-estonia/faq)
 - University of Florida, IFAS Extension: "Drone Injuries and Safety Recommendations", publication AE560, 2021, [ask.ifas.ufl.edu](https://ask.ifas.ufl.edu/publication/AE560)
+- J. Yiu: "A Beginner's Guide on Interrupt Latency - and Interrupt Latency of the Arm Cortex-M processors", Arm Community blog, [developer.arm.com](https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/beginner-guide-on-interrupt-latency-and-interrupt-latency-of-the-arm-cortex-m-processors)
 
 The [parts list](../hardware/sourcing-germany.md) also links to the shops
 where its prices come from.

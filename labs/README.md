@@ -15,8 +15,8 @@ project uses a recording from its motion sensor.
 
 ## Before you start
 
-1. Watch [Meet the drone](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L1.mp4)
-   (the parts) and [Safety first](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L2.mp4).
+1. Watch [Hardware architecture](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L1.mp4)
+   (the parts) and [Safety concept and failsafes](https://github.com/0h3xn4/adcs-academy/raw/main/videos/h01-L2.mp4).
 2. Read [what to buy](../hardware/README.md). The parts cost about €375,
    plus shipping.
 3. Install the course with [Python and git](../docs/getting-started.md#c-python-and-git).

@@ -1,1297 +1,1171 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.525
-Take a bar of chocolate, and break it in half.
+00:00:00.000 --> 00:00:03.555
+This video describes the hardware architecture of the drone project.
 
-00:00:03.200 --> 00:00:06.200
-What you have in your hand now weighs about fifty grams.
+00:00:04.150 --> 00:00:07.510
+It's the first of nine videos on the hardware track of the course.
 
-00:00:06.850 --> 00:00:12.330
-That's how much our drone weighs, with its battery, its four motors, its computer,
+00:00:08.125 --> 00:00:10.725
+The goal of the track is to bring your own guidance,
 
-00:00:12.770 --> 00:00:13.850
-and all its sensors.
+00:00:10.845 --> 00:00:14.245
+navigation and control software onto a real vehicle,
 
-00:00:14.500 --> 00:00:17.435
-And this small thing will do what a lander does.
+00:00:14.245 --> 00:00:20.625
+a quadrotor with a mass of about fifty grams, and to test it step by step up to an
 
-00:00:18.135 --> 00:00:20.075
-It'll feel how it turns.
+00:00:20.565 --> 00:00:22.485
+autonomous hover and landing.
 
-00:00:20.795 --> 00:00:22.975
-It'll work out where up is.
+00:00:23.138 --> 00:00:26.118
+The flight software is yours from end to end.
 
-00:00:23.640 --> 00:00:27.960
-It'll decide what to do about it, many hundreds of times per second.
+00:00:26.688 --> 00:00:30.068
+You write the sensor drivers, the state estimator, the controllers,
 
-00:00:28.620 --> 00:00:34.420
-And at the end, it'll take off, stand still in the air, and land, without a pilot.
+00:00:30.228 --> 00:00:31.908
+the mode logic and the logging.
 
-00:00:35.165 --> 00:00:37.145
-Now here's the part that matters.
+00:00:32.548 --> 00:00:35.028
+No autopilot stack runs underneath.
 
-00:00:37.860 --> 00:00:39.560
-Who tells it how to do all of that?
+00:00:35.698 --> 00:00:38.618
+That makes the project small enough to understand completely,
 
-00:00:42.710 --> 00:00:43.030
-You do.
+00:00:39.078 --> 00:00:42.498
+and realistic enough to show the problems that a simulation hides.
 
-00:00:43.680 --> 00:00:47.740
-You don't buy a finished drone, and you don't load somebody else's flight software.
+00:00:43.200 --> 00:00:45.880
+The second video covers the safety concept.
 
-00:00:48.435 --> 00:00:50.915
-You write the code that reads the sensors.
+00:00:46.445 --> 00:00:51.305
+The remaining seven follow the drone labs, from the first sensor data in Module
 
-00:00:51.565 --> 00:00:54.605
-You write the filter, and you write the controllers.
+00:00:51.365 --> 00:00:54.105
+three to the autonomous hover in Module ten.
 
-00:00:55.280 --> 00:00:58.480
-When it flies, it flies because your numbers are right.
+00:00:54.745 --> 00:00:58.785
+This one provides the basis for all of them, which is the set of components,
 
-00:00:59.110 --> 00:01:02.250
-In the course, you learn all the theory on a computer.
+00:00:59.245 --> 00:01:02.105
+their interfaces and the timing of the signal chain.
 
-00:01:02.910 --> 00:01:04.470
-This series is the other half.
+00:01:02.743 --> 00:01:07.783
+We assume that you know feedback loops, basic electronics and embedded software.
 
-00:01:05.150 --> 00:01:06.930
-There are nine videos.
+00:01:08.513 --> 00:01:13.133
+The estimation and control theory comes from the course modules and isn't repeated.
 
-00:01:07.565 --> 00:01:09.325
-In this one, we look at the parts.
+00:01:13.753 --> 00:01:19.053
+The subject here is what the hardware does to that theory, through delay, noise,
 
-00:01:10.045 --> 00:01:12.865
-In the next one, we talk about safety.
+00:01:19.293 --> 00:01:21.093
+limited precision and limited power.
 
-00:01:13.570 --> 00:01:16.810
-And then there's one video for each of the seven drone labs.
+00:01:23.233 --> 00:01:25.043
+The video has nine sections.
 
-00:01:18.800 --> 00:01:21.580
-You can watch this one early, before you've bought anything.
+00:01:25.663 --> 00:01:30.103
+We justify the choice of the vehicle, and follow the signal chain and its timing.
 
-00:01:22.080 --> 00:01:24.060
-In fact, that's the best moment for it.
+00:01:30.823 --> 00:01:34.223
+Then we go through the flight controller, the speed controllers,
 
-00:01:24.545 --> 00:01:27.685
-Some of the mistakes that you can make with this drone are made in the shop.
+00:01:34.383 --> 00:01:36.163
+and the propulsion with the battery.
 
-00:01:28.267 --> 00:01:30.267
-You don't need any electronics for today.
+00:01:36.923 --> 00:01:40.263
+The additional sensors and the radio link complete the vehicle.
 
-00:01:30.982 --> 00:01:35.382
-If you know what a battery is, and that a motor turns, that's enough.
+00:01:41.043 --> 00:01:44.463
+The last two sections cover the procurement and the test sequence.
 
-00:01:35.942 --> 00:01:38.862
-Every other word gets explained when we meet it.
+00:01:46.583 --> 00:01:50.703
+After this video, you can draw the signal chain from the sensors to the propellers,
 
-00:01:40.885 --> 00:01:46.005
-By the end, you'll know every part of the drone, and what would go wrong without it.
+00:01:51.083 --> 00:01:56.163
+state the rate and the latency of each link, name the limits of each component,
 
-00:01:46.705 --> 00:01:48.925
-You'll know which part talks to which.
+00:01:56.463 --> 00:01:59.123
+and check an order for variants that don't work together.
 
-00:01:49.585 --> 00:01:54.525
-And you'll know what to check before you order, so that you don't buy the wrong box.
+00:02:01.233 --> 00:02:05.603
+The course is about spacecraft, and the test vehicle is a quadrotor,
 
-00:01:56.522 --> 00:01:58.182
-Let's start with a fair question.
+00:02:06.273 --> 00:02:10.133
+because it's the cheapest vehicle with six degrees of freedom that has the control
 
-00:01:58.787 --> 00:02:04.287
-If you want to learn how spacecraft are controlled, why do you build a drone at all?
+00:02:10.113 --> 00:02:11.373
+architecture of a lander.
 
-00:02:07.400 --> 00:02:10.380
-Think of a lander, on its way down to the Moon.
+00:02:11.993 --> 00:02:15.673
+An inertial measurement unit feeds an attitude estimator.
 
-00:02:11.015 --> 00:02:13.275
-It has a sensor that feels its motion.
+00:02:16.233 --> 00:02:20.573
+The estimator feeds a cascade of an attitude loop and a rate loop.
 
-00:02:13.855 --> 00:02:16.455
-It has a filter that works out its attitude.
+00:02:21.173 --> 00:02:24.473
+An allocator distributes force and torque to the actuators,
 
-00:02:16.895 --> 00:02:19.235
-It has controllers, one inside the other.
+00:02:24.853 --> 00:02:27.433
+and a guidance law commands altitude and descent.
 
-00:02:19.950 --> 00:02:23.490
-And it has a law that brings it down to the ground.
+00:02:28.192 --> 00:02:30.772
+A quadrotor is also unstable without control.
 
-00:02:24.250 --> 00:02:26.470
-A drone has exactly the same chain.
+00:02:31.447 --> 00:02:36.547
+A sign error, a wrong time stamp or an unmodelled delay doesn't appear as a small
 
-00:02:27.130 --> 00:02:28.290
-It's only much cheaper.
+00:02:36.507 --> 00:02:37.747
+residual in a plot.
 
-00:02:28.934 --> 00:02:32.854
-And a drone has one more thing that makes it a good teacher.
+00:02:38.377 --> 00:02:41.257
+It leads to a loss of control within a fraction of a second.
 
-00:02:33.474 --> 00:02:34.434
-It's unstable.
+00:02:41.957 --> 00:02:45.977
+For verification this is an advantage, because errors in the software
 
-00:02:34.994 --> 00:02:37.814
-If you do nothing, it doesn't stay in the air.
+00:02:46.337 --> 00:02:47.397
+can't remain hidden.
 
-00:02:38.504 --> 00:02:39.544
-It falls over.
+00:02:48.033 --> 00:02:50.273
+There's also a flight precedent.
 
-00:02:40.174 --> 00:02:43.054
-So a mistake in your code cannot hide.
+00:02:50.953 --> 00:02:55.773
+Ingenuity, the Mars helicopter, combined an inertial measurement unit with a laser
 
-00:02:43.749 --> 00:02:44.689
-You see it at once.
+00:02:55.753 --> 00:03:00.193
+altimeter and a downward camera, and flew without a pilot in the loop.
 
-00:02:45.440 --> 00:02:48.100
-This isn't only a school exercise, by the way.
+00:03:00.673 --> 00:03:04.933
+We use the same combination of sensors, and the published papers on its guidance and
 
-00:02:48.660 --> 00:02:52.720
-The helicopter that flew on Mars was a small machine with rotors,
+00:03:04.893 --> 00:03:07.773
+control serve as references in this series.
 
-00:02:52.720 --> 00:02:57.720
-a small laser that measured its height, and a computer that did everything alone.
+00:03:08.433 --> 00:03:11.853
+The specific class is a ducted seventy five millimetre frame,
 
-00:02:58.405 --> 00:03:00.565
-You'll meet it again and again in this series,
+00:03:12.153 --> 00:03:13.413
+usually sold as a whoop.
 
-00:03:01.045 --> 00:03:04.265
-because its engineers had to solve the same problems as you.
+00:03:13.873 --> 00:03:16.973
+The motors are about eighty millimetres apart on the diagonal.
 
-00:03:05.000 --> 00:03:07.155
-There are large drones and small ones.
+00:03:17.468 --> 00:03:20.848
+An earlier version of this project used a five inch quadrotor.
 
-00:03:07.655 --> 00:03:11.835
-The first plan for this course was a drone with propellers of five inches.
+00:03:21.353 --> 00:03:23.333
+The price was more than a thousand euros,
 
-00:03:12.300 --> 00:03:14.560
-That's the size that people use for racing.
+00:03:23.513 --> 00:03:25.973
+and its open propellers can cause serious injuries.
 
-00:03:15.060 --> 00:03:17.660
-The kit would have cost more than a thousand euros.
+00:03:26.608 --> 00:03:30.268
+The control problem is the same, and the risk is much lower.
 
-00:03:18.340 --> 00:03:20.360
-And its propellers can hurt you badly.
+00:03:30.933 --> 00:03:33.748
+The small size has three consequences for the design.
 
-00:03:21.100 --> 00:03:22.875
-So we take a much smaller kind.
+00:03:34.353 --> 00:03:38.113
+The payload is limited to a few grams, and the endurance is three to
 
-00:03:23.415 --> 00:03:24.535
-People call it a whoop.
+00:03:38.113 --> 00:03:39.353
+four minutes per battery.
 
-00:03:25.075 --> 00:03:29.375
-It's a tiny drone, and each propeller sits inside a ring of plastic.
+00:03:39.893 --> 00:03:44.433
+The third one concerns the magnetometer, which sits within centimetres of conductors
 
-00:03:29.935 --> 00:03:34.115
-From motor to motor, across the middle, it's about eight centimetres.
+00:03:44.393 --> 00:03:45.873
+that carry several amperes.
 
-00:03:34.760 --> 00:03:36.140
-It fits on your hand.
+00:03:46.393 --> 00:03:49.873
+It drives a large part of the calibration work in Module six.
 
-00:03:36.805 --> 00:03:37.965
-The ring has a job.
+00:03:50.998 --> 00:03:55.718
+The vehicle has the control architecture of a lander, it is unstable in open loop,
 
-00:03:38.460 --> 00:03:43.060
-When the drone hits a wall, the ring touches the wall, and not the propeller.
+00:03:55.958 --> 00:03:58.218
+and its small mass keeps the risk manageable.
 
-00:03:43.900 --> 00:03:46.700
-When it hits a chair, or a leg, it's the same.
+00:03:58.978 --> 00:04:02.818
+The price is payload, endurance and magnetic cleanliness.
 
-00:03:47.355 --> 00:03:51.475
-So you can fly it in a room, and a crash is usually just a noise.
+00:04:04.933 --> 00:04:07.853
+We start with the architecture as a block diagram.
 
-00:03:52.284 --> 00:03:53.504
-That sounds perfect.
+00:04:08.453 --> 00:04:09.933
+The sensors are on the left.
 
-00:03:54.149 --> 00:03:55.669
-So what's the price?
+00:04:10.493 --> 00:04:14.453
+One microcontroller in the middle runs the estimator and the controllers.
 
-00:03:56.799 --> 00:03:58.179
-There's always a price.
+00:04:15.128 --> 00:04:18.308
+On the right, the electronic speed controllers drive four motors,
 
-00:04:01.340 --> 00:04:02.040
-There are three.
+00:04:18.728 --> 00:04:20.628
+and the vehicle dynamics close the loop.
 
-00:04:02.660 --> 00:04:04.280
-First, it cannot carry much.
+00:04:21.167 --> 00:04:23.542
+The inertial measurement unit sets the pace.
 
-00:04:04.890 --> 00:04:07.110
-A few grams of sensors, and that's it.
+00:04:24.122 --> 00:04:27.102
+We run it at an output data rate of one kilohertz,
 
-00:04:07.690 --> 00:04:11.310
-Second, one battery lasts only for three or four minutes.
+00:04:27.462 --> 00:04:30.802
+and its data ready interrupt triggers the processing.
 
-00:04:11.830 --> 00:04:14.590
-And third, everything sits very close together.
+00:04:31.302 --> 00:04:35.802
+That leaves a budget of one millisecond for everything that has to happen
 
-00:04:15.230 --> 00:04:18.810
-That's bad for one sensor in particular, and we'll come to that.
+00:04:35.842 --> 00:04:36.722
+in each cycle.
 
-00:04:20.037 --> 00:04:23.037
-A small drone has the same chain as a lander.
+00:04:37.387 --> 00:04:40.607
+The processor runs at up to one hundred and sixty eight megahertz,
 
-00:04:23.802 --> 00:04:26.322
-Sense, estimate, decide, and push.
+00:04:41.067 --> 00:04:45.687
+so one cycle of the control loop corresponds to at most one hundred and sixty eight
 
-00:04:27.017 --> 00:04:30.797
-It's cheap, it's unstable, and it shows you every mistake.
+00:04:45.707 --> 00:04:46.947
+thousand clock cycles.
 
-00:04:32.800 --> 00:04:35.870
-Before we look at single parts, let's look at the whole.
+00:04:47.622 --> 00:04:51.862
+Reading the sensor, propagating the filter, running two control loops,
 
-00:04:36.370 --> 00:04:40.950
-Imagine that you walk across a dark room, with a full cup of tea in your hand.
+00:04:51.922 --> 00:04:55.422
+mixing and logging have to fit into this budget, with margin.
 
-00:04:41.710 --> 00:04:42.910
-What happens in your body?
+00:04:56.000 --> 00:05:00.180
+The delay between measurement and actuation is more important than the average load.
 
-00:04:43.567 --> 00:04:46.332
-Your ears feel that you're tipping to the left.
+00:05:01.020 --> 00:05:04.920
+A pure time delay reduces the phase in proportion to the frequency.
 
-00:04:47.072 --> 00:04:49.512
-A nerve carries this to your brain.
+00:05:05.605 --> 00:05:09.165
+It therefore costs phase margin, and it limits the bandwidth that the rate
 
-00:04:50.077 --> 00:04:52.137
-Your brain decides, a bit to the right.
+00:05:09.245 --> 00:05:10.025
+loop can reach.
 
-00:04:52.557 --> 00:04:54.457
-Another nerve carries this to your legs.
+00:05:10.710 --> 00:05:15.310
+As a numerical example, take a rate loop with a crossover at one hundred radians per
 
-00:04:55.097 --> 00:04:56.197
-The muscles pull.
+00:05:15.290 --> 00:05:18.110
+second, and a total delay of five milliseconds.
 
-00:04:56.887 --> 00:05:00.367
-And then your ears feel what has changed, and it all starts again.
+00:05:18.725 --> 00:05:21.665
+The product is zero point five radians.
 
-00:05:00.967 --> 00:05:02.742
-The drone is built in the same way.
+00:05:22.345 --> 00:05:25.685
+That corresponds to almost twenty nine degrees of phase margin,
 
-00:05:03.482 --> 00:05:07.002
-There are senses, there's a brain, there are nerves, and there are muscles.
+00:05:26.325 --> 00:05:28.665
+before the motor dynamics are even considered.
 
-00:05:07.667 --> 00:05:10.667
-And there's blood, that brings energy to all of them.
+00:05:29.287 --> 00:05:32.007
+Some of the contributions are fixed by the hardware.
 
-00:05:11.147 --> 00:05:11.967
-That's the battery.
+00:05:32.607 --> 00:05:36.807
+The motor and the propeller have a time constant that is a property of the parts.
 
-00:05:12.620 --> 00:05:15.260
-So let's follow one single moment.
+00:05:37.347 --> 00:05:40.127
+The sampling, the on chip filter of the sensor,
 
-00:05:16.040 --> 00:05:18.820
-A breath of air pushes the drone to the left.
+00:05:40.527 --> 00:05:44.907
+the computation time and the transmission of the motor command are design decisions.
 
-00:05:19.385 --> 00:05:21.225
-The motion sensor feels the turn.
+00:05:45.842 --> 00:05:48.602
+In Module seven, you measure the sum of all of them,
 
-00:05:21.830 --> 00:05:23.550
-The chip reads the number.
+00:05:49.042 --> 00:05:51.462
+and compare it with the value in your simulation.
 
-00:05:24.230 --> 00:05:28.150
-Your code calculates four new commands, one for each motor.
+00:05:52.188 --> 00:05:56.468
+The same two criteria apply to every component that follows.
 
-00:05:29.050 --> 00:05:30.490
-The commands go through a wire.
+00:05:56.988 --> 00:05:59.548
+We ask what information it adds to the loop,
 
-00:05:31.055 --> 00:05:32.555
-The motors change their speed.
+00:05:59.828 --> 00:06:02.828
+and how much delay and uncertainty it adds with it.
 
-00:05:33.295 --> 00:05:34.775
-And the drone comes back.
+00:06:04.900 --> 00:06:08.620
+The central component is an all in one flight controller with a mass of
 
-00:05:35.434 --> 00:05:37.334
-All of that has to happen fast.
+00:06:08.520 --> 00:06:09.660
+about five grams.
 
-00:05:37.794 --> 00:05:42.214
-Our motion sensor gives a new number one thousand times per second.
+00:06:10.345 --> 00:06:14.925
+It combines five functions on one board, which are the microcontroller,
 
-00:05:42.639 --> 00:05:45.159
-So there's only one millisecond between two of them.
+00:06:15.465 --> 00:06:21.025
+the inertial measurement unit, a flash memory for logs, the radio receiver,
 
-00:05:45.779 --> 00:05:49.639
-While you blink once, more than a hundred of these loops have already gone by.
+00:06:21.525 --> 00:06:23.945
+and a speed controller for four motors.
 
-00:05:50.547 --> 00:05:51.687
-Now a small test.
+00:06:24.633 --> 00:06:28.628
+The microcontroller is an S T M thirty two F four oh five,
 
-00:05:52.182 --> 00:05:54.922
-Suppose that you cut just one piece out of this line.
+00:06:28.968 --> 00:06:30.908
+with an Arm Cortex M four core.
 
-00:05:55.562 --> 00:05:57.762
-Let's say, one wire to one motor.
+00:06:31.653 --> 00:06:36.753
+It has up to one megabyte of flash and one hundred and ninety two kilobytes
 
-00:05:58.677 --> 00:05:59.657
-What would the drone do?
+00:06:36.713 --> 00:06:37.513
+of main memory.
 
-00:06:02.834 --> 00:06:06.154
-It would tip over to that corner, and it would fall.
+00:06:38.118 --> 00:06:41.258
+That's generous for an attitude filter with six states,
 
-00:06:06.704 --> 00:06:08.804
-Three good motors don't help.
+00:06:41.618 --> 00:06:46.038
+and far too little for a Linux system or a large flight software framework.
 
-00:06:09.504 --> 00:06:12.244
-A line is only as good as its weakest piece.
+00:06:46.633 --> 00:06:49.373
+Its floating point unit works in single precision.
 
-00:06:13.044 --> 00:06:16.704
-That's why we look at every part now, and not only at the clever ones.
+00:06:49.993 --> 00:06:54.173
+Double precision is possible, but the compiler has to emulate it in software,
 
-00:06:17.562 --> 00:06:20.862
-Senses, brain, nerves, muscles, and blood.
+00:06:54.373 --> 00:06:56.453
+which costs many times more cycles.
 
-00:06:21.417 --> 00:06:25.377
-When you hold a part in your hand, ask which of these it is.
+00:06:57.158 --> 00:07:00.338
+So the numeric type of your filter is a real design decision,
 
-00:06:25.952 --> 00:06:27.532
-Then you know what it's for.
+00:07:00.558 --> 00:07:04.378
+and Module six checks its effect against a double precision reference.
 
-00:06:29.533 --> 00:06:33.728
-The most important part is a square board, not much bigger than a stamp.
+00:07:05.005 --> 00:07:12.105
+The inertial measurement unit is the I C M four two six eight eight P, from T D K.
 
-00:06:34.168 --> 00:06:35.828
-It weighs about five grams.
+00:07:12.825 --> 00:07:17.765
+It combines a three axis gyroscope and a three axis accelerometer in one package.
 
-00:06:36.348 --> 00:06:37.848
-It's called the flight controller.
+00:07:18.295 --> 00:07:22.495
+The gyroscope range can be set from about fifteen up to two thousand degrees per
 
-00:06:38.393 --> 00:06:41.733
-And on this small board, five different things live together.
+00:07:22.475 --> 00:07:26.195
+second, and the accelerometer range from two up to sixteen g.
 
-00:06:42.367 --> 00:06:43.977
-The first one is the brain.
+00:07:26.933 --> 00:07:29.643
+Two numbers in its data sheet matter for the estimator.
 
-00:06:44.397 --> 00:06:46.697
-It's a small computer on one single chip.
+00:07:30.118 --> 00:07:34.718
+The rate noise density is two point eight millidegrees per second per root hertz.
 
-00:06:47.147 --> 00:06:51.647
-The chip has a long name, S T M thirty two F four oh five.
+00:07:35.423 --> 00:07:39.903
+And the zero rate output changes by up to five millidegrees per second for each
 
-00:06:52.297 --> 00:06:54.377
-Here, your code lives.
+00:07:39.883 --> 00:07:40.843
+degree of temperature.
 
-00:06:55.167 --> 00:06:59.447
-It runs at up to one hundred and sixty eight million steps per second.
+00:07:41.467 --> 00:07:43.847
+The second number has a direct consequence.
 
-00:07:00.067 --> 00:07:02.417
-Compared to your phone, that's very little.
+00:07:44.552 --> 00:07:47.592
+If the board warms up by ten degrees after power on,
 
-00:07:03.072 --> 00:07:05.612
-But it has something that your phone doesn't have.
+00:07:48.032 --> 00:07:51.832
+the bias can move by zero point zero five degrees per second.
 
-00:07:06.272 --> 00:07:07.392
-It does nothing else.
+00:07:52.487 --> 00:07:56.947
+Integrated without correction, that's three degrees of attitude error per minute.
 
-00:07:07.987 --> 00:07:10.667
-No messages, no updates, no other programs.
+00:07:57.472 --> 00:07:59.892
+The bias therefore has to be a state of the filter,
 
-00:07:11.367 --> 00:07:13.407
-When it's time for the next step, it's there.
+00:08:00.112 --> 00:08:02.352
+and not a constant that is measured once.
 
-00:07:14.162 --> 00:07:18.082
-And it has a special unit that calculates with decimal numbers directly
+00:08:03.033 --> 00:08:08.478
+The flash memory has eight megabytes, and in flight, it's your only complete record.
 
-00:07:18.082 --> 00:07:18.742
-in the hardware.
+00:08:09.063 --> 00:08:11.363
+The radio link is too slow for full rate data.
 
-00:07:19.377 --> 00:07:22.057
-For a filter, that's worth a lot.
+00:08:12.103 --> 00:08:15.143
+A sample with a time stamp, six raw values,
 
-00:07:22.672 --> 00:07:24.672
-The second one is the motion sensor.
+00:08:15.143 --> 00:08:18.823
+a counter and a checksum takes about twenty bytes.
 
-00:07:25.337 --> 00:07:30.237
-It's a black square, smaller than a lentil, and it's called the I M U.
+00:08:19.363 --> 00:08:23.183
+At one kilohertz, the memory is full after less than seven minutes.
 
-00:07:30.987 --> 00:07:33.967
-That stands for inertial measurement unit.
+00:08:23.763 --> 00:08:27.263
+That's longer than a flight, but you have to plan what you log.
 
-00:07:34.412 --> 00:07:35.992
-There are two instruments in it.
+00:08:27.833 --> 00:08:30.473
+One limitation affects the development process.
 
-00:07:36.597 --> 00:07:39.457
-Three gyros feel how fast the drone turns.
+00:08:31.118 --> 00:08:34.978
+The small boards of this class have no documented debug pads.
 
-00:07:40.117 --> 00:07:45.117
-And three accelerometers feel the push of everything that holds the drone up.
+00:08:35.608 --> 00:08:40.668
+The firmware is loaded over U S B, and most of the diagnosis relies on logs,
 
-00:07:45.667 --> 00:07:48.647
-The third one is a memory of eight megabytes.
+00:08:40.808 --> 00:08:42.748
+counters and a status L E D.
 
-00:07:49.347 --> 00:07:51.087
-It's the diary of the drone.
+00:08:43.508 --> 00:08:47.408
+To step through code with a debugger, develop the drivers on a
 
-00:07:51.667 --> 00:07:55.087
-In flight, there's no cable, and you cannot look inside.
+00:08:47.408 --> 00:08:49.468
+separate evaluation board first.
 
-00:07:55.747 --> 00:07:58.867
-So the drone writes everything down, and you read it afterwards.
+00:08:50.517 --> 00:08:53.772
+The flight controller combines a single precision microcontroller,
 
-00:07:59.547 --> 00:08:03.107
-You'll do more learning from this diary than from watching the drone.
+00:08:53.772 --> 00:08:58.612
+a consumer grade inertial sensor, eight megabytes of flash memory,
 
-00:08:03.700 --> 00:08:06.080
-The fourth one is the radio receiver.
+00:08:58.872 --> 00:09:00.832
+the receiver and the motor drivers.
 
-00:08:06.785 --> 00:08:09.485
-It listens to the remote control in your hand.
+00:09:01.692 --> 00:09:06.272
+Its limits are numeric precision, bias drift with temperature,
 
-00:08:10.160 --> 00:08:13.140
-It's already on the board, so you don't have to buy one,
+00:09:06.812 --> 00:09:08.172
+and restricted debugging.
 
-00:08:13.640 --> 00:08:15.280
-and you don't have to solder one.
+00:09:10.267 --> 00:09:15.202
+The motors are brushless, so an electronic circuit has to commutate them.
 
-00:08:15.867 --> 00:08:18.447
-And the fifth one is the part that feeds the motors.
+00:09:15.782 --> 00:09:19.782
+This is the function of the electronic speed controller, the E S C.
 
-00:08:19.152 --> 00:08:22.372
-It's called the E S C, the electronic speed controller.
+00:09:20.557 --> 00:09:23.117
+It takes a throttle command from the flight controller,
 
-00:08:23.032 --> 00:08:26.292
-The brain only whispers, motor two, a bit more.
+00:09:23.597 --> 00:09:26.957
+and it switches the three motor phases at the right rotor angle.
 
-00:08:27.087 --> 00:08:29.847
-The E S C turns this whisper into real power.
+00:09:27.633 --> 00:09:31.113
+The speed controller is the one place where you don't write the firmware.
 
-00:08:30.683 --> 00:08:32.578
-Do you have to program this one, too?
+00:09:31.783 --> 00:09:34.563
+It keeps the software that it was delivered with.
 
-00:08:35.892 --> 00:08:36.072
-No.
+00:09:35.263 --> 00:09:39.443
+Motor commutation is a field of its own, and it isn't part of guidance,
 
-00:08:36.862 --> 00:08:38.142
-And that's a decision.
+00:09:39.563 --> 00:09:40.943
+navigation and control.
 
-00:08:38.737 --> 00:08:43.197
-To turn such a motor, somebody has to switch its coils on and off at
+00:09:41.578 --> 00:09:44.938
+The boundary of your system is the digital command.
 
-00:08:43.117 --> 00:08:44.557
-exactly the right moments.
+00:09:45.533 --> 00:09:48.543
+The protocol at this interface is called D shot.
 
-00:08:45.222 --> 00:08:49.362
-That's a science of its own, but it isn't guidance, navigation, or control.
+00:09:49.088 --> 00:09:50.468
+A frame has sixteen bits.
 
-00:08:49.972 --> 00:08:53.132
-So the E S C keeps the software that it came with.
+00:09:51.128 --> 00:09:54.728
+Eleven bits carry the throttle value, one bit requests telemetry,
 
-00:08:53.762 --> 00:08:54.782
-You never touch it.
+00:09:54.868 --> 00:09:56.268
+and four bits are a checksum.
 
-00:08:55.400 --> 00:08:59.205
-The brain talks to it in a small digital language, called D shot.
+00:09:56.888 --> 00:10:00.668
+If the checksum is wrong, the speed controller can discard the frame instead of
 
-00:08:59.840 --> 00:09:01.400
-Each message has sixteen bits.
+00:10:00.648 --> 00:10:01.348
+acting on it.
 
-00:09:02.020 --> 00:09:03.520
-Eleven of them say how strong.
+00:10:01.933 --> 00:10:04.168
+The number in the name is the bit rate.
 
-00:09:04.240 --> 00:09:05.420
-One is a small question.
+00:10:04.663 --> 00:10:09.803
+At six hundred kilobits per second, one bit takes one point six seven microseconds,
 
-00:09:06.165 --> 00:09:12.325
-And the last four are a checksum, so the E S C can notice when a message was damaged
+00:10:10.203 --> 00:10:12.983
+and a complete frame about twenty seven microseconds.
 
-00:09:12.465 --> 00:09:12.965
-on its way.
+00:10:13.643 --> 00:10:16.203
+Compared with a control period of one millisecond,
 
-00:09:13.850 --> 00:09:16.550
-A damaged message is better thrown away than believed.
+00:10:16.323 --> 00:10:18.243
+the transmission delay is negligible.
 
-00:09:17.133 --> 00:09:20.518
-There's one detail in this language that you should know from the beginning.
+00:10:18.882 --> 00:10:23.182
+An older interface encodes the throttle as the width of an analogue pulse.
 
-00:09:21.303 --> 00:09:23.823
-A zero doesn't mean, turn very slowly.
+00:10:23.847 --> 00:10:28.207
+That needs a calibration for each speed controller, and it has no error detection.
 
-00:09:24.503 --> 00:09:25.723
-It means, off.
+00:10:28.942 --> 00:10:32.862
+A digital protocol removes both problems, and it makes the command reproducible from
 
-00:09:26.483 --> 00:09:27.743
-The motor is disarmed.
+00:10:32.802 --> 00:10:34.142
+one motor to the next.
 
-00:09:28.318 --> 00:09:31.138
-That's the message that you'll send for the first many weeks.
+00:10:34.733 --> 00:10:36.778
+One detail is relevant for safety.
 
-00:09:32.242 --> 00:09:37.922
-One board carries the brain, the motion sensor, the diary, the receiver,
+00:10:37.218 --> 00:10:41.078
+The value zero doesn't mean minimum speed, it means disarmed.
 
-00:09:38.262 --> 00:09:39.802
-and the power for the motors.
+00:10:41.513 --> 00:10:45.293
+The values from one to forty seven are reserved for commands,
 
-00:09:40.402 --> 00:09:42.322
-Your code runs on the brain.
+00:10:45.633 --> 00:10:48.073
+and the throttle range starts at forty eight.
 
-00:09:42.957 --> 00:09:46.077
-The software in the E S C stays as it is.
+00:10:48.753 --> 00:10:53.453
+An off by one error at the low end is therefore not a small thrust error,
 
-00:09:48.112 --> 00:09:48.932
-Now the muscles.
+00:10:53.953 --> 00:10:55.033
+but a different message.
 
-00:09:49.597 --> 00:09:53.517
-There are four motors, and each one has a number, one one oh two.
+00:10:55.667 --> 00:10:59.322
+The throttle command controls neither thrust nor torque nor speed directly.
 
-00:09:54.252 --> 00:09:57.172
-The first half says how wide its core is.
+00:10:59.842 --> 00:11:03.902
+To first order, it sets a share of the battery voltage across the motor.
 
-00:09:57.847 --> 00:09:58.887
-Eleven millimetres.
+00:11:04.562 --> 00:11:07.122
+The resulting speed depends on the load and on the battery,
 
-00:09:59.572 --> 00:10:01.912
-The second half says how high it is.
+00:11:07.542 --> 00:11:09.262
+and the thrust depends on the speed.
 
-00:10:02.527 --> 00:10:03.387
-Two millimetres.
+00:11:09.762 --> 00:11:13.302
+As the battery discharges, the same command produces less thrust.
 
-00:10:04.067 --> 00:10:07.087
-So this motor is about as big as a small coin.
+00:11:13.867 --> 00:11:18.067
+The relation is therefore measured, and the lab asks you to record the battery
 
-00:10:07.760 --> 00:10:11.840
-Then there's a second number, and it's a dangerous one, because it looks harmless.
+00:11:18.087 --> 00:11:19.387
+voltage with every run.
 
-00:10:12.385 --> 00:10:13.325
-It's called K V.
+00:11:20.483 --> 00:11:24.348
+The interface between your software and the propulsion is a sixteen bit frame
 
-00:10:13.875 --> 00:10:16.795
-It tells you how fast the motor turns for each volt,
+00:11:24.328 --> 00:11:25.108
+with a checksum.
 
-00:10:17.095 --> 00:10:18.715
-when there's no propeller on it.
+00:11:25.638 --> 00:11:27.078
+Zero means disarmed.
 
-00:10:19.272 --> 00:10:20.772
-Let's calculate that once.
+00:11:27.493 --> 00:11:30.973
+The command is not a thrust, so the mapping from command to thrust needs
 
-00:10:21.527 --> 00:10:24.767
-Say that a motor has a K V of fourteen thousand.
+00:11:30.913 --> 00:11:31.873
+its own measurement.
 
-00:10:25.377 --> 00:10:28.097
-Our battery gives a bit less than four volts.
+00:11:33.933 --> 00:11:36.128
+The motor designation encodes the stator.
 
-00:10:28.747 --> 00:10:30.587
-Let's take three point eight.
+00:11:36.888 --> 00:11:40.768
+One one oh two means a stator diameter of eleven millimetres and a height
 
-00:10:31.212 --> 00:10:35.812
-Fourteen thousand, times three point eight, is a bit more than fifty three thousand
+00:11:40.688 --> 00:11:41.588
+of two millimetres.
 
-00:10:35.752 --> 00:10:36.572
-turns per minute.
+00:11:42.153 --> 00:11:45.573
+The second important parameter is the velocity constant, K V,
 
-00:10:37.097 --> 00:10:39.837
-That's almost nine hundred turns in every second.
+00:11:46.013 --> 00:11:49.653
+which gives the speed without load in revolutions per minute for each volt.
 
-00:10:40.603 --> 00:10:42.183
-So here's a trap.
+00:11:50.300 --> 00:11:54.870
+Consider a variant with a K V of fourteen thousand on a single lithium cell at three
 
-00:10:42.723 --> 00:10:46.643
-In the shop, you find the same motor with fourteen thousand,
+00:11:54.910 --> 00:11:55.970
+point eight volts.
 
-00:10:47.103 --> 00:10:49.363
-and with more than twenty thousand.
+00:11:56.625 --> 00:12:01.145
+The speed without load is fifty three thousand two hundred revolutions per minute,
 
-00:10:49.943 --> 00:10:52.583
-They look the same, and they cost the same.
+00:12:01.465 --> 00:12:04.145
+or almost nine hundred revolutions per second.
 
-00:10:53.283 --> 00:10:54.023
-Does it matter?
+00:12:04.685 --> 00:12:07.805
+With a propeller, the motor stays well below that.
 
-00:10:57.200 --> 00:10:57.660
-It does.
+00:12:08.400 --> 00:12:11.920
+The same mechanical motor is sold with very different values of K V.
 
-00:10:58.360 --> 00:11:01.880
-The slower one was listed for a drone with two battery cells,
+00:12:12.655 --> 00:12:17.575
+The variant with fourteen thousand is listed for a vehicle with two cells in series.
 
-00:11:02.220 --> 00:11:03.520
-so with double the voltage.
+00:12:18.210 --> 00:12:22.390
+The manufacturer's own vehicle with one cell uses about twenty one thousand.
 
-00:11:04.180 --> 00:11:08.340
-The company that makes our frame builds a finished drone of the same size,
+00:12:22.795 --> 00:12:26.395
+With too low a value, the maximum thrust on one cell drops,
 
-00:11:08.620 --> 00:11:10.820
-with one single cell like ours.
+00:12:26.415 --> 00:12:28.415
+and the control authority drops with it.
 
-00:11:11.660 --> 00:11:15.260
-And there, it uses a motor with about twenty one thousand.
+00:12:29.000 --> 00:12:31.500
+The required thrust follows from the mass.
 
-00:11:16.060 --> 00:11:20.340
-With a K V that's too low, the drone might be too weak to climb.
+00:12:32.240 --> 00:12:36.220
+At fifty grams, the weight is about zero point four nine newtons,
 
-00:11:21.020 --> 00:11:23.020
-So check this number before you pay.
+00:12:36.680 --> 00:12:40.520
+so each motor carries zero point one two newtons in hover.
 
-00:11:23.733 --> 00:11:26.648
-On each motor sits a propeller with three blades.
+00:12:41.315 --> 00:12:44.475
+A controller needs headroom above that for every correction.
 
-00:11:27.143 --> 00:11:29.163
-It's forty five millimetres wide.
+00:12:45.035 --> 00:12:49.855
+Measure the maximum thrust of one motor before you fix the limits in your allocator.
 
-00:11:29.768 --> 00:11:33.008
-You buy more than one set, because you'll break some.
+00:12:50.500 --> 00:12:54.885
+The propellers have three blades and a diameter of forty five millimetres.
 
-00:11:33.618 --> 00:11:35.778
-That's not a sign that you're doing something wrong.
+00:12:55.525 --> 00:12:58.125
+Two rotate clockwise and two counter clockwise,
 
-00:11:36.293 --> 00:11:37.613
-It's part of the plan.
+00:12:58.585 --> 00:13:02.105
+so their reaction torques cancel in hover, and the difference controls yaw.
 
-00:11:38.310 --> 00:11:40.230
-And the propellers aren't all the same.
+00:13:02.725 --> 00:13:04.885
+The two directions need different propellers.
 
-00:11:40.870 --> 00:11:43.750
-Two of them turn to the left, and two turn to the right.
+00:13:05.695 --> 00:13:09.955
+A swapped propeller pushes air upwards, and a test without propellers
 
-00:11:44.330 --> 00:11:47.190
-So there are two different shapes, one for each direction.
+00:13:09.975 --> 00:13:11.115
+does not detect this.
 
-00:11:47.830 --> 00:11:51.530
-If you put one on the wrong motor, it blows the air up instead of down.
+00:13:11.800 --> 00:13:15.585
+The battery is one lithium polymer cell with a capacity of five hundred
 
-00:11:52.170 --> 00:11:56.390
-We'll come back to that, because no test without propellers can find this mistake.
+00:13:15.525 --> 00:13:16.825
+and eighty milliampere hours.
 
-00:11:57.000 --> 00:11:58.420
-And now the blood.
+00:13:17.500 --> 00:13:19.500
+If a flight empties it in four minutes,
 
-00:11:59.005 --> 00:12:03.585
-The battery is one lithium cell, with five hundred and eighty milliampere hours.
+00:13:19.520 --> 00:13:21.900
+the average current is eight point seven amperes.
 
-00:12:04.270 --> 00:12:08.670
-You buy four of them, so that one can fly while the others rest.
+00:13:22.570 --> 00:13:26.310
+In relation to the capacity, that's a discharge rate of fifteen.
 
-00:12:09.287 --> 00:12:11.007
-Let's see what this number means.
+00:13:26.977 --> 00:13:29.637
+At this rate, the internal resistance matters.
 
-00:12:11.687 --> 00:12:14.567
-If the drone empties the battery in four minutes,
+00:13:30.292 --> 00:13:32.992
+Assume twenty milliohms for the cell and the connector together.
 
-00:12:14.607 --> 00:12:17.507
-then it draws almost nine amperes on average.
+00:13:33.727 --> 00:13:37.607
+Eight point seven amperes then cost about zero point one seven volts,
 
-00:12:18.152 --> 00:12:20.952
-Your phone charger gives two or three.
+00:13:37.847 --> 00:13:39.627
+and short current peaks cost more.
 
-00:12:21.697 --> 00:12:26.217
-So this tiny battery works very hard, and that's why it gets a whole chapter
+00:13:40.447 --> 00:13:43.807
+This sag appears in your data as a loss of thrust,
 
-00:12:26.237 --> 00:12:26.997
-in the next video.
+00:13:44.207 --> 00:13:47.627
+and in the worst case as a reset of the microcontroller.
 
-00:12:27.700 --> 00:12:30.415
-The battery is also the heaviest single part.
+00:13:48.300 --> 00:13:50.860
+The battery is also the heaviest single component.
 
-00:12:31.075 --> 00:12:34.235
-A finished drone of this kind weighs thirty grams without it,
+00:13:51.435 --> 00:13:55.435
+The vehicle weighs about thirty grams without it, and about fifty with it.
 
-00:12:34.235 --> 00:12:35.355
-and about fifty with it.
+00:13:56.065 --> 00:14:00.405
+Moving it by five millimetres moves the centre of mass by two millimetres.
 
-00:12:35.980 --> 00:12:39.300
-So where you put the battery decides where the centre of mass is.
+00:14:01.065 --> 00:14:04.465
+The front and rear motors then run at different speeds in hover,
 
-00:12:39.950 --> 00:12:45.010
-If it slides forward by a few millimetres, the front motors have to work
+00:14:04.905 --> 00:14:08.085
+and the integrator of the controller has to compensate for it.
 
-00:12:44.950 --> 00:12:46.270
-harder all the time.
+00:14:09.170 --> 00:14:13.870
+Match the K V to the number of cells, measure thrust instead of assuming it,
 
-00:12:47.417 --> 00:12:52.097
-A motor has a size and a K V, and the K V has to fit to the battery.
+00:14:14.270 --> 00:14:17.030
+and fix the battery in a reproducible position.
 
-00:12:52.742 --> 00:12:55.502
-Two propellers turn left, two turn right.
+00:14:17.605 --> 00:14:20.525
+Voltage and centre of mass both enter your plant model.
 
-00:12:56.142 --> 00:12:59.682
-And the battery is small, strong, and empty after a few minutes.
+00:14:22.600 --> 00:14:27.515
+With gyroscopes and accelerometers alone, the state isn't fully observable.
 
-00:13:01.666 --> 00:13:05.191
-The motion sensor on the board is quick, but it's a bit like walking
+00:14:28.255 --> 00:14:31.255
+Gravity gives a reference for roll and pitch.
 
-00:13:05.111 --> 00:13:06.011
-with closed eyes.
+00:14:32.035 --> 00:14:36.535
+A rotation about the vertical doesn't change the gravity vector in the body frame,
 
-00:13:06.491 --> 00:13:09.271
-It feels every movement, and it doesn't know where it is.
+00:14:37.055 --> 00:14:39.155
+so the heading remains unobservable.
 
-00:13:10.196 --> 00:13:14.396
-So the drone gets three more senses, and each one answers a different question.
+00:14:40.035 --> 00:14:43.495
+Height and horizontal position have no reference at all.
 
-00:13:15.000 --> 00:13:17.735
-The first question is, where's north?
+00:14:44.100 --> 00:14:47.075
+Three additional sensors close these gaps.
 
-00:13:18.740 --> 00:13:21.320
-Gravity tells the drone where down is.
+00:14:47.755 --> 00:14:50.995
+A magnetometer provides the heading from Module six on.
 
-00:13:21.985 --> 00:13:25.085
-But gravity cannot tell you which way the nose points.
+00:14:51.740 --> 00:14:56.220
+A laser range sensor provides the height, and an optical flow sensor provides the
 
-00:13:25.765 --> 00:13:29.845
-You can turn on the spot as often as you like, and down stays down.
+00:14:56.180 --> 00:14:59.420
+horizontal velocity, both from Module nine on.
 
-00:13:30.505 --> 00:13:33.445
-So we add a magnetometer, an electronic compass.
+00:15:00.038 --> 00:15:03.538
+The magnetometer measures the sum of all fields at its location.
 
-00:13:34.130 --> 00:13:36.470
-It costs less than a cup of coffee.
+00:15:04.123 --> 00:15:08.343
+We want the field of the Earth, which is a few tens of microteslas.
 
-00:13:37.133 --> 00:13:40.288
-And here's the sensor that suffers from the small size.
+00:15:09.063 --> 00:15:12.703
+Currents in the wires and magnetic material in the motors add to it.
 
-00:13:40.918 --> 00:13:44.418
-A magnetometer measures all magnetic fields, added together.
+00:15:13.268 --> 00:15:16.208
+On a satellite, the sensor would sit on a boom.
 
-00:13:44.933 --> 00:13:47.173
-The field of the Earth is the one that we want.
+00:15:16.928 --> 00:15:20.308
+Here, the available distance is a few centimetres.
 
-00:13:47.753 --> 00:13:52.373
-But a wire with a current makes a field, too, and so does a motor.
+00:15:20.967 --> 00:15:23.022
+The disturbance can be estimated.
 
-00:13:53.288 --> 00:13:57.428
-On a satellite, engineers put this sensor at the end of a long arm,
+00:15:23.627 --> 00:15:28.547
+A long straight wire with nine amperes, at a distance of three centimetres,
 
-00:13:57.868 --> 00:13:59.388
-far away from everything.
+00:15:28.827 --> 00:15:32.007
+produces a field of sixty microteslas.
 
-00:13:59.998 --> 00:14:01.338
-We have a few centimetres.
+00:15:32.687 --> 00:15:35.487
+That's as large as the field of the Earth itself.
 
-00:14:02.118 --> 00:14:03.278
-So what can we do?
+00:15:36.107 --> 00:15:40.887
+The supply and the return wire partly cancel if they run close together,
 
-00:14:06.466 --> 00:14:07.526
-As much as we can.
+00:15:41.347 --> 00:15:45.407
+so the routing of the battery cable has a direct effect on the heading.
 
-00:14:08.066 --> 00:14:11.406
-The field of a small magnet gets weaker very quickly with the distance.
+00:15:46.033 --> 00:15:50.613
+The field of a magnetic dipole decreases with the third power of the distance,
 
-00:14:11.946 --> 00:14:14.886
-With the third power, so twice as far means eight times weaker.
+00:15:50.573 --> 00:15:54.213
+so twice the distance reduces it by a factor of eight.
 
-00:14:15.426 --> 00:14:17.026
-So every centimetre counts.
+00:15:54.953 --> 00:15:59.593
+Mount the magnetometer on top of the canopy, as far from the battery cable as the
 
-00:14:17.496 --> 00:14:20.976
-You put the sensor on top, as far away from the battery cable as possible.
+00:15:59.573 --> 00:16:04.193
+frame allows, and calibrate it on the complete vehicle with the battery fitted.
 
-00:14:21.486 --> 00:14:25.026
-And you calibrate it with the battery fitted, so that it knows its neighbours.
+00:16:04.733 --> 00:16:08.468
+The range sensor measures the time of flight of an infrared laser pulse.
 
-00:14:25.666 --> 00:14:27.806
-The second question is, how high am I?
+00:16:09.133 --> 00:16:12.413
+The laser belongs to class one, which is safe for the eyes.
 
-00:14:28.741 --> 00:14:31.361
-For that, there's a tiny laser that looks down.
+00:16:13.063 --> 00:16:17.283
+In our module, the usable range is from eight centimetres to two metres.
 
-00:14:31.996 --> 00:14:36.896
-It sends out light that you cannot see, and it measures how long the light needs to
+00:16:17.953 --> 00:16:24.253
+For one metre of height, the light travels for six point seven nanoseconds.
 
-00:14:36.856 --> 00:14:37.856
-the floor and back.
+00:16:25.048 --> 00:16:29.128
+A resolution of one centimetre corresponds to sixty seven picoseconds.
 
-00:14:38.396 --> 00:14:41.456
-It's a weak laser, in the class that is safe for the eyes.
+00:16:29.767 --> 00:16:33.557
+The flow sensor is a small camera that tracks the motion of the ground texture.
 
-00:14:42.106 --> 00:14:45.366
-It works from eight centimetres up to about two metres.
+00:16:34.197 --> 00:16:36.877
+Its output is an angular rate, not a velocity.
 
-00:14:46.000 --> 00:14:48.795
-How long does the light need, by the way?
+00:16:37.547 --> 00:16:41.007
+To get a velocity, you subtract the rotation of the vehicle,
 
-00:14:49.825 --> 00:14:55.825
-From one metre above the floor, down and up again, it's less than seven nanoseconds.
+00:16:41.167 --> 00:16:44.527
+which comes from the gyroscope, and you multiply by the height,
 
-00:14:56.500 --> 00:15:00.840
-In one nanosecond, light travels only thirty centimetres.
+00:16:44.867 --> 00:16:46.327
+which comes from the range sensor.
 
-00:15:01.420 --> 00:15:03.360
-And this chip can measure that.
+00:16:46.972 --> 00:16:50.092
+The velocity inherits the relative error of the height.
 
-00:15:03.960 --> 00:15:05.960
-And it's smaller than a grain of rice.
+00:16:50.722 --> 00:16:55.062
+If the height is wrong by five percent, the velocity is wrong by five percent.
 
-00:15:06.671 --> 00:15:09.631
-The third question is, am I sliding away?
+00:16:55.492 --> 00:16:58.752
+The errors aren't independent, because the same height also drives
 
-00:15:10.816 --> 00:15:14.296
-For that, there's a small camera that also looks down.
+00:16:58.692 --> 00:16:59.652
+the altitude loop.
 
-00:15:14.906 --> 00:15:16.286
-It doesn't know what it sees.
+00:17:00.212 --> 00:17:03.392
+The three sensors have to be treated as one measurement system,
 
-00:15:16.946 --> 00:15:19.926
-It only notices how the pattern of the floor moves.
+00:17:03.552 --> 00:17:04.872
+with common time stamps.
 
-00:15:20.786 --> 00:15:23.646
-If the pattern moves to the back, you're flying forward.
+00:17:05.500 --> 00:17:08.960
+Range and flow come in one module with a mass of two grams.
 
-00:15:24.383 --> 00:15:25.803
-But think of a train window.
+00:17:09.585 --> 00:17:12.205
+The manufacturer states two operating conditions.
 
-00:15:26.583 --> 00:15:31.243
-The trees close to you race past, and the mountain far away hardly moves.
+00:17:12.850 --> 00:17:15.770
+The scene needs an illumination of more than sixty lux,
 
-00:15:32.023 --> 00:15:35.763
-So what does the camera need to know, before it can tell you a speed?
+00:17:16.070 --> 00:17:20.190
+and the lens needs a distance of more than two centimetres to the ground at take
 
-00:15:38.766 --> 00:15:39.241
-The height.
+00:17:20.130 --> 00:17:21.950
+off, which affects the mounting.
 
-00:15:39.716 --> 00:15:43.296
-The same movement in the picture means a slow flight near the floor,
+00:17:23.017 --> 00:17:27.597
+The magnetometer makes heading observable, but it needs a careful layout and a
 
-00:15:43.856 --> 00:15:45.656
-or a fast flight high above it.
+00:17:27.597 --> 00:17:29.537
+calibration on the complete vehicle.
 
-00:15:46.161 --> 00:15:51.061
-So the camera and the laser belong together, and that's why we buy them as one part.
+00:17:30.077 --> 00:17:34.417
+The range sensor makes height observable, and together with the gyroscope,
 
-00:15:51.511 --> 00:15:52.611
-It weighs two grams.
+00:17:34.577 --> 00:17:36.997
+it turns optical flow into a velocity.
 
-00:15:53.266 --> 00:15:56.581
-This part has two small wishes, and you should know them now.
+00:17:39.167 --> 00:17:42.787
+The vehicle flies autonomously, but the remote control is still
 
-00:15:57.311 --> 00:15:59.911
-It needs light, at least sixty lux.
+00:17:42.787 --> 00:17:44.167
+a mandatory component.
 
-00:16:00.576 --> 00:16:03.816
-That isn't much, but a dark room isn't enough.
+00:17:44.707 --> 00:17:49.307
+It carries the kill switch, a switch with two positions that stops all four motors.
 
-00:16:04.466 --> 00:16:08.606
-And its lens needs at least two centimetres of distance to the floor when
+00:17:49.807 --> 00:17:53.087
+The rule for every session is that no test takes place without a
 
-00:16:08.546 --> 00:16:09.426
-the drone starts.
+00:17:53.087 --> 00:17:54.167
+working kill switch.
 
-00:16:10.096 --> 00:16:12.656
-So don't mount it so that it lies on the carpet.
+00:17:54.867 --> 00:17:59.602
+The flight software can also stop the motors, but it is the item under test.
 
-00:16:13.750 --> 00:16:17.685
-The compass knows where north is, but it hears every wire.
+00:18:00.272 --> 00:18:03.772
+A safety function must not depend on the logic whose failure it has to cover.
 
-00:16:18.420 --> 00:16:20.000
-The laser knows the height.
+00:18:04.432 --> 00:18:08.972
+Here, the separation is limited, because the receiver sits on the same board,
 
-00:16:20.520 --> 00:16:24.480
-And the small camera sees you slide, if the laser tells it how high you are.
+00:18:09.432 --> 00:18:10.892
+and your firmware reads it.
 
-00:16:26.466 --> 00:16:29.926
-There's one more part, and you hold it in your hand.
+00:18:11.467 --> 00:18:14.887
+Keep the path from the switch to the disarm command as short as possible,
 
-00:16:30.541 --> 00:16:31.801
-The remote control.
+00:18:15.307 --> 00:18:17.467
+and test it at the beginning of every session.
 
-00:16:32.361 --> 00:16:37.301
-Our drone will fly on its own, so you might think that you could save this money.
+00:18:18.067 --> 00:18:20.962
+The link uses the ExpressLRS protocol.
 
-00:16:37.941 --> 00:16:38.841
-Please don't.
+00:18:21.632 --> 00:18:24.692
+The transmitter and the receiver have to be bound to each other.
 
-00:16:39.471 --> 00:16:42.751
-On this remote control, there's one switch with two positions.
+00:18:25.272 --> 00:18:29.772
+That works only if both run the same major firmware version and the
 
-00:16:43.331 --> 00:16:44.891
-We call it the kill switch.
+00:18:29.732 --> 00:18:31.092
+same regulatory domain.
 
-00:16:45.471 --> 00:16:47.931
-When you flip it, all four motors stop.
+00:18:31.602 --> 00:18:35.082
+If the pair doesn't bind, check these two settings first.
 
-00:16:48.371 --> 00:16:50.491
-At once, whatever the code wants.
+00:18:35.733 --> 00:18:38.928
+The regulatory domain is also a legal requirement.
 
-00:16:51.156 --> 00:16:54.256
-The hardware guide calls this part non negotiable.
+00:18:39.498 --> 00:18:44.138
+In the European Union, a transmitter in the two point four gigahertz band has to
 
-00:16:54.976 --> 00:16:56.856
-No kill switch, no test.
+00:18:44.138 --> 00:18:48.878
+listen before it transmits, and the power is limited to one hundred milliwatts.
 
-00:16:57.650 --> 00:17:00.180
-Your own code could stop the motors as well.
+00:18:49.528 --> 00:18:53.448
+Look for the designation E U L B T on both sides.
 
-00:17:00.845 --> 00:17:03.545
-So why do we want a switch in a human hand?
+00:18:54.238 --> 00:18:58.618
+A device for another region may work technically, but you may not operate it here.
 
-00:17:06.600 --> 00:17:09.360
-Because the code is what we're testing.
+00:18:59.850 --> 00:19:01.770
+The remote control is a safety component.
 
-00:17:10.010 --> 00:17:13.810
-If it has a mistake, you cannot ask the mistake to stop the motors.
+00:19:02.250 --> 00:19:06.150
+Keep the path from the switch to the motors short, test it before every session,
 
-00:17:14.305 --> 00:17:17.005
-You need a way that doesn't depend on the clever part.
+00:19:06.570 --> 00:19:07.810
+and buy the European version.
 
-00:17:17.600 --> 00:17:20.560
-That's true in every test centre in the world.
+00:19:09.867 --> 00:19:12.462
+The complete kit, including tools and test stands,
 
-00:17:21.210 --> 00:17:23.830
-There's always somebody with a hand on a red button.
+00:19:12.982 --> 00:19:15.862
+costs about three hundred and seventy five euros plus shipping.
 
-00:17:24.500 --> 00:17:27.460
-The radio link between the two has a name, too.
+00:19:16.507 --> 00:19:21.047
+The buying guide in the course lists sources and prices as of December
 
-00:17:28.110 --> 00:17:31.410
-It's E L R S, for express long range system.
+00:19:21.027 --> 00:19:22.047
+twenty twenty six.
 
-00:17:31.930 --> 00:17:35.190
-The remote control and the receiver have to know each other.
+00:19:22.887 --> 00:19:27.927
+Prices, stock and product variants change, so verify each item on the page
 
-00:17:35.675 --> 00:17:37.075
-That's called binding.
+00:19:27.887 --> 00:19:28.547
+of the shop.
 
-00:17:37.605 --> 00:17:41.705
-They only find each other when both have the same major version of the software,
+00:19:29.100 --> 00:19:31.560
+Five interface checks prevent most mistakes.
 
-00:17:41.925 --> 00:17:42.965
-and the same region.
+00:19:32.205 --> 00:19:34.845
+The first one is the variant of the flight controller.
 
-00:17:43.620 --> 00:17:46.080
-And the region matters for the law.
+00:19:35.610 --> 00:19:39.630
+The labs are written for the I C M four two six eight eight,
 
-00:17:46.860 --> 00:17:51.220
-In Europe, you buy the version that's marked with E U and L B T.
+00:19:40.150 --> 00:19:45.150
+but the same board is also sold with an older sensor, the M P U six thousand.
 
-00:17:51.925 --> 00:17:54.065
-That stands for listen before talk.
+00:19:45.760 --> 00:19:48.540
+It's also sold with and without the radio receiver,
 
-00:17:54.565 --> 00:17:58.525
-The radio first listens if the channel is free, and only then it talks.
+00:19:48.980 --> 00:19:50.720
+and you need the version with the receiver.
 
-00:17:59.125 --> 00:18:01.145
-And it stays below one hundred milliwatts.
+00:19:51.400 --> 00:19:53.495
+The second check concerns the propulsion.
 
-00:18:01.945 --> 00:18:05.445
-A version for another region might work just as well on your desk,
+00:19:53.975 --> 00:19:58.355
+The K V has to match a single cell, and the bore of the propeller has to match the
 
-00:18:05.665 --> 00:18:07.085
-but you aren't allowed to use it here.
+00:19:58.335 --> 00:20:00.715
+motor shaft of one point five millimetres.
 
-00:18:08.283 --> 00:18:10.838
-The remote control isn't there to fly the drone.
+00:20:01.333 --> 00:20:04.408
+The third check is the supply voltage of the sensor module.
 
-00:18:11.483 --> 00:18:12.963
-It's there to stop it.
+00:20:05.113 --> 00:20:08.293
+It needs four point five to five point five volts,
 
-00:18:13.633 --> 00:18:17.213
-Buy the European version, and keep the kill switch under your finger.
+00:20:08.733 --> 00:20:12.733
+and a single cell delivers less than that over most of its discharge.
 
-00:18:19.215 --> 00:18:20.835
-Now you know all the parts.
+00:20:13.383 --> 00:20:17.523
+The module has to run from the regulated five volt output of the flight controller.
 
-00:18:21.355 --> 00:18:23.455
-Together with the tools and the test stands,
+00:20:18.143 --> 00:20:21.843
+Confirm in the pin diagram that this output is available.
 
-00:18:23.795 --> 00:18:27.895
-the kit costs about three hundred and seventy five euros, plus the shipping.
+00:20:22.567 --> 00:20:27.207
+The fourth check is the radio domain, on the transmitter and on the receiver.
 
-00:18:28.550 --> 00:18:33.130
-The buying guide in the course names a German shop for every single part,
+00:20:27.722 --> 00:20:29.202
+The fifth one is the charger.
 
-00:18:33.410 --> 00:18:34.930
-with a link and a price.
+00:20:29.867 --> 00:20:34.347
+The cells are high voltage lithium polymer cells with an end of charge voltage of
 
-00:18:35.600 --> 00:18:38.805
-The prices in there were researched in December twenty twenty six,
+00:20:34.347 --> 00:20:36.927
+four point three five volts, instead of four point two,
 
-00:18:39.125 --> 00:18:42.245
-and they came from a search engine, not from the shop itself.
+00:20:37.627 --> 00:20:40.527
+and the charger has to support that type explicitly.
 
-00:18:42.765 --> 00:18:44.125
-So they can be wrong today.
+00:20:41.205 --> 00:20:42.945
+One more check applies on delivery.
 
-00:18:44.845 --> 00:18:47.145
-Open each link, and look at three things.
+00:20:43.460 --> 00:20:46.800
+The common magnetometer board exists with two different chips,
 
-00:18:47.670 --> 00:18:50.390
-The price, the stock, and the exact version.
+00:20:47.180 --> 00:20:49.120
+whose register maps aren't compatible.
 
-00:18:51.033 --> 00:18:53.418
-The version is where people lose money.
+00:20:49.805 --> 00:20:52.145
+Read the marking on the chip before you write the driver.
 
-00:18:54.088 --> 00:18:57.268
-So let's go through the five points that look small and aren't.
+00:20:52.767 --> 00:20:54.847
+The parts aren't needed at the same time.
 
-00:18:57.858 --> 00:19:00.918
-I'd write them on a piece of paper, and tick them off.
+00:20:55.532 --> 00:20:59.692
+Modules three to five need only the flight controller and a U S B cable.
 
-00:19:01.633 --> 00:19:03.968
-Point one is the motion sensor.
+00:21:00.327 --> 00:21:03.527
+The magnetometer follows in Module six, the propulsion,
 
-00:19:04.658 --> 00:19:07.578
-The same flight controller is sold with two different sensors.
+00:21:03.627 --> 00:21:06.127
+the radio and the test stands in Module seven,
 
-00:19:08.233 --> 00:19:11.893
-The labs are written for the one with the number four two six eight eight.
+00:21:06.627 --> 00:21:09.227
+and the range and flow module in Module nine.
 
-00:19:12.463 --> 00:19:14.403
-The name of the product has to contain it.
+00:21:09.877 --> 00:21:11.497
+There's one exception.
 
-00:19:15.068 --> 00:19:18.488
-If it says M P U six thousand, it's the wrong one.
+00:21:12.132 --> 00:21:16.052
+The manufacturer has marked the range and flow module as end of life,
 
-00:19:19.118 --> 00:19:23.198
-And the shop may ask if you want it with a radio receiver, or without.
+00:21:16.392 --> 00:21:19.132
+so buy it early if you plan to complete the series.
 
-00:19:23.863 --> 00:19:24.843
-Take it with the receiver.
+00:21:20.293 --> 00:21:24.113
+Check the sensor variant and the receiver, the K V and the shaft,
 
-00:19:25.443 --> 00:19:28.383
-Without one, your kill switch has nobody to talk to.
+00:21:24.273 --> 00:21:27.613
+the five volt supply, the radio domain, and the charge voltage.
 
-00:19:29.033 --> 00:19:31.848
-Point two is the K V of the motors.
+00:21:28.273 --> 00:21:31.993
+For the first three labs, one board and one cable are sufficient.
 
-00:19:32.428 --> 00:19:33.608
-You know this trap already.
+00:21:34.067 --> 00:21:36.382
+The vehicle isn't assembled and then flown.
 
-00:19:34.298 --> 00:19:37.398
-And while you're there, look at the shaft.
+00:21:36.837 --> 00:21:42.137
+The test campaign has five stages, and each stage releases only a few additional
 
-00:19:37.998 --> 00:19:40.698
-The motor has a shaft of one and a half millimetres,
+00:21:42.137 --> 00:21:43.097
+degrees of freedom.
 
-00:19:41.078 --> 00:19:43.658
-and the propeller needs a hole of the same size.
+00:21:43.763 --> 00:21:48.223
+Stage one is the bench, without propellers and powered over U S B.
 
-00:19:44.333 --> 00:19:47.648
-Point three is the supply of the laser and the camera.
+00:21:49.073 --> 00:21:53.213
+Drivers, logging, the estimator and the timing are verified there.
 
-00:19:48.258 --> 00:19:52.858
-This part wants about five volts, but our battery has less than four and a half.
+00:21:53.853 --> 00:21:58.733
+Stage two is a hinge with one rotational degree of freedom, for the roll loop.
 
-00:19:53.453 --> 00:19:56.573
-So the board has to make five volts out of it.
+00:21:59.373 --> 00:22:03.633
+Stage three is a ball joint with three rotational degrees of freedom
 
-00:19:57.193 --> 00:20:01.053
-Look at the picture with the pins, and find a place that says five volts,
+00:22:03.913 --> 00:22:05.133
+and no translation.
 
-00:20:01.513 --> 00:20:02.393
-before you order.
+00:22:05.820 --> 00:22:10.260
+Stage four is a tethered hover indoors, with all six degrees of freedom
 
-00:20:03.067 --> 00:20:04.282
-Point four is the radio.
+00:22:10.460 --> 00:22:11.500
+but a limited range.
 
-00:20:04.942 --> 00:20:07.862
-E U and L B T, on both sides.
+00:22:12.180 --> 00:22:17.400
+Stage five is free flight, and it's permitted only when the previous stages have met
 
-00:20:08.592 --> 00:20:11.192
-And point five is the charger.
+00:22:17.360 --> 00:22:18.760
+their acceptance criteria.
 
-00:20:11.902 --> 00:20:15.432
-Our cells are of a special kind, called L I H V.
+00:22:19.400 --> 00:22:22.375
+The team of the Mars helicopter used the same principle.
 
-00:20:16.197 --> 00:20:18.817
-The H V stands for high voltage.
+00:22:23.035 --> 00:22:26.675
+Before free flight, the vehicle was mounted on a force and torque sensor,
 
-00:20:19.527 --> 00:20:22.607
-When they're full, they have four point three five volts,
+00:22:26.975 --> 00:22:29.355
+then on a gimbal, and then on a swing arm.
 
-00:20:22.787 --> 00:20:24.907
-and a normal cell has four point two.
+00:22:30.035 --> 00:22:32.975
+Each configuration isolated one part of the dynamics,
 
-00:20:25.547 --> 00:20:27.487
-So the charger must know this kind.
+00:22:32.915 --> 00:22:36.275
+so that it could be identified and compared with the model.
 
-00:20:28.067 --> 00:20:30.827
-And one more thing, for when the parcel arrives.
+00:22:36.933 --> 00:22:39.173
+The technical benefit is fault isolation.
 
-00:20:31.477 --> 00:20:35.857
-The small compass exists with two different chips on boards that look the same.
+00:22:39.753 --> 00:22:43.453
+In free flight, a sensor misalignment, a wrong mixer sign,
 
-00:20:36.572 --> 00:20:39.112
-The two chips speak different languages.
+00:22:43.653 --> 00:22:47.133
+an unstable gain and a swapped propeller all end in the same way,
 
-00:20:39.862 --> 00:20:42.902
-Take a magnifying glass, and read what's printed on it,
+00:22:47.473 --> 00:22:49.213
+in a crash after less than a second.
 
-00:20:43.262 --> 00:20:45.762
-before you write a single line of code for it.
+00:22:49.653 --> 00:22:53.533
+On the hinge, only one loop is active, the test can be repeated,
 
-00:20:46.517 --> 00:20:49.487
-Do you have to buy all of this at once?
+00:22:53.853 --> 00:22:55.793
+and the log is long enough for an analysis.
 
-00:20:52.722 --> 00:20:52.902
-No.
+00:22:56.917 --> 00:23:01.932
+The sequence is bench, hinge, ball joint, tether and free flight.
 
-00:20:53.662 --> 00:20:57.662
-There's nothing to buy before Module two, and even then, you can do it in steps.
+00:23:02.592 --> 00:23:08.292
+Each stage has acceptance criteria, and each one validates a part of the model that
 
-00:20:58.332 --> 00:21:04.272
-For the labs in Modules three, four and five, you only need the board and a U
+00:23:08.192 --> 00:23:09.592
+the next stage relies on.
 
-00:21:04.292 --> 00:21:04.912
-S B cable.
+00:23:11.633 --> 00:23:15.033
+The architecture is a chain of sensors, one microcontroller,
 
-00:21:05.602 --> 00:21:07.702
-The compass comes in Module six.
+00:23:15.293 --> 00:23:17.433
+speed controllers and four motors.
 
-00:21:08.402 --> 00:21:12.742
-The motors, the battery, the remote control and the stand come in Module seven.
+00:23:18.043 --> 00:23:21.263
+The inertial sensor sets the pace at one kilohertz.
 
-00:21:13.407 --> 00:21:16.287
-And the laser with the camera waits until Module nine.
+00:23:21.913 --> 00:23:25.533
+The total delay in the chain limits the bandwidth that you can achieve.
 
-00:21:16.872 --> 00:21:18.172
-But keep an eye on that one.
+00:23:26.133 --> 00:23:28.343
+The main limitations are known in advance.
 
-00:21:18.817 --> 00:21:21.237
-Its maker has stopped building it.
+00:23:29.048 --> 00:23:33.408
+They are single precision arithmetic, a bias that drifts with temperature,
 
-00:21:21.892 --> 00:21:24.672
-So if you know that you want to go all the way, buy it early,
+00:23:33.948 --> 00:23:35.908
+thrust that depends on the battery voltage,
 
-00:21:25.112 --> 00:21:26.572
-while a shop still has it.
+00:23:36.188 --> 00:23:38.428
+and a magnetometer close to strong currents.
 
-00:21:27.317 --> 00:21:30.397
-So you can start with one small board on your desk,
+00:23:39.048 --> 00:23:41.088
+Each of them returns in one of the labs.
 
-00:21:30.597 --> 00:21:32.197
-and that's enough for months of work.
+00:23:41.743 --> 00:23:45.523
+Range, flow and gyroscope together provide the horizontal velocity.
 
-00:21:32.777 --> 00:21:35.917
-If you find out that this isn't for you, you haven't lost much.
+00:23:46.083 --> 00:23:48.423
+The remote control is a safety component.
 
-00:21:37.083 --> 00:21:41.223
-Check the exact version of the sensor, the K V, the five volts, the radio,
+00:23:48.903 --> 00:23:53.763
+The test sequence adds degrees of freedom only after the previous stage has passed.
 
-00:21:41.383 --> 00:21:42.083
-and the charger.
+00:23:54.503 --> 00:23:58.523
+As preparation, read the bill of materials in the hardware guide.
 
-00:21:42.718 --> 00:21:44.518
-And if you like, buy in steps.
+00:23:59.188 --> 00:24:04.528
+For each item, write down its interface, its supply voltage, its rate,
 
-00:21:45.173 --> 00:21:47.973
-The first labs need only the board and a cable.
+00:24:04.708 --> 00:24:08.008
+and the failure that you'd see if it were missing or wrong.
 
-00:21:49.967 --> 00:21:53.282
-How does a pile of parts become something that flies?
+00:24:08.538 --> 00:24:11.778
+That list is a good start for your own interface document.
 
-00:21:54.212 --> 00:21:55.252
-Not in one jump.
+00:24:12.583 --> 00:24:14.858
+The next video covers the safety concept.
 
-00:21:55.712 --> 00:22:00.892
-There are five steps, and at each one, the drone gets a little bit more freedom.
+00:24:15.453 --> 00:24:18.493
+It goes through the hazards of propellers and lithium batteries,
 
-00:22:01.567 --> 00:22:06.972
-First it lies on your desk, without propellers, on a U S B cable.
+00:24:18.793 --> 00:24:23.093
+the inhibits and failsafes that have to be in place before the first powered test,
 
-00:22:07.692 --> 00:22:09.912
-That's where you spend most of your time.
-
-00:22:10.667 --> 00:22:14.877
-Then it gets propellers, and it hangs on a hinge, like a door.
-
-00:22:15.657 --> 00:22:19.017
-It can only turn around one axis, and it cannot go anywhere.
-
-00:22:19.760 --> 00:22:24.560
-Third, it sits on a small ball, like the ball at the back of a car that
-
-00:22:24.520 --> 00:22:25.340
-pulls a trailer.
-
-00:22:26.090 --> 00:22:29.770
-Now it can turn around all three axes, but it still cannot fly away.
-
-00:22:30.645 --> 00:22:34.405
-Fourth, it flies, but on a string, over a blanket.
-
-00:22:34.845 --> 00:22:38.975
-And only then, when all of that has worked, it flies free.
-
-00:22:39.734 --> 00:22:42.639
-The engineers of the Mars helicopter did the same.
-
-00:22:43.309 --> 00:22:46.469
-They first bolted it down on a sensor that measures forces.
-
-00:22:47.089 --> 00:22:50.069
-They put it on a joint that could only roll and pitch.
-
-00:22:50.619 --> 00:22:52.239
-They swung it on a long arm.
-
-00:22:52.759 --> 00:22:56.099
-Every test let one thing free, and held all the others.
-
-00:22:56.922 --> 00:22:57.902
-Why so slowly?
-
-00:22:58.937 --> 00:23:00.477
-Why not just carefully try to fly?
-
-00:23:03.734 --> 00:23:07.074
-Because in the air, everything happens at the same time.
-
-00:23:07.919 --> 00:23:13.209
-If it crashes after one second, was it the sensor, the filter, the controller,
-
-00:23:13.689 --> 00:23:15.709
-or a propeller on the wrong motor?
-
-00:23:16.534 --> 00:23:17.254
-You cannot know.
-
-00:23:18.074 --> 00:23:21.034
-On the hinge, there's only one thing that can be wrong.
-
-00:23:21.509 --> 00:23:23.669
-And it's still there when you've finished looking.
-
-00:23:24.717 --> 00:23:27.517
-Desk, hinge, ball, string, free.
-
-00:23:28.097 --> 00:23:30.477
-At each step, only one new thing can go wrong.
-
-00:23:31.152 --> 00:23:33.472
-So you always know where to look.
-
-00:23:35.467 --> 00:23:38.427
-Let's go back to the piece of chocolate in your hand.
-
-00:23:39.052 --> 00:23:41.732
-It has a brain, on a board like a stamp.
-
-00:23:42.192 --> 00:23:45.192
-It has a motion sensor that feels every turn.
-
-00:23:45.902 --> 00:23:50.822
-It has a diary, four muscles, and a battery that works hard for a few minutes.
-
-00:23:51.472 --> 00:23:54.572
-It has a compass, a laser, and a small camera,
-
-00:23:55.012 --> 00:23:57.932
-for the three things that the motion sensor cannot know.
-
-00:23:58.597 --> 00:24:03.257
-And it has a wire to your hand that isn't a wire, and that always has the last word.
-
-00:24:03.833 --> 00:24:06.333
-The shop is the first place where you can make a mistake,
-
-00:24:06.693 --> 00:24:08.293
-and the cheapest place to avoid it.
-
-00:24:08.853 --> 00:24:14.653
-The version of the sensor, the K V, the five volts, the radio, and the charger.
-
-00:24:15.483 --> 00:24:16.378
-What can you do now?
-
-00:24:17.288 --> 00:24:21.628
-Open the hardware guide in the course, and read the table with the parts once more.
-
-00:24:22.408 --> 00:24:26.308
-For each line, say in your own words what would go wrong without it.
-
-00:24:27.068 --> 00:24:30.188
-If you can do that for all of them, you've understood this drone.
-
-00:24:31.032 --> 00:24:33.632
-In the next video, we stay on the ground.
-
-00:24:34.402 --> 00:24:37.982
-A man with a lot of experience wanted to land his drone,
-
-00:24:38.262 --> 00:24:39.982
-just like a hundred times before.
-
-00:24:40.662 --> 00:24:44.622
-It took one moment, and it cost him a large part of the sight in one eye.
-
-00:24:45.562 --> 00:24:48.782
-We'll talk about how you make sure that this never happens to you.
+00:24:23.573 --> 00:24:25.473
+and the legal framework in Germany.

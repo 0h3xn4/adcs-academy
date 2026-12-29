@@ -1,1288 +1,1114 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.350
-Three researchers put a phone on a table.
+00:00:00.000 --> 00:00:03.375
+This video covers the data path of the inertial measurement unit,
 
-00:00:02.950 --> 00:00:03.990
-It just lies there.
+00:00:03.615 --> 00:00:05.975
+from the sensor to a log file on the computer.
 
-00:00:04.640 --> 00:00:05.740
-Nobody touches it.
+00:00:06.665 --> 00:00:10.505
+The path delivers time stamped samples of the angular rate and the specific
 
-00:00:06.305 --> 00:00:10.785
-Inside the phone, there's a motion sensor, like the one on our drone.
+00:00:10.465 --> 00:00:11.905
+force at one kilohertz.
 
-00:00:11.410 --> 00:00:13.770
-And they ask a computer a simple question.
+00:00:12.565 --> 00:00:14.605
+It's the subject of the lab in Module three.
 
-00:00:14.410 --> 00:00:17.870
-Listen to this sensor, and tell me where the phone is.
+00:00:15.300 --> 00:00:18.280
+This data path stays in use until Module ten.
 
-00:00:18.587 --> 00:00:20.927
-After ten seconds, the computer has its answer.
+00:00:18.930 --> 00:00:23.510
+The noise analysis, the attitude filter and the controllers all receive
 
-00:00:21.552 --> 00:00:23.632
-The phone has turned by a few degrees.
+00:00:23.450 --> 00:00:24.470
+their data through it.
 
-00:00:24.287 --> 00:00:26.227
-And it has moved by several metres.
+00:00:25.040 --> 00:00:29.660
+An error that you leave in this layer appears later as a strange noise,
 
-00:00:27.067 --> 00:00:29.087
-In truth, it's still lying on the table.
+00:00:29.900 --> 00:00:35.480
+as a filter divergence, or as a loss of stability, and it's then expensive to find.
 
-00:00:29.788 --> 00:00:30.948
-Nothing was broken there.
+00:00:36.105 --> 00:00:40.345
+We assume that you know the microcontroller at the level of a data sheet,
 
-00:00:31.548 --> 00:00:36.748
-That's just what happens when you add up small errors, a hundred times per second,
+00:00:40.885 --> 00:00:44.765
+and that you know what a gyroscope and an accelerometer measure.
 
-00:00:37.088 --> 00:00:38.348
-or a thousand times.
+00:00:45.495 --> 00:00:48.055
+You write the firmware yourself, in C.
 
-00:00:38.903 --> 00:00:42.683
-So if you want to use such a sensor, you have to know it very well.
+00:00:48.810 --> 00:00:52.230
+The video therefore shows no code and no register values.
 
-00:00:43.203 --> 00:00:46.503
-And the first thing that you have to know is, when did it say that?
+00:00:52.880 --> 00:00:56.920
+It explains the architecture, the design decisions at each stage,
 
-00:00:47.043 --> 00:00:48.643
-This is the first drone lab.
+00:00:57.360 --> 00:00:59.180
+and the evidence that a stage works.
 
-00:00:49.363 --> 00:00:50.803
-It belongs to Module three.
+00:00:59.867 --> 00:01:03.842
+The setup is a flight controller, a U S B cable and a computer.
 
-00:00:51.618 --> 00:00:55.058
-In this lab, nothing flies, and nothing even turns.
+00:01:04.482 --> 00:01:08.222
+The battery stays disconnected, the speed controllers stay without power,
 
-00:00:55.738 --> 00:00:57.758
-You build one single line.
+00:01:08.342 --> 00:01:09.682
+and the propellers stay off.
 
-00:00:58.238 --> 00:01:01.998
-From the sensor, through your own code, through a cable,
+00:01:10.242 --> 00:01:12.842
+This lab therefore has no safety relevant hazard.
 
-00:01:02.478 --> 00:01:04.058
-into a file on your computer.
+00:01:13.433 --> 00:01:15.538
+The video has nine sections.
 
-00:01:04.718 --> 00:01:08.198
-And you'll use this line until the very end of the course.
+00:01:16.098 --> 00:01:21.058
+It begins with the timing requirements, the toolchain, the interface to the sensor,
 
-00:01:10.220 --> 00:01:12.380
-It's also the safest lab of all.
+00:01:21.378 --> 00:01:22.858
+and the sensor configuration.
 
-00:01:12.830 --> 00:01:16.110
-You need the small board, and a U S B cable.
+00:01:23.458 --> 00:01:28.098
+It continues with the interrupt and the time stamp, the packet format,
 
-00:01:16.680 --> 00:01:19.580
-No battery, no motor, no propeller.
+00:01:28.358 --> 00:01:29.398
+and the sensor frame.
 
-00:01:20.150 --> 00:01:25.050
-So you can sit down with a cup of tea, and make as many mistakes as you like.
+00:01:29.943 --> 00:01:34.843
+The last two sections cover the timing analysis and the static check of the sensor.
 
-00:01:25.666 --> 00:01:28.196
-You write the code yourself, in the language C.
+00:01:36.937 --> 00:01:41.557
+After this video, you can derive the timing requirements of an inertial sensor and
 
-00:01:28.946 --> 00:01:31.466
-I won't show you any code in this video,
+00:01:41.457 --> 00:01:44.717
+describe the path from the data ready signal to the log file.
 
-00:01:31.966 --> 00:01:34.166
-and I won't tell you which register to write.
+00:01:45.157 --> 00:01:48.477
+You can also design a packet format that detects lost data,
 
-00:01:34.811 --> 00:01:37.451
-That's your work, and the datasheet will tell you.
+00:01:48.817 --> 00:01:52.837
+and verify the sampling and the orientation of the sensor with a static test.
 
-00:01:38.371 --> 00:01:40.211
-What I'll do is show you the map.
+00:01:54.980 --> 00:01:59.260
+A gyroscope measures the angular rate, and the estimator needs the change
 
-00:01:40.951 --> 00:01:44.911
-What comes first, why it's there, and where people fall into a hole.
+00:01:59.200 --> 00:02:00.020
+of the attitude.
 
-00:01:46.917 --> 00:01:49.912
-By the end, you'll know the whole path of one measurement.
+00:02:00.610 --> 00:02:05.350
+For one sample, the increment is the rate, multiplied by the sampling interval.
 
-00:01:50.497 --> 00:01:54.177
-You'll know what an interrupt is, and why every number needs a time.
+00:02:06.080 --> 00:02:08.720
+The interval is therefore a factor in the measurement,
 
-00:01:54.792 --> 00:01:57.732
-You'll know how a file can prove that nothing was lost.
+00:02:09.120 --> 00:02:13.560
+and its relative error has the same weight as a scale factor error of the sensor.
 
-00:01:58.382 --> 00:02:01.682
-And you'll know how to find out which way your sensor is mounted.
+00:02:14.243 --> 00:02:17.083
+In inertial navigation, errors accumulate.
 
-00:02:03.672 --> 00:02:07.532
-Let's begin with the clock, because everything in this lab turns around it.
+00:02:17.798 --> 00:02:20.698
+A published experiment shows the order of magnitude.
 
-00:02:08.167 --> 00:02:11.347
-Imagine that you sit in a car, and you cannot see out.
+00:02:21.308 --> 00:02:25.948
+The data of a motionless smartphone were integrated for ten seconds.
 
-00:02:11.977 --> 00:02:13.377
-You can only see the speed.
+00:02:26.608 --> 00:02:29.868
+The computed orientation was wrong by a few degrees,
 
-00:02:13.877 --> 00:02:16.597
-Every now and then, somebody calls out a number.
+00:02:30.208 --> 00:02:32.488
+and the computed position by several metres.
 
-00:02:17.317 --> 00:02:17.717
-Fifty.
+00:02:33.167 --> 00:02:35.697
+Two timing errors have to be distinguished.
 
-00:02:18.307 --> 00:02:18.747
-Fifty.
+00:02:36.157 --> 00:02:40.457
+The first one is jitter, which is a variation of the time stamp by a few
 
-00:02:19.247 --> 00:02:19.547
-Eighty.
+00:02:40.497 --> 00:02:42.697
+microseconds around the true instant.
 
-00:02:20.350 --> 00:02:22.505
-How far have you travelled?
+00:02:43.352 --> 00:02:45.752
+At a rate of three hundred degrees per second,
 
-00:02:25.600 --> 00:02:26.310
-You cannot say.
+00:02:45.992 --> 00:02:50.552
+an error of five microseconds corresponds to one point five millidegrees.
 
-00:02:26.930 --> 00:02:29.950
-You know how fast you were, but nobody told you how long.
+00:02:51.167 --> 00:02:54.632
+Jitter doesn't accumulate, as long as each interval is computed from
 
-00:02:30.520 --> 00:02:33.540
-Fifty for one minute is something else than fifty for one hour.
+00:02:54.572 --> 00:02:55.432
+the time stamps.
 
-00:02:34.180 --> 00:02:36.220
-A speed without a time is worth nothing.
+00:02:55.902 --> 00:02:59.562
+The sum of the intervals is the last time stamp minus the first one,
 
-00:02:36.833 --> 00:02:37.948
-It's the same with a gyro.
+00:02:59.722 --> 00:03:01.782
+and all the errors in between cancel.
 
-00:02:38.448 --> 00:02:40.588
-It gives you a rate, so a turning speed.
+00:03:02.322 --> 00:03:05.922
+What remains is a small error where the rate changes.
 
-00:02:41.088 --> 00:02:42.328
-What you want is an angle.
+00:03:06.642 --> 00:03:10.162
+Moderate jitter is therefore acceptable, if it's measured.
 
-00:02:42.853 --> 00:02:45.973
-So you multiply the rate by the time between two samples,
+00:03:10.767 --> 00:03:13.457
+The second error is an undetected loss of samples.
 
-00:02:46.473 --> 00:02:48.393
-and you add up all the small pieces.
+00:03:14.142 --> 00:03:17.902
+Assume that the software uses a constant interval of one millisecond,
 
-00:02:48.973 --> 00:02:51.393
-If the time is wrong, the angle is wrong.
+00:03:18.182 --> 00:03:20.242
+and one sample in ten is lost.
 
-00:02:52.030 --> 00:02:53.350
-Let's put numbers on it.
+00:03:20.852 --> 00:03:24.572
+A rotation of ninety degrees is then integrated to eighty one degrees.
 
-00:02:53.820 --> 00:02:56.600
-The drone turns with three hundred degrees per second.
+00:03:25.217 --> 00:03:29.337
+The error is proportional to the motion, so it looks like a scale factor error,
 
-00:02:57.235 --> 00:03:00.375
-That's a quick move, but it's normal for a drone.
+00:03:29.657 --> 00:03:31.497
+and the filter can't distinguish the two.
 
-00:03:01.025 --> 00:03:03.665
-Your code believes that one millisecond has gone by.
+00:03:32.683 --> 00:03:33.888
+Two requirements follow.
 
-00:03:04.385 --> 00:03:05.785
-But in truth, it was two.
+00:03:34.593 --> 00:03:38.233
+Every sample carries its own time stamp, taken as close as possible
 
-00:03:06.585 --> 00:03:09.385
-Then you've just lost zero point three degrees.
+00:03:38.213 --> 00:03:38.993
+to the measurement.
 
-00:03:10.255 --> 00:03:11.835
-Zero point three degrees.
+00:03:39.428 --> 00:03:41.928
+And every lost sample is detected and counted.
 
-00:03:12.505 --> 00:03:13.505
-That doesn't sound bad.
+00:03:42.438 --> 00:03:46.298
+A small known jitter is acceptable, and an unknown loss isn't.
 
-00:03:14.000 --> 00:03:14.840
-Why should you care?
+00:03:48.367 --> 00:03:51.842
+The first program blinks a light emitting diode at one hertz.
 
-00:03:17.900 --> 00:03:20.505
-Because it happens again, and again.
+00:03:52.362 --> 00:03:55.942
+This is the smallest program that exercises the complete toolchain.
 
-00:03:21.125 --> 00:03:24.665
-If one sample in ten gets lost, and nobody notices it,
+00:03:56.662 --> 00:04:00.202
+It covers the compiler, the linker script, the start up code,
 
-00:03:24.925 --> 00:03:28.005
-then every turn is measured ten percent too small.
+00:04:00.462 --> 00:04:04.242
+the clock configuration, the pin assignment and the upload.
 
-00:03:28.650 --> 00:03:32.170
-You turn by ninety degrees, and your drone believes in eighty one.
+00:04:04.833 --> 00:04:08.263
+The lab requires that a hardware timer generates the interval,
 
-00:03:32.820 --> 00:03:36.680
-And no filter in the world can guess that this was a mistake of the clock.
+00:04:08.363 --> 00:04:09.623
+and not a counting loop.
 
-00:03:37.700 --> 00:03:38.840
-A gyro gives you a speed.
+00:04:10.343 --> 00:04:14.983
+A loop depends on the compiler optimisation, on the clock and on every interrupt.
 
-00:03:39.400 --> 00:03:42.100
-Only together with a good time does it become an angle.
+00:04:15.423 --> 00:04:17.283
+The timer depends on the clock only.
 
-00:03:42.655 --> 00:03:47.675
-So every sample needs its own time, and no sample may get lost without a trace.
+00:04:17.783 --> 00:04:21.903
+So if you measure the period of the diode, for example over one minute,
 
-00:03:49.696 --> 00:03:50.956
-Now let's walk through the lab.
+00:04:22.283 --> 00:04:24.643
+you verify the clock configuration as well.
 
-00:03:51.641 --> 00:03:54.681
-The first step has nothing to do with the sensor.
+00:04:25.267 --> 00:04:27.882
+The firmware is loaded over U S B.
 
-00:03:55.436 --> 00:03:58.556
-You make a small light blink, once per second.
+00:04:28.577 --> 00:04:31.417
+The microcontroller has a boot loader in its system memory,
 
-00:03:59.350 --> 00:04:00.140
-Is that a joke?
+00:04:31.817 --> 00:04:33.397
+which was programmed at the factory.
 
-00:04:01.135 --> 00:04:04.615
-You want to land a drone, and you begin with a blinking light?
+00:04:34.057 --> 00:04:37.357
+The boot button on the board selects it at power up.
 
-00:04:07.766 --> 00:04:08.736
-It isn't a joke.
+00:04:37.992 --> 00:04:40.612
+A defective application can't overwrite this boot loader,
 
-00:04:09.281 --> 00:04:12.281
-Think about what has to work before this light can blink.
+00:04:40.912 --> 00:04:42.372
+so the board remains recoverable.
 
-00:04:12.791 --> 00:04:15.071
-The compiler makes code for this chip.
+00:04:43.067 --> 00:04:47.662
+Before the first upload, save the firmware that was delivered with the board,
 
-00:04:15.531 --> 00:04:17.411
-The code finds its way through the cable.
+00:04:47.982 --> 00:04:49.582
+or at least note its version.
 
-00:04:17.941 --> 00:04:20.421
-The chip starts, and it sets up its own clock.
+00:04:50.302 --> 00:04:51.842
+It's your reference configuration.
 
-00:04:21.106 --> 00:04:23.026
-And you've found the right pin.
+00:04:52.542 --> 00:04:56.762
+If a sensor doesn't respond later, the original firmware shows whether
 
-00:04:23.756 --> 00:04:26.136
-If one of these is missing, it stays dark.
+00:04:56.742 --> 00:04:58.042
+the hardware is defective.
 
-00:04:26.743 --> 00:04:29.763
-So the light is a test of the whole workshop.
+00:04:58.817 --> 00:05:03.302
+The general rule behind this step is to change one unknown at a time.
 
-00:04:30.403 --> 00:04:32.283
-And there's one condition.
+00:05:03.907 --> 00:05:08.167
+If the first program already used the sensor, a failure could have ten causes.
 
-00:04:33.008 --> 00:04:35.868
-The blinking has to come from a timer in the hardware,
+00:05:08.762 --> 00:05:11.022
+The blinking diode removes most of them.
 
-00:04:36.088 --> 00:04:38.708
-and not from a loop that counts to a big number.
+00:05:13.067 --> 00:05:17.987
+The sensor is connected through a serial peripheral interface, in short S P I.
 
-00:04:39.318 --> 00:04:42.638
-The timer is a small clock on the chip that runs by itself.
+00:05:18.807 --> 00:05:23.627
+It uses four lines, namely a clock, one data line in each direction,
 
-00:04:43.243 --> 00:04:45.663
-You'll need exactly this clock in a few minutes.
+00:05:23.947 --> 00:05:24.947
+and a chip select.
 
-00:04:46.366 --> 00:04:48.701
-How does the code get onto the chip?
+00:05:25.547 --> 00:05:29.147
+The microcontroller generates the clock, and with each clock period,
 
-00:04:49.491 --> 00:04:52.871
-The chip has a small program inside that the factory put there.
+00:05:29.447 --> 00:05:31.327
+one bit moves in each direction.
 
-00:04:53.501 --> 00:04:55.901
-It can receive new code over U S B.
+00:05:31.933 --> 00:05:33.088
+The interface is fast.
 
-00:04:56.906 --> 00:05:00.906
-To wake it up, you hold down a button on the board while you plug in the cable.
+00:05:33.828 --> 00:05:36.848
+The sensor supports a clock of up to twenty four megahertz.
 
-00:05:01.486 --> 00:05:05.986
-So even if your own code is completely broken, you can always get back in.
+00:05:37.693 --> 00:05:41.913
+A burst read of all axes takes about fifteen bytes, including the address.
 
-00:05:06.600 --> 00:05:07.995
-That should make you relaxed.
+00:05:42.603 --> 00:05:44.463
+That's one hundred and twenty bits.
 
-00:05:08.635 --> 00:05:10.315
-But one thing comes before it.
+00:05:45.198 --> 00:05:48.718
+At ten megahertz, the transfer takes twelve microseconds,
 
-00:05:10.920 --> 00:05:14.020
-When you buy the board, there's already some software on it.
+00:05:48.938 --> 00:05:51.498
+so just over one percent of the sampling interval.
 
-00:05:14.660 --> 00:05:18.560
-Save it, or write down which version it is, before you load your own.
+00:05:52.192 --> 00:05:55.172
+Most problems at this stage come from three settings.
 
-00:05:19.165 --> 00:05:21.165
-Then you can always go back to the first day.
+00:05:55.672 --> 00:05:58.752
+They are the polarity and phase of the clock, the clock rate,
 
-00:05:22.016 --> 00:05:24.436
-The first blink is a big moment.
+00:05:59.112 --> 00:06:00.732
+and the timing of the chip select.
 
-00:05:25.021 --> 00:05:25.721
-Enjoy it.
+00:06:01.632 --> 00:06:05.512
+A wrong phase is difficult to recognise, because the data aren't random.
 
-00:05:26.266 --> 00:05:28.286
-From now on, this chip does what you say.
+00:06:06.052 --> 00:06:09.272
+They're shifted by one bit, and look plausible at first sight.
 
-00:05:30.300 --> 00:05:31.605
-Now we talk to the sensor.
+00:06:09.900 --> 00:06:13.375
+For that reason, the first access reads the identification register.
 
-00:05:32.100 --> 00:05:36.200
-The brain and the sensor sit on the same board, a few millimetres apart.
+00:06:13.935 --> 00:06:18.235
+Its name in the datasheet is who am I, and it contains a constant.
 
-00:05:36.635 --> 00:05:39.015
-Between them, there are four thin lines of copper.
+00:06:18.795 --> 00:06:21.835
+If the value matches, then the wiring, the clock mode,
 
-00:05:39.530 --> 00:05:41.370
-This connection is called S P I.
+00:06:21.855 --> 00:06:25.355
+the bit order and the device type are verified in a single step.
 
-00:05:42.167 --> 00:05:45.697
-You can imagine it like two people at a table with a metronome.
+00:06:25.943 --> 00:06:30.843
+If the value doesn't match, the firmware stops in a defined error state,
 
-00:05:46.327 --> 00:05:47.747
-The brain beats the time.
+00:06:31.123 --> 00:06:33.603
+and signals an error code with the diode.
 
-00:05:48.527 --> 00:05:51.907
-With each beat, it pushes one bit over to the sensor.
+00:06:34.228 --> 00:06:38.588
+It doesn't continue with default values, and it doesn't repeat the access silently
 
-00:05:52.687 --> 00:05:56.487
-And with the same beat, the sensor pushes one bit back.
+00:06:38.628 --> 00:06:39.668
+until it succeeds.
 
-00:05:57.147 --> 00:06:02.427
-Nobody can talk too fast, because there's only one beat, and both hear it.
+00:06:40.228 --> 00:06:43.768
+An intermittent identification is a hardware or timing fault,
 
-00:06:03.267 --> 00:06:06.507
-The fourth line is there to say, now I mean you.
+00:06:43.988 --> 00:06:46.288
+and hiding it moves the fault into the flight.
 
-00:06:07.267 --> 00:06:13.187
-Inside the sensor, there's a long list of small boxes, and each box has a number.
+00:06:46.900 --> 00:06:49.555
+The identification proves only the read direction.
 
-00:06:13.807 --> 00:06:15.067
-They're called registers.
+00:06:50.255 --> 00:06:53.755
+A second test writes a configuration register and reads it back.
 
-00:06:15.647 --> 00:06:17.927
-In some, you write what the sensor should do.
+00:06:54.420 --> 00:06:58.020
+If the value returns, the write direction works too,
 
-00:06:18.547 --> 00:06:21.047
-In others, you read what it has measured.
+00:06:58.760 --> 00:07:01.400
+and the register bank is the one that you expected.
 
-00:06:21.627 --> 00:06:24.427
-The datasheet is the list of all these boxes.
+00:07:02.508 --> 00:07:04.588
+Verify the interface in two steps.
 
-00:06:25.275 --> 00:06:28.275
-What's the first thing that you say to somebody you've never met?
+00:07:05.148 --> 00:07:08.328
+Read a known constant, and then write a value and read it back.
 
-00:06:31.405 --> 00:06:33.065
-You ask for the name.
+00:07:09.218 --> 00:07:14.558
+Any mismatch leads to a visible error state, and never to a silent continuation.
 
-00:06:33.725 --> 00:06:34.665
-And that's possible here.
+00:07:16.640 --> 00:07:19.220
+Three parameters have to be selected.
 
-00:06:35.230 --> 00:06:37.490
-There's one box that always holds the same number.
+00:07:19.815 --> 00:07:22.675
+They are the output data rate, the measurement range,
 
-00:06:38.025 --> 00:06:39.545
-It's called, who am I.
+00:07:23.135 --> 00:07:25.355
+and the bandwidth of the filter on the chip.
 
-00:06:40.255 --> 00:06:42.455
-No joke, that's its name in the datasheet.
+00:07:25.880 --> 00:07:29.460
+The output data rate is specified by the lab as one kilohertz,
 
-00:06:42.945 --> 00:06:46.245
-You read this box, and you compare it with the number that should be in there.
+00:07:29.800 --> 00:07:33.620
+and this sensor supports it for the gyroscope and for the accelerometer.
 
-00:06:47.035 --> 00:06:49.355
-This small question is worth more than it looks.
+00:07:34.358 --> 00:07:38.278
+The range of the gyroscope can be selected between about sixteen and two thousand
 
-00:06:49.880 --> 00:06:53.940
-If the right number comes back, then the wires are right, the beat is right,
+00:07:38.178 --> 00:07:39.198
+degrees per second.
 
-00:06:54.300 --> 00:06:55.780
-and you're talking to the right chip.
+00:07:39.648 --> 00:07:42.088
+The output word has sixteen bits in each case.
 
-00:06:56.400 --> 00:07:03.300
-If you get only zeros, or only ones, then usually nobody has answered at all.
+00:07:42.788 --> 00:07:45.308
+So the range determines the quantisation step.
 
-00:07:03.900 --> 00:07:06.800
-And what does your code do if the name is wrong?
+00:07:45.867 --> 00:07:48.402
+The step follows from the range and the word length.
 
-00:07:07.600 --> 00:07:08.260
-It stops.
+00:07:48.932 --> 00:07:52.832
+Two thousand degrees per second, divided by two to the power of fifteen,
 
-00:07:08.840 --> 00:07:11.860
-It doesn't try to go on, and it doesn't hope.
+00:07:53.232 --> 00:07:55.912
+gives a step of sixty one millidegrees per second.
 
-00:07:12.540 --> 00:07:16.980
-It shows an error with the light, a pattern that you can see from the other
+00:07:56.492 --> 00:08:00.492
+For the smallest range, the step is about half a millidegree per second.
 
-00:07:16.980 --> 00:07:17.900
-side of the room.
+00:08:01.052 --> 00:08:04.512
+The ratio of the ranges is also the ratio of the steps.
 
-00:07:18.680 --> 00:07:22.860
-A drone that isn't sure about its own sensor must never start.
+00:08:05.205 --> 00:08:08.545
+Whether the step matters is decided by a comparison with the noise.
 
-00:07:23.500 --> 00:07:25.140
-Then comes one more test.
+00:08:09.230 --> 00:08:14.130
+The noise density of this gyroscope is two point eight millidegrees per second per
 
-00:07:25.600 --> 00:07:29.120
-You write a number into one of the boxes, and you read it back.
+00:08:14.090 --> 00:08:15.070
+square root hertz.
 
-00:07:29.960 --> 00:07:30.720
-Is it still there?
+00:08:15.670 --> 00:08:18.150
+Multiplied by the square root of the noise bandwidth,
 
-00:07:31.760 --> 00:07:32.100
-Good.
+00:08:18.170 --> 00:08:21.290
+that gives the standard deviation of one sample.
 
-00:07:32.840 --> 00:07:35.500
-Now you know that the sensor doesn't only talk.
+00:08:21.870 --> 00:08:25.630
+If the step is much larger than this value, it hides the noise.
 
-00:07:36.010 --> 00:07:37.170
-It also listens.
+00:08:26.160 --> 00:08:29.680
+If it's comparable or smaller, a finer step brings little.
 
-00:07:38.250 --> 00:07:39.845
-First ask for the name.
+00:08:30.440 --> 00:08:33.720
+The lower limit of the range comes from the vehicle.
 
-00:07:40.310 --> 00:07:42.750
-If the answer is wrong, stop, and show it.
+00:08:34.265 --> 00:08:38.025
+If the true rate exceeds the range, the output saturates.
 
-00:07:43.235 --> 00:07:45.415
-Then write something, and read it back.
+00:08:38.725 --> 00:08:42.825
+A saturated signal is the more dangerous error, because it's smooth,
 
-00:07:47.400 --> 00:07:50.105
-The sensor is awake, but it doesn't know what you want.
+00:08:43.165 --> 00:08:44.405
+and it looks valid.
 
-00:07:50.735 --> 00:07:52.795
-So now you tell it three things.
+00:08:45.005 --> 00:08:49.225
+The design therefore starts with the maximum rate of the vehicle, adds a margin,
 
-00:07:53.500 --> 00:07:54.700
-How often should it measure?
+00:08:49.625 --> 00:08:51.245
+and then checks the quantisation.
 
-00:07:55.555 --> 00:07:56.955
-How wide should its scale be?
+00:08:51.867 --> 00:08:54.162
+The third parameter is the filter on the chip.
 
-00:07:58.030 --> 00:07:59.770
-And how much should it smooth?
+00:08:54.582 --> 00:08:57.762
+It reduces the vibration of the motors before the sampling,
 
-00:08:00.433 --> 00:08:01.868
-The first one is easy.
+00:08:58.042 --> 00:08:59.602
+and so it prevents aliasing.
 
-00:08:02.563 --> 00:08:05.283
-We want one thousand measurements per second.
+00:09:00.212 --> 00:09:03.232
+But a lower bandwidth means a larger group delay,
 
-00:08:05.938 --> 00:08:09.718
-This sensor can do it, for the gyro, and for the accelerometer.
+00:09:03.772 --> 00:09:06.412
+and this delay enters the budget of the control loop.
 
-00:08:10.367 --> 00:08:12.122
-The second one is more interesting.
+00:09:07.033 --> 00:09:08.408
+The delay can be estimated.
 
-00:08:12.722 --> 00:08:15.022
-The gyro can work with different scales.
+00:09:08.948 --> 00:09:13.708
+A first order low pass delays slow signals by one divided by two pi
 
-00:08:15.522 --> 00:08:20.222
-With the smallest one, it measures only up to about sixteen degrees per second.
+00:09:14.228 --> 00:09:15.248
+times its bandwidth.
 
-00:08:20.942 --> 00:08:23.482
-With the largest one, it goes up to two thousand.
+00:09:15.828 --> 00:09:18.608
+At one hundred hertz, that's one point six milliseconds.
 
-00:08:24.250 --> 00:08:26.665
-So why don't we always take the largest one?
+00:09:19.258 --> 00:09:21.298
+At twenty five hertz, it's six point four.
 
-00:08:27.655 --> 00:08:29.295
-Then we're always safe.
+00:09:21.943 --> 00:09:24.003
+The filter on the chip can have a higher order,
 
-00:08:32.433 --> 00:08:36.408
-Because the number that comes out always has the same number of steps.
+00:09:24.283 --> 00:09:26.983
+so take the actual delay from the datasheet.
 
-00:08:37.088 --> 00:08:40.068
-Think of a ruler with one hundred lines on it.
+00:09:27.633 --> 00:09:31.393
+Document each setting with its reason and with the section of the datasheet.
 
-00:08:40.733 --> 00:08:44.593
-If the ruler is ten centimetres long, you can read a millimetre.
+00:09:32.013 --> 00:09:35.933
+In a satellite project, this is the configuration baseline of the unit.
 
-00:08:45.283 --> 00:08:48.303
-If the same hundred lines are spread over ten metres,
+00:09:36.528 --> 00:09:39.568
+Without it, nobody can interpret an old log file.
 
-00:08:48.563 --> 00:08:50.863
-you can only read ten centimetres.
+00:09:40.617 --> 00:09:43.357
+The range follows from the maximum rate of the vehicle,
 
-00:08:51.583 --> 00:08:53.503
-A wide scale is a coarse scale.
+00:09:43.637 --> 00:09:45.137
+and it's checked against the noise.
 
-00:08:54.115 --> 00:08:55.555
-And if you take it too small?
+00:09:45.802 --> 00:09:49.202
+The bandwidth is a compromise between aliasing and delay.
 
-00:08:56.405 --> 00:09:00.745
-Then the drone makes a quick move, and the sensor hits the end of its scale.
+00:09:49.957 --> 00:09:52.037
+Each setting is recorded with its reason.
 
-00:09:01.245 --> 00:09:06.965
-It says sixteen, sixteen, sixteen, and the drone is turning with three hundred.
+00:09:54.133 --> 00:09:57.288
+The sensor produces a new sample every millisecond,
 
-00:09:07.410 --> 00:09:10.550
-That's worse than coarse, because it looks like a real measurement.
+00:09:57.748 --> 00:09:59.488
+and there are two ways to detect it.
 
-00:09:11.030 --> 00:09:13.990
-So you ask, how fast can my drone ever turn?
+00:10:00.038 --> 00:10:03.398
+With polling, the software reads a status flag in a loop.
 
-00:09:14.755 --> 00:09:16.035
-And then you add some room.
+00:10:03.993 --> 00:10:07.033
+With an interrupt, the sensor changes the level of a line,
 
-00:09:16.633 --> 00:09:19.253
-The third one is the filter inside the sensor.
+00:10:07.513 --> 00:10:10.153
+and the hardware of the microcontroller calls a handler.
 
-00:09:19.793 --> 00:09:24.693
-It smooths the signal, and that's nice, because the motors will shake the board.
+00:10:10.800 --> 00:10:12.820
+The difference is the uncertainty in time.
 
-00:09:25.273 --> 00:09:27.593
-But every kind of smoothing takes time.
+00:10:13.320 --> 00:10:17.380
+With polling, the detection is late by up to one period of the loop,
 
-00:09:28.233 --> 00:09:30.733
-A smooth signal is always a bit late.
+00:10:17.720 --> 00:10:19.760
+and this period varies with the load.
 
-00:09:31.373 --> 00:09:35.733
-And you remember from the lectures on control what a delay does to a loop.
+00:10:20.345 --> 00:10:23.245
+With an interrupt, the delay is determined by the hardware,
 
-00:09:36.383 --> 00:09:37.728
-So there isn't one right answer.
+00:10:23.685 --> 00:10:27.565
+as long as no other interrupt with the same or a higher priority is active.
 
-00:09:38.228 --> 00:09:40.008
-There's a choice, and there's a reason.
+00:10:28.133 --> 00:10:32.868
+For the Cortex M four, the manufacturer specifies a latency of twelve clock cycles,
 
-00:09:40.668 --> 00:09:42.568
-And that's exactly what the lab wants from you.
+00:10:32.888 --> 00:10:35.788
+under the condition that the memory has no wait states.
 
-00:09:43.128 --> 00:09:47.488
-Write down which setting you took, why, and where in the datasheet you found it.
+00:10:36.473 --> 00:10:40.673
+At one hundred and sixty eight megahertz, that's about seventy nanoseconds.
 
-00:09:48.173 --> 00:09:50.913
-In three months, you'll be very glad that you did.
+00:10:41.338 --> 00:10:44.458
+In practice, wait states of the flash memory add to it.
 
-00:09:52.017 --> 00:09:54.292
-How often, how wide, how smooth.
+00:10:45.240 --> 00:10:48.680
+A measured jitter of several microseconds therefore comes from the software.
 
-00:09:54.862 --> 00:09:57.762
-A wide scale is coarse, a narrow scale can hit the wall,
+00:10:49.465 --> 00:10:54.125
+A second interrupt with the same priority delays the handler until it has finished.
 
-00:09:57.762 --> 00:09:59.362
-and a smooth signal comes late.
+00:10:54.905 --> 00:10:57.765
+A section with disabled interrupts does the same.
 
-00:10:01.376 --> 00:10:05.736
-So now the sensor has a new number for us, every millisecond.
+00:10:58.665 --> 00:11:01.125
+The U S B stack is a typical source of both.
 
-00:10:06.316 --> 00:10:08.136
-How do we get it at the right moment?
+00:11:01.745 --> 00:11:05.945
+The jitter is a property of the priority scheme, and not of the processor.
 
-00:10:08.700 --> 00:10:10.780
-Imagine that you're waiting for a parcel.
+00:11:06.633 --> 00:11:11.313
+The time stamp comes from a hardware timer that counts at one megahertz and
 
-00:10:11.355 --> 00:10:14.995
-You could go to the door every ten seconds, open it, and look.
+00:11:11.213 --> 00:11:12.093
+is never reset.
 
-00:10:15.430 --> 00:10:18.970
-Then you'd get nothing else done, and you'd still be up to ten seconds late.
+00:11:12.688 --> 00:11:15.048
+In the handler, two actions are required.
 
-00:10:19.485 --> 00:10:21.305
-Or you sit down and read a book.
+00:11:15.568 --> 00:11:19.088
+The timer value is latched, and the sample is read in a single burst.
 
-00:10:21.820 --> 00:10:23.940
-And when the parcel comes, the bell rings.
+00:11:19.768 --> 00:11:23.828
+The lab prescribes the order, and it asks you to justify it in your report.
 
-00:10:24.615 --> 00:10:26.175
-Our chip has such a bell.
+00:11:24.408 --> 00:11:28.048
+The justification follows from the delays that lie between the two actions.
 
-00:10:26.695 --> 00:10:28.255
-It's called an interrupt.
+00:11:28.700 --> 00:11:30.615
+The width of the timer matters as well.
 
-00:10:28.730 --> 00:10:32.490
-The sensor has one extra line, and when a new measurement is ready,
+00:11:31.190 --> 00:11:34.570
+A sixteen bit counter overflows after sixty five milliseconds,
 
-00:10:32.850 --> 00:10:34.150
-it pulls on this line.
+00:11:34.750 --> 00:11:37.530
+and a thirty two bit counter after seventy one minutes.
 
-00:10:34.600 --> 00:10:36.940
-The chip drops whatever it's doing.
+00:11:38.230 --> 00:11:40.390
+The microcontroller offers both.
 
-00:10:37.415 --> 00:10:39.235
-It runs a small piece of your code.
+00:11:41.020 --> 00:11:44.880
+With unsigned arithmetic, the difference of two values stays correct
 
-00:10:39.875 --> 00:10:43.995
-And then it goes back to its book, exactly to the word where it stopped.
+00:11:44.820 --> 00:11:46.020
+across one overflow.
 
-00:10:44.566 --> 00:10:46.786
-But the bell isn't the same as opening the door.
+00:11:46.790 --> 00:11:48.790
+Across two overflows, it doesn't.
 
-00:10:47.606 --> 00:10:49.886
-You have to stand up, and walk there.
+00:11:49.482 --> 00:11:52.302
+A burst read has a second purpose besides speed.
 
-00:10:50.676 --> 00:10:53.696
-The chip needs a moment, too, before your code really begins.
+00:11:52.922 --> 00:11:55.942
+All axes must belong to the same sampling instant.
 
-00:10:54.181 --> 00:10:55.681
-That's called the latency.
+00:11:56.592 --> 00:12:01.752
+If the axes are read one by one, the sensor may update its registers in between,
 
-00:10:56.421 --> 00:10:59.661
-And if it was just busy with something that cannot be interrupted,
+00:12:02.172 --> 00:12:04.352
+and the sample then mixes two instants.
 
-00:10:59.941 --> 00:11:01.041
-it takes a little longer.
+00:12:05.102 --> 00:12:09.122
+Such a sample is wrong only during a motion, so a static test doesn't reveal it.
 
-00:11:01.768 --> 00:11:04.248
-What do you do when you're at the door?
+00:12:10.183 --> 00:12:13.038
+The data ready interrupt defines the instant.
 
-00:11:05.413 --> 00:11:06.653
-There are two things to do.
+00:12:13.633 --> 00:12:16.413
+The handler stores the value of a free running timer,
 
-00:11:07.293 --> 00:11:10.263
-You look at the clock, and you write down the time.
+00:12:17.133 --> 00:12:20.033
+reads the complete sample in one burst, and returns.
 
-00:11:10.843 --> 00:11:15.923
-And you take the parcel, so you read all the values of the sensor, in one go.
+00:12:20.773 --> 00:12:23.173
+Everything else happens outside of the handler.
 
-00:11:16.543 --> 00:11:19.163
-The lab tells you exactly in which order.
+00:12:25.272 --> 00:12:28.752
+The connection to the computer is a stream of bytes without structure.
 
-00:11:20.043 --> 00:11:21.303
-The clock comes first.
+00:12:29.407 --> 00:12:33.807
+The receiver may start in the middle of a sample, a byte may be corrupted,
 
-00:11:22.083 --> 00:11:24.678
-Why does it matter which one is first?
+00:12:34.167 --> 00:12:35.867
+or a whole sample may be missing.
 
-00:11:27.753 --> 00:11:31.213
-I'll leave this one with you, because it's a question that you have to
+00:12:36.482 --> 00:12:39.102
+The packet format has to make each of these events visible.
 
-00:11:31.213 --> 00:11:32.353
-answer in your report.
+00:12:39.805 --> 00:12:41.645
+The format has five fields.
 
-00:11:32.903 --> 00:11:36.083
-But the story with the parcel is good enough to find it.
+00:12:42.395 --> 00:12:44.875
+Synchronisation bytes mark the beginning.
 
-00:11:36.923 --> 00:11:41.403
-Play it through in both orders, and look at what's written on your piece of paper.
+00:12:45.605 --> 00:12:48.365
+A sequence counter increases by one with each packet.
 
-00:11:42.066 --> 00:11:45.141
-For the clock, you take one of the timers of the chip.
+00:12:49.050 --> 00:12:51.990
+Then follow the time stamp and the raw values of the sensor.
 
-00:11:45.806 --> 00:11:49.146
-It counts one million steps per second, and it never stops.
+00:12:52.830 --> 00:12:56.370
+At the end, there's a cyclic redundancy check, a C R C.
 
-00:11:49.776 --> 00:11:54.276
-With a counter of thirty two bits, it runs for more than an hour before it starts
+00:12:56.945 --> 00:13:00.265
+Telemetry packets of satellites use the same elements.
 
-00:11:54.236 --> 00:11:55.156
-again at zero.
+00:13:00.953 --> 00:13:02.473
+Each field covers one failure.
 
-00:11:55.996 --> 00:11:59.776
-With sixteen bits, it would start again after sixty five milliseconds.
+00:13:03.168 --> 00:13:06.988
+The synchronisation bytes solve the start in the middle of the stream.
 
-00:12:00.416 --> 00:12:02.496
-That's why the lab asks for the long one.
+00:13:07.548 --> 00:13:09.768
+The sequence counter detects a missing packet.
 
-00:12:03.583 --> 00:12:05.593
-The sensor rings, and the chip comes.
+00:13:10.218 --> 00:13:12.198
+The C R C detects corrupted data.
 
-00:12:06.173 --> 00:12:09.153
-First you look at the clock, then you read all the values at once.
+00:13:12.883 --> 00:13:17.243
+With sixteen bits, it detects every error burst of up to sixteen bits,
 
-00:12:09.813 --> 00:12:11.673
-And you keep the work at the door short.
+00:13:17.543 --> 00:13:22.263
+and a random pattern passes with a probability of about one in sixty five thousand.
 
-00:12:13.696 --> 00:12:18.196
-Now there's a measurement, with a time, in the memory of the chip.
+00:13:22.833 --> 00:13:27.673
+The sensor data may contain the same bytes as the synchronisation pattern,
 
-00:12:18.736 --> 00:12:21.136
-It has to go through the cable to your computer.
+00:13:28.073 --> 00:13:31.313
+so the receiver treats the pattern as a hypothesis only.
 
-00:12:21.671 --> 00:12:22.531
-That sounds simple.
+00:13:32.093 --> 00:13:36.533
+A packet is accepted if the pattern, the length and the C R C agree.
 
-00:12:23.456 --> 00:12:26.296
-But let's ask what could go wrong on the way.
+00:13:37.218 --> 00:13:41.458
+Otherwise, the receiver moves on by one byte, not by one packet, and searches again.
 
-00:12:27.000 --> 00:12:30.555
-You turn on the computer in the middle of the stream.
+00:13:42.278 --> 00:13:45.978
+A test with artificially corrupted data shows whether this logic works.
 
-00:12:31.275 --> 00:12:33.895
-Where does a measurement begin, and where does it end?
+00:13:46.633 --> 00:13:50.968
+Between the interrupt and the U S B transfer sits a ring buffer.
 
-00:12:34.850 --> 00:12:37.230
-It's only a river of bytes.
+00:13:51.528 --> 00:13:55.028
+The handler writes at one end, and the main loop reads at the other.
 
-00:12:37.995 --> 00:12:40.035
-Or one byte gets damaged.
+00:13:55.748 --> 00:14:00.048
+That decouples the strict timing of the sensor from the irregular timing
 
-00:12:40.670 --> 00:12:42.490
-Or a whole measurement gets lost.
+00:13:59.988 --> 00:14:00.808
+of the computer.
 
-00:12:42.950 --> 00:12:44.350
-You wouldn't see any of these.
+00:14:01.500 --> 00:14:03.505
+The required size can be estimated.
 
-00:12:44.795 --> 00:12:46.695
-The numbers would just look a bit strange.
+00:14:04.090 --> 00:14:08.230
+A packet of about twenty four bytes at one kilohertz produces twenty
 
-00:12:47.366 --> 00:12:49.266
-So we don't just send the numbers.
+00:14:08.230 --> 00:14:09.830
+four kilobytes per second.
 
-00:12:49.966 --> 00:12:52.026
-We put them into an envelope.
+00:14:10.410 --> 00:14:15.390
+If the operating system of the computer pauses the transfer for one hundred
 
-00:12:52.721 --> 00:12:56.021
-In front, there are always the same few bytes, and they mean,
+00:14:15.370 --> 00:14:19.050
+milliseconds, the buffer has to hold two point four kilobytes.
 
-00:12:56.601 --> 00:12:57.781
-here begins a new letter.
+00:14:19.860 --> 00:14:22.920
+A margin is added, because the longest pause isn't known.
 
-00:12:58.641 --> 00:13:02.001
-Then comes a counter, that goes up by one with each letter.
+00:14:23.567 --> 00:14:28.847
+If the buffer overflows in spite of this, the firmware counts the lost packets,
 
-00:13:02.681 --> 00:13:03.481
-Then the time.
+00:14:29.067 --> 00:14:32.327
+and it reports the number once per second in a status packet.
 
-00:13:04.081 --> 00:13:05.081
-Then the measurements.
+00:14:32.862 --> 00:14:36.442
+A counter that reads zero is evidence, and a missing counter isn't.
 
-00:13:05.626 --> 00:13:07.506
-And at the end, there's a checksum.
+00:14:37.072 --> 00:14:40.492
+On the computer, a Python program checks the packets and stores the
 
-00:13:08.133 --> 00:13:09.953
-The checksum is an old trick.
+00:14:40.472 --> 00:14:42.032
+raw bytes unchanged.
 
-00:13:10.563 --> 00:13:14.803
-Take all the bytes of the letter, and calculate one number from them,
+00:14:42.642 --> 00:14:46.142
+The conversion into radians per second and metres per second squared is
 
-00:13:15.203 --> 00:13:16.263
-by a fixed rule.
+00:14:46.142 --> 00:14:47.062
+a separate step.
 
-00:13:16.913 --> 00:13:17.933
-Write it at the bottom.
+00:14:47.617 --> 00:14:51.577
+If a scale factor turns out to be wrong, the conversion is repeated,
 
-00:13:18.518 --> 00:13:20.978
-The receiver does the same calculation.
+00:14:51.917 --> 00:14:53.417
+and the measurement remains valid.
 
-00:13:21.608 --> 00:13:24.348
-If the two results are different, something changed on the way,
+00:14:54.417 --> 00:14:58.567
+The packet contains synchronisation, sequence counter, time stamp,
 
-00:13:24.868 --> 00:13:26.168
-and the letter goes into the bin.
+00:14:58.847 --> 00:15:00.447
+raw data and C R C.
 
-00:13:27.023 --> 00:13:29.563
-And what's the counter good for?
+00:15:01.067 --> 00:15:04.007
+The ring buffer is sized for the longest pause of the receiver,
 
-00:13:30.698 --> 00:13:33.218
-Think of a book where one page is missing.
+00:15:04.327 --> 00:15:08.347
+overflows are counted, and the raw data are archived without conversion.
 
-00:13:36.310 --> 00:13:38.050
-You notice it by the page numbers.
+00:15:10.400 --> 00:15:15.755
+The sensor reports its values in its own frame, and the datasheet defines the axes.
 
-00:13:38.590 --> 00:13:40.930
-After page forty one comes page forty three.
+00:15:16.420 --> 00:15:20.000
+The orientation of the sensor on the board follows from the layout,
 
-00:13:41.475 --> 00:13:43.615
-So the counter doesn't bring the lost letter back.
+00:15:20.260 --> 00:15:22.940
+and the orientation of the board follows from the assembly.
 
-00:13:44.265 --> 00:13:46.985
-But it tells you that there was one.
+00:15:23.630 --> 00:15:27.110
+The software needs the values in the body frame of the vehicle.
 
-00:13:47.710 --> 00:13:50.390
-And that's the difference between a file that you hope is good,
+00:15:27.833 --> 00:15:31.978
+The course uses a body frame with x forward, y to the right, and z down.
 
-00:13:50.770 --> 00:13:52.210
-and a file that can prove it.
+00:15:32.458 --> 00:15:36.018
+The relation between the two frames is a direction cosine matrix,
 
-00:13:52.866 --> 00:13:53.941
-There's one more part.
+00:15:36.238 --> 00:15:37.778
+with the convention of Module one.
 
-00:13:54.401 --> 00:13:57.941
-The bell rings every millisecond, but the cable is sometimes busy.
+00:15:38.283 --> 00:15:42.803
+It converts the components of a vector from the sensor frame into the body frame.
 
-00:13:58.486 --> 00:14:00.546
-So the letters go into a waiting line.
+00:15:43.400 --> 00:15:46.395
+For a sensor that is mounted in multiples of ninety degrees,
 
-00:14:01.101 --> 00:14:04.701
-New ones come in at the back, and the cable takes them from the front.
+00:15:46.735 --> 00:15:50.895
+each row and each column of this matrix contains a single entry,
 
-00:14:05.196 --> 00:14:08.856
-When the end of the memory is reached, the line goes on at the beginning.
+00:15:51.155 --> 00:15:52.455
+plus one or minus one.
 
-00:14:09.356 --> 00:14:10.996
-So it's called a ring buffer.
+00:15:53.135 --> 00:15:55.035
+Its determinant must be plus one.
 
-00:14:11.725 --> 00:14:14.445
-If the cable is busy for too long, the ring is full.
+00:15:55.775 --> 00:16:00.635
+A determinant of minus one describes a mirror image, and at least one sign is wrong.
 
-00:14:15.185 --> 00:14:16.785
-And then something has to be thrown away.
+00:16:01.250 --> 00:16:03.490
+This check needs no hardware.
 
-00:14:17.340 --> 00:14:18.880
-You cannot always prevent it.
+00:16:04.233 --> 00:16:06.328
+The determinant alone isn't sufficient.
 
-00:14:19.345 --> 00:14:20.485
-But you must count it.
+00:16:06.903 --> 00:16:11.683
+There are twenty four orientations of this kind, all with a determinant of plus one.
 
-00:14:20.960 --> 00:14:25.660
-Once per second, the board sends a small report, so many letters were lost.
+00:16:12.298 --> 00:16:15.398
+Only a measurement with a known reference can identify the right one.
 
-00:14:26.110 --> 00:14:27.690
-The best number is zero.
+00:16:15.873 --> 00:16:20.013
+The reference is gravity, and the lab prescribes three static orientations,
 
-00:14:28.380 --> 00:14:31.120
-But an honest three is better than a silent zero.
+00:16:20.173 --> 00:16:23.313
+which are nose down, right side down, and upside down.
 
-00:14:31.838 --> 00:14:34.838
-On the other side, there's a small program in Python.
+00:16:23.905 --> 00:16:28.605
+An accelerometer measures the specific force, which is the acceleration without the
 
-00:14:35.398 --> 00:14:39.178
-It finds the beginning of each letter, it checks the counter and the checksum,
+00:16:28.585 --> 00:16:30.005
+contribution of gravity.
 
-00:14:39.598 --> 00:14:42.518
-and it writes everything to a file, just as it came.
+00:16:30.665 --> 00:16:34.285
+At rest, that's the force of the support, divided by the mass.
 
-00:14:43.118 --> 00:14:47.958
-Only later, in a second step, does it turn the raw numbers into radians per second.
+00:16:34.865 --> 00:16:38.045
+Its magnitude is about nine point eight metres per second squared,
 
-00:14:48.698 --> 00:14:52.998
-Then you can fix a mistake in the second step, and you don't have to measure again.
+00:16:38.285 --> 00:16:39.385
+and it points upwards.
 
-00:14:54.070 --> 00:14:58.790
-Each letter has a beginning, a counter, a time, the data, and a checksum.
+00:16:39.985 --> 00:16:42.505
+This direction is a common source of sign errors.
 
-00:14:59.375 --> 00:15:00.555
-You keep the raw file.
+00:16:43.133 --> 00:16:47.018
+The expected axis and the expected sign are written down for each
 
-00:15:01.255 --> 00:15:03.455
-And everything that gets lost is counted.
+00:16:47.078 --> 00:16:48.978
+orientation before the measurement.
 
-00:15:05.467 --> 00:15:08.067
-The numbers arrive, and they look good.
+00:16:49.518 --> 00:16:53.558
+If the result is interpreted afterwards, a plausible explanation can be
 
-00:15:08.747 --> 00:15:11.127
-Now comes a question that sounds silly.
+00:16:53.558 --> 00:16:54.718
+found for any sign.
 
-00:15:11.882 --> 00:15:13.002
-Which way is forward?
+00:16:55.353 --> 00:17:01.093
+With a prediction, the test can fail, and only a test that can fail has a value.
 
-00:15:13.600 --> 00:15:16.275
-The sensor has its own three axes.
+00:17:02.357 --> 00:17:05.157
+A matrix connects the sensor frame with the body frame.
 
-00:15:16.940 --> 00:15:18.700
-They're drawn in the datasheet.
+00:17:05.712 --> 00:17:10.472
+The determinant excludes mirror images, and three static orientations with a
 
-00:15:19.365 --> 00:15:23.285
-But somebody has soldered the sensor onto the board in some direction,
+00:17:10.472 --> 00:17:12.972
+prediction identify the right one.
 
-00:15:23.825 --> 00:15:25.565
-because it was practical for the wires.
+00:17:15.033 --> 00:17:20.693
+The acceptance test of the data path is a log of ten minutes with the board at rest.
 
-00:15:26.225 --> 00:15:28.185
-Then you've put the board into the drone.
+00:17:21.343 --> 00:17:24.923
+At one kilohertz, that's six hundred thousand samples.
 
-00:15:28.860 --> 00:15:33.060
-So the x of the sensor might point to the left, or to the back.
+00:17:25.600 --> 00:17:28.260
+The first criterion is completeness.
 
-00:15:33.700 --> 00:15:37.580
-So first, you decide how you name the directions of the drone.
+00:17:28.925 --> 00:17:32.605
+The sequence counter has no gap, and the overflow counter of the ring
 
-00:15:38.020 --> 00:15:40.820
-The course uses forward, right, and down.
+00:17:32.585 --> 00:17:33.545
+buffer is zero.
 
-00:15:41.300 --> 00:15:43.400
-Then you find out how the sensor sits.
+00:17:34.275 --> 00:17:39.055
+The requirement is exactly zero, because the average loss rate isn't the point.
 
-00:15:44.090 --> 00:15:48.500
-And then you write it down as a matrix, the one that you know from Module one.
+00:17:39.795 --> 00:17:42.715
+A single loss shows that the design has no margin.
 
-00:15:49.175 --> 00:15:53.715
-It takes numbers from the axes of the sensor to the axes of the body.
+00:17:43.333 --> 00:17:45.668
+The second criterion is the jitter.
 
-00:15:54.589 --> 00:15:57.709
-You've looked at the drawing, and you've made your matrix.
+00:17:46.363 --> 00:17:49.963
+The standard deviation of the interval must not exceed five microseconds,
 
-00:15:58.419 --> 00:15:59.599
-Are you sure that it's right?
+00:17:50.283 --> 00:17:53.603
+and no interval may differ by more than twenty percent from the mean.
 
-00:16:02.667 --> 00:16:03.242
-You shouldn't be.
+00:17:54.200 --> 00:17:58.685
+Two criteria are necessary, because the standard deviation hides rare events.
 
-00:16:03.987 --> 00:16:09.127
-It's very easy to get one sign wrong, and a wrong sign looks just as neat as
+00:17:59.385 --> 00:18:04.245
+Assume that one interval in one hundred thousand is late by one millisecond.
 
-00:16:09.127 --> 00:16:09.747
-a right one.
+00:18:04.810 --> 00:18:08.690
+This event alone causes a standard deviation of only three microseconds,
 
-00:16:10.417 --> 00:16:11.577
-So we ask nature.
+00:18:08.910 --> 00:18:11.410
+so a test on the standard deviation could still pass.
 
-00:16:12.122 --> 00:16:16.262
-The board lies still on the table, and there's one thing that we know for sure.
+00:18:12.040 --> 00:18:14.460
+The histogram shows the event as a separate group.
 
-00:16:16.902 --> 00:16:18.402
-We know where up is.
+00:18:15.015 --> 00:18:18.895
+In a real time system, the worst case counts, and not the average.
 
-00:16:19.100 --> 00:16:19.890
-But be careful.
+00:18:19.600 --> 00:18:22.745
+The position of such a group identifies its cause.
 
-00:16:20.470 --> 00:16:23.270
-What does an accelerometer feel, when it lies still?
+00:18:23.515 --> 00:18:27.755
+A second peak at a fixed distance points to a competing interrupt with
 
-00:16:24.100 --> 00:16:26.800
-You'd think, nothing, because nothing moves.
+00:18:27.755 --> 00:18:28.975
+a constant run time.
 
-00:16:27.380 --> 00:16:29.680
-But it feels the push of the table, from below.
+00:18:29.705 --> 00:18:32.645
+A long tail points to a section with disabled interrupts.
 
-00:16:30.640 --> 00:16:34.100
-It measures everything that acts on it, except gravity itself.
+00:18:33.320 --> 00:18:36.800
+Intervals of twice the nominal value point to a missed sample.
 
-00:16:34.515 --> 00:16:39.675
-So at rest, the arrow points up, and its length is about nine point eight.
+00:18:37.500 --> 00:18:39.290
+The third result is the mean rate.
 
-00:16:40.367 --> 00:16:41.407
-And now the test.
+00:18:39.970 --> 00:18:43.150
+It'll probably differ from one thousand hertz.
 
-00:16:41.902 --> 00:16:43.622
-You hold the board with the nose down.
+00:18:43.810 --> 00:18:48.710
+The sensor uses its own oscillator, with a specified accuracy of about one percent,
 
-00:16:44.192 --> 00:16:45.892
-You hold it with the right side down.
+00:18:49.250 --> 00:18:51.310
+and the microcontroller uses another one.
 
-00:16:46.412 --> 00:16:47.912
-You turn it upside down.
+00:18:51.890 --> 00:18:54.990
+One percent corresponds to six seconds in ten minutes.
 
-00:16:48.357 --> 00:16:53.277
-Before each one, you write on paper what you expect, which axis, and which sign.
+00:18:55.672 --> 00:18:59.912
+The lab asks which of the two clocks you use as the reference, and why.
 
-00:16:53.782 --> 00:16:54.942
-And only then do you look.
+00:19:00.722 --> 00:19:02.502
+The answer belongs in your report.
 
-00:16:55.670 --> 00:16:57.710
-It's important that you write it down first.
+00:19:03.157 --> 00:19:06.077
+Compare the specified accuracy of both oscillators,
 
-00:16:58.350 --> 00:17:01.770
-If you look first, your head will quickly find a reason why this number is right.
+00:19:06.397 --> 00:19:09.737
+and consider that the computer offers a third, independent clock.
 
-00:17:02.225 --> 00:17:03.525
-Everybody's head does that.
+00:19:10.817 --> 00:19:14.712
+The timing is accepted with a log of ten minutes, no lost sample,
 
-00:17:04.584 --> 00:17:08.294
-The sensor has its own axes, and the drone has others.
+00:19:14.712 --> 00:19:17.912
+a standard deviation of at most five microseconds,
 
-00:17:09.094 --> 00:17:10.474
-A matrix connects them.
+00:19:18.192 --> 00:19:20.632
+and no interval outside of twenty percent.
 
-00:17:11.074 --> 00:17:15.094
-Test it with three tilts, and write down what you expect before you look.
+00:19:21.332 --> 00:19:24.912
+The evidence is the histogram, and not only the statistics.
 
-00:17:17.110 --> 00:17:18.930
-Now everything is ready for the exam.
+00:19:27.033 --> 00:19:29.963
+The same log supports a first assessment of the sensor.
 
-00:17:19.530 --> 00:17:23.490
-The board lies on the desk, and for ten minutes, nobody touches it.
+00:19:30.503 --> 00:19:34.103
+The board is at rest, so the true angular rate is zero,
 
-00:17:24.130 --> 00:17:27.890
-At one thousand per second, that's six hundred thousand measurements.
+00:19:34.543 --> 00:19:36.343
+apart from the rotation of the Earth.
 
-00:17:28.566 --> 00:17:30.411
-First, look at the counter.
+00:19:37.083 --> 00:19:39.163
+Everything else in the signal is an error.
 
-00:17:31.041 --> 00:17:32.021
-How many are missing?
+00:19:39.867 --> 00:19:42.522
+The output of the gyroscope shows two components.
 
-00:17:33.041 --> 00:17:35.061
-The lab wants a clear answer.
+00:19:43.237 --> 00:19:46.517
+One is the bias, which is a mean value that differs from zero.
 
-00:17:35.741 --> 00:17:36.121
-Zero.
+00:19:47.142 --> 00:19:49.962
+The other one is the noise, a random variation around it.
 
-00:17:36.856 --> 00:17:37.436
-Not a few.
+00:19:50.442 --> 00:19:53.822
+The statistics of one axis are independent of those of the others,
 
-00:17:38.476 --> 00:17:41.436
-And the ring was never full, not even once.
+00:19:54.042 --> 00:19:55.462
+so report them per axis.
 
-00:17:42.188 --> 00:17:44.728
-Then, look at the time between two samples.
+00:19:56.133 --> 00:20:01.078
+The datasheet specifies an initial offset of plus or minus half a degree per second.
 
-00:17:45.408 --> 00:17:48.188
-It should be one thousand microseconds, each time.
+00:20:01.668 --> 00:20:05.428
+Integrated over one minute, that's an attitude error of thirty degrees.
 
-00:17:48.818 --> 00:17:50.158
-But it won't be exactly that.
+00:20:06.128 --> 00:20:10.148
+For comparison, the Earth rotates by a quarter of a degree per minute.
 
-00:17:50.693 --> 00:17:54.413
-Sometimes it's nine hundred and ninety eight, sometimes one thousand and three.
+00:20:10.648 --> 00:20:14.768
+So this gyroscope can't measure the rotation of the Earth directly.
 
-00:17:55.133 --> 00:17:56.833
-This trembling is called jitter.
+00:20:15.400 --> 00:20:19.555
+For the accelerometer, compute the mean of each axis and the norm of
 
-00:17:57.433 --> 00:18:00.053
-The lab allows a spread of five microseconds.
+00:20:19.515 --> 00:20:20.255
+the mean vector.
 
-00:18:00.895 --> 00:18:03.295
-Why do we make a picture of all these intervals?
+00:20:20.945 --> 00:20:24.825
+The norm must agree with nine point eight one metres per second squared
 
-00:18:04.125 --> 00:18:05.265
-Isn't the average enough?
+00:20:24.825 --> 00:20:25.805
+within two percent.
 
-00:18:08.473 --> 00:18:08.653
-No.
+00:20:26.465 --> 00:20:31.165
+The theoretical value varies from nine point seven eight at the equator to nine
 
-00:18:09.448 --> 00:18:11.668
-Imagine that nearly all of them are perfect,
+00:20:31.185 --> 00:20:35.655
+point eight three at the poles, so the variation of gravity is well
 
-00:18:11.868 --> 00:18:14.468
-but every hundredth one is three times too long.
+00:20:35.575 --> 00:20:36.875
+inside this tolerance.
 
-00:18:15.058 --> 00:18:17.058
-The average looks almost right.
+00:20:37.553 --> 00:20:41.533
+The mean values of the horizontal axes need a careful interpretation.
 
-00:18:17.738 --> 00:18:22.198
-But in the picture, you see a second small hill, far away from the first one.
+00:20:42.293 --> 00:20:46.813
+A value there can be a bias of the sensor, or an inclination of the table.
 
-00:18:22.698 --> 00:18:24.738
-And this hill tells you a story.
+00:20:47.483 --> 00:20:51.163
+An inclination of one degree produces zero point one seven metres
 
-00:18:25.338 --> 00:18:28.558
-Something blocks your chip, again and again.
+00:20:51.163 --> 00:20:52.223
+per second squared.
 
-00:18:29.088 --> 00:18:30.368
-The average hides it.
+00:20:52.938 --> 00:20:55.878
+A single static orientation can't separate the two.
 
-00:18:31.015 --> 00:18:33.795
-And then something strange will probably happen.
+00:20:56.600 --> 00:20:58.890
+The bias can be subtracted as a constant.
 
-00:18:34.360 --> 00:18:36.940
-You measure the rate, and you don't get one thousand.
+00:20:59.350 --> 00:21:02.470
+That improves the result, but it doesn't solve the problem.
 
-00:18:37.570 --> 00:18:40.410
-You get, let's say, one thousand and six.
+00:21:03.100 --> 00:21:07.320
+In the published experiment, the bias had changed between the first and the last
 
-00:18:41.120 --> 00:18:42.060
-Did you make a mistake?
+00:21:07.280 --> 00:21:11.020
+minute of one hour, although the device was at rest.
 
-00:18:42.875 --> 00:18:43.035
-No.
+00:21:11.590 --> 00:21:14.230
+Temperature and the internal noise processes move it.
 
-00:18:43.565 --> 00:18:46.645
-The sensor has a clock of its own, and the chip has another one.
+00:21:14.855 --> 00:21:17.255
+How fast it moves is the subject of the next lab.
 
-00:18:47.200 --> 00:18:51.160
-The maker of the sensor says that its clock can be off by about one percent.
+00:21:18.403 --> 00:21:21.563
+At rest, the gyroscope shows bias and noise,
 
-00:18:51.771 --> 00:18:54.151
-One percent of ten minutes is six seconds.
+00:21:22.103 --> 00:21:25.083
+and the accelerometer shows the reaction to gravity.
 
-00:18:54.791 --> 00:18:58.791
-So the two clocks could disagree by six seconds after such a short time.
+00:21:25.723 --> 00:21:27.583
+The norm verifies the scale factor.
 
-00:18:59.266 --> 00:19:00.786
-Both are sure of themselves.
+00:21:28.253 --> 00:21:31.873
+A constant correction removes the initial bias, but not its variation.
 
-00:19:01.656 --> 00:19:03.456
-And which one is right?
+00:21:34.123 --> 00:21:36.703
+The data path has five stages.
 
-00:19:06.553 --> 00:19:10.433
-That's one of the questions in your report, so I won't answer it.
+00:21:37.353 --> 00:21:39.673
+The sensor signals a new sample.
 
-00:19:10.893 --> 00:19:12.833
-But the way to the answer is a nice one.
+00:21:40.388 --> 00:21:43.628
+The handler latches the timer and reads all axes.
 
-00:19:13.348 --> 00:19:15.048
-What are the two clocks made of?
+00:21:44.288 --> 00:21:47.688
+The packet receives a sequence counter and a C R C.
 
-00:19:15.908 --> 00:19:19.508
-And do you have a third one somewhere, that you trust more than both?
+00:21:48.428 --> 00:21:53.348
+The ring buffer decouples the transfer, and the computer checks and archives
 
-00:19:20.583 --> 00:19:24.378
-Ten minutes, no lost sample, and a spread below five microseconds.
+00:21:53.328 --> 00:21:54.048
+the raw data.
 
-00:19:25.048 --> 00:19:28.588
-Look at the picture of the intervals, and not only at the average.
+00:21:54.710 --> 00:21:56.890
+Each stage has its own evidence.
 
-00:19:29.168 --> 00:19:31.288
-And expect that two clocks never agree.
+00:21:57.575 --> 00:22:00.095
+The toolchain is verified by the blinking diode,
 
-00:19:33.300 --> 00:19:35.900
-The same file has one more gift for you.
+00:22:00.395 --> 00:22:04.395
+the interface by the identification register, the transfer by the counters,
 
-00:19:36.545 --> 00:19:38.085
-The board didn't move.
+00:22:04.615 --> 00:22:07.955
+the frame by three orientations, and the timing by the histogram.
 
-00:19:38.755 --> 00:19:40.195
-So we know the truth.
+00:22:08.567 --> 00:22:11.042
+The requirement behind all stages is the same.
 
-00:19:40.855 --> 00:19:45.535
-Whatever the sensor says beyond that is an error, and we can look at it.
+00:22:11.602 --> 00:22:15.862
+An angular rate without a reliable time is no attitude information.
 
-00:19:46.167 --> 00:19:47.517
-The gyro should say zero.
+00:22:16.583 --> 00:22:20.338
+For the lab in Module three, read the acceptance criteria first,
 
-00:19:48.397 --> 00:19:48.997
-It doesn't.
+00:22:20.558 --> 00:22:21.818
+and plan backwards from there.
 
-00:19:49.637 --> 00:19:53.447
-It trembles, and the middle of the trembling isn't zero either.
+00:22:22.633 --> 00:22:25.193
+The estimated effort is six to ten hours.
 
-00:19:54.147 --> 00:19:56.467
-The same thing happened with the phone at the beginning.
+00:22:25.708 --> 00:22:28.568
+Keep a log of the datasheet sections that you use.
 
-00:19:57.047 --> 00:19:58.507
-The trembling is the noise.
+00:22:29.450 --> 00:22:33.530
+The next video uses this data path for a measurement of three hours at rest.
 
-00:19:59.107 --> 00:20:00.947
-And the wrong middle is the bias.
+00:22:34.100 --> 00:22:38.000
+From this measurement, we derive the noise parameters of your gyroscope,
 
-00:20:01.667 --> 00:20:03.047
-How large may this bias be?
-
-00:20:03.907 --> 00:20:07.427
-For our sensor, the maker allows about half a degree per second.
-
-00:20:07.852 --> 00:20:08.692
-That sounds small.
-
-00:20:09.202 --> 00:20:10.722
-Let's see what it does in one minute.
-
-00:20:11.367 --> 00:20:13.207
-Half a degree, times sixty.
-
-00:20:13.662 --> 00:20:15.002
-That's thirty degrees.
-
-00:20:15.702 --> 00:20:20.662
-After one minute on the table, your drone would believe that it's leaning by thirty
-
-00:20:20.622 --> 00:20:23.262
-degrees, and it hasn't moved at all.
-
-00:20:23.902 --> 00:20:25.382
-And that explains the phone, too.
-
-00:20:26.100 --> 00:20:28.675
-Then you look at the accelerometer.
-
-00:20:29.440 --> 00:20:33.360
-Take the average of all three axes, and calculate the length of this arrow.
-
-00:20:34.070 --> 00:20:37.030
-It should be close to nine point eight one.
-
-00:20:37.655 --> 00:20:41.795
-If one of the flat axes isn't zero, there are two possible reasons.
-
-00:20:42.430 --> 00:20:45.650
-The sensor has a bias, or your desk isn't level.
-
-00:20:46.405 --> 00:20:48.325
-From this one test, you cannot tell which.
-
-00:20:49.034 --> 00:20:50.799
-The lab allows two percent.
-
-00:20:51.299 --> 00:20:53.119
-You could ask, why not less?
-
-00:20:54.064 --> 00:20:55.924
-One reason is the Earth itself.
-
-00:20:56.414 --> 00:20:59.314
-It pulls with nine point seven eight at the equator,
-
-00:20:59.814 --> 00:21:02.254
-and with nine point eight three at the poles.
-
-00:21:02.779 --> 00:21:05.459
-So nine point eight one isn't a law of nature.
-
-00:21:06.229 --> 00:21:08.249
-It's a good number for the middle.
-
-00:21:09.160 --> 00:21:10.420
-Now you know the bias.
-
-00:21:11.140 --> 00:21:16.040
-So why don't you just subtract it, once and for all, and never think about it again?
-
-00:21:19.167 --> 00:21:20.027
-Because it changes.
-
-00:21:20.457 --> 00:21:22.777
-The researchers with the phone looked at that as well.
-
-00:21:23.512 --> 00:21:26.892
-They compared the first minute with the last minute of an hour,
-
-00:21:27.492 --> 00:21:28.892
-and the bias had moved.
-
-00:21:29.482 --> 00:21:30.122
-Not by much.
-
-00:21:31.047 --> 00:21:33.547
-But it had moved, with nobody touching anything.
-
-00:21:34.127 --> 00:21:37.087
-How it wanders is the subject of the next lab.
-
-00:21:38.117 --> 00:21:40.372
-When nothing moves, you see the errors.
-
-00:21:41.002 --> 00:21:44.862
-The gyro has noise and a bias, and the bias wanders.
-
-00:21:45.507 --> 00:21:50.447
-The accelerometer feels the push of the table, so about nine point eight, upwards.
-
-00:21:52.448 --> 00:21:55.308
-Let's follow one measurement from its birth to the file.
-
-00:21:56.048 --> 00:21:58.308
-The sensor finishes it, and rings the bell.
-
-00:21:58.948 --> 00:22:01.288
-The chip looks at the clock, and takes the numbers.
-
-00:22:01.928 --> 00:22:04.988
-They go into a letter, with a counter and a checksum.
-
-00:22:05.568 --> 00:22:08.028
-The letter waits in the ring, goes through the cable,
-
-00:22:08.168 --> 00:22:09.548
-and is checked on the other side.
-
-00:22:10.207 --> 00:22:12.647
-At each station, there was the same idea.
-
-00:22:13.347 --> 00:22:15.207
-Don't hope that it works.
-
-00:22:15.962 --> 00:22:18.622
-Build it so that you can see it when it doesn't.
-
-00:22:19.182 --> 00:22:20.042
-The name of the chip.
-
-00:22:20.822 --> 00:22:21.382
-The counter.
-
-00:22:22.042 --> 00:22:22.702
-The checksum.
-
-00:22:23.462 --> 00:22:24.382
-The three tilts.
-
-00:22:25.087 --> 00:22:27.047
-And you've learned that time is a measurement, too.
-
-00:22:27.827 --> 00:22:31.427
-It has noise, and it has errors, just like all the others.
-
-00:22:32.270 --> 00:22:33.290
-Now it's your turn.
-
-00:22:33.950 --> 00:22:38.110
-Open the lab for Module three, and read the list at the end first.
-
-00:22:38.715 --> 00:22:40.275
-That's what you want to reach.
-
-00:22:40.965 --> 00:22:42.225
-Then start with the light.
-
-00:22:42.945 --> 00:22:46.005
-Give yourself six to ten hours, in small pieces,
-
-00:22:46.325 --> 00:22:49.625
-and write down which page of the datasheet you've used.
-
-00:22:50.423 --> 00:22:53.323
-In the next video, the board does what it likes best.
-
-00:22:53.903 --> 00:22:57.423
-It lies on the table, and does nothing, for three hours.
-
-00:22:58.123 --> 00:23:01.463
-And from these three hours, we'll read the character of your gyro.
-
-00:23:02.313 --> 00:23:02.813
-See you there.
+00:22:38.240 --> 00:22:39.380
+with the Allan deviation.

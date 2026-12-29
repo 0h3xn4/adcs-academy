@@ -14,6 +14,7 @@ authors and publishers.
 - **ADAC**: ADAC: "Bremsweg berechnen" (braking distance), web page, https://www.adac.de/verkehr/rund-um-den-fuehrerschein/erwerb/bremsweg-berechnen/
 - **ArduPilot docs**: ArduPilot: documentation for multicopters, https://ardupilot.org/copter
 - **Ariane 501 report**: J. L. Lions (chairman): "Ariane 5, Flight 501 Failure", Report by the Inquiry Board, 1996, https://sci.esa.int/web/cluster/-/38889-ariane-501-report-by-board-of-inquiry
+- **Arm**: J. Yiu: "A Beginner's Guide on Interrupt Latency - and Interrupt Latency of the Arm Cortex-M processors", Arm Community blog, https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/beginner-guide-on-interrupt-latency-and-interrupt-latency-of-the-arm-cortex-m-processors
 - **Bagnara et al. 2021**: R. Bagnara, A. Bagnara, P. M. Hill: "A Rationale-Based Classification of MISRA C Guidelines", 2021, https://arxiv.org/abs/2112.12823
 - **Bagnara et al. 2021b**: R. Bagnara, A. Bagnara, F. Biselli, M. Chiari, R. Gori: "Correct Approximation of IEEE 754 Floating-Point Arithmetic for Program Verification", 2019, https://arxiv.org/abs/1903.06119
 - **Benner & Liu 2026**: P. Benner, X. Liu: "Mixed-precision iterative refinement for low-rank Lyapunov equations", 2025, https://arxiv.org/abs/2510.02126
@@ -26,12 +27,14 @@ authors and publishers.
 - **Chen et al. 2018**, **Chen et al., arXiv 1807.08855**: Z. Chen, C. Heckman, S. Julier, N. Ahmed: "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", 2018, https://arxiv.org/abs/1807.08855
 - **Chen et al. 2023**, **Chen et al., arXiv 2306.07225**: Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman: "Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization", 2023, https://arxiv.org/abs/2306.07225
 - **Crahay et al. 2021**: F.-X. Crahay, R. Rampat, M. Tonglet, J.-M. Rakic: "Drones' side effect: facial and ocular trauma caused by an aerial drone", BMJ Case Reports 14(3), 2021, https://doi.org/10.1136/bcr-2020-238316
+- **CubeSat Design Specification Rev. 14.1**: The CubeSat Program, Cal Poly SLO: "CubeSat Design Specification (1U - 12U)", Rev. 14.1, 2022, https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf
 - **Cunningham, Margolis and Woffinden**, **Cunningham et al. 2026**: D. Cunningham, B. W. L. Margolis, D. Woffinden: "Preserving Symplectic Structure in Higher Order Expansions of Relative Flow", AAS 26-795, 2026, https://ntrs.nasa.gov/citations/20260005716
 - **De Silva & Mann 2016**, **De Silva and Mann 2016**: O. De Silva, G. K. I. Mann, R. G. Gosine: "The Right Invariant Nonlinear Complementary Filter for Low Cost Attitude and Heading Estimation of Platforms", 2016, https://arxiv.org/abs/1611.10346
 - **Demirbilek**, **Demirbilek 2022**: B. H. Demirbilek: "QuadSim: A Quadcopter Rotational Dynamics Simulation Framework For Reinforcement Learning Algorithms", 2022, https://arxiv.org/abs/2202.07021
 - **Doehring et al. 2024**: D. Doehring, L. Christmann, M. Schlottke-Lakemper, G. J. Gassner, M. Torrilhon: "Fourth-Order Paired-Explicit Runge-Kutta Methods", 2024, https://arxiv.org/abs/2408.05470
 - **EASA FAQ**: European Union Aviation Safety Agency (EASA): FAQ "I build my own drones", https://www.easa.europa.eu/en/the-agency/faqs/i-build-my-own-drones-privately-built-open-category
 - **Ebeigbe et al. 2021**: D. Ebeigbe, T. Berry, M. M. Norton, A. J. Whalen, D. Simon, T. Sauer, S. J. Schiff: "A Generalized Unscented Transformation for Probability Distributions", 2021, https://arxiv.org/abs/2104.01958
+- **ECSS-Q-ST-40C Rev.1**: ECSS: "Space product assurance: Safety", standard ECSS-Q-ST-40C Rev.1, 2017, https://ecss.nl/standard/ecss-q-st-40c-rev-1-safety-15-february-2017/
 - **eoPortal**: eoPortal: "Transit", web page on the satellite programme, https://eoportal.org/satellite-missions/transit
 - **Everett & Iyer 2020**: J. M. Everett, A. R. Iyer: "Path-Adaptive Guidance Algorithm Trades for a Two-Stage Lunar Descent Vehicle", 2020, https://ntrs.nasa.gov/citations/20230009339
 - **ExpressLRS docs**: ExpressLRS: documentation, https://www.expresslrs.org
@@ -102,6 +105,7 @@ authors and publishers.
 - **Solà 2017**: J. Solà: "Quaternion kinematics for the error-state Kalman filter", 2017, https://arxiv.org/abs/1711.02508
 - **ST VL53L0X datasheet**: STMicroelectronics: datasheet of the distance sensor VL53L0X, DS11555, https://www.st.com/resource/en/datasheet/vl53l0x.pdf
 - **STM32F405 datasheet**: STMicroelectronics: datasheet of the microcontroller STM32F405, DS8626, https://www.st.com/resource/en/datasheet/stm32f405rg.pdf
+- **STM32F405 product page**: STMicroelectronics: product page of the microcontrollers STM32F405 and STM32F415, https://www.st.com/en/microcontrollers-microprocessors/stm32f405-415.html
 - **Su & Zhang**, **Su and Zhang 2022**: H. Su, D. Zhang: "Attitude Control of Rigid Bodies: A Survey of Representations, Topological Obstructions, and Stabilization Techniques", 2022, https://arxiv.org/abs/2206.15077
 - **Thulin 2013**: M. Thulin: "The cost of using exact confidence intervals for a binomial proportion", 2013, https://arxiv.org/abs/1303.1288
 - **TM-86382**, **Iott et al. 1985**: J. Iott, R. T. Haftka, H. M. Adelman: "Selecting Step Sizes in Sensitivity Analysis by Finite Differences", NASA TM-86382, 1985, https://ntrs.nasa.gov/citations/19850025225

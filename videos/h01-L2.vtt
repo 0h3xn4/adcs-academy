@@ -1,1255 +1,1168 @@
 WEBVTT
 
-00:00:00.105 --> 00:00:02.365
-A man of sixty flies racing drones.
+00:00:00.015 --> 00:00:03.015
+This video derives the safety concept for the drone project.
 
-00:00:02.895 --> 00:00:03.815
-He isn't a beginner.
+00:00:03.600 --> 00:00:07.720
+It treats a fifty gram quadrotor in the way that a space project treats
 
-00:00:04.330 --> 00:00:07.530
-He has done it for a long time, and he knows his machine.
+00:00:07.720 --> 00:00:09.100
+a hazardous subsystem.
 
-00:00:08.145 --> 00:00:11.885
-On this day, he's alone at the controls, and he wants to land.
+00:00:09.705 --> 00:00:12.685
+The hazards come first, then the barriers against them,
 
-00:00:12.490 --> 00:00:13.090
-That's all.
+00:00:13.005 --> 00:00:15.105
+and then the proof that each barrier works.
 
-00:00:13.650 --> 00:00:14.370
-Just land.
+00:00:15.833 --> 00:00:19.468
+The vehicle is small, and its propellers run inside ducts,
 
-00:00:14.967 --> 00:00:18.267
-The drone comes towards him, and he loses control of it.
+00:00:19.768 --> 00:00:22.348
+which limits the consequences of most failures.
 
-00:00:18.912 --> 00:00:20.752
-There's no time to step aside.
+00:00:22.838 --> 00:00:25.438
+Two hazards remain that size doesn't remove.
 
-00:00:21.222 --> 00:00:22.982
-The propellers hit him in the face.
+00:00:25.963 --> 00:00:28.163
+One is a lithium battery that can burn.
 
-00:00:23.582 --> 00:00:26.342
-They cut his forehead, his eyelid, and his eye.
+00:00:28.758 --> 00:00:32.298
+The other one is a set of propellers that are driven by flight
 
-00:00:27.233 --> 00:00:30.553
-The doctors wrote about this case in a medical journal.
+00:00:32.218 --> 00:00:33.838
+software under development.
 
-00:00:31.153 --> 00:00:35.493
-At first, he could only see with this eye that a hand was moving.
+00:00:34.367 --> 00:00:37.292
+The method follows the European space standard for safety.
 
-00:00:36.033 --> 00:00:40.893
-Later, it saw at six metres what a healthy eye sees at thirty.
+00:00:37.947 --> 00:00:42.747
+It asks which single failure can cause harm, and which barriers stop it.
 
-00:00:41.563 --> 00:00:43.803
-And he told them what his mistake was.
+00:00:43.347 --> 00:00:46.567
+The same reasoning applies to the thruster valves of a satellite,
 
-00:00:44.453 --> 00:00:46.073
-He knew the safe distance.
+00:00:46.607 --> 00:00:50.787
+to the deployment of its antennas, and to a hot fire test.
 
-00:00:46.758 --> 00:00:48.478
-He just hadn't kept it.
+00:00:51.412 --> 00:00:55.112
+To practise it on a low cost vehicle is one purpose of this project.
 
-00:00:49.125 --> 00:00:51.285
-That sentence is the reason for this video.
+00:00:55.700 --> 00:00:59.075
+We assume that you know the architecture from the first video.
 
-00:00:52.000 --> 00:00:52.420
-He knew.
+00:00:59.680 --> 00:01:03.200
+The content is a method and an example for this vehicle.
 
-00:00:53.255 --> 00:00:57.495
-Most accidents don't happen because somebody has never heard of the danger.
+00:01:03.780 --> 00:01:06.820
+It doesn't replace the instructions of the manufacturers,
 
-00:00:58.180 --> 00:01:03.040
-They happen because on this one day, just this once, the rule seemed unnecessary.
+00:01:07.080 --> 00:01:08.760
+and it isn't a certification.
 
-00:01:03.700 --> 00:01:05.560
-Our drone is much smaller than his.
+00:01:10.892 --> 00:01:13.032
+The video has nine sections.
 
-00:01:06.090 --> 00:01:09.850
-It weighs fifty grams, and its propellers sit in plastic rings.
+00:01:13.677 --> 00:01:18.157
+They cover the hazards and their severity, independent barriers, the battery,
 
-00:01:10.370 --> 00:01:12.030
-That makes many things harmless.
+00:01:18.317 --> 00:01:23.257
+the propellers, the kill switch, automatic failure responses, and the test area.
 
-00:01:12.690 --> 00:01:14.570
-But it doesn't make everything harmless.
+00:01:23.902 --> 00:01:28.402
+The last two sections treat the legal framework in Germany and the test procedure.
 
-00:01:15.130 --> 00:01:17.050
-It has a battery that can burn.
+00:01:30.527 --> 00:01:34.667
+After this video, you can list the hazards of the vehicle and rate their severity,
 
-00:01:17.650 --> 00:01:20.830
-And it has something that no racing drone has.
+00:01:35.107 --> 00:01:40.387
+explain what makes two barriers independent, define a failsafe by its trigger,
 
-00:01:21.550 --> 00:01:23.670
-Software that you've just written.
+00:01:40.827 --> 00:01:45.287
+its response and its test, and write a procedure for a test session.
 
-00:01:24.353 --> 00:01:26.793
-So in this video, there are no formulas.
+00:01:47.548 --> 00:01:51.208
+A hazard analysis starts with the consequence, and not with the component.
 
-00:01:27.473 --> 00:01:31.173
-We go through the few things that can really hurt you, or your home.
+00:01:51.778 --> 00:01:54.718
+The European standard distinguishes two safety relevant levels.
 
-00:01:31.793 --> 00:01:34.473
-For each one, I tell you what happens, and why.
+00:01:55.378 --> 00:01:58.418
+A critical consequence includes a temporarily disabling injury,
 
-00:01:35.363 --> 00:01:40.363
-And then we make a habit out of it, one that also works on a day when you're tired.
+00:01:58.898 --> 00:02:00.218
+or major damage to property.
 
-00:01:42.350 --> 00:01:46.325
-By the end, you'll know how to treat the battery, and when the propellers come off.
+00:02:01.013 --> 00:02:03.793
+A catastrophic consequence includes the loss of life,
 
-00:01:46.990 --> 00:01:50.510
-You'll know what the kill switch does, and what it doesn't do.
+00:02:04.193 --> 00:02:06.593
+and also a permanently disabling injury.
 
-00:01:51.200 --> 00:01:54.180
-You'll know what the drone has to do alone when something breaks.
+00:02:07.253 --> 00:02:09.153
+Small drones can reach the higher level.
 
-00:01:54.840 --> 00:01:57.680
-And you'll have a short list that you go through before each session.
+00:02:09.873 --> 00:02:15.053
+A medical case report from twenty twenty one describes an experienced racing pilot
 
-00:01:59.667 --> 00:02:01.527
-Let's begin with a way of thinking.
+00:02:15.273 --> 00:02:17.913
+who lost control of his own drone during the landing.
 
-00:02:01.967 --> 00:02:05.567
-Imagine that you have a small child, and there's a pond in the garden.
+00:02:18.373 --> 00:02:23.033
+The propellers injured his face and one eye, and his vision remained impaired.
 
-00:02:05.987 --> 00:02:08.667
-You tell the child, don't go near the water.
+00:02:23.473 --> 00:02:27.433
+That vehicle was larger than ours, but the mechanism is the same.
 
-00:02:09.307 --> 00:02:10.127
-Is that enough?
+00:02:28.000 --> 00:02:30.295
+Statistics point to a second mechanism.
 
-00:02:10.800 --> 00:02:11.520
-Of course not.
+00:02:30.755 --> 00:02:33.835
+In data from emergency rooms in the United States,
 
-00:02:11.950 --> 00:02:13.430
-You also build a fence.
+00:02:34.175 --> 00:02:38.155
+about seventy two percent of the drone injuries were lacerations,
 
-00:02:14.125 --> 00:02:17.525
-And you also stay close when the child plays outside.
+00:02:38.615 --> 00:02:40.755
+and the fingers were affected most often.
 
-00:02:18.135 --> 00:02:19.595
-Each of the three can fail.
+00:02:41.400 --> 00:02:45.540
+Fingers aren't in the flight path, so handling is a plausible cause.
 
-00:02:20.060 --> 00:02:21.100
-The child forgets.
+00:02:46.255 --> 00:02:50.255
+Somebody connects the battery, corrects a cable or picks up the vehicle,
 
-00:02:21.650 --> 00:02:22.730
-The gate stays open.
+00:02:50.595 --> 00:02:51.635
+and a motor starts.
 
-00:02:23.320 --> 00:02:24.440
-You look at your phone.
+00:02:52.135 --> 00:02:56.075
+For this project, the bench is therefore as relevant as the flight.
 
-00:02:25.075 --> 00:02:28.575
-But all three on the same afternoon, that's rare.
+00:02:56.600 --> 00:03:01.480
+A safety concept that covers only the flight misses a large part of the exposure.
 
-00:02:29.467 --> 00:02:33.102
-That's how safety works, on a launch pad and on your desk.
+00:03:02.100 --> 00:03:04.120
+The hazard list has four entries.
 
-00:02:33.642 --> 00:02:35.602
-You never trust one single wall.
+00:03:04.630 --> 00:03:07.450
+The first is a cut by a propeller during handling.
 
-00:02:36.122 --> 00:02:39.142
-You build several, and they must not depend on each other.
+00:03:08.170 --> 00:03:11.670
+The second is an impact or an ejected blade during flight,
 
-00:02:39.984 --> 00:02:41.939
-That last part is important.
+00:03:11.870 --> 00:03:13.870
+with an eye injury as the worst case.
 
-00:02:42.589 --> 00:02:44.909
-When would two walls depend on each other?
+00:03:14.505 --> 00:03:19.025
+The third is a battery fire during charging, storage or after a crash.
 
-00:02:48.034 --> 00:02:50.274
-When the same thing breaks both of them.
+00:03:19.720 --> 00:03:22.760
+The fourth is an electrical short circuit with burns.
 
-00:02:50.909 --> 00:02:53.929
-Suppose that your code has a limit for the motors,
+00:03:23.865 --> 00:03:27.005
+Rate a hazard by its worst credible consequence.
 
-00:02:54.509 --> 00:02:56.969
-and your code also has an emergency stop.
+00:03:27.685 --> 00:03:31.725
+For this vehicle, that's a permanent eye injury and a battery fire.
 
-00:02:57.609 --> 00:02:58.969
-That looks like two walls.
+00:03:32.685 --> 00:03:36.125
+Both can occur on the bench, and not only in flight.
 
-00:02:59.469 --> 00:03:01.649
-But if the code hangs, both are gone.
+00:03:38.267 --> 00:03:41.007
+The standard translates severity into failure tolerance.
 
-00:03:02.169 --> 00:03:05.009
-So it was only one wall, painted twice.
+00:03:41.722 --> 00:03:44.462
+No single failure, and no single operator error,
 
-00:03:05.700 --> 00:03:08.315
-For our drone, there are three real walls.
+00:03:44.842 --> 00:03:47.502
+may have critical or catastrophic consequences.
 
-00:03:08.785 --> 00:03:11.005
-The first one is distance and plastic.
+00:03:48.107 --> 00:03:51.927
+In addition, no combination of two independent failures or errors
 
-00:03:11.505 --> 00:03:14.525
-Rings, glasses, a stand, a string.
+00:03:51.927 --> 00:03:53.647
+may have catastrophic consequences.
 
-00:03:15.245 --> 00:03:16.585
-They work without electricity.
+00:03:54.267 --> 00:03:58.622
+For functions that must not start inadvertently, it uses the term inhibit.
 
-00:03:17.075 --> 00:03:19.355
-The second one is your hand on the kill switch.
+00:03:59.342 --> 00:04:02.822
+Two independent inhibits are required if the consequence is critical,
 
-00:03:20.030 --> 00:03:23.490
-And the third one is the software that watches itself.
+00:04:03.162 --> 00:04:05.002
+and three if it's catastrophic.
 
-00:03:24.584 --> 00:03:28.899
-Build more than one wall, and make sure that one mistake cannot break two of them.
+00:04:05.600 --> 00:04:08.240
+Small satellites follow the same rule.
 
-00:03:29.399 --> 00:03:31.859
-The best walls work without any software.
+00:04:08.855 --> 00:04:13.495
+The CubeSat design specification requires at least three independent inhibits
 
-00:03:33.906 --> 00:03:36.926
-Now to the part that people underestimate the most.
+00:04:14.215 --> 00:04:17.755
+against an inadvertent radio transmission, and three against
 
-00:03:37.501 --> 00:03:41.081
-It's silver, it's light, and it looks like chewing gum.
+00:04:17.675 --> 00:04:19.155
+an inadvertent deployment.
 
-00:03:41.601 --> 00:03:42.221
-The battery.
+00:04:19.815 --> 00:04:22.895
+It adds a remark that is relevant for software developers.
 
-00:03:43.121 --> 00:03:44.041
-Let's see what's in there.
+00:04:23.655 --> 00:04:26.275
+A timer isn't considered an independent inhibit.
 
-00:03:44.833 --> 00:03:49.003
-Five hundred and eighty milliampere hours, at about three point eight volts.
+00:04:26.867 --> 00:04:30.042
+Two inhibits collapse into one when they share a cause of failure.
 
-00:03:49.668 --> 00:03:52.768
-If you multiply that, you get two point two watt hours.
+00:04:30.817 --> 00:04:34.437
+A timer and a mode check in the same processor depend on the same clock,
 
-00:03:53.493 --> 00:03:55.493
-That's about eight thousand joules.
+00:04:34.677 --> 00:04:36.377
+the same supply and the same memory.
 
-00:03:56.213 --> 00:04:00.793
-With this energy, you could lift the drone itself, with its fifty grams,
+00:04:37.067 --> 00:04:41.267
+The standard requires that failures with a common cause are analysed as
 
-00:04:00.853 --> 00:04:02.013
-sixteen kilometres high.
+00:04:41.267 --> 00:04:42.027
+a single failure.
 
-00:04:02.776 --> 00:04:06.056
-Normally, this energy comes out slowly, through the wires.
+00:04:42.572 --> 00:04:46.032
+The relevant quantity is therefore the number of independent causes,
 
-00:04:06.576 --> 00:04:10.396
-But if the inside of the cell gets damaged, it can come out all at once.
+00:04:46.292 --> 00:04:48.312
+and not the number of barriers on paper.
 
-00:04:10.886 --> 00:04:11.846
-The cell gets hot.
+00:04:48.967 --> 00:04:51.687
+The rule applies directly to this vehicle.
 
-00:04:12.331 --> 00:04:14.091
-The heat makes the reaction faster.
+00:04:52.387 --> 00:04:56.627
+The firmware limits the throttle, and the same firmware contains an emergency stop.
 
-00:04:14.771 --> 00:04:16.831
-And the faster reaction makes more heat.
+00:04:57.247 --> 00:04:59.407
+If the scheduler hangs, both are lost.
 
-00:04:17.486 --> 00:04:23.846
-This is called thermal runaway, and at the end, there's smoke, or fire, or both.
+00:04:59.977 --> 00:05:02.317
+For the analysis, they are one barrier.
 
-00:04:24.650 --> 00:04:25.885
-What could start such a thing?
+00:05:03.000 --> 00:05:06.495
+The project therefore uses three layers with different causes of failure.
 
-00:04:26.670 --> 00:04:28.930
-Take a moment, and try to find three reasons.
+00:05:07.170 --> 00:05:12.050
+The first layer is passive, and it consists of removed propellers, a stand,
 
-00:04:32.033 --> 00:04:32.868
-Too much charge.
+00:05:12.050 --> 00:05:15.190
+a tether, a clear zone and eye protection.
 
-00:04:33.688 --> 00:04:37.348
-A short circuit, for example when a screwdriver touches both contacts.
+00:05:15.610 --> 00:05:18.310
+The second layer is the operator with the kill switch.
 
-00:04:38.063 --> 00:04:42.383
-And damage from outside, so a crash, a pinch, or a hole.
+00:05:19.015 --> 00:05:21.655
+The third layer is failure detection in the firmware.
 
-00:04:43.058 --> 00:04:44.618
-And there's one ugly detail.
+00:05:22.333 --> 00:05:24.023
+The order is deliberate.
 
-00:04:45.103 --> 00:04:46.723
-After a crash, you may see nothing.
+00:05:24.488 --> 00:05:29.448
+The passive layer works without power, without software and without attention.
 
-00:04:47.263 --> 00:04:50.403
-And the fire can still come hours later, or even days.
+00:05:29.903 --> 00:05:32.283
+The operator needs attention and time.
 
-00:04:51.093 --> 00:04:54.253
-There's one sign that you can always trust.
+00:05:32.813 --> 00:05:36.513
+The firmware is fast, but it's also the item under test,
 
-00:04:54.858 --> 00:04:56.958
-When a cell goes bad, it can swell up.
+00:05:36.833 --> 00:05:39.193
+so it can't be the evidence for its own safety.
 
-00:04:57.513 --> 00:04:59.733
-Then it feels like a small pillow.
+00:05:40.355 --> 00:05:43.435
+The analysis counts causes, and not barriers.
 
-00:05:00.528 --> 00:05:02.108
-If you see that, it's over.
+00:05:44.065 --> 00:05:46.785
+Two protections in the same firmware are one barrier.
 
-00:05:02.808 --> 00:05:04.748
-You don't charge it again, not even once.
+00:05:47.505 --> 00:05:51.665
+Start with passive measures, add the operator, and treat the firmware as
 
-00:05:05.368 --> 00:05:07.008
-And you don't poke a hole into it.
+00:05:51.585 --> 00:05:52.345
+the last layer.
 
-00:05:07.683 --> 00:05:10.623
-Most of the care is needed while you charge.
+00:05:54.533 --> 00:05:58.993
+The battery stores five hundred and eighty milliampere hours at a nominal three
 
-00:05:11.163 --> 00:05:12.383
-So here's how you do it.
+00:05:59.013 --> 00:05:59.893
+point eight volts.
 
-00:05:12.903 --> 00:05:14.723
-You charge in the safety bag.
+00:06:00.598 --> 00:06:04.578
+That's two point two watt hours, or about eight kilojoules.
 
-00:05:15.183 --> 00:05:20.423
-The bag stands on something that cannot burn, like tiles, or a stone plate.
+00:06:05.228 --> 00:06:06.888
+The energy itself is moderate.
 
-00:05:21.108 --> 00:05:23.828
-Never on a carpet, and never on the sofa.
+00:06:07.388 --> 00:06:10.048
+The hazard comes from the rate at which it can be released.
 
-00:05:24.488 --> 00:05:25.588
-And you stay in the room.
+00:06:10.633 --> 00:06:15.108
+For an estimate, we assume an internal resistance of twenty milliohms.
 
-00:05:25.968 --> 00:05:28.668
-You don't go shopping, and you don't go to bed.
+00:06:15.933 --> 00:06:20.013
+A short circuit across the terminals then draws in the order of one
 
-00:05:29.281 --> 00:05:30.601
-And you check the charger.
+00:06:19.973 --> 00:06:21.693
+hundred and ninety amperes.
 
-00:05:31.311 --> 00:05:35.831
-Our cells are of the high voltage kind, and they're full at four point
+00:06:22.378 --> 00:06:27.438
+That's enough to weld a contact, to burn skin, and to heat the cell quickly.
 
-00:05:35.811 --> 00:05:36.771
-three five volts.
+00:06:28.103 --> 00:06:32.003
+The first measurement on a new assembly is therefore a check for a short circuit
 
-00:05:37.431 --> 00:05:40.711
-If your charger has a switch for this, look at it every time.
+00:06:31.943 --> 00:06:35.123
+between the battery pads, before a battery is connected.
 
-00:05:41.376 --> 00:05:44.096
-And never use this setting for a normal cell.
+00:06:35.733 --> 00:06:38.993
+Inside the cell, the relevant failure is thermal runaway.
 
-00:05:44.706 --> 00:05:48.426
-That one is full at four point two, and everything above it is too much.
+00:06:39.758 --> 00:06:44.958
+Above a certain temperature, exothermic reactions start and heat the cell,
 
-00:05:49.250 --> 00:05:52.310
-You've finished for today, and there are two full batteries left.
+00:06:45.298 --> 00:06:48.058
+and the higher temperature accelerates the reactions.
 
-00:05:52.870 --> 00:05:54.750
-The next session is in three weeks.
+00:06:48.688 --> 00:06:51.048
+The result is venting, smoke or fire.
 
-00:05:55.370 --> 00:05:56.450
-What do you do with them?
+00:06:51.578 --> 00:06:53.818
+It can't be stopped by disconnecting the load.
 
-00:05:59.515 --> 00:06:00.815
-You don't leave them full.
+00:06:54.407 --> 00:06:56.767
+Three initiators are relevant here.
 
-00:06:01.755 --> 00:06:04.735
-A lithium cell doesn't like to be stored with a full charge.
+00:06:57.622 --> 00:07:02.962
+They are overcharge, an external or internal short circuit, and mechanical damage.
 
-00:06:05.440 --> 00:06:08.920
-About three point eight volts is a good value for the shelf.
+00:07:03.542 --> 00:07:07.262
+Mechanical damage has a latency that is easy to underestimate.
 
-00:06:09.610 --> 00:06:14.110
-So you use some of the energy first, or you let the charger do it, if it can.
+00:07:07.907 --> 00:07:12.947
+A cell that looks intact after a crash can still fail hours or even days later.
 
-00:06:14.630 --> 00:06:18.510
-And the contacts get a cover, so that nothing metal can touch both of them.
+00:07:13.633 --> 00:07:16.553
+The operational rule that follows is quarantine.
 
-00:06:19.148 --> 00:06:24.188
-At the end of its life, a battery never goes into the normal waste.
+00:07:17.138 --> 00:07:21.938
+After a hard impact, the cell goes to a place where a fire does no damage,
 
-00:06:24.678 --> 00:06:27.498
-You bring it to a place that collects batteries.
+00:07:22.298 --> 00:07:23.238
+and it's observed there.
 
-00:06:28.153 --> 00:06:31.833
-And if it's damaged, you say so, because a damaged one is handled
+00:07:24.118 --> 00:07:26.698
+A swollen cell is a failed cell.
 
-00:06:31.813 --> 00:06:32.893
-as dangerous waste.
+00:07:27.313 --> 00:07:32.373
+It isn't charged again, it isn't punctured, and it isn't used for
 
-00:06:33.950 --> 00:06:38.890
-Charge in the bag, on a surface that cannot burn, with the right setting,
+00:07:32.393 --> 00:07:33.473
+bench tests either.
 
-00:06:39.350 --> 00:06:40.510
-and stay in the room.
+00:07:34.200 --> 00:07:38.540
+Charging is the phase with the highest exposure, because energy flows into the cell,
 
-00:06:41.370 --> 00:06:42.810
-A swollen cell is finished.
+00:07:38.820 --> 00:07:40.120
+often without supervision.
 
-00:06:43.425 --> 00:06:47.205
-And for the shelf, half full is better than full.
+00:07:40.740 --> 00:07:42.000
+The controls are simple.
 
-00:06:49.240 --> 00:06:50.240
-Now the propellers.
+00:07:42.790 --> 00:07:47.920
+Charge in a safety bag on a surface that can't burn, keep combustible material away,
 
-00:06:50.765 --> 00:06:53.645
-On our drone, a blade weighs almost nothing.
+00:07:48.120 --> 00:07:49.100
+and stay present.
 
-00:06:54.150 --> 00:06:55.030
-But it's fast.
+00:07:49.720 --> 00:07:52.100
+The charger setting is a configuration item.
 
-00:06:55.520 --> 00:06:57.380
-So let's calculate how fast.
+00:07:52.670 --> 00:07:57.290
+These cells are a high voltage type with an end of charge voltage of four point
 
-00:06:57.967 --> 00:07:01.067
-The propeller is forty five millimetres wide.
+00:07:57.250 --> 00:08:01.870
+three five volts, and a standard lithium polymer cell ends at four point two.
 
-00:07:01.727 --> 00:07:05.247
-In one turn, the tip travels about fourteen centimetres.
+00:08:02.615 --> 00:08:07.255
+The wrong setting overcharges a standard cell by one hundred and fifty millivolts,
 
-00:07:06.027 --> 00:07:09.627
-Now let's say that it turns forty thousand times per minute.
+00:08:07.615 --> 00:08:10.415
+and overcharge is one of the three initiators.
 
-00:07:10.217 --> 00:07:12.857
-That's six hundred and sixty seven turns per second.
+00:08:11.095 --> 00:08:13.055
+The setting is checked before each charge.
 
-00:07:13.522 --> 00:07:16.482
-So the tip flies with ninety four metres per second.
+00:08:13.783 --> 00:08:15.743
+Cells aren't stored full.
 
-00:07:17.032 --> 00:07:20.512
-That's almost three hundred and forty kilometres per hour.
+00:08:16.463 --> 00:08:19.243
+About three point eight volts is a common storage level,
 
-00:07:21.307 --> 00:07:24.347
-A thin piece of plastic at this speed is a knife.
+00:08:19.623 --> 00:08:23.303
+and it reduces both ageing and the energy that is available in a failure.
 
-00:07:25.007 --> 00:07:29.327
-In the United States, researchers looked at the drone injuries in the emergency
+00:08:23.973 --> 00:08:26.253
+Protect the contacts against metal parts.
 
-00:07:29.327 --> 00:07:31.427
-rooms of hospitals, over several years.
+00:08:26.933 --> 00:08:29.033
+Disposal is part of the concept as well.
 
-00:07:32.112 --> 00:07:34.092
-Almost three quarters were cuts.
+00:08:29.598 --> 00:08:34.278
+Batteries go to a collection point, and a damaged cell is declared as damaged,
 
-00:07:34.857 --> 00:07:37.477
-And what was hurt most often?
+00:08:34.638 --> 00:08:36.618
+because it's handled as hazardous waste.
 
-00:07:38.512 --> 00:07:39.232
-The fingers.
+00:08:37.617 --> 00:08:41.332
+The initiators are overcharge, short circuit and mechanical damage.
 
-00:07:40.117 --> 00:07:41.602
-Think about that for a moment.
+00:08:41.992 --> 00:08:44.352
+The controls are the correct charger setting,
 
-00:07:42.252 --> 00:07:44.212
-Not the face, and not the legs.
+00:08:44.872 --> 00:08:49.392
+supervised charging on a fireproof surface, storage at a partial charge,
 
-00:07:45.052 --> 00:07:46.052
-Why the fingers?
+00:08:49.632 --> 00:08:51.432
+and quarantine after an impact.
 
-00:07:49.200 --> 00:07:51.555
-Because that's what you use to reach for it.
+00:08:53.477 --> 00:08:56.437
+The propeller has a diameter of forty five millimetres.
 
-00:07:52.215 --> 00:07:55.315
-The drone lies on the table, and something doesn't work.
+00:08:57.037 --> 00:09:00.337
+At an assumed speed of forty thousand revolutions per minute,
 
-00:07:55.750 --> 00:08:00.990
-You pick it up, you plug something in, and in this moment, a motor starts.
+00:09:00.657 --> 00:09:03.397
+the blade tip moves at ninety four metres per second,
 
-00:08:01.670 --> 00:08:02.890
-You weren't flying at all.
+00:09:03.657 --> 00:09:05.917
+or about three hundred and forty kilometres per hour.
 
-00:08:03.450 --> 00:08:04.510
-You were repairing.
+00:09:06.692 --> 00:09:09.232
+The mass of a blade is small, but at this speed it cuts,
 
-00:08:05.210 --> 00:08:08.150
-So here's the most important rule of the whole project.
+00:09:09.672 --> 00:09:12.112
+and a broken piece leaves the duct as a projectile.
 
-00:08:08.850 --> 00:08:11.110
-At the desk, the propellers are off.
+00:09:12.733 --> 00:09:14.848
+The strongest control is elimination.
 
-00:08:11.710 --> 00:08:13.350
-Not only when you test the motors.
+00:09:15.493 --> 00:09:19.073
+On the bench, the propellers are removed before a battery is connected.
 
-00:08:14.090 --> 00:08:14.650
-Always.
+00:09:19.683 --> 00:09:23.243
+The manual of Betaflight, a widely used open flight software,
 
-00:08:15.330 --> 00:08:19.590
-When you connect a battery at the desk, there's no propeller on the drone.
+00:09:23.543 --> 00:09:25.783
+gives the same instruction for motor tests.
 
-00:08:20.210 --> 00:08:25.450
-The big open flight software that hobby pilots use says the same, in its own manual.
+00:09:26.400 --> 00:09:29.620
+Elimination has the first priority in the standard as well.
 
-00:08:26.134 --> 00:08:28.329
-This rule costs you two minutes, each time.
+00:09:30.220 --> 00:09:35.300
+Only what can't be eliminated is minimised, and only what remains is controlled.
 
-00:08:28.929 --> 00:08:31.489
-And it makes a whole group of accidents impossible.
+00:09:35.910 --> 00:09:39.290
+A concept that starts with a software limit inverts this order.
 
-00:08:32.189 --> 00:08:34.229
-Your code can do what it wants.
+00:09:39.967 --> 00:09:44.022
+The removal also simplifies the fault analysis of the firmware on the bench.
 
-00:08:35.009 --> 00:08:38.649
-It can start all the motors at full power in the middle of the night.
+00:09:44.702 --> 00:09:50.042
+An uninitialised variable, a wrong timer channel or a stack overflow may command
 
-00:08:39.629 --> 00:08:42.629
-A motor without a propeller is only a small noise.
+00:09:50.062 --> 00:09:52.222
+full throttle on all four motors.
 
-00:08:43.354 --> 00:08:44.954
-So when do they go on?
+00:09:52.902 --> 00:09:55.462
+Without propellers, the consequence is noise.
 
-00:08:45.829 --> 00:08:49.469
-Only when the drone is fixed to something, to the hinge, to the ball,
+00:09:56.182 --> 00:10:00.642
+The correctness of the firmware doesn't have to be proven before somebody
 
-00:08:49.609 --> 00:08:50.509
-or to the string.
+00:10:00.662 --> 00:10:01.602
+works next to it.
 
-00:08:51.289 --> 00:08:53.389
-Not before, and not just to try it quickly.
+00:10:02.267 --> 00:10:04.347
+The price is a reduced test coverage.
 
-00:08:54.100 --> 00:08:56.820
-And whenever they're on, you wear the safety glasses.
+00:10:05.007 --> 00:10:08.367
+A bench test without propellers verifies the motor number and the
 
-00:08:57.400 --> 00:08:58.780
-Everybody in the room does.
+00:10:08.327 --> 00:10:09.567
+direction of rotation.
 
-00:08:59.405 --> 00:09:02.525
-A blade can break, and nobody knows where the piece will fly.
+00:10:10.147 --> 00:10:13.807
+It can't verify that the right propeller sits on the right motor.
 
-00:09:03.310 --> 00:09:07.510
-The doctors from our story recommend exactly that, for the pilot,
+00:10:14.482 --> 00:10:17.662
+This gap is closed by an inspection when the propellers are mounted,
 
-00:09:07.810 --> 00:09:09.290
-and for the people nearby.
+00:10:18.082 --> 00:10:20.022
+and the inspection is a line in the procedure.
 
-00:09:10.184 --> 00:09:12.219
-You can also think of it like that.
+00:10:20.667 --> 00:10:25.682
+Propellers are mounted only when the vehicle is constrained, on the hinge stand,
 
-00:09:12.969 --> 00:09:13.889
-A finger heals.
+00:10:25.782 --> 00:10:27.862
+on the ball joint, or on the tether.
 
-00:09:14.569 --> 00:09:16.409
-An eye often doesn't.
+00:10:28.532 --> 00:10:32.392
+During the first powered tests, the firmware also limits the throttle,
 
-00:09:17.024 --> 00:09:19.024
-The glasses cost about four euros.
+00:10:32.432 --> 00:10:34.952
+for example to thirty percent of full thrust.
 
-00:09:20.184 --> 00:09:22.224
-At the desk, the propellers are off.
+00:10:35.520 --> 00:10:39.340
+Whenever propellers are mounted, everybody in the room wears eye protection.
 
-00:09:22.824 --> 00:09:26.704
-They go on only when the drone is fixed, and then everybody wears glasses.
+00:10:39.840 --> 00:10:44.720
+This addresses the consequence with the highest severity, the permanent eye injury.
 
-00:09:28.700 --> 00:09:30.760
-The next wall is the kill switch.
+00:10:45.265 --> 00:10:50.325
+The authors of the case report recommend helmets or safety goggles for pilots and
 
-00:09:31.435 --> 00:09:32.775
-You know it from the last video.
+00:10:50.245 --> 00:10:51.345
+for persons nearby.
 
-00:09:33.490 --> 00:09:35.890
-You flip it, and the motors stop.
+00:10:52.598 --> 00:10:55.838
+On the bench, the hazard is eliminated by removing the propellers.
 
-00:09:36.445 --> 00:09:39.085
-That sounds like a perfect solution for everything.
+00:10:56.478 --> 00:11:00.558
+With propellers, the vehicle is constrained, the throttle is limited,
 
-00:09:39.730 --> 00:09:40.330
-It isn't.
+00:11:00.838 --> 00:11:02.678
+and everybody wears eye protection.
 
-00:09:41.116 --> 00:09:45.471
-The drone hovers at one metre twenty, and something looks a little strange.
+00:11:04.767 --> 00:11:07.782
+The kill switch stops all motor outputs immediately.
 
-00:09:46.116 --> 00:09:46.996
-You flip the switch.
+00:11:08.472 --> 00:11:11.612
+Its effect in flight has to be stated explicitly,
 
-00:09:47.556 --> 00:09:48.536
-What happens next?
+00:11:11.992 --> 00:11:15.572
+as the documentation of the autopilot P X four does.
 
-00:09:51.610 --> 00:09:52.370
-It falls.
-
-00:09:53.055 --> 00:09:57.475
-The manual of P X four, a flight software that many people use,
-
-00:09:57.595 --> 00:09:59.495
-says it with an exclamation mark.
-
-00:10:00.120 --> 00:10:02.840
+00:11:16.312 --> 00:11:18.832
 If the vehicle is flying, it will start to fall.
 
-00:10:03.780 --> 00:10:08.480
-After half a second, our drone hits the floor, with almost five metres per second.
+00:11:19.433 --> 00:11:23.448
+From a height of one point two metres, the fall lasts half a second,
 
-00:10:09.120 --> 00:10:11.240
-That's about as fast as you ride a bicycle.
+00:11:23.568 --> 00:11:27.088
+and the vehicle reaches the floor at just under five metres per second.
 
-00:10:11.900 --> 00:10:15.475
-For a drone of fifty grams, over a blanket, that's fine.
+00:11:27.793 --> 00:11:30.753
+The impact energy is about zero point six joules.
 
-00:10:15.970 --> 00:10:18.330
-You lose a propeller, or nothing at all.
+00:11:31.438 --> 00:11:35.378
+Over a soft surface, that's an acceptable outcome for the vehicle,
 
-00:10:18.910 --> 00:10:22.570
-And it's always better than a drone that flies into somebody's face.
+00:11:35.858 --> 00:11:39.178
+and it's far better than an uncontrolled flight towards a person.
 
-00:10:23.295 --> 00:10:25.405
-So when you're in doubt, flip it.
+00:11:39.950 --> 00:11:42.605
+The decision rule is therefore asymmetric.
 
-00:10:26.020 --> 00:10:27.500
-Don't try to save the drone.
+00:11:43.280 --> 00:11:46.260
+An unnecessary activation costs a propeller.
 
-00:10:27.995 --> 00:10:29.095
-You can buy a new one.
+00:11:46.910 --> 00:11:49.410
+An activation that comes too late can cost an eye.
 
-00:10:29.800 --> 00:10:32.815
-But a switch that you've never tried isn't a switch.
+00:11:50.130 --> 00:11:52.710
+In case of doubt, the switch is activated.
 
-00:10:33.380 --> 00:10:34.040
-It's a hope.
+00:11:53.300 --> 00:11:56.170
+A protective function that isn't tested has no known state.
 
-00:10:34.690 --> 00:10:40.430
-So at the start of every session, you take the propellers off, you arm the motors,
+00:11:56.735 --> 00:11:59.875
+At the start of every session, with the propellers removed,
 
-00:10:40.830 --> 00:10:41.790
-and you let them run.
+00:12:00.235 --> 00:12:02.895
+the motors are armed and the switch is activated.
 
-00:10:42.435 --> 00:10:43.795
-Then you flip the switch.
+00:12:03.535 --> 00:12:06.255
+All four motors must stop at once.
 
-00:10:44.545 --> 00:10:47.285
-All four have to stop at once.
+00:12:06.920 --> 00:12:09.280
+If one of them doesn't, the session ends there.
 
-00:10:48.000 --> 00:10:49.760
-Only after that do you begin.
+00:12:10.033 --> 00:12:13.048
+The test is repeated even if it passed on the day before,
 
-00:10:50.616 --> 00:10:53.556
-You tested it yesterday, and it was fine.
+00:12:13.588 --> 00:12:17.108
+because the statement that nothing was changed can't be verified.
 
-00:10:54.196 --> 00:10:56.376
-Nobody has touched the drone since then.
+00:12:17.683 --> 00:12:21.773
+The firmware may have been rebuilt, the battery of the transmitter may be low,
 
-00:10:56.996 --> 00:10:58.656
-Do you really have to do it again?
+00:12:22.293 --> 00:12:24.293
+or the receiver may have lost its binding.
 
-00:11:01.806 --> 00:11:02.146
-Yes.
+00:12:25.123 --> 00:12:29.103
+The test takes one minute, and it covers the complete path from the switch
 
-00:11:02.861 --> 00:11:06.021
-Maybe you've loaded new code last night, and forgotten it.
+00:12:29.143 --> 00:12:29.763
+to the motor.
 
-00:11:06.711 --> 00:11:09.251
-Maybe the battery of the remote control is low.
+00:12:30.453 --> 00:12:33.253
+In the later labs, the role is assigned.
 
-00:11:09.911 --> 00:11:11.831
-Maybe something came loose in the box.
+00:12:33.913 --> 00:12:37.093
+One person holds the transmitter and has no other task.
 
-00:11:12.301 --> 00:11:15.401
-You test it because you don't know what has changed.
+00:12:37.548 --> 00:12:38.748
+This is the safety pilot.
 
-00:11:15.961 --> 00:11:18.221
-If you knew, you wouldn't need a test.
+00:12:39.288 --> 00:12:44.048
+The same separation exists in test operations, where the person who can stop the
 
-00:11:18.800 --> 00:11:22.460
-There's a sentence for this in the lab, and it's a good one to learn by heart.
+00:12:44.028 --> 00:12:46.828
+test doesn't analyse the data at the same time.
 
-00:11:22.960 --> 00:11:24.740
-No kill switch, no test.
+00:12:47.400 --> 00:12:49.960
+One limitation can't be removed by a procedure.
 
-00:11:25.395 --> 00:11:28.755
-If it doesn't work, the session is over before it has begun.
+00:12:50.500 --> 00:12:55.300
+An operator needs a good part of a second to perceive, to decide and to act.
 
-00:11:29.345 --> 00:11:31.785
-You put the drone away, and you look for the reason.
+00:12:55.955 --> 00:13:00.455
+If a fault accelerates the vehicle at one hundred radians per second squared,
 
-00:11:32.443 --> 00:11:37.583
-And in the later labs, one person holds the remote control, and does nothing else.
+00:13:00.915 --> 00:13:04.935
+it has rotated by ninety degrees in less than two tenths of a second.
 
-00:11:38.508 --> 00:11:39.728
-That's the safety pilot.
+00:13:05.520 --> 00:13:08.380
+The operator can't be the protection against such a fault.
 
-00:11:40.388 --> 00:11:41.888
-If you're alone, that's you.
+00:13:09.417 --> 00:13:12.812
+The kill switch removes the energy, and the vehicle falls.
 
-00:11:42.608 --> 00:11:45.888
-So don't look at the laptop while the drone is in the air.
+00:13:13.272 --> 00:13:17.512
+It's tested at the start of every session, it's assigned to one person,
 
-00:11:46.628 --> 00:11:49.008
-The diary writes everything down anyway.
+00:13:17.912 --> 00:13:20.312
+and it's too slow for faults in the attitude loop.
 
-00:11:50.150 --> 00:11:52.505
-The kill switch makes the drone fall.
+00:13:22.433 --> 00:13:26.513
+Faults that are faster than the operator need an automatic response.
 
-00:11:53.270 --> 00:11:55.730
-That's what you want when you're in doubt.
+00:13:27.223 --> 00:13:29.203
+In drones, it's called a failsafe.
 
-00:11:56.350 --> 00:11:59.450
-Test it at the start of every session, without propellers.
+00:13:29.943 --> 00:13:34.083
+In spacecraft, the corresponding function is called failure detection,
 
-00:12:01.476 --> 00:12:05.796
-You need a moment to notice something, to understand it, and to move your finger.
+00:13:34.363 --> 00:13:35.943
+isolation and recovery.
 
-00:12:06.516 --> 00:12:09.096
-That's a good part of a second, and often it's more.
+00:13:36.723 --> 00:13:40.703
+Both consist of a trigger that can be measured and a defined response.
 
-00:12:09.716 --> 00:12:12.656
-So for the really fast problems, your hand is too slow.
+00:13:41.387 --> 00:13:44.147
+On the test stand, the list is short.
 
-00:12:13.286 --> 00:12:15.026
-That's the job of the third wall.
+00:13:44.752 --> 00:13:49.232
+The triggers are the loss of the radio link, a fault of the estimator,
 
-00:12:15.686 --> 00:12:18.346
-The software has to watch itself.
+00:13:49.712 --> 00:13:51.432
+and a tilt beyond a limit.
 
-00:12:19.043 --> 00:12:21.863
-Such an automatic reaction is called a failsafe.
+00:13:52.067 --> 00:13:54.887
+The response is identical in all three cases.
 
-00:12:22.408 --> 00:12:23.388
-It has two halves.
+00:13:55.487 --> 00:14:00.267
+The motors are switched off, because the stand carries the vehicle and the unpowered
 
-00:12:24.108 --> 00:12:26.108
-First, something that you can detect.
+00:14:00.207 --> 00:14:01.327
+state is safe.
 
-00:12:26.688 --> 00:12:28.928
-And second, what the drone does then.
+00:14:02.005 --> 00:14:04.625
+In free flight, the safe state is a different one.
 
-00:12:29.558 --> 00:12:32.938
-In professional flight software, there's a whole list of them.
+00:14:05.270 --> 00:14:07.510
+If the radio link is lost at a height of one metre,
 
-00:12:33.566 --> 00:12:36.121
-On the test stand, our list is short.
+00:14:08.070 --> 00:14:11.270
+switching off converts a loss of communication into a crash.
 
-00:12:36.801 --> 00:12:38.441
-The radio link is lost.
+00:14:11.920 --> 00:14:14.740
+The failures are therefore divided into two classes.
 
-00:12:39.101 --> 00:12:42.401
-The filter says that it doesn't trust itself any more.
+00:14:15.440 --> 00:14:21.080
+If control is lost, or if the pilot demands it, the motors are switched off.
 
-00:12:43.281 --> 00:12:44.661
-Or the drone leans too far.
+00:14:21.820 --> 00:14:26.380
+For all other faults, the vehicle keeps its attitude, reduces the thrust slightly,
 
-00:12:45.541 --> 00:12:47.801
-In all three cases, the motors go off.
+00:14:26.660 --> 00:14:27.380
+and descends.
 
-00:12:48.538 --> 00:12:51.018
-On the stand, that's easy.
+00:14:28.053 --> 00:14:30.813
+Satellites show the same dependence on the mode.
 
-00:12:51.718 --> 00:12:53.238
-The drone cannot fall.
+00:14:31.413 --> 00:14:36.773
+After a failure, a satellite normally enters a safe mode that keeps the solar arrays
 
-00:12:53.818 --> 00:12:55.118
-But what about free flight?
+00:14:36.753 --> 00:14:39.293
+towards the Sun and the receiver on.
 
-00:12:55.908 --> 00:13:00.288
-If the radio link breaks at one metre, is it a good idea to cut the motors?
+00:14:40.093 --> 00:14:43.093
+Switching everything off would remove the ability to recover.
 
-00:13:03.455 --> 00:13:06.695
-No, because then you turn a small problem into a crash.
+00:14:43.628 --> 00:14:47.508
+During a landing burn, however, no safe mode exists,
 
-00:13:07.215 --> 00:13:08.135
-The drone is fine.
+00:14:48.008 --> 00:14:50.528
+and the design must continue through the failure.
 
-00:13:08.655 --> 00:13:10.295
-It has only lost contact with you.
+00:14:51.282 --> 00:14:53.922
+The second class has three triggers in the labs.
 
-00:13:10.845 --> 00:13:12.725
-So in the air, there are two groups.
+00:14:54.402 --> 00:14:57.942
+These are no new range measurement for one hundred milliseconds,
 
-00:13:13.385 --> 00:13:18.145
-When control is really lost, or when you flip the switch, the motors go off.
+00:14:57.942 --> 00:15:01.762
+a height above a ceiling, for example one point five metres,
 
-00:13:18.815 --> 00:13:23.315
-For everything else, the drone keeps itself level, takes back the thrust a little,
+00:15:02.162 --> 00:15:03.722
+and the loss of the radio link.
 
-00:13:23.475 --> 00:13:24.595
-and comes down gently.
+00:15:04.282 --> 00:15:09.242
+Each trigger has a threshold and a time, and both are design decisions.
 
-00:13:25.268 --> 00:13:27.448
-You know this from an airplane.
+00:15:10.012 --> 00:15:14.392
+A short time reacts to a single lost sample, and a long time lets the error grow.
 
-00:13:28.028 --> 00:13:31.228
-When one instrument fails, nobody turns off the engines.
+00:15:15.167 --> 00:15:17.867
+An upper limit of such a time can be estimated.
 
-00:13:31.693 --> 00:13:33.973
-The crew lands at the next airport.
+00:15:18.512 --> 00:15:23.032
+Without a height measurement, an acceleration error of half a metre per second
 
-00:13:34.758 --> 00:13:38.538
-A failure that doesn't stop you from flying isn't a reason to stop flying.
+00:15:22.952 --> 00:15:26.932
+squared produces a position error of two and a half millimetres after
 
-00:13:39.133 --> 00:13:40.533
-It's a reason to land.
+00:15:26.892 --> 00:15:28.052
+one hundred milliseconds.
 
-00:13:41.220 --> 00:13:43.080
-So what belongs to this second group?
+00:15:28.757 --> 00:15:31.557
+After one second, it's twenty five centimetres.
 
-00:13:44.065 --> 00:13:47.265
-The laser sends no new height for a tenth of a second.
+00:15:32.097 --> 00:15:35.337
+The interval is chosen where the prediction is still trustworthy.
 
-00:13:47.890 --> 00:13:51.990
-The drone climbs higher than a limit, for example one and a half metres.
+00:15:36.025 --> 00:15:37.985
+One response is counterintuitive.
 
-00:13:52.730 --> 00:13:54.390
-Or the radio link is gone.
+00:15:38.585 --> 00:15:41.685
+If the descent is too fast, the thrust must increase.
 
-00:13:55.110 --> 00:13:59.490
-For each of these, you decide the reaction at your desk, with a cup of tea,
+00:15:42.515 --> 00:15:46.135
+A general rule, such as a reduction of power on any violation,
 
-00:13:59.930 --> 00:14:01.750
-and not in the moment when it happens.
+00:15:46.475 --> 00:15:47.795
+makes this failure worse.
 
-00:14:02.420 --> 00:14:05.360
-And there's one trap that has caught many beginners.
+00:15:48.460 --> 00:15:52.220
+The response is therefore derived for each trigger from the dynamics.
 
-00:14:06.015 --> 00:14:07.715
-The drone sinks too fast.
+00:15:52.933 --> 00:15:56.213
+The verification takes place on the bench, without propellers.
 
-00:14:08.320 --> 00:14:11.620
-Your first idea might be, something's wrong, so less power.
+00:15:56.833 --> 00:15:59.493
+Cover the range sensor, switch off the transmitter,
 
-00:14:12.270 --> 00:14:14.490
-But less power makes it sink even faster.
+00:15:59.873 --> 00:16:01.533
+and tilt the vehicle beyond the limit.
 
-00:14:15.230 --> 00:14:18.590
-When it sinks too fast, it needs more thrust, and not less.
+00:16:02.193 --> 00:16:07.353
+In each case, record the motor commands and compare them with the expected response.
 
-00:14:19.333 --> 00:14:22.943
-And then you test them all, on the bench, without propellers.
+00:16:08.008 --> 00:16:11.888
+This is fault injection, and it's the only evidence that a failsafe works.
 
-00:14:23.638 --> 00:14:25.658
-You cover the laser with your finger.
+00:16:13.243 --> 00:16:17.603
+A failsafe consists of a trigger, a threshold, a time and a response.
 
-00:14:26.393 --> 00:14:28.873
-You turn off the remote control.
+00:16:18.343 --> 00:16:20.043
+The safe state depends on the mode.
 
-00:14:29.508 --> 00:14:32.528
-You tilt the drone with your hand until it gives up.
+00:16:20.603 --> 00:16:24.563
+Loss of control switches the motors off, and all other faults lead to
 
-00:14:33.228 --> 00:14:36.768
-Each time, you look at the motors, and you write down what they did.
+00:16:24.563 --> 00:16:25.703
+a controlled descent.
 
-00:14:37.468 --> 00:14:41.168
-A failsafe that nobody has tested is only a comment in your code.
+00:16:26.203 --> 00:16:28.523
+Each case is verified by fault injection.
 
-00:14:42.216 --> 00:14:44.766
-When control is lost, the motors go off.
+00:16:30.600 --> 00:16:32.845
+The test area is part of the passive layer.
 
-00:14:45.546 --> 00:14:47.986
-When only a part fails, the drone lands gently.
+00:16:33.545 --> 00:16:38.265
+The labs require a clear area of at least three by three metres, indoors,
 
-00:14:48.716 --> 00:14:52.216
-Decide it at the desk, and test every case without propellers.
+00:16:38.565 --> 00:16:39.805
+with a soft surface.
 
-00:14:54.335 --> 00:14:56.375
-Now let's prepare the room.
+00:16:40.515 --> 00:16:42.975
+Nobody stays within the radius of the tether.
 
-00:14:57.035 --> 00:15:00.255
-You need a free area of at least three by three metres.
+00:16:43.667 --> 00:16:46.062
+The tether is a thin line to a heavy object.
 
-00:15:00.985 --> 00:15:03.545
-On the floor, there's something soft.
+00:16:46.542 --> 00:16:48.582
+For fifty grams, that's sufficient.
 
-00:15:04.210 --> 00:15:08.790
-No lamps that hang down, no glasses on the shelf, and no cat.
+00:16:49.212 --> 00:16:51.712
+It defines a hemisphere that the vehicle can't leave,
 
-00:15:09.433 --> 00:15:10.908
-The drone is on a string.
+00:16:51.892 --> 00:16:53.272
+whatever the software commands.
 
-00:15:11.528 --> 00:15:15.728
-For fifty grams, a thin one is enough, and it's tied to something heavy.
+00:16:53.907 --> 00:16:58.997
+It's therefore a barrier that is independent of power, firmware and operator.
 
-00:15:16.428 --> 00:15:17.368
-What does the string do?
+00:16:59.667 --> 00:17:03.302
+The length of the tether follows from the distance to persons,
 
-00:15:18.258 --> 00:15:20.978
-It draws an invisible bubble around the heavy thing.
+00:17:03.802 --> 00:17:08.772
+to walls and to the ceiling, minus the size of the vehicle and a margin.
 
-00:15:21.578 --> 00:15:23.338
-Inside, the drone can be.
+00:17:09.407 --> 00:17:13.387
+With a tether of one metre, a keep out radius of one and a half
 
-00:15:24.118 --> 00:15:25.838
-Outside, it cannot.
+00:17:13.367 --> 00:17:14.427
+metres is reasonable.
 
-00:15:26.538 --> 00:15:27.938
-And you stand outside.
+00:17:15.097 --> 00:17:19.597
+The vertical direction must be included, because a stuck throttle drives the vehicle
 
-00:15:28.770 --> 00:15:30.330
-So how long may the string be?
+00:17:19.657 --> 00:17:21.337
+upwards, and not sideways.
 
-00:15:31.250 --> 00:15:32.290
-What does it depend on?
+00:17:21.967 --> 00:17:24.122
+The floor also belongs to the measurement system.
 
-00:15:35.348 --> 00:15:37.628
-On the distance to you, and to the walls.
+00:17:24.802 --> 00:17:27.082
+The range sensor evaluates the reflected light.
 
-00:15:38.153 --> 00:15:42.413
-If the string is one metre long, then nobody comes closer than, let's say,
+00:17:27.562 --> 00:17:32.302
+Indoors, with a white target, the manufacturer specifies a typical range of two
 
-00:15:42.773 --> 00:15:43.893
-one metre and a half.
+00:17:32.322 --> 00:17:35.362
+metres, and a minimum of one metre twenty.
 
-00:15:44.493 --> 00:15:47.173
-And don't forget that the bubble also goes up.
+00:17:36.202 --> 00:17:39.042
+For a grey target with a reflectance of seventeen percent,
 
-00:15:47.913 --> 00:15:51.673
-A drone that shoots to the ceiling is just as unpleasant as one that flies
+00:17:39.382 --> 00:17:41.722
+the typical value drops to eighty centimetres.
 
-00:15:51.653 --> 00:15:52.373
-to the side.
+00:17:42.400 --> 00:17:45.345
+The planned hover height is also eighty centimetres.
 
-00:15:52.967 --> 00:15:55.617
-And now something that you won't find in most guides.
+00:17:46.000 --> 00:17:49.980
+On a dark surface, the vehicle would operate at the limit of its range sensor,
 
-00:15:56.312 --> 00:15:58.132
-Look at the colour of your blanket.
+00:17:50.400 --> 00:17:52.980
+and the loss of the measurement would trigger the failsafe.
 
-00:15:58.857 --> 00:16:01.097
-The laser measures the light that comes back from the floor.
+00:17:53.765 --> 00:17:56.645
+The floor covering is therefore a requirement with a number.
 
-00:16:01.957 --> 00:16:03.497
-A white surface sends back a lot.
+00:17:57.300 --> 00:18:01.915
+The optical flow sensor adds a second requirement, which is a visible texture.
 
-00:16:04.157 --> 00:16:08.977
-For a white one, indoors, the maker promises at least one metre twenty,
+00:18:02.765 --> 00:18:05.925
+A light surface with a pattern satisfies both sensors.
 
-00:16:09.477 --> 00:16:10.997
-and typically two metres.
+00:18:06.605 --> 00:18:10.725
+It's verified in the lab for Module nine, before the first flight.
 
-00:16:11.667 --> 00:16:15.282
-For a dark grey one, it's typically only eighty centimetres.
+00:18:11.367 --> 00:18:13.852
+The last rule concerns the configuration.
 
-00:16:15.822 --> 00:16:21.142
-And our drone wants to hover exactly there, at eighty centimetres, and later higher.
+00:18:14.257 --> 00:18:16.177
+Only one change is made per flight.
 
-00:16:21.662 --> 00:16:25.002
-So over a dark blanket, the drone could suddenly lose its height,
+00:18:16.672 --> 00:18:20.852
+If two parameters change at once, a different behaviour can't be attributed to
 
-00:16:25.382 --> 00:16:27.002
-just because the floor is dark.
+00:18:21.092 --> 00:18:24.692
+either of them, and the flight produces no usable result.
 
-00:16:27.703 --> 00:16:29.463
-So take a light one.
+00:18:25.783 --> 00:18:29.218
+The test area needs a clear space of three by three metres,
 
-00:16:30.098 --> 00:16:32.898
-An old white sheet over a soft blanket does the job.
+00:18:29.218 --> 00:18:33.898
+a tether that is shorter than the distance to persons, walls and ceiling,
 
-00:16:33.498 --> 00:16:36.218
-And it should have a pattern, or a few dark patches,
+00:18:34.318 --> 00:18:35.758
+and a light and textured floor.
 
-00:16:36.518 --> 00:16:38.898
-because the small camera needs something to look at.
+00:18:36.588 --> 00:18:38.828
+Only one change is made per flight.
 
-00:16:39.558 --> 00:16:42.838
-You'll measure all of that yourself in the lab for Module nine,
+00:18:40.900 --> 00:18:44.955
+The flights of this project take place indoors and on a tether.
 
-00:16:42.998 --> 00:16:44.118
-before anything flies.
+00:18:45.490 --> 00:18:49.270
+The legal framework becomes relevant when you leave this configuration.
 
-00:16:44.800 --> 00:16:47.680
-And then there's one rule for the session itself.
+00:18:49.765 --> 00:18:54.385
+This section describes the state of December twenty twenty six for Germany.
 
-00:16:48.275 --> 00:16:49.555
-One change per flight.
+00:18:54.910 --> 00:18:56.190
+It isn't legal advice.
 
-00:16:50.010 --> 00:16:53.250
-You change one number, you fly, you look at the diary.
+00:18:56.887 --> 00:19:01.267
+In Germany, the operator must register with the aviation authority from a take off
 
-00:16:53.765 --> 00:16:57.105
-If you change three things, and it gets better, you don't know why.
+00:19:01.247 --> 00:19:03.067
+mass of two hundred and fifty grams.
 
-00:16:57.970 --> 00:17:01.080
-And if it gets worse, you don't know that either.
+00:19:03.707 --> 00:19:07.927
+Below this mass, registration is required if the drone carries a sensor that can
 
-00:17:02.217 --> 00:17:05.052
-Three by three metres, a soft and light floor,
+00:19:07.867 --> 00:19:08.967
+record personal data.
 
-00:17:05.052 --> 00:17:09.842
-a string that's shorter than your distance, and nobody inside the bubble.
+00:19:09.647 --> 00:19:11.967
+This vehicle has a mass of fifty grams.
 
-00:17:10.587 --> 00:17:12.927
-And only one change per flight.
+00:19:12.600 --> 00:19:15.605
+The optical flow sensor contains a small camera,
 
-00:17:14.944 --> 00:17:17.304
-Let's talk about the rules for a minute.
+00:19:16.145 --> 00:19:19.645
+so the question arises whether it can record personal data.
 
-00:17:17.934 --> 00:17:21.714
-All the flights in this course happen indoors, on a string.
+00:19:20.355 --> 00:19:24.835
+It sees a small patch of the ground, and it outputs a displacement and not an image.
 
-00:17:22.579 --> 00:17:25.659
-But maybe one day, you open the door to the garden.
+00:19:25.505 --> 00:19:27.805
+It's reasonable to conclude that the rule doesn't apply.
 
-00:17:26.219 --> 00:17:28.119
-So you should know what changes then.
+00:19:28.550 --> 00:19:30.450
+The page of the authority doesn't treat this case,
 
-00:17:28.744 --> 00:17:33.904
-In Germany, somebody who operates a drone has to register with the aviation
+00:19:30.490 --> 00:19:34.590
+so clarify it with the authority before you fly outdoors.
 
-00:17:33.824 --> 00:17:37.684
-authority, when the drone weighs two hundred and fifty grams or more.
+00:19:35.293 --> 00:19:37.453
+Liability insurance is mandatory.
 
-00:17:38.464 --> 00:17:41.944
-Below that, you also have to register if there's a camera on board,
+00:19:38.078 --> 00:19:41.298
+The German aviation act requires it from the keeper of an aircraft,
 
-00:17:41.964 --> 00:17:43.964
-or another sensor that can record people.
+00:19:41.538 --> 00:19:44.058
+and the paragraph contains no lower limit for the mass.
 
-00:17:44.519 --> 00:17:46.199
-Our drone weighs fifty grams.
+00:19:44.858 --> 00:19:47.198
+So it also covers a drone of fifty grams.
 
-00:17:46.984 --> 00:17:47.479
-But wait.
+00:19:47.898 --> 00:19:52.618
+Some private liability policies include drones, and others exclude them.
 
-00:17:48.119 --> 00:17:51.569
-There's a small camera on it, the one that looks at the floor.
+00:19:53.267 --> 00:19:57.507
+For privately built drones, the European rules define a category with low
 
-00:17:52.354 --> 00:17:53.034
-Does it count?
+00:19:57.567 --> 00:19:59.887
+requirements, the subcategory A one.
 
-00:17:56.115 --> 00:17:59.415
-The rule is about sensors that can record personal data.
+00:20:00.532 --> 00:20:05.732
+It applies below two hundred and fifty grams, and only if the maximum speed is below
 
-00:18:00.115 --> 00:18:04.215
-Our camera sees a tiny patch of the floor, and it gives only a movement.
+00:20:05.832 --> 00:20:07.472
+nineteen metres per second.
 
-00:18:04.720 --> 00:18:07.020
-So it's reasonable to think that it doesn't count.
+00:20:08.122 --> 00:20:10.822
+As the manufacturer, you have to know this speed.
 
-00:18:07.640 --> 00:18:08.920
-But I'm not the authority.
+00:20:11.467 --> 00:20:14.762
+For indoor flights, the situation is less documented.
 
-00:18:09.580 --> 00:18:11.720
-Before you fly outside, ask them.
+00:20:15.372 --> 00:20:19.592
+The Estonian authority states that the European drone rules don't
 
-00:18:12.320 --> 00:18:13.280
-It's one e-mail.
+00:20:19.572 --> 00:20:21.252
+cover flights inside buildings.
 
-00:18:13.900 --> 00:18:17.200
-The second rule is stricter, and it surprises many people.
+00:20:21.862 --> 00:20:24.902
+For Germany, we didn't find an equally clear statement.
 
-00:18:17.840 --> 00:18:21.360
-In Germany, whoever keeps an aircraft needs liability insurance.
+00:20:25.397 --> 00:20:29.177
+That point is open, and the buying guide marks it as not verified.
 
-00:18:22.030 --> 00:18:24.590
-The paragraph names no lower limit for the weight,
+00:20:30.217 --> 00:20:33.097
+Liability insurance has no lower mass limit in Germany.
 
-00:18:24.930 --> 00:18:27.350
-so a drone of fifty grams needs it as well.
+00:20:33.807 --> 00:20:36.247
+Registration starts at two hundred and fifty grams,
 
-00:18:28.070 --> 00:18:32.070
-Some private insurance contracts include drones, and some don't.
+00:20:36.607 --> 00:20:38.467
+or with a sensor for personal data.
 
-00:18:32.585 --> 00:18:34.265
-So read yours, or call them.
+00:20:39.142 --> 00:20:43.002
+Rules change, so read the official pages again before an outdoor flight.
 
-00:18:34.844 --> 00:18:37.924
-And there's a rule for people who build their own drone.
+00:20:45.087 --> 00:20:48.487
+All of these controls become effective only through a procedure.
 
-00:18:38.509 --> 00:18:42.349
-Below two hundred and fifty grams, you may fly it in the easiest group,
+00:20:49.312 --> 00:20:54.352
+A procedure is a short document with steps, expected results and stop criteria.
 
-00:18:42.569 --> 00:18:43.409
-called A one.
+00:20:55.022 --> 00:20:58.542
+It's written before the session, and it's followed during the session.
 
-00:18:43.819 --> 00:18:47.839
-But only if it cannot fly faster than nineteen metres per second.
+00:20:59.133 --> 00:21:00.653
+The first block is the inspection.
 
-00:18:48.309 --> 00:18:51.289
-You built it, so nobody else can tell you how fast it is.
+00:21:01.158 --> 00:21:03.598
+The area is clear, and the tether is fixed.
 
-00:18:51.967 --> 00:18:52.647
-And indoors?
+00:21:04.088 --> 00:21:06.448
+The battery shows no swelling and no marks.
 
-00:18:53.442 --> 00:18:57.482
-The authority in Estonia, for example, writes that the European drone rules don't
+00:21:07.188 --> 00:21:09.068
+The eye protection is worn.
 
-00:18:57.442 --> 00:18:59.062
-cover flights inside a building.
+00:21:09.683 --> 00:21:14.243
+The firmware version is recorded, so that each log can be assigned to a build.
 
-00:18:59.567 --> 00:19:02.207
-For Germany, we haven't found such a clear sentence.
+00:21:14.867 --> 00:21:17.562
+The second block is the function test without propellers.
 
-00:19:02.797 --> 00:19:04.617
-So our guide says it honestly.
+00:21:18.082 --> 00:21:21.742
+Arm the vehicle, observe all four motors, activate the kill switch,
 
-00:19:05.272 --> 00:19:06.352
-That wasn't verified.
+00:21:21.842 --> 00:21:23.562
+and confirm that all four stop.
 
-00:19:07.022 --> 00:19:10.082
-Ask your insurance company if your tests at home are covered.
+00:21:24.042 --> 00:21:25.242
+Then disconnect the battery.
 
-00:19:10.870 --> 00:19:13.150
-Rules change, and a video doesn't.
+00:21:25.762 --> 00:21:28.082
+The propellers are mounted only after this step.
 
-00:19:13.805 --> 00:19:16.585
-I've told you what I found in December twenty twenty six.
+00:21:28.633 --> 00:21:30.888
+The third block is the inspection of the propellers.
 
-00:19:17.145 --> 00:19:18.885
-The links are in the buying guide.
+00:21:31.533 --> 00:21:35.873
+For each motor, compare the type of the propeller with the direction of rotation.
 
-00:19:19.340 --> 00:19:23.860
-Before you go outside, open them, and read what's there on that day.
+00:21:36.393 --> 00:21:39.353
+This is the check that no test without propellers can replace.
 
-00:19:25.137 --> 00:19:27.817
-You need insurance, also for fifty grams.
+00:21:40.067 --> 00:21:41.892
+The fourth block is the prediction.
 
-00:19:28.432 --> 00:19:32.592
-Registration begins at two hundred and fifty grams, or with a camera.
+00:21:42.527 --> 00:21:45.547
+The expected behaviour is written down with numbers,
 
-00:19:33.252 --> 00:19:36.192
-And before you fly outdoors, you check the rules again.
+00:21:45.547 --> 00:21:50.427
+for example a climb to eighty centimetres and a hover for thirty seconds.
 
-00:19:38.215 --> 00:19:40.115
-Now we put all of it on one page.
+00:21:51.192 --> 00:21:54.052
+A deviation from the prediction is a stop criterion,
 
-00:19:40.735 --> 00:19:44.795
-Pilots have flown for thousands of hours, and they still read a list
+00:21:54.572 --> 00:21:56.372
+and not an occasion for observation.
 
-00:19:44.895 --> 00:19:46.035
-before each start.
+00:21:56.967 --> 00:22:00.167
+The last block follows the landing, and it's often omitted.
 
-00:19:46.540 --> 00:19:47.900
-Not because they don't know it.
+00:22:00.792 --> 00:22:01.932
+Disconnect the battery.
 
-00:19:48.500 --> 00:19:52.020
-They read it because everybody forgets something, some day.
+00:22:02.792 --> 00:22:07.172
+While it's connected, the vehicle is energised, and every hazard of the bench is
 
-00:19:52.733 --> 00:19:53.578
-Before you begin.
+00:22:07.172 --> 00:22:09.112
+present, now with propellers mounted.
 
-00:19:54.138 --> 00:19:57.218
-Is the area free, and is everybody outside the bubble?
+00:22:09.802 --> 00:22:12.182
+After that, check the temperature of the cell,
 
-00:19:58.163 --> 00:20:01.323
-Is the battery flat, not swollen, and without any marks?
+00:22:12.642 --> 00:22:16.542
+wait until it has reached room temperature before charging, and save the data.
 
-00:20:02.198 --> 00:20:04.738
-Are the glasses on your nose, and not on your forehead?
+00:22:17.350 --> 00:22:19.010
+Keep the procedure to one page.
 
-00:20:05.367 --> 00:20:07.407
-Then the test without propellers.
+00:22:19.720 --> 00:22:23.200
+If a step is skipped twice, either the step is unnecessary,
 
-00:20:08.102 --> 00:20:11.682
-You arm, the motors run, you flip the switch, and they stop.
+00:22:23.600 --> 00:22:25.140
+or the procedure isn't followed.
 
-00:20:12.292 --> 00:20:13.772
-Then you disconnect the battery.
+00:22:25.725 --> 00:22:29.025
+Both cases require a decision, and not a silent exception.
 
-00:20:14.392 --> 00:20:16.772
-And only then, you put the propellers on.
+00:22:30.150 --> 00:22:34.200
+The procedure contains the inspection, the function test without propellers,
 
-00:20:17.400 --> 00:20:20.095
-When they're on, you look at each one.
+00:22:34.500 --> 00:22:37.480
+the propeller check, the prediction, the flight,
 
-00:20:20.750 --> 00:20:23.810
-Is the shape right for the direction in which its motor turns?
+00:22:37.700 --> 00:22:40.000
+the disconnected battery and the saved log.
 
-00:20:24.620 --> 00:20:28.620
-Remember, this is the mistake that the test without propellers cannot find.
+00:22:40.620 --> 00:22:43.060
+Any deviation from the prediction stops the session.
 
-00:20:29.200 --> 00:20:32.330
-Then you say out loud what you expect to see.
+00:22:45.100 --> 00:22:48.960
+The hazards of this vehicle are cuts, eye injuries, and a battery fire.
 
-00:20:33.145 --> 00:20:37.665
-It'll climb to eighty centimetres, and it'll stay there for thirty seconds.
+00:22:49.760 --> 00:22:52.100
+The severity determines the number of barriers,
 
-00:20:38.325 --> 00:20:41.245
-If something else happens, you don't watch it with interest.
+00:22:52.340 --> 00:22:55.240
+and only barriers with different causes of failure count.
 
-00:20:41.865 --> 00:20:42.725
-You flip the switch.
+00:22:55.800 --> 00:23:00.750
+The battery is controlled by the charger setting, by supervision and by quarantine.
 
-00:20:43.583 --> 00:20:46.418
-And what's the last point of the list, after the flight?
+00:23:01.510 --> 00:23:03.430
+The propellers are removed on the bench.
 
-00:20:47.358 --> 00:20:49.578
-People forget this one most often.
+00:23:04.170 --> 00:23:08.490
+With propellers, the vehicle is constrained, and everybody wears eye protection.
 
-00:20:52.700 --> 00:20:54.050
-You disconnect the battery.
+00:23:09.100 --> 00:23:13.060
+The kill switch makes the vehicle fall, and it's tested in every session.
 
-00:20:54.620 --> 00:20:58.460
-As long as it's plugged in, the drone is alive, and it can start.
+00:23:13.730 --> 00:23:16.990
+Failsafes handle the faults that are too fast for the operator,
 
-00:20:59.320 --> 00:21:00.640
-Then you touch the battery.
+00:23:17.610 --> 00:23:19.510
+and their response depends on the mode.
 
-00:21:01.360 --> 00:21:03.580
-It may be warm, but it shouldn't be hot.
+00:23:20.283 --> 00:23:24.663
+As preparation for the lab of Module seven, write your own hazard table.
 
-00:21:04.360 --> 00:21:07.100
-And before you charge it again, you let it cool down.
+00:23:25.298 --> 00:23:29.598
+For each hazard, note the severity, the barriers, the common causes,
 
-00:21:07.850 --> 00:21:11.185
-Print this page, and put it on the wall next to your desk.
+00:23:29.958 --> 00:23:31.698
+and the test that proves each barrier.
 
-00:21:11.835 --> 00:21:14.275
-And if you catch yourself thinking, just this once,
+00:23:32.353 --> 00:23:35.613
+Then derive your procedure of one page from this table.
 
-00:21:15.015 --> 00:21:17.395
-then remember the man at the beginning.
+00:23:36.517 --> 00:23:40.337
+The next video starts the practical work with the inertial measurement unit.
 
-00:21:17.955 --> 00:21:19.195
-He knew the rule, too.
+00:23:40.882 --> 00:23:44.422
+It covers the serial interface, the data ready interrupt,
 
-00:21:20.493 --> 00:21:22.533
-Room, battery, glasses.
+00:23:44.642 --> 00:23:48.002
+and the time stamps on which every later estimate depends.
 
-00:21:23.323 --> 00:21:25.383
-Switch test without propellers.
-
-00:21:26.013 --> 00:21:28.073
-Then the propellers, and a look at each one.
-
-00:21:28.783 --> 00:21:30.383
-Say what you expect.
-
-00:21:31.088 --> 00:21:32.668
-And at the end, battery out.
-
-00:21:34.676 --> 00:21:35.596
-Let's look back.
-
-00:21:36.276 --> 00:21:40.376
-You build several walls, and one mistake must not break two of them.
-
-00:21:40.936 --> 00:21:43.636
-The first walls are made of plastic and distance.
-
-00:21:44.131 --> 00:21:45.731
-The second one is your hand.
-
-00:21:46.331 --> 00:21:47.991
-The third one is the software.
-
-00:21:48.666 --> 00:21:53.191
-The battery holds a lot of energy, so it gets a bag, the right charger,
-
-00:21:53.331 --> 00:21:54.191
-and your company.
-
-00:21:54.891 --> 00:21:58.971
-The propellers are knives, so they come off whenever the drone isn't
-
-00:21:58.951 --> 00:21:59.851
-fixed to something.
-
-00:22:00.443 --> 00:22:03.743
-The kill switch makes the drone fall, and that's all right.
-
-00:22:04.323 --> 00:22:07.743
-And in the air, a small failure isn't a reason to fall.
-
-00:22:08.343 --> 00:22:09.743
-It's a reason to land.
-
-00:22:10.590 --> 00:22:11.530
-Now it's your turn.
-
-00:22:12.185 --> 00:22:15.825
-Before the first propeller goes on, read the safety rules in the lab
-
-00:22:15.905 --> 00:22:16.885
-for Module seven.
-
-00:22:17.550 --> 00:22:20.930
-Then write your own list, for your own room, on one page.
-
-00:22:21.460 --> 00:22:23.160
-And show it to the people you live with.
-
-00:22:23.785 --> 00:22:26.525
-They should know what the silver bag is for.
-
-00:22:27.450 --> 00:22:31.235
-In the next video, we start to work, and it's completely harmless.
-
-00:22:31.925 --> 00:22:36.045
-There's one small board, one cable, and no propeller far and wide.
-
-00:22:36.680 --> 00:22:40.160
-We'll wake up the motion sensor, and we'll make its heart beat,
-
-00:22:40.160 --> 00:22:42.160
-a thousand times per second.
-
-00:22:42.760 --> 00:22:43.260
-See you there.
+00:23:48.702 --> 00:23:50.162
+No propellers are involved.
