@@ -24,7 +24,7 @@ There is also a contradiction in the statistics. The Kalman filter is based on a
 [state.4 | normal | M&C §6.1.2, p. 238, Eq. (6.8)]
 The covariance has a problem too. The quaternion has four components but only three degrees of freedom, so it hardly scatters in the direction of its own length. For an attitude error of one degree per axis, the largest standard deviation is ninety-four times the smallest. For a tenth of a degree, the ratio is more than nine hundred.
 [state.5 | normal | M&C §6.1.2, p. 238, footnote 2]
-The matrix isn't exactly singular, but it becomes ill conditioned as the estimate improves. The covariance contains the squares of these values. For single precision numbers, the ratio of the variances exceeds the resolution when the attitude error falls below about three hundredths of a degree. A filter with a star tracker works far below this value.
+The matrix isn't exactly singular, but it becomes ill conditioned as the estimate improves. The covariance contains the squares of these values. For single precision numbers, the ratio of the variances exceeds the resolution when the attitude error falls below about zero point zero three degrees. A filter with a star tracker works far below this value.
 [state.6 | normal | M&C §6.1.2, pp. 238–239]
 The textbook lists four methods to rescue the additive form. The quaternion is normalised after each update, or the constraint is included in the update, or the attitude matrix is defined so that the length doesn't matter, or the length is simply not enforced. None of them is completely satisfactory.
 [state.7 | key | M&C §6.1.2, pp. 237–238, Eqs. (6.5), (6.8)]
@@ -42,7 +42,7 @@ The error state consists of the attitude error and the bias error, together six 
 [mult.5 | normal | M&C §6.1.3, pp. 239–240]
 Every description of the attitude with three parameters has a singularity somewhere. Here it does no harm. The three parameters describe only the small deviation from the estimate, and after each update this deviation is set to zero. The filter therefore always works close to zero, far away from the singularity.
 [mult.6 | normal | M&C §6.2.1.1, p. 241]
-Rotation vector, twice the vector part of the quaternion, or four times the modified Rodrigues parameters are equal to first order. The choice affects only large corrections. If a rotation vector of ten degrees is inserted into the first order formula and normalised, the resulting rotation is too small by twenty-five thousandths of a degree.
+Rotation vector, twice the vector part of the quaternion, or four times the modified Rodrigues parameters are equal to first order. The choice affects only large corrections. If a rotation vector of ten degrees is inserted into the first order formula and normalised, the resulting rotation is too small by zero point zero two five degrees.
 [mult.7 | normal | M&C §6.1.3, p. 240, Eq. (6.13)]
 The same separation can be written with attitude matrices. The true matrix is the matrix of the error times the estimated matrix. The quaternion is preferred in software for two reasons. It has four numbers instead of nine, and rounding errors are removed by a division by its length. For a matrix, the correction is more complicated.
 [mult.8 | key | M&C §6.1.3, p. 239, Eqs. (6.11), (6.12)]
@@ -54,7 +54,7 @@ The filter repeats three steps. The measurement update calculates the error stat
 [prop.2 | normal | M&C §6.2.1.4, pp. 245–246]
 The propagation needs the angular velocity. It could come from a dynamic model with torques and inertia, but these are often less accurate than the gyro. The gyro therefore replaces the dynamic model. This also reduces the computing effort, because the angular velocity doesn't have to be a state of the filter.
 [prop.3 | normal | M&C §6.2.4, p. 257, Table 6.3]
-The estimated angular velocity is the measured one minus the estimated bias. The estimated bias itself remains constant during the propagation. In the example, the correction is essential. The satellite points to the Earth and rotates with six hundredths of a degree per second. The unknown bias is typically larger than this rate.
+The estimated angular velocity is the measured one minus the estimated bias. The estimated bias itself remains constant during the propagation. In the example, the correction is essential. The satellite points to the Earth and rotates with zero point zero six degrees per second. The unknown bias is typically larger than this rate.
 [prop.4 | normal | M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)]
 The quaternion is propagated with the exact solution for a constant angular velocity. It is evaluated for every gyro sample, for example ten times per second. The assumption of a constant rate applies only within one sample interval. The length of the quaternion is preserved, apart from rounding errors.
 [prop.5 | normal | M&C §6.2.1.3, pp. 244–245, Eqs. (6.32)–(6.35)]
@@ -130,7 +130,7 @@ When the star tracker starts, the attitude error falls by two orders of magnitud
 [res.5 | normal | M&C §6.3, p. 268, Eq. (6.119)]
 The textbook gives a rule for frequent measurements of one axis. The attitude error is proportional to the square root of the product of sensor noise and gyro noise, but only to the fourth root of the time between two images. For the fibre optic gyro and the boresight axis, four images per second instead of one every four seconds only halve the error.
 [res.6 | normal | -]
-The star tracker then fails for ten minutes. With the micromechanical gyro, the error per axis reaches one tenth of a degree. The limit of two hundredths is already exceeded after one minute. With the fibre optic gyro, the error remains at five thousandths. The covariance of the filter gives this prediction before the failure takes place.
+The star tracker then fails for ten minutes. With the micromechanical gyro, the error per axis reaches one tenth of a degree. The limit of zero point zero two degrees is already exceeded after one minute. With the fibre optic gyro, the error remains at zero point zero zero five degrees. The covariance of the filter gives this prediction before the failure takes place.
 [res.7 | normal | -]
 The initial attitude matters, because the filter is linearised about it. We start two hundred runs with random errors. With ten degrees per axis, all runs are below one degree after ten minutes. With thirty degrees per axis, more than a quarter are still above one degree. The covariance doesn't show this, because it is based on the linear model.
 [res.8 | normal | M&C §6.2.4, p. 263]

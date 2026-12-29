@@ -6,7 +6,7 @@ This lecture covers the mathematical models of the sensors for attitude determin
 [open.2 | normal | -]
 The extended Kalman filter of the last lecture assumed that the covariances of the noise are known. In a project, nobody supplies them in this form. Data sheets use different units, and some errors aren't noise at all. With wrong parameters the gain is wrong, and the calculated accuracy has no meaning.
 [open.3 | normal | -]
-The example is an Earth observation satellite with a star tracker and a gyro. When the Sun or the Earth enters the field of view, the star tracker fails for up to ten minutes. During this time, the attitude error must stay below two hundredths of a degree per axis, as one standard deviation. Two gyros are available, a micromechanical one and a fibre optic one.
+The example is an Earth observation satellite with a star tracker and a gyro. When the Sun or the Earth enters the field of view, the star tracker fails for up to ten minutes. During this time, the attitude error must stay below zero point zero two degrees per axis, as one standard deviation. Two gyros are available, a micromechanical one and a fibre optic one.
 [open.4 | normal | - | pause]
 We assume white noise, its spectral density and the random walk from module five. The scatter of a single gyro sample and the Allan variance of the two noise processes are your derivations on paper, so these formulas aren't given here.
 [open.5 | normal | - | pause]
@@ -38,7 +38,7 @@ The standard model for each axis is short. The measured rate is the true rate pl
 [gyro.4 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31b), (4.32)]
 The bias isn't constant. Its derivative is a second white noise, eta u, so the bias performs a random walk. The model therefore has two parameters, the density sigma v of the rate noise and the density sigma u of the bias noise. The two noise processes are independent of each other, and they are independent on the three axes.
 [gyro.5 | normal | M&C §4.7.1, p. 144, Eq. (4.34)]
-A more complete model adds a matrix with scale factors and misalignments, multiplied by the true rate. Consider a slew of thirty degrees. A scale factor error of one part in a thousand gives an attitude error of three hundredths of a degree. A misalignment of one milliradian gives almost the same error about another axis.
+A more complete model adds a matrix with scale factors and misalignments, multiplied by the true rate. Consider a slew of thirty degrees. A scale factor error of one part in a thousand gives an attitude error of zero point zero three degrees. A misalignment of one milliradian gives almost the same error about another axis.
 [gyro.6 | normal | M&C §4.6, p. 139]
 Inertial space matters in the laboratory. A gyro at rest on the ground measures the rotation of the Earth, which is fifteen degrees per hour. At a latitude of fifty degrees, a vertical axis measures eleven and a half degrees per hour. This is a large signal compared with the bias of a good sensor, and it must be subtracted.
 [gyro.7 | normal | Malkin 2016, §2, p. 5, Eq. (7); Wheeler et al. 2022, §II, pp. 2–3]
@@ -52,15 +52,15 @@ Sigma v isn't the standard deviation of the measured rate. Continuous white nois
 [dens.2 | normal | Wheeler et al. 2022, §III.A, p. 4, Eq. (7)]
 Integration of the rate gives the angle. The variance of the angle error grows in proportion to time, and its standard deviation grows with the square root of time. The first parameter is therefore called the angle random walk. The picture shows simulated angle errors of the micromechanical gyro over ten minutes.
 [dens.3 | normal | M&C Example 6.2, p. 261]
-The unit follows from this law. An angle divided by the square root of a time gives degrees per root hour, or in the unit system of the filter, radians per root second. The micromechanical gyro has fifteen hundredths of a degree per root hour. After one hour, the standard deviation of the angle from this noise is fifteen hundredths of a degree.
+The unit follows from this law. An angle divided by the square root of a time gives degrees per root hour, or in the unit system of the filter, radians per root second. The micromechanical gyro has zero point one five degrees per root hour. After one hour, the standard deviation of the angle from this noise is zero point one five degrees.
 [dens.4 | normal | Wheeler et al. 2022, §II, pp. 2–4]
 Data sheets often use a second unit, degrees per hour per root hertz. Because one hour has three thousand six hundred seconds, the numerical value is larger by a factor of sixty. The micromechanical gyro has nine in this unit. The fibre optic gyro has six tenths, which is one hundredth of a degree per root hour. A comparison without conversion is wrong.
 [dens.5 | normal | -]
-A constant bias has a different law. Its angle error grows in proportion to time. The filter estimates the bias as long as the star tracker works, but a residual error remains. We assume a residual error of three tenths of a degree per hour for the micromechanical gyro. After ten minutes this gives five hundredths of a degree.
+A constant bias has a different law. Its angle error grows in proportion to time. The filter estimates the bias as long as the star tracker works, but a residual error remains. We assume a residual error of three tenths of a degree per hour for the micromechanical gyro. After ten minutes this gives zero point zero five degrees.
 [dens.6 | normal | M&C Example 6.2, p. 261]
 The second density, sigma u, is called the rate random walk. It moves the bias away from the last estimated value. The integral of this drift is an angle error that grows even faster than linearly. In a short failure it is hardly visible, in a long one it dominates.
 [dens.7 | normal | -]
-The diagram shows the three contributions for the micromechanical gyro. After one minute, the angle random walk is the largest by a factor of four. After ten minutes, the contributions are six, five and four hundredths of a degree. After twenty minutes, the order is reversed. The duration of the failure decides which parameter is important.
+The diagram shows the three contributions for the micromechanical gyro. After one minute, the angle random walk is the largest by a factor of four. After ten minutes, the contributions are zero point zero six, zero point zero five and zero point zero four degrees. After twenty minutes, the order is reversed. The duration of the failure decides which parameter is important.
 [dens.8 | key | Wheeler et al. 2022, §III.A, p. 4, Eq. (7)]
 Gyro noise is given as a density. The angle error from white noise grows with the square root of time, the error from a constant bias grows linearly, and the error from the rate random walk grows faster. Convert all data sheets to one unit before you compare them.
 
@@ -72,7 +72,7 @@ Two random numbers are necessary per step. The first represents the average of t
 [disc.3 | normal | -]
 A frequent error is a fixed scatter per sample, for example a value read from a recording. If the program later runs at another rate, the sensor in the simulation changes. We test this with ten minutes of data. The scatter was adjusted at ten hertz. At one hertz the angle error is three times too large, at one hundred hertz it is three times too small.
 [disc.4 | normal | -]
-This gives the test for the simulation. The angle error after a fixed time is a physical quantity, so it mustn't depend on the sampling rate. With the correct scaling, all three rates give six hundredths of a degree. The test needs many runs. From two thousand runs, the standard deviation is known to about one point six percent.
+This gives the test for the simulation. The angle error after a fixed time is a physical quantity, so it mustn't depend on the sampling rate. With the correct scaling, all three rates give zero point zero six degrees. The test needs many runs. From two thousand runs, the standard deviation is known to about one point six percent.
 [disc.5 | normal | M&C §4.7.1, pp. 145–147, Eq. (4.54)]
 Markley and Crassidis derive the exact discrete model. It uses the average of the old and the new bias, and it adds a small term to the variance of the noise. For the micromechanical gyro at ten hertz, this term is about three billionths of the total. The simpler model is sufficient in this case.
 [disc.6 | normal | -]
@@ -138,21 +138,21 @@ Two star trackers with perpendicular boresights solve this problem. Each one mea
 [opt.7 | normal | M&C §4.2.5, pp. 130–133]
 Some errors are deterministic. Because of the finite speed of light, the motion of the observer shifts the apparent positions of the stars. The motion of the Earth around the Sun causes about twenty arcseconds, the motion in a low orbit about five. This aberration is calculated and corrected. It doesn't belong in the noise covariance.
 [opt.8 | normal | -]
-The time of the measurement is equally important. A satellite in a low orbit that always points to the Earth rotates by about six hundredths of a degree per second. An error of one tenth of a second in the time stamp gives twenty-three arcseconds. This is more than thirty times the random error of the star tracker.
+The time of the measurement is equally important. A satellite in a low orbit that always points to the Earth rotates by about zero point zero six degrees per second. An error of one tenth of a second in the time stamp gives twenty-three arcseconds. This is more than thirty times the random error of the star tracker.
 [opt.9 | key | M&C §4.2.3, p. 128; M&C §6.2.1, p. 242, Eq. (6.21)]
 The error of a star tracker is a small rotation in sensor axes, with a much larger part about the boresight. Aberration and time delay are systematic effects, and they can be larger than the noise. Correct them before you select a covariance.
 
 ## bud | 8 · Error budget and verification
 [bud.1 | normal | -]
-We return to the failure of the star tracker. Four errors contribute to the attitude error at the end, the initial error, the angle random walk, the residual bias and the rate random walk. They are independent, so their variances are added. The initial error is three thousandths of a degree for both gyros.
+We return to the failure of the star tracker. Four errors contribute to the attitude error at the end, the initial error, the angle random walk, the residual bias and the rate random walk. They are independent, so their variances are added. The initial error is zero point zero zero three degrees for both gyros.
 [bud.2 | normal | -]
-The micromechanical gyro reaches about nine hundredths of a degree after ten minutes. This is more than four times the limit. No contribution is negligible, so an improvement of one parameter isn't sufficient. For the fibre optic gyro, the result is six thousandths of a degree, and three quarters of the variance come from noise and residual bias.
+The micromechanical gyro reaches about zero point zero nine degrees after ten minutes. This is more than four times the limit. No contribution is negligible, so an improvement of one parameter isn't sufficient. For the fibre optic gyro, the result is zero point zero zero six degrees, and three quarters of the variance come from noise and residual bias.
 [bud.3 | normal | -]
 The diagram shows the development over time. The micromechanical gyro exceeds the limit after one minute. The fibre optic gyro would stay below it for three quarters of an hour. The requirement therefore demands the more accurate gyro, or a second star tracker with another viewing direction that continues to supply data.
 [bud.4 | normal | -]
 The budget is verified with a simulation. Twenty thousand random failures with the discrete gyro model give the same standard deviations, within one percent. This agreement shows that the units and the scaling are correct. It doesn't show that the parameters are correct, because both calculations use the same values.
 [bud.5 | normal | -]
-An incomplete model is dangerous. If the filter knows only the angle random walk, it predicts six hundredths of a degree for the micromechanical gyro. The real error is more than forty percent larger. The average NEES of one axis is two point one instead of one. After the failure, the filter gives the new star tracker data too little weight.
+An incomplete model is dangerous. If the filter knows only the angle random walk, it predicts zero point zero six degrees for the micromechanical gyro. The real error is more than forty percent larger. The average NEES of one axis is two point one instead of one. After the failure, the filter gives the new star tracker data too little weight.
 [bud.6 | normal | M&C §12.3.7.4, p. 469]
 In practice, the measured parameters are the starting values. The process noise is then adjusted until the performance is acceptable, usually to larger values, because the model doesn't contain all effects. Record the measured value, the selected value and the reason. Otherwise nobody can later judge whether the factor is still necessary.
 [bud.7 | normal | M&C §6.3–§6.4, pp. 262–270]

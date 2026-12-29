@@ -524,7 +524,7 @@ class Lecture(ProLecture):
         tab = self._table(["After 10 min, 1 σ", "Micromechanical", "Fibre optic"], [["Initial error", "0.003°", "0.003°"], ["Angle random walk", "0.061°", "0.004°"], ["Residual bias", "0.050°", "0.003°"], ["Rate random walk", "0.039°", "0.001°"], ["Total, limit 0.02°", "0.088°", "0.006°"]], align="lrr", size=28, dy=.86, width=12.8, colors={}, at=(-6.4, 2.3))
         k = lambda r, *j: VGroup(*[r[q] for q in j])                                               # noqa: E731
         self.show([tab.head, *[k(r, 0) for r in tab.r], *[r[3:] for r in tab.r], *[k(r, 1) for r in tab.r[:4]]])
-        t.at("about nine hundredths", tab.r[4][1].set_color(ERR))
+        t.at("about zero point zero nine", tab.r[4][1].set_color(ERR))
         t.at("For the fibre optic", *[k(r, 2) for r in tab.r[:4]], tab.r[4][2].set_color(OKAY))
 
     def p_bud_3(self, t):
@@ -551,7 +551,7 @@ class Lecture(ProLecture):
         real = budget(MEMS, np.array([10.0]))[1][0]
         pred = np.hypot(START, MEMS["n"] * np.sqrt(1 / 6))
         assert round(pred, 2) == .06 and 1.4 < real / pred < 1.5 and round((real / pred) ** 2, 1) == 2.1
-        self.steps(t, (("", callout("Only the angle random walk", CYAN, 28, head="Model of the filter")), ("it predicts six hundredths", callout("Predicted 0.06°, real 0.09°", ERR, 28, head="Micromechanical gyro")), ("The average NEES", callout("2.1 instead of 1", ERR, 28, head="Average NEES of one axis")), ("After the failure", callout("New star tracker data: too little weight", AMBER, 28))), gap=0.42)
+        self.steps(t, (("", callout("Only the angle random walk", CYAN, 28, head="Model of the filter")), ("it predicts zero point zero six", callout("Predicted 0.06°, real 0.09°", ERR, 28, head="Micromechanical gyro")), ("The average NEES", callout("2.1 instead of 1", ERR, 28, head="Average NEES of one axis")), ("After the failure", callout("New star tracker data: too little weight", AMBER, 28))), gap=0.42)
 
     def p_bud_6(self, t):
         n = [node(s, 3.7, 1.3, c, sub=u, at=(x, 1.1, 0), size=24) for s, u, c, x in (("Measured value", "Allan deviation", CYAN, -4.6), ("Process noise", "starting value", AMBER, 0), ("Selected value", "acceptable performance", OKAY, 4.6))]

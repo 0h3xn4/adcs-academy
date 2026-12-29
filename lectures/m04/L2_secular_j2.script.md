@@ -162,7 +162,7 @@ The third step is a frequent source of errors. An angle between zero and three h
 [ver.4 | normal | -]
 The length of the interval matters as well. The plot shows the fitted rate for our orbit as a function of the interval. With a quarter of a revolution the result is wrong by almost a factor of two, because the fit follows the oscillation. After five revolutions the deviation is below one part in a thousand.
 [ver.5 | normal | -]
-Over fifteen revolutions the fit and the formula agree within a few hundredths of a percent. A larger difference indicates an error. A small remaining difference is expected, and its explanation is a question in the lesson. The tolerance of such a test needs a justification from the order of the theory.
+Over fifteen revolutions the fit and the formula agree to better than one tenth of a percent. A larger difference indicates an error. A small remaining difference is expected, and its explanation is a question in the lesson. The tolerance of such a test needs a justification from the order of the theory.
 [ver.6 | normal | -]
 The check of the mean elements is similar. The semi-major axis is averaged over complete revolutions and must not show a trend. If it decreases in a model with J two alone, the integrator loses energy, and its tolerance has to be reduced. This separates a numerical error from a physical effect.
 [ver.7 | normal | -]

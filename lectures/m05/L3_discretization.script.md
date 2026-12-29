@@ -72,7 +72,7 @@ The integral of white noise is a random walk. Its variance is the spectral densi
 [psd.4 | normal | NFBP §2.2.3.1, p. 18; M&C Example 6.1, p. 252]
 The units follow from this relation. The variance of the rate has the unit degrees squared per second squared. So the spectral density has the unit degrees squared per second cubed. Its square root has the unit degrees per second, per square root of a second. If a square root of a time appears in a datasheet, the value is the root of a spectral density.
 [psd.5 | normal | -]
-In the example, this square root is two thousandths of a degree per second, per square root of a second. After one hundred seconds without control, the standard deviation of the rate is zero point zero two degrees per second. The five curves show simulated rates. Most of them stay within two standard deviations, and none of them returns systematically to zero.
+In the example, this square root is zero point zero zero two degrees per second, per square root of a second. After one hundred seconds without control, the standard deviation of the rate is zero point zero two degrees per second. The five curves show simulated rates. Most of them stay within two standard deviations, and none of them returns systematically to zero.
 [psd.6 | normal | M&C §4.7.1, pp. 144–146, Eqs. (4.32), (4.35), (4.50)]
 For sensors the relation is reversed. A gyro delivers the mean value of the rate during one sampling interval. The mean value of white noise has a variance equal to the spectral density divided by the interval. So the noise of a sample depends on the interval. A datasheet with a noise value in degrees per second is incomplete without the bandwidth or the sampling interval.
 [psd.7 | normal | -]

@@ -54,7 +54,7 @@ The plot shows the attitude error after one thousand seconds. With a step of fou
 [step.4 | normal | Vallado §8.5, p. 529]
 In a logarithmic plot the points approach a straight line with the slope four. Half the step size gives one sixteenth of the error, and twice the computing time. This high order is the reason for the wide use of the method. A moderate reduction of the step is usually sufficient.
 [step.5 | normal | -]
-The error can't be reduced without limit. The lower curve uses double precision, and the upper curve uses single precision, which is common on processors without hardware for double precision. In single precision the error remains at a few thousandths of a degree for all steps below one second. The rounding errors of the individual steps then dominate.
+The error can't be reduced without limit. The lower curve uses double precision, and the upper curve uses single precision, which is common on processors without hardware for double precision. In single precision the error remains at a few millidegrees for all steps below one second. The rounding errors of the individual steps then dominate.
 [step.6 | normal | -]
 A smaller step is therefore not always better. In single precision it increases the computing time without any gain. The useful range lies between the step that is limited by accuracy and the step that is limited by rounding, and both limits are found by a measurement.
 [step.7 | key | Vallado §8.5, p. 529; §8.5.1, p. 536]

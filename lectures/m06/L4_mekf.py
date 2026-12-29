@@ -563,7 +563,7 @@ class Lecture(ProLecture):
         led = self.ledger(self.TXT, callout("0.1° after 10 minutes", ERR, 28, head="MEMS gyro"), callout("0.02°, exceeded after 1 minute", AMBER, 28, head="Limit"), callout("0.005° after 10 minutes", OKAY, 28, head="Fibre optic gyro"), gap=0.6)
         self.show([p])
         t.at("With the micromechanical gyro", p.line(x / 60, s[1199 + x], ERR, 5), led[0])
-        t.at("The limit of two", p.line([0, 10], [.02, .02], AMBER, 3, dash=True), led[1])
+        t.at("The limit of zero", p.line([0, 10], [.02, .02], AMBER, 3, dash=True), led[1])
         t.at("With the fibre optic", p.line(x / 60, [f(v) for v in x], OKAY, 5), led[2])
 
     @staticmethod

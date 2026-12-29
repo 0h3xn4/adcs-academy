@@ -132,7 +132,7 @@ For a burn of five hundred metres per second this gives a lateral velocity of tw
 [imp.5 | normal | -]
 The motion can also be used on purpose. If a second equal impulse follows after half a period, the angular momentum moves to the position that the spin axis has just reached. The two directions coincide again. The spin axis has turned by six degrees, and the nutation is removed.
 [imp.6 | normal | -]
-In the simulation the remaining nutation angle is below two hundredths of a degree. The method depends on timing, because the half period follows from the moments of inertia. With an error of ten percent in the interval, a nutation of about zero point nine degrees remains. This is another reason to verify the inertia ratio in orbit.
+In the simulation the remaining nutation angle is below zero point zero two degrees. The method depends on timing, because the half period follows from the moments of inertia. With an error of ten percent in the interval, a nutation of about zero point nine degrees remains. This is another reason to verify the inertia ratio in orbit.
 [imp.7 | key | -]
 A transverse impulse tilts the angular momentum and starts a nutation around the new direction. The peak deviation of the spin axis is twice the nutation angle.
 
