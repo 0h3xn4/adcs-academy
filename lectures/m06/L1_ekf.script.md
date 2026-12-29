@@ -145,7 +145,7 @@ The second measure is a repetition of the update. After the first update the est
 With three iterations, the average NEES after the first measurement is four, and the accuracy is better than with underweighting. The calculated standard deviation of three metres is now correct. The iteration is useful for nonlinear measurements. It doesn't help if the prediction is the nonlinear part, because the error is then already contained in the prediction.
 [ver.6 | normal | -]
 Other measures don't need a new algorithm. The filter can be initialised with a position that is calculated directly from the first measurements. The accurate sensor can be switched on later. Or the state can be described in coordinates in which the measurement is linear. Lecture five of this module presents a filter without Jacobian matrices.
-[ver.7 | normal | NFBP §1.1.4, p. 5, Eq. (1.36); Editor's Preface, p. v]
+[ver.7 | normal | NFBP §1.1.4, p. 5, Eq. (1.36), and Editor's Preface, p. v]
 In flight, the innovations are monitored as described for the linear filter. Their calculated covariance is only approximately valid, so small deviations are normal. With careful analysis and testing the method is very reliable. According to NASA, no failure of a mission was ever attributed to an extended Kalman filter.
 [ver.8 | key | NFBP §4.3.3, p. 39; Chen et al. 2023, §III.B, p. 7]
 Verify the filter with the average NEES, starting with the largest initial uncertainty. Underweighting and iterated updates reduce the effect of nonlinear measurements. A good initial estimate avoids the problem.

@@ -50,7 +50,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | ver.1 | Average over the runs and limits. Numbers computed. | Chen et al. 2023, §III.B, p. 7, Eqs. (12)–(14) |
 | ver.2 | Lear's method, U = β H P Hᵀ; Shuttle: β = 0.2 above 1000 m. | NFBP §4.3.3, p. 39, Eq. (4.36) |
 | ver.4 | Nonlinear least squares with a new linearisation in every iteration. | M&C §12.3.5, p. 458 |
-| ver.7 | The covariance of the innovation holds only approximately; no failure attributed to an EKF. | NFBP §1.1.4, p. 5, Eq. (1.36); Editor's Preface, p. v |
+| ver.7 | The covariance of the innovation holds only approximately; no failure attributed to an EKF. | NFBP §1.1.4, p. 5, Eq. (1.36), and Editor's Preface, p. v |
 | ver.8 | Repeats ver.1 and ver.2. | NFBP §4.3.3, p. 39; Chen et al. 2023, §III.B, p. 7 |
 | recap.1 | Repeats eqs.1 to eqs.4 and lin.3. | M&C §12.3.7.2, p. 467, Table 12.3 |
 | recap.2 | Repeats jac.3 and err.5. | Vallado §10.4.1, p. 764, Eq. (10-17); NFBP §4.2.3, pp. 37–38 |
