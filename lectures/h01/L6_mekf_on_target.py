@@ -115,7 +115,7 @@ class Lecture(HardwareProLecture):
     def p_mag_6(self, t):
         d = quad_side((-3.6, .2), 1.15)
         s = Rectangle(width=.5, height=.22, stroke_color=AMBER, stroke_width=3, fill_color=PANEL, fill_opacity=1).move_to([-3.6, 1.75, 0])
-        g = self.right(bullet("On top of the frame", AMBER, mark=AMBER), bullet("Far from the battery line and the motors"), head("Satellite"), bullet("Boom"), bullet("Magnetic torquers off during the measurement"), gap=.42)
+        g = self.right(bullet("On top of the frame", AMBER, mark=AMBER), bullet("Far from the battery line and the motors"), head("Satellite"), bullet("Boom"), bullet("Magnetic torque rods off during the measurement"), gap=.42)
         self.show([d])
         self.lines(t, [("mounted on top", s, Line([-3.6, 1.62, 0], [-3.6, .9, 0], color=DIM, stroke_width=3), g[0]), ("as far as possible", g[1]), ("Satellites solve", g[2], g[3]), ("switching the magnetic", g[4])])
 
@@ -165,7 +165,7 @@ class Lecture(HardwareProLecture):
     def p_des_6(self, t):
         g = self.g = self.ledger((CX0, CX1, CY0, 2.3), eq(r"x = m\cdot 2^{\,k-23},\qquad 2^{23}\le m < 2^{24}", size=44, cap="Single precision: significand of 24 bits"), eq(r"\Delta x = 2^{\,k-23}\qquad\text{for}\qquad 2^k \le x < 2^{k+1}", size=44, color=AMBER, cap="Spacing of neighbouring numbers"), bullet("Relative resolution constant"), bullet("Absolute resolution: worse with a larger number", ERR, mark=ERR), gap=.5)
         self.show([])
-        self.lines(t, [("a significand of", g[0]), ("the spacing is two", g[1]), ("The relative resolution", g[2]), ("the absolute resolution", g[3])])
+        self.lines(t, [("stores twenty four", g[0]), ("the spacing is two", g[1]), ("The relative resolution", g[2]), ("the absolute resolution", g[3])])
 
     def p_des_7(self, t):
         x = np.linspace(.02, 4, 2000)

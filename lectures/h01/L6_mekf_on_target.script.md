@@ -38,7 +38,7 @@ If the magnetometer is selected, the disturbances on the vehicle have to be esti
 Two measures reduce it. The return current flows in the opposite direction, so if both wires are twisted, most of their field cancels. The second measure is the distance. The field of a single wire decreases with the distance, and the field of a pair of wires with its square.
 
 [mag.6 | normal | labs, Module 6, "Magnetometer"; M&C §4.5, p. 136; M&C §7.5.1, pp. 309–310]
-The sensor is therefore mounted on top of the frame, as far as possible from the battery line and the motors. Satellites solve the same problem with a boom, or by switching the magnetic torquers off during the measurement.
+The sensor is therefore mounted on top of the frame, as far as possible from the battery line and the motors. Satellites solve the same problem with a boom, or by switching the magnetic torque rods off during the measurement.
 
 [mag.7 | normal | m06.L2; De Silva & Mann 2016, §2.1, p. 3]
 The constant part of the disturbance is removed by a calibration for hard iron and soft iron, as discussed in lecture two of this module. It has to be done in the final position and with the battery installed. The part that changes with the motor current remains. In a building, steel structures also distort the field, so the heading isn't an absolute reference.
@@ -67,7 +67,7 @@ After one hundred and twenty thousand steps, the attitudes differ by less than t
 This result can't be transferred to every operation. Critical are the subtraction of nearly equal numbers, and the addition of a very small number to a large one. In the filter, this concerns the normalisation of the quaternion, the symmetry of the covariance matrix, and the small terms in the process noise. The lab asks you to identify the critical quantities in your own implementation.
 
 [des.6 | normal | -]
-The addition can be quantified. A single precision number has a significand of twenty four bits. Between two to the power of k, and two to the power of k plus one, the numbers are equally spaced, and the spacing is two to the power of k minus twenty three. The relative resolution is constant, and the absolute resolution becomes worse as the number grows.
+The addition can be quantified. A single precision number stores twenty four significant bits. Between two to the power of k, and two to the power of k plus one, the numbers are equally spaced, and the spacing is two to the power of k minus twenty three. The relative resolution is constant, and the absolute resolution becomes worse as the number grows.
 
 [des.7 | normal | -]
 The consequence is visible in a time stamp in seconds. After two hours and seventeen minutes, its value exceeds two to the power of thirteen, and the spacing is one millisecond. That's the sampling interval itself. The difference of two time stamps is then either one or two milliseconds. A time stamp is therefore stored as an integer.
