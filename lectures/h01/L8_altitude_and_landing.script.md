@@ -136,7 +136,7 @@ The campaign uses a simple model with realistic errors, and the code of the flig
 The first flight is a hover on the tether, over a soft and bright surface. An area of three by three metres is clear, and nobody is within the radius of the tether. The kill switch is tested at the start of every session. The reactions to three faults are tested on the bench before the propellers are mounted.
 
 [hold.2 | normal | labs, Module 9, "Safety rules"]
-The first one is a ceiling. If the vehicle climbs above one hundred and fifty centimetres, it descends gently. The second one concerns the sensor. If there's no new range for one hundred milliseconds, or if the value is out of range, the software changes to a fixed descent thrust and lands. It's tested by covering the sensor.
+The first one is a height limit. If the vehicle climbs above one hundred and fifty centimetres, it descends gently. The second one concerns the sensor. If there's no new range for one hundred milliseconds, or if the value is out of range, the software changes to a fixed descent thrust and lands. It's tested by covering the sensor.
 
 [hold.3 | normal | labs, Module 9, "Safety rules"]
 The third one is a limit of the descent rate. If the vehicle descends too fast, the thrust has to be increased. Switching the motors off would be the wrong reaction, because the vehicle then falls. From eighty centimetres, a free fall ends with four metres per second, which is more than ten times the permitted touchdown speed.
@@ -197,7 +197,7 @@ The guidance law provides the trajectory and the feedforward, and the altitude c
 Below eight centimetres, the range measurement isn't valid. This conflicts with the fault reaction of section five, which reacts after one hundred milliseconds without a range. The software has to distinguish the two cases. The loss at one metre is a fault, and the loss close to the floor during the landing is expected.
 
 [td.2 | normal | -]
-The duration of this phase is known. With a descent rate of ten centimetres per second, the last eight centimetres take eight tenths of a second. During this time, the filter only predicts. The final descent is commanded as a rate, so it doesn't need the absolute altitude.
+The duration of this phase is known. With a descent rate of ten centimetres per second, the last eight centimetres take eight tenths of a second. During this time, the filter only predicts. The last part of the descent is commanded as a rate, so it doesn't need the absolute altitude.
 
 [td.3 | normal | labs, Module 9, "Stage 5"]
 The contact with the floor has to be detected without the range sensor. Several signs are available. The vehicle doesn't descend, although a descent is commanded. The thrust command is low, and the vertical speed is close to zero. The accelerometer also shows the impact.
