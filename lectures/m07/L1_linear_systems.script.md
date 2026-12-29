@@ -78,7 +78,7 @@ Without an input, the derivative of the state is A times the state. If A has dif
 [stab.2 | normal | FBS §9.2, p. 9-4, Fig. 9.2]
 The real part of the eigenvalue decides whether the function decays or grows. The imaginary part gives the angular frequency of an oscillation. For a real matrix, complex eigenvalues always occur in conjugate pairs, so that the sum is a real oscillation.
 [stab.3 | normal | FBS §5.3, p. 5-13, Theorem 5.1]
-A linear system is asymptotically stable if and only if all eigenvalues have a negative real part. All deviations then decay to zero. If one eigenvalue has a positive real part, the system is unstable, no matter how strongly the other eigenvalues are damped.
+The eigenvalues decide the stability of a linear system. If every real part is negative, all deviations decay to zero, and the system is asymptotically stable. The converse is also true. If one eigenvalue has a positive real part, the system is unstable, no matter how strongly the other eigenvalues are damped.
 [stab.4 | normal | -]
 With the smallest moment towards the Earth, our satellite has a complex pair with a negative real part. It oscillates with a period of eighty-eight minutes, and the amplitude decreases by a factor of e in one hundred minutes. At the equilibrium at ninety degrees, one eigenvalue is positive, and a deviation grows by a factor of e in sixteen minutes.
 [stab.5 | normal | FBS §5.3, p. 5-13; FBS §6.2, p. 6-11, Proposition 6.3]

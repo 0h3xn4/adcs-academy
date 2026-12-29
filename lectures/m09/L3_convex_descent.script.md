@@ -62,7 +62,7 @@ The picture shows the new set for a thrust in the plane. The vertical axis is ga
 [relax.5 | normal | Malyuta Tutorial, p. 8]
 This set is larger than the original one. It contains points in the interior of the cone, for example zero thrust with a gamma of eight kilonewtons. Such a point violates the original limit. Only the points on the lateral surface of the cone correspond to a thrust that the engine can deliver.
 [relax.6 | normal | Malyuta Survey §2.3, pp. 20–21]
-Why should the solution lie on this surface? Gamma costs propellant, and only the thrust changes the trajectory. An interior point pays for an effect that it doesn't use. Açıkmeşe and Ploen proved with the maximum principle that the optimal solution lies on the surface. The relaxation is therefore called lossless.
+Why should the solution lie on this surface? Gamma costs propellant, and only the thrust changes the trajectory. An interior point pays for an effect that it doesn't use. Açıkmeşe and Ploen gave the proof. They applied the maximum principle and showed that the optimum uses only points of this surface. The relaxation is therefore called lossless.
 [relax.7 | normal | Malyuta Tutorial, pp. 46–47]
 The proof has conditions, and they must be verified for each problem. One of them concerns state constraints such as the glide slope. The path may touch the limit at isolated instants, but it must not follow it for a finite time. Otherwise the proof doesn't apply.
 [relax.8 | normal | -]

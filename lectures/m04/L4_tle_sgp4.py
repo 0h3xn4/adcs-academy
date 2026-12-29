@@ -605,7 +605,7 @@ class Lecture(ProLecture):
         gc = np.arctan2(P[1] - o[1], P[0] - o[0])
         self.show([VMobject(color=C3, stroke_width=5).set_points_as_corners([o + np.array([a * np.cos(s), b * np.sin(s), 0]) for s in x]), Line(o, o + 6.2 * RIGHT, color=GREYN, stroke_width=3), Line(o, o + 4.3 * UP, color=GREYN, stroke_width=3), label("flattening exaggerated", DIM, 20).move_to(o + np.array([5.2, -.35, 0]))])
         t.at("The geocentric latitude is", Line(o, P, color=CYAN, stroke_width=5), Arc(1.3, 0, gc, arc_center=o, color=CYAN, stroke_width=4), led[0])
-        t.at("The geodetic latitude is", Line(c, P + .9 * unit(P - c), color=AMBER, stroke_width=5), Arc(.8, 0, q, arc_center=c, color=AMBER, stroke_width=4), led[1])
+        t.at("The geodetic latitude uses", Line(c, P + .9 * unit(P - c), color=AMBER, stroke_width=5), Arc(.8, 0, q, arc_center=c, color=AMBER, stroke_width=4), led[1])
         t.at("Maps and the coordinates", led[2])
 
     def p_trk_2(self, t):

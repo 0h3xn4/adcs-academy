@@ -18,7 +18,7 @@ After this lecture you can calculate transfers between circular orbits and decid
 [imp.1 | normal | Vallado §6.3, p. 321]
 A thruster accelerates the satellite for some time. In the simplest model, the velocity changes in an instant, and the position remains the same. This is called an impulsive manoeuvre. The complete burn is then described by one point on the orbit and by one velocity change with three components.
 [imp.2 | normal | Vallado §6.1, p. 318; Vallado §7.7, p. 499]
-A real burn needs time, often several minutes. The model is a good approximation as long as the burn is a small fraction of the orbital period. The final planning of a manoeuvre always uses numerical integration with the real thrust, but the impulsive model gives the design and the first estimate.
+A real burn needs time, often several minutes. The error of the model stays small if the satellite covers only a short arc of its orbit during the burn. The final planning of a manoeuvre always uses numerical integration with the real thrust, but the impulsive model gives the design and the first estimate.
 [imp.3 | normal | -]
 An example is an Earth observation satellite of two hundred kilograms with a thruster of ten newtons. A velocity change of sixteen and a half metres per second needs five and a half minutes. This is six percent of the orbital period, so the impulsive model is suitable for the planning.
 [imp.4 | normal | -]

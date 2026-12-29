@@ -126,7 +126,7 @@ S G P four delivers coordinates in its own frame, true equator and mean equinox.
 
 ## trk | 7 · Geodetic coordinates and ground track
 [trk.1 | normal | Vallado §3.2.2, pp. 134–136, Fig. 3-3]
-For a map we need the latitude, the longitude and the height. The reference surface is an ellipsoid. The geocentric latitude is measured at the centre of the Earth. The geodetic latitude is the angle between the equatorial plane and the normal of the ellipsoid. Maps and the coordinates of ground stations use the geodetic latitude.
+For a map we need the latitude, the longitude and the height. The reference surface is an ellipsoid. The geocentric latitude is measured at the centre of the Earth. The geodetic latitude uses the local normal of the ellipsoid and gives its inclination to the equatorial plane. Maps and the coordinates of ground stations use the geodetic latitude.
 [trk.2 | normal | Vallado §3.4.4, p. 170]
 The two values are equal at the equator and at the poles. The largest difference is zero point one nine degrees, at a latitude of forty-five degrees. On the ground this corresponds to twenty-one kilometres. The height is affected as well. At the epoch of the example the height above the ellipsoid is four hundred and twenty-two kilometres. The radius minus the equatorial radius is only four hundred and nine.
 [trk.3 | normal | Vallado §3.2.2, p. 138, Eq. (3-7); §3.4.4, pp. 170–173]

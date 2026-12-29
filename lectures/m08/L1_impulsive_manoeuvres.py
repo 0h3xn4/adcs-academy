@@ -146,7 +146,7 @@ class Lecture(ProLecture):
         t.at("The complete burn is", led[2])
 
     def p_imp_2(self, t):
-        self.steps(t, (("", callout("Needs time, often several minutes", CYAN, 28, head="Real burn")), ("The model is a", callout("Burn is a small fraction of the orbital period", OKAY, 28, head="Condition of the model")), ("The final planning of", callout("Numerical integration with the real thrust", AMBER, 28, head="Final planning"))), gap=0.7)
+        self.steps(t, (("", callout("Needs time, often several minutes", CYAN, 28, head="Real burn")), ("The error of the model", callout("Only a short arc of the orbit during the burn", OKAY, 28, head="Condition of the model")), ("The final planning of", callout("Numerical integration with the real thrust", AMBER, 28, head="Final planning"))), gap=0.7)
 
     def p_imp_3(self, t):
         T = 200 * 16.5 / 10
