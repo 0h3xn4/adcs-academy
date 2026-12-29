@@ -2,7 +2,7 @@
 
 ## open | Introduction
 [open.1 | normal | Vallado §8.6.2, p. 551]
-After the flattening of the Earth, atmospheric drag is the most important perturbation in a low orbit. At five hundred and fifty kilometres it is about two hundred and fifty thousand times smaller than the J two term. It is still decisive, because it isn't conservative. It removes energy in every revolution and lowers the orbit until the satellite re-enters.
+After the flattening of the Earth, atmospheric drag is the most important perturbation in a low orbit. At five hundred and fifty kilometres it is more than one hundred thousand times smaller than the J two term. It is still decisive, because it isn't conservative. It removes energy in every revolution and lowers the orbit until the satellite re-enters.
 [open.2 | normal | -]
 Three engineering tasks depend on it. The propellant budget must contain the maintenance of the altitude. The prediction of the position, for example for the avoidance of a collision, is limited mainly by the uncertainty of the drag. And the regulations for space debris require proof that the satellite leaves its orbit in time.
 [open.3 | normal | -]

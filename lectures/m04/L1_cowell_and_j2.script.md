@@ -22,7 +22,7 @@ The chart compares the accelerations at five hundred and fifty kilometres with t
 [pert.3 | normal | -]
 Drag is then about two parts in one hundred million, and the Moon, the Sun and the solar pressure have similar or smaller values. The flattening is more than one hundred times larger than all the others. A propagator for this orbit begins with the point mass and J two.
 [pert.4 | normal | Vallado §8.6.2, p. 551]
-The order depends on the altitude. In a low orbit drag is the second most important effect, and shortly before re-entry it can be larger than the flattening. In high orbits the atmosphere is negligible, and the Sun, the Moon and the solar pressure dominate over the flattening.
+The order depends on the altitude. In a low orbit drag is the second most important effect, and shortly before re-entry it can be larger than the flattening. In high orbits the atmosphere is negligible. In the geostationary orbit the attraction of the Moon is already about as large as the flattening, and still farther out the Moon and the Sun dominate.
 [pert.5 | normal | -]
 The size alone doesn't decide. The effect of a small acceleration depends on its direction and on its variation along the orbit. Drag always acts against the motion, so its effect accumulates. A periodic acceleration can cancel over one revolution. Drag therefore decides the lifetime of the orbit, although it is the smaller force.
 [pert.6 | normal | Vallado §8.2, pp. 519–520]

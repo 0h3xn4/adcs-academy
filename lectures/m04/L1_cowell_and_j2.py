@@ -180,11 +180,14 @@ class Lecture(ProLecture):
         t.at("The flattening is more", label("more than 100 times larger", AMBER, 24).move_to([4.3, 0.86, 0]))
 
     def p_pert_4(self, t):
-        tab = Table(["Region", "Order of the perturbations"], [["Low orbit", "Flattening, drag"], ["Shortly before re-entry", "Drag, flattening"], ["High orbit", "Sun and Moon, solar pressure, flattening"]], align="ll", size=28, dy=1.05, width=13.0, colors={0: CYAN, 1: ERR, 2: AMBER}).move_to([-6.5, 1.8, 0], aligned_edge=UP + LEFT)
+        tab = Table(["Region", "Order of the perturbations"], [["Low orbit", "Flattening, drag"], ["Shortly before re-entry", "Drag, flattening"], ["Geostationary orbit", "Flattening, Moon, Sun"], ["Farther out", "Moon and Sun, flattening"]], align="ll", size=28, dy=1.05, width=13.0, colors={0: CYAN, 1: ERR, 2: AMBER, 3: AMBER}).move_to([-6.5, 2.0, 0], aligned_edge=UP + LEFT)
+        geo, moon = 42164e3, 4.9028e12 * (1 / (384400e3 - 42164e3) ** 2 - 1 / 384400e3 ** 2)
+        assert 0.95 < moon / (1.5 * J2 * MU * RE ** 2 / geo ** 4) < 1.1
         self.show([tab.head])
         t.at("In a low orbit drag", tab.r[0])
         t.at("shortly before re-entry", tab.r[1])
-        t.at("In high orbits", tab.r[2])
+        t.at("In the geostationary orbit", tab.r[2])
+        t.at("still farther out", tab.r[3])
 
     def p_pert_5(self, t):
         x = np.linspace(0, 6, 400)
