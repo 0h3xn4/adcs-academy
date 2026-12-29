@@ -873,78 +873,71 @@ m03.L3 1200.4 24227989 a64f5db441258528fa3e9db61cd475eea91456e8 441722a15bb559ad
   source 1141.8 Vallado §2.2, pp. 43–48
   source 1155.0 Vallado §2.2.5, pp. 63–65; §2.3.1, pp. 82–84
 
-m03.L4 1857.633 36680032 b552b402917bbd6adaf44368ba7a9aab07e04f85 64e235fd70b658dabbdc659338b148ec5e520a67
-  chapter 0.0 Is it above me now?
-  chapter 127.567 1 · Which clock turns the Earth?
-  chapter 320.4 2 · One number for a date
-  chapter 541.2 3 · A day is not one turn
-  chapter 686.433 4 · The angle of the Earth
-  chapter 895.1 5 · From the stars to the ground
-  chapter 1051.8 6 · The velocity from the ground
-  chapter 1166.233 7 · What we've left out
-  chapter 1310.5 8 · The Earth is not a ball
-  chapter 1540.267 9 · Axes that fly along
-  chapter 1756.233 The whole story in two minutes
-  source 57.3 Vallado §3.5, p. 174
-  source 140.567 Vallado §3.5, p. 175 and p. 177
-  source 152.867 Vallado §3.5, p. 177; §3.5.3, p. 190
-  source 169.367 Vallado §3.5, p. 177
-  source 183.267 Vallado §3.5.1, pp. 179–180
-  source 198.467 Vallado §3.5.1, p. 180
-  source 215.467 Vallado §3.5.1, p. 180; §3.5.4, p. 191, Table 3-4
-  source 239.167 Vallado §3.2, p. 132
-  source 260.667 Vallado §3.5.4, p. 190, Eq. (3-49)
-  source 283.967 Vallado §3.5.1, p. 181; §3.5.4, pp. 190–191, Table 3-4
-  source 335.2 Vallado §3.5.1, p. 182
-  source 401.3 Vallado §3.5.1, p. 183
-  source 415.1 Vallado §3.5.1, p. 183, Algorithm 14
-  source 445.4 Vallado §3.5.1, pp. 182–183, Algorithm 14
-  source 477.7 Vallado §3.5.1, p. 184
-  source 491.9 Vallado §3.5.1, pp. 183–184, Eq. (3-42)
-  source 530.0 Vallado §3.5.1, pp. 182–184
-  source 552.3 Vallado §3.5, p. 176; §3.5.1, p. 180
-  source 561.9 Vallado §3.5, p. 176, Fig. 3-21
-  source 588.9 Vallado §3.5, p. 176
-  source 686.433 Vallado §3.5.2, p. 185, Fig. 3-23; M&C §2.6.3, p. 32
-  source 701.233 Vallado §3.5.2, pp. 184–185; M&C §2.6.3, p. 32
-  source 723.433 Vallado §3.5, p. 175, Eq. (3-37)
-  source 736.633 M&C §2.6.3, p. 34
-  source 750.633 Vallado §3.5.2, p. 188, Eq. (3-47)
-  source 835.633 Vallado §3.2.1, pp. 146–147, Fig. 3-7
-  source 856.333 Vallado §3.5.1, pp. 177–178
-  source 881.233 Vallado §3.5.2, p. 188, Eq. (3-47); M&C §2.6.3, p. 34
-  source 895.1 Vallado §3.3.2, pp. 151–153; M&C §2.6.3, p. 32
-  source 912.2 M&C §2.6.3, p. 32
-  source 942.1 M&C §2.6.3, p. 32, Eq. (2.67)
-  source 1104.3 Vallado §3.4.2, p. 167, Eq. (3-25)
-  source 1119.4 Vallado §3.2, p. 132; §3.4.2, p. 167, Eq. (3-25)
-  source 1174.233 Vallado §3.7, p. 206, Fig. 3-25
-  source 1191.833 Vallado §3.7, p. 206
-  source 1208.733 Vallado §3.7, pp. 206–207
-  source 1224.133 Vallado §3.7, pp. 207–209, Table 3-5
-  source 1241.633 Vallado §3.7, p. 204, Eq. (3-57); p. 208, Fig. 3-26
-  source 1286.233 Vallado §3.7, p. 205
-  source 1297.733 Vallado §3.7, p. 204, Eq. (3-57), and p. 206
-  source 1329.7 Vallado §3.2.2, pp. 134–135, Fig. 3-2; M&C §2.6.3, p. 34
-  source 1350.1 Vallado §3.2.2, p. 134; M&C §2.6.3, p. 34
-  source 1364.1 Vallado §3.2.2, p. 134, Fig. 3-3
-  source 1401.7 Vallado §3.2.2, p. 134
-  source 1413.4 M&C §2.6.3, p. 35; Vallado §3.4.4, p. 170
-  source 1430.7 M&C §2.6.3, p. 35, Eq. (2.73)
-  source 1457.4 M&C §2.6.3, p. 35, Eqs. (2.74a) and (2.74b)
-  source 1490.3 Vallado §3.4.4, pp. 170–172, Algorithm 12; M&C §2.6.3, p. 35, Eq. (2.77)
-  source 1512.4 Vallado §3.4.4, pp. 171–172, Algorithm 12
-  source 1555.767 Vallado §3.3.3, pp. 155–156
-  source 1569.267 Vallado §3.3.3, p. 156
-  source 1597.867 Vallado §3.3.3, pp. 156–157, Fig. 3-15
-  source 1664.067 M&C §2.6.4, p. 36, Eq. (2.78)
-  source 1685.067 Vallado §3.3.3, pp. 156–157
-  source 1708.667 M&C §2.6.4, p. 36, Eq. (2.79)
-  source 1726.167 Vallado §3.3.3, p. 156; M&C §2.6.4, p. 36
-  source 1741.967 Vallado §3.3.3, pp. 156–157; M&C §2.6.4, p. 36
-  source 1756.233 Vallado §3.5.1, pp. 180–184
-  source 1771.933 Vallado §3.5.2, pp. 185–188
-  source 1800.933 M&C §2.6.3, pp. 34–35
+m03.L4 1469.5 30433475 13a288417913cbbdd4b7d27ddccea653acd7058c 747b3edc139d50bc53032f2997e29bf3f64c24a1
+  chapter 0.0 Introduction
+  chapter 113.6 1 · Time scales
+  chapter 279.6 2 · Julian date
+  chapter 426.1 3 · Sidereal time
+  chapter 589.7 4 · Transformation of the position
+  chapter 735.5 5 · Transformation of the velocity
+  chapter 878.4 6 · Limits of the simple rotation
+  chapter 1050.9 7 · Geodetic coordinates
+  chapter 1227.5 8 · Local orbital frames
+  chapter 1400.3 Summary
+  source 0.0 Vallado §3.3.2, pp. 151–153
+  source 17.9 Vallado §3.5, p. 174
+  source 113.6 Vallado §3.5.3, p. 190
+  source 133.3 Vallado §3.5.1, pp. 179–180
+  source 152.0 Vallado §3.5.1, p. 180
+  source 169.2 Vallado §3.5.4, pp. 190–191, Table 3-4; IERS Bulletin C 72
+  source 188.1 Vallado §3.5.1, p. 181; §3.5.4, p. 191, Table 3-4
+  source 207.9 Vallado §3.5.4, p. 190, Eq. (3-49)
+  source 227.9 Vallado §3.2, p. 132; §3.5.1, p. 180
+  source 266.0 Vallado §3.5.1, pp. 180–181
+  source 279.6 Vallado §3.5.1, pp. 182 and 184
+  source 299.7 Vallado §3.5.1, p. 183, Algorithm 14; M&C §2.6.3, p. 33, Eq. (2.68)
+  source 319.2 Vallado §3.5.1, pp. 183–184, Algorithm 14
+  source 341.6 Vallado §3.5.1, pp. 182–183
+  source 357.9 Vallado §3.5.1, p. 184, Eq. (3-42)
+  source 378.6 Vallado §3.5.1, p. 183
+  source 414.4 Vallado §3.5.1, pp. 182–184
+  source 426.1 Vallado §3.5, p. 176, Fig. 3-21
+  source 441.9 Vallado §3.5, p. 176; §3.5.1, p. 180
+  source 460.9 Vallado §3.5.2, p. 185; M&C §2.6.3, pp. 32–33, Fig. 2.3
+  source 481.5 Vallado §3.5.2, p. 188, Eq. (3-47)
+  source 501.8 M&C §2.6.3, p. 34
+  source 558.8 Vallado §3.5.2, p. 188, Example 3-5
+  source 577.7 Vallado §3.5.2, p. 188, Eq. (3-47); M&C §2.6.3, p. 34
+  source 589.7 Vallado §3.3.2, pp. 151–153; M&C §2.6.3, p. 32
+  source 612.4 M&C §2.6.3, p. 32, Eq. (2.67)
+  source 685.0 Vallado §3.3.2, p. 153
+  source 735.5 Vallado §3.4.2, p. 167, Eq. (3-25)
+  source 756.3 Vallado §3.2, p. 132
+  source 878.4 Vallado §3.7, p. 204, Eq. (3-57)
+  source 900.7 Vallado §3.7, p. 206, Fig. 3-25
+  source 920.4 Vallado §3.7, p. 206
+  source 940.4 Vallado §3.7, pp. 206–207
+  source 958.7 Vallado §3.7, p. 209, Table 3-5
+  source 979.1 Vallado §3.7, p. 207
+  source 1020.6 Vallado §3.7, pp. 204–205
+  source 1039.2 Vallado §3.7, p. 204, Eq. (3-57); p. 206
+  source 1050.9 Vallado §3.2.2, p. 134; M&C §2.6.3, p. 34
+  source 1074.4 Vallado §3.2.2, p. 134; M&C §2.6.3, p. 34, Fig. 2.4
+  source 1096.6 M&C §2.6.3, p. 35, Eq. (2.76)
+  source 1113.3 M&C §2.6.3, p. 35, Eqs. (2.73) and (2.74)
+  source 1132.1 M&C §2.6.3, p. 35, Eq. (2.74)
+  source 1150.2 Vallado §3.4.4, pp. 170–172; M&C §2.6.3, p. 35, Eq. (2.77)
+  source 1175.1 Vallado §3.4.4, pp. 170–172
+  source 1193.5 M&C §2.6.4, p. 36
+  source 1215.2 Vallado §3.2.2, p. 134; M&C §2.6.3, p. 35
+  source 1227.5 Vallado §3.3.3, pp. 155–156
+  source 1245.4 Vallado §3.3.3, pp. 156–157, Fig. 3-15
+  source 1265.1 Vallado §3.3.3, pp. 156–157
+  source 1307.1 M&C §2.6.4, p. 36, Eq. (2.78)
+  source 1326.8 M&C §2.6.4, p. 36, Eq. (2.79)
+  source 1385.9 Vallado §3.3.3, pp. 156–157; M&C §2.6.4, p. 36
+  source 1400.3 Vallado §3.5.1, pp. 180–184; §3.5.2, p. 188, Eq. (3-47)
+  source 1417.4 M&C §2.6.3, p. 32, Eq. (2.67); Vallado §3.4.2, p. 167, Eq. (3-25)
 
 m04.L1 1857.167 36184438 d0aedae467aeb2d66af4cfa29d32ad6cce18455d 6a094b0a540e3b0be7c39372c6f5abcbdc0281b7
   chapter 0.0 Eleven hundred kilometres off
