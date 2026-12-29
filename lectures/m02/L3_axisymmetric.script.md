@@ -142,7 +142,7 @@ In a rigid body the nutation continues without end. With energy dissipation it c
 [damp.2 | normal | M&C §3.3.3.1, p. 87, Eq. (3.87); §3.3.3.2, p. 88]
 For an oblate body the energy is lowest at a nutation angle of zero. Dissipation therefore reduces the nutation, and the body returns to a pure spin. For a prolate body the energy is highest at zero. Dissipation increases the angle until the body rotates about a transverse axis.
 [damp.3 | normal | -]
-The amounts are remarkably small. The nutation of our oblate satellite with four point three degrees contains only four millijoules more energy than the pure spin. The total rotational energy is two point two joules. A small passive device is sufficient to remove it.
+The amounts are remarkably small. For the flat satellite of our example, a nutation of four point three degrees contains only four millijoules more energy than the pure spin. The total rotational energy is two point two joules. A small passive device is sufficient to remove it.
 [damp.4 | normal | M&C §3.3.3.2, p. 88; §4.12, pp. 170–171]
 Such a device is called a nutation damper. A common type is a closed ring that is completely filled with a viscous fluid. The nutation accelerates the ring, the fluid lags behind, and the friction converts energy into heat. The Space Technology five mission of NASA carried a damper of this type.
 [damp.5 | normal | M&C §4.12, p. 171]
