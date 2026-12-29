@@ -343,13 +343,13 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("almost half a degree", g[0], p.line(x, .005 * 1.5 * x, ERR)), ("about twenty", g[1], p.line(x, N * np.sqrt(x), CYAN)), ("For an agile vehicle", g[2])])
 
     def p_lim_4(self, t):
-        p = Plot((CX0, .4, CY0, 2.6), (0, 3), (0, 6), " ", "Noise in units of the static value (example)", [], [0, 1, 2, 3, 4, 5])
+        p = Plot((CX0, .4, CY0, 2.6), (0, 3), (0, 30), " ", "Noise variance, at rest = 1 (example)", [], [0, 5, 10, 15, 20, 25])
         def bar(x, a, b, c, s):
             q, r = p.at(x, a), p.at(x, b)
             return VGroup(Rectangle(width=1.3, height=r[1] - q[1], stroke_width=0, fill_color=c, fill_opacity=1).move_to((q + r) / 2), label(s, INK, 22).move_to(p.at(x, 0) + np.array([0, -.3, 0])))
-        g = self.ledger((1.0, CX1, CY0, 2.2), bullet("Static model: lower limit of the error", CYAN), bullet("Additional part: from the vehicle", ERR, mark=ERR), head("Investigation"), bullet("Damping of the board"), bullet("Balance of the propellers"), gap=.5)
+        g = self.ledger((1.0, CX1, CY0, 2.2), bullet("Static model: lower limit of the error", CYAN), bullet("5 times the noise: 25 times the variance, additional part from the vehicle", ERR, mark=ERR), head("Investigation"), bullet("Damping of the board"), bullet("Balance of the propellers"), gap=.5)
         self.show([p])
-        self.lines(t, [("the lower limit of", g[0], bar(.8, 0, 1, CYAN, "at rest")), ("five times larger", bar(2.1, 0, 1, CYAN, "in flight"), bar(2.1, 1, 5, ERR, " ")), ("comes from the vehicle", g[1]), ("the damping of", g[2], g[3]), ("the balance of", g[4])])
+        self.lines(t, [("the lower limit of", g[0], bar(.8, 0, 1, CYAN, "at rest")), ("five times larger", bar(2.1, 0, 1, CYAN, "in flight"), bar(2.1, 1, 25, ERR, " ")), ("comes from the vehicle", g[1]), ("the damping of", g[2], g[3]), ("the balance of", g[4])])
 
     def p_lim_5(self, t):
         g = self.ledger((CX0, CX1, CY0, 2.2), head("Constant bias after power on"), bullet("Cancels in the Allan variance: not visible in this method", ERR, mark=ERR), eq(r"\left|b_0\right| \le 0.5\ \tfrac{^\circ}{\mathrm s}", size=48, color=AMBER, cap="Datasheet"), callout("Separate treatment: initial uncertainty of the bias state in the filter", OKAY), gap=.55)
