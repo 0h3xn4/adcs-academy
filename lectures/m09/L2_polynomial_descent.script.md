@@ -1,310 +1,161 @@
-# m09.L2 Landing with polynomials
+# m09.L2 Powered descent guidance
 
-## open | Two kilometres above the Moon
+## open | Introduction
+[open.1 | normal | Malyuta Survey §3.1, p. 30]
+This lecture is about powered descent guidance. It covers the last few kilometres of a landing, in which a vehicle must reach a prescribed point on the surface with a prescribed velocity. The engine is the only means to do this. Typical applications are landings on the Moon and on Mars, and the return of rocket stages.
+[open.2 | normal | -]
+The task differs from the ascent in one important respect. The orbit could be entered at any point along the ground, but a lander needs all components of the position and of the velocity. The engine must be throttled for this, so the guidance now commands the direction and the magnitude of the thrust.
+[open.3 | normal | Everett & Iyer 2020, pp. 1–3]
+There is a solution in closed form. It calculates the commanded acceleration from the present state, the target and the remaining time with a few multiplications. Laws of this kind guided the Apollo landings, and they are still considered for new vehicles, because they are simple, robust and nearly optimal in propellant.
+[open.4 | normal | - | pause]
+We assume that you know the ascent guidance of the last lecture, the integral of the thrust acceleration as a measure of the propellant, and feedback control. Two derivations are left to you. They supply the numerical coefficients of the two guidance laws that we discuss.
+[open.5 | normal | - | pause]
+The lecture has eight sections. Section one describes the phases of a landing. Section two defines the model. Section three introduces the zero-effort errors, and section four the guidance law with minimum energy. Section five uses it as feedback. Section six prescribes the final attitude. Section seven selects the time-to-go, and section eight examines the constraints.
+[open.6 | key | -]
+After this lecture you can describe the landing problem with two error vectors and explain the structure of the guidance law. You can explain why it works as feedback, and what happens shortly before the end. You can select the time-to-go, and you can name the constraints that the law doesn't guarantee.
 
-[open.1 | normal | NASA TN D-6846, pp. 9–10]
-In the last lecture, two people took off from the Moon. Now we go back a day. The same two people are still in the air, on their way down. They're about two kilometres high. The landing place is still more than eight kilometres away. And every second, they sink by forty four metres.
+## phase | 1 · Phases of a landing
+[phase.1 | normal | Kraft et al. 1970, p. 2; NASA TN D-6846, pp. 8–10]
+The descent of Apollo eleven is a good example of the structure. It was divided into three phases with different objectives. The braking phase reduced the orbital velocity efficiently. The approach phase gave the crew a view of the landing area. The landing phase brought the vehicle to the surface.
+[phase.2 | normal | NASA TN D-6846, Table I, p. 9]
+The planned numbers show the proportions. The braking phase began at an altitude of about fifteen kilometres and ended after eight and a half minutes at a little more than two kilometres. It needed almost eighty percent of the total velocity change. The approach phase took one minute and forty seconds.
+[phase.3 | normal | NASA TN D-6846, p. 8]
+During most of the braking phase the engine ran at maximum thrust, because this is efficient. In the last two minutes it was throttled. Only then could the guidance control the final position and velocity and remove the deviations that had accumulated.
+[phase.4 | normal | Kraft et al. 1970, pp. 2–3; NASA TN D-6846, p. 7]
+Braking and approach used the same guidance law. Only the targets were different. When the remaining time to the target of the braking phase had decreased to sixty seconds, the computer loaded the targets of the approach phase. A complex trajectory was therefore composed of simple segments.
+[phase.5 | normal | -]
+We examine one such segment, the approach. The target of the segment is called a gate. It lies slightly above the landing site, and the vehicle must pass it with a small downward velocity. A simpler law then controls the vertical descent to the surface.
+[phase.6 | key | Kraft et al. 1970, pp. 2–3]
+A landing consists of phases with their own objectives. The same guidance law can be used for several phases if every phase has suitable targets. The target contains a position, a velocity and the time at which they shall be reached.
 
-[open.2 | normal | NASA TN D-6846, pp. 4, 6]
-A small computer flies the ship. It knows where it is and how fast it is. And it has to answer one question, again and again. How strong should the engine push right now, and in which direction?
-
-[open.3 | question | -]
-Why is that so hard? You've done something like it a thousand times. You ride your bike to a red light, and you want to stop exactly at the line. What do you have to get right?
-
-[open.4 | normal | -]
-Two things at once. The place, and the speed. If you brake too early, you stand still before the line. If you brake too late, you're at the line, but you're still moving. On the Moon, the second mistake ends the trip.
-
-[open.5 | normal | -]
-And a lander has it harder than a bike. It moves in all directions, gravity pulls all the time, and there's no road that holds it. If you just switch the engine off to think about it, you fall.
-
-[open.6 | normal | -]
-For the ascent, we didn't care where exactly we arrived over the ground. Now we care about everything. The place, the speed, and the time. The nice thing is that for this problem, there's an answer that fits in one line.
-
-[open.7 | normal | - | pause]
-You need only two things from before. How things fall, so half of the acceleration, times the time squared. And from Module eight, delta v, the measure for the fuel. Everything else, we build together.
-
-[open.8 | key | -]
-By the end of this lecture, you'll be able to say how much you'd miss the target without the engine. You'll know the push that corrects this miss with the least effort, and why it keeps working when something goes wrong. You'll know what Apollo changed. And you'll know how to choose the time for the landing.
-
-## model | The last few kilometres
-
-[model.1 | normal | Malyuta Survey §3.1, p. 30]
-Let's build our world first. We only look at the last few kilometres. The landing place is the origin, so zero, zero. One axis goes to the side, and one goes up. In three dimensions, there's a third axis, but it works exactly like the first one.
-
+## model | 2 · Model
+[model.1 | normal | Malyuta Survey §3.1, Eq. (59b), p. 31]
+The coordinate system is fixed to the landing site. The first two axes are horizontal, and the third axis points upwards. At this scale the ground is flat, and gravity is a constant vector. We neglect the atmosphere, which is exact for the Moon and an approximation for Mars.
 [model.2 | normal | Malyuta Survey §3.1, Eq. (59b), p. 31]
-So close to the ground, the Moon looks flat, and gravity has the same strength everywhere. We write it as a vector, g. To the side, it's zero. Upwards, it's minus one point six two metres per second squared. Minus, because it pulls down.
+The vehicle is a point mass. Its acceleration is the sum of the thrust acceleration and gravity. The guidance commands the thrust acceleration, that is, the thrust divided by the mass. The equation is then linear, and the mass doesn't appear in it. The thrust follows afterwards by multiplying with the present mass.
+[model.3 | normal | NASA TN D-6846, p. 7]
+The attitude isn't part of the model, but it isn't independent either. The engine is fixed to the vehicle apart from a small gimbal angle. The direction of the commanded acceleration therefore determines the attitude of the lander. Its magnitude determines the throttle setting.
+[model.4 | normal | -]
+Our example is an uncrewed cargo lander on the Moon. The segment begins at an altitude of two thousand four hundred metres and a horizontal distance of three thousand two hundred metres. The lander approaches with eighty metres per second and descends with fifty-five metres per second.
+[model.5 | normal | -]
+The gate lies twenty-five metres above the landing site, and the vehicle passes it with a downward velocity of one metre per second. The mass is four tonnes, and the engine delivers at most twenty kilonewtons. The largest thrust acceleration is therefore five metres per second squared, about three times the lunar gravity.
+[model.6 | normal | Vallado Eq. (6-42), p. 373]
+The propellant is measured by the velocity change, which is the integral of the magnitude of the thrust acceleration over time. It isn't the difference between the initial and the final velocity. Thrust that only holds the vehicle against gravity also counts, although the velocity doesn't change.
+[model.7 | key | Malyuta Survey §3.1, Eq. (59), p. 31]
+The state is a position and a velocity relative to the landing site. The command is the thrust acceleration, and gravity is constant. The initial state, the final state and the flight time are given. The attitude follows from the command.
 
-[model.3 | normal | -]
-The second player is the engine. It gives the lander an acceleration, and we call it a. That's the thrust, divided by the mass. We can choose how strong it is, and where it points.
+## zero | 3 · Zero-effort errors
+[zero.1 | normal | Malyuta Survey §3.1, Eq. (61), pp. 31–32]
+What has to be corrected? The natural answer is the difference between the present state and the target. But the vehicle moves, and gravity acts on it. A more useful question is where the vehicle would be at the final time if the engine delivered no thrust from now on.
+[zero.2 | normal | Malyuta Survey §3.1, Eq. (61a), pp. 31–32]
+This prediction is a simple ballistic trajectory. The difference between the target position and the predicted position is called the zero-effort miss. It's a vector that tells how far and in which direction the vehicle would miss the target without any effort.
+[zero.3 | normal | Malyuta Survey §3.1, Eq. (61b), p. 32]
+The same comparison is made for the velocity. The target velocity minus the predicted velocity is the zero-effort velocity error. Gravity also changes the velocity during the remaining time, and this effect is included in the prediction.
+[zero.4 | normal | -]
+In our example, the lander without thrust would hit the ground after thirty seconds. The prediction for the full flight time of fifty-seven and a half seconds is therefore only a mathematical point. It lies one thousand four hundred metres beyond the target and almost three and a half kilometres below it.
+[zero.5 | normal | -]
+The two vectors contain all information that the guidance needs. If both are zero, the vehicle reaches the target without thrust. Gravity, the present velocity and the target are already considered. A law that uses only these vectors commands nothing that would happen anyway.
+[zero.6 | normal | -]
+The time-to-go appears in both vectors, and it has a strong influence. The effect of gravity on the position grows with the square of this time. An error in the assumed time therefore changes the command immediately. We'll come back to the selection of the time in section seven.
+[zero.7 | key | Malyuta Survey §3.1, Eq. (61), pp. 31–32]
+The zero-effort miss and the zero-effort velocity error are the errors at the final time without further thrust. They follow from a ballistic prediction. They contain the state, the target, gravity and the time-to-go.
 
-[model.4 | question | -]
-Now a small trap. Somebody gives you a number, and calls it the acceleration of the lander. Do they mean the engine alone, or the engine and gravity together?
-
-[model.5 | normal | Malyuta Survey §3.1, Eq. (59b), p. 31]
-You always have to ask. With the letter a, we only mean the push of the engine. The real change of the speed is the sum. The push, plus gravity. If the lander hangs still above the ground, this sum is zero, but the push isn't.
-
-[model.6 | normal | -]
-You may miss the mass here. Doesn't a lander get lighter while it burns fuel? Yes. But we first ask which acceleration we want. Then we multiply it by the mass that we have at this moment, and that's the thrust. The mass comes in at the very end.
-
-[model.7 | normal | -]
-Now the clock. We decide that the landing takes a fixed time. The time that's left until the landing has its own name. Time to go. It starts with the full time, and it counts down to zero, like the clock before a rocket launch.
-
-[model.8 | normal | -]
-And here's our example. Our small lander is two kilometres to the side of the target, and one and a half kilometres high. It flies towards the target with sixty metres per second, and it sinks with forty. And we give it sixty seconds.
-
-[model.9 | plain | -]
-So the task is this. In sixty seconds, be at zero, zero. And be there with a speed of zero. We know where we are, and we know how fast we are. We're looking for the push, for each of these sixty seconds.
-
-## miss | What if you do nothing?
-
-[miss.1 | question | -]
-Where do you start with such a problem? With a surprising question. What happens if we do nothing at all? If we switch the engine off now, where will we be in sixty seconds?
-
-[miss.2 | normal | -]
-That's easy to calculate, because without the engine, the lander is just a stone that somebody has thrown. It keeps its speed, and it falls. To the side, sixty metres per second for sixty seconds, that's three thousand six hundred metres. But the target is only two thousand metres away. So we fly sixteen hundred metres too far.
-
-[miss.3 | normal | -]
-And the height? We sink with forty metres per second, that takes away two thousand four hundred metres. And gravity makes us faster. That's half of one point six two, times sixty, times sixty. Another two thousand nine hundred metres.
-
-[miss.4 | normal | -]
-We only had fifteen hundred. So in the calculation, we end more than three thousand eight hundred metres under the ground. In reality, of course, we'd hit the Moon much earlier, after about twenty five seconds. But the calculation doesn't care about the ground. It only shows how much is missing.
-
-[miss.5 | normal | Malyuta Survey §3.1, Eq. (61a), pp. 31–32]
-This arrow, from the point where we'd end, to the point where we want to be, has a name. It's called the zero effort miss. Zero effort, because we didn't do anything. The short name is ZEM.
-
-[miss.6 | normal | Malyuta Survey §3.1, Eq. (61a), p. 31]
-Here it is as a formula. The target, minus everything that happens on its own. That's the place where we are, plus the speed times the time to go, plus half of gravity times the time to go squared. For us, that's plus sixteen hundred to the side, and plus three thousand eight hundred sixteen up.
-
-[miss.7 | normal | Malyuta Survey §3.1, Eq. (61b), p. 32]
-And we do the same for the speed. Without the engine, how much would be missing at the end? That's the zero effort velocity, ZEV. It's the speed that we want, minus the speed that we have, minus gravity times the time to go. For us, plus sixty to the side, and plus one hundred thirty seven up.
-
-[miss.8 | question | -]
-Have a look at these two formulas. We're looking for the push of the engine, and it has to fight gravity. Do we have to add something for gravity later on?
-
-[miss.9 | normal | -]
-No, and that's the beauty of it. Gravity is already inside. We've asked where we'd fall, and falling is gravity. So whatever ZEM and ZEV tell us, it's the pure push of the engine. If you add gravity once more, you count it twice.
-
-[miss.10 | normal | -]
-You know this kind of thinking from throwing a ball for a dog. You don't look where the dog is. You look where it will be. ZEM and ZEV look ahead in the same way. They don't ask where the lander is wrong now. They ask where it will be wrong.
-
-[miss.11 | key | -]
-Two arrows hold everything that the engine still has to do. ZEM is the miss in the place, ZEV is the miss in the speed, if nobody does anything. And gravity is already inside both.
-
-## push | The gentlest way
-
-[push.1 | question | -]
-Now we know what has to be corrected. But how? You could push hard at the beginning, and then again at the end. Or a bit all the time. How many ways are there that bring you to the target in sixty seconds?
-
-[push.2 | normal | -]
-Infinitely many. That's the same as with the bike. There are many ways to brake, and all of them end at the line. So we need a rule that says which one is the best. We've got to give each way a price.
-
-[push.3 | normal | Malyuta Survey §3.1, Eq. (59a), p. 31]
-Our price is this. We take the push at each moment, we square it, and we add it up over the whole flight. That's called the control effort, or the energy. The smaller, the better.
-
-[push.4 | question | -]
-Why the square? Let's take only one direction, up, and only three moments. In the first plan, the engine pushes with one, then with five, then with three. In the second plan, with two, with three, and with four. Which one do you like better?
-
-[push.5 | normal | -]
-Both have a sum of nine. So both change the speed by the same amount. But look at the squares. One, twenty five, and nine, that's thirty five. The other one gives four, nine, and sixteen. That's only twenty nine. The square doesn't like peaks. It wants a calm engine.
-
-[push.6 | normal | -]
-And do both plans end at the same place? For that, we need one more idea. An early push is worth more than a late one, because the speed that it gives has more time to work. You know that from the ascent.
-
-[push.7 | normal | -]
-So let's count. After the last moment, we stop. The first one still has two steps to work. The second one has one step. The third one has none. First plan. Two times one, plus five. That's seven. Second plan. Two times two, plus three. Also seven. The same speed and the same place, but calmer.
-
-[push.8 | normal | -]
-How did we get from the first plan to the second one? We took two away from the middle, and we gave one to each neighbour. Such a swap never changes the place, and it never changes the speed. It's free. So we may do it wherever we like, and as often as we like.
-
-[push.9 | question | -]
-So when are we done? What does a plan look like, when no swap can make it better any more?
-
-[push.10 | normal | -]
-Two, three, four. The middle one is exactly the average of its neighbours. If it's higher, you take something away. If it's lower, you add something. And if that's true for every three moments in the flight, there's only one shape left. A straight line.
-
-[push.11 | normal | Malyuta Survey §3.1, p. 32]
-That's the great result of this chapter. The push with the least effort changes like a straight line in time. For each direction, there's one line. It can start high and end low, or the other way round. But it never bends.
-
-[push.12 | normal | -]
-And now the name of this lecture. If the acceleration is a straight line, the speed is a parabola, and the place has the time to the power of three. That's a polynomial with four numbers. And we have four conditions. The place and the speed now, and the place and the speed at the end. Four for four. So there's exactly one solution.
-
-[push.13 | normal | -]
-Here's our example. One line for the push to the side, one line for the push up, and the way that comes out of it. The lander comes down along this way, it gets slower and slower, and it arrives at zero, zero, with a speed of zero.
-
-[push.14 | key | -]
-The gentlest way to the target has a push that changes like a straight line. For each direction, two conditions now and two conditions at the end fix it completely.
-
-## law | One line for the computer
-
-[law.1 | normal | -]
-The computer doesn't need the whole line. It only needs the push for right now. So let's ask which push that is, for a given miss.
-
-[law.2 | question | -]
-Let's think about the time first. You miss the target by one hundred metres. Once, you have ten seconds to correct it. And once, you only have five. How much harder do you have to push in the second case?
-
-[law.3 | normal | -]
-Twice as hard? No, four times. The way that you gain with a push grows with the time squared. You know that from falling. With half the time, you only get a quarter of the way. So for the miss in the place, we divide by the time to go squared.
-
-[law.4 | normal | -]
-And for the miss in the speed, it's simpler. Speed grows with the time itself. Half the time, twice the push. So here, we only divide by the time to go.
-
-[law.5 | normal | Malyuta Survey §3.1, p. 31]
-Now we put it together. The push is a number, k one, times ZEM, divided by the time to go squared. Plus another number, k two, times ZEV, divided by the time to go. That's the whole law. One line, for each direction.
-
+## law | 4 · Minimum-energy guidance
+[law.1 | normal | Malyuta Survey §3.1, Eq. (59), p. 31]
+Many thrust profiles lead to the target. We need a criterion to choose one of them. The classical choice is the integral of the squared acceleration. It avoids large commands, and it's called minimum energy or minimum control effort. The flight time is fixed at first.
+[law.2 | normal | Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 2]
+The solution has a simple form. Each component of the thrust acceleration is a linear function of time. The velocity is then a quadratic function, and the position is a polynomial of third degree. Because of this, the method belongs to the family of polynomial guidance.
+[law.3 | normal | Everett & Iyer 2020, p. 2]
+A linear function has two coefficients, the initial value and the slope. There are also two conditions for each axis, the final position and the final velocity. The coefficients therefore follow from two linear equations. No iteration is necessary, and the three axes can be calculated separately.
+[law.4 | normal | Malyuta Survey §3.1, Eq. (60), p. 31]
+We need only the value at the present time, because this is the command. It can be written with the two zero-effort errors. The first term is the miss divided by the square of the time-to-go. The second term is the velocity error divided by the time-to-go. Each term has a constant numerical coefficient, which you derive in the lesson.
+[law.5 | normal | Malyuta Survey §3.1, Eq. (60), p. 31]
+This law is known as E-guidance. It has the structure of a controller with a proportional and a derivative term. The difference is that its gains aren't constant. They increase as the time-to-go decreases, because the same error must be removed in a shorter time.
 [law.6 | normal | -]
-You can check it with the units. Metres, divided by seconds squared, that's an acceleration. Metres per second, divided by seconds, that's an acceleration, too. So k one and k two have no units. They're plain numbers, and they're the same for every lander and every moon.
+The result for our lander is a smooth trajectory. The thrust is small at the beginning and grows towards the end. The direction of the thrust also changes continuously. At the gate, it's inclined by thirty-seven degrees from the vertical, because the lander is still reducing its horizontal speed.
+[law.7 | normal | Everett & Iyer 2020, p. 3; Malyuta Survey §3.1, p. 32]
+Minimum energy isn't minimum propellant. The propellant depends on the magnitude of the acceleration, not on its square. In our example, the law needs a velocity change of one hundred and seventy metres per second. A numerical optimisation with the same thrust limit finds one hundred and sixty-five. The simple law costs about three percent more.
+[law.8 | key | Malyuta Survey §3.1, pp. 31–32]
+Minimum energy with a fixed time gives a linear acceleration profile. The present command is a combination of the zero-effort miss and the zero-effort velocity error with gains that depend on the time-to-go. It's not optimal in propellant, but it's close.
 
-[law.7 | question | -]
-And which numbers are they? That's yours. It's derivation D three, on paper. You take the straight line, and you let it repair ZEM and ZEV. But I'll give you a test that your answer has to pass. The lander stands still, exactly on the target, and gravity is switched off. What should the law say?
+## loop | 5 · Feedback in flight
+[loop.1 | normal | Malyuta Survey §3.1, p. 31]
+The profile could be calculated once and stored. Explicit guidance does something better. In every cycle, it calculates both errors again from the present state and applies only the first moment of the new profile. The law becomes a feedback law without additional design.
+[loop.2 | normal | -]
+Without disturbances, both methods give the same trajectory. The reason is that the rest of an optimal profile is again optimal for the remaining problem. You verify this property in the lesson with your own program. It's also an excellent test, because any mistake in the law destroys the agreement.
+[loop.3 | normal | NASA TN D-6846, pp. 4 and 8]
+Disturbances are the normal case. The altitude above the ground is a typical example. The inertial navigation doesn't know the terrain, and a radar measures the true altitude only when the surface is close enough. Then the estimated altitude changes suddenly.
+[loop.4 | normal | -]
+We simulate this. After twenty seconds, the radar shows that the lander is sixty metres lower than assumed. If it follows the stored profile, it misses the gate by sixty metres and hits the ground. With the feedback law, it reaches the gate exactly, and the additional propellant is negligible.
+[loop.5 | normal | -]
+The time of the correction is decisive. If the same information arrives only seven and a half seconds before the gate, the commanded acceleration jumps from four point four to more than ten metres per second squared. This is twice the capability of the engine. The law is correct, but it can't be executed.
+[loop.6 | normal | NASA TN D-6846, p. 6]
+For a position error, the command is proportional to one divided by the square of the time-to-go. With half of the time, the same error needs four times the acceleration. At zero, the command becomes infinite. Even the noise of a good navigation then produces large and useless commands.
+[loop.7 | normal | NASA TN D-6846, p. 6; Kraft et al. 1970, pp. 2–3]
+The law must therefore end before the time-to-go reaches zero. Apollo placed the target so that the desired conditions were reached earlier. After that, another mode took over. It controlled only the velocity, for a vertical descent at constant speed. This mode has no position target and no singularity.
+[loop.8 | key | Malyuta Survey §3.1, p. 31; NASA TN D-6846, p. 6]
+Explicit guidance repeats the calculation from the present state in every cycle and thereby corrects disturbances. The gains grow as the end approaches. Corrections must come early, and the law must be replaced before the time-to-go becomes zero.
 
-[law.8 | normal | -]
-Nothing. The push has to be zero. And it is, because ZEM is zero, and ZEV is zero. It works the other way round, too. If the push is zero although you're not going to arrive, something is wrong.
+## final | 6 · Final attitude
+[final.1 | normal | Everett & Iyer 2020, p. 3]
+The linear profile has a disadvantage. Its final acceleration is a result, not a condition. The attitude at the end can't be chosen. In our example, the lander would arrive with an inclination of thirty-seven degrees. For a vertical descent, it should already be upright.
+[final.2 | normal | Malyuta Survey §3.1, p. 32; NASA TN D-6846, p. 6]
+Apollo guidance solved this with one additional condition for each axis, the acceleration at the final time. An additional condition needs an additional coefficient. The acceleration profile becomes quadratic, and the position becomes a polynomial of fourth degree.
+[final.3 | normal | Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 3]
+The structure remains the same. The command contains the zero-effort miss, the zero-effort velocity error and now the desired final acceleration. The coefficients are different. If the final acceleration points exactly upwards and is slightly larger than gravity, the lander arrives in an upright attitude.
+[final.4 | normal | NASA TN D-6846, pp. 6–7 and 10]
+For Apollo, this freedom had a second purpose. The targets of the approach phase were chosen so that the crew could see the landing site through the window during the whole phase. The guidance also displayed the angle at which the site appeared, and the commander could shift the target with the hand controller.
+[final.5 | normal | Everett & Iyer 2020, p. 3]
+The additional condition isn't free. With the best flight time for this law, our lander needs one hundred and eighty-eight metres per second instead of one hundred and seventy. This is eleven percent more. The quadratic law doesn't minimise a simple cost function. It's chosen because of its final attitude.
+[final.6 | normal | Everett & Iyer 2020, p. 4]
+Both laws belong to one family. The gain of the zero-effort miss can be used as a free parameter. One value gives the linear profile, another one the quadratic profile, and values between them give a compromise between propellant and final attitude. This parameter is selected with simulations.
+[final.7 | key | Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 3]
+A condition for the final acceleration fixes the final attitude. The profile becomes quadratic, and the structure of the law remains. The price is additional propellant. A free gain allows a compromise.
 
-[law.9 | normal | Malyuta Survey §3.1, p. 31]
-This law is called E guidance. It was published in nineteen sixty four, in the middle of the preparations for the Moon. And it's still a good first choice, because you can calculate it in no time, and you understand every piece of it.
-
-[law.10 | question | -]
-But be careful with one word. We've found the least effort. Is that the same as the least fuel?
-
-[law.11 | normal | Everett & Iyer 2020, p. 3]
-No. Think of the two plans from before. One, five, three, and two, three, four. The sum is nine both times, so they need the same delta v. For the fuel, they're equal. Only the square sees a difference. So this law isn't the best one for the fuel. But it's quite close, and that's why people like it.
-
-[law.12 | key | -]
-The push for right now is ZEM divided by the time to go squared, plus ZEV divided by the time to go, each with its own fixed number. It gives the least effort, not the least fuel.
-
-## fly | On the way down
-
-[fly.1 | normal | -]
-We can use this law in two ways. The first way. We calculate the whole straight line once, at the start, and then we just play it back. That's the plan. The second way. We calculate the push again at each moment, with the place and the speed that we have then.
-
-[fly.2 | question | -]
-Suppose that nothing goes wrong. The lander is exactly on the plan. Now we calculate again, in the middle of the flight. Do we get the same push as in the plan, or a different one?
-
-[fly.3 | normal | -]
-Think of a trip by train. You've found the best way from Berlin to Rome, and it goes through Munich. Now you're in Munich, and you ask again. The best way from here is simply the rest of your old way. If there was a better one, you'd have taken it from the start.
-
-[fly.4 | normal | -]
-It's the same for the lander. The rest of the best way is the best way for the rest. So on the plan, both give the same push. You can see it here. The points are calculated again and again during the flight, and they lie exactly on the line. In the notebook, you'll check it with your own code.
-
-[fly.5 | question | -]
-So why should we calculate again, if nothing changes? Because in reality, something always changes. Let's test it. After twenty seconds, something gives our lander five metres per second to the side. It's now a bit too slow. We just play back the plan. What happens?
-
-[fly.6 | normal | -]
-The plan doesn't know about it. The lander carries this error along, for the forty seconds that are left. Five times forty, that's two hundred metres. So it comes down two hundred metres before the target, and it still slides over the ground with five metres per second. It would tip over.
-
-[fly.7 | normal | Malyuta Survey §3.1, p. 31]
-Now the same thing with the law. It calculates again, and it sees a new ZEM and a new ZEV. It doesn't ask where the error comes from. It just makes a new best way, from here to the target. And it lands exactly at zero, zero. That's called explicit guidance. The target is in the calculation, every single time.
-
-[fly.8 | normal | -]
-But this strength has a price. Look at the time to go, down there in the fraction. Take the same small miss once with sixty seconds to go, and once with six. The time is ten times shorter. So the push for it is one hundred times larger.
-
-[fly.9 | normal | -]
-You know that from parking a car. If you see early that you're too far to the left, a small turn is enough. If you see it in the last metre, you turn the wheel like crazy. And if the sensor is wrong by a few metres, the engine jumps for nothing.
-
-[fly.10 | question | NASA TN D-6846, p. 6]
-And what happens at zero? We divide by zero, and the push gets infinite. So what do you do with a law that goes crazy exactly at the moment of the landing?
-
-[fly.11 | normal | Kraft et al. 1970, pp. 2–3]
-You stop using it in time. Apollo did that when ten seconds were left. Then a simpler rule took over. It didn't care about the place any more. It only held the speed. Straight down, with three feet per second. That's about ninety centimetres, like a slow walk.
-
-[fly.12 | key | -]
-On the plan, the law gives the same push as the plan. Off the plan, it finds a new way. But close to the ground, small errors make large pushes. So you hand over before the time runs out.
-
-## apollo | A window for the crew
-
-[apollo.1 | normal | -]
-Let's look at the end of our example once more. We arrive at the right place, with the right speed. But how does the lander stand?
-
-[apollo.2 | normal | -]
-The engine sits at the bottom, and it pushes along the body. So the lander always points in the direction of the push. In our example, the last push isn't straight up. It leans by twenty six degrees. That isn't how you want to touch the ground.
-
-[apollo.3 | question | -]
-Couldn't we just ask for an upright landing? Think of the straight line, and of the four conditions. Is there something left that we can still choose?
-
-[apollo.4 | normal | Everett & Iyer 2020, p. 3]
-No. The place and the speed have used up everything. The last push is whatever comes out. The engineers of Apollo didn't like that, and not only because of the ground.
-
-[apollo.5 | normal | NASA TN D-6846, p. 10]
-They had a crew, and the crew had a window. In the last few kilometres, the two should see the place where they were going to land. But the window looks forward. If the lander lies on its back to brake, you see only the sky. So the ship has to stand up in time.
-
-[apollo.6 | normal | Malyuta Survey §3.1, p. 32]
-So they added one more wish. Not only the place and the speed at the end, but also the acceleration at the end. And with the acceleration, you choose the direction of the engine, and so the attitude of the ship.
-
-[apollo.7 | question | -]
-Now we have five conditions. A straight line has room for four. What kind of curve do you need for the push?
-
-[apollo.8 | normal | NASA TN D-6846, p. 6]
-One that can bend once. A parabola. That's why it's called quadratic guidance. The place then has the time to the power of four, and that's five numbers for five conditions. The law still fits in one line. It's derivation D four, and it's yours again.
-
-[apollo.9 | normal | Everett & Iyer 2020, p. 3]
-Here's our example with this law. At the end, the push should point straight up, a little stronger than gravity. Now the lander arrives upright. And it costs almost nothing. One hundred fifty three metres per second, instead of one hundred fifty.
-
-[apollo.10 | normal | Kraft et al. 1970, pp. 2–3]
-Apollo used the same law twice, with different targets. In the first phase, the ship brakes, and it only has to save fuel. When this phase has sixty seconds left, the computer switches to the targets of the second phase. That's the approach, and now the crew can see. The third phase is the last piece, straight down.
-
-[apollo.11 | normal | NASA TN D-6846, pp. 24–25]
-And that brings us back to our two people. The computer flew them down, but the ground ahead was rough. So at a height of about one hundred and twenty metres, the commander took over, and flew on by hand to a better spot. When they landed, there was fuel for less than a minute.
-
-[apollo.12 | plain | -]
-A guidance law brings you to the target. Whether it's a good target, that's a different question. If you also choose the last acceleration, you choose how the ship stands, and what the crew can see.
-
-## time | How long should it take?
-
-[time.1 | normal | -]
-One number is still open. We've simply said sixty seconds. But nobody gave us that. Who decides how long the landing takes?
-
-[time.2 | question | -]
-Let's just try. The fuel is expensive, so maybe we should hurry. What happens if we take only thirty seconds?
-
+## time | 7 · Time-to-go
+[time.1 | normal | Malyuta Survey §3.1, Eq. (59), p. 31]
+So far, the flight time was given. In reality, it's a free parameter of the design, and its influence is large. We calculate the profile for many flight times and record two numbers for each of them, the velocity change and the largest acceleration.
+[time.2 | normal | -]
+A short flight needs a strong engine. For thirty-five seconds, the largest acceleration is almost fifteen metres per second squared, three times the available value. The velocity change is also high, because the lander is first accelerated towards the target and must then brake even harder.
 [time.3 | normal | -]
-Then the engine has to push with thirteen metres per second squared. That's eight times as strong as gravity on the Moon. Our engine can only do five. You've seen why. Half the time means a much stronger push.
-
-[time.4 | question | -]
-So we take our time. Two minutes, or three. Nice and slow, with a weak engine. Is that a good idea?
-
+A long flight wastes propellant in another way. The engine must carry the weight of the vehicle for the whole time. For one hundred seconds, the acceleration is moderate, but the velocity change is two hundred and thirty-one metres per second. Every additional second costs about one and a half metres per second.
+[time.4 | normal | -]
+Between them lies a minimum. In our example, it's at fifty-two seconds and one hundred and sixty-seven metres per second. But the largest acceleration there is more than six metres per second squared, and the engine delivers only five. The minimum of the propellant isn't feasible.
 [time.5 | normal | -]
-Take a heavy shopping bag, and hold it with your arm stretched out. You don't move at all. But after a minute, it hurts. A lander that hangs in the air is like that. It gets nowhere, but the engine has to carry it all the time.
+The best feasible flight time lies on the thrust limit, at fifty-seven and a half seconds. It costs only three metres per second more than the minimum. The curve is flat, so a few additional seconds are cheap. A real design uses them as a margin for disturbances.
+[time.6 | normal | -]
+How is the largest acceleration found? The profile is a linear function of time, but the engine sees the magnitude of the vector. Check the magnitude over the complete flight, not only at the beginning. The velocity change also needs the integral of the magnitude, and not of the separate components.
+[time.7 | normal | Everett & Iyer 2020, p. 4]
+In flight, there are several methods. The time can be calculated once from an optimality condition and then counted down. It can be determined before the flight with simulations and loaded as a parameter. In both cases, the guidance must also work for other initial states than the planned one.
+[time.8 | key | Everett & Iyer 2020, p. 4]
+A short flight time exceeds the thrust limit, and a long one wastes propellant. Select the time with the least velocity change that respects the limit along the complete profile. Because the minimum is flat, a margin costs little.
 
-[time.6 | normal | Vallado Eq. (6-42), p. 373]
-We measure that with delta v. You take the strength of the push at each moment, and you add it up over the time. And if you just hang there, the strength is exactly g. So each second costs you one point six metres per second. For nothing.
+## limits | 8 · Constraints
+[limits.1 | normal | Malyuta Survey §3.1, p. 32]
+The laws of this lecture satisfy the final conditions, but they know no other constraints. Closed solutions can't handle most operational constraints. They must be checked afterwards for every trajectory. Three of them are especially important, the lower thrust limit, the ground and the attitude.
+[limits.2 | normal | NASA TN D-6846, p. 4]
+A large rocket engine can't be throttled to arbitrarily small thrust. The engine of Apollo could be throttled between ten and sixty percent, or it ran at maximum thrust. Assume that our engine needs at least forty percent. This is two metres per second squared.
+[limits.3 | normal | -]
+Our profile violates this limit. At the beginning, the commanded acceleration is only one point two metres per second squared, and it remains below the limit for fifteen seconds. The real engine would brake too much. The feedback would correct the consequences, but the propellant and the trajectory would change.
+[limits.4 | normal | Kraft et al. 1970, p. 3]
+The ground becomes a problem when the landing site is changed. A camera may detect a rock at the planned position, and the target is moved. If it's moved three hundred metres further away with twenty-five seconds left, and the flight time is selected again, the additional velocity change is nine metres per second. With fifteen seconds left, it's sixteen.
+[limits.5 | normal | Kraft et al. 1970, p. 3]
+A shift towards the vehicle is much harder, because the lander must stop earlier. With fifteen seconds left and the same thrust limit, the best remaining flight time is three times as long, and the velocity change increases by fifty-eight metres per second. During Apollo, too, it was easier to land further away than closer.
+[limits.6 | normal | -]
+There is another problem. The calculated trajectory for this short target passes seventeen metres below the surface before it rises to the gate. The final conditions are satisfied, but the vehicle is lost. The polynomial doesn't know that the ground exists.
+[limits.7 | normal | -]
+Every new target therefore needs a check before it's accepted. Calculate the complete trajectory, compare the thrust with both limits, and compare the altitude with the terrain. If a check fails, try another flight time or reject the target. This calculation is cheap, because the trajectory is a polynomial.
+[limits.8 | normal | Malyuta Survey §3.1, pp. 32–33]
+For precise landings with little propellant, this procedure isn't sufficient. The constraints should be part of the optimisation itself. The next lecture formulates the landing as a convex problem that contains the thrust limits and a safe approach cone, and it can be solved on board.
+[limits.9 | key | Malyuta Survey §3.1, p. 32]
+Polynomial guidance guarantees the final state, but not the thrust limits, the clearance to the ground or the attitude during the flight. Check them for every new target. If the constraints determine the trajectory, use numerical optimisation.
 
-[time.7 | normal | -]
-Now let's calculate the whole landing for different times. Thirty seconds, that's one hundred sixty six metres per second. Our sixty seconds, that's one hundred fifty. And ninety seconds, one hundred ninety seven. So it's expensive on both sides, and there's a valley in between.
-
-[time.8 | normal | -]
-The bottom of the valley is at about forty three seconds. There, the landing costs one hundred thirty. But we're not done. For forty three seconds, the engine would have to push with almost six. And we only have five.
-
-[time.9 | question | -]
-So what do you take now?
-
-[time.10 | normal | -]
-You go to the right, until the engine can do it. That's at about forty seven seconds. It costs one hundred thirty three. Only three more than the best one. And seventeen less than our sixty seconds. We were a bit too lazy.
-
-[time.11 | normal | -]
-Two tips for your own search. First, the limit has to hold for the whole flight, not only at the start. And second, when you add up the push, take its strength first, and then add. If you add up the directions, a push to the left and a push to the right cancel each other. In the tank, they don't.
-
-[time.12 | normal | Everett & Iyer 2020, p. 4]
-Others do it differently. You can solve one equation for the time at the start, and from then on you only count down. Or you try many landings in the computer before the flight, and you load the best time on board.
-
-[time.13 | key | -]
-Too short, and the engine is too weak. Too long, and you pay for hanging in the air. So calculate the cost for many times, throw out the ones that the engine cannot do, and take the cheapest.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-What stays? First ask what happens if you do nothing. ZEM and ZEV tell you how much you'd miss, in the place and in the speed. And gravity is already inside.
-
-[recap.2 | normal | -]
-The push with the least effort is a straight line in time. If it isn't straight, you can take something from the middle and give it to the neighbours, and it gets better.
-
-[recap.3 | key | -]
-And the push for now is one line. ZEM over the time to go squared, ZEV over the time to go. Calculate it again and again, and errors on the way disappear.
-
+## recap | Summary
+[recap.1 | normal | Malyuta Survey §3.1, pp. 31–32]
+The zero-effort miss and the zero-effort velocity error describe what remains to be corrected. The minimum-energy law combines them with gains that depend on the time-to-go. The result is a linear acceleration profile.
+[recap.2 | normal | NASA TN D-6846, p. 6; Everett & Iyer 2020, p. 3]
+As feedback, the law corrects disturbances, but it must end before the time-to-go becomes zero. A quadratic profile also fixes the final attitude of the lander, and it needs more propellant.
+[recap.3 | normal | Everett & Iyer 2020, p. 4; Malyuta Survey §3.1, p. 32]
+The time-to-go is a compromise between the thrust limit and the propellant. All other constraints have to be checked separately for every trajectory, especially after a change of the landing site.
 [recap.4 | normal | -]
-Apollo also chose the last acceleration, so that the ship stood upright and the crew could see. And the time, you search. Not too short, and not too long.
-
-[recap.5 | normal | -]
-In the notebook, you'll land your own ship, and you'll disturb it with an engine that isn't quite right. Watch the last seconds there. On paper, there are D three and D four.
-
-[recap.6 | normal | -]
-But did you notice something? We had to check the limit of the engine by hand, after the calculation. The law itself knows nothing about it. It doesn't know that an engine cannot push as weakly as you like. It doesn't know that there's a mountain. And it doesn't save fuel. Can we put all of that into the calculation, and still be sure to find the best way? That's the next lecture. See you there.
+In the lesson you derive the coefficients of both laws and program the profile, the velocity change and the selection of the flight time. The next lecture treats the fuel-optimal landing with convex optimisation, in which the constraints are part of the problem.
