@@ -939,55 +939,49 @@ m03.L4 1469.5 30433475 13a288417913cbbdd4b7d27ddccea653acd7058c 747b3edc139d50bc
   source 1400.3 Vallado §3.5.1, pp. 180–184; §3.5.2, p. 188, Eq. (3-47)
   source 1417.4 M&C §2.6.3, p. 32, Eq. (2.67); Vallado §3.4.2, p. 167, Eq. (3-25)
 
-m04.L1 1857.167 36184438 d0aedae467aeb2d66af4cfa29d32ad6cce18455d 6a094b0a540e3b0be7c39372c6f5abcbdc0281b7
-  chapter 0.0 Eleven hundred kilometres off
-  chapter 122.133 1 · What the point leaves out
-  chapter 269.7 2 · One equation for everything
-  chapter 434.633 3 · How a computer walks
-  chapter 627.767 4 · Small steps where it's fast
-  chapter 815.1 5 · A pull is a slope
-  chapter 978.033 6 · What the belt does
-  chapter 1144.1 7 · Reading the formula
-  chapter 1321.933 8 · Why the spin doesn't matter
-  chapter 1446.033 9 · What still stays constant
-  chapter 1636.067 10 · Can I trust my own program?
-  chapter 1761.267 The whole story in two minutes
-  source 56.1 Vallado §8.2, p. 519
-  source 163.733 Vallado §8.6.2, p. 551
-  source 183.633 Vallado §3.2.2, p. 135, Fig. 3-2
-  source 257.833 Vallado §8.2, p. 519; §8.6.2, p. 551
-  source 281.2 Vallado §8.4, p. 525, Eq. (8-3)
-  source 299.2 Vallado §8.1, p. 518; §8.4, p. 526
-  source 317.6 Vallado §8.4, p. 526
-  source 347.9 Vallado §8.6.1, p. 549
-  source 380.1 Vallado §8.1, p. 518; §8.3, p. 523
-  source 403.0 Vallado §8.2, pp. 519–520
-  source 447.133 Vallado §8.2, pp. 520–521, Examples 8-1 and 8-2
-  source 466.533 Vallado §8.2, p. 521, Example 8-2
-  source 506.633 Vallado §8.2, pp. 520–521
-  source 524.633 Vallado §8.5, pp. 528–529, Eq. (8-6), Fig. 8-2
-  source 541.633 Vallado §8.5, p. 536
-  source 594.033 Vallado §8.5, p. 527 and p. 536
-  source 640.467 Vallado §8.5, p. 530
-  source 675.867 SciPy 1.18 documentation, solve_ivp
-  source 802.767 Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp
-  source 831.0 Vallado §8.2, p. 522
-  source 863.3 Vallado §8.2, pp. 522–523
-  source 951.2 Vallado §8.6.1, p. 538
-  source 965.3 Vallado §8.2, pp. 522–523, Eqs. (8-1) and (8-2)
-  source 1061.233 Vallado §8.6.1, p. 545, Eq. (8-21); p. 540
-  source 1144.1 Vallado §8.6.1, p. 545, Eq. (8-21)
-  source 1164.9 Vallado §8.6.1, pp. 545–547, Eqs. (8-20) and (8-23); constants table
-  source 1196.5 Vallado §8.6.1, p. 540 and p. 545
-  source 1213.5 Vallado §8.6.1, p. 540, Eq. (8-11)
-  source 1240.4 Vallado §8.6.1, p. 545 and p. 547
-  source 1259.1 Vallado, constants table, inside back cover
-  source 1341.933 Vallado §8.6.1, p. 547
-  source 1374.533 Vallado §3.7, pp. 206–207
-  source 1405.533 Vallado §8.6.1, pp. 548–549
-  source 1485.633 Vallado §8.2, pp. 521–522
-  source 1575.533 Vallado §8.6.1, p. 550, Eq. (8-25)
-  source 1606.033 Vallado §8.2, pp. 521–522; §8.6.2, p. 551
+m04.L1 1244.4 26716680 451cb25dca50b7f237c68107017a8c46f26b0a81 a3b34e602e64ded5f01890acc0a2ff2bf7f7ffdf
+  chapter 0.0 Introduction
+  chapter 117.1 1 · Orbit perturbations
+  chapter 258.8 2 · Cowell's formulation
+  chapter 395.4 3 · Numerical integration
+  chapter 525.0 4 · Error control
+  chapter 666.5 5 · Gravitational potential
+  chapter 775.4 6 · The J2 term
+  chapter 932.6 7 · Reference frame and symmetry
+  chapter 1034.5 8 · Conserved quantities and verification
+  chapter 1177.4 Summary
+  source 0.0 Vallado §8.2, p. 519
+  source 137.6 Vallado §8.6.1, p. 547; §8.6.2, p. 567, Table 8-4
+  source 182.4 Vallado §8.6.2, p. 551
+  source 226.9 Vallado §8.2, pp. 519–520
+  source 248.0 Vallado §8.2, p. 519; §8.6.2, p. 551
+  source 258.8 Vallado §8.4, p. 525, Eq. (8-3)
+  source 282.7 Vallado §8.4, p. 526
+  source 327.6 Vallado §8.6.1, p. 549
+  source 346.7 Vallado §8.1, p. 518; §8.3, p. 523
+  source 395.4 Vallado §8.5, pp. 528–529, Eq. (8-6)
+  source 413.2 Vallado §8.2, p. 520
+  source 454.1 Vallado §8.5, p. 536
+  source 492.9 Vallado §8.5, pp. 527 and 536
+  source 514.0 Vallado §8.5, pp. 527–529
+  source 525.0 Vallado §8.5, p. 530
+  source 566.2 SciPy 1.18 documentation, solve_ivp
+  source 654.3 Vallado §8.5, p. 530; SciPy 1.18 documentation, solve_ivp
+  source 666.5 Vallado §8.2, p. 522
+  source 687.1 Vallado §8.2, pp. 522–523
+  source 730.0 Vallado §8.6.1, p. 538
+  source 775.4 Vallado §3.2.2, pp. 134–135; §8.6.1, p. 547
+  source 791.5 Vallado §8.6.1, p. 545, Eq. (8-21)
+  source 810.6 Vallado §8.6.1, p. 547, Eq. (8-23)
+  source 829.7 Vallado §8.6.1, p. 540
+  source 901.2 Vallado §8.6.1, pp. 545–547; constants table
+  source 932.6 Vallado §8.6.1, p. 547
+  source 967.7 Vallado §3.7, pp. 206–207
+  source 1005.6 Vallado §8.6.1, pp. 548–549
+  source 1034.5 Vallado §8.2, pp. 521–522
+  source 1069.9 Vallado §8.6.1, p. 550, Eq. (8-25)
+  source 1165.0 Vallado §8.2, pp. 521–522; §8.6.1, p. 550
+  source 1177.4 Vallado §8.4, p. 525, Eq. (8-3); §8.6.2, p. 551
 
 m04.L2 1695.833 33012774 fbbfcb4c4ba7fbcdc63a7ece37014860c1a37509 c0d9c3ccb2cd4bdc69a6169a5fc2c1b21b919f95
   chapter 0.0 Always at half past ten
