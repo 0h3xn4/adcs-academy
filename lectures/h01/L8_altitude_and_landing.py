@@ -286,12 +286,12 @@ class Lecture(HardwareProLecture):
     def p_est_6(self, t):
         x, v, d, f = HAND
         p = self.axes((0, 8), (-3, 3), "Time, s", "Vertical speed, m/s", [0, 2, 4, 6, 8], [-3, -2, -1, 0, 1, 2, 3])
-        g = self.g = self.right(bullet("Hand motion, amplitude 30 cm", INK), bullet("Difference of two ranges", DIM), bullet("Filter with two states", CYAN, mark=CYAN), callout("Criterion on the bench: no visible lag", AMBER))
+        g = self.g = self.right(bullet("Hand motion, amplitude 30 cm", INK), bullet("Difference of two ranges", DIM), bullet("Filter with two states", CYAN, mark=CYAN), bullet("Bench test: 60 s, reference is the difference"), callout("Criterion: no visible lag", AMBER), gap=.45)
         self.show([p, self.simulated((.8, 2.55))])
         self.lines(t, [("a hand motion", p.line(x, v, INK, sw=5), g[0]), ("from the differences", p.line(x, np.clip(d, -3, 3), DIM, sw=2), g[1]), ("The speed from the filter", p.line(x, f, CYAN, sw=3), g[2])])
 
     def p_est_7(self, t):
-        t.at("without a visible lag", self.g[3])
+        self.lines(t, [("by hand for sixty", self.g[3]), ("without a visible lag", self.g[4])])
 
     def p_est_8(self, t):
         x, v, d, f = HAND

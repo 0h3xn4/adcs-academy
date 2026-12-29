@@ -73,7 +73,7 @@ class Lecture(HardwareProLecture):
         n = VGroup(label("Model", INK, 26).move_to([CX0, 1.5, 0], aligned_edge=LEFT), label("Measurement", INK, 26).move_to([CX0, .3, 0], aligned_edge=LEFT))
         v = VGroup(label("1", CYAN, 27).move_to([.35, 1.5, 0]), label("≈ 2.5", ERR, 27).move_to([5.65, .3, 0]))
         self.show([label("One rotor coefficient, relative to the model", DIM, 24).move_to([CX0, 2.35, 0], aligned_edge=LEFT)])
-        self.lines(t, [("two and a half times", n[1], bars[1], v[1]), ("the value of the model", n[0], bars[0], v[0]), ("On the stand, this", self.mark("On the stand: a finding", OKAY, y=-1.3)), ("In flight, it can", self.mark("In flight: possible loss of the vehicle", ERR, y=-2.4))])
+        self.lines(t, [("two and a half times", n[1], bars[1], v[1]), ("the value of the model", n[0], bars[0], v[0]), ("In a test on", self.mark("On the stand: a finding", OKAY, y=-1.3)), ("In flight, it can", self.mark("In flight: possible loss of the vehicle", ERR, y=-2.4))])
 
     def p_open_4(self, t):
         a, b = self.two(("Assumed", "Controller verified in the simulation", "Estimator on the flight controller", "Safety concept of video 2"), ("Not shown", "Gains of the controller", "Matrix of the control allocation"))
