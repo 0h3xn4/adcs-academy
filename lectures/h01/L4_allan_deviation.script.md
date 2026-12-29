@@ -3,7 +3,7 @@
 ## open | Introduction
 
 [open.1 | normal | labs, Module 4, "Why this lab"]
-This video covers the noise characterisation of a gyroscope with the Allan deviation. The output of the sensor is recorded at rest for one to three hours, and its noise parameters are determined from this log. It's the subject of the lab in Module four.
+This video covers the noise characterisation of a gyroscope with the Allan deviation. The output of the sensor is recorded at rest for one to three hours, and its noise parameters are determined from this record. It's the subject of the lab in Module four.
 
 [open.2 | normal | labs, Module 4, "Why this lab"]
 The result is used directly in the design. The attitude filter of Module six needs two numbers per axis, which are the density of the white noise, and the strength of the bias drift. A datasheet gives typical values for the first one, and often nothing for the second one.
@@ -61,7 +61,7 @@ The slope follows from the integral of the white noise. The angle that accumulat
 The datasheet value of our sensor gives a numerical example. The noise density is two point eight millidegrees per second per square root hertz. For a cluster time of one hundred seconds, the contribution of the white noise is ten times smaller than for one second, so it's zero point two eight millidegrees per second.
 
 [proc.5 | normal | -]
-A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the averaged quantity has changed in the meantime.
+A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the measured quantity has changed in the meantime.
 
 [proc.6 | normal | labs, Module 4, "Background"; Wheeler et al. 2022, §II, pp. 3–4, Fig. 3]
 This is the second process, the rate random walk. The bias is the sum of many small random steps. The longer two clusters are, the more their averages differ. The Allan deviation increases with the square root of tau, so the slope is plus one half.

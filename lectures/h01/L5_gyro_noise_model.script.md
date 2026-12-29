@@ -194,7 +194,7 @@ Between two steps, the uncertainty of both states increases. The white noise ent
 The errors of the angle and of the bias are correlated, although their noise sources are independent. The reason is that the bias is integrated into the angle. If the bias changes during the step, a part of this change is already contained in the angle at the end of the step. The same random contribution appears in both states, and without the correlation, the filter can't estimate the bias from the angle correctly.
 
 [qd.4 | normal | labs, Module 5, task 7]
-The continuous model and the step size determine this matrix completely. In Module five, the method of Van Loan was implemented for this purpose. The inputs are the system matrix, the noise input, the densities and the step size. The output is the discrete process noise, in the lectures called Q d.
+The continuous model and the step size determine this matrix completely. In Module five, the method of Charles Van Loan was implemented for this purpose. The inputs are the system matrix, the noise input, the densities and the step size. The output is the discrete process noise, in the lectures called Q d.
 
 [qd.5 | normal | labs, Module 5, task 7 and "Acceptance criteria"]
 For the single axis, the integral can also be solved by hand. The lab requires both, and they must agree with a relative error of ten to the minus twelve. That's close to the resolution of double precision, so an approximation isn't accepted as a match.
