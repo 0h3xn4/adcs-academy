@@ -1,1381 +1,955 @@
 WEBVTT
 
-00:00:00.040 --> 00:00:04.020
-Late in nineteen seventy nine, a satellite called Magsat was launched.
+00:00:00.025 --> 00:00:05.415
+This lecture introduces the unit quaternion, a description of attitude
 
-00:00:04.600 --> 00:00:06.799
-The team behind it had a practical problem.
+00:00:05.395 --> 00:00:06.455
+by four numbers.
 
-00:00:07.320 --> 00:00:10.535
-They had to work out the attitude of the satellite again and again,
+00:00:07.155 --> 00:00:10.455
+It is the representation of choice for attitude estimation,
 
-00:00:10.655 --> 00:00:13.415
-from many measurements, and they had to do it fast.
+00:00:10.895 --> 00:00:15.055
+and it is found in star tracker outputs, in on-board attitude filters,
 
-00:00:14.120 --> 00:00:15.640
-A good method was already known.
+00:00:15.375 --> 00:00:18.055
+in controllers and in most simulation tools.
 
-00:00:16.495 --> 00:00:20.115
-But it needed so much computing that it was not practical for most missions,
+00:00:18.733 --> 00:00:21.798
+The reason lies in the limits of the other two representations.
 
-00:00:20.115 --> 00:00:22.615
-not even on the mainframe computers of that time.
+00:00:22.288 --> 00:00:25.528
+The attitude matrix has nine elements and six constraints,
 
-00:00:23.350 --> 00:00:26.590
-So Malcolm Shuster developed a faster one for Magsat.
+00:00:25.888 --> 00:00:28.668
+which makes it expensive to store and to keep consistent.
 
-00:00:27.260 --> 00:00:31.179
-It was the first method of its kind that was suited to computers on
+00:00:29.188 --> 00:00:32.968
+Euler angles need three numbers only, but they have singular points.
 
-00:00:31.139 --> 00:00:32.179
-board a spacecraft.
+00:00:33.568 --> 00:00:37.868
+The quaternion uses four numbers with one constraint and has no singular point.
 
-00:00:32.700 --> 00:00:36.274
-And according to our main book, it is still the most widely used one.
+00:00:38.467 --> 00:00:42.127
+In exchange, quaternions require care in two respects.
 
-00:00:36.833 --> 00:00:41.162
-The method is called Quest, and that is short for quaternion estimator.
+00:00:42.837 --> 00:00:46.477
+Every attitude is described by two quaternions with opposite signs,
 
-00:00:41.953 --> 00:00:46.313
-So at the heart of it there is no matrix, and there are no yaw, pitch and roll.
+00:00:46.837 --> 00:00:49.497
+and two different definitions of the product are in use.
 
-00:00:47.053 --> 00:00:48.573
-There is a quaternion.
+00:00:50.152 --> 00:00:52.012
+Both facts are harmless when they are known,
 
-00:00:49.306 --> 00:00:53.226
-That is a set of four numbers, and today you will learn what these
+00:00:52.272 --> 00:00:56.532
+and both have consequences in interfaces and control laws when they are ignored.
 
-00:00:53.206 --> 00:00:54.166
-four numbers mean.
+00:00:57.100 --> 00:00:59.920
+We assume the results of the first two lectures.
 
-00:00:56.166 --> 00:00:58.446
-Quaternions have a bad reputation.
+00:01:00.605 --> 00:01:03.765
+You need the axis angle form of the attitude matrix,
 
-00:00:59.166 --> 00:01:01.606
-Many people learn the rules, use a library,
+00:01:04.065 --> 00:01:06.985
+the composition rule with the first rotation on the right,
 
-00:01:01.646 --> 00:01:03.586
-and never quite know what they are doing.
+00:01:07.365 --> 00:01:08.725
+and the passive convention.
 
-00:01:04.356 --> 00:01:07.796
-That is a pity, because you already have the most important idea.
+00:01:09.600 --> 00:01:14.660
+Kinematics, that is the derivative of the quaternion, follows in the next lecture.
 
-00:01:08.497 --> 00:01:12.617
-You met it at the end of lesson one, and we only have to pick it up again.
+00:01:16.767 --> 00:01:18.322
+The lecture has seven sections.
 
-00:01:13.253 --> 00:01:16.033
-Let me remind you where we are in Module one.
+00:01:18.832 --> 00:01:22.932
+We define the quaternion, derive the attitude matrix from it,
 
-00:01:16.713 --> 00:01:21.151
-In lesson one we built the attitude matrix, and we found that every attitude is one
+00:01:23.072 --> 00:01:24.412
+and discuss the two signs.
 
-00:01:21.131 --> 00:01:24.331
-single turn, by one angle, about one axis.
+00:01:24.972 --> 00:01:28.072
+After that we extract the quaternion from a matrix,
 
-00:01:24.893 --> 00:01:28.026
-In lesson two we tried to describe an attitude with three angles.
+00:01:28.192 --> 00:01:29.932
+and compare the product conventions.
 
-00:01:28.623 --> 00:01:32.330
-That was easy to picture, but at one pitch angle it broke down.
+00:01:30.567 --> 00:01:35.487
+The last two sections apply the results to the attitude error of a control loop and
 
-00:01:33.073 --> 00:01:36.433
-And we heard that no set of three numbers can avoid such a bad point.
+00:01:35.467 --> 00:01:37.627
+to the implementation in flight software.
 
-00:01:37.226 --> 00:01:41.726
-So three numbers are not enough, and nine are far more than we need.
+00:01:39.803 --> 00:01:44.363
+After this lecture you can convert between quaternions, axis and angle,
 
-00:01:42.439 --> 00:01:43.379
-Today we take four.
+00:01:44.823 --> 00:01:46.163
+and the attitude matrix.
 
-00:01:44.026 --> 00:01:46.714
-And in lesson four, we will let the spacecraft move,
+00:01:46.723 --> 00:01:49.563
+You can compose rotations in a stated convention,
 
-00:01:46.994 --> 00:01:49.394
-and see how these four numbers change with time.
+00:01:49.963 --> 00:01:53.303
+compute an attitude error that doesn't depend on the sign,
 
-00:01:51.443 --> 00:01:54.123
-By the end, you will be able to do four things.
+00:01:53.643 --> 00:01:57.083
+and review a quaternion interface for the typical errors.
 
-00:01:54.599 --> 00:01:58.579
-Write down the quaternion of a turn, and say what each number means.
+00:01:59.200 --> 00:02:01.685
+The starting point is Euler's theorem.
 
-00:01:59.333 --> 00:02:02.113
-Get from a quaternion to the matrix and back.
+00:02:02.380 --> 00:02:07.400
+Any attitude is a single rotation by an angle phi about a unit vector e.
 
-00:02:02.810 --> 00:02:06.270
-Combine two turns, without falling into the most common trap.
+00:02:08.230 --> 00:02:12.550
+The quaternion contains the vector e multiplied by the sine of half the angle,
 
-00:02:07.193 --> 00:02:11.423
-And compute how far a spacecraft is away from where it should point.
+00:02:12.950 --> 00:02:16.010
+and as the fourth element the cosine of half the angle.
 
-00:02:13.634 --> 00:02:15.494
-Let's go back to the book from lesson one.
+00:02:16.667 --> 00:02:20.502
+The first three elements are called the vector part and the last one
 
-00:02:16.244 --> 00:02:18.844
-We turned it by ninety degrees about axis one,
+00:02:20.802 --> 00:02:21.842
+the scalar part.
 
-00:02:18.864 --> 00:02:20.824
-and then by ninety degrees about axis three.
+00:02:22.467 --> 00:02:27.147
+In this course the scalar part is the fourth element, as in Markley and Crassidis.
 
-00:02:21.464 --> 00:02:23.907
-And we found that a single turn does the same job.
+00:02:27.697 --> 00:02:30.497
+Other sources place it first and call it q zero,
 
-00:02:24.505 --> 00:02:27.545
-The axis was one, minus one, one, scaled to length one.
+00:02:30.877 --> 00:02:34.657
+so the order of the elements belongs to every interface definition.
 
-00:02:28.464 --> 00:02:30.503
-The angle was one hundred and twenty degrees.
+00:02:35.267 --> 00:02:40.332
+The sum of the squares is one, because e has unit length and sine and cosine squared
 
-00:02:31.220 --> 00:02:34.940
-If you want to store that turn in a computer, what do you need?
+00:02:40.292 --> 00:02:40.932
+add up to one.
 
-00:02:35.930 --> 00:02:40.119
-You need the axis, which is three numbers, and you need the angle,
+00:02:41.437 --> 00:02:44.437
+Four numbers with one constraint leave three degrees of freedom,
 
-00:02:40.439 --> 00:02:41.199
-which is one more.
+00:02:44.637 --> 00:02:46.717
+which is exactly what a rotation needs.
 
-00:02:41.960 --> 00:02:44.352
-So four numbers would be quite natural.
+00:02:47.442 --> 00:02:51.062
+Attitude quaternions are therefore always unit quaternions.
 
-00:02:44.930 --> 00:02:46.603
-You could just write them down as they are.
+00:02:51.738 --> 00:02:55.638
+We take the imaging attitude of the previous lecture, with roll thirty,
 
-00:02:47.400 --> 00:02:51.680
-The quaternion does almost that, but it packs them a little differently.
+00:02:55.798 --> 00:02:57.498
+pitch ten and yaw four degrees.
 
-00:02:52.420 --> 00:02:53.499
-Take half of the angle.
+00:02:58.168 --> 00:03:02.628
+As a single rotation it has an angle of thirty-one point five degrees,
 
-00:02:54.133 --> 00:02:58.140
-The first three numbers are the axis, multiplied by the sine of that half angle.
+00:03:03.248 --> 00:03:05.828
+and an axis close to the first body axis.
 
-00:02:58.743 --> 00:03:01.179
-The fourth number is the cosine of the half angle.
+00:03:06.478 --> 00:03:12.398
+The quaternion is zero point two five five, zero point zero nine three,
 
-00:03:01.773 --> 00:03:02.301
-That is all.
+00:03:12.998 --> 00:03:17.558
+zero point zero one one, and zero point nine six two.
 
-00:03:03.023 --> 00:03:05.843
-Axis times sine, and then the cosine.
+00:03:18.333 --> 00:03:20.348
+The numbers can be interpreted directly.
 
-00:03:06.460 --> 00:03:08.060
-Let's do it for the book.
+00:03:20.828 --> 00:03:23.548
+The scalar part gives the size of the rotation.
 
-00:03:08.790 --> 00:03:12.621
-The angle is one hundred and twenty degrees, so half of it is sixty degrees.
+00:03:24.178 --> 00:03:28.438
+If it is close to one, the rotation is small, and if it is zero,
 
-00:03:13.210 --> 00:03:15.805
-The sine of sixty degrees is zero point eight seven.
+00:03:28.838 --> 00:03:31.658
+the rotation is one hundred and eighty degrees.
 
-00:03:16.351 --> 00:03:19.506
-Each entry of the axis has the size zero point five eight,
+00:03:32.293 --> 00:03:34.753
+The vector part gives the axis.
 
-00:03:19.746 --> 00:03:21.826
-and if you multiply the two you get one half.
+00:03:35.498 --> 00:03:40.738
+Here the first element dominates, so the attitude is mainly a rotation in roll.
 
-00:03:22.337 --> 00:03:25.066
-The cosine of sixty degrees is also one half.
+00:03:41.333 --> 00:03:44.348
+For small rotations the vector part is half of the rotation vector.
 
-00:03:25.654 --> 00:03:30.734
-So the quaternion of our book is one half, minus one half, one half, one half.
+00:03:44.848 --> 00:03:48.888
+An element of zero point zero zero one corresponds to two milliradians,
 
-00:03:31.344 --> 00:03:32.578
-It could hardly be nicer.
+00:03:49.288 --> 00:03:51.268
+or about zero point one one degrees.
 
-00:03:33.154 --> 00:03:37.275
-Two turns of ninety degrees, and the whole result fits into four numbers
+00:03:51.943 --> 00:03:54.463
+This rule is useful when you read raw telemetry,
 
-00:03:37.215 --> 00:03:38.275
-that you can remember.
+00:03:54.963 --> 00:03:58.323
+and it is the basis of the error state in attitude filters.
 
-00:03:38.907 --> 00:03:40.047
-The parts have names.
+00:03:59.417 --> 00:04:04.017
+The unit quaternion contains the axis multiplied by the sine of half the angle,
 
-00:03:40.637 --> 00:03:43.663
-The first three numbers together are called the vector part,
+00:04:04.357 --> 00:04:06.017
+and the cosine of half the angle.
 
-00:03:43.943 --> 00:03:45.123
-because they form an arrow.
+00:04:06.777 --> 00:04:09.837
+In this course the scalar part is the last element.
 
-00:03:45.717 --> 00:03:47.986
-That arrow lies along the axis of the turn.
+00:04:11.900 --> 00:04:16.920
+To transform a vector we need the attitude matrix as a function of the quaternion.
 
-00:03:48.667 --> 00:03:52.667
-The fourth number is called the scalar part, and we write it as q four.
+00:04:17.475 --> 00:04:20.715
+In the first lecture we derived the axis angle form,
 
-00:03:53.484 --> 00:03:55.521
-You may be wondering about one thing.
+00:04:21.035 --> 00:04:23.435
+with the cosine and the sine of the full angle.
 
-00:03:56.129 --> 00:03:59.521
-Why on earth do we take half of the angle, and not the whole one?
+00:04:24.100 --> 00:04:26.660
+We now replace both functions by half angles.
 
-00:04:02.534 --> 00:04:03.994
-Here is the short answer.
+00:04:27.300 --> 00:04:32.000
+The cosine of phi is the difference between the squares of the cosine and the sine
 
-00:04:04.764 --> 00:04:09.664
-When you use a quaternion, you always multiply two of its numbers with each other.
+00:04:31.980 --> 00:04:32.920
+of the half angle.
 
-00:04:10.404 --> 00:04:12.237
-You will see that in a few minutes.
+00:04:33.780 --> 00:04:35.840
+The sine of phi is twice their product.
 
-00:04:13.074 --> 00:04:16.034
-So every entry of the matrix is built from two halves,
+00:04:36.665 --> 00:04:40.085
+These combinations are exactly products of quaternion elements,
 
-00:04:16.454 --> 00:04:19.654
-and two halves of the angle together make the whole angle.
+00:04:40.405 --> 00:04:42.405
+and the trigonometric functions disappear.
 
-00:04:20.394 --> 00:04:25.767
-If we had used the whole angle from the start, we would end up with twice the turn.
+00:04:43.148 --> 00:04:45.008
+The result has three terms.
 
-00:04:27.064 --> 00:04:31.564
-A quaternion is one turn about one axis, written with half of the angle.
+00:04:45.503 --> 00:04:47.983
+The first is a multiple of the identity matrix,
 
-00:04:32.374 --> 00:04:37.374
-The first three numbers are the axis times the sine, and the last one is the cosine.
+00:04:48.443 --> 00:04:53.123
+the second is antisymmetric and contains the cross product matrix of the vector
 
-00:04:39.367 --> 00:04:40.967
-Now let's get a feeling for these numbers.
+00:04:53.123 --> 00:04:57.523
+part, and the third is the outer product of the vector part with itself.
 
-00:04:41.572 --> 00:04:44.547
-We take a very simple turn, about the vertical axis,
+00:04:58.163 --> 00:05:02.503
+Written out by element, this becomes the matrix that you find in flight code,
 
-00:04:45.007 --> 00:04:46.647
-and we start with an angle of zero.
+00:05:02.883 --> 00:05:05.743
+and its first row is the first paper exercise.
 
-00:04:47.287 --> 00:04:50.927
-At zero degrees, the sine is zero and the cosine is one.
+00:05:06.420 --> 00:05:09.600
+Every element is a sum of products of two quaternion elements.
 
-00:04:51.687 --> 00:04:55.627
-So the quaternion is zero, zero, zero, one.
+00:05:10.275 --> 00:05:15.695
+No sine, cosine or square root is needed, so the function has no special cases and a
 
-00:04:56.417 --> 00:04:59.337
-This one has its own name, the identity quaternion.
+00:05:15.695 --> 00:05:17.115
+constant execution time.
 
-00:05:00.067 --> 00:05:01.942
-It means that nothing has turned.
+00:05:17.750 --> 00:05:21.290
+This is a useful property in a control loop with a fixed schedule.
 
-00:05:02.437 --> 00:05:05.618
-Whenever you see it, body and reference are lined up.
+00:05:22.023 --> 00:05:25.203
+A single vector can also be transformed without the matrix,
 
-00:05:06.207 --> 00:05:07.967
-Now we turn to ninety degrees.
+00:05:25.713 --> 00:05:29.773
+by multiplying it with the quaternion on the left and the conjugate on the right.
 
-00:05:08.577 --> 00:05:13.377
-Half of that is forty five degrees, where sine and cosine are both zero
+00:05:30.533 --> 00:05:32.613
+For one vector both ways are acceptable.
 
-00:05:13.397 --> 00:05:14.297
-point seven one.
+00:05:33.313 --> 00:05:36.153
+If many vectors are transformed with the same attitude,
 
-00:05:15.007 --> 00:05:20.967
-So we get zero, zero, zero point seven one, zero point seven one.
+00:05:36.553 --> 00:05:40.813
+for example all stars of an image, compute the matrix once and use it for
 
-00:05:21.707 --> 00:05:26.005
-The vector part points along the vertical axis, because that is what we turn about.
+00:05:40.893 --> 00:05:41.453
+all of them.
 
-00:05:26.647 --> 00:05:29.207
-We go on to one hundred and eighty degrees.
+00:05:42.067 --> 00:05:44.982
+The quadratic form also shows why the norm matters.
 
-00:05:29.937 --> 00:05:31.784
-Half of it is ninety degrees.
+00:05:45.752 --> 00:05:48.272
+If the quaternion is multiplied by a factor k,
 
-00:05:32.500 --> 00:05:34.880
-Now the sine is one and the cosine is zero.
+00:05:48.852 --> 00:05:51.312
+the matrix is multiplied by k squared.
 
-00:05:35.627 --> 00:05:39.207
-The quaternion is zero, zero, one, zero.
+00:05:52.117 --> 00:05:56.857
+A norm error of one tenth of a percent changes the length of every transformed
 
-00:05:39.987 --> 00:05:43.453
-The scalar part has disappeared, and everything is in the vector part.
+00:05:56.877 --> 00:05:59.377
+vector by two tenths of a percent.
 
-00:05:44.021 --> 00:05:45.193
-Please remember this case.
+00:05:59.952 --> 00:06:04.652
+The matrix is then no longer orthogonal, although each number looks plausible.
 
-00:05:45.681 --> 00:05:46.943
-It will cause trouble later.
+00:06:05.783 --> 00:06:09.028
+The attitude matrix is a quadratic function of the quaternion.
 
-00:05:47.533 --> 00:05:50.733
-So you can read the two parts almost like two pointers.
+00:06:09.628 --> 00:06:14.168
+It needs no trigonometric functions, and it is orthogonal only if the
 
-00:05:51.583 --> 00:05:56.740
-As the turn grows from zero to half a turn, the vector part grows from zero to one,
+00:06:14.108 --> 00:06:15.728
+quaternion has unit norm.
 
-00:05:57.200 --> 00:05:59.860
-and the scalar part shrinks from one to zero.
+00:06:17.833 --> 00:06:21.728
+Because the matrix is quadratic, it doesn't change when all four
 
-00:06:00.760 --> 00:06:04.340
-A quaternion with a last number close to one is always a small turn.
+00:06:21.828 --> 00:06:23.368
+elements change their sign.
 
-00:06:04.960 --> 00:06:06.400
-There is a simple picture for this.
+00:06:23.968 --> 00:06:28.168
+The quaternions q and minus q describe the same attitude.
 
-00:06:07.150 --> 00:06:09.310
-Draw a circle with radius one.
+00:06:28.823 --> 00:06:31.683
+This is called the double cover of the rotation group.
 
-00:06:10.320 --> 00:06:15.900
-Put the scalar part to the right, and the length of the vector part upwards.
+00:06:32.200 --> 00:06:35.585
+The half angle explains where the second quaternion comes from.
 
-00:06:16.885 --> 00:06:19.545
-Then the quaternion is a point on this circle,
+00:06:36.090 --> 00:06:38.970
+Rotate the body by three hundred and sixty degrees.
 
-00:06:20.085 --> 00:06:22.045
-and it sits at half of the turning angle.
+00:06:39.475 --> 00:06:44.235
+The attitude is the same as before, but the half angle has only advanced by one
 
-00:06:22.771 --> 00:06:26.885
-The spacecraft turns by ninety degrees, and the point moves by forty five.
+00:06:44.175 --> 00:06:48.355
+hundred and eighty degrees, so sine and cosine have changed their signs.
 
-00:06:27.387 --> 00:06:30.487
-And because the point is on a circle with radius one,
+00:06:49.215 --> 00:06:53.575
+The quaternion returns to its initial value after two full revolutions.
 
-00:06:30.747 --> 00:06:33.767
-there is a rule that every attitude quaternion obeys.
+00:06:54.253 --> 00:06:58.713
+Can we remove the ambiguity by a rule, for example a scalar part that
 
-00:06:34.507 --> 00:06:37.807
-Square the four numbers and add them up, and you always get one.
+00:06:58.633 --> 00:06:59.653
+is never negative?
 
-00:06:38.547 --> 00:06:41.407
-For the book, that is four times one quarter.
+00:07:00.433 --> 00:07:03.913
+The rule is common for telemetry and for the comparison of data.
 
-00:06:42.277 --> 00:06:44.297
-We call this a unit quaternion.
+00:07:04.673 --> 00:07:09.253
+But a continuous motion through one hundred and eighty degrees then produces a jump,
 
-00:06:44.907 --> 00:06:47.087
-So we have four numbers and one condition.
+00:07:09.533 --> 00:07:13.913
+where all four elements change their sign from one sample to the next.
 
-00:06:47.687 --> 00:06:50.107
-Four minus one is three, and that fits,
+00:07:14.578 --> 00:07:17.538
+This has practical consequences for post-processing.
 
-00:06:50.487 --> 00:06:52.947
-because an attitude has three degrees of freedom.
+00:07:18.193 --> 00:07:21.373
+Suppose that two consecutive samples have opposite signs,
 
-00:06:53.459 --> 00:06:56.282
-The matrix had nine numbers and six conditions.
+00:07:21.773 --> 00:07:24.013
+and you interpolate linearly between them.
 
-00:06:57.180 --> 00:07:02.320
-If rounding errors creep in, it is much easier to repair one condition than six.
+00:07:24.608 --> 00:07:29.708
+Halfway between, the elements almost cancel, and after normalisation the result is
 
-00:07:02.789 --> 00:07:06.329
-You divide the four numbers by their length, and you are done.
+00:07:29.628 --> 00:07:31.088
+an arbitrary attitude.
 
-00:07:07.157 --> 00:07:08.497
-Here is a small test.
+00:07:31.613 --> 00:07:34.573
+Before any interpolation, averaging or filtering,
 
-00:07:09.247 --> 00:07:14.187
-Somebody sends you the quaternion zero, zero point one seven, zero,
+00:07:35.013 --> 00:07:37.013
+compare the signs of neighbouring samples.
 
-00:07:14.767 --> 00:07:16.047
-zero point nine eight.
+00:07:37.667 --> 00:07:38.562
+The test is simple.
 
-00:07:16.747 --> 00:07:19.925
-Without a calculator, what can you say about this turn?
+00:07:39.102 --> 00:07:42.522
+Compute the scalar product of the two four-element vectors.
 
-00:07:23.073 --> 00:07:25.953
-Only the second number of the vector part is not zero,
+00:07:43.162 --> 00:07:46.622
+If it is negative, reverse the sign of the second quaternion.
 
-00:07:26.393 --> 00:07:28.313
-so it is a turn about axis two.
+00:07:47.242 --> 00:07:50.902
+The sequence is then continuous, and the attitude is unchanged.
 
-00:07:29.178 --> 00:07:31.213
-For a spacecraft, that is pitch.
+00:07:51.500 --> 00:07:54.205
+The comparison of two attitudes follows the same principle.
 
-00:07:31.888 --> 00:07:35.198
-The last number is close to one, so the turn is small.
+00:07:54.855 --> 00:07:58.195
+The magnitude of the scalar product equals the cosine of half the
 
-00:07:35.887 --> 00:07:40.947
-If you do want the angle, the cosine of ten degrees is zero point nine eight.
+00:07:58.175 --> 00:07:59.055
+angle between them.
 
-00:07:41.624 --> 00:07:45.224
-So half of the angle is ten degrees, and the turn is twenty.
+00:07:59.645 --> 00:08:04.465
+For the two quaternions of our satellite, q and minus q, it is one,
 
-00:07:46.323 --> 00:07:50.903
-The vector part shows you the axis, and the scalar part shows you how big
+00:08:05.005 --> 00:08:06.345
+so the angle is zero.
 
-00:07:51.103 --> 00:07:51.843
-the turn is.
+00:08:07.185 --> 00:08:10.925
+A comparison of the elements would report a difference of up to one point nine,
 
-00:07:52.563 --> 00:07:54.919
-The four squares always add up to one.
+00:08:11.165 --> 00:08:12.325
+although nothing has moved.
 
-00:07:57.054 --> 00:08:01.214
-A quaternion is compact, but in the end we want to do something with it.
+00:08:13.350 --> 00:08:16.710
+The quaternions q and minus q represent the same attitude.
 
-00:08:01.904 --> 00:08:05.911
-We want to take the numbers of a star in N, and get its numbers in B.
+00:08:17.330 --> 00:08:21.270
+Software must treat them as equal, and it must not assume that the elements are
 
-00:08:06.601 --> 00:08:08.710
-For that we need the attitude matrix.
+00:08:21.310 --> 00:08:23.710
+continuous unless the sign has been checked.
 
-00:08:09.541 --> 00:08:12.041
-So let's build it from the quaternion.
+00:08:25.800 --> 00:08:30.985
+The conversion in the other direction is needed when an algorithm delivers a matrix,
 
-00:08:12.600 --> 00:08:13.900
-We start from something you know.
+00:08:31.455 --> 00:08:35.195
+for instance a TRIAD solution or a sensor alignment.
 
-00:08:14.885 --> 00:08:18.489
-In lesson one, we built the matrix from the axis and the angle.
+00:08:35.800 --> 00:08:39.740
+The matrix contains all information about the products of the elements,
 
-00:08:19.308 --> 00:08:20.508
-It had three pieces.
+00:08:39.640 --> 00:08:42.460
+so in principle the task is simple algebra.
 
-00:08:21.325 --> 00:08:23.385
-The cosine times the identity.
+00:08:43.133 --> 00:08:46.628
+The diagonal of the matrix determines the squares of the four elements.
 
-00:08:24.353 --> 00:08:27.253
-Minus the sine times the cross product matrix of the axis.
+00:08:47.253 --> 00:08:50.013
+The elements beside the diagonal determine their products,
 
-00:08:27.985 --> 00:08:30.884
-And one minus the cosine, times the axis with itself.
+00:08:50.053 --> 00:08:51.633
+and with them the relative signs.
 
-00:08:31.387 --> 00:08:33.647
-In this formula we have the whole angle,
+00:08:52.293 --> 00:08:54.593
+One element is therefore computed from its square,
 
-00:08:34.167 --> 00:08:37.007
-but our quaternion knows only the half angle.
+00:08:54.693 --> 00:08:58.253
+and the other three follow from products divided by this first element.
 
-00:08:37.777 --> 00:08:40.897
-So we need the rules from school that connect the two.
+00:08:58.887 --> 00:09:00.627
+The division is the critical point.
 
-00:08:41.687 --> 00:08:44.796
-The sine of an angle is two times the sine of the half,
+00:09:01.207 --> 00:09:04.027
+A common shortcut always starts with the scalar part.
 
-00:08:45.336 --> 00:08:46.776
-times the cosine of the half.
+00:09:04.622 --> 00:09:08.722
+At a rotation of one hundred and eighty degrees the scalar part is zero,
 
-00:08:47.378 --> 00:08:50.956
-And the cosine of an angle is the square of the cosine of the half,
+00:09:09.122 --> 00:09:10.342
+and the division fails.
 
-00:08:51.436 --> 00:08:53.196
-minus the square of the sine of the half.
+00:09:11.027 --> 00:09:14.947
+Near this angle it is a small number that results from the subtraction of nearly
 
-00:08:53.907 --> 00:08:56.067
-Let's replace the pieces one by one.
+00:09:14.867 --> 00:09:18.267
+equal quantities, and the relative error is large.
 
-00:08:56.655 --> 00:08:59.947
-The cosine in front of the identity becomes q four squared,
+00:09:18.900 --> 00:09:22.920
+We test the shortcut at a rotation of one hundred and seventy-nine point nine
 
-00:09:00.347 --> 00:09:02.747
-minus the length of the vector part squared.
+00:09:22.860 --> 00:09:26.880
+degrees, with matrix elements that are rounded to six decimal places.
 
-00:09:03.425 --> 00:09:07.005
-In the second piece, the sine and the axis melt together,
+00:09:27.550 --> 00:09:32.150
+The computed quaternion has a norm of zero point eight seven instead of one.
 
-00:09:07.425 --> 00:09:12.565
-and we get two times q four, times the cross product matrix of the vector part.
+00:09:32.810 --> 00:09:37.130
+After normalisation the attitude error is still one hundred and twenty-six arc
 
-00:09:13.235 --> 00:09:17.555
-In the last piece, one minus the cosine is two times the square of the sine.
+00:09:37.090 --> 00:09:41.180
+seconds, which is far more than the rounding of the matrix can explain.
 
-00:09:18.272 --> 00:09:21.375
-So it becomes two times the vector part with itself.
+00:09:41.800 --> 00:09:45.250
+The remedy is to start with the largest of the four elements.
 
-00:09:21.854 --> 00:09:23.354
-Look at what has happened.
+00:09:45.970 --> 00:09:50.850
+The four squares add up to one, so the largest square is at least one quarter,
 
-00:09:23.936 --> 00:09:25.934
-All the sines and cosines are gone.
+00:09:51.270 --> 00:09:53.610
+and the largest element is at least one half.
 
-00:09:26.656 --> 00:09:31.136
-What is left are products of two of our four numbers, and sums of them.
+00:09:54.260 --> 00:09:56.480
+The division is then always well conditioned.
 
-00:09:31.956 --> 00:09:35.396
-That is what I meant when I said that you always multiply two halves.
+00:09:57.095 --> 00:10:01.135
+In our test the error decreases to zero point one five arc seconds,
 
-00:09:36.096 --> 00:09:38.250
-And for a computer this is good news,
+00:10:01.515 --> 00:10:03.375
+which is the effect of the rounding alone.
 
-00:09:38.510 --> 00:09:41.590
-because products and sums are the cheapest things it can do.
+00:10:04.417 --> 00:10:09.322
+Compute the element with the largest magnitude first, and derive the others from it.
 
-00:09:43.160 --> 00:09:44.540
-Let's test it with the book.
+00:10:09.902 --> 00:10:15.702
+The overall sign remains free, and it has to be chosen by a rule or by comparison
 
-00:09:45.260 --> 00:09:48.880
-q four is one half, so its square is one quarter.
+00:10:15.802 --> 00:10:16.982
+with the previous sample.
 
-00:09:49.600 --> 00:09:52.680
-The vector part has the squared length three quarters.
+00:10:19.033 --> 00:10:22.368
+Two consecutive rotations are combined by the quaternion product.
 
-00:09:53.460 --> 00:09:56.654
-The difference is minus one half, and that goes on the diagonal.
+00:10:22.923 --> 00:10:25.843
+In this course the product, written with a circled cross,
 
-00:09:57.370 --> 00:10:01.650
-The last piece adds two times one quarter to every diagonal entry,
+00:10:26.263 --> 00:10:30.323
+is defined so that the matrix of the product is the product of the matrices
 
-00:10:02.250 --> 00:10:03.670
-which is plus one half.
+00:10:30.323 --> 00:10:31.303
+in the same order.
 
-00:10:04.320 --> 00:10:07.080
-So the diagonal becomes zero, zero, zero.
+00:10:31.968 --> 00:10:36.988
+The first rotation therefore stands on the right, exactly as for matrices.
 
-00:10:07.720 --> 00:10:11.460
-Beside the diagonal, the second and the third piece either cancel each other,
+00:10:37.633 --> 00:10:39.008
+The product is bilinear.
 
-00:10:11.880 --> 00:10:13.600
-or add up to plus or minus one.
+00:10:39.688 --> 00:10:43.988
+It combines each element of one quaternion with each element of the other one,
 
-00:10:14.300 --> 00:10:18.315
-And there it is, a matrix with one single entry in every row.
+00:10:44.448 --> 00:10:46.708
+which requires sixteen multiplications.
 
-00:10:19.180 --> 00:10:21.560
-Row one says that b one lies on n three.
+00:10:47.343 --> 00:10:50.403
+The product of two attitude matrices needs twenty-seven.
 
-00:10:22.670 --> 00:10:25.226
-It is exactly the matrix we found in lesson one,
+00:10:50.908 --> 00:10:54.228
+In a simulation with millions of steps this difference is measurable,
 
-00:10:25.546 --> 00:10:27.846
-when we multiplied the two turns of the book.
+00:10:54.668 --> 00:10:58.308
+and the single constraint of the result is easier to restore than the six
 
-00:10:28.440 --> 00:10:33.220
-I have shown you the three pieces, but not what every single entry looks like.
+00:10:58.268 --> 00:10:59.568
+constraints of a matrix.
 
-00:10:33.720 --> 00:10:36.441
-That is derivation D four in the lesson.
+00:11:00.253 --> 00:11:02.173
+The star tracker is the standard example.
 
-00:10:37.076 --> 00:10:41.701
-Take a pencil, multiply it out once, and you will never be afraid of
+00:11:02.793 --> 00:11:07.233
+It delivers the attitude of its own sensor frame S with respect to
 
-00:10:41.641 --> 00:10:42.921
-this formula again.
+00:11:07.193 --> 00:11:08.433
+the inertial frame N.
 
-00:10:43.970 --> 00:10:47.250
-The matrix comes from products of two quaternion numbers.
+00:11:09.073 --> 00:11:13.313
+The alignment of the sensor is known as the rotation from S to the body frame B.
 
-00:10:48.130 --> 00:10:52.690
-There is no sine in it, no cosine, and no angle at which it breaks down.
+00:11:14.173 --> 00:11:18.533
+The body attitude is the product of the alignment quaternion on the left and the
 
-00:10:54.760 --> 00:10:57.420
-Now we come to a strange property.
+00:11:18.493 --> 00:11:22.613
+measured quaternion on the right, and the letters of adjacent frames match,
 
-00:10:58.190 --> 00:11:01.958
-It confuses almost everybody at first, and it causes real errors.
+00:11:23.053 --> 00:11:24.373
+as they do for matrices.
 
-00:11:02.772 --> 00:11:03.992
-So let's look at it slowly.
+00:11:25.138 --> 00:11:27.218
+A second definition goes back to Hamilton,
 
-00:11:04.498 --> 00:11:07.412
-We take our simple turn about the vertical axis again,
+00:11:27.498 --> 00:11:30.918
+who introduced quaternions in the year eighteen forty-four.
 
-00:11:07.852 --> 00:11:09.892
-and this time we don't stop at half a turn.
+00:11:31.683 --> 00:11:34.783
+The two definitions differ in a single place in the formula.
 
-00:11:10.500 --> 00:11:11.740
-Watch both pictures.
+00:11:35.473 --> 00:11:38.393
+As a consequence the order of the factors is reversed,
 
-00:11:12.450 --> 00:11:17.235
-On the left the spacecraft turns, and on the right our point moves along its circle,
+00:11:38.673 --> 00:11:43.113
+so the Hamilton product of q and p equals the other product of p and q.
 
-00:11:17.515 --> 00:11:18.495
-half as fast.
+00:11:43.867 --> 00:11:45.922
+Both conventions are in active use.
 
-00:11:19.090 --> 00:11:23.650
-After three hundred and sixty degrees, the spacecraft has made one full turn.
+00:11:46.617 --> 00:11:51.277
+According to the overview by Solà, the Hamilton convention is found in robotics
 
-00:11:24.350 --> 00:11:26.082
-It is back exactly where it started.
+00:11:51.257 --> 00:11:56.237
+libraries such as Eigen, ROS and Ceres, while the other one,
 
-00:11:26.545 --> 00:11:28.482
-But the point has only made half of its way.
+00:11:56.637 --> 00:12:01.077
+often called the JPL convention, is mainly used in aerospace.
 
-00:11:29.362 --> 00:11:31.402
-It sits on the opposite side of the circle.
+00:12:01.897 --> 00:12:05.937
+A satellite project that takes its flight software from one community and its
 
-00:11:32.053 --> 00:11:32.993
-What are the numbers there?
+00:12:05.877 --> 00:12:08.317
+analysis tools from the other one meets both.
 
-00:11:34.133 --> 00:11:37.773
-Half of three hundred and sixty degrees is one hundred and eighty.
+00:12:09.000 --> 00:12:10.400
+What does a mistake look like?
 
-00:11:38.513 --> 00:11:41.491
-The sine is zero, and the cosine is minus one.
+00:12:11.505 --> 00:12:14.425
+A satellite is rotated by forty degrees in yaw,
 
-00:11:42.263 --> 00:11:45.979
-So the quaternion is zero, zero, zero, minus one.
+00:12:14.965 --> 00:12:17.925
+and a camera is mounted with a roll angle of twenty degrees.
 
-00:11:46.493 --> 00:11:51.525
-The attitude is the same as at the start, but the quaternion has the opposite sign.
+00:12:18.600 --> 00:12:21.020
+With the correct order and with the reversed order,
 
-00:11:52.093 --> 00:11:56.153
-Only after a second full turn, at seven hundred and twenty degrees,
+00:12:21.540 --> 00:12:24.900
+the camera attitudes differ by thirteen point six degrees.
 
-00:11:56.133 --> 00:11:57.293
-does the point come home.
+00:12:25.540 --> 00:12:30.160
+Both quaternions have unit norm, and neither of them looks wrong in the telemetry.
 
-00:11:57.943 --> 00:12:00.300
-You can think of the hour hand of a clock.
+00:12:30.937 --> 00:12:33.517
+No plausibility check on the norm finds this error.
 
-00:12:00.833 --> 00:12:03.393
-It goes around twice before the day is over.
+00:12:34.297 --> 00:12:39.037
+If one of the two rotations is the identity, or if both have the same axis,
 
-00:12:04.229 --> 00:12:08.953
-When it points to three, you can't tell from the hand alone whether it is
+00:12:39.377 --> 00:12:40.997
+the results are even identical.
 
-00:12:08.953 --> 00:12:10.153
-night or afternoon.
+00:12:41.842 --> 00:12:45.362
+A test must therefore use two large rotations about different axes,
 
-00:12:10.943 --> 00:12:14.743
-So a quaternion and its negative belong to the same attitude.
+00:12:45.682 --> 00:12:48.002
+and compare the product with the product of the matrices.
 
-00:12:15.313 --> 00:12:18.221
-Is that only true for full turns, or is it always true?
+00:12:48.667 --> 00:12:50.247
+The inverse rotation is simple.
 
-00:12:21.320 --> 00:12:24.420
-It is always true, and you can see it in the formula.
+00:12:50.937 --> 00:12:54.737
+For a unit quaternion the inverse is the conjugate,
 
-00:12:25.150 --> 00:12:29.510
-Every entry of the matrix is made of products of two quaternion numbers.
+00:12:55.297 --> 00:12:58.437
+which means that the vector part changes its sign.
 
-00:12:30.230 --> 00:12:34.950
-If you change the sign of all four, then minus times minus gives plus,
+00:12:59.017 --> 00:13:03.377
+It corresponds to the transpose of the matrix, and it exchanges the two frames.
 
-00:12:35.430 --> 00:12:36.490
-in every product.
+00:13:04.450 --> 00:13:09.055
+Before you use a quaternion formula from another source, establish four facts.
 
-00:12:37.081 --> 00:12:39.490
-Not a single entry of the matrix changes.
+00:13:09.730 --> 00:13:13.010
+These are the position of the scalar part, the product definition,
 
-00:12:40.153 --> 00:12:42.393
-You can also see it in the turn itself.
+00:13:13.650 --> 00:13:17.570
+the frames that are related, and the direction of the transformation.
 
-00:12:43.003 --> 00:12:47.623
-Turning by one hundred and twenty degrees about an axis is the same as turning by
+00:13:19.567 --> 00:13:23.162
+The most frequent use of the product on board is the attitude error.
 
-00:12:47.703 --> 00:12:50.383
-two hundred and forty degrees the other way round.
+00:13:23.892 --> 00:13:28.192
+The error quaternion is the current attitude multiplied by the inverse
 
-00:12:51.083 --> 00:12:56.783
-For the book, the first way gives one half, minus one half, one half, one half.
+00:13:28.292 --> 00:13:29.592
+of the commanded attitude.
 
-00:12:57.553 --> 00:13:00.573
-The second way gives the same numbers with the opposite signs.
+00:13:30.122 --> 00:13:33.382
+It describes the rotation from the commanded frame to the body frame.
 
-00:13:01.133 --> 00:13:02.996
-Two ways to turn, one result.
+00:13:34.302 --> 00:13:38.782
+A difference of the two quaternions, element by element, has no such meaning.
 
-00:13:03.627 --> 00:13:05.167
-Could we forbid one of them?
+00:13:39.367 --> 00:13:43.822
+For small errors, twice the vector part gives the three error angles about
 
-00:13:06.037 --> 00:13:08.422
-You could say that q four must never be negative.
+00:13:43.762 --> 00:13:44.802
+the body axes.
 
-00:13:08.957 --> 00:13:11.757
-Then every attitude has only one quaternion.
+00:13:45.527 --> 00:13:49.707
+If the first element is zero point zero zero zero two,
 
-00:13:12.477 --> 00:13:16.417
-But when a spacecraft rotates smoothly past one hundred and eighty degrees,
+00:13:50.287 --> 00:13:54.987
+the roll error is zero point four milliradians, or eighty-three arc seconds.
 
-00:13:16.617 --> 00:13:20.077
-the quaternion would suddenly jump to the other side of the circle.
+00:13:55.642 --> 00:13:58.162
+The scalar part is nearly one.
 
-00:13:20.787 --> 00:13:24.942
-We are back at three free numbers, and with them comes the kind of trouble that all
+00:13:58.817 --> 00:14:01.697
+How far it deviates is the second paper exercise.
 
-00:13:24.922 --> 00:13:26.482
-sets of three numbers have.
+00:14:02.367 --> 00:14:05.947
+Attitude estimation uses the same form with other roles.
 
-00:13:27.057 --> 00:13:30.697
-So it is better to live with the two signs, and to know about them.
+00:14:06.547 --> 00:14:11.767
+There the error is the true attitude multiplied by the inverse of the estimated
 
-00:13:31.765 --> 00:13:35.585
-Every attitude has two quaternions, q and minus q.
+00:14:11.727 --> 00:14:16.227
+attitude, and the filter estimates its three small components instead of
 
-00:13:36.393 --> 00:13:38.133
-They describe the same attitude.
+00:14:16.167 --> 00:14:17.107
+the four elements.
 
-00:13:38.800 --> 00:13:41.920
-So never compare two quaternions number by number,
+00:14:17.807 --> 00:14:21.487
+If the two factors are exchanged, the result is the inverse error,
 
-00:13:42.420 --> 00:13:44.480
-unless you have checked the sign first.
+00:14:22.047 --> 00:14:24.327
+and every correction has the wrong sign.
 
-00:13:46.507 --> 00:13:48.627
-Often you have to go the other way.
+00:14:24.900 --> 00:14:27.710
+This makes the vector part a natural feedback signal.
 
-00:13:49.387 --> 00:13:54.187
-Somebody gives you a matrix, perhaps from a drawing or from another program,
+00:14:28.470 --> 00:14:33.490
+A standard control law commands a torque that is the negative sum of two terms,
 
-00:13:54.527 --> 00:13:56.947
-and your software works with quaternions.
+00:14:33.490 --> 00:14:39.050
+a gain times the vector part of the error quaternion and a second gain
 
-00:13:57.687 --> 00:14:00.407
-So how do you get the four numbers out?
+00:14:39.150 --> 00:14:40.230
+times the body rate.
 
-00:14:00.987 --> 00:14:04.047
-The trace helps us again, the sum of the diagonal.
+00:14:40.865 --> 00:14:44.805
+The first term acts as a spring, and the second one as a damper.
 
-00:14:04.777 --> 00:14:08.094
-We know from lesson one that it depends only on the angle.
+00:14:45.467 --> 00:14:48.147
+The law has a weakness that follows from the double cover.
 
-00:14:08.957 --> 00:14:11.257
-So it also tells you the size of q four.
+00:14:48.832 --> 00:14:51.572
+If the scalar part of the error is negative,
 
-00:14:12.467 --> 00:14:15.496
-And each diagonal entry, together with the trace,
+00:14:51.932 --> 00:14:56.352
+the same attitude error is represented as a rotation the long way round.
 
-00:14:15.816 --> 00:14:17.756
-tells you the size of one more number.
+00:14:56.887 --> 00:15:01.627
+The controller still converges, but it doesn't necessarily take the shortest path.
 
-00:14:18.396 --> 00:14:20.516
-That way you get the squares of all four.
+00:15:02.277 --> 00:15:05.157
+A simulation of one axis shows the effect.
 
-00:14:21.253 --> 00:14:23.916
-The entries beside the diagonal then give you the signs.
+00:15:05.732 --> 00:15:10.792
+The attitude error is ten degrees, but the error quaternion has a negative scalar
 
-00:14:24.574 --> 00:14:26.954
-In many programs you will find a shortcut.
+00:15:10.832 --> 00:15:13.892
+part, so it represents three hundred and fifty degrees.
 
-00:14:27.664 --> 00:14:30.184
-First compute q four from the trace.
+00:15:14.577 --> 00:15:17.397
+The satellite rotates by almost a full revolution,
 
-00:14:30.854 --> 00:14:33.858
-Then divide the differences of opposite entries by q four,
+00:15:17.777 --> 00:15:20.397
+reaches a rate of five point six degrees per second,
 
-00:14:34.438 --> 00:14:35.478
-and you have the other three.
+00:15:20.697 --> 00:15:23.777
+and needs one hundred and fifty-four seconds instead of thirty-nine.
 
-00:14:36.071 --> 00:14:40.151
-It is short, it is fast, and for most attitudes it works perfectly.
+00:15:24.402 --> 00:15:27.122
+This behaviour is known as unwinding.
 
-00:14:41.024 --> 00:14:43.824
-But there was a special case to remember.
+00:15:27.742 --> 00:15:31.522
+On a real spacecraft it can point a sensitive instrument at the Sun or
 
-00:14:44.574 --> 00:14:46.582
-For which turns does this shortcut fail?
+00:15:31.562 --> 00:15:33.102
+saturate the reaction wheels.
 
-00:14:49.574 --> 00:14:54.294
-It fails at one hundred and eighty degrees, because there q four is zero,
+00:15:33.747 --> 00:15:38.267
+The remedy is one factor in the control law, the sign of the scalar part.
 
-00:14:54.674 --> 00:14:56.034
-and you would divide by zero.
+00:15:38.727 --> 00:15:41.987
+The feedback then always acts along the shorter rotation.
 
-00:14:56.904 --> 00:15:00.844
-And as so often, the trouble begins before you reach that point.
+00:15:42.533 --> 00:15:44.458
+The sign function introduces a new detail.
 
-00:15:01.582 --> 00:15:06.222
-If q four is very small, then a small error in it becomes a large error in
+00:15:45.038 --> 00:15:49.998
+Close to one hundred and eighty degrees both directions are equally long,
 
-00:15:06.142 --> 00:15:06.822
-the other three.
+00:15:50.318 --> 00:15:53.218
+and measurement noise can switch the sign back and forth.
 
-00:15:07.520 --> 00:15:08.860
-Let me show you with numbers.
+00:15:53.763 --> 00:15:56.623
+The controller then stays near this attitude without a decision.
 
-00:15:09.590 --> 00:15:13.290
-We take a turn of one hundred and seventy nine point nine degrees,
+00:15:57.393 --> 00:16:01.673
+A hysteresis, which keeps the previous sign until the scalar part has clearly
 
-00:15:13.890 --> 00:15:15.190
-about the axis of our book.
+00:16:01.733 --> 00:16:04.033
+crossed zero, avoids the problem.
 
-00:15:15.880 --> 00:15:18.907
-We write down the matrix with six digits after the point,
+00:16:05.083 --> 00:16:08.018
+The attitude error is the product of the current attitude and the
 
-00:15:19.007 --> 00:15:20.607
-as you might find it in a report.
+00:16:07.938 --> 00:16:09.498
+inverse commanded attitude.
 
-00:15:21.320 --> 00:15:24.000
-Then we go back to the quaternion.
+00:16:10.253 --> 00:16:14.833
+A control law and a monitoring function must give the same result for the error
 
-00:15:24.670 --> 00:15:28.730
-The shortcut gives us a vector part with the length zero point eight seven,
+00:16:14.993 --> 00:16:17.153
+quaternion and for its negative.
 
-00:15:29.310 --> 00:15:30.450
-where it should be one.
+00:16:19.233 --> 00:16:21.568
+The remaining points concern the implementation.
 
-00:15:31.191 --> 00:15:35.371
-That is an error of thirteen percent, from a matrix that looked perfectly fine.
+00:16:22.188 --> 00:16:23.508
+The first one is the norm.
 
-00:15:36.020 --> 00:15:37.140
-The cure is simple.
+00:16:24.173 --> 00:16:28.293
+Integration and rounding move the quaternion slowly away from unit length.
 
-00:15:37.730 --> 00:15:40.661
-Among the four numbers, at least one is always big.
+00:16:28.913 --> 00:16:33.133
+The correction is a division by the norm, one square root and four divisions,
 
-00:15:41.170 --> 00:15:44.913
-Their squares add up to one, so the largest square is at least one quarter.
+00:16:33.473 --> 00:16:36.533
+while a drifting matrix needs a complete orthogonalisation.
 
-00:15:45.660 --> 00:15:49.920
-So you compute all four squares first, look for the largest,
+00:16:37.133 --> 00:16:39.323
+Normalisation shouldn't hide errors.
 
-00:15:50.020 --> 00:15:52.980
-and divide by that number, not always by q four.
+00:16:40.073 --> 00:16:43.253
+A small deviation is expected and corrected in every cycle.
 
-00:15:53.860 --> 00:15:57.752
-For our example, the error then drops below one part in a million.
+00:16:43.998 --> 00:16:47.798
+A large deviation indicates corrupted data, a missing update or a
 
-00:15:58.300 --> 00:16:01.740
-And which of the two signs do you get, q or minus q?
+00:16:47.798 --> 00:16:48.858
+wrong element order.
 
-00:16:02.650 --> 00:16:05.488
-The matrix can't tell you, because both belong to it.
+00:16:49.568 --> 00:16:53.088
+The software should therefore check the norm before the correction,
 
-00:16:05.990 --> 00:16:09.676
-You are free to choose, and many people take the one with a positive q four.
+00:16:53.168 --> 00:16:57.108
+and reject the quaternion if the deviation exceeds a limit.
 
-00:16:10.584 --> 00:16:14.415
-But if you follow a moving spacecraft, take the one that is closer to
+00:16:57.733 --> 00:17:00.613
+The second point is the resolution in telemetry.
 
-00:16:14.395 --> 00:16:15.495
-the last quaternion.
+00:17:01.278 --> 00:17:04.258
+If each element is transmitted as a sixteen bit integer,
 
-00:16:16.136 --> 00:16:17.956
-Then your numbers never jump.
+00:17:04.518 --> 00:17:09.798
+the rounding causes attitude errors of up to twelve arc seconds, with a mean of six.
 
-00:16:18.997 --> 00:16:23.337
-To go from a matrix to a quaternion, find the largest of the four numbers first,
+00:17:10.483 --> 00:17:14.323
+In single precision floating point the maximum is about zero point zero
 
-00:16:23.357 --> 00:16:24.537
-and divide by that one.
+00:17:14.343 --> 00:17:15.343
+two arc seconds.
 
-00:16:25.207 --> 00:16:27.687
-Do not simply use q four every time.
+00:17:15.983 --> 00:17:20.243
+For a precise payload the integer format alone can consume the error budget.
 
-00:16:29.740 --> 00:16:33.860
-In lesson one, we combined two turns by multiplying their matrices.
+00:17:20.800 --> 00:17:22.680
+The third point is interpolation.
 
-00:16:34.580 --> 00:16:38.037
-The first turn stood on the right, and the new one on the left.
+00:17:23.220 --> 00:17:27.240
+Attitude samples have to be evaluated at the exposure time of an image,
 
-00:16:38.600 --> 00:16:40.780
-We want the same thing for quaternions.
+00:17:27.600 --> 00:17:29.580
+which lies between two samples.
 
-00:16:41.550 --> 00:16:45.396
-There is a product of two quaternions, and the result is again a quaternion,
+00:17:30.220 --> 00:17:34.500
+If the samples are ten degrees apart, a linear interpolation of the elements with
 
-00:16:45.776 --> 00:16:47.816
-the one for both turns together.
+00:17:34.440 --> 00:17:38.240
+subsequent normalisation has an error below five arc seconds.
 
-00:16:48.420 --> 00:16:50.740
-You will find the formula in the lesson and in the book.
+00:17:38.885 --> 00:17:43.205
+If they are sixty degrees apart, the error grows to a quarter of a degree.
 
-00:16:51.302 --> 00:16:56.140
-It needs only sixteen small multiplications, while two matrices need twenty seven.
+00:17:43.900 --> 00:17:47.615
+For large steps the interpolation has to follow the rotation itself.
 
-00:16:56.791 --> 00:17:00.451
-Our book writes this product with a small circle and a cross inside.
+00:17:48.140 --> 00:17:52.320
+Compute the relative quaternion between the two samples, scale its angle,
 
-00:17:01.112 --> 00:17:04.888
-And it is defined in such a way that the order is the same as for matrices.
+00:17:52.520 --> 00:17:54.340
+and multiply it with the first sample.
 
-00:17:05.660 --> 00:17:08.248
-First turn on the right, new turn on the left.
+00:17:54.940 --> 00:17:57.620
+This is known as spherical linear interpolation.
 
-00:17:08.840 --> 00:17:10.080
-Let's try it on the book.
+00:17:58.090 --> 00:18:01.950
+It is exact for a constant rotation axis and a constant rate.
 
-00:17:10.600 --> 00:17:13.928
-The first turn was ninety degrees about axis one.
+00:18:02.533 --> 00:18:04.423
+Finally, the interface document.
 
-00:17:14.470 --> 00:17:19.542
-Its quaternion is zero point seven one, zero, zero, zero point seven one.
+00:18:05.033 --> 00:18:08.773
+A quaternion field needs the order of the elements, the two frames,
 
-00:17:20.020 --> 00:17:22.859
-The second was ninety degrees about axis three.
+00:18:08.833 --> 00:18:13.113
+the direction of the transformation, the sign rule and one numerical example.
 
-00:17:23.790 --> 00:17:29.250
-That is zero, zero, zero point seven one, zero point seven one.
+00:18:13.773 --> 00:18:18.173
+The example is the most effective part, because it allows the receiver to verify all
 
-00:17:30.000 --> 00:17:32.880
-Multiply them, with the first turn on the right.
+00:18:18.153 --> 00:18:19.793
+conventions with a single test.
 
-00:17:33.520 --> 00:17:37.720
-The result is one half, minus one half, one half, one half.
+00:18:20.837 --> 00:18:22.817
+Check the norm, then normalise.
 
-00:17:38.240 --> 00:17:41.260
-That is the quaternion we wrote down at the beginning,
+00:18:23.462 --> 00:18:25.862
+Choose the number format from the pointing budget,
 
-00:17:41.700 --> 00:17:44.400
-from the single turn about the slanted axis.
+00:18:26.202 --> 00:18:30.502
+compare signs before interpolation, and document the convention together
 
-00:17:45.140 --> 00:17:49.060
-So two very different ways lead to the same four numbers.
+00:18:30.482 --> 00:18:31.742
+with a numerical example.
 
-00:17:49.629 --> 00:17:53.429
-I like this moment, because it shows that the pieces really fit together.
+00:18:33.867 --> 00:18:35.357
+Let us summarise the results.
 
-00:17:54.085 --> 00:17:55.965
-And now the trap.
+00:18:36.202 --> 00:18:41.602
+A unit quaternion contains the rotation axis multiplied by the sine of half the
 
-00:17:56.677 --> 00:17:58.857
-There isn't just one quaternion product.
+00:18:41.622 --> 00:18:44.242
+angle, and the cosine of half the angle.
 
-00:17:59.577 --> 00:18:00.089
-There are two.
+00:18:44.947 --> 00:18:48.667
+The attitude matrix is a quadratic function of these four elements,
 
-00:18:00.997 --> 00:18:04.337
-The original one comes from the Irish mathematician Hamilton,
+00:18:49.047 --> 00:18:52.167
+without trigonometric functions and without singular points.
 
-00:18:04.577 --> 00:18:07.217
-who introduced quaternions in eighteen forty four.
+00:18:52.833 --> 00:18:56.793
+The quaternions q and minus q represent the same attitude.
 
-00:18:08.007 --> 00:18:12.480
-The other one is the product our book uses, because it is more useful for attitudes.
+00:18:57.273 --> 00:19:01.113
+The extraction from a matrix starts with the element of the largest magnitude,
 
-00:18:13.057 --> 00:18:14.989
-The two formulas look almost the same.
+00:19:01.393 --> 00:19:02.753
+and its overall sign is free.
 
-00:18:15.527 --> 00:18:17.136
-They differ in one single place.
+00:19:03.510 --> 00:19:07.350
+In the convention of this course, the product has the same order as the
 
-00:18:17.900 --> 00:18:19.540
-But the effect is large.
+00:19:07.370 --> 00:19:08.890
+product of the matrices.
 
-00:18:20.310 --> 00:18:25.130
-With Hamilton's product, and the matrix that we use here, the order turns around.
+00:19:09.500 --> 00:19:11.820
+The Hamilton product has the reverse order.
 
-00:18:25.810 --> 00:18:27.927
-The first turn then has to stand on the left.
+00:19:12.480 --> 00:19:15.060
+The attitude error is a product with an inverse,
 
-00:18:28.560 --> 00:18:32.560
-If you mix up the two products, you get the other experiment with the book,
+00:19:15.520 --> 00:19:20.180
+and a controller uses its vector part together with the sign of the scalar part.
 
-00:18:32.640 --> 00:18:34.780
-the one where it stood upright on the table.
+00:19:20.767 --> 00:19:23.567
+In the lesson you implement the conversions, the product,
 
-00:18:35.540 --> 00:18:40.078
-The numbers look reasonable, no error message appears, and the attitude is wrong.
+00:19:23.767 --> 00:19:25.467
+the inverse and the attitude error.
 
-00:18:40.733 --> 00:18:42.633
-There is a second difference between sources.
+00:19:25.957 --> 00:19:29.977
+The automatic tests include a rotation of one hundred and eighty degrees and
 
-00:18:43.173 --> 00:18:45.335
-We store the scalar part as the last number.
+00:19:29.917 --> 00:19:31.537
+quaternions of both signs.
 
-00:18:45.899 --> 00:18:48.359
-Other authors put it first, and call it q zero.
+00:19:32.177 --> 00:19:36.737
+Two derivations on paper treat one element of the matrix and the scalar part
 
-00:18:49.083 --> 00:18:54.403
-So the four numbers zero, zero, zero, one can mean that nothing has turned.
+00:19:36.697 --> 00:19:37.617
+of a small error.
 
-00:18:55.093 --> 00:18:58.193
-Or they can mean half a turn about axis three.
+00:19:38.450 --> 00:19:41.965
+The next lecture derives the kinematic equation of the quaternion.
 
-00:18:58.953 --> 00:19:00.770
-It depends only on who wrote them.
+00:19:42.560 --> 00:19:46.300
+It connects the attitude with the body rates that the gyros measure,
 
-00:19:01.450 --> 00:19:05.813
-You download a library and you want to know which conventions it uses.
-
-00:19:06.510 --> 00:19:08.370
-The documentation says nothing.
-
-00:19:09.200 --> 00:19:09.739
-What do you do?
-
-00:19:12.900 --> 00:19:14.980
-You do what we did with the rotation matrices.
-
-00:19:15.730 --> 00:19:17.420
-You test it with a case that you know.
-
-00:19:18.202 --> 00:19:22.062
-Ask the library for the quaternion of a ninety degree turn,
-
-00:19:22.282 --> 00:19:23.842
-and look where the cosine is.
-
-00:19:24.557 --> 00:19:27.177
-Then let it combine our two turns of the book,
-
-00:19:27.637 --> 00:19:29.777
-and compare the result with the matrices.
-
-00:19:30.457 --> 00:19:33.737
-After these two tests, you know more than the documentation.
-
-00:19:34.267 --> 00:19:38.027
-In the lesson, you will find the one place where the two products differ.
-
-00:19:38.757 --> 00:19:42.315
-I'm not going to tell you, because it is much better if you discover it
-
-00:19:42.395 --> 00:19:43.455
-with your own numbers.
-
-00:19:44.517 --> 00:19:48.097
-With the product of this course, quaternions are combined in the same
-
-00:19:48.117 --> 00:19:49.397
-order as matrices.
-
-00:19:50.227 --> 00:19:55.887
-But before you use a quaternion from somebody else, find out which product they use,
-
-00:19:56.307 --> 00:19:58.107
-and where they put the scalar part.
-
-00:20:00.140 --> 00:20:03.860
-Now we use all of this for the most common job in attitude control.
-
-00:20:04.540 --> 00:20:08.364
-Your spacecraft should point at a target, but it isn't quite there.
-
-00:20:09.050 --> 00:20:13.130
-You know the attitude that it should have, and you know the attitude that it has.
-
-00:20:13.720 --> 00:20:15.620
-What is the turn between the two?
-
-00:20:16.300 --> 00:20:19.060
-Your first idea might be to subtract the two quaternions.
-
-00:20:19.955 --> 00:20:22.675
-After all, that is what we do with positions.
-
-00:20:23.577 --> 00:20:26.177
-But the difference of two quaternions is not a turn.
-
-00:20:26.550 --> 00:20:29.470
-It doesn't even have length one.
-
-00:20:30.260 --> 00:20:31.881
-The right question is another one.
-
-00:20:32.565 --> 00:20:35.517
-Which turn takes me from the attitude that I should have,
-
-00:20:35.917 --> 00:20:37.837
-to the attitude that I do have?
-
-00:20:38.320 --> 00:20:40.980
-For that we need to be able to undo a turn.
-
-00:20:41.660 --> 00:20:44.342
-With matrices, we used the transpose.
-
-00:20:45.168 --> 00:20:47.142
-With quaternions it is even easier.
-
-00:20:47.728 --> 00:20:50.648
-Keep q four, and change the sign of the vector part.
-
-00:20:51.168 --> 00:20:55.715
-That turns the axis around, so it is the same angle in the opposite direction.
-
-00:20:56.478 --> 00:20:58.858
-This is the inverse of a unit quaternion.
-
-00:20:59.420 --> 00:21:00.280
-Now build the error.
-
-00:21:00.830 --> 00:21:05.349
-First undo the attitude you should have, then apply the attitude you do have.
-
-00:21:05.805 --> 00:21:08.089
-As always, the first step stands on the right.
-
-00:21:08.805 --> 00:21:12.905
-So the error quaternion is q, times the inverse of q reference.
-
-00:21:13.625 --> 00:21:17.918
-If the spacecraft is exactly where it should be, the two cancel, and you get zero,
-
-00:21:18.218 --> 00:21:19.778
-zero, zero, one.
-
-00:21:20.394 --> 00:21:21.554
-No turn, no error.
-
-00:21:22.300 --> 00:21:23.860
-Let's put in numbers.
-
-00:21:24.560 --> 00:21:28.993
-The spacecraft should be turned by thirty degrees about the vertical axis.
-
-00:21:29.720 --> 00:21:31.738
-In fact it is turned by fifty degrees.
-
-00:21:32.560 --> 00:21:38.060
-The formula gives zero, zero, zero point one seven, zero point nine eight.
-
-00:21:38.790 --> 00:21:42.934
-That is a turn about axis three, and half of its angle has the cosine
-
-00:21:42.894 --> 00:21:44.314
-zero point nine eight.
-
-00:21:44.810 --> 00:21:47.647
-So half is ten degrees, and the error is twenty degrees.
-
-00:21:48.180 --> 00:21:49.102
-Just as it should be.
-
-00:21:49.800 --> 00:21:52.000
-There is something very useful in these numbers.
-
-00:21:52.537 --> 00:21:57.240
-For small angles, the sine of an angle is almost the angle itself, in radians.
-
-00:21:57.881 --> 00:21:59.741
-So take the vector part and double it.
-
-00:22:00.417 --> 00:22:05.097
-Two times zero point one seven is about zero point three five radians,
-
-00:22:05.517 --> 00:22:06.917
-and that is twenty degrees.
-
-00:22:07.657 --> 00:22:11.203
-The doubled vector part is simply the small turn that is left to do,
-
-00:22:11.703 --> 00:22:13.243
-about each of the three axes.
-
-00:22:13.854 --> 00:22:16.754
-This is why control engineers like it so much.
-
-00:22:17.581 --> 00:22:22.441
-A simple attitude controller takes these three numbers, multiplies them by a gain,
-
-00:22:22.741 --> 00:22:25.081
-and gives them to the wheels with a minus sign.
-
-00:22:25.598 --> 00:22:27.398
-Large error, large torque.
-
-00:22:27.954 --> 00:22:29.772
-It also brakes with the rotation rate.
-
-00:22:30.274 --> 00:22:32.764
-You will build a controller like that in Module seven.
-
-00:22:33.844 --> 00:22:36.544
-The attitude error is the quaternion you have,
-
-00:22:36.944 --> 00:22:39.584
-times the inverse of the quaternion you want.
-
-00:22:40.324 --> 00:22:44.360
-For small errors, two times its vector part is the turn that is left.
-
-00:22:46.386 --> 00:22:50.686
-Now imagine that you have built that controller, and it has worked for weeks.
-
-00:22:51.422 --> 00:22:54.642
-One day, the spacecraft is ten degrees away from its target.
-
-00:22:55.146 --> 00:22:56.968
-And it doesn't turn back by ten degrees.
-
-00:22:57.506 --> 00:23:00.681
-It starts to turn the other way, and goes all the way around,
-
-00:23:00.921 --> 00:23:02.441
-by three hundred and fifty degrees.
-
-00:23:02.996 --> 00:23:03.808
-What has happened?
-
-00:23:04.450 --> 00:23:06.470
-You have all the pieces to find the answer.
-
-00:23:07.040 --> 00:23:08.171
-Think of the two signs.
-
-00:23:08.880 --> 00:23:12.640
-What does the controller see when the error quaternion has the opposite sign?
-
-00:23:15.733 --> 00:23:17.973
-Let's look at our example with the twenty degrees.
-
-00:23:18.703 --> 00:23:23.763
-The error was zero, zero, zero point one seven, zero point nine eight.
-
-00:23:24.653 --> 00:23:30.013
-With the opposite sign, it is zero, zero, minus zero point one seven,
-
-00:23:30.193 --> 00:23:32.193
-minus zero point nine eight.
-
-00:23:32.893 --> 00:23:35.066
-It is the same attitude, and the same error.
-
-00:23:35.623 --> 00:23:39.335
-But the controller looks only at the vector part, and that now has a minus sign.
-
-00:23:39.863 --> 00:23:41.646
-So it pushes in the wrong direction.
-
-00:23:42.166 --> 00:23:44.526
-On our circle, you can see what it does.
-
-00:23:45.306 --> 00:23:48.386
-There are two places where the vector part is zero,
-
-00:23:48.906 --> 00:23:50.806
-one on the right and one on the left.
-
-00:23:51.508 --> 00:23:53.608
-Both of them are the attitude that we want.
-
-00:23:54.046 --> 00:23:55.546
-We start close to the left one.
-
-00:23:56.081 --> 00:23:58.546
-But this controller only comes to rest at the right one.
-
-00:23:59.291 --> 00:24:01.631
-From the left one, it pushes away.
-
-00:24:02.471 --> 00:24:05.251
-So the point goes all the way around to the other side,
-
-00:24:05.451 --> 00:24:09.591
-and the spacecraft arrives after three hundred and forty degrees instead of twenty.
-
-00:24:10.186 --> 00:24:11.566
-This effect has a name.
-
-00:24:12.286 --> 00:24:17.126
-It is called unwinding, as if the spacecraft had to unwind a rope that isn't there.
-
-00:24:17.976 --> 00:24:22.195
-It costs time, and on the way your telescope may sweep across the Sun.
-
-00:24:22.766 --> 00:24:24.886
-The cure is one small step.
-
-00:24:25.616 --> 00:24:29.600
-Before you use the error quaternion, look at its last number.
-
-00:24:30.186 --> 00:24:33.020
-If it is negative, change the sign of all four.
-
-00:24:33.987 --> 00:24:39.287
-That doesn't change the attitude, but now the vector part belongs to the short way.
-
-00:24:39.906 --> 00:24:44.135
-The book does the same thing, by multiplying with the sign of q four.
-
-00:24:44.886 --> 00:24:47.946
-The same care is needed when you only want the size of the error.
-
-00:24:48.476 --> 00:24:50.997
-The last number is the cosine of half of the angle.
-
-00:24:51.566 --> 00:24:53.999
-So take the inverse cosine, and double it.
-
-00:24:54.516 --> 00:24:57.858
-With plus zero point nine eight you get twenty degrees.
-
-00:24:58.426 --> 00:25:02.084
-With minus zero point nine eight you get three hundred and forty.
-
-00:25:02.677 --> 00:25:05.509
-Take the absolute value first, and both give you twenty.
-
-00:25:06.120 --> 00:25:08.360
-And here is one more thing to think about.
-
-00:25:08.900 --> 00:25:13.040
-In lesson one, you saw that the inverse cosine is a bad choice for
-
-00:25:13.040 --> 00:25:14.200
-very small angles.
-
-00:25:14.656 --> 00:25:15.980
-We are using it again here.
-
-00:25:16.804 --> 00:25:20.940
-The lesson text offers a second formula, with the arc tangent.
-
-00:25:21.554 --> 00:25:26.134
-Decide for yourself which one belongs in software that has to point a telescope.
-
-00:25:27.070 --> 00:25:31.330
-Before you use an error quaternion, look at the sign of its last number.
-
-00:25:32.012 --> 00:25:34.830
-If it is negative, change all four signs.
-
-00:25:35.562 --> 00:25:38.642
-Otherwise your spacecraft may take the long way round.
-
-00:25:40.653 --> 00:25:42.053
-Let's go through it once more.
-
-00:25:42.674 --> 00:25:47.474
-We started with a single turn about a single axis, and packed it into four numbers.
-
-00:25:48.013 --> 00:25:52.457
-The axis times the sine of the half angle, and then the cosine of the half angle.
-
-00:25:53.023 --> 00:25:54.987
-The four squares always add up to one.
-
-00:25:55.613 --> 00:25:59.233
-From there, we built the matrix with nothing but products and sums,
-
-00:25:59.693 --> 00:26:01.893
-and there was no angle where it broke down.
-
-00:26:02.613 --> 00:26:05.533
-For the way back, we looked for the largest of the four numbers.
-
-00:26:06.273 --> 00:26:10.293
-And we learned that every attitude has two quaternions, with opposite signs.
-
-00:26:10.886 --> 00:26:15.526
-We combined turns with the quaternion product, in the same order as matrices,
-
-00:26:15.826 --> 00:26:18.806
-and we saw that there are two different products in use.
-
-00:26:19.586 --> 00:26:22.126
-Then we computed the error between two attitudes.
-
-00:26:22.806 --> 00:26:26.884
-Its sign decides whether a spacecraft goes the short way or the long way.
-
-00:26:27.586 --> 00:26:29.566
-Is there a price for all this?
-
-00:26:30.554 --> 00:26:31.374
-A small one.
-
-00:26:32.246 --> 00:26:35.426
-Nobody can look at four numbers and see a spacecraft.
-
-00:26:36.176 --> 00:26:37.956
-You have to keep the length at one.
-
-00:26:38.546 --> 00:26:41.846
-And you have to watch the sign and the conventions.
-
-00:26:42.576 --> 00:26:46.464
-For that, you get a description that never locks and is cheap to compute.
-
-00:26:47.173 --> 00:26:48.333
-Now it's your turn.
-
-00:26:49.073 --> 00:26:53.473
-Open the lesson notebook, and turn the frame by seven hundred and twenty degrees.
-
-00:26:54.071 --> 00:26:57.031
-Watch the numbers when it comes home for the first time.
-
-00:26:57.571 --> 00:26:59.927
-Find the place where the two products differ.
-
-00:27:00.610 --> 00:27:04.970
-Then write the six functions, and let the grader test them at one hundred
-
-00:27:04.930 --> 00:27:05.990
-and eighty degrees.
-
-00:27:06.720 --> 00:27:09.420
-So far, every attitude today was standing still.
-
-00:27:10.050 --> 00:27:14.030
-But a gyro tells you how fast the spacecraft is turning,
-
-00:27:14.570 --> 00:27:16.770
-perhaps a hundred times per second.
-
-00:27:17.540 --> 00:27:22.343
-How do you turn that into a new quaternion, step by step, without collecting errors?
-
-00:27:23.180 --> 00:27:24.152
-That is lesson four.
-
-00:27:25.020 --> 00:27:25.580
-See you there.
+00:19:46.680 --> 00:19:51.640
+and it shows how the equation is integrated in flight software and in simulations.

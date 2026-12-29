@@ -54,7 +54,7 @@ An inertia matrix is defined only together with its reference point, its frame, 
 
 ## shift | 3 · The parallel axis theorem
 [shift.1 | normal | M&C §3.3.1, p. 79, Eq. (3.56)]
-The inertia of a component is usually given about its own centre of mass. In the spacecraft the component is mounted at some distance from the common centre. The angular momentum about another point has two parts. One is the angular momentum about the own centre of mass, and the other is that of the total mass concentrated in this centre.
+The inertia of a component is usually given about its own centre of mass. In the spacecraft the component is mounted at some distance from the common centre. The angular momentum about another point has two parts. One is the angular momentum of the component about its centre of mass, and the other is that of its total mass concentrated in this centre.
 [shift.2 | normal | M&C §3.3.2, p. 81, Eq. (3.67)]
 The same separation holds for the inertia, and it is called the parallel axis theorem. The inertia about a point O is the inertia about the centre of mass, plus a term with the total mass and the vector r between the two points. The axes of both frames are parallel, which gives the theorem its name.
 [shift.3 | normal | M&C §3.3.2, p. 81, Eq. (3.67)]
@@ -64,7 +64,7 @@ In many textbooks the theorem is written for one axis only, as mass times distan
 [shift.5 | normal | -]
 As an example we take the solar panel. Its mass is twenty kilograms, and its own moment of inertia about axis one is one point six. In the deployed position its centre is two point four metres from the centre of the satellite body along axis two, and zero point six metres along axis three.
 [shift.6 | normal | -]
-The squared distance from axis one is six point one two square metres. Multiplied by the mass this gives one hundred and twenty-two, and with the own inertia one hundred and twenty-four kilogram metres squared. The own inertia of the panel contributes about one percent. The mounting position is therefore more important than the details of the panel.
+The squared distance from axis one is six point one two square metres. Multiplied by the mass this gives one hundred and twenty-two, and together with the inertia of the panel itself one hundred and twenty-four kilogram metres squared. The panel's own inertia contributes about one percent. The mounting position is therefore more important than the details of the panel.
 [shift.7 | normal | M&C §3.3.2, p. 81, Eq. (3.67)]
 The diagonal elements of the additional term are never negative. Among all parallel axes, the axis through the centre of mass has the smallest moment of inertia. If a report gives a smaller value about the separation plane than about the centre of mass, one of the two is wrong.
 [shift.8 | normal | M&C §3.3.2, p. 81, Eq. (3.67)]
@@ -74,7 +74,7 @@ The parallel axis theorem adds the inertia of the total mass, concentrated in th
 
 ## comp | 4 · Composite spacecraft
 [comp.1 | normal | M&C §3.3.2, p. 81, Eq. (3.68)]
-The mass properties of a spacecraft are computed from a list of its components. The list contains structure, electronics boxes, reaction wheels, sensors and tanks, each with a mass, a position and an own inertia. The method is the same for two components and for several hundred.
+The mass properties of a spacecraft are computed from a list of its components. The list contains structure, electronics boxes, reaction wheels, sensors and tanks, each with its mass, its position and its own inertia. The method is the same for two components and for several hundred.
 [comp.2 | normal | -]
 Our satellite has two components. The satellite body, which is called the bus, has one hundred kilograms and the moments forty, thirty and thirty-five. The panel has twenty kilograms and the moments one point six, zero point two and one point eight. All axes are parallel, and the origin is the centre of the bus.
 [comp.3 | normal | M&C §3.3.1, p. 78, Eq. (3.54)]

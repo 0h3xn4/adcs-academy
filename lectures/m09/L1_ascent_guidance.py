@@ -418,7 +418,7 @@ class Lecture(ProLecture):
         y = np.array([lowest(25e3, 1685 * np.cos(np.radians(x)), 1685 * np.sin(np.radians(x)))[0] for x in a])
         assert round(y[50]) == 14 and round(y[10]) == 14, y[[10, 50]]
         P = Plot((-6.5, 1.2, -2.7, 2.4), (-1.5, 1.5), (0, 30), "Flight-path angle at cutoff, °", "Lowest altitude of the orbit, km", [-1, 0, 1], [0, 10, 20, 30])
-        led = self.ledger(self.TX, callout("25 km → 14 km", ERR, 28, head="Error of 1°"), callout("Own condition", OKAY, 28, head="Vertical velocity"), gap=0.8)
+        led = self.ledger(self.TX, callout("25 km → 14 km", ERR, 28, head="Error of 1°"), callout("Separate condition", OKAY, 28, head="Vertical velocity"), gap=0.8)
         self.show([P])
         t.at("If the velocity at", P.line(a, y, AMBER, 5), P.dots([-1, 1], [y[10], y[50]], ERR, .1), led[0])
         t.at("For this reason", led[1])
