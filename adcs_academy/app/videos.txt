@@ -330,40 +330,41 @@ h01.L8 1358.933 25743955 b3775ee374c9d31796c78dabe7a2fc040d316cd9 28ebd3bb12ff11
   source 1249.033 labs, Module 9, "Stage 5"
   source 1327.333 labs, Module 9
 
-h01.L9 1303.5 25223819 f8521cab18cfa275a3b90508a202ca1cc3283b7d 9e055a213f4431f06084fcb5ff12254733dfcdbe
-  chapter 0.0 Three hours of waiting
-  chapter 107.5 Moving in
-  chapter 241.933 The drone dreams
-  chapter 435.767 The kitchen scale
-  chapter 582.267 How it knows where it is
-  chapter 764.0 Who's allowed to switch off?
-  chapter 920.967 Let go
-  chapter 1076.467 Did your simulation tell the truth?
-  chapter 1211.8 What stays
-  source 0.0 JPL news, 19 April 2021
-  source 52.4 labs, Module 10, "Stage 4"
-  source 74.4 labs, Module 10, "Prerequisite"
-  source 91.5 labs, Module 10, "Stages"
-  source 107.5 labs, Module 10, "Stage 1"
-  source 190.9 STM32F405 datasheet, DS8626, §2
-  source 241.933 labs, Module 10, "Stage 2"; PX4 Guide, "Hardware in the Loop Simulation (HITL)"
-  source 260.833 labs, Module 10, "Stage 2"
-  source 435.767 labs, Module 10, "Stage 3"
-  source 452.467 labs, Module 10, "Stage 3" and "Safety rules"
-  source 498.567 labs, Module 10, "Stage 3"; m10.L1
-  source 525.767 PX4 Guide, "Multicopter PID Tuning Guide"
-  source 598.867 PX4 Guide, "Optical Flow"
-  source 685.667 Matek 3901-L0X product page
-  source 764.0 labs, Module 10, "Safety rules"
-  source 829.0 labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"
-  source 920.967 labs, Module 10, "Safety rules" and "Stage 4"
-  source 933.667 Shi et al. 2019, §I, p. 1; Matek 3901-L0X product page
-  source 957.767 Grip et al. 2018, §III, pp. 5–6
-  source 1023.267 labs, Module 10, "Stage 5"; m10.L4
-  source 1044.567 labs, Module 10, "Stage 5"
-  source 1061.467 labs, Module 10, "Stage 4" and "Stage 5"
-  source 1076.467 labs, Module 10, "Stage 6"
-  source 1238.7 labs, Module 10
+h01.L9 1264.4 25736733 308e7cf1cd72bd40babfb81f4ba59ddd5f664654 02c89b307d4f6a15d9bb299e2db6c2850c1105e4
+  chapter 0.0 Introduction
+  chapter 116.9 1 · Flight code on the target
+  chapter 240.9 2 · Hardware in the loop
+  chapter 436.1 3 · Thrust measurement
+  chapter 570.1 4 · Position from optical flow
+  chapter 770.0 5 · Modes and fault reactions
+  chapter 936.8 6 · Flight sequence
+  chapter 1077.7 7 · Comparison with the simulation
+  chapter 1199.8 Summary
+  source 0.0 labs, Module 10, "Goal"
+  source 20.0 JPL news, 19 April 2021
+  source 60.8 labs, Module 10, "Prerequisite"
+  source 95.1 labs, Module 10, "Stages"
+  source 116.9 labs, Module 10, "Stage 1"
+  source 170.1 STM32F405 datasheet, DS8626, §2
+  source 240.9 labs, Module 10, "Stage 2"; PX4 Guide, "Hardware in the Loop Simulation (HITL)"
+  source 258.2 labs, Module 10, "Stage 2"
+  source 436.1 labs, Module 10, "Stage 3"
+  source 452.4 labs, Module 10, "Stage 3" and "Safety rules"
+  source 484.6 labs, Module 10, "Stage 3"; m10.L1
+  source 504.5 PX4 Guide, "Multicopter PID Tuning Guide"
+  source 570.1 labs, Module 10, "Stage 4"
+  source 585.2 PX4 Guide, "Optical Flow"
+  source 696.1 Matek 3901-L0X product page; ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 770.0 labs, Module 10, "Safety rules"
+  source 847.1 labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"
+  source 902.0 labs, Module 10, "Safety rules" and "Stage 2"
+  source 936.8 labs, Module 10, "Safety rules" and "Stage 4"
+  source 955.1 Shi et al. 2019, §I, p. 1; Matek 3901-L0X product page
+  source 971.3 Grip et al. 2018, §III, pp. 5–6
+  source 1025.4 labs, Module 10, "Stage 4" and "Stage 5"
+  source 1043.3 m10.L4
+  source 1077.7 labs, Module 10, "Stage 6"
+  source 1225.1 labs, Module 10
 
 m01.L1 1934.1 37970460 4c12ae895c0ba616f0d37ea6b055c58124e3b01a 88f2613d131e2baa50526e653416dbf73acca966
   chapter 0.0 Frames and direction cosine matrices
