@@ -44,7 +44,7 @@ The formulation isn't the only one. Encke's method integrates only the deviation
 [cow.6 | normal | -]
 The price is the number of evaluations. The state changes completely within one revolution, so many steps per revolution are needed, even if the perturbation is small. For one satellite over one day this takes less than a second. For the analysis of a large constellation over years it becomes relevant.
 [cow.7 | key | Vallado §8.4, p. 525, Eq. (8-3)]
-Cowell's formulation integrates position and velocity in an inertial frame. Perturbations are added as separate accelerations.
+The formulation of Cowell integrates position and velocity in an inertial frame. Perturbations are added as separate accelerations.
 
 ## num | 3 · Numerical integration
 [num.1 | normal | Vallado §8.5, pp. 528–529, Eq. (8-6)]
@@ -86,7 +86,7 @@ Gravity can be described by one scalar function instead of three components. The
 [pot.2 | normal | Vallado §8.2, pp. 522–523]
 For a point mass the potential is mu divided by r. The derivative with respect to a coordinate gives minus mu over r cubed times this coordinate. This is the acceleration of the two-body problem. The surfaces of constant potential are spheres, and the acceleration is perpendicular to them.
 [pot.3 | normal | Vallado §8.2, p. 522]
-Two sign conventions exist. In physics the potential is often defined with a negative sign, and the acceleration is the negative gradient. We follow geodesy and Vallado. The potential is positive, and the acceleration is the positive gradient. The acceleration is the same in both cases, but a mixture of formulas gives a wrong sign.
+Two sign conventions exist. In physics the potential is often defined with a negative sign, and the acceleration is the negative gradient. This lecture uses the convention of geodesy, as Vallado does. The potential is positive, and the acceleration is the positive gradient. The acceleration is the same in both cases, but a mixture of formulas gives a wrong sign.
 [pot.4 | normal | Vallado §8.6.1, p. 538]
 The potential has two advantages. The contributions of all mass elements of a body can be added as numbers, without components. And a scalar function shows its symmetries directly. If the potential doesn't depend on a coordinate, there is no acceleration in this direction.
 [pot.5 | normal | -]

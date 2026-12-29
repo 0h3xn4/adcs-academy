@@ -385,7 +385,7 @@ class Lecture(ProLecture):
         tab = Table(["Convention", "Point mass", "Acceleration"], [["Physics", r"$U = -\mu/r$", r"$\mathbf a = -\nabla U$"], ["Geodesy, Vallado, this course", r"$U = +\mu/r$", r"$\mathbf a = +\nabla U$"]], align="lll", size=29, dy=1.15, width=12.8, colors={1: AMBER}).move_to([-6.4, 1.7, 0], aligned_edge=UP + LEFT)
         self.show([tab.head])
         t.at("In physics the", tab.r[0])
-        t.at("We follow geodesy", tab.r[1])
+        t.at("This lecture uses the", tab.r[1])
         t.at("a mixture of formulas", callout("Mixture of both conventions: wrong sign", ERR, 28)(12.8).move_to([0, -2.1, 0]))
 
     def p_pot_4(self, t):
