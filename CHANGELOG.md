@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+The professional video lectures continue with module 3 (owner, 2026-12-28).
+
+### Changed
+
+- **Lectures 3.1 to 3.4 are new**, with a new script, new slides and a new
+  recording: the two-body problem, classical orbital elements, Kepler
+  propagation, and reference frames and time scales. They have the same style
+  as the lectures of modules 1 and 2.
+
+### Fixed
+
+- Lecture 1.2 said that an Earth-pointing satellite rotates about the negative
+  orbit normal. It rotates about the orbit normal.
+- Lecture 1.3 gives 1844 as the year in which Hamilton published his first
+  paper on quaternions, not as the year of the discovery.
+- Lecture 1.1 describes the task of attitude determination in a clearer way.
+- All scripts of modules 3 to 10 were read critically once more before the
+  recording, and wrong or inexact statements were corrected.
+
 ## [0.32.0] - 2026-12-29
 
 The videos are for engineers now (owner, 2026-12-28): each lecture
