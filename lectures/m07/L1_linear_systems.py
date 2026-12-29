@@ -260,7 +260,7 @@ class Lecture(ProLecture):
         t.at("The imaginary part gives", callout("Angular frequency of the oscillation", CYAN, 28, head="Im λ")(12.9).move_to([0, -2.45, 0]))
 
     def p_stab_3(self, t):
-        self.steps(t, (("", eq(r"\operatorname{Re} \lambda_i < 0 \quad \text{for all } i", size=60, color=OKAY, cap="Asymptotically stable")), ("All deviations then decay", callout("All deviations decay to zero", CYAN, 28)), ("If one eigenvalue has", callout("One positive real part is sufficient", ERR, 28, head="Unstable"))), gap=0.65)
+        self.steps(t, (("", eq(r"\operatorname{Re} \lambda_i < 0 \quad \text{for all } i", size=60, color=OKAY, cap="Asymptotically stable")), ("all deviations decay", callout("All deviations decay to zero", CYAN, 28)), ("If one eigenvalue has", callout("One positive real part is sufficient", ERR, 28, head="Unstable"))), gap=0.65)
 
     def p_stab_4(self, t):
         a, b = np.linalg.eigvals(AP), np.linalg.eigvals([[0, 1], [KG / JY, -DAMP / JY]]).real

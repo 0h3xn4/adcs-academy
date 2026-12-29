@@ -511,8 +511,8 @@ class Lecture(ProLecture):
         c = np.arctan2(*(g.P - g.o)[[1, 0]])
         led = self.ledger((2.2, 6.75, -3.0, 2.3), callout("Angle of the position vector", CYAN, head="Geocentric latitude"), callout("Angle of the normal", AMBER, head="Geodetic latitude"), callout("Geodetic", OKAY, head="Maps, navigation receivers"), gap=0.6)
         self.show([g.ax, g.cur, Dot(g.P, 0.1, color=INK)])
-        t.at("The geocentric latitude is", Line(g.o, g.P, color=CYAN, stroke_width=5), Arc(radius=1.0, start_angle=0, angle=c, arc_center=g.o, color=CYAN, stroke_width=5), led[0])
-        t.at("The geodetic latitude is", Line(g.E, g.P, color=AMBER, stroke_width=5), arrow2(g.P, g.P + 1.1 * g.n, AMBER, 5), Arc(radius=0.75, start_angle=0, angle=45 * D, arc_center=g.E, color=AMBER, stroke_width=5), MathTex(r"\varphi", font_size=38, color=AMBER).move_to(g.E + np.array([1.05, 0.4, 0])), led[1])
+        t.at("The geocentric latitude belongs", Line(g.o, g.P, color=CYAN, stroke_width=5), Arc(radius=1.0, start_angle=0, angle=c, arc_center=g.o, color=CYAN, stroke_width=5), led[0])
+        t.at("The geodetic latitude belongs", Line(g.E, g.P, color=AMBER, stroke_width=5), arrow2(g.P, g.P + 1.1 * g.n, AMBER, 5), Arc(radius=0.75, start_angle=0, angle=45 * D, arc_center=g.E, color=AMBER, stroke_width=5), MathTex(r"\varphi", font_size=38, color=AMBER).move_to(g.E + np.array([1.05, 0.4, 0])), led[1])
         t.at("Maps and navigation", led[2])
 
     def p_geo_3(self, t):

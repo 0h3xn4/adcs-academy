@@ -14,7 +14,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | open.1 | Real orbits deviate from the two-body motion because of a nonspherical central body and other forces. | Vallado §8.2, p. 519 |
 | pert.1 | Definition and list of the usual perturbing forces. | Vallado §8.2, p. 519 |
 | pert.2 | J2 and the density of the exponential model (6.967·10⁻¹³ kg/m³ at 500 km, scale height 63.822 km). The accelerations are computed. | Vallado §8.6.1, p. 547; §8.6.2, p. 567, Table 8-4 |
-| pert.4 | Drag is second near the Earth, can dominate in the last revolutions; Sun, Moon and radiation pressure farther out. | Vallado §8.6.2, p. 551 |
+| pert.4 | Drag is second near the Earth, can dominate in the last revolutions; Moon and Sun farther out. Geostationary orbit, computed: Moon 8.7e-6 m/s² at most (mean distance), J2 8.3e-6 m/s². | Vallado §8.6.2, p. 551 |
 | pert.6 | Numerical results are valid only for the given data. | Vallado §8.2, pp. 519–520 |
 | pert.7 | Summary of the section. | Vallado §8.2, p. 519; §8.6.2, p. 551 |
 | cow.1 | Perturbing accelerations are added linearly to the two-body equation. | Vallado §8.4, p. 525, Eq. (8-3) |

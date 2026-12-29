@@ -22,7 +22,7 @@ The chart compares the accelerations at five hundred and fifty kilometres with t
 [pert.3 | normal | -]
 Drag is then about two parts in one hundred million, and the Moon, the Sun and the solar pressure have similar or smaller values. The flattening is more than one hundred times larger than all the others. A propagator for this orbit begins with the point mass and J two.
 [pert.4 | normal | Vallado §8.6.2, p. 551]
-The order depends on the altitude. In a low orbit drag is the second most important effect, and shortly before re-entry it can be larger than the flattening. In high orbits the atmosphere is negligible, and the Sun, the Moon and the solar pressure dominate over the flattening.
+The order depends on the altitude. In a low orbit drag is the second most important effect, and shortly before re-entry it can be larger than the flattening. In high orbits the atmosphere is negligible. In the geostationary orbit the attraction of the Moon is already about as large as the flattening, and still farther out the Moon and the Sun dominate.
 [pert.5 | normal | -]
 The size alone doesn't decide. The effect of a small acceleration depends on its direction and on its variation along the orbit. Drag always acts against the motion, so its effect accumulates. A periodic acceleration can cancel over one revolution. Drag therefore decides the lifetime of the orbit, although it is the smaller force.
 [pert.6 | normal | Vallado §8.2, pp. 519–520]
@@ -40,7 +40,7 @@ The software follows this structure. One function computes the derivative of the
 [cow.4 | normal | Vallado §8.6.1, p. 549]
 The frames need attention. The integration is done in the inertial frame. A detailed gravity model needs the position in the Earth-fixed frame, and its acceleration must be transformed back. For the J two term alone this transformation isn't necessary. Section seven gives the reason.
 [cow.5 | normal | Vallado §8.1, p. 518; §8.3, p. 523]
-The formulation isn't the only one. Encke's method integrates only the deviation from a two-body orbit. Other methods integrate the orbital elements, which change slowly. Both allow longer steps. With modern computers this advantage has become less important, and Cowell's formulation is the usual choice.
+The formulation isn't the only one. Encke's method integrates only the deviation from a two-body orbit. Other methods integrate the orbital elements, which change slowly. Both allow longer steps. With modern computers this benefit has become less important, and Cowell's formulation is the usual choice.
 [cow.6 | normal | -]
 The price is the number of evaluations. The state changes completely within one revolution, so many steps per revolution are needed, even if the perturbation is small. For one satellite over one day this takes less than a second. For the analysis of a large constellation over years it becomes relevant.
 [cow.7 | key | Vallado §8.4, p. 525, Eq. (8-3)]

@@ -73,9 +73,9 @@ class Lecture(ProLecture):
         c = MathTex(r"A_{BN}^{\vphantom{T}} A_{BN}^{T} = I,\qquad \det A_{BN} = +1", font_size=40, color=DIM).move_to([0, -1.6, 0])
         w = label("Attitude determination: estimate this matrix from measurements", INK, 27).move_to([0, -2.6, 0])
         self.show([a, b])
-        t.at("rotation matrices", m, l1, l2, e)
-        t.at("one estimation problem", w)
-        t.at("proper orthogonal matrix", c)
+        t.at("The attitude of the spacecraft", m, l1, l2, e)
+        t.at("the task of attitude determination", w)
+        t.at("Its definition and its", c)
 
     def p_open_4(self, t):
         L, R = self.split(0.44)

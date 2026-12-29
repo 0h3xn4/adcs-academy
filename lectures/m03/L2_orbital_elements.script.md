@@ -38,7 +38,7 @@ Below ninety degrees the satellite moves in the direction of the rotation of the
 [plane.4 | normal | -]
 The inclination limits the ground coverage. The satellite never reaches a latitude higher than the inclination, or higher than one hundred and eighty degrees minus the inclination for a retrograde orbit. A satellite with an inclination of fifty-one point six degrees never passes directly over Stockholm or Oslo.
 [plane.5 | normal | Vallado §6.4, p. 338, Eqs. (6-11) and (6-12)]
-The launch site imposes a second limit. A direct launch reaches only inclinations that are at least as large as the latitude of the site. A smaller inclination requires a change of the orbital plane. In low orbit a rotation of the plane by one degree costs one hundred and thirty-two metres per second.
+The launch site imposes a second limit. A launch without a later plane change reaches only inclinations that are at least as large as the latitude of the site. A smaller inclination requires a change of the orbital plane. In low orbit a rotation of the plane by one degree costs one hundred and thirty-two metres per second.
 [plane.6 | normal | Vallado §2.4.1, p. 99]
 The inclination alone doesn't fix the plane, because the plane can still be rotated about the z axis. The orbital plane intersects the equator in a line. The satellite crosses this line from south to north at the ascending node, and from north to south at the descending node.
 [plane.7 | normal | Vallado §2.4.1, p. 99, Eqs. (2-83) and (2-84)]
@@ -54,7 +54,7 @@ Inside the plane, the ellipse needs one more angle. The argument of periapsis, t
 [arg.2 | normal | -]
 As an example we use a communication orbit for high latitudes. The semi-major axis is twenty-six thousand five hundred and sixty kilometres, the eccentricity is zero point seven two, and the inclination is sixty-three point four degrees. The argument of periapsis is two hundred and seventy degrees, so the periapsis is at the southernmost point.
 [arg.3 | normal | Vallado §9.10, pp. 725–726, Fig. 9-28 and Table 9-4]
-The highest point is therefore in the north, at an altitude of more than thirty-nine thousand kilometres. The satellite moves slowly there, and it is visible from northern countries for many hours. The Russian Molniya satellites use orbits of this type.
+The highest point is therefore in the north, at an altitude of more than thirty-nine thousand kilometres. The satellite moves slowly there, and it is visible from northern countries for many hours. Russian communication satellites used such orbits.
 [arg.4 | normal | Vallado §2.4.1, p. 100, Eq. (2-86)]
 The last element is the true anomaly nu, the angle from the periapsis to the satellite. It was defined in the previous lecture with the eccentricity vector and the position. It is the only element that depends on time in the two-body problem.
 [arg.5 | normal | Vallado §2.4.1, p. 102, Eqs. (2-89) and (2-90)]

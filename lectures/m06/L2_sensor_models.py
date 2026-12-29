@@ -453,8 +453,8 @@ class Lecture(ProLecture):
         e = lambda x: np.degrees(.01 / np.sin(np.radians(x)))                                       # noqa: E731
         assert round(e(10), 1) == 3.3 and round(e(60), 1) == .7
         x = np.linspace(6, 90, 200)
-        p = Plot(self.FIG, (0, 90), (0, 6), "Angle of incidence, °", "Angle error for 1 % current error, °", [0, 30, 60, 90], [0, 2, 4, 6])
-        led = self.ledger(self.TXT, callout("3.3° at 10°, 0.7° at 60°", AMBER, 27, head="Current error of 1 %"), callout("Up to 20°", ERR, 28, head="Light from the Earth"), callout("1° to better than 1′", OKAY, 28, head="Fine Sun sensors"), gap=0.6)
+        p = Plot(self.FIG, (0, 90), (0, 6), "Angle of incidence, °", "Angle error for a current error of 1 % of I max, °", [0, 30, 60, 90], [0, 2, 4, 6])
+        led = self.ledger(self.TXT, callout("3.3° at 10°, 0.7° at 60°", AMBER, 27, head="Error of 1 % of I max"), callout("Up to 20°", ERR, 28, head="Light from the Earth"), callout("1° to better than 1′", OKAY, 28, head="Fine Sun sensors"), gap=0.6)
         self.show([p])
         t.at("An error of one percent", p.line(x, e(x), CYAN, 5), p.dots([10, 60], [e(10), e(60)], AMBER, .12), led[0])
         t.at("Light reflected from", led[1])

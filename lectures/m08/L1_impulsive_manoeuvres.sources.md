@@ -55,7 +55,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 - The same burn with 400 N and a constant direction: 2.38 h, perigee 1451 km too low; in three burns 42 km.
 - Ratio 20 from 500 km: 4.071 km/s and 1.12 days; over 60 times the initial radius 3.964 km/s and 13.8 days.
 - Plane change at 560 km: 132.3 m/s per degree, 13.2 m/s per 0.1°.
-- Budget: launcher errors 5 km and 0.1° (16), raising 33, maintenance 45 and collision avoidance 5 (assumed), perigee to 250 km 87: 186 m/s, with 10 % 205 m/s: 17.9 kg or 2.5 kg and 28 days.
+- Budget: launcher errors 5 km and 0.1° (16), raising 33, maintenance 45 and collision avoidance 5 (assumed), perigee to 250 km 87: 186 m/s, with 10 % 205 m/s: 17.9 kg or 2.5 kg and 29 days.
 - NOT in the lecture: the first burn of the Hohmann transfer as a formula, the propellant mass as a formula, the cross product for the direction of the circular velocity, 400 km to the geostationary orbit with 28.5°.
 
 The lecture file asserts these numbers when it is loaded or drawn. An independent script checks them again, see

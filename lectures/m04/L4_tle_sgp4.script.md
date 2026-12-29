@@ -29,8 +29,8 @@ Column sixty-nine is a checksum. It is the sum of all digits in the first sixty-
 A lost blank is more dangerous. In our example one blank less in front of the right ascension makes eleven degrees out of two hundred and eleven. The sum of the digits is still correct, because blanks don't count. The length of the line reveals the error. So a reader checks the length first, and only then the checksum.
 [tle.7 | normal | -]
 A robust reader therefore makes five checks. Both lines have sixty-nine characters. They begin with one and two. Both contain the same catalogue number. Both checksums are correct. And all values are in their physical range. A set that fails one of the checks is rejected with a message. It must never be repaired automatically.
-[tle.8 | normal | sgp4 2.27 documentation, Using OMM elements instead of TLE]
-The catalogue number has only five digits, and the numbers will soon be used up. One extension replaces the first digit by a letter. The long-term replacement is the Orbit Mean Elements Message, which has named fields and is available as text, J SON or X M L. It contains the same mean elements, so the rest of this lecture is valid for both formats.
+[tle.8 | normal | CelesTrak GP data; sgp4 2.27 documentation, Using OMM elements instead of TLE]
+The catalogue number has only five digits, and since July twenty twenty-six new objects receive numbers above one hundred thousand. One extension of the format replaces the first digit by a letter. The long-term replacement is the Orbit Mean Elements Message, which has named fields and is available as text, J SON or X M L. It contains the same mean elements, so the rest of this lecture is valid for both formats.
 [tle.9 | key | sgp4/io.py, twoline2rv and compute_checksum]
 A two-line element set has fixed columns and a weak checksum. Read it by columns, check length, line numbers, catalogue numbers, checksums and ranges, and reject a set that isn't correct.
 
@@ -82,7 +82,7 @@ For orbits with a period of two hundred and twenty-five minutes and longer, a se
 [sgp.5 | normal | sgp4 2.27 documentation, Gravity]
 The constants of the Earth model are part of the definition. The library uses the older constants from nineteen seventy-two, because the published sets are most likely produced with them. More modern constants make the result worse. In our example the difference is fifteen metres at the epoch and half a kilometre after two weeks. It is small, but systematic and avoidable.
 [sgp.6 | normal | sgp4 2.27 documentation, Usage]
-The interface has three properties that you have to handle. The time is a Julian date, divided into two numbers, because a single number resolves only twenty microseconds. The output is in kilometres and kilometres per second, while this course uses metres. And the function returns an error code. If it isn't zero, the position must not be used.
+The interface has three properties that you have to handle. The time is a Julian date, divided into two numbers, because a single number has steps of forty microseconds. The output is in kilometres and kilometres per second, while this course uses metres. And the function returns an error code. If it isn't zero, the position must not be used.
 [sgp.7 | normal | Vallado §9.7.4, p. 697; sgp4 2.27 documentation, introduction]
 The verification of your own integration is easy, because reference results exist. The documentation gives the position of our example for twenty forty-two U T C on the same day. Different implementations of the code agree within a tenth of a millimetre. A deviation of metres is therefore not a numerical effect. It indicates other constants, another time or another version of the model.
 [sgp.8 | key | Vallado §9.7.4, pp. 696–698]
@@ -126,7 +126,7 @@ S G P four delivers coordinates in its own frame, true equator and mean equinox.
 
 ## trk | 7 · Geodetic coordinates and ground track
 [trk.1 | normal | Vallado §3.2.2, pp. 134–136, Fig. 3-3]
-For a map we need the latitude, the longitude and the height. The reference surface is an ellipsoid. The geocentric latitude is measured at the centre of the Earth. The geodetic latitude is the angle between the equatorial plane and the normal of the ellipsoid. Maps and the coordinates of ground stations use the geodetic latitude.
+For a map we need the latitude, the longitude and the height. The reference surface is an ellipsoid. The geocentric latitude is measured at the centre of the Earth. The geodetic latitude uses the local normal of the ellipsoid and gives its inclination to the equatorial plane. Maps and the coordinates of ground stations use the geodetic latitude.
 [trk.2 | normal | Vallado §3.4.4, p. 170]
 The two values are equal at the equator and at the poles. The largest difference is zero point one nine degrees, at a latitude of forty-five degrees. On the ground this corresponds to twenty-one kilometres. The height is affected as well. At the epoch of the example the height above the ellipsoid is four hundred and twenty-two kilometres. The radius minus the equatorial radius is only four hundred and nine.
 [trk.3 | normal | Vallado §3.2.2, p. 138, Eq. (3-7); §3.4.4, pp. 170–173]

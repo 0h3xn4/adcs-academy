@@ -132,7 +132,7 @@ The simple rotation neglects precession, nutation and polar motion. Between J tw
 [geo.1 | normal | Vallado §3.2.2, p. 134; M&C §2.6.3, p. 34]
 A map needs latitude, longitude and height. These coordinates refer to a surface. The reference surface is an ellipsoid of revolution. The standard W G S eighty-four has an equatorial radius of six thousand three hundred and seventy-eight point one three seven kilometres, and the polar radius is twenty-one point four kilometres smaller.
 [geo.2 | normal | Vallado §3.2.2, p. 134; M&C §2.6.3, p. 34, Fig. 2.4]
-There are two definitions of latitude. The geocentric latitude is the angle between the equatorial plane and the position vector. The geodetic latitude is the angle between the equatorial plane and the normal of the ellipsoid. Maps and navigation receivers use the geodetic latitude.
+There are two definitions of latitude. The geocentric latitude belongs to the position vector and gives its elevation above the equatorial plane. The geodetic latitude belongs to the normal of the ellipsoid, which is the local vertical, and gives the inclination of this normal to the same plane. Maps and navigation receivers use the geodetic latitude.
 [geo.3 | normal | M&C §2.6.3, p. 35, Eq. (2.76)]
 The two agree at the equator and at the poles. The difference is largest near forty-five degrees, where it is zero point one nine degrees. On the ground this is twenty-one kilometres. A geocentric latitude in a target list therefore leads to an image of the wrong area.
 [geo.4 | normal | M&C §2.6.3, p. 35, Eqs. (2.73) and (2.74)]

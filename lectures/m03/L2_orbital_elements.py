@@ -258,6 +258,7 @@ class Lecture(ProLecture):
             E = E - (E - 0.72 * np.sin(E) - M) / (1 - 0.72 * np.cos(E))
         nu = 2 * np.arctan2(np.sqrt(1.72) * np.sin(E / 2), np.sqrt(0.28) * np.cos(E / 2))
         t.at("The satellite moves slowly", *[Dot(o.v.p(o.pt(x)), 0.055, color=INK) for x in nu], label("Dots: equal time steps", DIM, 22).move_to([-5.0, -2.95, 0]))
+        t.at("Russian communication satellites", label("Molniya orbit", AMBER, 24, weight="BOLD").move_to([-5.0, -2.5, 0]))
 
     def p_arg_4(self, t):
         self.o = o = self._all()

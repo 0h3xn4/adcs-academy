@@ -117,7 +117,7 @@ class Lecture(ProLecture):
         self.steps(t, (("", callout("Delta-v, Δv, in metres per second", CYAN, 28, head="Velocity change")), ("because it depends only", callout("Depends on the orbits, not on mass or thruster", OKAY, 28, head="Use in planning")), ("The propulsion system enters", callout("Converts the sum into propellant mass", AMBER, 28, head="Propulsion system"))), gap=0.7)
 
     def p_open_3(self, t):
-        self.steps(t, (("", label("The budget determines", CYAN, 28, weight="BOLD")), ("It decides between chemical", bullet("Chemical or electric propulsion", size=28)), ("it defines the size", bullet("Size of the tank, lifetime", size=28)), ("An error in this", callout("Propellant can't be refilled on almost any satellite", ERR, 28, head="Error"))), gap=0.65)
+        self.steps(t, (("", label("The budget determines", CYAN, 28, weight="BOLD")), ("It decides between chemical", bullet("Chemical or electric propulsion", size=28)), ("it defines the size", bullet("Size of the tank, lifetime", size=28)), ("An error in this", callout("Hardly any satellite can be refuelled in orbit", ERR, 28, head="Error"))), gap=0.65)
 
     def p_open_4(self, t):
         self.steps(t, (("", callout("Orbital elements, orbit energy, Kepler's third law", CYAN, 28, head="Assumed (module 3)")), ("One result is your", label("Your own work", AMBER, 28, weight="BOLD")), ("You derive the velocity", bullet("First burn of a Hohmann transfer as a formula", size=28))), gap=0.6)
@@ -146,7 +146,7 @@ class Lecture(ProLecture):
         t.at("The complete burn is", led[2])
 
     def p_imp_2(self, t):
-        self.steps(t, (("", callout("Needs time, often several minutes", CYAN, 28, head="Real burn")), ("The model is a", callout("Burn is a small fraction of the orbital period", OKAY, 28, head="Condition of the model")), ("The final planning of", callout("Numerical integration with the real thrust", AMBER, 28, head="Final planning"))), gap=0.7)
+        self.steps(t, (("", callout("Needs time, often several minutes", CYAN, 28, head="Real burn")), ("The error of the model", callout("Only a short arc of the orbit during the burn", OKAY, 28, head="Condition of the model")), ("The final planning of", callout("Numerical integration with the real thrust", AMBER, 28, head="Final planning"))), gap=0.7)
 
     def p_imp_3(self, t):
         T = 200 * 16.5 / 10
@@ -525,8 +525,8 @@ class Lecture(ProLecture):
 
     def p_budget_4(self, t):
         a, b = (fuel(186 * 1.1, x, 180) for x in (220, 1500))
-        assert round(186 * 1.1) == 205 and round(a, 1) == 17.9 and round(b, 1) == 2.5 and round(181 * 186 * 1.1 / .015 / 86400) in (28, 29)
-        tab = self._table(["205 m/s, dry mass 180 kg", "Propellant", "Operation"], [["Chemical, 220 s, 10 N", "17.9 kg", "1 hour"], ["Electric, 1500 s, 15 mN", "2.5 kg", "28 days"]], align="lrr", size=29, dy=1.0, width=12.6, colors={0: CYAN, 1: OKAY}, at=(-6.3, 1.3))
+        assert round(186 * 1.1) == 205 and round(a, 1) == 17.9 and round(b, 1) == 2.5 and round(b * 1500 * G0 / .015 / 86400) == 29
+        tab = self._table(["205 m/s, dry mass 180 kg", "Propellant", "Operation"], [["Chemical, 220 s, 10 N", "17.9 kg", "1 hour"], ["Electric, 1500 s, 15 mN", "2.5 kg", "29 days"]], align="lrr", size=29, dy=1.0, width=12.6, colors={0: CYAN, 1: OKAY}, at=(-6.3, 1.3))
         assert round(189 * 204.6 / 10 / 3600, 1) == 1.1
         self.show([callout("186 m/s + 10 % = 205 m/s", AMBER, 28)(12.6).move_to([0, 2.0, 0])])
         t.at("For a dry mass", tab.head)

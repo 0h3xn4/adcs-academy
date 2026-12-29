@@ -22,6 +22,7 @@ authors and publishers.
 - **BetaFPV**: BetaFPV: product page of the drone Meteor75 Pro, https://betafpv.com/collections/all/products/meteor75-pro-brushless-whoop-quadcopter-2022
 - **Blaha & Gilmore 1973**: R. J. Blaha, J. P. Gilmore: "Strapdown System Performance Optimization Test Evaluations (SPOT), Volume 1", NASA CR-135484, 1973, https://ntrs.nasa.gov/citations/19730022877
 - **Caparroz et al. 2026**: M. Caparroz, K. Soltesz, T. Hägglund, J. L. Guzmán: "Anti-Windup in PID Control: Review, Analysis, and New Tuning Directions", 2026, https://arxiv.org/abs/2606.01959
+- **CelesTrak GP data**: T. S. Kelso: "A New Way to Obtain GP Data (aka TLEs)", CelesTrak, 2026, https://celestrak.org
 - **Chapman 1958**: D. R. Chapman: "An Approximate Analytical Method for Studying Entry into Planetary Atmospheres", NACA TN 4276, 1958, https://ntrs.nasa.gov/citations/19930085059
 - **Chen et al.**, **Chen et al. 2026**: S. Chen, C. Liu, W. Yao, J. Wang, S. Guo, Z. Liu, J. Liu: "A Novel αβ-Approximation Method Based on Numerical Integration for Discretizing Continuous Systems", 2026, https://arxiv.org/abs/2601.09549
 - **Chen et al. 2018**, **Chen et al., arXiv 1807.08855**: Z. Chen, C. Heckman, S. Julier, N. Ahmed: "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", 2018, https://arxiv.org/abs/1807.08855

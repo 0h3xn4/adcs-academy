@@ -289,9 +289,9 @@ class Lecture(ProLecture):
     def p_ene_8(self, t):
         a2 = -MU / (2 * ((VP + 1) ** 2 / 2 - MU / RP))
         da = (a2 - A) / 1e3
-        assert round(da) == 30 and round(2 * da) == 61 and round(10 / (2 * da) / VP * 1e5) == 2
+        assert round(da) == 30 and round(2 * da) == 61 and round(10 / (2 * da), 2) == 0.16
         tab = Table(["Injection speed + 1 m/s", "Change"], [["Semi-major axis", "+ 30 km"], ["Highest point", "+ 61 km"]], align="lr", size=30, dy=1.0, width=10.6, colors={1: ERR}).move_to([-5.3, 2.0, 0], aligned_edge=UP + LEFT)
-        g = callout("Speed error below 2 · 10⁻⁵ for 10 km at the highest point", AMBER, 28, head="Requirement for the launcher")(10.6).move_to([0, -2.0, 0])
+        g = callout("Speed error below 0.16 m/s for 10 km at the highest point", AMBER, 28, head="Requirement for the launcher")(10.6).move_to([0, -2.0, 0])
         self.show([tab.head])
         t.at("the semi-major axis increases", tab.r[0])
         t.at("the highest point by", tab.r[1])
@@ -387,11 +387,11 @@ class Lecture(ProLecture):
         vc, ve = np.sqrt(MU / r) / 1e3, np.sqrt(2 * MU / r) / 1e3
         assert round(np.sqrt(2 * MU / RP) - VP) == 774
         p = Plot(self.FIG, (0, 2000), (6, 12), "Altitude, km", "Speed, km/s", [0, 500, 1000, 1500, 2000], [6, 7, 8, 9, 10, 11, 12])
-        led = self.ledger(self.TXT, callout("10.15 km/s", AMBER, 30, head="Injection at 300 km"), callout("774 m/s missing", ERR, 30, head="Escape"), callout("between the curves", OKAY, 28, head="Closed orbits"), gap=0.6)
+        led = self.ledger(self.TXT, callout("10.15 km/s", AMBER, 30, head="Injection at 300 km"), callout("774 m/s missing", ERR, 30, head="Escape"), callout("Speed between the curves", OKAY, 28, head="Lowest point, closed orbit"), gap=0.6)
         self.show([p, p.line(h, vc, CYAN, 5), p.tag("circular speed", 1250, 7.2, CYAN, DOWN, 0.2, 22), p.line(h, ve, ERR, 5), p.tag("escape speed", 1250, 10.2, ERR, UP, 0.2, 22)])
         t.at("The injection into", p.dots([300], [VP / 1e3], AMBER, 0.13), led[0])
         t.at("Only seven hundred", led[1])
-        t.at("All closed orbits", p.line([300, 300], [np.sqrt(MU / RP) / 1e3, np.sqrt(2 * MU / RP) / 1e3], AMBER, 5), led[2])
+        t.at("For a closed orbit", p.line([300, 300], [np.sqrt(MU / RP) / 1e3, np.sqrt(2 * MU / RP) / 1e3], AMBER, 5), led[2])
 
     def p_typ_6(self, t):
         tab = Table(["Satellite", "Eccentricity"], [["International Space Station", "0.001"], ["Landsat 7", "0.0002"]], align="lr", size=30, dy=1.0, width=10.6).move_to([-5.3, 1.9, 0], aligned_edge=UP + LEFT)
@@ -439,11 +439,11 @@ class Lecture(ProLecture):
         assert round(d) == 94 and round(15 * d / 1e3, 1) == 1.4
         x = np.arange(0, 16)
         p = Plot(self.FIG, (0, 15), (0, 1600), "Revolutions", "Position error, m", [0, 5, 10, 15], [0, 400, 800, 1200, 1600])
-        led = self.ledger(self.TXT, callout("94 m per revolution", AMBER, 29, head="Along the orbit"), callout("1.4 km", ERR, 32, head="After 15 revolutions"), callout("some metres", OKAY, 29, head="Altitude, across the orbit"), gap=0.6)
+        led = self.ledger(self.TXT, callout("94 m per revolution", AMBER, 29, head="Along the orbit"), callout("1.4 km", ERR, 32, head="After 15 revolutions"), callout("about 10 m", OKAY, 29, head="Altitude"), gap=0.6)
         self.show([p])
         t.at("the satellite moves", p.dots([1], [d], AMBER, 0.1), led[0])
         t.at("After fifteen revolutions", Create(p.line(x, d * x, ERR, 5)), led[1])
-        t.at("the errors in altitude", p.line([0, 15], [12, 12], OKAY, 5), led[2])
+        t.at("while the altitude is", p.line([0, 15], [10, 10], OKAY, 5), led[2])
 
     def p_per_7(self, t):
         self.steps(t, (("", callout("Prediction of the time", CYAN, 28, head="Ground contact")), ("the quality of", callout("Depends on the error of the semi-major axis", AMBER, 28, head="Interval between orbit determinations")), ("For a constellation", callout("Small change of altitude, shift along the orbit", OKAY, 28, head="Positions in a constellation"))), gap=0.6)

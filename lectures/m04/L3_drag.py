@@ -105,7 +105,7 @@ class Lecture(ProLecture):
 
     # -- introduction ---------------------------------------------------------------------------------------------------------
     def p_open_1(self, t):
-        assert 2.3e5 < 3 * 1.08262668e-3 * (RE / A) ** 2 * MU / A ** 2 / acc(550) < 2.7e5
+        assert 1e5 < 1.5 * 1.08262668e-3 * (RE / A) ** 2 * MU / A ** 2 / acc(550) < 1.4e5  # above the equator; twice as much above the poles
         head = VGroup(label("Module 4   Perturbations and special orbits   |   Lecture 3", CYAN, 24), para("Atmospheric drag and orbit lifetime", 6.4, 42, weight="BOLD")).arrange(DOWN, buff=0.32, aligned_edge=LEFT).move_to([CX0, 1.5, 0], aligned_edge=LEFT)
         q = eq(r"\mathbf a_D = -\frac12\,\frac{\rho}{B}\,v_{\text{rel}}\,\mathbf v_{\text{rel}}", size=56, color=AMBER)(6).move_to([CX0, -1.4, 0], aligned_edge=LEFT)
         o = np.array([4.0, -0.4, 0])

@@ -100,7 +100,7 @@ Newton's method solves Kepler's equation in a few steps if the start value is su
 [hyp.1 | normal | Vallado §2.2.3, pp. 53–54]
 Departure trajectories to the Moon or to the planets have positive energy. The semi-major axis is negative, and no auxiliary circle exists. Its role is taken by an equilateral hyperbola. The corresponding variable is the hyperbolic anomaly H. It is a measure of an area and not an angle.
 [hyp.2 | normal | Vallado §2.2.3, p. 55, Eq. (2-33); p. 57, Eqs. (2-38) and (2-39)]
-The equations have the same structure as before. Sine and cosine are replaced by the hyperbolic functions, and the signs change. The mean anomaly is e times the hyperbolic sine of H, minus H. The distance is a times one minus e times the hyperbolic cosine of H.
+The equations have the same structure as before. Sine and cosine are replaced by the hyperbolic functions, and some plus and minus signs are exchanged. The mean anomaly is e times the hyperbolic sine of H, minus H. The distance is a times one minus e times the hyperbolic cosine of H.
 [hyp.3 | normal | Vallado §2.2.3, p. 57, Eq. (2-39)]
 The mean anomaly is again proportional to the time since the periapsis, and the mean motion uses the magnitude of a. There is no period, so the mean anomaly isn't reduced to an interval. It can have any real value, and negative values belong to the approach.
 [hyp.4 | normal | -]

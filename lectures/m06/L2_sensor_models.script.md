@@ -126,7 +126,7 @@ Vector sensors compare a measured direction with a reference direction, and each
 [opt.1 | normal | M&C §4.3, pp. 133–134, Eqs. (4.18)–(4.22)]
 A coarse Sun sensor consists of photocells. The current of a cell is proportional to the cosine of the angle between its normal and the direction to the Sun. If the cell faces away, the current is zero. Six cells on opposite sides of three axes give all three components of the direction.
 [opt.2 | normal | M&C §4.3, pp. 133–134]
-A cosine is flat near zero. An error of one percent in the current causes an angle error of three point three degrees at an angle of incidence of ten degrees, but only seven tenths of a degree at sixty degrees. Light reflected from the Earth can falsify the direction by up to twenty degrees. Fine Sun sensors reach one degree to better than one arcminute.
+A cosine is flat near zero. An error of one percent of the maximum current causes an angle error of three point three degrees at an angle of incidence of ten degrees, but only seven tenths of a degree at sixty degrees. Light reflected from the Earth can falsify the direction by up to twenty degrees. Fine Sun sensors reach one degree to better than one arcminute.
 [opt.3 | normal | M&C §4.2.1–§4.2.2, pp. 125–127]
 A star tracker is a digital camera with a star catalogue. The image of a star is slightly defocused and covers several pixels, so its centre can be determined to about a tenth of a pixel. The software identifies the stars and calculates the complete attitude, usually as a quaternion.
 [opt.4 | normal | M&C §4.2.3, p. 128, Eqs. (4.6), (4.8)]

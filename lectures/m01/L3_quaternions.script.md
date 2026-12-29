@@ -84,7 +84,7 @@ The product is bilinear. It combines each element of one quaternion with each el
 [prod.3 | normal | M&C §2.9.3, p. 47, Eq. (2.133)]
 The star tracker is the standard example. It delivers the attitude of its own sensor frame S with respect to the inertial frame N. The alignment of the sensor is known as the rotation from S to the body frame B. The body attitude is the product of the alignment quaternion on the left and the measured quaternion on the right, and the letters of adjacent frames match, as they do for matrices.
 [prod.4 | normal | M&C §2.7, pp. 37–38]
-A second definition goes back to Hamilton, who introduced quaternions in the year eighteen forty-four. The two definitions differ in a single place in the formula. As a consequence the order of the factors is reversed, so the Hamilton product of q and p equals the other product of p and q.
+A second definition goes back to Hamilton, whose first paper on quaternions was published in eighteen forty-four. The two definitions differ in a single place in the formula. As a consequence the order of the factors is reversed, so the Hamilton product of q and p equals the other product of p and q.
 [prod.5 | normal | Solà 2017, §3.1, pp. 34–36]
 Both conventions are in active use. According to the overview by Solà, the Hamilton convention is found in robotics libraries such as Eigen, ROS and Ceres, while the other one, often called the JPL convention, is mainly used in aerospace. A satellite project that takes its flight software from one community and its analysis tools from the other one meets both.
 [prod.6 | normal | -]

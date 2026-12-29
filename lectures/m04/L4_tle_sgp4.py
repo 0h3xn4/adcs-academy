@@ -288,7 +288,7 @@ class Lecture(ProLecture):
         self.steps(t, (("", label("Checks of a reader", CYAN, 28, weight="BOLD")), ("Both lines have", bullet("Length: 69 characters", size=28)), ("They begin with", bullet("Line numbers: 1 and 2", size=28)), ("Both contain the same", bullet("The same catalogue number in both lines", size=28)), ("Both checksums are", bullet("Both checksums", size=28)), ("all values are in", bullet("Physical range of all values", size=28)), ("A set that fails", callout("Reject the set with a message, never repair it automatically", ERR, 27))), self.WIDE, 0.34)
 
     def p_tle_8(self, t):
-        self.steps(t, (("", callout("Five digits: the numbers will soon be used up", ERR, 28, head="Catalogue number")), ("One extension replaces", callout("First digit replaced by a letter, E8493 = 148493", AMBER, 28, head="Alpha-5")), ("The long-term replacement", callout("Orbit Mean Elements Message: named fields; CSV, JSON or XML", CYAN, 28, head="OMM")), ("It contains the same", note("The same mean elements in all formats", OKAY, 27))), gap=0.45)
+        self.steps(t, (("", callout("Five digits in the format, 100,000 and more since July 2026", ERR, 28, head="Catalogue number")), ("One extension of the", callout("First digit replaced by a letter, E8493 = 148493", AMBER, 28, head="Alpha-5")), ("The long-term replacement", callout("Orbit Mean Elements Message: named fields; CSV, JSON or XML", CYAN, 28, head="OMM")), ("It contains the same", note("The same mean elements in all formats", OKAY, 27))), gap=0.45)
 
     def p_tle_9(self, t):
         self.steps(t, (("", callout("Fixed columns, weak checksum", CYAN, 28, head="Two-line element set")), ("Read it by columns", callout("Length, line and catalogue numbers, checksums, ranges", AMBER, 28, head="Checks")), ("reject a set", callout("Reject, don't repair", ERR, 28, head="Defective set"))), self.KEY, 0.5)
@@ -605,7 +605,7 @@ class Lecture(ProLecture):
         gc = np.arctan2(P[1] - o[1], P[0] - o[0])
         self.show([VMobject(color=C3, stroke_width=5).set_points_as_corners([o + np.array([a * np.cos(s), b * np.sin(s), 0]) for s in x]), Line(o, o + 6.2 * RIGHT, color=GREYN, stroke_width=3), Line(o, o + 4.3 * UP, color=GREYN, stroke_width=3), label("flattening exaggerated", DIM, 20).move_to(o + np.array([5.2, -.35, 0]))])
         t.at("The geocentric latitude is", Line(o, P, color=CYAN, stroke_width=5), Arc(1.3, 0, gc, arc_center=o, color=CYAN, stroke_width=4), led[0])
-        t.at("The geodetic latitude is", Line(c, P + .9 * unit(P - c), color=AMBER, stroke_width=5), Arc(.8, 0, q, arc_center=c, color=AMBER, stroke_width=4), led[1])
+        t.at("The geodetic latitude uses", Line(c, P + .9 * unit(P - c), color=AMBER, stroke_width=5), Arc(.8, 0, q, arc_center=c, color=AMBER, stroke_width=4), led[1])
         t.at("Maps and the coordinates", led[2])
 
     def p_trk_2(self, t):
