@@ -1,301 +1,173 @@
 # m10.L2 Closed-loop software-in-the-loop
 
-## open | Fifty four seconds
-
-[open.1 | normal | NASA, H. Grip, 27 May 2021]
-It's May two thousand twenty one. The small helicopter Ingenuity is on its sixth flight on Mars. It's ten metres above the ground, and it takes pictures. For fifty four seconds, everything is fine. Then it begins to swing, back and forth, like a drunken bird.
-
-[open.2 | normal | NASA, H. Grip, 27 May 2021]
-It leans by more than twenty degrees. The motors work hard, first in one direction, then in the other. Nobody can help. The Earth is far away, and the signal needs minutes. The helicopter has to survive this alone.
-
-[open.3 | question | -]
-What do you think was broken? A motor? A blade? The wind?
-
-[open.4 | normal | NASA, H. Grip, 27 May 2021]
-Nothing was broken. One single picture from the camera got lost. One picture, out of many. But all the pictures after that carried the wrong time. So the computer thought, this picture is from now. And in reality, it was a bit older.
-
-[open.5 | normal | -]
-So the helicopter looked at an old picture, and it corrected an error that wasn't there any more. That made a new error. And it corrected that one, too late again. The motors were fine. The computer was fine. Only its idea of the world was wrong.
-
-[open.6 | normal | NASA, H. Grip, 27 May 2021]
-It landed safely, about five metres from its place. We'll come back to why it survived. But keep this picture in your head. A controller never sees the world. It only sees what its sensors tell it.
-
-[open.7 | normal | - | pause]
-In the last lecture, we built a drone that obeys physics, and nothing else. It leaned by one degree, and it slid away. Today, we give it a pilot. A chain of controllers, two bad sensors, and a program that makes something good out of them.
-
-[open.8 | key | -]
-By the end of this lecture, you'll be able to build a simulation in which flight software flies a drone, and you'll know which mistake makes it worthless. You'll know why a drone needs four controllers in a row. You'll know why an accelerometer cannot feel which way is down. And at the end, we'll give our own drone the illness from Mars.
-
-## wall | Two worlds and a wall
-
-[wall.1 | normal | -]
-Let's begin with a word that you'll hear a lot. Software in the loop. The idea is simple. You take the flight software, so the program that will fly the drone later. And you connect it with the simulator from the last lecture, instead of a real drone.
-
-[wall.2 | normal | -]
-The software says how strongly each propeller should push. The simulator calculates what the drone does. Then it invents what the sensors would measure now. And the software gets these numbers, and says the next push. It goes round and round, and that's the loop.
-
-[wall.3 | normal | NASA Tech Briefs NPO-30689, 2004]
-Engineers at NASA do that, too, for a good reason. The real computer of a spacecraft stands on an expensive test bench, and everybody has to wait for their turn. A normal computer stands on each desk. The timing isn't the same, but you can hunt for mistakes there all day long.
-
-[wall.4 | question | -]
-Now imagine that you program both sides yourself. The drone, and its pilot. They're in the same file. What's the great temptation?
-
-[wall.5 | normal | -]
-To cheat, without noticing. The simulator knows everything. The true position, the true attitude, the true mass. It's one variable away. If the pilot takes it, the flight looks wonderful. And it proves nothing, because a real drone will never whisper the truth into the ear of its pilot.
-
-[wall.6 | normal | -]
-So we build a wall. On the left side is the true world, with the true drone. On the right side is the flight software. Through the wall goes only one thing, the measurements. They come late, they have noise, and they're a bit wrong.
-
-[wall.7 | normal | -]
-And there's a second wall, and it's easy to miss. The software knows a mass, from the data sheet. The true drone has its own mass. Maybe the battery is a bit heavier today. So you need two sets of numbers. What the drone is, and what the software believes.
-
-[wall.8 | plain | -]
-It's like an exam. The simulator is the examiner, who has the solutions on the desk. The software is the student. You may ask the student anything. But if the solutions are on the wrong side of the table, the grade is worth nothing.
-
-## chain | Four bosses in a row
-
-[chain.1 | question | -]
-So now the pilot. You want the drone to fly one metre to the north. But you only have four propellers, and none of them pushes to the north. Where do you start?
-
-[chain.2 | normal | -]
-You start at the end, with the wish, and you ask yourself backwards. To go north, I need an acceleration to the north. For that, the thrust has to lean, so the drone has to lean. To lean, it has to turn. And to turn, it needs a turning force. And that, the propellers can do.
-
-[chain.3 | normal | FBS §15.4, p. 15-18]
-Each step of this chain gets its own controller. The first one looks at the position, and it asks for an acceleration. The next one turns this into an attitude. The third one looks at the attitude, and it asks for a rate. The last one looks at the rate, and it asks for a turning force. That's called a cascade.
-
-[chain.4 | normal | -]
-It works like a company. The boss says, I want to be there. The next one says, then we have to lean. The next one says, then turn faster. And the last one just works. Nobody jumps over a level, and each one only talks to the next one.
-
-[chain.5 | question | -]
-Why don't you use one large controller, that goes directly from the position to the propellers? What do you win with all these levels?
-
-[chain.6 | normal | FBS §15.4, p. 15-19]
-You win small problems. A gust of wind turns the drone a bit. The inner controller sees that in the gyro at once, and it's repaired before the position has noticed anything. The boss never hears of it. And each controller on its own is simple. You had them in Module seven.
-
-[chain.7 | normal | FBS Example 12.9, pp. 12-27, 12-28]
-But there's one condition. The inner levels have to be much faster. If the boss changes the plan each second, and the worker needs a minute, you get chaos. The book has a flying machine as an example. There, the inner loop is ten times faster than the outer one.
-
-[chain.8 | normal | FBS Example 12.9, p. 12-27]
-Then something nice happens. The boss may think that the wish is fulfilled at once. I say, lean by five degrees, and it leans. That isn't quite true, but it's true enough. So you can design the outer controller, as if the inner one was perfect.
-
-[chain.9 | question | -]
-You have four controllers with a dozen numbers to choose. Which one do you tune first?
-
-[chain.10 | normal | FBS §15.4, p. 15-19]
-The innermost one. First the rate, until the drone follows it quickly and calmly. Then the attitude. And only then the position. If you begin outside, you tune against something that keeps changing. So, from the inside to the outside.
-
-[chain.11 | key | -]
-Four levels. Position, attitude, rate, and the propellers. The inner ones are fast, the outer ones are slow. And you tune from the inside to the outside.
-
-## hold | Stay where you are
-
-[hold.1 | normal | -]
-Let's look at each level, and we start outside. The first one gets the wanted place and the measured place. The difference is the error. In Module seven, you had the three parts that make something good out of it. P, I, and D.
-
-[hold.2 | normal | -]
-The P part is a spring. The further away you are, the harder it pulls you back. The D part is a brake. It pushes against the speed, so that you don't shoot over the target. And we do that three times. For north, for east, and for down.
-
-[hold.3 | question | -]
-A spring and a brake. That sounds complete. What do you need the I part for?
-
-[hold.4 | normal | -]
-Think of the second wall. The software believes that the drone has eight hundred grams. But today, it's ten percent heavier. So the thrust for hovering is ten percent too small. The drone sinks, until the spring pulls hard enough to make up for it. And there it stays.
-
-[hold.5 | normal | -]
-In our simulation, it hangs twenty five centimetres too low, and it stays there forever. The spring is happy, because it's in balance. But nobody else is. How large this error is in general, that's your derivation D three.
-
-[hold.6 | normal | FBS §11.1, p. 11-4]
-The I part doesn't accept that. It adds up the error, second after second. As long as there's a rest, it pushes a bit more. So it finds the missing thrust by itself, although nobody told it the true mass. After twenty seconds, six centimetres are left, and after forty seconds, only one.
-
-[hold.7 | normal | -]
-One more thing belongs to this level. Limits. If the target is a kilometre away, the spring wants to pull like crazy. Then the drone would lay itself on its side. So we cut the wish. Sideways, so that the drone doesn't lean too much. And in height, so that the thrust never disappears.
-
-[hold.8 | plain | -]
-So the first level is a spring, a brake, and a patient accountant. And a rule that says, don't ask for impossible things.
-
-## point | One arrow says it all
-
-[point.1 | normal | -]
-The second level gets a wish. This acceleration, please. And it has to answer two questions. How strong should all the propellers push together? And which way should the drone lean?
-
-[point.2 | normal | M&C §3.3.1, p. 79]
-Newton answers both of them at once. The force that we need is the mass, times the wanted acceleration. But gravity also pulls. So the propellers have to hold against it, too. We subtract gravity, and what's left is the work of the propellers. One arrow.
-
-[point.3 | normal | -]
-And this arrow says it all. Its length is the thrust. And its direction is the direction of the roof, because the thrust always goes out of the roof. So you put the drone under the arrow, like a hand under a tray. Done.
-
-[point.4 | question | -]
-Is it really done? The roof points in the right direction. Is there still something that you can choose freely?
-
-[point.5 | normal | -]
-Yes. You can turn the drone around the arrow, like a carousel. The thrust doesn't notice. So the heading is free, and somebody has to choose it. For example the pilot, who wants the camera to look to the north.
-
-[point.6 | normal | M&C §2.4, p. 27]
-So now we build three arrows. The third arrow of the body is known, it points against the thrust. The first one should look towards our heading, as well as it can. And the second one stands on both of them. These three arrows, written as rows, are the attitude matrix. That's from Module one.
-
-[point.7 | normal | -]
-There's a small trap in there. The simplest way to build these arrows gives you a heading that's nearly right. As long as the drone is level, you don't see any difference. When it leans, the nose looks a bit past the target. Your check looks for that. Find the way that's exact.
-
-[point.8 | normal | M&C §7.2, Eq. (7.2), p. 289]
-Now the third level. It knows the wanted attitude and the estimated one. How do you subtract two attitudes? You don't. You ask which rotation takes you from one to the other. That's the error quaternion from Module one, delta q. Its first three numbers say around which axis, and how much.
-
-[point.9 | question | -]
-Then you turn with a rate that's proportional to that. But there's a trick question. The error is three hundred and forty degrees to the left. What do you do?
-
-[point.10 | normal | M&C §7.2, Eq. (7.12), p. 291]
-You turn twenty degrees to the right, of course. But the quaternion doesn't tell you that by itself. The two signs of a quaternion mean the same attitude, and one of them describes the long way round. So you look at the fourth number. If it's negative, you flip the sign. One line of code, and the drone never takes the long way.
-
-[point.11 | normal | -]
-And the last level gets the wanted rate, and compares it with the gyro. It's a PID again, one for each axis, and it runs the fastest. In the next lecture, we'll look at each line of it, because then we write it for a real chip.
-
-[point.12 | normal | -]
-It gives us three turning forces. Together with the thrust, that's four numbers. And from the last lecture, you know the table backwards. Four numbers in, four propellers out. That's the allocation.
-
-[point.13 | normal | PX4 parameters CA_METHOD, MC_YAW_WEIGHT]
-But a propeller cannot push with less than zero, and not with more than full power. So we cut that off. And then, what comes out isn't what you ordered. If you cut one propeller, all four numbers change. Real autopilots have clever rules for that. They sacrifice the yaw first, for example. We keep it simple, and we stay far away from the limits.
-
-[point.14 | key | -]
-One arrow gives the thrust and the lean. Only the heading is free. And the attitude controller always takes the short way.
-
-## feel | What does a drone feel?
-
-[feel.1 | normal | -]
-Up to now, we've written, the measured attitude. As if there was a sensor for that. But there isn't. The drone has a gyro, that measures how fast it turns. And it has an accelerometer. Let's look at that one, because almost everybody gets it wrong at first.
-
-[feel.2 | question | -]
-A drone lies on the table. It doesn't move at all. What does its accelerometer show? Zero?
-
-[feel.3 | normal | -]
-No. It shows nine point eight one, upwards. Imagine a small ball that hangs between springs in a box. That's how you can think of it. On the table, the ball hangs down, and it stretches the upper spring. The sensor cannot see that gravity does this. It just feels that something pushes it up. It's the table.
-
-[feel.4 | question | -]
-And now you drop the drone. It falls, faster and faster. What does the sensor show now?
-
-[feel.5 | normal | -]
-Zero. The box and the ball fall together, so no spring is stretched. Of all moments, the one with the largest acceleration shows nothing. That's the feeling in your stomach on a roller coaster.
-
-[feel.6 | normal | Martin & Sarras 2016, §II, p. 2]
-So this sensor has the wrong name. It doesn't measure the acceleration. It measures all the forces except gravity, for each kilogram. That's called the specific force. The acceleration, minus g.
-
-[feel.7 | normal | Martin & Sarras 2016, §I, p. 1]
-Many people use this sensor as a plumb line. On the table, that works. Lean the table, and the reading leans with it. You can calculate the angle from it. So why not do the same in the air? It's written in many programs like that. But it's a rather poor idea.
-
-[feel.8 | question | -]
-Think about it with our rule. All the forces, except gravity. A drone hangs in the air, and it leans to the right. Which forces are left, if you take gravity away?
-
-[feel.9 | normal | Martin & Sarras 2016, §II, p. 2]
-Only the thrust. And the thrust always goes out of the roof. Level, or leaning, or on the side, it's always out of the roof. So the sensor sits in the drone, and it always feels the same thing. A push from below. It always says, we're level.
-
-[feel.10 | normal | -]
-You know this from a plane. It flies a wide curve, and it leans. But the coffee in your cup stays calm, and if you close your eyes, you don't notice anything. Your sense of balance is an accelerometer, too, and it's fooled in the same way.
-
-[feel.11 | normal | Martin & Sarras 2016, §§I–II, pp. 1–2]
-Is that the whole truth? Not quite. A real drone also feels the wind in its propellers. This force is small, but it's there, and there are people who use it cleverly. Our model doesn't have it. So for us, the accelerometer is blind for the lean.
-
-[feel.12 | normal | -]
-Let's test how bad it is. We let our pilot use only the accelerometer to find out which way is down. At first, it looks fine. Then the drone begins to rock, a bit more each time, and the sensor says, all is well. After six seconds, it's on the ground.
-
-[feel.13 | key | -]
-An accelerometer feels everything except gravity. In the air, that's only the thrust. So it always says, level, even when that's wrong.
-
-## blend | Two bad witnesses
-
-[blend.1 | question | -]
-So let's throw it away. We still have the gyro. It says how fast we're turning. We know where we started. So we only have to add it all up. What's the catch?
-
-[blend.2 | normal | -]
-You know it from Module six. A gyro has a bias. It says a tiny rate, although nothing is turning. In our drone, that's about half a degree per second, on two axes. Add that up, and after ten seconds, your idea of down is wrong by seven degrees. After half a minute, it's more than twenty.
-
-[blend.3 | normal | -]
-We've tested that, too. And here comes a surprise. For half a minute, you hardly notice anything. The drone nearly stands still, because the patient accountant on the outside makes up for the wrong attitude. But you remember the limit. The first level may only ask for so much lean. When that's used up, the drone flies away. After one minute, it's four hundred metres away.
-
-[blend.4 | normal | -]
-So we have two witnesses, and both are bad. The gyro is right for a short time, and then it drifts away. The accelerometer is nonsense at each single moment. But it has one good property. If the drone stays in the same area for a long time, it has to be level on average. So over a long time, it's not so wrong.
-
-[blend.5 | question | -]
-One is good for a short time. The other is good for a long time. How would you combine them?
-
-[blend.6 | normal | M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251]
-You believe the gyro, and you let the accelerometer correct it, very gently. Each step has two parts. First, you turn your estimate by what the gyro says. That's the exact step from Module one. It follows each movement at once.
-
-[blend.7 | normal | -]
-Then you ask the accelerometer. Where do you think is down? And you compare that with your own idea of down. If they don't agree, you turn your estimate a tiny bit towards the sensor. Only by a small share, and we call this share k. In our drone, that's zero point zero zero four of the difference in each step.
-
-[blend.8 | normal | -]
-And there's a doorkeeper. If the drone flies a hard manoeuvre, the reading is much larger or smaller than g. Then you know that it cannot be a plumb line now. So you don't let it in, and you only take the gyro.
-
-[blend.9 | normal | FBS §15.4, pp. 15-23, 15-24]
-That's called a complementary filter. The name has a nice reason. The slow and honest signal goes through a filter that only lets slow things through. The fast and drifting signal goes through one that only lets fast things through. And if you add the two filters, you get exactly one. They complement each other.
-
-[blend.10 | normal | -]
-How large should k be? If it's large, you believe the accelerometer more, with all its nonsense. If it's small, you believe the gyro more, with its bias. So there's no perfect number, only a good compromise. What the bias costs you, you'll calculate in derivation D four.
-
-[blend.11 | normal | -]
-Does it work? We let the same drone fly for one minute, with the same bad sensors. The idea of down is wrong by about one degree at most. Two bad witnesses, and one good answer.
-
-[blend.12 | question | -]
-But one thing stays wrong, and this filter cannot see it. Which direction can you turn, without changing where down is?
-
-[blend.13 | normal | M&C §5.1, p. 184]
-The yaw. If you turn around the vertical line, down stays down. So the accelerometer never complains, and the heading drifts away with the gyro. In our minute, it's twenty degrees. One direction is never enough for a whole attitude, you had that in Module five. For a short hover, that's all right. For a longer flight, you need a compass or a camera.
-
-[blend.14 | plain | -]
-The gyro tells the story, and the accelerometer reminds it from time to time where down is.
-
-## rules | When is it good enough?
-
-[rules.1 | normal | -]
-Now everything is together. The drone, the sensors, the filter, and the four levels. We press start, and it hovers. It looks good. So are we finished?
-
-[rules.2 | question | -]
-What does it mean, it looks good? How would you explain that to somebody who has to sign for it?
-
-[rules.3 | normal | -]
-You need a sentence with a number in it. Before the test, not after it. That's called a requirement. Ours says, from the third second on, the drone stays within ten centimetres of its place, in each direction, with all the noise. Now anybody can check that. Yes, or no.
-
-[rules.4 | normal | -]
-We have two more. If we ask for a step of one metre, the drone has to be there after three seconds, up to fifteen centimetres. And it may shoot over by twenty five centimetres at most. And in hover, the estimated attitude has to be right within two degrees.
-
-[rules.5 | normal | -]
-Here's our own drone, with our own numbers. In hover, it stays within about three centimetres. The step is done after one point one seconds, and it shoots over by four centimetres. And the attitude is wrong by one degree at most. Three times yes.
-
-[rules.6 | normal | -]
-Two habits make such a test worth something. First, the noise comes from a random number generator with a fixed start number. So the same test gives the same flight, each time. If something goes wrong, you can go back and look. And second, the order in the loop is always the same. Measure, think, push, move.
-
-[rules.7 | question | -]
-Now you owe me something. We wanted to know what happened on Mars. How would you give our drone the same illness?
-
-[rules.8 | normal | -]
-We make the position old. The drone flies for four seconds, and everything is normal. Then the pilot gets each position a bit too late, and nobody tells the pilot. We begin with zero point one five seconds. And nothing happens. The drone hovers on, as if nothing was wrong.
-
-[rules.9 | normal | -]
-Now we take three tenths of a second. At first, you see nothing. Then there's a small swing. It gets larger with each round. After about seven seconds, the drone leans by more than twenty degrees, first to one side, then to the other. That's exactly the picture from Mars.
-
-[rules.10 | normal | -]
-You know the reason from Module seven. A delay turns the phase, and it eats up the phase margin. As long as there's some margin left, the drone stays calm. When it's used up, the correction comes at the wrong moment. Then it doesn't brake the swing, it feeds it.
-
-[rules.11 | normal | NASA, H. Grip, 27 May 2021]
-And that's also the reason why Ingenuity survived. Its engineers had given it a lot of margin, exactly for errors in the timing. And for the landing, it doesn't use the camera at all. So on the last metres, the old pictures were gone. It became calm, and it stood.
-
-[rules.12 | key | -]
-A simulation without a requirement is only a nice film. Write down the number first. Then break your drone on purpose, and find out how much it can take.
-
-## recap | What stays
-
-[recap.1 | normal | -]
-Let's look back. There are two worlds, with a wall between them. The simulator knows the truth. The flight software knows only its sensors, and the numbers from the data sheet. If something true goes through the wall, the test is worth nothing.
-
-[recap.2 | normal | -]
-The pilot is a chain of four levels. Position, attitude, rate, propellers. Inside fast, outside slow, and you tune from the inside to the outside. One arrow gives the thrust and the lean.
-
+## open | Introduction
+[open.1 | normal | NASA Tech Briefs NPO-30689, 2004]
+This lecture is about the closed control loop in a simulation. The flight software runs on a workstation, and the vehicle is replaced by the model of the previous lecture. This arrangement is called software-in-the-loop. It's the first environment in which the complete algorithms of navigation and control work together.
+[open.2 | normal | -]
+The simulation answers questions that no single part can answer. Does the control loop remain stable with noisy measurements? What happens if the mass differs from the assumed value? How much delay is permitted? These questions concern the interaction of the parts, and the errors usually occur at the interfaces between them.
+[open.3 | normal | -]
+The results are only useful if the simulation is set up correctly. The software must not know more than it would know in flight, and its performance must be compared with numerical requirements. A trajectory that looks good isn't a result. Both topics therefore have the same weight here as the control laws.
+[open.4 | normal | - | pause]
+We assume that you know the model from the previous lecture, the error quaternion, and the cascade control and the PID controller from the seventh module. Two derivations are left to you. These are the altitude error that a wrong mass causes, and the attitude error that a gyro bias causes.
+[open.5 | normal | - | pause]
+The lecture has eight sections. Section one describes the structure of the simulation, and section two the cascade. Sections three and four treat the position controller, and the commands for thrust and attitude. Section five examines the accelerometer, and section six the attitude filter. Section seven is about time and delay, and section eight about the requirements.
+[open.6 | key | -]
+After this lecture you can build a software-in-the-loop simulation of a quadrotor. You can explain the purpose of each control loop, and what an accelerometer measures in flight. You can also test the system against requirements, and state for which cases they're fulfilled.
+
+## sil | 1 · Software in the loop
+[sil.1 | normal | -]
+The simulation has two parts. The first is the plant. It contains the true state, the true parameters and the equations of motion. The second is the flight software. It contains the estimator, the controllers and the control allocation. Two interfaces connect them, the sensor measurements in one direction, and the rotor thrusts in the other.
+[sil.2 | normal | NASA Tech Briefs NPO-30689, 2004]
+Why don't we test on the flight computer from the beginning? A test bed with the target processor is expensive, and several developers have to share it. Debugging tools are often missing in such an environment. Most of the flight software doesn't depend on the processor, so it can be tested on any workstation.
+[sil.3 | normal | NASA Tech Briefs NPO-30689, 2004]
+There's a limitation. The timing on a workstation differs from the timing on the target processor. The simulation doesn't show whether the software finishes its calculations in time. It examines the algorithms and their interaction. Execution time and hardware interfaces need later tests on the real computer.
+[sil.4 | normal | -]
+The most important rule concerns information. The flight software receives only the outputs of the sensors, with noise and bias. It never reads the true state. It also uses its own set of parameters, the nominal values. The plant has a second set, which may be different. The two sets are separate objects in the program.
+[sil.5 | normal | -]
+In our example, the nominal mass is one point six kilograms. The plant may have a mass that's up to twelve percent higher or lower, for example because of a different battery. The software doesn't receive this information. The simulation then shows whether the controller can tolerate the difference.
+[sil.6 | normal | -]
+The sensor models are simple. The rate gyro and the accelerometer have white noise and a constant bias. The position and the velocity come from an external system with white noise only. All sensors deliver a value every four milliseconds. The random numbers have a fixed seed, so every run can be repeated exactly.
+[sil.7 | key | -]
+A software-in-the-loop simulation separates the plant from the flight software. Only measurements and commands cross the boundary. The true state and the true parameters remain in the plant. The simulation examines algorithms, not execution times.
+
+## casc | 2 · The control cascade
+[casc.1 | normal | -]
+A quadrotor can accelerate sideways only by an inclination. The controller therefore follows the chain of the previous lecture in the reverse direction. It consists of several loops, and each loop calculates the command for the next inner loop. Only the innermost result is sent to the rotors.
+[casc.2 | normal | -]
+The position controller calculates a desired acceleration. From this, a geometric step derives the total thrust and the desired attitude. The attitude controller calculates a desired angular velocity. The rate controller calculates the torques. Finally, the control allocation distributes the thrust and the torques to the four rotors.
+[casc.3 | normal | FBS §15.4, p. 15-18]
+This structure is called cascade control. It uses one group of actuators and several measured quantities. The outer controller doesn't act on the actuator directly. It changes the reference value of the inner controller. The inner controller ensures that its own quantity follows this reference.
+[casc.4 | normal | FBS §15.4, p. 15-19]
+The inner loop has two advantages. It reduces the effect of disturbances and uncertain parameters before they reach the outer loop. It also simplifies the design of the outer loop. The controllers are designed one after the other, and the design starts with the innermost loop.
+[casc.5 | normal | FBS Example 12.9, pp. 12-27–12-28]
+The outer loop assumes that the inner loop follows its command almost perfectly. This is only valid if the inner loop is clearly faster. An example in the literature, a vectored-thrust aircraft, uses a bandwidth of one radian per second for the position, and ten radians per second for the inclination.
+[casc.6 | normal | -]
+We've measured the influence of this ratio with our own vehicle. The commanded step is two metres to the north, without sensor errors. With an attitude loop that's four times faster than the position loop, the overshoot is twenty-four centimetres. With a ratio of two, it's the same. With equal speeds, it increases to forty centimetres.
+[casc.7 | normal | -]
+If the attitude loop is only half as fast as the position loop, the oscillation doesn't decay. After twenty seconds, the vehicle swings by several metres. Each controller would be stable on its own. The instability results only from the combination, and this is exactly what the simulation of the complete loop is for.
+[casc.8 | key | FBS §15.4, p. 15-19]
+In a cascade, each loop supplies the command for the next inner loop. The inner loops must be faster than the outer ones. Design and test the loops from the inside to the outside, and verify the assumption about the speed in the complete simulation.
+
+## pos | 3 · Position control
+[pos.1 | normal | -]
+The outermost loop compares the desired and the measured position. For each of the three world axes, a PID controller calculates an acceleration. The proportional part reacts to the position error, the derivative part to the velocity, and the integral part to errors that remain for a longer time.
+[pos.2 | normal | -]
+The command must be limited. A large position error would otherwise require an extreme inclination. The horizontal limit keeps the inclination moderate. In our example it's six metres per second squared. The vertical limit ensures that the thrust remains positive, because the rotors can't pull the vehicle down.
+[pos.3 | normal | -]
+Why is the integral part necessary? The controller converts the desired acceleration into a force with the nominal mass. If the true mass is different, the force is wrong, and the vehicle doesn't stay at the desired altitude. Without an integral part, a constant altitude error remains.
+[pos.4 | normal | -]
+The diagram shows the altitude in our simulation. The plant is twelve percent heavier than the nominal value. Without the integral part, the vehicle sinks by twenty-four centimetres and remains there. With a plant that's twelve percent lighter, it rises by the same amount. How this error depends on the gain is your derivation.
+[pos.5 | normal | FBS §11.1, p. 11-4]
+With the integral part, the error returns to zero. The reason is general. If the loop reaches a steady state, the integral is constant, and this is only possible with an error of zero. The proof doesn't need the exact value of the mass. It only assumes that a steady state exists.
+[pos.6 | normal | -]
+But the integral part needs time. In our example, the vehicle first sinks by twenty-one centimetres. It takes six and a half seconds until the error is smaller than ten centimetres. During the step manoeuvre, the integral part also contributes to the overshoot. It removes constant errors, and it slows down the final approach.
+[pos.7 | key | FBS §11.1, p. 11-4]
+The position controller supplies a limited acceleration in the world frame. The integral part removes the constant error of a wrong mass, provided that the loop is stable. It doesn't prevent the temporary error at the beginning. The requirements must take this into account.
+
+## att | 4 · Thrust, attitude and allocation
+[att.1 | normal | M&C §3.3.1, p. 79]
+The next step converts the acceleration into commands. According to Newton's law, the rotors must supply the desired acceleration minus gravity, multiplied by the mass. This gives a force vector in the world frame. Its magnitude is the total thrust, and its direction determines the inclination of the vehicle.
+[att.2 | normal | M&C §2.4, p. 27]
+The rotors push only along the negative third body axis. The third axis of the desired attitude is therefore known. The rotation about this axis is still free, and it's fixed by the desired heading. The three axes, expressed in the world frame, are the rows of the desired attitude matrix.
+[att.3 | normal | -]
+The construction of the other two axes requires care. The heading is defined by the horizontal projection of the first body axis. A simple cross product gives a slightly different heading if the vehicle is inclined. The deviation is small, so it's easy to overlook. Finding the exact construction is part of the exercise.
+[att.4 | normal | M&C §7.2, Eq. (7.2), p. 289]
+The attitude controller compares the desired and the estimated attitude with the error quaternion. It's the product of the estimated quaternion and the inverse of the desired one. For small errors, twice the vector part is the rotation angle about the three body axes. The controller multiplies it with a gain.
+[att.5 | normal | M&C §7.2, Eq. (7.12), p. 291]
+A quaternion and its negative describe the same attitude. If the scalar part of the error is negative, the simple control law turns the vehicle the long way round. The sign of the scalar part must therefore be included. This is one factor in the program, and its absence is visible only in large manoeuvres.
+[att.6 | normal | -]
+The rate controller works directly with the gyro measurement. It's the innermost and fastest loop, and it's a PID controller for each body axis. The gyro bias acts here like a small error of the measured rate. The next lecture transfers exactly this algorithm to the programming language of the flight computer.
+[att.7 | normal | PX4 Parameter Reference, CA_METHOD]
+The control allocation uses the inverse mixer matrix. Afterwards, each thrust is limited to the range between zero and the maximum. If one rotor reaches a limit, the total thrust and all three torques change. The autopilot P X four offers this simple method, and a second one that removes the saturation step by step.
+[att.8 | normal | PX4 Parameter Reference, MC_YAW_WEIGHT]
+In our step manoeuvre, rotors reach both limits at the beginning, but only for twelve milliseconds. The loop remains stable. If the authority isn't sufficient for all commands, the yaw axis should be reduced first. It has the smallest control authority, and it isn't critical for a stable hover.
+[att.9 | key | -]
+The desired force determines the thrust and the inclination, and the heading determines the remaining rotation. The error quaternion with the correct sign supplies the shortest rotation. The allocation inverts the mixer matrix and has to respect the limits of the rotors.
+
+## spec | 5 · What the accelerometer measures
+[spec.1 | normal | Martin & Sarras 2016, §II, p. 2]
+The attitude can't be measured directly. An inertial measurement unit contains rate gyros and accelerometers. An accelerometer doesn't measure the acceleration of the vehicle. It measures the specific force. This is the sum of all external forces except gravity, divided by the mass.
+[spec.2 | normal | -]
+In vector form, the specific force is the acceleration minus gravity. If the sensor lies on a table, the acceleration is zero. The table supports it with an upward force, so the measurement has the magnitude of gravity and points upward. In free fall, the measurement is zero, although the vehicle accelerates.
+[spec.3 | normal | -]
+The measurement at rest contains information about the inclination. On a surface that's inclined by twenty degrees, the first axis measures three point four metres per second squared, and the third axis minus nine point two. The ratio of the two components gives the angle. An inclinometer uses this principle.
+[spec.4 | normal | Martin & Sarras 2016, §I, p. 1]
+Many attitude filters assume that this is also valid in flight, so that the accelerometer indicates the direction of gravity in the body frame. According to Martin and Sarras, this is a rather poor approximation for a quadrotor. The reason is the force that acts on the vehicle.
+[spec.5 | normal | Martin & Sarras 2016, §II, p. 2]
+In our model, the thrust is the only force except gravity. It always points along the negative third body axis. The specific force therefore has the components zero, zero, and minus thrust divided by mass. The first two components are zero for every inclination, because the table is missing.
+[spec.6 | normal | -]
+The table compares the two cases for twenty degrees. In flight at constant altitude, the third component is minus ten point four metres per second squared, and the others are zero. The sensor reports the same direction as in level flight. A single measurement contains no information about the inclination.
+[spec.7 | normal | Martin & Sarras 2016, §§I–II, pp. 1–2]
+On a real vehicle, the rotors also produce a drag force that depends on the velocity. It's small, but it dominates the first two components of the measurement. Estimators can use this effect to determine the velocity. Our model neglects it, and this belongs to the list of assumptions.
+[spec.8 | normal | -]
+Is the accelerometer useless then? No. If the vehicle holds its position for a longer time, its mean acceleration is zero. The mean thrust is then vertical, and the vehicle is level on average. The sensor therefore supplies a weak statement about the long-term mean value, and not about the present attitude.
+[spec.9 | key | -]
+An accelerometer measures the specific force, which is the acceleration minus gravity. In an ideal quadrotor, only the thrust is measured, and it always lies on the third body axis. The measurement indicates the vertical direction only on average over a longer time.
+
+## filt | 6 · The complementary filter
+[filt.1 | normal | -]
+Two sensors with different errors are available. The integration of the gyro follows every fast movement, but the bias is integrated too, so the attitude error increases with time. The accelerometer has no such drift, but its statement is noisy, and it's only valid on average. The filter combines the advantages of both.
+[filt.2 | normal | M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251]
+Each step consists of a prediction and a correction. The prediction rotates the estimated quaternion with the measured angular velocity over one sampling interval. For a constant rate, there's an exact formula, which you know from the first module. This part alone would be a pure integration of the gyro.
+[filt.3 | normal | -]
+The correction compares two directions, the measured vertical direction from the accelerometer, and the predicted direction from the attitude matrix. The estimate is rotated by a small fraction of the difference. The correction is only made if the magnitude of the specific force is close to gravity. This condition is called a gate.
+[filt.4 | normal | FBS §15.4, pp. 15-23–15-24]
+The name of the filter comes from the frequency domain. The integrated gyro signal passes through a high-pass filter, and the accelerometer signal passes through a low-pass filter. The sum of the two transfer functions is one. A correct signal is therefore not changed, and the errors are attenuated in different frequency ranges.
+[filt.5 | normal | -]
+What happens without this combination? In the first experiment, the software uses only the gyro. The error of the vertical direction grows by about seventeen degrees per minute. The position error nevertheless remains below ten centimetres for two minutes, because the integral part of the position controller compensates for it. Then the vehicle becomes unstable.
+[filt.6 | normal | -]
+In the second experiment, the software uses only the accelerometer for the attitude. The estimate always shows a level vehicle, apart from noise. A real inclination isn't noticed, so the outer loops receive no information about it. Within six seconds the error grows to more than fifty degrees. The vehicle hits the ground after seven and a half seconds.
+[filt.7 | normal | -]
+With both sensors, the error of the vertical direction remains below one degree in hover. The bias of our gyro is about two tenths of a degree per second. The filter thus works as intended. How the remaining error depends on the bias, the gain and the sampling interval is your second derivation.
+[filt.8 | normal | FBS §15.4, p. 15-24]
+The filter has two limitations. The heading isn't corrected, because a rotation about the vertical direction doesn't change the accelerometer signal. In our run it drifts by twelve degrees in one minute. In addition, the filter doesn't estimate the bias. A Kalman filter can do this, but it requires a model of the complete system.
+[filt.9 | key | -]
+The complementary filter combines a fast sensor that drifts with a noisy sensor that doesn't drift. Neither of them is sufficient alone. The heading needs an additional sensor. A small position error doesn't prove that the attitude estimate is correct.
+
+## time | 7 · Loop order and delay
+[time.1 | normal | -]
+A digital control loop has a fixed order. In each cycle, the sensors are sampled first. The filter updates the attitude, the controllers calculate the torques, and the allocation determines the thrusts. Then the plant is integrated over one interval with constant thrusts. This order is part of the specification.
+[time.2 | normal | -]
+If the order is changed, the software still runs. If the filter is called after the controllers, for example, the controllers use the attitude of the previous cycle. This is an additional delay of four milliseconds. It isn't visible in a normal run, but two implementations no longer agree number for number.
+[time.3 | normal | NASA, H. Grip, 27 May 2021]
+Larger delays are dangerous. During the sixth flight of the Mars helicopter Ingenuity, one image of the navigation camera was lost. All later images received wrong time stamps. The navigation software then corrected the estimate with old information. The vehicle began to oscillate, with inclinations of more than twenty degrees.
+[time.4 | normal | NASA, H. Grip, 27 May 2021]
+The helicopter landed safely, about five metres from the planned position. The motors, the sensors and the control law had no defect. The error was only in the relation between measurement and time. According to the report, one reason for the safe landing was the stability margin of the controller.
+[time.5 | normal | -]
+In the simulation, this margin can be measured. From the fourth second on, the controllers receive the estimated attitude with an additional delay. With eighty milliseconds, the vehicle still hovers. The largest inclination increases from three tenths of a degree to seven tenths. The position error doesn't change visibly.
+[time.6 | normal | -]
+With one hundred and fifty milliseconds, an oscillation begins and grows in each period. The vehicle hits the ground four seconds after the start of the delay. With one hundred milliseconds, the instability develops slowly, and the crash occurs after about forty seconds. A short test would have been passed.
+[time.7 | normal | -]
+Two conclusions follow. Every measurement needs the time at which it was taken, and the estimator has to use this time. In addition, the permitted delay belongs in the documentation of the controller. It isn't sufficient to know that the nominal system is stable. You need to know how far it is from instability.
+[time.8 | key | -]
+The order of the calculations and the sampling interval belong to the specification of the software. Delay reduces the stability margin before it becomes visible in the position. Increase the delay in the simulation until the loop fails, and record the limit.
+
+## req | 8 · Requirements and results
+[req.1 | normal | -]
+A run becomes a test only through a requirement with a number, a time interval and conditions. We use three requirements for our example. In hover, the position error in each axis must be at most ten centimetres after three seconds. The estimated vertical direction must be correct to one degree.
+[req.2 | normal | -]
+The third requirement concerns a step of two metres. After three seconds, the position must stay within twenty-five centimetres of the target, and the overshoot must not exceed the same value. All three requirements are evaluated automatically from the recorded true state, and not from the estimate.
+[req.3 | normal | -]
+The nominal vehicle fulfils all of them. In hover, the largest position error is one point six centimetres, and the largest direction error is eight tenths of a degree. After the step, the vehicle stays within the tolerance from one point two seconds on, and the overshoot is nineteen centimetres.
+[req.4 | normal | -]
+One successful run isn't sufficient, because it covers only one set of parameters. We therefore vary the mass by up to twelve percent, the moments of inertia by fifteen percent, and the sensor biases. One hundred hover runs are calculated with random combinations. For each run, the largest error after three seconds is recorded.
+[req.5 | normal | -]
+Only forty-five of the one hundred runs fulfil the hover requirement. The diagram shows the reason. The error is determined almost completely by the deviation of the mass. All runs with a deviation of less than six percent pass, and all runs with more than six and a half percent fail.
+[req.6 | normal | -]
+What should be done with such a result? The requirement must not be changed quietly until the test passes. There are three proper options. The controller can be improved, the requirement can receive a longer settling time with a justification, or the permitted mass deviation is limited to five percent.
+[req.7 | normal | -]
+We examine the third option. With a deviation of at most five percent, all one hundred runs pass, and the largest error is eight centimetres. The simulation has thus produced a new requirement for the operation. The mass has to be measured before the flight, and the parameter has to be updated.
+[req.8 | normal | -]
+The test environment needs checks as well. The recorded states must satisfy the equations of the plant in every step. The software must not have access to the true values. And a deliberately wrong controller has to fail. If the test accepts it, the test is defective and not the controller.
+[req.9 | key | -]
+A requirement contains a number, a time interval and the conditions. One nominal run isn't sufficient. Vary the parameters, find the limit, and record it. The result is a statement about the range in which the system works, and not only about one case.
+
+## recap | Summary
+[recap.1 | normal | FBS §15.4, p. 15-19]
+We've closed the control loop around the model with six degrees of freedom. The plant and the flight software are separated, and only measurements and commands are exchanged. The controllers form a cascade from the position to the angular velocity, and every inner loop is faster than the outer one.
+[recap.2 | normal | Martin & Sarras 2016, §II, p. 2]
+The accelerometer of a quadrotor measures the thrust and not the inclination. The complementary filter therefore combines it with the gyro and uses only its long-term statement. The integral part removes constant errors, but it can also hide a wrong attitude estimate. For this reason, the estimate has its own requirement.
 [recap.3 | normal | -]
-The accelerometer feels everything except gravity, so in the air, it feels only the thrust. The gyro drifts. The complementary filter believes the gyro for a short time, and the accelerometer for a long time. Only the heading stays without help.
-
-[recap.4 | normal | -]
-And good enough is a number that you write down before the test. With some margin, because on Mars, one lost picture was enough.
-
-[recap.5 | normal | -]
-Now it's your turn. In the lesson, you write all of these levels, and the filter, and the loop around them. That's a lot. So test each function alone, before you connect them. And there are the derivations D three and D four.
-
-[recap.6 | normal | -]
-Our pilot lives in Python, on a large computer. It has as much time and as many digits as it wants. The real pilot lives on a chip that's smaller than a fingernail. It has one millisecond for each step, and only about seven digits. In the next lecture, we move there. And we'll see how a clock that counts tenths of a second can cost lives.
+In the exercise for this lecture, you implement the controllers, the allocation, the filter and the simulation loop, and you select the gains. You derive the altitude error with a wrong mass, and the attitude error with a gyro bias. The requirements of the lesson are different from those in our example.
+[recap.4 | key | -]
+The next lecture transfers parts of these algorithms to the programming language C. It treats the rules for flight code, the behaviour with invalid inputs, and the comparison of the program with the design model.
