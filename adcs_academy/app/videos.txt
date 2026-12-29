@@ -352,175 +352,170 @@ h01.L9 1303.5 25223819 f8521cab18cfa275a3b90508a202ca1cc3283b7d 9e055a213f4431f0
   source 1076.467 labs, Module 10, "Stage 6"
   source 1238.7 labs, Module 10
 
-m01.L1 1934.1 37970460 4c12ae895c0ba616f0d37ea6b055c58124e3b01a 88f2613d131e2baa50526e653416dbf73acca966
-  chapter 0.0 Frames and direction cosine matrices
-  chapter 175.067 1 · What is a reference frame?
-  chapter 310.667 2 · One arrow, two sets of numbers
-  chapter 493.8 3 · Building the attitude matrix
-  chapter 717.6 4 · Reading the matrix like a map
-  chapter 836.467 5 · Which matrices are real attitudes?
-  chapter 1006.067 6 · Building rotations yourself
-  chapter 1217.833 7 · Combining turns
-  chapter 1415.4 8 · Every attitude is one single turn
-  chapter 1641.7 9 · Getting the angle back
-  chapter 1850.5 Recap
-  source 0.0 M&C §4.2.1, p. 125
-  source 16.2 M&C Ch. 5, p. 184
-  source 54.9 M&C §2.8, p. 40
-  source 72.033 M&C Ch. 1, pp. 1, 3 and 6
-  source 188.167 M&C §2.4, p. 24
-  source 206.167 M&C §2.5, pp. 30–31
-  source 225.367 M&C §2.6, p. 31
-  source 242.267 M&C §2.6.1, p. 31
-  source 266.267 M&C §2.6.2, p. 32
-  source 310.667 M&C §2.4, p. 25
-  source 338.567 M&C §2.4, p. 25, Eq. (2.41)
-  source 363.767 M&C §2.4, pp. 25–26
-  source 383.467 M&C §2.4, p. 26
-  source 430.967 M&C §2.4, pp. 27–28, Eq. (2.50)
-  source 540.9 M&C §2.4, p. 24, Eq. (2.38b)
-  source 607.8 M&C §2.4, pp. 24–25, Eqs. (2.42)–(2.43)
-  source 628.5 M&C §2.8, p. 40, Eq. (2.99)
-  source 644.9 M&C §2.4, pp. 25–26, Eq. (2.43)
-  source 732.2 M&C §2.4, pp. 26–27, Eq. (2.45)
-  source 858.667 M&C §2.4, p. 27
-  source 885.167 M&C §2.4, p. 27, Eq. (2.48)
-  source 901.767 M&C §2.4, pp. 26–27, Eqs. (2.44) and (2.48)
-  source 926.367 M&C §2.9.1, p. 42
-  source 972.867 M&C §2.5, p. 31, and §2.4, p. 28
-  source 1049.967 M&C §2.4, p. 25, Eq. (2.43b)
-  source 1099.067 M&C §2.9.6, p. 55, Eq. (2.164)
-  source 1174.467 M&C §2.4, p. 26, with footnote 1
-  source 1245.333 M&C §2.4, p. 27, Eqs. (2.46)–(2.47)
-  source 1271.633 M&C §2.4, p. 27, Eq. (2.47)
-  source 1440.9 M&C §2.8, p. 40, with footnote 6; Ch. 1, p. 2
-  source 1464.0 M&C §2.8, pp. 40–41, Eqs. (2.99)–(2.100)
-  source 1520.7 M&C §2.9.1, pp. 41–42, Eqs. (2.105)–(2.106)
-  source 1538.5 M&C §2.9.1, p. 42, Eq. (2.107)
-  source 1580.4 M&C §2.9.1, p. 42, Eq. (2.108)
-  source 1662.2 M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)
-  source 1772.9 M&C §2.9.1, p. 43, Eq. (2.114)
-  source 1817.3 M&C §2.9.1, p. 43, Eqs. (2.114)–(2.115)
-  source 1864.9 M&C §2.4, pp. 24–27; §2.8, p. 40
-  source 1881.1 M&C §2.4, p. 27, Eq. (2.47); §2.8, p. 40
+m01.L1 1508.8 31717509 f94eada51e74131d73020f30c15cc1d37512d0fe 7d70233d4951740383b43d415e7d839eacabca5c
+  chapter 0.0 Introduction
+  chapter 148.4 1 · Reference frames and notation
+  chapter 314.1 2 · The direction cosine matrix
+  chapter 498.6 3 · Passive and active rotations
+  chapter 641.2 4 · Orthogonality and consistency checks
+  chapter 805.2 5 · Elementary rotations
+  chapter 945.6 6 · Composition of rotations
+  chapter 1116.9 7 · Euler's theorem and the axis angle form
+  chapter 1262.0 8 · Attitude error and numerical accuracy
+  chapter 1428.7 Summary
+  source 21.2 M&C §4.2.1, p. 125; Ch. 5, p. 184
+  source 45.7 M&C §2.8, p. 40
+  source 148.4 M&C §2.4, p. 24; §2.5, pp. 30–31; §2.6, p. 31
+  source 171.7 M&C §2.6.2, p. 32
+  source 192.3 M&C §2.6.3, p. 32
+  source 210.2 M&C §2.6.4, p. 36, Eqs. (2.78)–(2.79)
+  source 228.7 M&C §2.6.1, p. 31
+  source 248.5 M&C §6.2.2, p. 246; §6.2.3, p. 254
+  source 294.4 M&C §2.8, p. 40, Eq. (2.99)
+  source 314.1 M&C §2.4, p. 25, Eq. (2.41)
+  source 333.8 M&C §2.4, p. 24, Eq. (2.38b)
+  source 356.0 M&C §2.4, pp. 25–26, Eq. (2.43)
+  source 377.0 M&C §2.4, pp. 26–27, Eq. (2.45)
+  source 447.0 M&C §2.4, pp. 27–28, Eq. (2.50)
+  source 483.0 M&C §2.4, pp. 25–27, Eqs. (2.43) and (2.45)
+  source 498.6 M&C §2.4, p. 26
+  source 518.8 M&C §2.4, p. 26; §2.9.1, p. 43, Eq. (2.111b)
+  source 559.1 M&C §4.2.5, pp. 130–133, Eqs. (4.13)–(4.16)
+  source 579.5 M&C §2.4, p. 26, footnote 1
+  source 641.2 M&C §2.4, p. 27, Eq. (2.48)
+  source 660.5 M&C §2.4, pp. 26–27, Eqs. (2.44) and (2.48)
+  source 678.1 M&C §2.5, p. 31; §2.4, p. 28
+  source 699.0 M&C §2.9.1, p. 42
+  source 742.2 M&C §6.1.2, p. 237
+  source 824.0 M&C §2.4, p. 25, Eq. (2.43b)
+  source 865.1 M&C §2.9.6, p. 55, Eq. (2.164)
+  source 889.6 M&C §2.6.3, p. 32, Eq. (2.67)
+  source 945.6 M&C §2.4, p. 27, Eqs. (2.46)–(2.47)
+  source 1081.0 M&C §2.9.1, p. 44, Eq. (2.119)
+  source 1101.3 M&C §2.4, p. 27, Eq. (2.47)
+  source 1137.2 M&C §2.8, pp. 40–41, Eqs. (2.100)–(2.104)
+  source 1155.6 M&C §2.9.1, pp. 41–42, Eqs. (2.105)–(2.107)
+  source 1178.0 M&C §2.9.1, p. 42, Eq. (2.108)
+  source 1262.0 M&C §2.10, p. 59, Eq. (2.179)
+  source 1284.4 M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)
+  source 1347.3 M&C §2.9.1, p. 43, Eq. (2.114)
+  source 1367.3 M&C §2.9.1, p. 43, Eqs. (2.114)–(2.115)
+  source 1390.6 M&C §2.10, p. 59, Eq. (2.180)
 
-m01.L2 1377.233 26968276 c1f7fcae58fd01b21d298543a55c600a7f8396f1 090343ef176675201493c597315c2a777929c5ce
-  chapter 0.0 Euler angles and gimbal lock
-  chapter 164.067 1 · Three turns in a row
-  chapter 369.367 2 · Which three angles do you mean?
-  chapter 513.667 3 · From the matrix back to the angles
-  chapter 713.267 4 · How fast do the angles change?
-  chapter 903.933 5 · Gimbal lock
-  chapter 1167.833 6 · Can we avoid it?
-  chapter 1282.833 Recap
-  source 0.0 NASA TN D-8227, p. 5
-  source 104.133 M&C §2.4, pp. 26–27; §2.9.6, p. 55
-  source 181.567 M&C §2.9.6, p. 55
-  source 223.867 M&C §2.9.6, p. 52, Eq. (2.152)
-  source 286.167 M&C §2.9.6, p. 55, Eq. (2.164)
-  source 408.067 M&C §2.9.6, p. 54
-  source 435.467 M&C §2.9.6, pp. 54–55; Vallado §2.6, p. 119
-  source 546.367 M&C §2.9.6, p. 57, Eqs. (2.171)–(2.172)
-  source 622.267 M&C §2.9.6, p. 56
-  source 676.467 M&C §2.9.6, p. 57
-  source 713.267 M&C §4.7, p. 140; §3.2.6, p. 77
-  source 769.667 M&C §3.2.5, p. 74, Eq. (3.34)
-  source 791.867 M&C §3.2.5, pp. 74–75, Eqs. (3.34) and (3.43)
-  source 863.867 M&C §3.2.5, p. 74, Eqs. (3.35) and (3.38)
-  source 951.133 M&C §2.9.6, pp. 57–58, Eq. (2.173)
-  source 996.833 M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37)
-  source 1063.133 M&C §3.2.5, p. 75
-  source 1126.033 M&C §3.2.5, p. 75; NASA TN D-8227, p. 5
-  source 1179.933 M&C §2.9.6, pp. 56–57
-  source 1201.933 M&C §2.9.2, p. 45
-  source 1222.833 M&C §7.6, p. 313
-  source 1247.133 M&C §2.9.6, p. 55; p. 56
-  source 1298.133 M&C §2.9.6, pp. 55–57
-  source 1317.533 M&C §2.9.6, pp. 57–58; §3.2.5, pp. 74–75
+m01.L2 1153.3 24098365 b9b4998d38b2138d767237127e935c8e61bdcd77 029f1381d9bc9550fe7c898c009fb0652b1cc583
+  chapter 0.0 Introduction
+  chapter 144.4 1 · The 3-2-1 sequence
+  chapter 279.7 2 · Sequences and naming conventions
+  chapter 411.4 3 · From the matrix to the angles
+  chapter 553.6 4 · Angle rates and body rates
+  chapter 707.5 5 · Gimbal lock
+  chapter 911.8 6 · Euler angles in flight systems
+  chapter 1064.5 Summary
+  source 18.9 M&C §2.9.6, pp. 54–55
+  source 40.5 M&C §2.9.2, p. 45
+  source 144.4 M&C §2.9.6, p. 52, Eq. (2.152)
+  source 162.9 M&C §2.9.6, p. 55
+  source 203.5 M&C §2.9.6, p. 55, Eq. (2.164)
+  source 222.0 M&C §2.6.4, p. 36
+  source 279.7 M&C §2.9.6, p. 54
+  source 297.9 M&C §2.9.6, pp. 54–55; Vallado §2.6, p. 119
+  source 346.2 M&C §2.10, p. 60, Eqs. (2.185)–(2.186)
+  source 411.4 M&C §2.9.6, pp. 55 and 57, Eqs. (2.164) and (2.171)–(2.172)
+  source 432.4 M&C §2.9.6, p. 57, Eqs. (2.171)–(2.172)
+  source 452.0 M&C §2.9.6, p. 56
+  source 495.8 M&C §2.9.6, pp. 56–57
+  source 553.6 M&C §3.2.5, p. 74, Eq. (3.34); §4.7, p. 140
+  source 574.9 M&C §3.2.5, pp. 74–75, Eqs. (3.34) and (3.43)
+  source 595.9 M&C §3.2.5, p. 74, Eqs. (3.35) and (3.38)
+  source 707.5 M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37)
+  source 727.8 M&C §2.9.6, pp. 56–58
+  source 749.6 M&C §2.9.6, pp. 57–58, Eq. (2.173)
+  source 768.9 M&C §3.2.5, p. 75
+  source 869.2 M&C §3.2.5, p. 75; NASA TN D-8227, p. 5
+  source 911.8 M&C §2.9.6, pp. 56–57; §2.9.2, p. 45
+  source 931.6 M&C §7.6, p. 313; §6.1.2, p. 237
+  source 952.8 M&C §2.9.6, p. 55; §2.10, p. 60, Eq. (2.185)
 
-m01.L3 1646.233 30575664 893921a3c76ecbf1da81333866c646b2cf9786dc 52a1cb524a0c1afc279ffc515fa4eb47fae70117
-  chapter 0.0 Quaternions
-  chapter 133.467 1 · One turn, four numbers
-  chapter 279.4 2 · How to read a quaternion
-  chapter 476.967 3 · From the quaternion to the matrix
-  chapter 654.7 4 · Two quaternions for one attitude
-  chapter 826.467 5 · From the matrix to the quaternion
-  chapter 989.7 6 · Combining turns, and the big trap
-  chapter 1200.067 7 · How far off is the spacecraft?
-  chapter 1366.333 8 · The long way round
-  chapter 1540.633 Recap
-  source 0.0 M&C Ch. 1, p. 2
-  source 73.233 M&C §2.8, p. 40; §2.9.2, p. 45
-  source 167.367 M&C §2.9.3, p. 45, Eq. (2.124)
-  source 218.867 M&C §2.7, p. 37, Eq. (2.81)
-  source 242.567 M&C §2.9.3, p. 46
-  source 287.3 M&C §2.7, p. 39, Eq. (2.90)
-  source 364.9 M&C §2.9.3, pp. 45–46
-  source 404.9 M&C §2.9.3, p. 46; §2.9.1, p. 42
-  source 492.567 M&C §2.9.1, p. 42, Eq. (2.108)
-  source 533.867 M&C §2.9.3, p. 45, Eq. (2.125)
-  source 670.4 M&C §2.9.3, p. 47
-  source 783.6 M&C §2.9.3, pp. 47–48
-  source 840.967 M&C §2.9.3, p. 48, Eq. (2.135)
-  source 935.967 M&C §2.9.3, p. 48
-  source 1008.4 M&C §2.7, p. 37, Eq. (2.82a); §2.9.3, p. 47, Eq. (2.133)
-  source 1074.1 M&C §2.7, pp. 37–38
-  source 1097.8 M&C §2.7, p. 37, Eq. (2.83); §2.9.3, p. 47
-  source 1120.7 M&C §2.7, p. 38
-  source 1238.267 M&C §2.7, p. 39, Eqs. (2.91) and (2.95); §2.9.3, p. 46
-  source 1259.367 M&C §7.2, p. 289, Eq. (7.2)
-  source 1309.767 M&C §2.10, p. 59, Eq. (2.184)
-  source 1333.867 M&C §7.2, p. 290, Eq. (7.7)
-  source 1422.133 M&C §7.2, pp. 290–291
-  source 1450.133 M&C §7.6, p. 313
-  source 1462.733 M&C §7.2, p. 291, Eq. (7.12)
-  source 1484.833 M&C §2.9.3, pp. 45 and 47
-  source 1555.533 M&C §2.9.3, pp. 45–48
-  source 1570.833 M&C §2.9.3, p. 47; §7.2, pp. 289–291
-  source 1587.533 M&C §2.7, p. 38; §2.9.3, p. 46
+m01.L3 1193.7 24149205 f6fd783f4a587b7d5ee68d81464b80185d7522a4 83f75bd04ecb16b3b08bca6813f24080358a4566
+  chapter 0.0 Introduction
+  chapter 119.2 1 · Definition and interpretation
+  chapter 251.9 2 · The attitude matrix
+  chapter 377.8 3 · Two quaternions for one attitude
+  chapter 505.8 4 · Extraction from the matrix
+  chapter 619.0 5 · Composition and product conventions
+  chapter 799.6 6 · Attitude error and control
+  chapter 979.2 7 · Implementation in flight software
+  chapter 1113.9 Summary
+  source 0.0 M&C §6.1.2, p. 237
+  source 18.7 M&C §2.9.2, p. 45; §2.9.3, p. 46
+  source 38.5 M&C §2.7, p. 38
+  source 119.2 M&C §2.9.3, p. 45, Eq. (2.124)
+  source 136.7 M&C §2.7, p. 37, Eq. (2.81)
+  source 155.3 M&C §2.9.3, p. 46
+  source 221.3 M&C §2.10, p. 59, Eq. (2.184)
+  source 251.9 M&C §2.9.1, p. 42, Eq. (2.108)
+  source 267.3 M&C §2.9.3, p. 45, Eqs. (2.124)–(2.125)
+  source 283.1 M&C §2.9.3, p. 45, Eq. (2.125)
+  source 321.9 M&C §2.9.3, pp. 46–47, Eqs. (2.128)–(2.130)
+  source 365.3 M&C §2.9.3, pp. 45–46
+  source 377.8 M&C §2.9.3, p. 47
+  source 414.2 M&C §2.9.3, pp. 47–48
+  source 505.8 M&C §2.9.3, p. 48
+  source 523.1 M&C §2.9.3, p. 48, Eq. (2.135)
+  source 619.0 M&C §2.9.3, p. 47, Eq. (2.133)
+  source 637.6 M&C §2.7, p. 37, Eq. (2.82a)
+  source 685.0 M&C §2.7, pp. 37–38
+  source 703.9 Solà 2017, §3.1, pp. 34–36
+  source 768.7 M&C §2.7, p. 39, Eqs. (2.91) and (2.95); §2.9.3, p. 46
+  source 799.6 M&C §7.2, p. 289, Eq. (7.2)
+  source 842.4 M&C §2.10, p. 59, Eq. (2.179); §6.2.2, p. 247, Eq. (6.37)
+  source 864.9 M&C §7.2, p. 290, Eq. (7.7)
+  source 885.5 M&C §7.2, pp. 290–291
+  source 924.4 M&C §7.2, p. 291, Eq. (7.12); §7.6, p. 313
+  source 942.5 M&C §7.6, p. 314
+  source 964.6 M&C §7.2, pp. 289–291
 
-m01.L4 1568.767 28530421 6799a11b09dee969622b19842ea2cc0570f6ab13 18a209d70f271bfc18435e4371d09c4e375e848f
-  chapter 0.0 Attitude kinematics and integration
-  chapter 131.467 1 · What a gyro really tells you
-  chapter 299.9 2 · One very small turn
-  chapter 455.167 3 · The quaternion equation
-  chapter 640.567 4 · A picture of the motion
-  chapter 737.233 5 · When the rate is constant
-  chapter 904.067 6 · When the rate changes
-  chapter 1117.4 7 · Staying on the circle
-  chapter 1266.0 8 · The motion that fools the gyros
-  chapter 1466.567 Recap
-  source 19.5 M&C §4.7, p. 140
-  source 61.6 M&C §6.2.2, p. 251
-  source 150.667 M&C §3.1.1, pp. 68–69, Eq. (3.4)
-  source 172.167 M&C §3.1.1, pp. 68–69; §3.2, p. 71
-  source 268.067 M&C Ch. 3, p. 67
-  source 316.1 M&C §3.1.1, p. 68, Eq. (3.2)
-  source 357.2 M&C §3.1.1, p. 68, Eqs. (3.1)–(3.2)
-  source 378.8 M&C §2.10, p. 59, Eq. (2.180); §3.1.1, p. 68, Eq. (3.2)
-  source 404.7 M&C §3.1.1, p. 68, Eqs. (3.1)–(3.3)
-  source 440.6 M&C §3.1.1, p. 69
-  source 470.667 M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eq. (3.17)
-  source 516.767 M&C §3.2.1, p. 71, Eq. (3.17)
-  source 535.867 M&C §3.2.1, p. 71, Eq. (3.18)
-  source 576.867 M&C §3.2.1, p. 71, Eq. (3.18); §3.2.5, p. 75
-  source 600.067 M&C §3.2.1, p. 71, Eq. (3.20)
-  source 656.367 M&C §2.9.3, p. 45, Eq. (2.124); §3.2.1, p. 71, Eq. (3.18)
-  source 682.867 M&C §3.2.1, p. 71, Eq. (3.19)
-  source 749.333 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
-  source 816.633 Solà 2017, §4.6.2, p. 52
-  source 848.033 M&C §2.7, p. 39, Eq. (2.90)
-  source 873.033 M&C §6.2.2, p. 251, Eq. (6.60)
-  source 921.267 Vallado §8.5, p. 528, Eq. (8-5)
-  source 963.567 Vallado §8.5, pp. 528–529, Eq. (8-6)
-  source 982.267 Vallado §8.5, p. 529, Eq. (8-6)
-  source 1035.667 Vallado §8.5, p. 529
-  source 1179.9 Solà 2017, §4.6.2, p. 52; M&C §6.2.2, Table 6.1, p. 250
-  source 1306.4 M&C §2.1, p. 18; §2.7, p. 38
-  source 1326.2 Blaha & Gilmore 1973, §4.3.5.c, p. 4-20
-  source 1393.8 Blaha & Gilmore 1973, §3.2.3, p. 3-11; §5.2.2.a, pp. 5-15 and 5-21
-  source 1478.067 M&C §3.1.1, p. 68; §3.2.1, p. 71
-  source 1498.067 M&C §6.2.2, p. 251; Vallado §8.5, p. 529
+m01.L4 1132.8 23162286 add1cc4789f43c81f4253ff6f105ec91793e0f2b c367ed181195db3764262944f9bbe14adb8fcf54
+  chapter 0.0 Introduction
+  chapter 116.5 1 · Angular velocity and gyro measurements
+  chapter 250.0 2 · Kinematics of the attitude matrix
+  chapter 351.3 3 · Quaternion kinematics
+  chapter 500.2 4 · Propagation with a constant rate
+  chapter 612.4 5 · Numerical integration for variable rates
+  chapter 796.8 6 · Coning motion
+  chapter 937.0 7 · Error budget and verification
+  chapter 1056.2 Summary
+  source 0.0 M&C Ch. 3, p. 67
+  source 16.2 M&C §6.2.2, p. 251
+  source 116.5 M&C §3.1.1, pp. 68–69, Eq. (3.4)
+  source 133.7 M&C §3.1.1, p. 69, Eq. (3.8); §3.2, p. 71
+  source 155.8 M&C §4.7, p. 140
+  source 174.2 M&C §4.7.1, pp. 143–144, Eqs. (4.31) and (4.34)
+  source 193.4 M&C §3.1.2, p. 70, Eq. (3.12)
+  source 236.6 M&C §3.1.1, pp. 68–69
+  source 250.0 M&C §3.1.1, p. 68, Eqs. (3.1)–(3.2)
+  source 267.4 M&C §2.10, p. 59, Eq. (2.180); §3.1.1, p. 68, Eq. (3.2)
+  source 284.7 M&C §3.1.1, p. 68, Eqs. (3.1)–(3.3)
+  source 302.0 M&C §3.1.1, p. 69, Eq. (3.9)
+  source 319.8 M&C §3.1.1, p. 68, Eq. (3.3)
+  source 351.3 M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eq. (3.17)
+  source 366.1 M&C §3.2.1, p. 71, Eqs. (3.16)–(3.18)
+  source 408.4 M&C §3.2.1, p. 71, Eqs. (3.18) and (3.20)
+  source 427.1 M&C §3.2.1, p. 71, Eq. (3.18); §3.2.5, p. 75
+  source 447.2 M&C §3.2.1, p. 71, Eq. (3.19)
+  source 465.6 M&C §2.9.3, p. 45, Eq. (2.124)
+  source 485.7 M&C §3.2.1, p. 71, Eqs. (3.18)–(3.19)
+  source 500.2 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
+  source 541.1 M&C §6.2.2, p. 251, Eq. (6.60)
+  source 635.3 Vallado §8.5, p. 528, Eq. (8-5)
+  source 682.2 Vallado §8.5, pp. 528–529, Eq. (8-6)
+  source 701.4 Vallado §8.5, p. 529
+  source 743.6 Solà 2017, §4.6.2, p. 52
+  source 783.0 Vallado §8.5, pp. 528–529
+  source 796.8 M&C §2.1, p. 18; §2.7, p. 38
+  source 814.3 Blaha & Gilmore 1973, §4.3.5.c, p. 4-20
+  source 875.4 Blaha & Gilmore 1973, §5.2.2.a, pp. 5-15 and 5-21
+  source 900.9 Solà 2017, §4.6.2, p. 51, Eq. (227)
 
 m02.L1 2041.833 37389716 fdd2441ffc1e804b4591f87b4a2b7c1c68aa9ffa 95c850503e132ce7921e918104293eb21f93d53b
   chapter 0.0 Inertia
@@ -574,144 +569,143 @@ m02.L1 2041.833 37389716 fdd2441ffc1e804b4591f87b4a2b7c1c68aa9ffa 95c850503e132c
   source 1974.133 M&C §3.3.2, p. 81, Eqs. (3.66) to (3.68)
   source 1989.233 M&C §3.3.2, p. 82, Eqs. (3.70) to (3.73)
 
-m02.L2 1820.6 34750961 b157ee2e0f0b06cef7af9cf57fb07f814fd69b16 97d3dd0cd7a76c6c4b0bdb2beade892911cc7021
-  chapter 0.0 Why does the wing nut flip?
-  chapter 133.933 1 · What a torque does
-  chapter 289.033 2 · Two people watch one arrow
-  chapter 440.8 3 · Euler's equations
-  chapter 664.0 4 · Two traps in the simulator
-  chapter 854.467 5 · Reaction wheels
-  chapter 1083.233 6 · A map of all motions
-  chapter 1288.533 7 · Which spin is stable?
-  chapter 1507.167 8 · Why Explorer turned over
-  chapter 1715.0 Recap
-  source 0.0 Mardešić et al. 2020, p. 1
-  source 34.0 Mardešić et al. 2020, pp. 1 and 9
-  source 133.933 M&C Ch. 3, p. 67
-  source 149.833 M&C §3.3.1, pp. 78–79, Eqs. (3.53) and (3.58)
-  source 192.233 M&C §3.3.1, p. 78, Eq. (3.53)
-  source 212.133 M&C §3.3.1, p. 79
-  source 256.633 M&C §3.3.2, p. 80
-  source 278.233 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 80
-  source 305.733 M&C §3.1.3, p. 70, Eq. (3.14)
-  source 416.733 M&C §3.1.3, p. 70
-  source 440.8 M&C §3.3.2, p. 84, Eq. (3.80)
-  source 459.8 M&C §3.3.2, p. 81, Eq. (3.66); p. 84, Eq. (3.81)
-  source 477.3 M&C §3.3.2, p. 84, Eqs. (3.80) and (3.81)
-  source 522.1 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, pp. 83–84
-  source 624.7 M&C §3.3.3.1, p. 85
-  source 634.4 M&C §3.3.2, p. 83; §3.3.3.1, p. 85
-  source 678.7 M&C §3.3.2, p. 84
-  source 701.6 M&C §3.3.2, p. 84, Eq. (3.81)
-  source 754.8 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)
-  source 802.7 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.79b)
-  source 874.167 M&C §3.3.1, p. 78, Eq. (3.53); §3.3.7, p. 111
-  source 893.967 M&C Problem 3.8, p. 120
-  source 1014.567 M&C Problem 3.8, p. 120; §3.3.5.1, pp. 100–102, Eqs. (3.139) to (3.147)
-  source 1034.667 M&C §3.3.7, pp. 111–112, Eq. (3.173)
-  source 1055.967 M&C §3.3.7, p. 112
-  source 1123.433 M&C §3.3.2, p. 83, Eq. (3.75); §3.3.3.1, p. 86, Eq. (3.85)
-  source 1144.633 M&C §3.3.3.1, p. 86, Eq. (3.85)
-  source 1164.633 M&C §3.3.3.1, p. 87
-  source 1182.233 M&C §3.3.3.1, pp. 86–87 and Fig. 3.2
-  source 1217.433 M&C §3.3.3.1, p. 87, Eq. (3.89)
-  source 1232.833 M&C §3.3.3.3, p. 89
-  source 1252.133 M&C §3.3.3.1, p. 87, Eq. (3.86)
-  source 1275.633 M&C §3.3.3.1, pp. 85–87
-  source 1309.833 M&C §3.3.3.1, pp. 85–86
-  source 1326.033 M&C §3.3.3.1, pp. 86–87
-  source 1414.833 M&C §3.3.3.1, p. 86
-  source 1432.833 M&C §3.3.4.2, pp. 95–96, Eq. (3.126)
-  source 1448.733 Mardešić et al. 2020, p. 9
-  source 1507.167 M&C §3.3.3.2, p. 88
-  source 1520.867 M&C §3.3.5, p. 99; §3.3.5.2, p. 102; §3.3.3.2, p. 88
-  source 1563.567 M&C §3.3.3.1, pp. 86–87, Eqs. (3.85) and (3.86)
-  source 1729.4 M&C §3.3.1, p. 79, Eq. (3.58); §3.1.3, p. 70, Eq. (3.14); §3.3.2, p. 84, Eq. (3.81)
-  source 1763.3 M&C §3.3.3.1, pp. 85–87; §3.3.3.2, p. 88
+m02.L2 1245.5 24542859 e2d16bf25b56799300be5e9803416b8d3b58202e 1ab5c6490c5f9ea7d9a930e12bdf515a021bc342
+  chapter 0.0 Introduction
+  chapter 122.6 1 · Torque and angular momentum
+  chapter 211.4 2 · Derivatives in a rotating frame
+  chapter 312.3 3 · Euler's equation
+  chapter 477.2 4 · Reaction wheels
+  chapter 629.6 5 · Conserved quantities
+  chapter 734.2 6 · Geometry of the free motion
+  chapter 844.8 7 · Stability of a spin
+  chapter 1003.4 8 · Energy dissipation
+  chapter 1175.9 Summary
+  source 0.0 M&C §3.3.2, p. 84, Eq. (3.81)
+  source 41.9 M&C §3.3.3.2, p. 88
+  source 122.6 M&C §3.3.1, pp. 78–79, Eqs. (3.53) and (3.58)
+  source 142.6 M&C §3.3.1, p. 78, Eq. (3.53)
+  source 164.4 M&C §3.3.1, p. 79
+  source 179.4 M&C §3.3.2, p. 80
+  source 199.0 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 80
+  source 211.4 M&C §3.1.3, p. 70, Eqs. (3.13) and (3.14)
+  source 231.8 M&C §3.1.1, p. 68, Eq. (3.3); §3.1.3, p. 70, Eq. (3.14)
+  source 249.6 M&C §3.1.3, p. 70, Eq. (3.14)
+  source 312.3 M&C §3.3.2, p. 84, Eq. (3.80)
+  source 326.2 M&C §3.3.2, p. 84, Eqs. (3.80) and (3.81)
+  source 346.8 M&C §3.3.7, p. 112
+  source 365.5 M&C §3.3.2, p. 83; §3.3.3.1, p. 85
+  source 477.2 M&C Problem 3.8, p. 120
+  source 516.0 M&C Problem 3.8, p. 120; §3.3.5.1, p. 102, Eq. (3.147)
+  source 575.5 M&C §3.3.5.1, pp. 100–102, Eqs. (3.139)–(3.147); Problem 3.8, p. 120
+  source 596.8 M&C §3.3.7, pp. 111–112, Eq. (3.173)
+  source 629.6 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eqs. (3.75)–(3.77)
+  source 649.6 M&C §3.3.3.1, p. 85
+  source 702.8 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.79b)
+  source 721.9 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)
+  source 734.2 M&C §3.3.3.1, pp. 85–86, Eq. (3.85)
+  source 755.6 M&C §3.3.3.1, pp. 86–87 and Fig. 3.2
+  source 774.9 M&C §3.3.3.1, p. 87, Eq. (3.89)
+  source 795.5 M&C §3.3.3.3, p. 89
+  source 814.1 M&C §3.3.3.1, p. 87, Eq. (3.86)
+  source 831.1 M&C §3.3.3.1, pp. 85–87
+  source 844.8 M&C §3.3.3.1, pp. 84–85, Eq. (3.82)
+  source 860.6 M&C §3.3.3.1, p. 86
+  source 935.8 M&C §3.3.4.2, pp. 95–96
+  source 972.3 Mardešić et al. 2020, p. 1
+  source 1003.4 M&C §3.3.5, p. 99; §3.3.3.2, p. 88
+  source 1020.1 M&C §3.3.3.1, pp. 86–87, Eqs. (3.85) and (3.86)
+  source 1123.4 M&C §3.3.3.2, p. 88; §3.3.5.2, p. 102
+  source 1175.9 M&C §3.3.1, p. 79, Eq. (3.58); §3.1.3, p. 70, Eq. (3.14); §3.3.2, p. 84, Eq. (3.81)
+  source 1190.2 M&C Problem 3.8, p. 120; §3.3.1, p. 79, Eq. (3.58)
+  source 1203.1 M&C §3.3.3.1, pp. 85–87; §3.3.3.2, p. 88
 
-m02.L3 1491.267 31831155 c3416d7674f5578811b7ba9e45697efdac753bb2 597525938545cf11d435f5ce08d43db0dba46a38
-  chapter 0.0 The spinning satellite
-  chapter 139.533 1 · Coins and pencils
-  chapter 262.2 2 · The wobble, seen from the body
-  chapter 467.1 3 · The wobble, seen from space
-  chapter 716.6 4 · Two cones that roll
-  chapter 868.3 5 · An exact solution, and what it is good for
-  chapter 1025.167 6 · What happens when you push
-  chapter 1229.5 7 · What the spin buys, and what it costs
-  chapter 1408.767 Recap
-  source 0.0 M&C Ch. 1, pp. 6–7 and Fig. 1.3
-  source 24.7 M&C Ch. 1, pp. 6–7
-  source 45.4 M&C Ch. 1, p. 6; §3.3.3.1, p. 84
-  source 139.533 M&C §3.3.3.1, p. 87
-  source 157.933 M&C §3.3.3.1, p. 87; §3.3.4.1, p. 90
-  source 202.733 M&C §3.3.4.1, p. 94, Fig. 3.4
-  source 219.733 M&C §3.3.3.2, p. 88
-  source 238.333 M&C §3.3.5.1, p. 100
-  source 251.033 M&C §3.3.4.1, pp. 90 and 94
-  source 282.7 M&C §3.3.4.1, p. 90, Eq. (3.94c)
-  source 302.7 M&C §3.3.3.1, p. 87; §3.3.4.1, pp. 90–91
-  source 329.4 M&C §3.3.4.1, pp. 90–91, Eqs. (3.97) and (3.100)
-  source 362.8 M&C §3.3.4.1, p. 91; §3.3.3.1, p. 85 and footnote 7
-  source 385.5 M&C §3.3.4.1, p. 91
-  source 440.3 M&C §3.3.4.1, pp. 90–91
-  source 477.8 M&C §3.3.1, p. 79, Eq. (3.58)
-  source 491.3 M&C §3.3.4.1, p. 91, Eq. (3.101)
-  source 512.9 M&C §3.3.4.1, p. 92, Eq. (3.106)
-  source 528.9 M&C §3.3.4.1, pp. 92–93
-  source 546.8 M&C §3.3.4.1, pp. 92–93, Eq. (3.111)
-  source 645.8 M&C §3.3.4.1, pp. 92–93, Eqs. (3.106) and (3.114)
-  source 705.7 M&C §3.3.4.1, pp. 91–93
-  source 733.4 M&C §3.3.4.1, p. 93
-  source 810.5 M&C §3.3.4.1, p. 94 and Fig. 3.4
-  source 837.3 M&C §3.3.4.1, pp. 92–94, Eqs. (3.107) and (3.114); §3.3.3.1, p. 85
-  source 885.8 M&C §3.3.4.1, pp. 91–92, Eqs. (3.108) and (3.110)
-  source 908.3 M&C §3.3.4.1, pp. 91–92
-  source 1178.067 M&C §3.3.3.1, p. 85, Eq. (3.82)
-  source 1218.167 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82)
-  source 1306.1 M&C §3.3.3.1, pp. 84–85
-  source 1324.5 M&C §3.3.8, p. 116
-  source 1377.9 M&C Ch. 1, p. 7
-  source 1398.5 M&C §3.3.3.1, pp. 84–85, Eq. (3.82)
-  source 1426.067 M&C §3.3.4.1, pp. 90–93
+m02.L3 1327.2 26736716 05601ff83f3d181ee486435b5a2189224579eb2f 7587cebb9cd5a2533a48a47a065a0d828ef3bd50
+  chapter 0.0 Introduction
+  chapter 121.2 1 · Axisymmetric spacecraft
+  chapter 229.2 2 · Motion in the body frame
+  chapter 394.8 3 · Motion in the inertial frame
+  chapter 566.1 4 · Body cone and space cone
+  chapter 663.5 5 · Closed-form attitude
+  chapter 827.6 6 · Gyroscopic stiffness
+  chapter 972.5 7 · Response to an impulse
+  chapter 1102.2 8 · Nutation damping
+  chapter 1252.3 Summary
+  source 0.0 M&C §3.3.4.1, p. 90
+  source 18.3 M&C §3.3.3.1, pp. 84–85; Ch. 1, p. 7; §3.3.5.1, p. 100
+  source 121.2 M&C §3.3.3.1, p. 87; §3.3.4.1, p. 90
+  source 139.3 M&C §3.3.3.1, p. 87
+  source 159.1 M&C §3.3.4.1, p. 94, Fig. 3.4
+  source 215.8 M&C §3.3.4.1, pp. 90 and 94
+  source 229.2 M&C §3.3.4.1, p. 90, Eqs. (3.93) and (3.94)
+  source 244.6 M&C §3.3.4.1, p. 90, Eqs. (3.94a) and (3.94b)
+  source 264.0 M&C §3.3.4.1, pp. 90–91, Eqs. (3.96)–(3.100)
+  source 304.2 M&C §3.3.4.1, p. 91
+  source 322.9 M&C §3.3.4.1, pp. 90–91, Eq. (3.98)
+  source 343.5 M&C §3.3.4.1, p. 90, Eq. (3.98)
+  source 380.4 M&C §3.3.4.1, pp. 90–91
+  source 394.8 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.4.1, p. 91, Eq. (3.101)
+  source 415.1 M&C §3.3.4.1, p. 92, Eq. (3.111)
+  source 432.7 M&C §3.3.4.1, p. 92, Eqs. (3.109)–(3.111)
+  source 452.7 M&C §3.3.4.1, p. 92, Eqs. (3.105) and (3.106)
+  source 492.3 M&C §3.3.4.1, p. 93, Eq. (3.114)
+  source 528.1 M&C §3.3.4.1, p. 92, Eqs. (3.106) and (3.107)
+  source 550.4 M&C §3.3.4.1, pp. 91–93
+  source 566.1 M&C §3.3.4.1, p. 93
+  source 614.2 M&C §3.3.4.1, p. 94 and Fig. 3.4
+  source 663.5 M&C §3.3.4.1, pp. 91–92, Eqs. (3.108) and (3.110)
+  source 681.7 M&C §3.3.4.1, pp. 91–92, Eq. (3.105)
+  source 775.1 M&C §3.3.4.2, pp. 94–95
+  source 815.7 M&C §3.3.4.1, pp. 91–92
+  source 827.6 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82)
+  source 848.2 M&C §3.3.3.1, p. 85, Eq. (3.82)
+  source 934.8 M&C Ch. 1, pp. 7–8; §3.3.8, p. 116
+  source 1102.2 M&C §3.3.3.1, p. 87, Eqs. (3.87) and (3.88)
+  source 1123.8 M&C §3.3.3.1, p. 87, Eq. (3.87); §3.3.3.2, p. 88
+  source 1160.6 M&C §3.3.3.2, p. 88; §4.12, pp. 170–171
+  source 1180.9 M&C §4.12, p. 171
+  source 1198.3 M&C §3.3.3.2, p. 88; §3.3.5.2, p. 102
+  source 1238.8 M&C §3.3.3.2, p. 88
+  source 1264.6 M&C §3.3.4.1, pp. 92–93, Eq. (3.106)
+  source 1281.8 M&C §3.3.3.1, p. 85, Eq. (3.82); §3.3.3.2, p. 88
 
-m02.L4 1473.667 28296841 cf83a39d1ca39934a59de0646b667b945d1bdad4 3025d9fecad6e61f01df55da203b4864973b844a
-  chapter 0.0 Can you trust the computer?
-  chapter 130.233 1 · Seven numbers that belong together
-  chapter 283.267 2 · Four looks per step
-  chapter 398.833 3 · How long may a step be?
-  chapter 527.0 4 · When a step is too long
-  chapter 680.733 5 · Measure the error without the answer
-  chapter 807.567 6 · A free health check
-  chapter 987.833 7 · Gravity pulls unevenly
-  chapter 1163.2 8 · Where the satellite comes to rest
-  chapter 1374.667 Recap
-  source 0.0 Vallado §8.5.1, p. 536
-  source 66.1 eoPortal, Transit (TRAAC, Transit-5A-3)
-  source 156.533 M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81); §3.3.6.1, p. 104, Eq. (3.155)
-  source 179.133 M&C §3.3.2, p. 84
-  source 197.333 M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)
-  source 283.267 Vallado §8.5, p. 529, Eq. (8-6)
-  source 349.667 M&C §3.3.6.1, p. 104, Eq. (3.155)
-  source 446.733 Vallado §8.5, p. 529
-  source 516.933 Vallado §8.5, p. 529; §8.5.1, p. 536
-  source 612.8 Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)
-  source 695.633 Fehlberg 1969, p. 16
-  source 764.733 Vallado §8.5, pp. 530–531
-  source 807.567 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)
-  source 830.567 M&C §3.3.2, p. 83, Eq. (3.79b)
-  source 973.967 M&C §3.3.1, p. 79, Eq. (3.58); Vallado §8.5, p. 529
-  source 1003.533 M&C §3.3.6.1, pp. 103–104, Eq. (3.153)
-  source 1064.333 M&C §3.3.6.1, pp. 103–105
-  source 1102.633 M&C §3.3.6.1, p. 104, Eq. (3.155); Vallado §1.3.5, p. 31
-  source 1148.833 M&C §3.3.6.1, pp. 103–104, Eq. (3.155)
-  source 1182.8 Vallado §1.3.5, p. 31
-  source 1236.4 M&C §3.3.8, p. 115, Eqs. (3.183) and (3.184)
-  source 1267.0 M&C §3.3.6.1, p. 105
-  source 1285.9 M&C §3.3.6.1, p. 105; Ch. 1, p. 8
-  source 1307.0 M&C §3.3.6.1, p. 104
-  source 1318.2 M&C §3.3.6.1, pp. 104–105
-  source 1385.267 M&C §3.3.2, p. 84; Vallado §8.5, p. 529
-  source 1396.867 Vallado §8.5, p. 529; M&C §3.3.1, p. 79, Eq. (3.58)
+m02.L4 1243.2 24380692 7f1faf8bf8875fd8ee564c34bd5df82ae67dbcd0 b6272bd6e294c443995b9f46522083fdbb8a4f7a
+  chapter 0.0 Introduction
+  chapter 117.4 1 · State vector
+  chapter 227.4 2 · Runge-Kutta integration
+  chapter 352.5 3 · Step size
+  chapter 479.2 4 · Numerical stability
+  chapter 592.5 5 · Error estimation
+  chapter 713.8 6 · Conservation tests
+  chapter 840.3 7 · Gravity-gradient torque
+  chapter 1009.1 8 · Motion in the gravity field
+  chapter 1162.6 Summary
+  source 0.0 M&C §3.3.2, p. 84
+  source 18.1 Vallado §8.5.1, p. 536
+  source 117.4 M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)
+  source 138.8 M&C §3.3.2, p. 84; §3.3.6.1, p. 104, Eq. (3.155)
+  source 227.4 Vallado §8.5, pp. 528–529, Eqs. (8-5) and (8-6)
+  source 245.6 Vallado §8.5, p. 529, Eq. (8-6)
+  source 264.3 Vallado §8.5, p. 529
+  source 465.8 Vallado §8.5, p. 529; §8.5.1, p. 536
+  source 479.2 Doehring et al. 2024, §2.2, p. 4, Eq. (2.7)
+  source 605.1 Fehlberg 1969, p. 16
+  source 662.5 Vallado §8.5, pp. 530–531
+  source 682.2 Vallado §8.5.1, pp. 536–537
+  source 713.8 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eqs. (3.77) and (3.79b)
+  source 789.7 M&C §3.3.2, p. 83, Eqs. (3.77) and (3.79b)
+  source 828.9 M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)
+  source 840.3 M&C §3.3.6.1, pp. 103–104, Eqs. (3.150) and (3.153)
+  source 875.1 M&C §3.3.6.1, pp. 103–104, Eqs. (3.150)–(3.155)
+  source 894.5 M&C §3.3.6.1, p. 104, Eq. (3.155)
+  source 913.5 M&C §3.3.6.1, p. 104
+  source 933.8 M&C §3.3.8, p. 114, Eqs. (3.180) and (3.181)
+  source 1009.1 M&C §3.3.6.1, p. 105
+  source 1048.2 M&C §3.3.8, p. 115, Eqs. (3.183) and (3.184)
+  source 1066.8 M&C §3.3.8, p. 115, Eq. (3.183)
+  source 1128.5 M&C §3.3.6.1, pp. 105–106; §3.3.8, pp. 114–118
+  source 1162.6 M&C §3.3.2, p. 84; Vallado §8.5, p. 529
+  source 1177.5 Vallado §8.5.1, p. 536; Fehlberg 1969, p. 16
+  source 1192.6 M&C §3.3.6.1, pp. 104–105, Eq. (3.155)
 
 m03.L1 1868.933 34532839 74bf3538f5a80c941f89fac1ea3f94e15452920f fb13bc7866327e29d8604ac4f9c5e616d59c05b1
   chapter 0.0 Why doesn't the station fall?

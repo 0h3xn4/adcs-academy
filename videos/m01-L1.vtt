@@ -1,1573 +1,1177 @@
 WEBVTT
 
-00:00:00.040 --> 00:00:03.760
-Imagine you are on a spacecraft team, and it is your first week.
+00:00:00.000 --> 00:00:04.325
+This lecture introduces reference frames and direction cosine matrices.
 
-00:00:04.703 --> 00:00:08.963
-The spacecraft carries a star tracker, which is basically a digital camera that
+00:00:04.980 --> 00:00:09.540
+They are the basis of everything that follows in attitude determination and control,
 
-00:00:08.903 --> 00:00:09.903
-looks at the stars.
+00:00:09.860 --> 00:00:13.800
+because every measurement, every command and every pointing requirement on a
 
-00:00:10.519 --> 00:00:14.559
-It has just found a bright star, and it reports the direction to that star
+00:00:13.800 --> 00:00:19.260
+spacecraft is stated in some reference frame, and the flight software has to convert
 
-00:00:14.699 --> 00:00:15.579
-as three numbers.
+00:00:19.180 --> 00:00:20.540
+it into another one.
 
-00:00:16.293 --> 00:00:19.293
-Now you look the same star up in the star catalog.
+00:00:21.167 --> 00:00:24.252
+Consider the data that meet in an attitude control system.
 
-00:00:19.973 --> 00:00:23.473
-The catalog also gives you a direction, also as three numbers.
+00:00:24.992 --> 00:00:30.032
+A star tracker observes star directions in its own sensor axes and compares them
 
-00:00:24.255 --> 00:00:26.235
-But they are three different numbers.
+00:00:29.992 --> 00:00:32.992
+with a catalog that is given in inertial axes.
 
-00:00:26.941 --> 00:00:30.775
-It is the same star, at the same moment, and nobody made a mistake.
+00:00:33.792 --> 00:00:36.212
+Gyros measure in their own mounting axes.
 
-00:00:31.287 --> 00:00:32.527
-So why do they disagree?
+00:00:37.127 --> 00:00:39.927
+The payload target is a point on the rotating Earth,
 
-00:00:33.648 --> 00:00:36.067
-Because the camera is bolted to the spacecraft,
+00:00:40.247 --> 00:00:44.027
+and the reaction wheels produce torque along axes that are fixed in
 
-00:00:36.607 --> 00:00:39.287
-and it measures along the spacecraft's own axes.
+00:00:43.947 --> 00:00:45.047
+the spacecraft body.
 
-00:00:40.148 --> 00:00:43.505
-The catalog uses axes that are fixed among the stars.
+00:00:45.720 --> 00:00:48.500
+All of these quantities are related by rotation matrices.
 
-00:00:44.448 --> 00:00:47.486
-If you can work out what connects the two sets of numbers,
+00:00:49.015 --> 00:00:52.655
+In fact, attitude determination can be stated as one estimation problem,
 
-00:00:48.206 --> 00:00:50.946
-you know how the spacecraft is oriented in space.
+00:00:52.955 --> 00:00:57.235
+which is to find the proper orthogonal matrix that transforms vectors from a frame
 
-00:00:51.718 --> 00:00:54.358
-That orientation is called the attitude.
+00:00:57.255 --> 00:01:00.115
+fixed in space to a frame fixed in the spacecraft.
 
-00:00:54.980 --> 00:00:58.660
-And what connects them is a single matrix with nine numbers in it.
+00:01:00.695 --> 00:01:02.735
+That matrix is the subject of this lecture.
 
-00:00:59.450 --> 00:01:03.658
-Finding that matrix is what the whole field of attitude determination is about.
+00:01:03.405 --> 00:01:06.105
+The accuracy at stake is easy to quantify.
 
-00:01:04.164 --> 00:01:07.718
-In this lecture we build it from nothing, one step at a time,
+00:01:06.855 --> 00:01:11.035
+For a satellite at an altitude of five hundred and fifty kilometres that looks
 
-00:01:07.958 --> 00:01:10.038
-until you could write it down yourself.
+00:01:10.955 --> 00:01:15.875
+straight down, a pointing error of one arc minute moves the image centre by one
 
-00:01:12.073 --> 00:01:14.833
-Why does anybody care that much about orientation?
+00:01:15.815 --> 00:01:17.535
+hundred and sixty metres on the ground.
 
-00:01:15.833 --> 00:01:17.791
-Think of the Hubble Space Telescope.
+00:01:18.235 --> 00:01:22.655
+A transposed matrix or a wrong sign is not a small error of this kind.
 
-00:01:18.402 --> 00:01:22.911
-To take a picture of something very faint, it has to stare at one spot in
+00:01:23.120 --> 00:01:27.060
+It typically commands the spacecraft to a completely different direction.
 
-00:01:22.831 --> 00:01:24.311
-the sky for hours.
+00:01:27.700 --> 00:01:31.780
+We assume that you know linear algebra at the level of an engineering degree.
 
-00:01:25.102 --> 00:01:30.022
-And while it stares, it stays on target to within seven thousandths of an arcsecond.
+00:01:32.495 --> 00:01:35.195
+No experience with spacecraft is needed.
 
-00:01:30.689 --> 00:01:35.589
-That is the width of a human hair, seen from about one and a half kilometres away.
+00:01:35.795 --> 00:01:40.975
+Euler angles, quaternions and the kinematic equations have their own lectures later
 
-00:01:36.300 --> 00:01:41.020
-You can't hold a direction that well unless you can describe it exactly.
+00:01:41.015 --> 00:01:45.815
+in this module, and all three of them build on the conventions that we fix here.
 
-00:01:41.927 --> 00:01:45.207
-So before sensors, before filters and before controllers,
+00:01:48.067 --> 00:01:49.497
+The lecture has eight sections.
 
-00:01:45.527 --> 00:01:48.467
-we need a clean way to write down which way something points.
+00:01:49.972 --> 00:01:54.812
+We define the reference frames and the notation, derive the direction cosine matrix,
 
-00:01:49.040 --> 00:01:51.937
-That is the job of this first module, and it starts here.
+00:01:55.032 --> 00:01:57.392
+and separate passive from active rotations.
 
-00:01:52.653 --> 00:01:54.653
-Let me show you where this sits in the course.
+00:01:57.952 --> 00:02:02.212
+Then we cover consistency checks, elementary rotations and the composition of
 
-00:01:55.403 --> 00:01:57.623
-This is lesson one of Module one.
+00:02:02.152 --> 00:02:04.832
+rotations with a sensor mounting as the example.
 
-00:01:58.373 --> 00:02:03.173
-Next come Euler angles and quaternions, which are two shorter ways to write
+00:02:05.412 --> 00:02:10.112
+The last two sections treat Euler's theorem and the numerical computation
 
-00:02:03.093 --> 00:02:04.233
-the same information.
+00:02:10.152 --> 00:02:11.192
+of an attitude error.
 
-00:02:04.943 --> 00:02:08.563
-In Module six you will build a filter that estimates the attitude
+00:02:13.337 --> 00:02:17.357
+After this lecture you can state what an attitude matrix does to vector components,
 
-00:02:08.503 --> 00:02:09.603
-from noisy sensors.
+00:02:17.797 --> 00:02:22.537
+build it from elementary rotations in the correct order, verify it in software,
 
-00:02:10.340 --> 00:02:12.560
-All of it rests on the matrix we build today.
+00:02:22.897 --> 00:02:26.377
+and extract the rotation angle and axis without losing precision.
 
-00:02:13.293 --> 00:02:16.133
-You need three things from school or university.
+00:02:28.493 --> 00:02:32.573
+A reference frame consists of an origin and three orthogonal unit vectors.
 
-00:02:16.853 --> 00:02:20.953
-You should know what a vector is, how to take a dot product,
+00:02:33.193 --> 00:02:35.973
+By convention these vectors form a right-handed set,
 
-00:02:21.413 --> 00:02:24.333
-and how to multiply a matrix by a vector.
+00:02:35.893 --> 00:02:39.533
+so the cross product of the first and the second axis gives the third.
 
-00:02:25.053 --> 00:02:28.012
-If the dot product is a bit rusty, don't worry.
+00:02:40.103 --> 00:02:43.823
+For attitude work only the orientation of the axes matters.
 
-00:02:28.613 --> 00:02:30.915
-We will go through it again when we need it.
+00:02:44.488 --> 00:02:47.328
+The origin becomes important when positions are involved,
 
-00:02:32.956 --> 00:02:35.556
-By the end, you will be able to do four things.
+00:02:47.788 --> 00:02:51.148
+for instance the position of a ground target relative to the satellite.
 
-00:02:36.116 --> 00:02:39.164
-Explain what the attitude matrix does to a set of numbers.
+00:02:51.700 --> 00:02:54.270
+The outermost reference is an inertial frame.
 
-00:02:39.803 --> 00:02:42.883
-Read directly from the matrix where each body axis points.
+00:02:54.855 --> 00:02:58.175
+The current standard is the International Celestial Reference Frame.
 
-00:02:43.724 --> 00:02:48.504
-Build the matrix for a simple turn, and combine several turns in the right order.
+00:02:58.775 --> 00:03:02.775
+Its axes are fixed with respect to several hundred distant radio sources
 
-00:02:49.187 --> 00:02:53.063
-And describe any attitude as one single turn about one axis.
+00:03:02.815 --> 00:03:03.875
+outside our galaxy.
 
-00:02:55.127 --> 00:02:58.947
-Let's start with a word we have already used without explaining it.
+00:03:04.525 --> 00:03:08.885
+For a satellite in Earth orbit we usually move the origin to the centre of the Earth
 
-00:02:59.617 --> 00:03:03.470
-As you heard, the camera measures along the spacecraft's own axes.
+00:03:08.845 --> 00:03:11.665
+and call the result an Earth centred inertial frame.
 
-00:03:04.466 --> 00:03:07.606
-A set of axes like that is called a reference frame.
+00:03:12.267 --> 00:03:15.792
+The Earth fixed frame shares the polar axis with that inertial frame,
 
-00:03:08.187 --> 00:03:11.087
-In three dimensions, a frame is three arrows.
+00:03:16.032 --> 00:03:19.772
+in the simplified model that we use here, but it rotates with the planet.
 
-00:03:11.714 --> 00:03:16.254
-Each arrow has length one, and each is perpendicular to the other two.
+00:03:20.372 --> 00:03:23.612
+Its first axis lies in the plane of the prime meridian.
 
-00:03:16.895 --> 00:03:17.734
-That is all it is.
+00:03:24.202 --> 00:03:28.102
+The coordinates of ground stations and imaging targets are given in this frame,
 
-00:03:18.465 --> 00:03:21.905
-Picture the corner of a room, where two walls meet the floor.
+00:03:28.202 --> 00:03:29.482
+because they are constant there.
 
-00:03:22.705 --> 00:03:25.621
-The three edges that run out of that corner make a frame.
+00:03:30.220 --> 00:03:33.460
+Earth pointing satellites also need a frame that moves with the orbit.
 
-00:03:26.220 --> 00:03:29.360
-There is one more rule, and it is about the order of the arrows.
+00:03:33.950 --> 00:03:38.270
+In the local vertical, local horizontal frame the third axis points to the centre of
 
-00:03:30.100 --> 00:03:33.282
-Point the fingers of your right hand along the first axis,
+00:03:38.170 --> 00:03:41.230
+the Earth, the second axis points opposite to the orbit normal,
 
-00:03:33.642 --> 00:03:35.342
-and curl them towards the second.
+00:03:41.550 --> 00:03:43.390
+and the first axis completes the set.
 
-00:03:36.050 --> 00:03:38.430
-Your thumb now points along the third axis.
+00:03:44.020 --> 00:03:48.100
+For a circular orbit the first axis coincides with the direction of flight.
 
-00:03:39.270 --> 00:03:42.170
-A frame that passes this test is called right-handed,
+00:03:48.687 --> 00:03:50.807
+The body frame is fixed in the spacecraft.
 
-00:03:42.550 --> 00:03:44.830
-and every frame in this course is right-handed.
+00:03:51.397 --> 00:03:56.077
+The structure is not perfectly rigid, since components shift under launch loads and
 
-00:03:45.387 --> 00:03:48.207
-Strictly speaking, a frame also has an origin,
+00:03:55.977 --> 00:03:57.297
+deform with temperature.
 
-00:03:48.647 --> 00:03:50.427
-the point where the three arrows start.
+00:03:57.922 --> 00:04:01.022
+The body frame is therefore often defined by a navigation base,
 
-00:03:50.987 --> 00:03:52.742
-For orbits that matters a lot.
+00:04:01.302 --> 00:04:05.662
+which is a stiff structure such as an optical bench that carries the most critical
 
-00:03:53.397 --> 00:03:57.177
-For attitude, what matters is which way the axes point.
+00:04:05.682 --> 00:04:07.802
+attitude sensors and the payload.
 
-00:03:57.907 --> 00:04:01.728
-So today you can slide a frame around as much as you like, and nothing changes.
+00:04:08.467 --> 00:04:12.407
+Finally, every sensor and every actuator has its own unit frame,
 
-00:04:02.340 --> 00:04:03.360
-We need two frames.
+00:04:12.587 --> 00:04:17.027
+defined by the supplier with respect to the mounting surface or an alignment cube.
 
-00:04:04.060 --> 00:04:07.160
-The first one is the body frame, and we call it B.
+00:04:17.672 --> 00:04:21.832
+The orientation of the unit frame in the body frame is a mounting matrix.
 
-00:04:07.960 --> 00:04:11.082
-Its three axes are b one, b two and b three,
+00:04:22.307 --> 00:04:26.187
+It is measured during integration and stored as a parameter in the flight software.
 
-00:04:11.582 --> 00:04:13.322
-and they are attached to the spacecraft.
+00:04:26.867 --> 00:04:31.347
+Because some misalignment always remains, missions with strict pointing requirements
 
-00:04:13.892 --> 00:04:16.202
-When the spacecraft turns, they turn with it.
+00:04:31.427 --> 00:04:33.067
+also estimate it in orbit.
 
-00:04:16.811 --> 00:04:21.422
-In practice, engineers often tie this frame to a stiff structure that holds the most
+00:04:33.700 --> 00:04:37.200
+An interface document must therefore define each frame completely.
 
-00:04:21.382 --> 00:04:25.802
-important sensors and instruments, so that everybody measures from the same axes.
+00:04:37.740 --> 00:04:42.980
+It needs the origin, the physical feature that realises each axis, the handedness,
 
-00:04:26.320 --> 00:04:29.940
-The second one is the reference frame, and we call it N.
+00:04:43.360 --> 00:04:46.100
+and for celestial frames the standard and the epoch.
 
-00:04:30.648 --> 00:04:34.260
-Its axes are n one, n two and n three.
+00:04:46.840 --> 00:04:50.020
+For each matrix it needs the direction of the transformation,
 
-00:04:35.238 --> 00:04:38.315
-In this lecture, N is fixed among the stars.
+00:04:50.220 --> 00:04:53.760
+because a matrix without the names of its two frames is ambiguous.
 
-00:04:39.022 --> 00:04:42.556
-You may wonder how anybody can attach axes to the sky.
+00:04:54.883 --> 00:04:57.923
+Our notation carries this information in the subscripts.
 
-00:04:43.612 --> 00:04:47.947
-The standard frame is tied to the positions of several hundred radio sources,
+00:04:58.453 --> 00:05:02.473
+N is the inertial reference frame and B is the body frame.
 
-00:04:48.427 --> 00:04:50.607
-all of them far outside our galaxy.
+00:05:02.973 --> 00:05:08.713
+The attitude matrix A B N multiplies components in N and returns components in B.
 
-00:04:51.424 --> 00:04:53.344
-So keep this picture in your head.
+00:05:09.373 --> 00:05:12.053
+The subscripts are read from right to left.
 
-00:04:53.851 --> 00:04:56.231
-N is grey, and it never moves.
+00:05:14.100 --> 00:05:16.160
+We now derive the elements of the matrix.
 
-00:04:56.870 --> 00:05:01.490
-B is in colour, red, green and blue, and it rotates with the spacecraft.
+00:05:16.950 --> 00:05:21.570
+A physical vector such as the direction to the Sun or the angular momentum exists
 
-00:05:02.011 --> 00:05:04.891
-The attitude is simply the answer to one question.
+00:05:21.550 --> 00:05:23.070
+independently of any frame.
 
-00:05:05.448 --> 00:05:08.671
-How is the coloured frame turned, compared with the grey one?
+00:05:23.840 --> 00:05:28.500
+A frame assigns three components to it, and each component is the projection of the
 
-00:05:10.707 --> 00:05:12.367
-Now we put something into the picture.
+00:05:28.480 --> 00:05:33.120
+vector on one axis of that frame, so it is a dot product with a unit vector.
 
-00:05:12.977 --> 00:05:15.846
-This yellow arrow points from your spacecraft towards the Sun.
+00:05:33.767 --> 00:05:36.967
+Write the vector r as a sum over the inertial axes,
 
-00:05:16.627 --> 00:05:19.487
-Please notice that I have not given you any numbers yet.
+00:05:37.527 --> 00:05:39.507
+each multiplied by its component.
 
-00:05:20.207 --> 00:05:22.687
-The arrow is a real thing in space.
+00:05:40.077 --> 00:05:42.737
+Then project this sum on the body axis b i.
 
-00:05:23.547 --> 00:05:27.847
-It has a length and a direction, and it does not care which axes you choose.
+00:05:43.482 --> 00:05:48.802
+The dot product is linear, so the body component is a sum over j of b i dot n j,
 
-00:05:28.494 --> 00:05:30.794
-The numbers only appear when you choose a frame.
+00:05:49.282 --> 00:05:51.302
+times the inertial component j.
 
-00:05:31.334 --> 00:05:34.884
-So let's choose N, and ask a very concrete question.
+00:05:52.257 --> 00:05:55.357
+This holds for each of the three body axes.
 
-00:05:35.584 --> 00:05:37.964
-How far does the arrow reach along n one?
+00:05:56.033 --> 00:06:02.293
+The nine dot products b i dot n j are the elements of the matrix A B N.
 
-00:05:38.607 --> 00:05:40.107
-Here is a good way to picture it.
+00:06:02.918 --> 00:06:08.398
+Both vectors have unit length, so each element is the cosine of the angle between a
 
-00:05:40.607 --> 00:05:45.547
-Shine a light so that the arrow drops a shadow straight onto the first axis.
+00:06:08.398 --> 00:06:10.498
+body axis and an inertial axis.
 
-00:05:46.227 --> 00:05:48.967
-The length of that shadow is the first component.
+00:06:11.098 --> 00:06:16.298
+This explains the name direction cosine matrix, which is usually shortened to DCM.
 
-00:05:49.556 --> 00:05:52.516
-Do the same for the second axis and for the third.
+00:06:17.140 --> 00:06:20.180
+The definition gives a direct physical reading of the matrix.
 
-00:05:53.286 --> 00:05:59.226
-For our arrow, the shadows are zero point six, zero point eight and zero point nine.
+00:06:20.960 --> 00:06:24.800
+Row i contains the body axis b i in inertial components.
 
-00:06:00.300 --> 00:06:03.520
-We write them in a column and call it r in N.
+00:06:25.380 --> 00:06:29.640
+Column j contains the inertial axis n j in body components.
 
-00:06:03.794 --> 00:06:06.534
-In mathematics, that shadow is a dot product.
+00:06:30.380 --> 00:06:32.080
+This is useful in operations.
 
-00:06:07.234 --> 00:06:10.874
-If you take the dot product of the arrow with an axis of length one,
+00:06:32.730 --> 00:06:35.410
+If the instrument looks along the third body axis,
 
-00:06:11.394 --> 00:06:15.274
-you get the length of the arrow, times the cosine of the angle between them.
+00:06:35.890 --> 00:06:39.310
+the third row of the telemetered matrix is the line of sight
 
-00:06:15.944 --> 00:06:18.133
-And that is exactly how long the shadow is.
+00:06:39.290 --> 00:06:40.510
+in inertial coordinates.
 
-00:06:18.734 --> 00:06:22.788
-So whenever you see a dot product with an axis today, think of a shadow.
+00:06:41.167 --> 00:06:45.887
+As a numerical example, take a satellite whose body frame is rotated by sixty
 
-00:06:23.507 --> 00:06:25.107
-Now the spacecraft turns.
+00:06:45.847 --> 00:06:48.767
+degrees about the inertial polar axis.
 
-00:06:25.657 --> 00:06:31.009
-It starts lined up with N, and it rotates by thirty degrees about the vertical axis.
+00:06:49.432 --> 00:06:53.812
+The first body axis then has the inertial components zero point five,
 
-00:06:31.877 --> 00:06:34.097
-Watch the yellow arrow while this happens.
+00:06:54.212 --> 00:06:56.752
+zero point eight six six and zero.
 
-00:06:34.777 --> 00:06:38.463
-The Sun has not moved, so the arrow stays exactly where it is.
+00:06:57.442 --> 00:07:01.962
+The second row follows in the same way, and the third axis is unchanged.
 
-00:06:39.277 --> 00:06:42.077
-Before I show you the numbers, think about it for a moment.
+00:07:02.520 --> 00:07:06.600
+In late April the ecliptic longitude of the Sun is about forty degrees.
 
-00:06:42.764 --> 00:06:43.877
-The arrow did not move.
+00:07:07.200 --> 00:07:11.040
+In inertial axes its direction is zero point seven six six,
 
-00:06:44.524 --> 00:06:47.724
-So have its three shadows on the body axes changed?
+00:07:11.400 --> 00:07:15.300
+zero point five nine zero and zero point two five six.
 
-00:06:50.800 --> 00:06:54.300
-They have, because the axes underneath the arrow have turned.
+00:07:15.865 --> 00:07:19.985
+Multiplication by the attitude matrix gives the same direction in body axes,
 
-00:06:55.000 --> 00:06:58.965
-The first shadow has grown from zero point six to zero point nine two.
+00:07:20.065 --> 00:07:25.185
+zero point eight nine four, minus zero point three six nine and zero point
 
-00:06:59.775 --> 00:07:03.395
-The second has shrunk from zero point eight to zero point three nine.
+00:07:25.105 --> 00:07:26.285
+two five six.
 
-00:07:03.995 --> 00:07:08.555
-The third is still zero point nine, because the vertical axis is the one we turned
+00:07:26.967 --> 00:07:28.362
+Two checks are immediate.
 
-00:07:08.455 --> 00:07:10.575
-about, so it stayed in place.
+00:07:29.012 --> 00:07:33.832
+The length of the vector is one before and after the transformation, as it must be,
 
-00:07:10.934 --> 00:07:14.054
-Here is a nice way to check that nothing strange has happened.
+00:07:34.172 --> 00:07:37.172
+since a change of frame can't change a physical length.
 
-00:07:14.744 --> 00:07:17.524
-Square the three numbers in N and add them up.
+00:07:37.782 --> 00:07:42.022
+And the third component is unchanged, because the rotation was about the third axis.
 
-00:07:18.400 --> 00:07:20.040
-You get one point eight one.
+00:07:42.667 --> 00:07:45.432
+The body components now answer an engineering question.
 
-00:07:20.880 --> 00:07:21.860
-Now do the same in B.
+00:07:45.862 --> 00:07:50.162
+Suppose that the solar array is mounted with its normal along the first body axis.
 
-00:07:22.574 --> 00:07:24.136
-You get one point eight one again.
+00:07:50.622 --> 00:07:53.662
+The first component is the cosine of the angle of incidence,
 
-00:07:25.074 --> 00:07:28.774
-The length of the arrow is the same in both frames, as it has to be,
+00:07:53.742 --> 00:07:55.282
+which is twenty-seven degrees here.
 
-00:07:29.154 --> 00:07:30.554
-because it is the same arrow.
+00:07:55.922 --> 00:07:59.442
+The projected array area is eighty-nine percent of the full area,
 
-00:07:31.167 --> 00:07:33.927
-This way of looking at a rotation has a name.
+00:07:59.722 --> 00:08:02.382
+and that number goes directly into the power budget.
 
-00:07:34.637 --> 00:07:36.090
-It is called the passive view.
+00:08:03.417 --> 00:08:07.942
+To summarise this section, the attitude matrix contains the direction cosines
 
-00:07:36.938 --> 00:07:40.510
-The vector stays where it is, and we describe it in a new frame.
+00:08:07.922 --> 00:08:09.442
+between two sets of axes.
 
-00:07:41.268 --> 00:07:46.168
-There is also an active view, where the frame stays put and the vector itself turns.
+00:08:10.042 --> 00:08:13.002
+Its rows are the body axes in inertial components,
 
-00:07:46.912 --> 00:07:49.492
-Both are correct, but they give opposite signs,
+00:08:13.482 --> 00:08:16.482
+and its columns are the inertial axes in body components.
 
-00:07:49.712 --> 00:07:52.272
-and mixing them up is a classic source of errors.
+00:08:18.740 --> 00:08:23.340
+A product of a rotation matrix and a vector can be interpreted in two ways.
 
-00:07:52.911 --> 00:07:54.573
-We will see a real case later.
+00:08:24.010 --> 00:08:27.750
+In the passive interpretation the vector is fixed and the frame rotates,
 
-00:07:55.220 --> 00:07:57.320
-This course always uses the passive view.
+00:08:27.650 --> 00:08:30.970
+so the matrix converts components from one frame to another.
 
-00:07:58.457 --> 00:08:00.137
-So remember this first result.
+00:08:31.650 --> 00:08:34.490
+In the active interpretation there is only one frame,
 
-00:08:00.657 --> 00:08:04.637
-One arrow can have many sets of numbers, one for each frame.
+00:08:34.890 --> 00:08:38.130
+and the matrix rotates the vector itself into a new vector.
 
-00:08:05.194 --> 00:08:08.740
-When a spacecraft turns, the Sun and the stars stay where they are,
+00:08:38.800 --> 00:08:40.540
+For the same axis and the same angle,
 
-00:08:09.120 --> 00:08:11.820
-and only their numbers in the body frame change.
+00:08:40.580 --> 00:08:43.880
+both interpretations have equal magnitude but opposite sense.
 
-00:08:13.833 --> 00:08:16.993
-We found the new numbers by looking at shadows on a picture.
+00:08:44.520 --> 00:08:47.360
+The active matrix is the transpose of the passive one.
 
-00:08:17.703 --> 00:08:19.133
-That works for one arrow.
+00:08:47.955 --> 00:08:53.275
+For a rotation about a coordinate axis, the two matrices differ only in the sign of
 
-00:08:19.923 --> 00:08:25.063
-But a star tracker sees many stars, and you don't want to draw a picture for
+00:08:53.255 --> 00:08:56.355
+two elements, so neither of them looks wrong on its own.
 
-00:08:25.103 --> 00:08:25.743
-each of them.
+00:08:56.953 --> 00:08:59.413
+Software libraries follow different conventions.
 
-00:08:26.772 --> 00:08:31.792
-We want a recipe that turns the N numbers of any arrow into its B numbers.
+00:09:00.003 --> 00:09:05.723
+As an example, we ask the rotation class of the Python library SciPy for a rotation
 
-00:08:32.586 --> 00:08:33.892
-So let's find that recipe.
+00:09:05.783 --> 00:09:08.203
+by ninety degrees about the third axis.
 
-00:08:34.533 --> 00:08:36.973
-Begin with the first body axis, b one.
+00:09:08.908 --> 00:09:12.588
+The returned matrix maps the first unit vector to the second one.
 
-00:08:37.753 --> 00:08:43.553
-The spacecraft turned by thirty degrees, so b one now lies between n one and n two.
+00:09:13.178 --> 00:09:17.418
+That is an active rotation, so it's the transpose of the attitude matrix
 
-00:08:44.353 --> 00:08:45.369
-What are its shadows?
+00:09:17.478 --> 00:09:18.458
+in our convention.
 
-00:08:46.433 --> 00:08:50.933
-Along n one it reaches cosine thirty degrees, which is zero point eight seven.
+00:09:19.217 --> 00:09:21.997
+A documented flight case shows the consequence.
 
-00:08:51.593 --> 00:08:55.113
-Along n two it reaches sine thirty degrees, which is one half.
+00:09:22.752 --> 00:09:27.572
+A star tracker moves with the spacecraft, so the apparent direction of every star is
 
-00:08:55.923 --> 00:09:00.263
-It has not tilted up or down, so its shadow on n three is zero.
+00:09:27.552 --> 00:09:29.272
+tilted towards the velocity vector.
 
-00:09:00.907 --> 00:09:06.327
-We want the first number in B, which is the shadow of our arrow r on b one.
+00:09:29.817 --> 00:09:34.557
+This velocity aberration is about twenty arc seconds due to the motion of the Earth
 
-00:09:07.037 --> 00:09:11.341
-That is the dot product of the two, and now we know both of them in N components.
+00:09:34.617 --> 00:09:35.337
+around the Sun.
 
-00:09:12.187 --> 00:09:15.047
-So multiply them entry by entry, and add.
+00:09:35.982 --> 00:09:38.922
+Flight software corrects for it with a small rotation.
 
-00:09:15.768 --> 00:09:19.168
-Zero point eight seven times zero point six is zero point five two.
+00:09:39.548 --> 00:09:44.268
+On the WMAP spacecraft, which mapped the cosmic microwave background,
 
-00:09:19.860 --> 00:09:22.420
-One half times zero point eight is zero point four.
+00:09:44.628 --> 00:09:46.388
+this correction had the wrong sign.
 
-00:09:23.126 --> 00:09:25.306
-Zero times zero point nine is nothing.
+00:09:46.993 --> 00:09:51.973
+The authors of our main reference name it as an example of an error that comes from
 
-00:09:25.817 --> 00:09:27.836
-Together that makes zero point nine two.
+00:09:51.913 --> 00:09:53.233
+the two interpretations.
 
-00:09:28.727 --> 00:09:29.387
-And there it is.
+00:09:53.933 --> 00:09:56.193
+It was fortunately easy to correct.
 
-00:09:30.147 --> 00:09:33.707
-Zero point nine two is the number we got from the picture a minute ago.
+00:09:56.873 --> 00:10:01.313
+Note that a wrong sign doesn't leave the original error of twenty arc seconds.
 
-00:09:34.467 --> 00:09:36.126
-But this time we didn't need the picture.
+00:10:01.953 --> 00:10:02.813
+It doubles it.
 
-00:09:36.697 --> 00:09:40.421
-We only needed to know how b one lies in the frame N.
+00:10:03.468 --> 00:10:07.188
+Such errors survive testing when the test cases are too benign.
 
-00:09:41.133 --> 00:09:42.393
-Now do the same with b two.
+00:10:07.688 --> 00:10:11.128
+With the identity matrix a transposition has no effect at all,
 
-00:09:43.273 --> 00:09:49.433
-It has turned away from n two, back over n one, so its first shadow is negative.
+00:10:11.428 --> 00:10:14.788
+and with very small angles the difference may look like noise.
 
-00:09:50.073 --> 00:09:54.113
-Its shadows are minus one half, zero point eight seven and zero.
+00:10:15.573 --> 00:10:21.513
+A useful unit test applies a rotation of ninety degrees about one axis and compares
 
-00:09:54.833 --> 00:09:58.533
-The dot product with our arrow gives zero point three nine.
+00:10:21.473 --> 00:10:22.933
+the result with a drawing.
 
-00:09:59.183 --> 00:10:04.377
-And b three is still the vertical axis, so its shadows are zero, zero, one,
+00:10:23.528 --> 00:10:26.248
+It should be repeated for all three axes.
 
-00:10:04.937 --> 00:10:07.217
-and it simply returns zero point nine.
+00:10:27.403 --> 00:10:29.863
+In this course every attitude matrix is passive.
 
-00:10:07.827 --> 00:10:09.147
-Look at what we have just done.
+00:10:30.303 --> 00:10:33.663
+It converts components and leaves the physical vector unchanged.
 
-00:10:09.709 --> 00:10:12.807
-We did three dot products, always with the same arrow,
+00:10:34.113 --> 00:10:36.013
+When you connect code from another source,
 
-00:10:12.887 --> 00:10:15.147
-but each time with a different body axis.
+00:10:36.233 --> 00:10:39.073
+establish its convention with a test before you use it.
 
-00:10:15.879 --> 00:10:20.099
-That is exactly what happens when you multiply a matrix by a vector.
+00:10:41.217 --> 00:10:44.297
+Not every array of nine numbers is an attitude.
 
-00:10:20.809 --> 00:10:24.406
-So stack the three body axes on top of each other, as three rows,
+00:10:45.007 --> 00:10:47.707
+The rows of the matrix are the axes of a frame,
 
-00:10:24.426 --> 00:10:27.906
-and all three calculations become one single matrix product.
+00:10:48.327 --> 00:10:51.867
+so each row has unit length and different rows are perpendicular.
 
-00:10:28.467 --> 00:10:31.427
-This is the attitude matrix, and we call it A B N.
+00:10:52.527 --> 00:10:56.067
+In matrix form, A times A transpose equals the identity.
 
-00:10:32.167 --> 00:10:33.168
-The rule is short.
+00:10:56.757 --> 00:10:59.837
+Matrices with this property are called orthogonal.
 
-00:10:33.696 --> 00:10:36.536
-r in B equals A B N times r in N.
+00:11:00.553 --> 00:11:03.193
+The most useful consequence concerns the inverse.
 
-00:10:37.076 --> 00:10:39.316
-You read the two small letters from right to left.
+00:11:03.883 --> 00:11:06.783
+The inverse of an attitude matrix is its transpose,
 
-00:10:39.826 --> 00:10:44.186
-The matrix takes numbers that belong to N, and gives you numbers that belong to B.
+00:11:06.843 --> 00:11:10.523
+so the transformation from body to inertial components, A N B,
 
-00:10:44.867 --> 00:10:49.587
-It has a second name, the direction cosine matrix, or DCM for short.
+00:11:10.843 --> 00:11:12.483
+needs no matrix inversion.
 
-00:10:50.287 --> 00:10:53.107
-Now you can see where the name comes from.
+00:11:13.118 --> 00:11:17.458
+It costs no arithmetic operations, and it can't fail numerically.
 
-00:10:53.857 --> 00:10:58.447
-Every entry is the dot product of one body axis with one reference axis.
+00:11:18.120 --> 00:11:22.100
+Orthogonality alone permits a determinant of plus one or minus one.
 
-00:10:59.247 --> 00:11:04.027
-Both have length one, so what is left is the cosine of the angle between them.
+00:11:22.740 --> 00:11:27.300
+The value minus one means that the matrix turns a right-handed frame into a
 
-00:11:04.746 --> 00:11:08.166
-The matrix is nothing more than a table of nine cosines.
+00:11:27.300 --> 00:11:30.220
+left-handed one, and no rotation can do that.
 
-00:11:08.770 --> 00:11:10.550
-Here is a question to check the idea.
+00:11:30.815 --> 00:11:35.395
+In practice a determinant of minus one points to a mounting matrix with one wrong
 
-00:11:11.317 --> 00:11:16.537
-Suppose the spacecraft has not turned at all, so B and N are lined up.
+00:11:35.415 --> 00:11:38.435
+sign, or with two axes exchanged.
 
-00:11:17.080 --> 00:11:19.620
-What does the matrix look like then?
+00:11:39.033 --> 00:11:43.388
+The orthogonality condition consists of six independent scalar equations,
 
-00:11:22.727 --> 00:11:27.367
-Each body axis lies on its own reference axis, so the cosine there is one.
+00:11:43.748 --> 00:11:45.388
+because the product is symmetric.
 
-00:11:28.141 --> 00:11:31.787
-It is perpendicular to the other two, so those cosines are zero.
+00:11:45.993 --> 00:11:49.213
+Nine elements with six constraints leave three degrees of freedom.
 
-00:11:32.357 --> 00:11:35.487
-You get ones on the diagonal and zeros everywhere else,
+00:11:49.828 --> 00:11:53.408
+The matrix is therefore a redundant description of attitude,
 
-00:11:36.127 --> 00:11:37.647
-which is the identity matrix.
+00:11:53.788 --> 00:11:58.788
+and this redundancy is both a cost in telemetry and a means of error detection.
 
-00:11:38.358 --> 00:11:42.407
-And that makes sense, because if nothing has turned, the numbers should not change.
+00:11:59.433 --> 00:12:02.483
+The constraints aren't preserved by finite precision arithmetic.
 
-00:11:43.503 --> 00:11:45.743
-The attitude matrix translates numbers.
+00:12:03.048 --> 00:12:07.728
+In this computation we propagate an attitude matrix by multiplication with a small
 
-00:11:46.425 --> 00:11:50.343
-You give it a vector in N components, and it returns the same vector
+00:12:07.708 --> 00:12:09.768
+rotation ten times per second.
 
-00:11:50.423 --> 00:11:51.503
-in B components.
+00:12:10.218 --> 00:12:15.038
+After one day in single precision, the elements of A times A transpose deviate from
 
-00:11:52.245 --> 00:11:55.623
-It does this with three dot products, one for each body axis.
+00:12:14.978 --> 00:12:16.918
+the identity by more than two percent.
 
-00:11:57.653 --> 00:12:00.713
-In real work you often don't build this matrix yourself.
+00:12:17.493 --> 00:12:21.573
+In double precision the deviation stays below one part in ten billion.
 
-00:12:01.273 --> 00:12:04.413
-Somebody sends it to you, or it comes out of a simulation,
+00:12:22.287 --> 00:12:25.427
+A matrix with this defect no longer describes a rotation.
 
-00:12:04.793 --> 00:12:06.633
-and you need to understand what it is telling you.
+00:12:26.002 --> 00:12:28.522
+It changes the length of vectors and distorts angles,
 
-00:12:07.673 --> 00:12:11.673
-The good news is that you can read it directly, without any calculation.
+00:12:28.482 --> 00:12:31.282
+so it must be orthogonalised at regular intervals.
 
-00:12:12.233 --> 00:12:13.353
-Remember how we built it.
+00:12:31.907 --> 00:12:36.167
+The quaternion in lecture three needs only one scalar normalisation for
 
-00:12:13.963 --> 00:12:16.303
-We stacked the body axes as rows.
+00:12:36.127 --> 00:12:37.027
+the same purpose.
 
-00:12:17.083 --> 00:12:20.683
-So row one is b one, row two is b two and row three is b three,
+00:12:37.527 --> 00:12:41.147
+It is also the smallest set of parameters without a singularity,
 
-00:12:20.623 --> 00:12:22.323
-each written in N components.
+00:12:41.327 --> 00:12:44.367
+and therefore the usual choice for attitude estimation.
 
-00:12:23.103 --> 00:12:27.283
-If you want to know where a body axis points in space, you just read its row.
+00:12:45.018 --> 00:12:48.098
+A validity check in software therefore has two parts.
 
-00:12:28.073 --> 00:12:28.753
-Let's use that.
+00:12:48.778 --> 00:12:53.598
+The largest element of A times A transpose minus the identity must stay below a
 
-00:12:29.333 --> 00:12:33.693
-Say your telescope looks out along b one, and I hand you this matrix.
+00:12:53.598 --> 00:12:56.738
+tolerance, and the determinant must be close to plus one.
 
-00:12:34.295 --> 00:12:35.913
-Where does the telescope point?
+00:12:57.318 --> 00:13:00.518
+The tolerance has to match the precision of the data.
 
-00:12:36.676 --> 00:12:37.736
-Read row one.
+00:13:01.278 --> 00:13:06.338
+A matrix that was typed with four decimals can't satisfy a limit of ten to
 
-00:12:38.353 --> 00:12:41.593
-Zero point eight seven, one half, zero.
+00:13:06.278 --> 00:13:07.258
+the minus twelve.
 
-00:12:42.185 --> 00:12:48.336
-So it points mostly along n one, partly along n two, and not up or down at all.
+00:13:08.355 --> 00:13:11.435
+A matrix that passes both checks is a valid rotation,
 
-00:12:49.116 --> 00:12:52.616
-That is the thirty degree turn, and you can see it straight away.
+00:13:11.875 --> 00:13:13.755
+but it isn't necessarily the correct one.
 
-00:12:53.420 --> 00:12:55.820
-The columns tell the story from the other side.
+00:13:14.415 --> 00:13:17.415
+The transpose of an attitude matrix passes as well.
 
-00:12:56.437 --> 00:13:00.120
-Column one collects the shadows of n one on the three body axes.
+00:13:17.895 --> 00:13:20.375
+Consistency checks detect corrupted data.
 
-00:13:00.647 --> 00:13:04.062
-So the columns are the reference axes, as the spacecraft sees them.
+00:13:20.995 --> 00:13:23.055
+They don't replace a test of the convention.
 
-00:13:04.787 --> 00:13:09.487
-If a passenger on board asked you where n one is, you would read out column one.
+00:13:25.167 --> 00:13:29.757
+General attitudes are built from rotations about a single coordinate axis.
 
-00:13:10.257 --> 00:13:11.357
-Now try it yourself.
+00:13:30.387 --> 00:13:33.007
+We call them R one, R two and R three.
 
-00:13:12.037 --> 00:13:15.217
-The solar panels on this spacecraft face along b two.
+00:13:33.567 --> 00:13:36.487
+The angle is positive in the sense of the right-hand rule.
 
-00:13:16.007 --> 00:13:20.289
-Which part of the matrix tells you where they point in space, and what does it say?
+00:13:36.942 --> 00:13:39.462
+When the rotation axis points towards the observer,
 
-00:13:23.453 --> 00:13:26.153
-Row two is b two, so that is the row you need.
+00:13:39.762 --> 00:13:43.362
+a positive rotation turns the frame counterclockwise.
 
-00:13:26.843 --> 00:13:30.643
-It reads minus one half, zero point eight seven, zero.
+00:13:44.010 --> 00:13:46.730
+We obtain R three from the direction cosines.
 
-00:13:31.433 --> 00:13:35.453
-So the panels face mostly along n two, and partly backwards along n one.
+00:13:47.280 --> 00:13:50.460
+After a rotation by the angle alpha about the third axis,
 
-00:13:36.166 --> 00:13:40.446
-If you know where the Sun is in N, you can now tell whether they get any light.
+00:13:50.820 --> 00:13:56.260
+b one has the components cosine alpha and sine alpha along n one and n two.
 
-00:13:41.510 --> 00:13:45.630
-The rows of A B N are the body axes, written in N.
+00:13:56.940 --> 00:14:01.500
+The axis b two is ninety degrees ahead, so its components are minus sine
 
-00:13:46.401 --> 00:13:49.561
-The columns are the reference axes, written in B.
+00:14:01.480 --> 00:14:03.140
+alpha and cosine alpha.
 
-00:13:50.120 --> 00:13:54.480
-If you remember only one thing about this matrix, remember the rows.
+00:14:03.740 --> 00:14:06.160
+The third axis is common to both frames.
 
-00:13:56.507 --> 00:13:59.967
-There are nine numbers in the matrix, but you can't choose them freely.
+00:14:06.833 --> 00:14:11.393
+The body axes are the rows of the matrix, which gives R three directly.
 
-00:14:00.807 --> 00:14:03.767
-The rows have to be the axes of a frame,
+00:14:12.103 --> 00:14:16.043
+In the passive convention the positive sine stands above the diagonal.
 
-00:14:04.107 --> 00:14:07.727
-and we said at the beginning that frames follow strict rules.
+00:14:16.743 --> 00:14:20.103
+An active rotation about the same axis has it below the diagonal,
 
-00:14:08.447 --> 00:14:11.732
-This is useful, because it gives us a way to test a matrix.
+00:14:20.443 --> 00:14:24.583
+and this is the fastest way to recognise the convention of unfamiliar code.
 
-00:14:12.467 --> 00:14:16.287
-If a number was corrupted, or somebody made a typing mistake,
+00:14:25.133 --> 00:14:28.053
+The matrices R one and R two follow in the same way.
 
-00:14:16.707 --> 00:14:18.167
-the test will often show it.
+00:14:28.878 --> 00:14:32.818
+In R two the positive sine appears in the lower left corner,
 
-00:14:18.754 --> 00:14:21.534
-The first rule was that every axis has length one.
+00:14:33.358 --> 00:14:35.798
+which is often mistaken for an error.
 
-00:14:22.064 --> 00:14:24.716
-So take row one, square its entries and add them.
+00:14:36.503 --> 00:14:38.543
+The positions follow a cyclic rule.
 
-00:14:25.424 --> 00:14:28.944
-Zero point seven five plus zero point two five gives one.
+00:14:39.148 --> 00:14:44.028
+The positive sine stands in row one, column two for the third axis, in row two,
 
-00:14:29.624 --> 00:14:32.210
-The second rule was that the axes are perpendicular,
+00:14:44.388 --> 00:14:48.908
+column three for the first axis, and in row three, column one for the second axis.
 
-00:14:32.530 --> 00:14:35.650
-so the dot product of two different rows must be zero.
+00:14:49.567 --> 00:14:53.227
+An immediate application is the transformation from the inertial frame to
 
-00:14:36.474 --> 00:14:41.354
-Row one with row two gives minus zero point four three plus zero point four three,
+00:14:53.187 --> 00:14:54.767
+the Earth fixed frame.
 
-00:14:41.774 --> 00:14:42.594
-and that is zero.
+00:14:55.412 --> 00:14:57.592
+In the simplified model it is R three,
 
-00:14:43.323 --> 00:14:44.563
-Our matrix passes.
+00:14:58.072 --> 00:15:01.032
+evaluated at the Greenwich mean sidereal time angle.
 
-00:14:45.187 --> 00:14:47.567
-You can write all of these checks in one line.
+00:15:01.702 --> 00:15:04.922
+Precise work adds precession, nutation and polar motion,
 
-00:14:48.158 --> 00:14:51.807
-The matrix times its own transpose must be the identity.
+00:15:05.202 --> 00:15:07.342
+which are treated in the module on orbits.
 
-00:14:52.387 --> 00:14:56.827
-When you multiply it out, the ones on the diagonal say that each axis has length
+00:15:08.005 --> 00:15:10.985
+This transformation makes attitude knowledge depend on time.
 
-00:14:56.807 --> 00:15:01.187
-one, and the zeros next to them say that the axes are perpendicular.
+00:15:11.605 --> 00:15:14.925
+The Earth rotates by fifteen arc seconds in every second.
 
-00:15:01.880 --> 00:15:03.840
-This line also gives us a present.
+00:15:15.570 --> 00:15:18.050
+If the on board clock is wrong by one second,
 
-00:15:04.367 --> 00:15:08.340
-Suppose you want to go the other way, from B numbers back to N numbers.
+00:15:18.050 --> 00:15:22.170
+a target on the equator is displaced by four hundred and sixty-five metres.
 
-00:15:08.937 --> 00:15:12.217
-Normally you would have to invert the matrix, and that is work.
+00:15:22.830 --> 00:15:26.310
+The time tag therefore belongs in the pointing error budget,
 
-00:15:12.785 --> 00:15:15.817
-But if the matrix times its transpose is the identity,
+00:15:26.310 --> 00:15:27.690
+next to the sensor noise.
 
-00:15:16.457 --> 00:15:18.757
-then the transpose already is the inverse.
+00:15:28.803 --> 00:15:32.663
+Elementary rotations are the building blocks of all attitude
 
-00:15:19.656 --> 00:15:22.156
-So to go back, you just swap rows and columns.
+00:15:32.623 --> 00:15:34.563
+parameterisations in this course.
 
-00:15:22.796 --> 00:15:25.736
-A N B is the transpose of A B N.
+00:15:35.323 --> 00:15:39.443
+Derive them once from the direction cosines, implement them once,
 
-00:15:26.454 --> 00:15:28.914
-We can also count how much freedom is left.
+00:15:39.743 --> 00:15:43.503
+and verify the sign of the sine with a rotation of ninety degrees.
 
-00:15:29.316 --> 00:15:30.376
-There are nine numbers.
+00:15:45.600 --> 00:15:49.015
+Transformations are combined by matrix multiplication.
 
-00:15:30.973 --> 00:15:35.273
-Three conditions say that the lengths are one, and three more say that the
+00:15:49.635 --> 00:15:55.035
+Take three frames, N, B and S, where S is the frame of a star tracker.
 
-00:15:35.293 --> 00:15:36.613
-axes are perpendicular.
+00:15:55.745 --> 00:15:59.945
+First A B N converts from inertial to body components,
 
-00:15:37.204 --> 00:15:40.178
-That is six conditions, and nine minus six is three.
+00:16:00.445 --> 00:16:04.065
+then A S B converts from body to sensor components.
 
-00:15:40.774 --> 00:15:43.604
-So an attitude really has only three degrees of freedom.
+00:16:04.685 --> 00:16:06.845
+The product of both is A S N.
 
-00:15:44.134 --> 00:15:48.318
-That is why, in the next lesson, we can try to describe it with just three angles.
+00:16:07.365 --> 00:16:10.385
+The transformation that acts first stands on the right.
 
-00:15:48.940 --> 00:15:50.200
-There is one more trap.
+00:16:10.933 --> 00:16:14.158
+The subscripts provide a check that works like a type system.
 
-00:15:50.748 --> 00:15:55.980
-Take our body frame and flip the blue axis, so that it points down instead of up.
+00:16:14.758 --> 00:16:18.558
+In a valid product the adjacent inner subscripts are equal and cancel,
 
-00:15:56.780 --> 00:16:00.680
-All lengths are still one, and all angles are still ninety degrees.
+00:16:18.858 --> 00:16:20.358
+and the outer ones remain.
 
-00:16:01.304 --> 00:16:04.184
-So the matrix still passes the test we just made.
+00:16:21.223 --> 00:16:24.763
+If you carry both frame names into the variable names in code,
 
-00:16:04.917 --> 00:16:09.777
-But could you ever turn a real spacecraft so that it ends up like this?
+00:16:24.763 --> 00:16:28.283
+a reviewer can detect a wrong product without knowing the mission.
 
-00:16:12.960 --> 00:16:13.640
-You could not.
+00:16:28.900 --> 00:16:31.940
+In practice the chain is needed in the other direction.
 
-00:16:14.200 --> 00:16:16.820
-Try the right-hand rule on it, and your thumb points the wrong way.
+00:16:32.560 --> 00:16:36.560
+The star tracker delivers A S N, the attitude of its own frame.
 
-00:16:17.441 --> 00:16:21.227
-The frame has become left-handed, like the reflection of a spacecraft in a mirror.
+00:16:37.160 --> 00:16:40.840
+The mounting matrix A S B is known from alignment measurements.
 
-00:16:21.821 --> 00:16:22.993
-No rotation can do that.
+00:16:41.360 --> 00:16:46.040
+We multiply from the left with the transpose of the mounting matrix and obtain the
 
-00:16:23.571 --> 00:16:25.880
-The number that reveals it is the determinant.
+00:16:46.040 --> 00:16:50.200
+body attitude, A B N equals A B S times A S N.
 
-00:16:26.411 --> 00:16:30.500
-For any matrix that passes the first test, it is either plus one or minus one.
+00:16:50.872 --> 00:16:53.612
+This product also shows how alignment errors propagate.
 
-00:16:31.234 --> 00:16:32.701
-Plus one is a real rotation.
+00:16:54.202 --> 00:16:57.762
+If the stored mounting matrix is wrong by zero point one degrees,
 
-00:16:33.434 --> 00:16:35.314
-Minus one is a mirror image.
+00:16:58.102 --> 00:17:01.442
+the body attitude is wrong by the same angle in every sample.
 
-00:16:36.497 --> 00:16:39.377
-So there are two tests for a real attitude matrix.
+00:17:02.202 --> 00:17:06.262
+At an altitude of five hundred and fifty kilometres this corresponds to nine hundred
 
-00:16:40.097 --> 00:16:44.019
-Its transpose must be its inverse, and its determinant must be plus one.
+00:17:06.182 --> 00:17:07.802
+and sixty metres on the ground.
 
-00:16:46.074 --> 00:16:52.154
-So far we have used one example, a turn of thirty degrees about the vertical axis.
+00:17:08.387 --> 00:17:12.447
+Averaging doesn't reduce it, because the error is constant and isn't noise.
 
-00:16:52.794 --> 00:16:54.074
-Now we make it general.
+00:17:13.125 --> 00:17:16.885
+Matrix products don't commute, and neither do rotations.
 
-00:16:54.855 --> 00:17:00.315
-We want the matrix for a rotation by any angle a, about each of the three axes.
+00:17:17.585 --> 00:17:19.965
+Compare two attitude manoeuvres.
 
-00:17:01.025 --> 00:17:05.144
-These three matrices are the building blocks for almost everything that follows,
+00:17:20.450 --> 00:17:25.050
+The first consists of a rotation of ninety degrees about the body axis one,
 
-00:17:05.524 --> 00:17:07.084
-and you never have to memorise them.
+00:17:25.430 --> 00:17:28.850
+followed by ninety degrees about the new body axis three.
 
-00:17:07.605 --> 00:17:10.044
-You can rebuild them in a minute from a small sketch.
+00:17:29.450 --> 00:17:32.730
+The second uses the same rotations in the opposite order.
 
-00:17:10.820 --> 00:17:15.420
-We look straight down on the third axis, so it points out of the screen towards you.
+00:17:33.410 --> 00:17:37.690
+The final attitudes differ by a rotation of one hundred and twenty degrees.
 
-00:17:16.180 --> 00:17:19.359
-The frame turns by the angle a, counterclockwise.
+00:17:38.377 --> 00:17:40.977
+The effect decreases quickly with the angle.
 
-00:17:20.200 --> 00:17:22.180
-That is the positive direction.
+00:17:41.662 --> 00:17:45.662
+With one degree about each axis, the two final attitudes differ by
 
-00:17:22.772 --> 00:17:24.752
-And we already have the plan.
+00:17:45.722 --> 00:17:47.582
+only sixty-three arc seconds.
 
-00:17:25.452 --> 00:17:29.340
-Find the shadows of each body axis, and write them as rows.
+00:17:48.067 --> 00:17:53.307
+The difference is of second order, roughly the product of the two angles in radians.
 
-00:17:29.994 --> 00:17:31.334
-Take b one first.
+00:17:53.797 --> 00:17:59.177
+This is why linearised attitude control may treat the three axes separately when the
 
-00:17:31.874 --> 00:17:35.853
-It has length one, and it makes the angle a with n one.
+00:17:59.217 --> 00:18:00.377
+errors are small.
 
-00:17:36.544 --> 00:17:42.084
-So its shadow along n one is cosine a, and its shadow along n two is sine a.
+00:18:01.000 --> 00:18:04.380
+The position of the new factor depends on the axis that defines it.
 
-00:17:42.944 --> 00:17:46.412
-It stays flat in the picture, so the last entry is zero.
+00:18:04.765 --> 00:18:07.385
+When a manoeuvre is specified about a body axis,
 
-00:17:47.204 --> 00:17:50.884
-Row one is cosine a, sine a, zero.
+00:18:07.645 --> 00:18:10.905
+the new rotation multiplies the attitude matrix from the left.
 
-00:17:51.614 --> 00:17:52.294
-Now b two.
+00:18:11.315 --> 00:18:14.715
+When it is specified about an axis with known inertial components,
 
-00:17:52.904 --> 00:17:57.786
-It is always ninety degrees ahead of b one, so when b one moves up,
+00:18:14.955 --> 00:18:16.375
+it multiplies from the right.
 
-00:17:58.026 --> 00:18:01.826
-b two leans to the left, over the negative side of n one.
+00:18:17.010 --> 00:18:20.710
+Mixing these two cases is a common source of error in guidance code.
 
-00:18:02.426 --> 00:18:05.306
-That gives a first shadow of minus sine a.
+00:18:21.717 --> 00:18:26.032
+Rotations are composed by multiplication from right to left,
 
-00:18:06.007 --> 00:18:08.347
-Its second shadow is cosine a.
+00:18:26.402 --> 00:18:31.482
+adjacent subscripts must match, and the order may only be exchanged when the angles
 
-00:18:09.117 --> 00:18:13.686
-And b three did not move, so row three is zero, zero, one.
+00:18:31.482 --> 00:18:34.802
+are so small that second order terms are negligible.
 
-00:18:14.566 --> 00:18:18.266
-That is the complete matrix, and we call it R three of a.
+00:18:36.867 --> 00:18:40.657
+The matrix has three degrees of freedom, which raises the question of a
 
-00:18:19.034 --> 00:18:20.734
-The other two follow in the same way.
+00:18:40.657 --> 00:18:42.037
+more compact description.
 
-00:18:21.604 --> 00:18:26.602
-For a rotation about the first axis, the first row and the first column belong to
+00:18:42.827 --> 00:18:45.067
+Euler's theorem provides one.
 
-00:18:26.562 --> 00:18:28.122
-the axis that stays fixed.
+00:18:45.792 --> 00:18:48.912
+Any rotation, no matter how many steps produced it,
 
-00:18:28.894 --> 00:18:32.819
-For a turn about the second axis, it is the second row and the second column.
+00:18:49.212 --> 00:18:52.912
+is equal to one rotation by an angle phi about a fixed axis.
 
-00:18:33.519 --> 00:18:38.749
-In all three you find two cosines, one sine with a plus and one sine with a minus.
+00:18:53.532 --> 00:18:56.372
+We denote the unit vector along this axis by e.
 
-00:18:39.387 --> 00:18:42.407
-The only thing people get wrong is where the minus sign goes.
+00:18:57.200 --> 00:19:01.340
+In terms of linear algebra, the theorem states that every attitude matrix
 
-00:18:43.127 --> 00:18:46.687
-For axes one and three, the minus is below the diagonal.
+00:19:01.560 --> 00:19:02.960
+has the eigenvalue one.
 
-00:18:47.537 --> 00:18:50.137
-For axis two, it is above.
+00:19:03.575 --> 00:19:05.855
+The eigenvector is the rotation axis.
 
-00:18:50.737 --> 00:18:52.741
-That looks like an exception, but it isn't.
+00:19:06.315 --> 00:19:10.635
+The condition A times e equals e says that the axis has the same components in both
 
-00:18:53.447 --> 00:18:58.187
-The axes follow each other in a circle, one, two, three and back to one.
+00:19:10.615 --> 00:19:14.955
+frames, which is plausible, since a rotation leaves its own axis in place.
 
-00:18:58.927 --> 00:19:02.643
-The plus sine always sits where an axis meets the next one in the circle.
+00:19:15.633 --> 00:19:21.533
+To construct the matrix from e and phi, we split an arbitrary vector x into a part
 
-00:19:03.447 --> 00:19:06.767
-That is one two, two three, and three one.
+00:19:21.513 --> 00:19:24.733
+parallel to the axis and a part perpendicular to it.
 
-00:19:07.420 --> 00:19:11.380
-When you are not sure about a sign, don't trust your memory.
+00:19:25.153 --> 00:19:27.113
+The parallel part is unchanged.
 
-00:19:12.080 --> 00:19:13.512
-Test it with a case you can see.
+00:19:27.688 --> 00:19:31.488
+The perpendicular part is multiplied by the cosine of phi,
 
-00:19:14.120 --> 00:19:16.638
-Take a turn of ninety degrees about axis three.
+00:19:32.028 --> 00:19:37.208
+and a third term appears along the cross product of e and x, with the sine of phi.
 
-00:19:17.440 --> 00:19:23.600
-Then b one must land exactly on n two, so row one must be zero, one, zero.
+00:19:38.073 --> 00:19:40.913
+Since x is arbitrary, the matrix follows.
 
-00:19:24.320 --> 00:19:26.042
-Put ninety degrees into our matrix.
+00:19:41.613 --> 00:19:44.373
+It is the cosine of phi times the identity,
 
-00:19:26.630 --> 00:19:28.879
-The cosine is zero and the sine is one.
+00:19:44.893 --> 00:19:48.193
+minus the sine of phi times the cross product matrix of e,
 
-00:19:29.590 --> 00:19:32.610
-Row one is zero, one, zero.
+00:19:48.633 --> 00:19:52.133
+plus one minus the cosine of phi times e e transpose.
 
-00:19:33.340 --> 00:19:33.880
-It works.
+00:19:52.803 --> 00:19:56.323
+The minus sign in the second term belongs to the passive convention.
 
-00:19:34.507 --> 00:19:37.007
-Now to the real case I promised you.
+00:19:56.968 --> 00:20:00.168
+References that use active rotations have a plus sign here.
 
-00:19:37.857 --> 00:19:42.297
-If you use the active view, where the vector turns and not the frame,
+00:20:00.915 --> 00:20:05.215
+As an example, consider a satellite that has to rotate by sixty degrees about its
 
-00:19:42.557 --> 00:19:45.177
-the plus and the minus sine change places.
+00:20:05.275 --> 00:20:08.615
+third axis and by twenty-five degrees about its first axis.
 
-00:19:45.837 --> 00:19:47.254
-Both versions are in use.
+00:20:09.310 --> 00:20:13.290
+Executed in sequence, the manoeuvre covers eighty-five degrees.
 
-00:19:47.987 --> 00:19:51.807
-And overlooking the difference has caused real errors in flight software.
+00:20:13.920 --> 00:20:18.820
+The equivalent single rotation has an angle of only sixty-four point five degrees,
 
-00:19:52.948 --> 00:19:57.168
-On the WMAP spacecraft, for example, a correction to the star tracker measurements
+00:20:19.240 --> 00:20:23.780
+about an inclined axis with components along all three body axes.
 
-00:19:57.448 --> 00:19:58.428
-had the wrong sign.
+00:20:24.433 --> 00:20:27.383
+At a slew rate of zero point five degrees per second,
 
-00:19:58.847 --> 00:20:00.827
-Luckily it was easy to fix.
+00:20:27.663 --> 00:20:30.063
+the sequence takes one hundred and seventy seconds,
 
-00:20:01.727 --> 00:20:05.127
-So whenever you take a rotation matrix from a book or a library,
+00:20:30.323 --> 00:20:33.203
+and the single rotation takes one hundred and twenty-nine seconds,
 
-00:20:05.587 --> 00:20:07.307
-do the ninety degree test first.
+00:20:33.463 --> 00:20:35.703
+without the time for acceleration and settling.
 
-00:20:08.304 --> 00:20:10.984
-To build any simple rotation, draw the axes,
+00:20:36.403 --> 00:20:40.463
+A rotation about the Euler axis is therefore a natural starting point
 
-00:20:11.224 --> 00:20:13.104
-find the shadows and write them as rows.
+00:20:40.423 --> 00:20:41.363
+for slew design.
 
-00:20:13.836 --> 00:20:15.816
-Then check the result with ninety degrees.
+00:20:42.208 --> 00:20:47.308
+The inertia, the actuator limits and exclusion zones for sensors then modify it.
 
-00:20:17.840 --> 00:20:19.840
-Often one turn isn't enough.
+00:20:48.360 --> 00:20:51.960
+Every attitude can be expressed as one axis and one angle.
 
-00:20:20.319 --> 00:20:22.439
-Think back to the star tracker from the beginning.
+00:20:52.700 --> 00:20:56.360
+This representation is the geometric basis of the quaternion,
 
-00:20:22.980 --> 00:20:28.001
-I made that story a little too simple, because I told you that the camera measures
+00:20:56.720 --> 00:20:59.880
+and it defines what we mean by the size of an attitude error.
 
-00:20:28.001 --> 00:20:29.601
-along the spacecraft's axes.
+00:21:02.000 --> 00:21:05.160
+Pointing performance is measured by an error rotation.
 
-00:20:30.130 --> 00:20:35.080
-In reality it has its own axes, and it is mounted on the spacecraft at some angle.
+00:21:05.740 --> 00:21:10.020
+Let R be the commanded frame and B the actual body frame.
 
-00:20:35.680 --> 00:20:40.114
-So now there are three frames, the stars, the body and the tracker.
+00:21:10.860 --> 00:21:16.040
+The error matrix A B R is the product of the actual attitude, A B N,
 
-00:20:40.670 --> 00:20:44.762
-To get from one end to the other, we need to know how to combine matrices.
+00:21:16.460 --> 00:21:19.680
+and the transpose of the commanded attitude, A R N.
 
-00:20:45.386 --> 00:20:48.626
-Let's call three frames F, G and H.
+00:21:20.540 --> 00:21:23.760
+If the control is perfect, this matrix is the identity.
 
-00:20:49.349 --> 00:20:50.726
-You start with numbers in F.
+00:21:24.433 --> 00:21:27.473
+The pointing error is the Euler angle of this matrix.
 
-00:20:51.199 --> 00:20:54.566
-The first matrix, A G F, turns them into numbers in G.
+00:21:28.163 --> 00:21:32.983
+It can be obtained from the trace, since the trace depends on the angle only and not
 
-00:20:55.245 --> 00:20:59.306
-The second matrix, A H G, takes those and turns them into numbers in H.
+00:21:32.943 --> 00:21:33.683
+on the axis.
 
-00:20:59.895 --> 00:21:04.088
-So you multiply by one matrix, and then you multiply the result by the other one.
+00:21:34.343 --> 00:21:37.503
+The derivation takes a few lines from the axis angle form,
 
-00:21:04.835 --> 00:21:08.495
-That means the two matrices together make a single matrix,
+00:21:37.783 --> 00:21:40.043
+and it's the paper exercise of this lesson.
 
-00:21:08.715 --> 00:21:10.955
-which goes directly from F to H.
+00:21:40.518 --> 00:21:43.478
+Textbooks then apply the inverse cosine to the result.
 
-00:21:11.693 --> 00:21:12.673
-Look at the order.
+00:21:44.067 --> 00:21:46.087
+In exact arithmetic this is correct.
 
-00:21:13.269 --> 00:21:17.773
-The first turn stands on the right, because it is next to the vector and acts
+00:21:46.712 --> 00:21:50.312
+In floating point arithmetic it's inaccurate exactly where we need it,
 
-00:21:17.793 --> 00:21:18.633
-on it first.
+00:21:50.892 --> 00:21:52.092
+at small angles.
 
-00:21:19.295 --> 00:21:21.233
-Every new turn is added on the left.
+00:21:52.757 --> 00:21:57.177
+The cosine is flat near zero, so a small angle changes it only in the last digits.
 
-00:21:21.888 --> 00:21:23.773
-The small letters help you to check it.
+00:21:57.877 --> 00:22:03.377
+In double precision the smallest non zero angle that an inverse cosine can return is
 
-00:21:24.525 --> 00:21:28.513
-The two letters that touch each other must be the same, here G and G.
+00:22:03.357 --> 00:22:05.957
+one point five times ten to the minus eight radians.
 
-00:21:29.253 --> 00:21:31.893
-If they don't match, something is in the wrong place.
+00:22:06.633 --> 00:22:09.293
+In single precision the limit is much worse.
 
-00:21:32.533 --> 00:21:34.793
-The order isn't just a matter of notation.
+00:22:09.988 --> 00:22:14.208
+The smallest non zero result is three point five times ten to the minus four
 
-00:21:35.463 --> 00:21:38.643
-It changes the result, and you can try that right now.
+00:22:14.088 --> 00:22:16.968
+radians, or seventy-one arc seconds.
 
-00:21:39.580 --> 00:21:41.560
-Take a book and lay it flat on the table,
+00:22:17.653 --> 00:22:22.513
+If the requirement is ten arc seconds, the telemetry shows either zero or a
 
-00:21:41.840 --> 00:21:44.360
-with the cover facing up and the spine on your left.
+00:22:22.513 --> 00:22:26.733
+violation, and both values are artefacts of the arithmetic.
 
-00:21:44.972 --> 00:21:48.232
-Axis one points to the right, axis two points away from you,
+00:22:27.292 --> 00:22:29.792
+The remedy is to use the sine as well.
 
-00:21:48.572 --> 00:21:50.092
-and axis three points up.
+00:22:30.297 --> 00:22:35.157
+The differences between opposite off diagonal elements are proportional to the sine
 
-00:21:50.706 --> 00:21:54.046
-First turn the book by ninety degrees about axis one,
+00:22:35.137 --> 00:22:38.097
+of the angle, which has full resolution near zero.
 
-00:21:54.466 --> 00:21:56.566
-so that the cover comes up and looks at you.
+00:22:38.652 --> 00:22:43.652
+The two-argument arc tangent of the sine and the cosine is then accurate over the
 
-00:21:57.456 --> 00:22:00.976
-Then turn it by ninety degrees about its own axis three,
+00:22:43.632 --> 00:22:46.592
+complete range from zero to one hundred and eighty degrees.
 
-00:22:01.396 --> 00:22:03.576
-which now comes out of the cover towards you.
+00:22:47.300 --> 00:22:50.665
+The axis needs separate treatment at both ends of the range.
 
-00:22:04.266 --> 00:22:05.718
-Turn it counterclockwise.
+00:22:51.315 --> 00:22:55.255
+At zero angle it is undefined, because no rotation takes place.
 
-00:22:06.359 --> 00:22:10.017
-The book ends up standing on its spine, with the cover still facing you.
+00:22:55.935 --> 00:22:58.455
+At one hundred and eighty degrees the sine vanishes,
 
-00:22:10.640 --> 00:22:14.280
-Now lay it back down, and do the same two turns in the opposite order.
+00:22:58.835 --> 00:23:02.035
+so the off diagonal differences carry no information,
 
-00:22:14.850 --> 00:22:18.740
-First ninety degrees counterclockwise on the table, about axis three.
+00:23:02.355 --> 00:23:05.595
+and the axis must be taken from another part of the matrix.
 
-00:22:19.420 --> 00:22:24.074
-Then ninety degrees about its own axis one, which now points away from you.
+00:23:06.265 --> 00:23:09.985
+The implementation exercise of this lesson covers both cases.
 
-00:22:24.675 --> 00:22:27.734
-This time the book stands upright with its spine towards you,
+00:23:10.633 --> 00:23:13.793
+For small errors a linear approximation is sufficient.
 
-00:22:28.094 --> 00:22:29.454
-just as it would on a shelf.
+00:23:14.408 --> 00:23:17.848
+The error matrix is the identity minus the cross product matrix of a
 
-00:22:30.033 --> 00:22:33.693
-You did the same two turns, and you got two different attitudes.
+00:23:17.848 --> 00:23:19.188
+small rotation vector.
 
-00:22:34.283 --> 00:22:36.528
-The matrices say the same thing.
+00:23:19.798 --> 00:23:23.778
+The three components of this vector are the errors about the three body axes.
 
-00:22:37.089 --> 00:22:42.588
-If you multiply R three by R one, you get a different matrix than if you multiply R
+00:23:24.378 --> 00:23:28.778
+For an angle of one degree the approximation error is thirty-one arc seconds,
 
-00:22:42.628 --> 00:22:43.528
-one by R three.
+00:23:29.158 --> 00:23:32.778
+and for zero point one degrees it is about zero point three arc seconds.
 
-00:22:44.286 --> 00:22:47.546
-With ordinary numbers, the order of a product doesn't matter.
+00:23:33.917 --> 00:23:38.157
+This three component error vector is the link to the rest of the course.
 
-00:22:48.126 --> 00:22:50.126
-With rotations it does.
+00:23:38.852 --> 00:23:42.332
+It is the input of the attitude controller in module seven,
 
-00:22:51.003 --> 00:22:53.003
-Let's go back to the letters for a moment.
+00:23:42.792 --> 00:23:46.512
+and it's the attitude state of the Kalman filter in module six.
 
-00:22:53.663 --> 00:22:59.760
-You have the chain from F to G to H, and now a fourth frame K comes after H.
+00:23:48.700 --> 00:23:50.315
+Let us summarise the results.
 
-00:23:00.573 --> 00:23:02.713
-Where do you put the new matrix?
+00:23:50.855 --> 00:23:55.915
+The attitude matrix A B N converts vector components from the inertial frame
 
-00:23:05.866 --> 00:23:07.226
-It goes on the far left.
+00:23:55.935 --> 00:23:56.875
+to the body frame.
 
-00:23:07.595 --> 00:23:11.235
-A K H, times A H G, times A G F.
+00:23:57.465 --> 00:24:01.985
+Its elements are direction cosines, its rows are the body axes in inertial
 
-00:23:11.836 --> 00:23:13.616
-Check the letters that touch.
+00:24:01.965 --> 00:24:04.905
+components, and its inverse is its transpose.
 
-00:23:14.386 --> 00:23:16.338
-H meets H, and G meets G.
+00:24:05.553 --> 00:24:07.493
+We use the passive convention throughout.
 
-00:23:17.046 --> 00:23:21.726
-What remains on the outside is K and F, and that is exactly the matrix you wanted,
+00:24:08.138 --> 00:24:11.498
+An active rotation matrix is the transpose of a passive one,
 
-00:23:21.966 --> 00:23:23.186
-the one from F to K.
+00:24:11.838 --> 00:24:13.978
+and both pass every consistency check.
 
-00:23:24.316 --> 00:23:27.176
-Turns are combined by multiplying their matrices.
+00:24:14.578 --> 00:24:17.718
+Only a test with a known large rotation separates them.
 
-00:23:27.886 --> 00:23:31.831
-The first turn stands on the right, each new one goes on the left,
+00:24:18.300 --> 00:24:22.200
+Rotations are composed from right to left with matching subscripts.
 
-00:23:32.311 --> 00:23:33.391
-and the order matters.
+00:24:22.740 --> 00:24:27.120
+Every composed rotation is equivalent to one rotation about the Euler axis,
 
-00:23:35.420 --> 00:23:37.380
-Let's stay with the book for one more minute.
+00:24:27.440 --> 00:24:30.920
+and the angle of that rotation is the measure of an attitude error.
 
-00:23:37.889 --> 00:23:42.340
-In the first experiment it needed two turns, one about axis one and one
+00:24:31.480 --> 00:24:34.140
+It should be computed from sine and cosine together,
 
-00:23:42.260 --> 00:23:43.220
-about axis three.
+00:24:34.520 --> 00:24:36.640
+and not from an inverse cosine alone.
 
-00:23:43.860 --> 00:23:48.420
-Now lay it flat again, and imagine you want to reach the same final position in one
+00:24:37.282 --> 00:24:39.562
+In the lesson you implement these functions yourself,
 
-00:23:48.380 --> 00:23:51.040
-smooth motion, without stopping in between.
+00:24:39.922 --> 00:24:44.142
+and automatic tests check them, including angles close to zero and close to one
 
-00:23:51.790 --> 00:23:55.350
-Is there one single axis that you could spin the book about,
+00:24:44.102 --> 00:24:45.102
+hundred and eighty degrees.
 
-00:23:55.650 --> 00:23:57.810
-so that it lands in the same place?
+00:24:45.762 --> 00:24:48.902
+Complete the derivation of the trace on paper before you start,
 
-00:24:00.907 --> 00:24:01.467
-There is.
+00:24:49.142 --> 00:24:51.422
+because the implementation uses its result.
 
-00:24:02.297 --> 00:24:05.377
-And it isn't a lucky accident of this example.
+00:24:52.150 --> 00:24:54.685
+The next lecture covers Euler angles.
 
-00:24:06.177 --> 00:24:07.317
-It always works.
+00:24:55.395 --> 00:25:00.215
+They describe the same rotations with three numbers that are easy to interpret for
 
-00:24:08.087 --> 00:24:12.744
-However complicated the manoeuvre was, you can get from the start to the end with
+00:25:00.195 --> 00:25:05.255
+an operator, and we will examine the singularities that make them unsuitable for
 
-00:24:12.704 --> 00:24:14.904
-one turn about one fixed axis.
-
-00:24:15.667 --> 00:24:19.347
-This is called Euler's theorem, after Leonhard Euler,
-
-00:24:19.567 --> 00:24:23.387
-who laid the foundations of this subject in the eighteenth century.
-
-00:24:24.020 --> 00:24:25.740
-How do you find that axis?
-
-00:24:26.870 --> 00:24:28.222
-Think of a spinning top.
-
-00:24:28.842 --> 00:24:32.822
-Everything on it moves, except the points on the axis itself.
-
-00:24:33.440 --> 00:24:36.940
-So the axis has the same components before and after the turn.
-
-00:24:37.622 --> 00:24:41.862
-Written as an equation, the matrix times e gives e again.
-
-00:24:42.670 --> 00:24:45.481
-If you know linear algebra, you will recognise it.
-
-00:24:46.158 --> 00:24:50.202
-The axis e is an eigenvector of the matrix, and its eigenvalue is one.
-
-00:24:50.820 --> 00:24:54.740
-For our book, the computer gives us the axis one, minus one, one,
-
-00:24:55.040 --> 00:24:56.380
-scaled to length one.
-
-00:24:57.110 --> 00:24:59.850
-The angle is one hundred and twenty degrees.
-
-00:25:00.660 --> 00:25:02.580
-Let's check the axis by hand.
-
-00:25:03.240 --> 00:25:07.439
-The matrix takes the third number, then minus the first, then minus the second.
-
-00:25:08.240 --> 00:25:10.480
-That gives one, minus one, one.
-
-00:25:11.213 --> 00:25:14.033
-It has come back unchanged, so this really is the axis.
-
-00:25:14.590 --> 00:25:15.705
-Now watch the single turn.
-
-00:25:16.560 --> 00:25:20.180
-It lands exactly on the faint frame, where the two turns ended.
-
-00:25:20.753 --> 00:25:24.613
-Can we also go the other way, and build the matrix when we know the axis e
-
-00:25:24.733 --> 00:25:25.373
-and the angle?
-
-00:25:26.533 --> 00:25:29.193
-We can, and the idea is quite simple.
-
-00:25:29.943 --> 00:25:32.941
-Take any vector, and split it into two parts.
-
-00:25:33.550 --> 00:25:35.270
-One part lies along the axis.
-
-00:25:35.898 --> 00:25:37.938
-The other part is perpendicular to it.
-
-00:25:38.500 --> 00:25:41.740
-The part along the axis doesn't change at all,
-
-00:25:42.300 --> 00:25:45.080
-just like the points on the axis of the spinning top.
-
-00:25:45.630 --> 00:25:48.850
-The perpendicular part moves around a circle.
-
-00:25:49.597 --> 00:25:53.857
-After a turn by the angle phi, it is cosine phi times itself,
-
-00:25:54.357 --> 00:25:57.657
-and minus sine phi times the direction at right angles to it.
-
-00:25:58.310 --> 00:26:01.650
-That direction comes from the cross product of e with the vector.
-
-00:26:02.370 --> 00:26:03.830
-Why is there a minus sign?
-
-00:26:04.940 --> 00:26:06.940
-Because we use the passive view.
-
-00:26:07.839 --> 00:26:11.419
-The frame turns forwards, so when you sit in that frame,
-
-00:26:11.839 --> 00:26:14.059
-everything outside seems to turn backwards.
-
-00:26:14.890 --> 00:26:19.670
-It is like sitting on a merry-go-round, where the whole world spins the other way.
-
-00:26:20.420 --> 00:26:24.000
-If you write those three pieces as matrices, you get this formula.
-
-00:26:24.569 --> 00:26:27.449
-It looks heavy, but you now know what each piece does.
-
-00:26:28.541 --> 00:26:32.061
-The first and the last term keep the part along the axis,
-
-00:26:32.261 --> 00:26:34.201
-and shrink the rest by the cosine.
-
-00:26:34.581 --> 00:26:37.701
-The middle term is the sideways part, with its minus sign.
-
-00:26:38.100 --> 00:26:43.160
-The brackets with the small cross are just the cross product, written as a matrix.
-
-00:26:43.787 --> 00:26:45.287
-Let's test it with something we know.
-
-00:26:46.167 --> 00:26:48.767
-Take the third axis for e, and an angle a.
-
-00:26:49.597 --> 00:26:54.097
-The formula then gives cosine a on the first two places of the diagonal,
-
-00:26:54.677 --> 00:26:59.657
-plus sine a above it, minus sine a below it, and a one in the corner.
-
-00:27:00.575 --> 00:27:04.235
-That is R three, exactly the matrix we built from shadows.
-
-00:27:04.837 --> 00:27:08.673
-So the simple rotations are just special cases of this one formula.
-
-00:27:09.810 --> 00:27:15.170
-Every attitude, however you reached it, is one turn by one angle about one axis.
-
-00:27:15.759 --> 00:27:19.719
-And the axis is the direction that the matrix leaves unchanged.
-
-00:27:21.733 --> 00:27:26.513
-One question is left, and it comes up as soon as you want to control a spacecraft.
-
-00:27:27.003 --> 00:27:31.043
-You have two attitudes, where the spacecraft is and where it should be.
-
-00:27:31.794 --> 00:27:34.494
-The matrix between them describes the error.
-
-00:27:35.474 --> 00:27:38.714
-Now you want one number that says how big that error is.
-
-00:27:39.458 --> 00:27:41.654
-That number is the angle of the single turn.
-
-00:27:42.167 --> 00:27:43.427
-There is a neat shortcut.
-
-00:27:44.127 --> 00:27:47.187
-Add up the three numbers on the diagonal of the matrix.
-
-00:27:47.967 --> 00:27:49.547
-This sum is called the trace.
-
-00:27:50.317 --> 00:27:55.477
-Now watch what happens when I move the axis around, but keep the angle fixed.
-
-00:27:56.203 --> 00:28:00.023
-All nine numbers change, and yet the trace stays exactly the same.
-
-00:28:00.654 --> 00:28:03.394
-So the trace depends on the angle, and on nothing else.
-
-00:28:03.960 --> 00:28:06.240
-That means you can solve for the angle.
-
-00:28:07.080 --> 00:28:11.394
-It comes out as the inverse cosine of a simple function of the trace.
-
-00:28:12.230 --> 00:28:16.310
-I'm not going to show you that function, because you can find it yourself in three
-
-00:28:16.330 --> 00:28:18.650
-lines, from the formula we just looked at.
-
-00:28:19.340 --> 00:28:22.011
-That is derivation D one in the lesson.
-
-00:28:22.567 --> 00:28:24.447
-On paper, we would be finished.
-
-00:28:25.127 --> 00:28:29.706
-In a computer, there is a trap, and it bites exactly when you need good accuracy.
-
-00:28:30.586 --> 00:28:33.406
-A well controlled spacecraft has a very small error angle.
-
-00:28:34.002 --> 00:28:34.884
-So let's try it.
-
-00:28:35.292 --> 00:28:39.063
-We take an angle of ten to the minus eight radians, build the matrix,
-
-00:28:39.243 --> 00:28:41.583
-and read the angle back with the inverse cosine.
-
-00:28:42.267 --> 00:28:43.547
-The answer is zero.
-
-00:28:44.297 --> 00:28:46.737
-Not nearly zero, but exactly zero.
-
-00:28:47.497 --> 00:28:52.557
-The error has disappeared, and your software thinks that the pointing is perfect.
-
-00:28:53.067 --> 00:28:53.807
-What went wrong?
-
-00:28:54.887 --> 00:28:57.407
-Look at the cosine curve near zero.
-
-00:28:58.197 --> 00:28:59.533
-It is almost flat there.
-
-00:29:00.207 --> 00:29:03.360
-If you move a little to the side, the height hardly changes.
-
-00:29:03.890 --> 00:29:08.339
-For ten to the minus eight radians, the cosine differs from one only in the
-
-00:29:08.299 --> 00:29:09.739
-seventeenth decimal place.
-
-00:29:10.560 --> 00:29:13.340
-A normal double precision number can't hold that many digits,
-
-00:29:13.260 --> 00:29:18.120
-so the computer stores a plain one, and the information about the angle is gone.
-
-00:29:18.667 --> 00:29:20.967
-The sine curve behaves in the opposite way.
-
-00:29:21.650 --> 00:29:26.510
-Near zero it is steep, and a small angle gives a sine of about the same size.
-
-00:29:27.067 --> 00:29:28.320
-So nothing is lost.
-
-00:29:28.941 --> 00:29:32.360
-If we can get the sine from the matrix as well, we are safe.
-
-00:29:32.940 --> 00:29:34.220
-And we can.
-
-00:29:34.860 --> 00:29:38.206
-Go back to the big formula, and look at the entries on opposite sides
-
-00:29:38.126 --> 00:29:38.886
-of the diagonal.
-
-00:29:39.554 --> 00:29:43.906
-If you subtract one from the other, everything cancels except the sine term.
-
-00:29:44.446 --> 00:29:48.566
-So the sine is hidden in the difference between the matrix and its transpose.
-
-00:29:49.153 --> 00:29:52.412
-The same difference also gives you the direction of the axis.
-
-00:29:53.053 --> 00:29:58.273
-Then you give both numbers, the sine and the cosine, to a function called atan2,
-
-00:29:58.673 --> 00:30:00.733
-which is the arc tangent with two inputs.
-
-00:30:01.303 --> 00:30:04.552
-Here is the comparison, for forty random axes.
-
-00:30:05.098 --> 00:30:09.238
-In red, the inverse cosine gets worse and worse as the angle shrinks,
-
-00:30:09.518 --> 00:30:11.578
-until it returns exactly zero.
-
-00:30:12.173 --> 00:30:16.689
-In green, the arc tangent keeps its full accuracy, all the way down.
-
-00:30:17.287 --> 00:30:20.127
-There is a second difficult spot, at the other end,
-
-00:30:20.247 --> 00:30:21.667
-near one hundred and eighty degrees.
-
-00:30:22.437 --> 00:30:26.677
-There the sine goes to zero again, so the difference that gave us
-
-00:30:26.657 --> 00:30:28.057
-the axis disappears.
-
-00:30:28.728 --> 00:30:32.197
-You then have to take the axis from a different part of the matrix.
-
-00:30:32.768 --> 00:30:37.964
-The lesson text shows you how, and the grader will test your code on both cases.
-
-00:30:39.070 --> 00:30:41.970
-You can always read the angle back from the matrix.
-
-00:30:42.720 --> 00:30:46.061
-But for small angles, use the sine and the cosine together,
-
-00:30:46.521 --> 00:30:48.541
-and never the inverse cosine alone.
-
-00:30:50.573 --> 00:30:53.133
-Let's walk back through the whole story.
-
-00:30:53.893 --> 00:30:56.566
-We started with a star that had two sets of numbers.
-
-00:30:57.103 --> 00:31:00.885
-One came from a camera on the spacecraft, and one came from a catalog.
-
-00:31:01.628 --> 00:31:04.371
-We said that whoever can connect them knows the attitude.
-
-00:31:04.933 --> 00:31:06.893
-The connection is the attitude matrix.
-
-00:31:07.463 --> 00:31:11.566
-It takes the numbers of a vector in N, and returns the numbers of the same
-
-00:31:11.566 --> 00:31:12.226
-vector in B.
-
-00:31:12.867 --> 00:31:16.167
-Its rows are the body axes, so you can read it like a map.
-
-00:31:16.578 --> 00:31:20.467
-Its transpose takes you back, and its determinant is plus one.
-
-00:31:21.087 --> 00:31:25.667
-You can build the simple rotations from shadows, and check them with ninety degrees.
-
-00:31:26.286 --> 00:31:29.907
-You combine turns by multiplying, with the first turn on the right.
-
-00:31:30.707 --> 00:31:34.727
-And in the end, every attitude is one single turn about one axis.
-
-00:31:35.193 --> 00:31:36.073
-Now it's your turn.
-
-00:31:36.606 --> 00:31:40.646
-Open the lesson notebook and play with the axis and the angle in the explorer.
-
-00:31:41.213 --> 00:31:42.406
-Watch what the trace does.
-
-00:31:42.993 --> 00:31:46.023
-Then write the functions yourself, and let the grader check them.
-
-00:31:46.673 --> 00:31:50.693
-If you get stuck on a sign, draw the axes, and look at the shadows.
-
-00:31:51.380 --> 00:31:53.800
-One thing may bother you already.
-
-00:31:54.524 --> 00:31:58.424
-We use nine numbers for something that has only three degrees of freedom.
-
-00:31:58.980 --> 00:31:59.787
-That seems wasteful.
-
-00:32:00.550 --> 00:32:02.482
-Can't we just use three angles?
-
-00:32:03.310 --> 00:32:04.942
-You can, and many engineers do.
-
-00:32:05.550 --> 00:32:10.152
-It works well, until you reach one particular attitude, and there it breaks down.
-
-00:32:10.690 --> 00:32:12.332
-That is what lesson two is about.
-
-00:32:12.930 --> 00:32:13.490
-See you there.
+00:25:05.315 --> 00:25:06.735
+some tasks on board.
