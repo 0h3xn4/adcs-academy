@@ -6,7 +6,7 @@ This lecture introduces reference frames and direction cosine matrices. They are
 [open.2 | normal | M&C §4.2.1, p. 125; Ch. 5, p. 184]
 Consider the data that meet in an attitude control system. A star tracker observes star directions in its own sensor axes and compares them with a catalog that is given in inertial axes. Gyros measure in their own mounting axes. The payload target is a point on the rotating Earth, and the reaction wheels produce torque along axes that are fixed in the spacecraft body.
 [open.3 | normal | M&C §2.8, p. 40]
-All of these quantities are related by rotation matrices. In fact, attitude determination can be stated as one estimation problem, which is to find the proper orthogonal matrix that transforms vectors from a frame fixed in space to a frame fixed in the spacecraft. That matrix is the subject of this lecture.
+Rotation matrices connect all of these quantities. The attitude of the spacecraft is itself such a matrix. It converts components in an inertial frame into components in the body frame, and the task of attitude determination is to estimate it from measurements. Its definition and its properties are the subject of this lecture.
 [open.4 | normal | -]
 The accuracy at stake is easy to quantify. For a satellite at an altitude of five hundred and fifty kilometres that looks straight down, a pointing error of one arc minute moves the image centre by one hundred and sixty metres on the ground. A transposed matrix or a wrong sign is not a small error of this kind. It typically commands the spacecraft to a completely different direction.
 [open.5 | normal | - | pause]

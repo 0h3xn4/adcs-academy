@@ -72,7 +72,7 @@ The sum is linear in the three rates, so we can write it as a matrix M multiplie
 [rates.4 | normal | -]
 A short example shows the coupling. The satellite has a pitch of thirty degrees and a roll of twenty degrees, and only the yaw angle changes, by one degree per second. The gyros then measure minus zero point five degrees per second about the roll axis, zero point three about the pitch axis and zero point eight one about the yaw axis. A pure yaw motion is visible on all three sensors.
 [rates.5 | normal | M&C §2.6.4, p. 36]
-A satellite that points to the Earth gives a practical example. In a circular orbit at five hundred and fifty kilometres, one revolution takes ninety-five point six minutes. To follow the vertical, the satellite must rotate about the negative orbit normal at zero point zero six three degrees per second, even when all three Euler angles relative to the orbit frame are constant.
+A satellite that points to the Earth gives a practical example. In a circular orbit at five hundred and fifty kilometres, one revolution takes ninety-five point six minutes. To follow the vertical, the satellite must rotate about the orbit normal at zero point zero six three degrees per second, even when all three Euler angles relative to the orbit frame are constant.
 [rates.6 | normal | -]
 Now assume a constant yaw error of five degrees. The orbital rate is then no longer aligned with the pitch axis of the body. A component of zero point zero zero five five degrees per second appears on the roll axis. A controller that interprets this measurement as a roll motion makes a systematic error. The orbital rate must be transformed into the body frame and subtracted.
 [rates.7 | key | -]
