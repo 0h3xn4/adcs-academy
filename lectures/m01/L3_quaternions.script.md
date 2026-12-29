@@ -100,7 +100,7 @@ Before you use a quaternion formula from another source, establish four facts. T
 [err.1 | normal | M&C §7.2, p. 289, Eq. (7.2)]
 The most frequent use of the product on board is the attitude error. The error quaternion is the current attitude multiplied by the inverse of the commanded attitude. It describes the rotation from the commanded frame to the body frame. A difference of the two quaternions, element by element, has no such meaning.
 [err.2 | normal | M&C §2.10, p. 59, Eq. (2.184)]
-For small errors, twice the vector part gives the three error angles about the body axes. An error quaternion with a first element of zero point zero zero zero two therefore means a roll error of zero point four milliradians, or eighty-three arc seconds. The scalar part is nearly one. How far it deviates is the second paper exercise.
+For small errors, twice the vector part gives the three error angles about the body axes. If the first element is zero point zero zero zero two, the roll error is zero point four milliradians, or eighty-three arc seconds. The scalar part is nearly one. How far it deviates is the second paper exercise.
 [err.3 | normal | M&C §2.10, p. 59, Eq. (2.179); §6.2.2, p. 247, Eq. (6.37)]
 Attitude estimation uses the same form with other roles. There the error is the true attitude multiplied by the inverse of the estimated attitude, and the filter estimates its three small components instead of the four elements. If the two factors are exchanged, the result is the inverse error, and every correction has the wrong sign.
 [err.4 | normal | M&C §7.2, p. 290, Eq. (7.7)]

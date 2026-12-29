@@ -50,7 +50,7 @@ An interface that contains Euler angles must state five items. These are the two
 [extract.1 | normal | M&C §2.9.6, pp. 55 and 57, Eqs. (2.164) and (2.171)–(2.172)]
 The inverse problem occurs whenever an attitude estimate has to be displayed. Given the matrix, we need the three angles. The product of the three rotations has a convenient structure. One element depends on the pitch angle only, and each of the other two angles appears in a pair of elements with a common factor, the cosine of pitch.
 [extract.2 | normal | M&C §2.9.6, p. 57, Eqs. (2.171)–(2.172)]
-The pitch angle therefore follows from one element with the inverse sine. Yaw and roll each follow from two elements with the two-argument arc tangent, where the common factor cancels. Which elements these are is visible as soon as you have multiplied out the matrix, and this is part of the exercise.
+The pitch angle therefore follows from one element with the inverse sine. The yaw angle and the roll angle each follow from two elements with the two-argument arc tangent, where the common factor cancels. Which elements these are is visible as soon as you have multiplied out the matrix, and this is part of the exercise.
 [extract.3 | normal | M&C §2.9.6, p. 56]
 Why two arguments? The quotient of sine and cosine loses the information about the quadrant. For a yaw angle of one hundred and fifty degrees the quotient is the same as for minus thirty degrees, and a simple arc tangent returns the wrong one. The two-argument function evaluates both signs and returns the angle over the full circle.
 [extract.4 | normal | -]
@@ -92,9 +92,9 @@ The spacecraft still turns slowly. Only the description moves fast. Noise is amp
 [lock.6 | normal | -]
 The same amplification affects the angles in the telemetry. Assume an attitude estimate with a noise of ten arc seconds about each axis. At a pitch of eighty-nine point nine degrees this noise appears in the yaw angle as one point six degrees, although the attitude is known as well as before. An operator who sees only the yaw plot would suspect a failed sensor.
 [lock.7 | normal | -]
-Numerical integration suffers as well. In this simulation the true attitude passes the singularity at a distance of zero point one degrees. The integration of the Euler angles uses a fourth order method with a step of one second. Shortly before the singularity its error is negligible. Immediately after it the attitude is wrong by zero point six five degrees, and this error remains. A smaller step only moves the problem closer to the singular point.
+Numerical integration suffers as well. In this simulation the true attitude passes the singularity at a distance of zero point one degrees. The integration of the Euler angles uses a fourth order method with a step of one second. Shortly before the singularity its error is negligible. Immediately after it the computed attitude is wrong by zero point six five degrees, and this error remains. A smaller step only moves the problem closer to the singular point.
 [lock.8 | normal | M&C §3.2.5, p. 75; NASA TN D-8227, p. 5]
-On a platform with mechanical gimbals the problem is physical. There the Euler angles are the angles of the gimbals, and no motor can follow an unbounded rate. The Apollo guidance system used three gimbals and accepted this limitation in exchange for lower mass and complexity. Attitudes near the singularity were avoided by procedures and announced by a warning.
+On a platform with mechanical gimbals the problem is physical. There the Euler angles are the angles of the gimbals, and no motor can follow an unbounded rate. The guidance system of Apollo used a platform with three gimbals and accepted this limitation in exchange for lower mass and complexity. Attitudes near the singularity were avoided by procedures and announced by a warning.
 [lock.9 | key | -]
 Gimbal lock is a singularity of the description and not of the motion. It appears as an undetermined combination of two angles, as unbounded angle rates, and as amplified noise, and all three effects begin well before ninety degrees.
 
@@ -116,7 +116,7 @@ Use quaternions for computation, and Euler angles for communication and for smal
 
 ## recap | Summary
 [recap.1 | normal | -]
-Let us summarise the results. Three Euler angles describe an attitude as a product of three elementary rotations about the axes of successive frames. In the three, two, one sequence the order is yaw, pitch and roll, and the matrix is R one of roll, times R two of pitch, times R three of yaw.
+Let us summarise the results. Three Euler angles describe an attitude as a product of three elementary rotations about the axes of successive frames. The three, two, one sequence starts with the yaw angle, then follow the pitch angle and the roll angle. The matrix is R one of roll, times R two of pitch, times R three of yaw.
 [recap.2 | normal | -]
 The angles are recovered with one inverse sine, whose argument must be limited, and with two evaluations of the two-argument arc tangent. The body rates follow from the angle rates through a matrix that depends on pitch and roll, and each rate passes through the rotations that come after it.
 [recap.3 | normal | -]

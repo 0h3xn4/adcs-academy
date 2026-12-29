@@ -66,7 +66,7 @@ The derivative of the quaternion is one half omega times q, in the product conve
 [const.1 | normal | M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)]
 If the angular velocity is constant during a time step, the equation has a closed solution. The body rotates about a fixed axis, the direction of omega, by the angle omega times delta t. We already know the quaternion of such a rotation from its axis and angle.
 [const.2 | normal | -]
-As an example, a satellite performs a slew with one degree per second about the roll axis, and the software runs at ten hertz. The angle per step is zero point one degrees. The step quaternion has a first element of zero point zero zero zero eight seven, and a scalar part that differs from one by less than one millionth.
+As an example, a satellite turns around its roll axis with one degree per second, and the software runs at ten hertz. The angle per step is zero point one degrees. The step quaternion has a first element of zero point zero zero zero eight seven, and a scalar part that differs from one by less than one millionth.
 [const.3 | normal | M&C §6.2.2, p. 251, Eq. (6.60)]
 The new attitude is the product of the step quaternion on the left and the old attitude on the right. Both factors have unit norm, so the result has unit norm as well, except for rounding errors. No truncation error occurs, and the step size is limited only by the assumption of a constant rate.
 [const.4 | normal | -]

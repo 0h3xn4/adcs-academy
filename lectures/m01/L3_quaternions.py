@@ -511,7 +511,7 @@ class Lecture(ProLecture):
                         eq(r"\delta q_1 = 0.0002 \;\rightarrow\; 0.4\ \mathrm{mrad} = 83\ \mathrm{arcsec}", size=46, cap="Roll error"), callout("Exercise D5: the scalar part of a small error, to second order", CYAN, 28), gap=0.65)
         self.show([])
         t.at("twice the vector part", g[0])
-        t.at("An error quaternion with", g[1])
+        t.at("If the first element", g[1])
         t.at("How far it deviates", g[2])
 
     def p_err_3(self, t):
