@@ -43,7 +43,7 @@ The model describes the statistics of the sensor, and not one record. The simula
 ## mod | 2 · Structure of the model
 
 [mod.1 | normal | M&C §4.7.1, p. 143, Eq. (4.31a)]
-The standard model has two equations per axis. The first one is the output equation. The measured rate is the true rate, plus the bias, plus white noise. In the record at rest, the true rate is practically zero, so only the two error terms remain.
+The standard model has two equations per axis. The first one is the output equation. The measured rate is the true rate, plus the bias, plus white noise. In the static record, the true rate is practically zero, so only the two error terms remain.
 
 [mod.2 | normal | M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)]
 The white noise has no memory. Its value at one instant contains no information about any other instant. Its strength is described by a spectral density, and the square root of this density is N, the angle random walk of the last video.
@@ -61,7 +61,7 @@ The bias instability, which is the third parameter of the Allan deviation, doesn
 The two parameters also fix the position of the minimum, which is the square root of three, multiplied by N, and divided by K. This gives a first check of the fit. If the computed position and the minimum of the measured curve differ clearly, either a parameter is wrong, or a third process is present.
 
 [mod.7 | normal | Hu et al. 2026, §3, pp. 5–6, Eqs. (17)–(20)]
-The exact process behind a flat region is flicker noise, and it can't be written as a state equation of finite order. The usual approximation is a first order Gauss Markov process. It's a random walk with a restoring term, so its variance remains finite. It has a correlation time and a driving noise.
+The exact process behind a flat region is flicker noise. It has no exact state equation of finite order. The usual approximation is a first order Gauss Markov process. It's a random walk with a restoring term, so its variance remains finite. It has a correlation time and a driving noise.
 
 [mod.8 | normal | Hu et al. 2026, §3, p. 6]
 A published example is an industrial inertial unit, the A D I S one six four six five. For two axes of its gyroscope, the authors read a bias instability of three degrees per hour, and they chose a correlation time of one hundred and six seconds. They also point out that this choice is uncertain, and that it needs tuning.
