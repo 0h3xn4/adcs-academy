@@ -55,7 +55,7 @@ SPELL = ("dash", "plain", "dots")                 # ways to write a symbol for t
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another take: this cost and this share of all sounds
 # Words where every sound counts: a wrong one turns the meaning around ("can") or gives another word of the course ("arrows").
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
-    "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "ˈɪnklɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
+    "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "klɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
     "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn",                               # cone, hole, tenths, coat, nan
     "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
@@ -108,7 +108,7 @@ RESPELL = {
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
     "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Izzo": ("Eetso", "Izzo"),
     "Cowell": ("Cowwell", "Cow-ell"), "RADARSAT": ("Radar-sat", "Radar sat"),
-    "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"),
+    "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
 
