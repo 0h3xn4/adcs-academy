@@ -1,10 +1,13 @@
-# m06.L5 Unscented Kalman filter: verification (v7)
+# m06.L5 Unscented Kalman filter: verification (v8)
 
-Date: 2026-12-25. Lecture: `L5_ukf.py` with `L5_ukf.script.md`.
+Date: 2026-12-29. Lecture: `L5_ukf.py` with `L5_ukf.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | The cited pages of the papers were downloaded and read again as text. Vedvik & Karlgaard pp. 5 and 6, Luo et al. p. 6, Ebeigbe et al. p. 3 and Markley et al. p. 17 were also opened as page images and compared with the narration and the formulas on screen. | 43 of 43 cited passages confirmed |
-| numbers | `verification/m06/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | every cited page was read for this version on 28 December 2026; the equations were compared with the page image | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m06/L5_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.
