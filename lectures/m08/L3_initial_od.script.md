@@ -118,7 +118,7 @@ The weights are first approximated with the series of the Lagrange coefficients.
 [iter.2 | normal | Vallado §7.3.2, p. 441]
 Two relations now connect the middle slant range and the distance from the centre. The first one comes from the motion and contains the gravity. The second one is pure geometry, the triangle of the Earth's centre, the telescope and the satellite. The figure shows both, and the solution is their intersection.
 [iter.3 | normal | Vallado §7.3.2, p. 441, Eq. (7-16)]
-If the slant range is eliminated, a polynomial of degree eight remains. Only four powers of the distance appear. The roots are calculated numerically, and only real positive values are possible. For our rocket body there is exactly one, at seven thousand six hundred and seventy-eight kilometres. The true value is almost eleven kilometres larger.
+If the slant range is eliminated, a polynomial of degree eight remains. Only four powers of the distance appear. The roots are calculated numerically, and only real positive values are possible. For our rocket body there is exactly one, at seven thousand six hundred and seventy-eight kilometres. The true value is about ten kilometres larger.
 [iter.4 | normal | Vallado §7.3.2, p. 441]
 The solution isn't always unique. For a satellite in an inclined geosynchronous orbit, we found three positive roots, at about twenty-four thousand five hundred, forty-one thousand eight hundred and forty-five thousand nine hundred kilometres. All of them satisfy the equation. How you choose between them is a question in the lesson.
 [iter.5 | normal | -]

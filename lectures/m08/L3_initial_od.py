@@ -336,7 +336,7 @@ class Lecture(ProLecture):
         self.steps(t, (("", eq(r"\mathbf r_i = f_i\,\mathbf r_2 + g_i\,\mathbf v_2", size=50, color=CYAN, cap="First and third position")), ("From this follow", eq(r"c_1 = \frac{g_3}{f_1 g_3 - f_3 g_1},\quad c_3 = \frac{-g_1}{f_1 g_3 - f_3 g_1}", size=48, color=AMBER, cap="Weights")), ("In our example", callout("Uniform motion: 0.5, example: 0.507", OKAY, 28))), gap=0.6)
 
     def p_gau_4(self, t):
-        self.steps(t, (("", eq(r"c_1(\mathbf R_1 + \rho_1\hat{\mathbf L}_1) - (\mathbf R_2 + \rho_2\hat{\mathbf L}_2) + c_3(\mathbf R_3 + \rho_3\hat{\mathbf L}_3) = 0", size=44, color=AMBER, cap="Vector equation")), ("contains the three slant", callout("3 components, 3 slant ranges", CYAN, 28, head="Unknown")), ("it is a linear", callout("Linear, if the weights are known", OKAY, 28, head="System")), ("You solve it on", callout("Your own work: scalar products", AMBER, 28))), gap=0.5)
+        self.steps(t, (("", eq(r"c_1(\mathbf R_1 + \rho_1\hat{\mathbf L}_1) - (\mathbf R_2 + \rho_2\hat{\mathbf L}_2) + c_3(\mathbf R_3 + \rho_3\hat{\mathbf L}_3) = 0", size=44, color=AMBER, cap="Vector equation")), ("contains the three slant", callout("3 equations for 3 slant ranges", CYAN, 28, head="Three components")), ("it is a linear", callout("Linear, if the weights are known", OKAY, 28, head="System")), ("You solve it on", callout("Your own work: scalar products", AMBER, 28))), gap=0.5)
 
     def p_gau_5(self, t):
         L = [sight(k)[0] for k in (-180, 0, 180)]
