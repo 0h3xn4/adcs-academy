@@ -52,7 +52,7 @@ from pathlib import Path
 import numpy as np
 
 from adcs_academy import __version__, answers, content
-from adcs_academy.book import practice
+from adcs_academy.book import captions, practice, refs
 from adcs_academy.model import Module, Problem
 
 HERE = Path(__file__).resolve().parent
@@ -218,6 +218,7 @@ class Figure:
     caption: str
     output: str = ""
     width_in: float = 4.5     # printed width
+    sliders: bool = False     # an explorer: the notebook version has sliders
 
 
 # Printed figure text is at least FONT_SCALE x its size in matplotlib
@@ -250,14 +251,12 @@ def _print_line_styles(fig) -> None:
         for k, ln in enumerate(solid[1:]):
             if free:
                 ln.set_linestyle(free[k % len(free)])
-        legend = ax.get_legend()
-        if legend is None:
-            continue
         by_label = {ln.get_label(): ln for ln in lines}
-        for handle, text in zip(legend.legend_handles, legend.get_texts()):
-            line = by_label.get(text.get_text())
-            if isinstance(handle, Line2D) and line is not None:
-                handle.set_linestyle(line.get_linestyle())
+        for legend in (ax.get_legend(), *fig.legends):
+            for handle, text in zip(legend.legend_handles, legend.get_texts()) if legend else ():
+                line = by_label.get(text.get_text())
+                if isinstance(handle, Line2D) and line is not None:
+                    handle.set_linestyle(line.get_linestyle())
 
 
 def print_ready(fig) -> None:
@@ -360,6 +359,9 @@ class _FigureRunner:
         self.current: str | None = None
         self.sliders = False
         self.figures: list[Figure] = []
+        self.output = ""             # printed before the first figure
+        self.lesson = ""
+        self.printed: dict[str, int] = {}      # figures per captions key, over all cells
         self._out = io.StringIO()
 
     def _save_open(self, stem: str) -> None:
@@ -370,20 +372,24 @@ class _FigureRunner:
             path = self.fig_dir / f"{stem}-{len(self.figures) + 1}.png"
             print_ready(fig)
             width = _save_png(fig, path, self.dpi)
-            caption = self._caption()
-            self.figures.append(Figure(path, caption, width_in=width))
             plt.close(fig)
+            caption = self._caption()
+            self.figures.append(Figure(path, caption, width_in=width, sliders=self.sliders))
+
+    def _entry(self, name: str, n: int) -> captions.Print | None:
+        entries = captions.CAPTIONS.get(name, [])
+        return entries[n] if n < len(entries) else None
 
     def _caption(self) -> str:
-        if not self.current:
-            return ""
-        func = self._funcs.get(self.current)
-        doc = (func.__doc__ or "").strip().split("\n\n")[0] if func else ""
-        doc = " ".join(doc.split())
-        text = f"`{self.current}()`" + (f": {md_escape(doc)}" if doc else "")
-        if self.sliders:
-            text += " Shown at the default slider settings; move the sliders in the lesson notebook."
-        return text
+        """The print caption (captions.py) of the figure that is drawn now."""
+        key = self.current or self.lesson
+        n = self.printed.get(key, 0)
+        self.printed[key] = n + 1
+        entry = self._entry(key, n)
+        if entry is None:
+            raise KeyError(f"no print caption for figure {n + 1} of {key!r}: "
+                           "add it to adcs_academy/book/captions.py")
+        return entry.caption
 
     @contextlib.contextmanager
     def patched(self, stem: str):
@@ -401,7 +407,9 @@ class _FigureRunner:
 
         def interact(fn, **widgets):
             runner.sliders = True
-            return fn(**{k: getattr(w, "value", w) for k, w in widgets.items()})
+            values = {k: getattr(w, "value", w) for k, w in widgets.items()}
+            entry = runner._entry(runner.current, runner.printed.get(runner.current, 0))
+            return fn(**values | (entry.sliders if entry else {}))
 
         def show(*_a, **_k):
             runner._flush_output()
@@ -453,8 +461,8 @@ class _FigureRunner:
         self._out.truncate()
         if text.strip() and self.figures:
             self.figures[-1].output += text
-        elif text.strip():
-            self._pending = getattr(self, "_pending", "") + text
+        else:
+            self.output += text
 
 
 def _viz_modules() -> list[str]:
@@ -462,51 +470,66 @@ def _viz_modules() -> list[str]:
     return sorted(f"adcs_academy.{p.stem}" for p in pkg.glob("viz*.py"))
 
 
-def run_figure_code(code: str, fig_dir: Path, stem: str,
-                    namespace: dict | None = None) -> list[Figure]:
+def run_cell(code: str, runner: _FigureRunner, stem: str, namespace: dict) -> list[Figure]:
     """Execute one lesson code block; return the figures it drew.
 
-    ``namespace`` carries names from block to block, like notebook cells.
+    ``namespace`` carries names from block to block, like notebook cells. Text
+    that the block prints goes to its last figure, or to ``runner.output``.
     """
-    runner = _FigureRunner(fig_dir)
+    runner.figures, runner.output = [], ""
     source = "\n".join(line for line in code.splitlines() if not line.lstrip().startswith("%"))
-    ns = {"__name__": "__book__"} if namespace is None else namespace
+    # constants of the workspace header (ATMO_TABLE) come from the pristine stub
+    source = _WORKSPACE_CONSTANT.sub(r"from adcs_academy.stubs.\1 import \2", source)
     with runner.patched(stem):
-        for key, value in ns.items():   # names an earlier cell imported
+        for key, value in namespace.items():   # names an earlier cell imported
             if getattr(value, "_book_name", None) in runner.wrappers:
-                ns[key] = runner.wrappers[value._book_name]
-        exec(compile(source, f"<{stem}>", "exec"), ns)  # noqa: S102
+                namespace[key] = runner.wrappers[value._book_name]
+        exec(compile(source, f"<{stem}>", "exec"), namespace)  # noqa: S102
     return runner.figures
 
 
-_VIZ_IMPORT = re.compile(r"^\s*from adcs_academy\.viz\w* import ([\w, ]+)", re.M)
+_WORKSPACE_CONSTANT = re.compile(r"^from workspace\.(\w+) import ([A-Z][A-Z0-9_]*)$", re.M)
 
 
-def _is_figure_code(code: str, known: set[str]) -> bool:
-    """Code that draws an explorer figure and needs none of the learner's code."""
-    if "workspace" in code:
-        return False
-    for names in _VIZ_IMPORT.findall(code):
-        known.update(n.strip() for n in names.split(",") if n.strip())
-    return any(re.search(rf"\b{re.escape(n)}\(", code) for n in known)
+def _runs_without_workspace(code: str) -> bool:
+    """A cell that needs none of the learner's code: the book prints what it shows."""
+    return "workspace" not in _WORKSPACE_CONSTANT.sub("", code)
 
 
 # --------------------------------------------------------------------------
 # Function contracts of the programming exercises (from the pristine stubs)
 
-def _stub_functions(module_id: str) -> dict[str, tuple[str, str, str]]:
-    """name -> (stub file name, signature line(s), docstring)."""
-    out: dict[str, tuple[str, str, str]] = {}
+def _listing(sig: str, doc: str, indent: str = "") -> str:
+    """Signature and docstring of a function, method or class, as in the stub."""
+    if not doc:
+        return sig
+    lines = doc.split("\n")
+    body = ['"""' + lines[0] + ('"""' if len(lines) == 1 else ""), *lines[1:]]
+    if len(lines) > 1:
+        body.append('"""')
+    return sig + "\n" + "\n".join(indent + "    " + ln if ln else "" for ln in body)
+
+
+def _stub_functions(module_id: str) -> dict[str, tuple[str, str]]:
+    """name -> (stub file name, listing of its contract)."""
+    out: dict[str, tuple[str, str]] = {}
+
+    def contract(node, lines):
+        sig = "\n".join(lines[node.lineno - 1: node.body[0].lineno - 1]).rstrip()
+        return sig, ast.get_docstring(node) or ""
+
     for path in sorted((HERE.parent / "stubs").glob(f"{module_id}_*.py")):
         src = path.read_text(encoding="utf-8")
         tree = ast.parse(src)
         lines = src.splitlines()
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
-                body0 = node.body[0]
-                sig = "\n".join(lines[node.lineno - 1: body0.lineno - 1]).rstrip()
-                doc = ast.get_docstring(node) or ""
-                out[node.name] = (path.name, sig, doc)
+                out[node.name] = (path.name, _listing(*contract(node, lines)))
+            elif isinstance(node, ast.ClassDef):
+                parts = [_listing(*contract(node, lines))]
+                parts += [_listing(*contract(n, lines), indent="    ") for n in node.body
+                          if isinstance(n, ast.FunctionDef)]
+                out[node.name] = (path.name, "\n\n".join(parts))
     return out
 
 
@@ -519,10 +542,7 @@ def _contracts_md(text: str, module_id: str) -> str:
     files = sorted({funcs[n][0] for n in named})
     parts = [f"Function contracts (from `workspace/{'`, `workspace/'.join(files)}`):", ""]
     for name in named:
-        _file, sig, doc = funcs[name]
-        body = sig + "\n" + "\n".join("    " + ln if ln else "" for ln in
-                                      ['"""' + doc.split("\n")[0], *doc.split("\n")[1:], '"""'])
-        parts += ["```python", body, "```", ""]
+        parts += ["```python", funcs[name][1], "```", ""]
     return "\n".join(parts)
 
 
@@ -537,7 +557,8 @@ class _Ctx:
     figures: bool
     drill_range: str
     fig_count: list[int] = field(default_factory=lambda: [0])
-    viz_names: set[str] = field(default_factory=set)
+    sliders: bool = False         # the last cell drew an explorer figure
+    runner: _FigureRunner | None = None
     namespace: dict = field(default_factory=lambda: {"__name__": "__book__"})
     cells: list = field(default_factory=list)      # printed learning steps, page order
 
@@ -558,29 +579,47 @@ def _code_md(lang: str, code: str, section: str | None, ctx: _Ctx) -> str:
                 return _recall_md(items, lesson.id)
             return _worked_md(items, lesson.id)
         checks = _CHECK.findall(code)
-        if checks and "from adcs_academy import check" in code:
+        if checks and _only_calls(code, "check"):
             return _box("\n\n".join(f"**Check your code:** `adcs-academy check {c}`" for c in checks))
         derives = _DERIVE.findall(code)
-        if derives and "from adcs_academy import derive" in code:
+        if derives and _only_calls(code, "derive"):
             rows = []
             for item, symbols in derives:
                 sym = f" (symbols: {md_escape(symbols.strip())})" if symbols.strip() else ""
                 rows.append(f"- `adcs-academy derive {item} \"<your result>\"`{sym}")
             return _box("**Check your results:**\n\n" + "\n".join(rows))
-        if ctx.figures and section == "See it" and _is_figure_code(code, ctx.viz_names):
+        printed = "\n".join(ln for ln in code.splitlines() if not ln.lstrip().startswith("%"))
+        listing = f"```{lang}\n{printed.strip(chr(10))}\n```"
+        if ctx.figures and section in ("See it", "Read") and _runs_without_workspace(code):
             stem = f"{lesson.id.replace('.', '-')}-{ctx.fig_count[0]}"
             ctx.fig_count[0] += 1
-            figs = run_figure_code(code, ctx.fig_dir, stem, ctx.namespace)
+            if ctx.runner is None:
+                ctx.runner = _FigureRunner(ctx.fig_dir)
+                ctx.runner.lesson = lesson.id
+            figs = run_cell(code, ctx.runner, stem, ctx.namespace)
+            out = []
+            for fig in figs:
+                ctx.sliders |= fig.sliders
+                out.append(f"![{fig.caption}](fig/{fig.path.name}){{width={fig.width_in}in}}")
+                if fig.output.strip():
+                    out.append(_output_md(fig.output))
             if figs:
-                out = []
-                for fig in figs:
-                    out.append(f"![{fig.caption}](fig/{fig.path.name}){{width={fig.width_in}in}}")
-                    output = "\n".join(fig.output.strip("\n").splitlines()[:30])
-                    if output:
-                        out.append("```text\n" + output + "\n```")
                 return "\n\n".join(out)
-        code = "\n".join(ln for ln in code.splitlines() if not ln.lstrip().startswith("%"))
+            if ctx.runner.output.strip():
+                return (f"{listing}\n\n\\needspace{{8\\baselineskip}}\n\nOutput:\n\n"
+                        f"{_output_md(ctx.runner.output)}")
+        return listing
     return f"```{lang}\n{code.strip(chr(10))}\n```"
+
+
+def _output_md(text: str) -> str:
+    return "```text\n" + "\n".join(text.strip("\n").splitlines()[:30]) + "\n```"
+
+
+def _only_calls(code: str, name: str) -> bool:
+    """A cell of nothing but ``name("...")`` calls (a later cell has no import line)."""
+    lines = [ln for ln in code.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    return all(ln.startswith((f"{name}(", f"from adcs_academy import {name}")) for ln in lines)
 
 
 def _box(md: str) -> str:
@@ -593,16 +632,21 @@ def _outer_box(md: str) -> str:
     return f":::: check\n{md}\n::::"
 
 
+def _own_refs(text: str, concept_id: str) -> str:
+    """Drill text -> book references; "Lesson 3" is a lesson of the concept's own module."""
+    return refs.for_print(text, chapter_number(content.module(concept_id.split(".")[0])))
+
+
 def item_md(item: practice.Item) -> str:
     """One printed problem: label, concept (and unit), the drill prompt."""
     concept = content.concept(item.concept).title
     unit = f"; unit: {md_escape(item.problem.unit)}" if item.problem.unit else ""
     return "\n".join(["::: exercise", f"**{item.label}** *({md_escape(concept)}{unit})*", "",
-                      _prompt_md(item.problem.prompt), ":::"])
+                      _prompt_md(_own_refs(item.problem.prompt, item.concept)), ":::"])
 
 
-# REVIEW (DID-B01..B03): guidance sentences of the printed learning steps,
-# draft of 2026-12-18 (no facts: they say how to use the problems).
+# DID-B01..B03: guidance sentences of the printed learning steps,
+# (no facts: they say how to use the problems).
 def _check_md(items: list[practice.Item], lesson_id: str) -> str:
     if not items:
         return ""
@@ -629,21 +673,27 @@ def _worked_md(rounds: list[practice.Fading], lesson_id: str) -> str:
     if lesson_id not in worked.lessons():
         return ""
     full = worked.full_text(worked.example(lesson_id, worked.FULL_SEED))
-    parts = ["**Worked example.** Read every step of this solved problem first.", "",
-             f"```text\n{full}\n```"]
+
+    def box(label: str, text: str, exercise: bool = False) -> str:
+        """Label and listing on the same page (a listing in a box does not break)."""
+        md = f"{label}\n\n```text\n{text}\n```"
+        md = _outer_box(f"::: exercise\n{md}\n:::") if exercise else _outer_box(md)
+        lines = min(round(0.9 * len(text.splitlines())) + 5, 44)
+        return f"\\needspace{{{lines}\\baselineskip}}\n\n{md}"
+
+    parts = [box("**Worked example.** Read every step of this solved problem first.", full)]
     for fr in rounds:
         n = len(fr.hidden)
         steps = "the last step is" if n == 1 else f"the last {n} steps are"
         text = worked.round_text(fr.example, fr.hidden, blank=True)
-        parts += ["", "::: exercise",
-                  f"**{fr.label}** *(your turn {fr.round_no} of {len(rounds)}: new numbers, "
-                  f"{steps} yours)*", "", f"```text\n{text}\n```", ":::"]
+        parts += ["", box(f"**{fr.label}** *(your turn {fr.round_no} of {len(rounds)}: new "
+                          f"numbers, {steps} yours)*", text, exercise=True)]
     concept = content.concept(rounds[0].example.concept).title if rounds else ""
     if concept:
-        parts += ["", f"Then solve the full task without steps: the quick check and the "
+        parts += ["", _box(f"Then solve the full task without steps: the quick check and the "
                   f"exercises on *{md_escape(concept)}*. In the software, "
-                  f"`adcs-academy worked {lesson_id}` gives new numbers each time."]
-    return _outer_box("\n".join(parts))
+                  f"`adcs-academy worked {lesson_id}` gives new numbers each time.")]
+    return "\n".join(parts)
 
 
 def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True,
@@ -669,7 +719,12 @@ def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True
             continue
         goal = _GOAL_LINE.match(line) if section is None else None
         if goal and int(goal.group(1)) in goal_notes:
-            out.append(f"{line.rstrip()} {goal_notes[int(goal.group(1))]}")
+            block = [line.rstrip()]
+            while i + 1 < len(lines) and lines[i + 1].startswith(" ") and lines[i + 1].strip():
+                i += 1                        # a goal over two or more lines
+                block.append(lines[i].rstrip())
+            block[-1] += f" {goal_notes[int(goal.group(1))]}"
+            out += block
             i += 1
             continue
         if section is None and line.strip() == "**After this lesson you can:**":
@@ -685,7 +740,11 @@ def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True
                 i += 1
             i += 1
             if section != "Drill it":
+                ctx.sliders = False
                 out += ["", _code_md(lang, "\n".join(body), section, ctx), ""]
+                if ctx.sliders and _SLIDER_NOTE not in out:
+                    out.insert(_last_heading(out) + 1, "")
+                    out.insert(_last_heading(out) + 2, _SLIDER_NOTE)
             continue
         if line.startswith("# "):
             title = re.sub(r"^#\s+M\d\d\s*·\s*L\d+\s*[—-]\s*", "", line).strip()
@@ -701,7 +760,7 @@ def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True
                 rng = ctx.drill_range
                 ref = f"Exercises {rng} at the end of this chapter" if rng else \
                     "The exercises at the end of this chapter"
-                out += ["", f"{ref} drill this lesson (answers in the separate answer "
+                out += ["", f"{ref} drill this section (answers in the separate answer "
                         f"booklet). For fresh random numbers: `adcs-academy drill {lesson.id}`."]
         elif line.startswith("### "):
             level = "###" if SECTION_NAMES.get(section, "x") is None else "####"
@@ -718,11 +777,15 @@ def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True
             contracts = _contracts_md(block, module.id)
             if contracts:
                 out += ["", contracts]
-    return "\n".join(out).strip() + "\n"
+    return refs.for_print("\n".join(out).strip() + "\n", chapter_number(module))
 
+
+# Under "Explore" where the notebook figure has sliders.
+_SLIDER_NOTE = ("*The printed figure shows one setting. In the lesson notebook it has sliders, and "
+                "the instructions below refer to them.*")
 
 # Notebook paragraphs -> print wording (None: dropped, the printed box has its own).
-# REVIEW (DID-B11): print wording draft of 2026-12-18 (no facts).
+# DID-B11: print wording (no facts).
 _PRINT_PARAGRAPHS = [
     ("**Recall first.**", None),
     ("**Worked example.**", None),
@@ -825,7 +888,7 @@ def _ranges(exs: list[Exercise], lesson_id: str) -> str:
 
 def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
     exs = exercises(module)
-    parts = [f"# {module.title} {{#{module.id}}}", "", md_escape(module.summary.strip()), ""]
+    parts = [f"# {module.title} {{#{module.id}}}", "", md_escape(_own_refs(module.summary.strip(), module.id)), ""]
     parts.append(entry_test_md(module))
     for i, lesson in enumerate(module.lessons):
         parts.append(lesson_md(module, i, fig_dir, figures=figures,
@@ -842,9 +905,9 @@ def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
             current = ex.lesson
             parts += ["", f"### {titles.get(current, 'More practice')}", ""]
         concept = module.concepts[ex.concept].title
-        unit = f" (unit: {md_escape(ex.problem.unit)})" if ex.problem.unit else ""
+        unit = f"; unit: {md_escape(ex.problem.unit)}" if ex.problem.unit else ""
         parts += ["::: exercise", f"**Exercise {ex.number}** *({md_escape(concept)}{unit})*", "",
-                  _prompt_md(ex.problem.prompt), ":::", ""]
+                  _prompt_md(_own_refs(ex.problem.prompt, ex.concept)), ":::", ""]
     if module.derivations:
         parts += ["### Derivation problems", "",
                   "Work on paper, then check the final result with "
@@ -852,7 +915,7 @@ def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
         for d in module.derivations.values():
             sym = ", ".join(d.symbols)
             parts += ["::: exercise", f"**{d.id}** *(Section {_section_ref(module, d.lesson)}; "
-                      f"symbols: {md_escape(sym)})*", "", md_escape(d.prompt.strip()), ":::", ""]
+                      f"symbols: {md_escape(sym)})*", "", md_escape(_own_refs(d.prompt.strip(), d.id)), ":::", ""]
     parts += ["### Programming problems", ""]
     for lesson in module.lessons:
         parts.append(f"- {md_escape(lesson.title)}: implement the functions of the "
@@ -866,12 +929,12 @@ def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
         parts += ["", f"## Chapter project: {ptitle}", "",
                   f"*Homework project. Review it yourself against the acceptance criteria; "
                   f"the module exam is `adcs-academy exam {module.id}`.*",
-                  "", pbody]
+                  "", refs.for_print(pbody, chapter_number(module))]
     return "\n".join(parts).strip() + "\n"
 
 
-# REVIEW (DID-B04, DID-B07): guidance text of the entry test and the mixed
-# review, draft of 2026-12-18 (no facts: how to use the problems).
+# DID-B04, DID-B07: guidance text of the entry test and the mixed
+# review (no facts: how to use the problems).
 def entry_test_md(module: Module) -> str:
     """Entry test at the chapter start: one problem per concept, by section (DID-B07)."""
     items = practice.chapter(module.id).entry
@@ -923,7 +986,7 @@ def _section_ref(module: Module, lesson_id: str) -> str:
     return lesson_id
 
 
-# REVIEW (DID-B05, DID-B09): "How to use" texts, draft of 2026-12-18. The
+# DID-B05, DID-B09: "How to use" texts. The
 # claims about learning are those of `adcs-academy why` (adcs_academy/why.py, same
 # references); everything else says how to use the book.
 def _front_md(answers_book: bool) -> str:
@@ -985,6 +1048,9 @@ def _front_md(answers_book: bool) -> str:
         "The book prints no derivation results and no reference code on purpose: "
         "the key step of each exercise is yours. Source references such as "
         "\"M&C Eq. 2.81\" point to the books listed in the glossary.\n\n"
+        "The software counts modules and lessons: Module 3, Lesson 2 (`m03.L2`) is Section 3.2 "
+        "here. The file headings and the function contracts in `workspace/` use these names "
+        "too.\n\n"
         "## Why this book makes you recall, wait and mix {.unnumbered}\n\n"
         "The book asks you to answer from memory before you look, to come back to a "
         "chapter after a gap, and to solve mixed problems. This feels slower than reading "
@@ -1000,13 +1066,57 @@ def _front_md(answers_book: bool) -> str:
     )
 
 
+_TABLE_RULE = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
+_LINE_CHARS = 85      # characters of a full text line in a table
+
+
+def table_widths(md: str) -> str:
+    """Pipe tables with column widths that fit their contents.
+
+    Pandoc divides the text width in the ratio of the dashes under the head
+    row. Narrow columns get what their longest cell needs, the wide ones
+    share the rest in the ratio of the square roots of their text lengths.
+    """
+    lines = md.split("\n")
+    for i, line in enumerate(lines):
+        if not _TABLE_RULE.match(line):
+            continue
+        rows, j = [lines[i - 1]], i + 1
+        while j < len(lines) and lines[j].startswith("|"):
+            rows.append(lines[j])
+            j += 1
+        cells = [[re.sub(r"[*`]", "", c).strip() for c in r.strip().strip("|").split("|")]
+                 for r in rows]
+        n = len(cells[0])
+        if any(len(r) != n for r in cells):
+            continue
+        longest = [max(len(r[k]) for r in cells) + 2 for k in range(n)]
+        width: dict[int, float] = {}
+        free, rest = float(_LINE_CHARS), set(range(n))
+        while True:            # columns that fit in an equal share of the rest are narrow
+            fits = [k for k in rest if longest[k] <= free / len(rest)]
+            if not fits or len(fits) == len(rest):
+                break
+            for k in fits:
+                width[k] = longest[k]
+                free -= longest[k]
+                rest.discard(k)
+        area = {k: sum(len(r[k]) for r in cells) ** 0.5 for k in rest}
+        for k in rest:
+            width[k] = free * area[k] / sum(area.values())
+        lines[i] = "|" + "|".join("-" * max(3, round(width[k])) for k in range(n)) + "|"
+    return "\n".join(lines)
+
+
 def _appendix_md(modules: list[Module] | None = None) -> str:
     parts = ["\\appendix", ""]
     for name, title in (("conventions.md", "Conventions"), ("glossary.md", "Glossary")):
         path = content_root() / "docs" / name
         if path.exists():
             _t, body = _shift_headings(path.read_text(encoding="utf-8"), 0)
-            parts += [f"# {title}", "", body, ""]
+            size = "\\small" if title == "Glossary" else "\\normalsize"    # long tables
+            parts += [f"# {title}", "", size, "", table_widths(refs.for_print(body)), "",
+                      "\\normalsize", ""]
     parts.append(learning_record_md(modules or list(content.MODULES.values())))
     return "\n".join(parts)
 
@@ -1014,7 +1124,7 @@ def _appendix_md(modules: list[Module] | None = None) -> str:
 WEEKS = 16      # rows of the weekly goal table
 
 
-# REVIEW (DID-B10): learning-record wording, draft of 2026-12-18 (no facts).
+# DID-B10: learning-record wording (no facts).
 def learning_record_md(modules: list[Module]) -> str:
     """A hand-kept record (DID-B10): weekly goal, and per section the date it was
     practised, learned (solved again after at least a day) and due again."""
@@ -1042,7 +1152,7 @@ def learning_record_md(modules: list[Module]) -> str:
         "*Learned*: the date when you solved its problems again after at least one day "
         "(mixed review). *Due*: when to solve them again (about a week later, then about a month later). "
         "*Note*: your answer to the reflection question of the section (optional).", "",
-        "\\begin{longtable}{|p{0.36\\linewidth}|p{0.12\\linewidth}|p{0.12\\linewidth}|"
+        "\\begin{longtable}{|>{\\raggedright\\arraybackslash}p{0.36\\linewidth}|p{0.12\\linewidth}|p{0.12\\linewidth}|"
         "p{0.12\\linewidth}|p{0.14\\linewidth}|}",
         "\\hline \\textbf{Section} & \\textbf{Practised} & \\textbf{Learned} & "
         "\\textbf{Due} & \\textbf{Note} \\\\ \\hline \\endhead",
@@ -1089,6 +1199,9 @@ def safe_why(why: str, module: Module) -> str:
 # --------------------------------------------------------------------------
 # Index: the glossary terms, where they appear in the text
 
+MAIN_TERM_USES = 3     # uses in a section that make it an index page
+
+
 def glossary_terms() -> list[str]:
     """Terms of the glossary tables (not the reference books), "A / B" split."""
     path = content_root() / "docs" / "glossary.md"
@@ -1117,24 +1230,80 @@ def _term_pattern(term: str) -> re.Pattern:
 
 def _index_key(term: str) -> str:
     """makeindex entry: sort key@text; makeindex's special characters quoted."""
+    from adcs_academy.book.index_terms import PLAIN_WORDS
+
+    if term in PLAIN_WORDS:
+        term = term[0].lower() + term[1:]
     text = re.sub(r'([!@|"])', r'"\1', term).replace("&", r"\&")
     key = re.sub(r"[^A-Za-z0-9 '-]", "", term.replace("Δ", "Delta")).strip() or term
     return f"{key}@{text}" if key != term else text
 
 
-_INDEX_SKIP = re.compile(r"^\s*(\||!\[|:::|\\|#|<!--)")
+_INDEX_SKIP = re.compile(r"^\s*(\||!\[|:::|\\|#|<!--)|^\*\*Recall first|^- .*: implement the functions")
+# Sections of problems and tables: they use the ideas, they don't treat them.
+_NO_MAIN_TERMS = re.compile(r"^##? (Entry test|Exercises|Mixed review|Chapter project|Glossary|"
+                            r"Conventions|Learning record|How to use)")
 _INDEX_PROTECTED = re.compile(
     r"(\\\$|`[^`\n]*`|\$\$.*?\$\$|\$[^$\n]+?\$|\]\([^)]*\)|<https?://[^>]*>|https?://\S+"
     r"|\{#[^}]*\}|\{width=[^}]*\}|\\\w+(?:\{[^}]*\})?)", re.S)
 
 
-def with_index(md: str, terms: list[str] | None = None) -> str:
-    """Mark the first use of each glossary term in each section for the index.
+def _main_terms_per_section(md: str) -> list[set[str]]:
+    """Per section (in the order of ``with_index``): the main terms that it is about.
 
-    Code, math, links, headings, tables and figure lines stay unchanged.
+    A main term counts where a heading of the section names it, where the text
+    introduces it in bold, or where the text uses it at least MAIN_TERM_USES
+    times. A term that a section only mentions gets no page number.
     """
-    terms = glossary_terms() if terms is None else terms
-    patterns = [(t, _term_pattern(t)) for t in sorted(terms, key=len, reverse=True)]
+    sections = [[]]
+    fence = False
+    for line in md.split("\n"):
+        if line.startswith("```"):
+            fence = not fence
+        elif not fence:
+            if line.startswith(("# ", "## ")):
+                sections.append([])
+            sections[-1].append(line)
+    out = []
+    main = main_index_terms()
+    for lines in sections:
+        if lines and _NO_MAIN_TERMS.match(lines[0]):
+            out.append(set())
+            continue
+        heads = "\n".join(ln for ln in lines if ln.startswith("#"))
+        body = "\n".join("".join(_INDEX_PROTECTED.split(ln)[::2]) for ln in lines
+                         if not _INDEX_SKIP.match(ln))
+        bold = "\n".join(re.findall(r"\*\*([^*\n]+)\*\*", body))
+        out.append({term for term, pattern in main.items()
+                    if pattern.search(heads) or pattern.search(bold)
+                    or len(pattern.findall(body)) >= MAIN_TERM_USES})
+    return out
+
+
+def main_index_terms() -> dict[str, re.Pattern]:
+    """Index entry -> pattern: the main ideas (index_terms.py), without the glossary's."""
+    from adcs_academy.book.index_terms import TERMS
+
+    glossary = {t.lower() for t in glossary_terms()}
+    return {entry: re.compile(rf"(?<![\w\\-])(?:{pattern})(?![\w-])", re.I)
+            for entry, pattern in TERMS.items() if entry.lower() not in glossary}
+
+
+def with_index(md: str, terms: list[str] | None = None) -> str:
+    """Mark the first use of each index term in each section.
+
+    Glossary terms: every section that uses them. Main ideas (index_terms.py):
+    the sections that treat them. Code, math, links, headings, tables and
+    figure lines stay unchanged.
+    """
+    glossary = glossary_terms() if terms is None else terms
+    patterns = [(t, _term_pattern(t)) for t in sorted(glossary, key=len, reverse=True)]
+    about = _main_terms_per_section(md) if terms is None else []
+    main = main_index_terms() if terms is None else {}
+    section = 0
+    due: list[str] = []
+    if about:
+        patterns += sorted(((t, main[t]) for t in about[0]), key=lambda p: (-len(p[0]), p[0]))
     seen: set[str] = set()
     out = []
     fence = False
@@ -1143,9 +1312,20 @@ def with_index(md: str, terms: list[str] | None = None) -> str:
             fence = not fence
         if line.startswith(("# ", "## ")) and not fence:
             seen = set()
+            section += 1
+            if about:
+                patterns = [p for p in patterns if p[0] not in main] + sorted(
+                    ((t, main[t]) for t in about[section]), key=lambda p: (-len(p[0]), p[0]))
+        if about and not fence and line.startswith("##"):
+            # A heading holds no index mark: the first text line under it does.
+            due += [t for t in sorted(about[section]) if t not in seen and main[t].search(line)]
+            seen.update(due)
         if fence or _INDEX_SKIP.match(line):
             out.append(line)
             continue
+        if due and line and not line.startswith((" ", "$$", "**Read:**")):
+            line += "".join(f"\\index{{{_index_key(t)}}}" for t in due)
+            due = []
         parts = _INDEX_PROTECTED.split(line)
         taken: list[tuple[int, int]] = []      # spans of a longer term ("EKF" in "MEKF")
         for term, pat in patterns:
@@ -1167,14 +1347,14 @@ def _why_md(problem: Problem, concept_id: str) -> str:
     module = content.module(concept_id.split(".")[0])
     why = safe_why(problem.why, module)
     if why:
-        return f"*Why:* {md_escape(why)}"
+        return f"*Why:* {md_escape(_own_refs(why, concept_id))}"
     return ("*Why:* not printed: it is the result of a derivation problem "
             "(check that with `adcs-academy derive`).")
 
 
-# REVIEW (DID-B05): next-step wording of the booklet, draft of 2026-12-18 (no facts).
+# DID-B05: next-step wording of the booklet (no facts).
 def _next_md(concept_id: str, kind: str = "") -> str:
-    where = md_escape(practice.where_taught(concept_id))
+    where = md_escape(_own_refs(practice.where_taught(concept_id), concept_id))
     if kind == "entry":
         return (f"*Next:* right: you may skim {where}. Wrong: read it; it teaches this."
                 if where else "*Next:* wrong: read the section.")
@@ -1197,7 +1377,8 @@ def _fading_answer_md(fr: practice.Fading) -> list[str]:
         unit = f" {step.unit}" if step.unit else ""
         vals.append(f"Step {k + 1}: {answers.fmt(step.value, step.atol, step.rtol)}{unit}")
     reasons = " ".join(f"Step {k + 1}. {fr.example.steps[k].text}" for k in fr.hidden)
-    where = practice.where_taught(fr.example.concept)
+    reasons = _own_refs(reasons, fr.example.concept)
+    where = _own_refs(practice.where_taught(fr.example.concept), fr.example.concept)
     nxt = (f"*Next:* right: solve the quick check and the exercises without steps. Wrong: "
            f"compare with the full worked example step by step"
            + (f" and re-read {md_escape(where)}" if where else "") + ".")

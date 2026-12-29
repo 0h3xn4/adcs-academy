@@ -47,6 +47,14 @@ def _R3(a):
     return np.array([[c, s, 0.0], [-s, c, 0.0], [0.0, 0.0, 1.0]])
 
 
+def _moments(rng, lo, hi):
+    """Three integer moments of a real body (triangle inequality)."""
+    while True:
+        m = rng.integers(lo, hi, 3).astype(float)
+        if m.sum() > 2 * m.max():
+            return m
+
+
 def _distinct_moments(rng, lo=2, hi=30):
     """Three integer moments, distinct by at least 2, in a random order."""
     while True:
@@ -61,7 +69,7 @@ def _distinct_moments(rng, lo=2, hi=30):
 
 def g_parallel_axis(rng) -> Problem:
     m = float(rng.integers(2, 40))
-    I_cm = np.diag(rng.integers(1, 20, 3).astype(float))
+    I_cm = np.diag(_moments(rng, 1, 20))
     r = _round(rng.uniform(-2, 2, 3), 1)
     I_O = I_cm + m * ((r @ r) * np.eye(3) - np.outer(r, r))
     i, j = [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2)][int(rng.integers(0, 6))]
@@ -95,7 +103,7 @@ def g_composite_cm(rng) -> Problem:
 
 
 def g_rotate_inertia(rng) -> Problem:
-    Id = rng.integers(2, 30, 3).astype(float)
+    Id = _moments(rng, 2, 30)
     ang = float(rng.integers(10, 80)) * float(rng.choice([-1, 1]))
     A = _R3(ang * D2R)
     I_B = A @ np.diag(Id) @ A.T
@@ -111,16 +119,20 @@ def g_rotate_inertia(rng) -> Problem:
 
 
 def g_principal_moment(rng) -> Problem:
-    a, b = float(rng.integers(5, 40)), float(rng.integers(5, 40))
-    c = float(rng.integers(1, 8)) * float(rng.choice([-1, 1]))
-    d = float(rng.integers(5, 40))
-    big = rng.random() < 0.5
-    w = np.linalg.eigvalsh(np.array([[a, c], [c, b]]))
+    while True:
+        a, b = float(rng.integers(5, 40)), float(rng.integers(5, 40))
+        c = float(rng.integers(1, 8)) * float(rng.choice([-1, 1]))
+        d = float(rng.integers(5, 40))
+        big = rng.random() < 0.5
+        w = np.linalg.eigvalsh(np.array([[a, c], [c, b]]))
+        if w[0] > 0 and d < w.sum() and w[1] - w[0] < d:      # a real body
+            break
     return Problem(
         prompt=(f"I = [[{a:.0f}, {c:.0f}, 0], [{c:.0f}, {b:.0f}, 0], [0, 0, {d:.0f}]] kg m^2.\n"
                 f"Give the {'larger' if big else 'smaller'} principal moment of the 1-2 block (kg m^2)."),
         answer=w[1] if big else w[0], unit="kg m^2",
-        why="Eigenvalues of [[a, c], [c, b]]: (a + b)/2 ± sqrt(((a - b)/2)^2 + c^2).",
+        why=("The two moments are the eigenvalues of the block [[a, c], [c, b]] (M&C Eq. 3.70); "
+             "the larger one is your m02.D2 result. Check: the two add up to a + b."),
     )
 
 
@@ -141,7 +153,7 @@ def g_triangle(rng) -> Problem:
 # --------------------------------------------------------------------------
 
 def g_omega_dot(rng) -> Problem:
-    Id = rng.integers(2, 30, 3).astype(float)
+    Id = _moments(rng, 2, 30)
     w = _round(rng.uniform(-0.5, 0.5, 3), 2)
     h = _round(rng.uniform(-3, 3, 3), 1) if rng.random() < 0.6 else np.zeros(3)
     tau = _round(rng.uniform(-0.05, 0.05, 3), 3)
@@ -159,7 +171,7 @@ def g_omega_dot(rng) -> Problem:
 
 
 def g_energy(rng) -> Problem:
-    Id = rng.integers(2, 30, 3).astype(float)
+    Id = _moments(rng, 2, 30)
     w = _round(rng.uniform(-0.5, 0.5, 3), 2)
     ask_T = rng.random() < 0.5
     return Problem(
@@ -226,8 +238,8 @@ def g_spin_frequency(rng) -> Problem:
                 f"about axis {axis + 1}.\nGive the angular frequency (rad/s) of small "
                 "transverse rate oscillations (seen in the body)."),
         answer=float(np.sqrt(kk)), unit="rad/s",
-        why=("Linearise Euler's equations: d^2 w_j/dt^2 = -k w_j with "
-             "k = Omega^2 (Is - Ij)(Is - Ik) / (Ij Ik) (M&C §3.3.3.1). Frequency sqrt(k)."),
+        why=("Linearise Euler's equations: d^2 w_j/dt^2 = -k w_j (M&C §3.3.3.1). The frequency "
+             "is sqrt(k), with k from your m02.D3 result (there the spin axis is axis 1)."),
     )
 
 
@@ -251,7 +263,7 @@ def g_nutation_rate(rng) -> Problem:
                 f"axis),\nomega3 = {w3:.2f} rad/s. Give the body nutation rate lambda (rad/s, "
                 "signed: positive = omega_perp turns right-handed about +b3)."),
         answer=(Ia - It) / It * w3, unit="rad/s",
-        why=("Euler: dw1/dt = -lambda w2, dw2/dt = lambda w1 with lambda = (Ia - It)/It * w3. "
+        why=("Euler: dw1/dt = -lambda w2, dw2/dt = lambda w1, with lambda from your m02.D5 result. "
              "Oblate (Ia > It): same sense as the spin. Prolate: opposite. M&C §3.3.4.1 uses "
              "omega_p = -lambda."),
     )
@@ -265,7 +277,7 @@ def g_nutation_period(rng) -> Problem:
                 f"omega3 = {w3:.2f} rad/s.\nGive the period (s) of one turn of omega_perp "
                 "around b3, seen in the body frame."),
         answer=2 * np.pi / abs((Ia - It) / It * w3), unit="s",
-        why="Period = 2 pi / |lambda|, lambda = (Ia - It)/It * w3.",
+        why="Period = 2 pi / |lambda|, with the body nutation rate lambda of your m02.D5 result.",
     )
 
 
@@ -344,7 +356,7 @@ def g_richardson(rng) -> Problem:
 
 
 def g_gg_vector(rng) -> Problem:
-    Id = rng.integers(10, 400, 3).astype(float)
+    Id = _moments(rng, 10, 400)
     alt_km = float(rng.integers(300, 1500))
     R = R_EARTH + alt_km * 1e3
     n = rng.normal(size=3)
@@ -509,7 +521,6 @@ LESSONS = [
         "notebooks/m02/L2_euler_equations.ipynb", "graders/m02/test_l2_euler.py",
         ["m02.euler-equations", "m02.energy-momentum", "m02.spin-stability"],
         ["Derive Euler's equations from dH/dt in a rotating frame, with wheels.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Predict the polhode from |H| and T.",
          "Predict spin stability for a rigid body and for a body with energy loss."]),
     Lesson(
@@ -517,7 +528,6 @@ LESSONS = [
         "notebooks/m02/L3_axisymmetric.ipynb", "graders/m02/test_l3_axisymmetric.py",
         ["m02.nutation", "m02.precession", "m02.gyro-stiffness"],
         ["Solve the axisymmetric torque-free problem in closed form.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Compute the nutation rate (with sign), the precession rate and the nutation angle.",
          "Explain gyroscopic stiffness with dH/dt = tau."]),
     Lesson(
@@ -526,7 +536,6 @@ LESSONS = [
         ["m02.step-size", "m02.gravity-gradient"],
         ["Propagate (q, omega) together with RK4 and pick the step size from an error estimate.",
          "Measure conservation drift as a numerical health check.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Compute the gravity-gradient torque and decide when it matters."]),
 ]
 

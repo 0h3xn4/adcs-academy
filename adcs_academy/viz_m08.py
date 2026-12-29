@@ -52,12 +52,12 @@ def _f2b(_, y):
 
 def pass_geometry(lat_deg=48.0, lon_deg=11.0, alt_km=500.0, inc_deg=97.4):
     """Range, range rate and elevation of the LEO passes over one ground station
-    during 12 h. The station rotates with the Earth."""
+    during 24 h. The station rotates with the Earth."""
     a = R_E + alt_km * 1e3
     v = np.sqrt(MU / a)
     i = np.radians(inc_deg)
     y0 = np.array([a, 0, 0, 0, v * np.cos(i), v * np.sin(i)])
-    t = np.arange(0, 12 * 3600, 10.0)
+    t = np.arange(0, 24 * 3600, 10.0)
     Y = solve_ivp(_f2b, (0, t[-1]), y0, t_eval=t, rtol=1e-10, atol=1e-6).y.T
     lat, lon = np.radians(lat_deg), np.radians(lon_deg)
     th = lon + W_E * t
@@ -69,14 +69,14 @@ def pass_geometry(lat_deg=48.0, lon_deg=11.0, alt_km=500.0, inc_deg=97.4):
     rdot = np.sum(d * (Y[:, 3:] - SV), axis=1) / rho
     el = np.degrees(np.arcsin(np.sum(d * S, axis=1) / (rho * R_E)))
     vis = el > 10
-    fig, ax = plt.subplots(3, 1, figsize=(9, 7), sharex=True)
+    fig, ax = plt.subplots(3, 1, figsize=(9, 5.5), sharex=True)
     for k, (y, lab) in enumerate([(rho / 1e3, "range (km)"), (rdot / 1e3, "range rate (km/s)"),
                                   (el, "elevation (deg)")]):
-        ax[k].plot(t / 3600, np.where(vis, y, np.nan), ".", ms=2)
+        ax[k].plot(t / 3600, np.where(vis, y, np.nan), lw=2)
         ax[k].set_ylabel(lab)
         ax[k].grid(alpha=0.3)
-    ax[2].set_xlabel("time (h)")
-    ax[0].set_title(f"Passes above 10 deg elevation: {vis.sum()} samples of 10 s")
+    ax[2].set(xlabel="time (h)", xlim=(0, 24), xticks=range(0, 25, 4))
+    ax[0].set_title(f"Passes above 10 deg elevation in 24 h, {alt_km:g} km orbit")
     plt.show()
 
 

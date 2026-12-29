@@ -6,7 +6,7 @@
 
 1. Build scaled sigma points and their weights.
 2. State when the unscented transform is exact.
-3. Run a UKF on the L1 example and compare it with the EKF.
+3. Run a UKF on the Lesson 1 example and compare it with the EKF.
 
 ---
 
@@ -143,7 +143,7 @@ check("m06.L5")
 ## See it — with your own code
 
 Same close-range tracking problem, EKF and UKF, 40 Monte Carlo runs. Your
-L1 and L5 functions do the work.
+Lesson 1 and Lesson 5 functions do the work.
 
 ```python
 %matplotlib inline

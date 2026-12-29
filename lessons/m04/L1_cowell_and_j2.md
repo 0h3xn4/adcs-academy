@@ -43,9 +43,19 @@ deviation comes from Earth's **oblateness**: the equatorial and polar
 radii differ by about 21 km (Vallado §3.2.2, Fig. 3-2), and J2 is about
 400 times larger than J3, the next zonal coefficient (Vallado,
 Constants and Conversions table; the text of §8.6.1, p. 547 says
-"almost 1000 times", which its own table does not support). The next is **atmospheric drag** (Lesson 3). For more distant
-satellites, third bodies (Sun, Moon) and solar radiation pressure
-dominate (Vallado §8.6.2, p. 551).
+"almost 1000 times", which its own table does not support). In low orbits
+**atmospheric drag** comes next (Lesson 3; Vallado §8.6.2, p. 551). It is
+much smaller than J2 there, but it takes energy out of the orbit, so it
+sets the lifetime.
+
+The order changes with the distance. The J2 acceleration falls with
+$1/r^4$. The attraction of the Moon and the Sun, relative to their pull on
+the Earth, grows with $r$. In geostationary orbit, J2 gives
+8.3e-6 m/s², the Moon (at its mean distance) up to about 9e-6 m/s² and the
+Sun about 3e-6 m/s².
+Farther out, the Moon and the Sun dominate. Solar radiation pressure is
+smaller: about 1e-7 m/s² at 1 au for 0.01 to 0.02 m² per kg. (These numbers
+are computed with the constants of Vallado, Tables D-3 to D-5.)
 
 ### Cowell's method
 

@@ -184,8 +184,8 @@ def g_eguid_cmd(rng) -> Problem:
         prompt=(_vert_text(h, vh, hf, vf, g, T) +
                 "\nGive the minimum-energy THRUST acceleration command now (m/s^2, up positive)."),
         answer=6 * zem / T ** 2 - 2 * zev / T, atol=2e-3, rtol=1e-3, unit="m/s^2",
-        why=("a = 6 ZEM / t_go^2 - 2 ZEV / t_go (Malyuta et al., arXiv:2108.02335, §3.1; "
-             "thrust only, gravity is inside ZEM and ZEV)."),
+        why=("Your m09.D3 result, written with ZEM and ZEV (Malyuta et al., arXiv:2108.02335, "
+             "§3.1). It is the thrust only: gravity is inside ZEM and ZEV."),
     )
 
 
@@ -198,8 +198,8 @@ def g_eguid_end(rng) -> Problem:
                 "(m/s^2)."),
         answer=-6 * zem / T ** 2 + 4 * zev / T, atol=2e-3, rtol=1e-3, unit="m/s^2",
         why=("The optimal command is affine in time (Malyuta et al., arXiv:2108.02335, p. 32), "
-             "a(t) = a0 + (a1 - a0) t / t_f with a0 = 6 ZEM/T^2 - 2 ZEV/T and "
-             "a1 = -6 ZEM/T^2 + 4 ZEV/T (from the integrals of a(t) over [0, T])."),
+             "a(t) = a0 + (a1 - a0) t / t_f. a0 is your m09.D3 result; the integral of a(t) "
+             "over [0, t_f] must give ZEV, and this fixes a1."),
     )
 
 
@@ -260,8 +260,8 @@ def g_taylor_lower(rng) -> Problem:
                 f"exp(z) = {m:.0f} kg.\nGive the second-order Taylor lower bound on sigma "
                 "used in the convex problem (m/s^2)."),
         answer=r1 * np.exp(-z0) * (1 - d + d ** 2 / 2), atol=1e-4, rtol=1e-5, unit="m/s^2",
-        why=("rho1 e^(-z) ~ rho1 e^(-z0) [1 - (z - z0) + (z - z0)^2 / 2] (Malyuta et al., "
-             "arXiv:2106.09125, rocket-landing example): convex in z, so sigma >= ... is a "
+        why=("Your m09.D5 result with z - z0 = ln(m / m_ref) (Malyuta et al., arXiv:2106.09125, "
+             "rocket-landing example). It is convex in z, so the bound on sigma is a "
              "second-order cone constraint."),
     )
 
@@ -416,7 +416,6 @@ LESSONS = [
         "notebooks/m09/L2_polynomial_descent.ipynb", "graders/m09/test_l2_descent.py",
         ["m09.zem-zev", "m09.e-guidance", "m09.descent-dv"],
         ["Compute ZEM and ZEV and the minimum-energy command for fixed final time.",
-         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
          "Verify that the feedback law reproduces the open-loop optimal profile.",
          "Choose the time-to-go by a delta-v search under an acceleration limit."]),
     Lesson(

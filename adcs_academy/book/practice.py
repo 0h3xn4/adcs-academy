@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 import numpy as np
@@ -51,11 +51,39 @@ def chapter_number(module: Module) -> int:
     return int(module.id[1:])
 
 
-def _problem(kind: str, key: str, concept_id: str) -> Problem:
-    """One problem of a concept: a generator and its numbers both from the seed."""
-    rng = _rng(kind, key, concept_id)
+REDRAWS = 40      # draws before a concept with few variants may repeat a problem
+
+
+def _problem(kind: str, key: str, concept_id: str, used: set[str]) -> Problem:
+    """One problem of a concept: a generator and its numbers both from the seed.
+
+    ``used`` holds the prompts that the book prints already: a problem that
+    stands there is drawn again, so that no page repeats another one.
+    """
     gens = content.concept(concept_id).generators
-    return gens[int(rng.integers(0, len(gens)))](rng)
+    first = None
+    for attempt in range(REDRAWS):
+        rng = _rng(kind, key, concept_id, *([str(attempt)] if attempt else []))
+        problem = gens[int(rng.integers(0, len(gens)))](rng)
+        first = first or problem
+        if problem.prompt not in used:
+            used.add(problem.prompt)
+            return problem
+    return first
+
+
+# "Use your m03.D1 result." and the like: an entry test comes before the derivation.
+_DERIVED = re.compile(
+    r"""\s*(?:\(\s*your\ result\ of\ m\d\d\.D\d\)
+          |;\ your\ result\ of\ m\d\d\.D\d(?=\))
+          |\(your\ m\d\d\.D\d\ result\)
+          |(?:For\ z,\ use|Use|Invert)\ (?:your|the)\ [^.\n]*?m\d\d\.D\d[^.:\n]*(?:\([^)\n]*\))?(?=[.:])[.]?)""",
+    re.X)
+
+
+def entry_problem(problem: Problem) -> Problem:
+    """The problem without the pointer to the reader's own derivation result."""
+    return replace(problem, prompt=_DERIVED.sub("", problem.prompt).rstrip())
 
 
 @dataclass
@@ -172,7 +200,18 @@ def review_concepts(module: Module) -> list[str]:
 
 
 @lru_cache(maxsize=None)
+def _book() -> dict[str, ChapterPractice]:
+    """The printed learning steps of all chapters, in book order."""
+    from adcs_academy.book import exercises
+    used = {ex.problem.prompt for m in content.MODULES.values() for ex in exercises(m)}
+    return {mid: _chapter(mid, used) for mid in content.MODULES}
+
+
 def chapter(module_id: str) -> ChapterPractice:
+    return _book()[module_id]
+
+
+def _chapter(module_id: str, used: set[str]) -> ChapterPractice:
     from adcs_academy import worked
     from adcs_academy.content.prereq import PREREQS
 
@@ -188,7 +227,7 @@ def chapter(module_id: str) -> ChapterPractice:
     for lesson in module.lessons:
         for cid in lesson.concepts:
             cp.entry.append(Item(label("entry", "Entry"), "entry", lesson.id, cid,
-                                 _problem("entry", lesson.id, cid)))
+                                 entry_problem(_problem("entry", lesson.id, cid, used))))
     for lesson in module.lessons:
         order: list[Item | Fading] = []
         cells: list[list[Item | Fading]] = []
@@ -196,7 +235,7 @@ def chapter(module_id: str) -> ChapterPractice:
         for g, (kind, ids) in enumerate(page_cells(lesson.source)):
             if kind == "recall":
                 items = [Item(label("recall", "Recall"), "recall", lesson.id, cid,
-                              _problem("recall", lesson.id, cid))
+                              _problem("recall", lesson.id, cid, used))
                          for cid in PREREQS.get(lesson.id, ())]
                 cp.recall[lesson.id] = items
                 order += items
@@ -212,7 +251,7 @@ def chapter(module_id: str) -> ChapterPractice:
                 cells.append(list(rounds))
             elif kind == "check":
                 group = [Item(label("check", "Check"), "check", lesson.id, cid,
-                              _problem("check", f"{lesson.id}#{g}", cid)) for cid in ids]
+                              _problem("check", f"{lesson.id}#{g}", cid, used)) for cid in ids]
                 cp.checks[lesson.id].append(group)
                 order += group
                 cells.append(list(group))
@@ -222,7 +261,7 @@ def chapter(module_id: str) -> ChapterPractice:
         cp.cells[lesson.id] = cells
     for cid in review_concepts(module):
         cp.review.append(Item(label("review", "Review"), "review", "", cid,
-                              _problem("review", module.id, cid)))
+                              _problem("review", module.id, cid, used)))
     return cp
 
 

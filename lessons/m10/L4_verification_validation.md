@@ -53,7 +53,7 @@ similarity), **review of design**, **inspection**, in this order of
 confidence (§4.2.2, p. 12). NASA uses analysis, demonstration, inspection
 and test (Handbook, p. 108). ECSS counts checking source code against
 coding standards as inspection (§5.2.2.5), so "no dynamic allocation in
-the flight code" is verified by inspection (or a tool, like the L3
+the flight code" is verified by inspection (or a tool, like the Lesson 3
 grader's symbol check). Both standards count modelling and computational
 simulation as **analysis** (ECSS §5.2.2.3; NASA Handbook §6.1, p. 142,
 names a Monte Carlo simulation as analysis). So "hover within 0.1 m" is

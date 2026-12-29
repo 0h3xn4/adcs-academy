@@ -53,7 +53,7 @@ a known instability.
       over 1000 s, for both bodies, with the step you state.
 - [ ] Measured precession rate and nutation angle agree with the closed form to 1e-6 (relative).
 - [ ] Error slope within ±0.3 of 4; drift slopes ($\delta H$, $\delta T$) at least 3.7
-      (they can be steeper, see L4), fitted where the values are well above
+      (they can be steeper, see Lesson 4), fitted where the values are well above
       round-off; drift plot has labelled axes and units.
 - [ ] The chosen step meets 1e-6 rad after one hour, and the Richardson
       estimate is within a factor 2 of the true error.

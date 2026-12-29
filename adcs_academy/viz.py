@@ -275,14 +275,12 @@ def euler_explorer():
             warnings.simplefilter("always")
             back = Rot.from_matrix(A.T).as_euler("ZYX", degrees=True)
         locked = any("Gimbal lock" in str(w.message) for w in caught)
-        note = ("\nGimbal lock: yaw and roll turn about the same axis here, so only their "
+        note = ("\n\nGimbal lock: yaw and roll turn about the same axis here, so only their "
                 "sum (or difference) is defined.\nThe read-back sets roll to 0 and puts "
-                "all of it into yaw.\n" if locked else "")
+                "all of it into yaw." if locked else "")
         plt.show()
         print(f"A_BN =\n{_matrix_text(A)}\n\nangles read back from A (deg):\n"
-              f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}\n{note}\n"
-              "Set pitch to 90 deg, then move yaw and roll.\n"
-              "Watch the frame and the angles read back.")
+              f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}{note}")
 
     interact(show,
              yaw=slider("1st, yaw about axis 3 (deg)", min=-180, max=180, step=1, value=30),
@@ -307,7 +305,7 @@ def gimbal_lock_rates():
     ax.semilogy(pitches, np.degrees(rates))
     ax.axhline(np.degrees(np.linalg.norm(omega)), color="0.5", ls="--", label="|omega| (body)")
     ax.set(xlabel="pitch theta (deg)", ylabel="largest Euler rate (deg/s)",
-           title="Same body rate, but the Euler rates explode near 90 deg")
+           title="Same body rate, but the Euler rates grow without limit near 90 deg")
     ax.legend()
     plt.show()
 

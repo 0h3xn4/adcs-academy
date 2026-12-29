@@ -4,6 +4,48 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The textbook was reviewed from cover to cover** (owner, 2026-12-29), and
+  the answer booklet with it. Every printed problem was solved again with a
+  second program: all printed answers are right.
+- The textbook now speaks of its own chapters and sections. "Lesson 2" is
+  "Section 3.2", and "Module 5" is "Chapter 5". Notebook wording such as "run
+  this cell" is gone.
+- Each printed figure has its own caption that says what the picture shows. A
+  note says where the notebook version has sliders.
+- The textbook prints the output of the short demo programs, the atmosphere
+  figure (4.3) and the LQR figure (7.3), and the full contract of the `PID` class.
+- The index also lists the main ideas (quaternion, Euler angles, gimbal lock,
+  Kalman filter and about 100 more), not only the abbreviations.
+- The figure of the ground station passes (8.4) covers 24 hours, so there are
+  several passes to count. The figures of 3.4, 5.3 and 5.4 have no labels on top
+  of each other and more axis numbers.
+
+### Fixed
+
+- **Practice problems with impossible numbers.** Some drills described bodies
+  that cannot exist (one principal moment larger than the sum of the other two)
+  or orbits that hit the Earth. The random numbers now always describe a real
+  body and a real orbit. This also changes the numbers of some printed problems.
+- No problem is printed twice in the textbook, and an entry test no longer asks
+  for "your result" from the chapter that it tests.
+- Some explanations after a drill stated the result of a derivation task. They
+  now name the task instead.
+- Drill texts no longer show "-0.0" or "+ -3".
+- Lesson 3.1: the signs of the errors of semi-major axis and period that follow
+  from an energy error.
+- Lesson 4.1: which perturbation is the largest in low orbit and in
+  geostationary orbit, now with numbers.
+- Lesson 4.4: catalogue numbers from 100000 on have no TLE (new section on OMM).
+- Lesson 6.2: how the roll error of a star tracker follows from its cross-axis
+  error.
+- Lessons 2.1, 2.2, 5.4 and 8.5: unclear or incomplete sentences.
+- In the textbook, the practice note split some learning goals in two, and some
+  tables had columns that were too narrow.
+
 ## [0.32.0] - 2026-12-29
 
 The videos are for engineers now (owner, 2026-12-28): each lecture

@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from adcs_academy import book, content
+from adcs_academy.book import captions
 
 
 @pytest.fixture(scope="module")
@@ -102,11 +103,12 @@ def test_figures_run_like_notebook_cells(tmp_path, monkeypatch):
     module = content.MODULES["m01"]
     index = next(i for i, les in enumerate(module.lessons) if les.id == "m01.L2")
     text = book.lesson_md(module, index, tmp_path)
-    figs = re.findall(r"!\[(`\w+\(\)`[^\]]*)\]\(fig/([\w-]+\.png)\)", text)
-    assert [caption.split("`")[1] for caption, _ in figs] == ["euler_explorer()", "gimbal_lock_rates()"]
+    figs = re.findall(r"!\[([^\]]+)\]\(fig/([\w-]+\.png)\)", text)
+    assert [caption for caption, _ in figs] == [
+        captions.CAPTIONS[f][0].caption for f in ("euler_explorer", "gimbal_lock_rates")]
     for _caption, name in figs:
         assert (tmp_path / name).stat().st_size > 1000
-    assert "default slider settings" in figs[0][0]
+    assert text.count(book._SLIDER_NOTE) == 1
 
 
 def test_md_escape_prints_drill_text_verbatim():
@@ -346,10 +348,10 @@ def test_recall_first_uses_the_prerequisites():
 
 def test_printed_problems_are_deterministic_and_differ_from_the_exercises():
     module = content.MODULES["m01"]
-    book.practice.chapter.cache_clear()
+    book.practice._book.cache_clear()
     a = [(it.label, it.problem.prompt) for it in book.practice.chapter("m01").order["m01.L1"]
          if isinstance(it, book.practice.Item)]
-    book.practice.chapter.cache_clear()
+    book.practice._book.cache_clear()
     b = [(it.label, it.problem.prompt) for it in book.practice.chapter("m01").order["m01.L1"]
          if isinstance(it, book.practice.Item)]
     assert a == b

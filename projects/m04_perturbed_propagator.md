@@ -82,7 +82,7 @@ EO-DEMO (fictitious)
       1e-9 over 3 days.
 - [ ] With drag: $\dot E$ and $\mathbf v\cdot\mathbf a_D$ agree to 1e-4
       (relative) at every sample.
-- [ ] SGP4 comparison: RTN plots for both TLEs and all three models;
+- [ ] SGP4 comparison: RIC plots for both TLEs and all three models;
       fitted $B$ reported with units; the J2 model beats two-body by at
       least a factor 10 at 3 days for EO-DEMO.
 - [ ] Sun-synchronous inclination at 550 km within 0.01 deg of your

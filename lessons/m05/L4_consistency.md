@@ -139,16 +139,15 @@ flight, you have all data. The **Rauch–Tung–Striebel (RTS) smoother**
 runs the filter forward, stores the posteriors, then runs backward from
 $k = N-1$ to $0$:
 
-(M&C §12.3.7.3, Eqs. 12.138–12.139, there with $\mathcal K_k$ for $C_k$
-and the covariance line written as $P^+_k - C_k(P^-_{k+1} - P^s_{k+1})C_k^T$):
-
 $$ C_k = P^+_kF^T\big(P^-_{k+1}\big)^{-1}, \qquad \hat{\mathbf x}^s_k = \hat{\mathbf x}^+_k + C_k\big(\hat{\mathbf x}^s_{k+1} - \hat{\mathbf x}^-_{k+1}\big), $$
 
 $$ P^s_k = P^+_k + C_k\big(P^s_{k+1} - P^-_{k+1}\big)C_k^T , $$
 
 with $\hat{\mathbf x}^-_{k+1} = F\hat{\mathbf x}^+_k$,
 $P^-_{k+1} = FP^+_kF^T + Q$, and the start
-$\hat{\mathbf x}^s_N = \hat{\mathbf x}^+_N$, $P^s_N = P^+_N$.
+$\hat{\mathbf x}^s_N = \hat{\mathbf x}^+_N$, $P^s_N = P^+_N$ (M&C §12.3.7.3,
+Eqs. 12.138–12.139, with $\mathcal K_k$ for $C_k$ and the covariance line
+written as $P^+_k - C_k(P^-_{k+1} - P^s_{k+1})C_k^T$).
 
 Rauch, Tung and Striebel derived it as the maximum-likelihood estimate
 of the states over a fixed interval (NFBP Ch. 10, p. 95). For Gaussian

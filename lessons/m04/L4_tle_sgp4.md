@@ -68,6 +68,13 @@ SGP4 code reads (`twoline2rv` of Vallado et al. 2006, as ported in the
 | 2 | 53–63 | mean motion (rev/day) |
 | both | 69 | checksum |
 
+The catalogue number has only five columns, and the five-digit numbers ran
+out on 11 July 2026. New objects have numbers from 100000 on, and CelesTrak
+gives no TLEs for them (celestrak.org, "Current GP Element Sets", read
+2026-12-29). Their elements come as an Orbit Mean-Elements Message (OMM), in
+XML, KVN, JSON or CSV. An OMM holds the same SGP4 mean elements, so
+everything in this lesson except the column format still applies.
+
 B* example: ` 28098-4` means $+0.28098\times10^{-4}$, and `-11606-4` means
 $-0.11606\times10^{-4}$.
 
