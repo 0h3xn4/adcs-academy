@@ -167,8 +167,7 @@ class Lecture(HardwareProLecture):
         rows = [["Overcharge", "charger setting, supervision"], ["Short circuit", "check before connection, protected contacts"], ["Mechanical damage", "quarantine after an impact"]]
         self.tab = tab = self.table(["Initiator", "Control"], rows, dy=.9, size=27)
         self.ctl = [tab.r[i][1] for i in range(3)]
-        for i in range(3):
-            tab.r[i].remove(self.ctl[i])
+        tab.r[2].remove(self.ctl[2])
         self.lat = callout("Latency: failure hours or days after a crash", ERR)(13.5).move_to([0, -1.9, 0])
         self.show([tab.head])
         self.lines(t, [("They are overcharge", tab.r[0]), ("internal short circuit", tab.r[1]), ("and mechanical damage", tab.r[2]), ("hours or even days", self.lat)])
@@ -226,7 +225,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("An uninitialised variable", c[0], g[0]), ("a wrong timer", g[1]), ("a stack overflow", g[2]), ("full throttle", c[1]), ("the consequence is", c[2], k)])
 
     def p_prop_5(self, t):
-        tab = self.table(["Property", "Bench test without propellers"], [["Motor number", "verified"], ["Direction of rotation", "verified"], ["Right propeller on the right motor", "not verified: inspection"]], dy=.95, size=27, colors={0: OKAY, 1: OKAY, 2: ERR})
+        tab = self.table(["Property", "Bench test without propellers"], [["Motor number", "verified"], ["Direction of rotation", "verified"], ["Correct propeller on each motor", "not verified: inspection"]], dy=.95, size=27, colors={0: OKAY, 1: OKAY, 2: ERR})
         k = callout("The inspection is a line in the procedure.")(13.5).move_to([0, -2.1, 0])
         self.show([tab.head])
         self.lines(t, [("the motor number", tab.r[0]), ("the direction of rotation", tab.r[1]), ("It can't verify", tab.r[2]), ("a line in the procedure", k)])
@@ -236,7 +235,7 @@ class Lecture(HardwareProLecture):
         n = [label(s, INK, 24).move_to([x, -1.9, 0]) for s, x in (("Hinge stand", -4.6), ("Ball joint", 0), ("Tether", 4.6))]
         self.d = VGroup(*d, *n)
         self.show([])
-        self.lines(t, [("on the hinge stand", d[0], n[0]), ("on the ball joint", d[1], n[1]), ("on the tether", d[2], n[2]), ("limits the throttle", self.mark("First powered tests: throttle limited, e.g. to 30 % of full thrust"))])
+        self.lines(t, [("on the hinge stand", d[0], n[0]), ("on the ball joint", d[1], n[1]), ("on the tether", d[2], n[2]), ("limits the throttle", self.mark("First powered tests: throttle limited, for example to 30 %"))])
 
     def mark(self, s, color=AMBER):
         self.m = callout(s, color)(13.5).move_to([0, -2.85, 0])
@@ -446,7 +445,7 @@ class Lecture(HardwareProLecture):
     # -- summary -----------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
         rows = [["Cuts", "critical", "propellers off, stand, tether"], ["Eye injury", "catastrophic", "eye protection, tether, clear zone"], ["Battery fire", "catastrophic", "charger setting, supervision, quarantine"]]
-        self.tab = tab = self.table(["Hazard", "Severity", "Barriers"], rows, dy=.95, size=26, colors={1: ERR, 2: ERR})
+        self.tab = tab = self.table(["Hazard", "Severity", "Barriers"], rows, dy=.85, size=26, colors={1: ERR, 2: ERR})
         self.bar = [tab.r[i][2] for i in range(3)] + [tab.head[2]]
         for i in range(3):
             tab.r[i].remove(self.bar[i])
@@ -458,7 +457,7 @@ class Lecture(HardwareProLecture):
         self.lines(t, [("The battery is controlled", self.bar[2]), ("The propellers are removed", self.bar[0]), ("wears eye protection", self.bar[1])])
 
     def p_recap_3(self, t):
-        g = self.ledger((CX0, CX1, CY0, -1.05), callout("Kill switch: the vehicle falls. Tested in every session", size=25), callout("Failsafes: for faults faster than the operator, response depends on the mode", size=25), gap=.2)
+        g = self.ledger((CX0, CX1, CY0, -1.4), callout("Kill switch: the vehicle falls. Tested in every session", size=25), callout("Failsafes: for faults faster than the operator, response depends on the mode", size=25), gap=.2)
         self.lines(t, [("The kill switch", g[0]), ("Failsafes handle", g[1])])
 
     def p_recap_4(self, t):

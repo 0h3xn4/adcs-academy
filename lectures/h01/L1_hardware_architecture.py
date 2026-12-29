@@ -93,7 +93,7 @@ class Lecture(HardwareProLecture):
     def p_why_4(self, t):
         k = 1.3
         q = quad_top((-4.2, -0.2), k)
-        tab = self.table(["", "75 mm ducted", "5 inch"], [["Propellers", "ducted", "open"], ["Cost", "about 375 €", "> 1000 €"], ["Injury risk", "low", "serious injuries"], ["Control problem", "same", "same"]], (-0.6, 1.9), width=7.3, dy=0.8)
+        tab = self.table(["", "75 mm class", "5 inch"], [["Propellers", "ducted", "open"], ["Cost", "about 375 €", "> 1000 €"], ["Injury risk", "low", "serious injuries"], ["Control problem", "same", "same"]], (-0.6, 1.9), width=7.3, dy=0.8)
         self.show([q])
         self.lines(t, [("seventy five millimetre", tab.head, tab.r[0]), ("eighty millimetres apart", dimline((-4.2 - k, -.2 - k), (-4.2 + k, -.2 + k), " "), label("80 mm", AMBER, 24).move_to([-6.0, -.2, 0])), ("more than a thousand", tab.r[1]),
                        ("serious injuries", tab.r[2]), ("The control problem", tab.r[3])])
@@ -203,7 +203,7 @@ class Lecture(HardwareProLecture):
 
     def p_fc_7(self, t):
         self.part("log")
-        tab = self.table(["Log memory", ""], [["Size", "8 MB"], ["Sample", "time, 6 values, counter, CRC"], ["Size of a sample", "about 20 bytes"], ["Data rate at 1 kHz", "20 kB/s"], ["Memory full after", "7.0 min"]], (-1.2, 2.3), width=7.9, dy=0.68, size=23, colors={4: AMBER})
+        tab = self.table(["Log memory", ""], [["Size", "8 MB"], ["Sample", "time, 6 values, counter, CRC"], ["Size of a sample", "about 20 bytes"], ["Data rate at 1 kHz", "20 kB/s"], ["Memory full after", "less than 7 min"]], (-1.2, 2.3), width=7.9, dy=0.68, size=23, colors={4: AMBER})
         c = callout("Longer than a flight. The log content has to be planned.")(7.9).move_to([2.75, -2.65, 0])
         self.lines(t, [("eight megabytes", tab.head, tab.r[0]), ("A sample with", tab.r[1]), ("about twenty bytes", tab.r[2]), ("At one kilohertz", tab.r[3]), ("less than seven minutes", tab.r[4]), ("longer than a flight", c)])
 
@@ -284,7 +284,7 @@ class Lecture(HardwareProLecture):
         t.at("fifty three thousand", self.led[4])
 
     def p_prop_3(self, t):
-        tab = self.table(["Variant", "Offered for", "Speed without load, one cell"], [["14 000 KV", "two cells in series", f"{RPM:,.0f} rpm".replace(",", " ")], ["about 21 000 KV", "one cell (vehicle of the manufacturer)", f"{21000 * 3.8:,.0f} rpm".replace(",", " ")]], dy=.95)
+        tab = self.table(["Variant", "Offered for", "Speed without load, one cell"], [["14 000 KV", "two cells in series", f"{RPM:,.0f} rpm".replace(",", " ")], ["about 21 000 KV", "one cell (example vehicle)", f"{21000 * 3.8:,.0f} rpm".replace(",", " ")]], dy=.95)
         g = self.ledger((CX0, CX1, CY0, -.6), callout("Low KV on one cell: less maximum thrust, less control authority", ERR))
         self.show([tab.head])
         self.lines(t, [("The variant with", tab.r[0]), ("twenty one thousand", tab.r[1]), ("the maximum thrust", g[0])])
