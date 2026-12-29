@@ -113,7 +113,7 @@ An older interface encodes the throttle as the width of an analogue pulse. That 
 One detail is relevant for safety. The value zero doesn't mean minimum speed, it means disarmed. The values from one to forty seven are reserved for commands, and the throttle range starts at forty eight. An off by one error at the low end is therefore not a small thrust error, but a different message.
 
 [esc.7 | normal | labs, Module 7, "Safety rules"]
-The throttle command controls neither thrust nor torque nor speed directly. To first order, it sets a share of the battery voltage across the motor. The resulting speed depends on the load and on the battery, and the thrust depends on the speed. As the battery discharges, the same command produces less thrust. The relation is therefore measured, and the lab asks you to log the battery voltage with every run.
+The throttle command controls neither thrust nor torque nor speed directly. To first order, it sets a share of the battery voltage across the motor. The resulting speed depends on the load and on the battery, and the thrust depends on the speed. As the battery discharges, the same command produces less thrust. The relation is therefore measured, and the lab asks you to record the battery voltage with every run.
 
 [esc.8 | key | -]
 The interface between your software and the propulsion is a sixteen bit frame with a checksum. Zero means disarmed. The command is not a thrust, so the mapping from command to thrust needs its own measurement.

@@ -191,7 +191,7 @@ The tether is a thin line to a heavy object. For fifty grams, that's sufficient.
 The length of the tether follows from the distance to persons, to walls and to the ceiling, minus the size of the vehicle and a margin. With a tether of one metre, a keep out radius of one and a half metres is reasonable. The vertical direction must be included, because a stuck throttle drives the vehicle upwards, and not sideways.
 
 [area.4 | normal | ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22]
-The floor also belongs to the measurement system. The range sensor evaluates the reflected light. For a white target indoors, the manufacturer specifies a typical range of two metres, and a minimum of one metre twenty. For a grey target with a reflectance of seventeen percent, the typical value drops to eighty centimetres.
+The floor also belongs to the measurement system. The range sensor evaluates the reflected light. Indoors, with a white target, the manufacturer specifies a typical range of two metres, and a minimum of one metre twenty. For a grey target with a reflectance of seventeen percent, the typical value drops to eighty centimetres.
 
 [area.5 | normal | -]
 The planned hover height is also eighty centimetres. On a dark surface, the vehicle would operate at the limit of its range sensor, and the loss of the measurement would trigger the failsafe. The floor covering is therefore a requirement with a number.
@@ -246,7 +246,7 @@ The third block is the inspection of the propellers. For each motor, compare the
 The fourth block is the prediction. The expected behaviour is written down with numbers, for example a climb to eighty centimetres and a hover for thirty seconds. A deviation from the prediction is a stop criterion, and not an occasion for observation.
 
 [proc.6 | normal | -]
-The last block follows the landing, and it's often omitted. Disconnect the battery. While it's connected, the vehicle is energised, and every hazard of the bench is present, now with propellers mounted. After that, check the temperature of the cell, wait until it has reached room temperature before charging, and save the log.
+The last block follows the landing, and it's often omitted. Disconnect the battery. While it's connected, the vehicle is energised, and every hazard of the bench is present, now with propellers mounted. After that, check the temperature of the cell, wait until it has reached room temperature before charging, and save the data.
 
 [proc.7 | plain | -]
 Keep the procedure to one page. If a step is skipped twice, either the step is unnecessary, or the procedure isn't followed. Both cases require a decision, and not a silent exception.

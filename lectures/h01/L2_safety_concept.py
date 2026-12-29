@@ -370,7 +370,7 @@ class Lecture(HardwareProLecture):
         rows = [["White, 88 %", "2.0 m", "1.2 m"], ["Grey, 17 %", "0.8 m", "0.7 m"]]
         self.tab = tab = self.table(["Target, reflectance", "Typical range", "Minimum range"], rows, dy=.95, size=27, colors={1: ERR})
         self.show([tab.head])
-        self.lines(t, [("For a white target", tab.r[0]), ("For a grey target", tab.r[1])])
+        self.lines(t, [("a white target", tab.r[0]), ("For a grey target", tab.r[1])])
 
     def p_area_5(self, t):
         k = self.k = callout("Hover height 0.8 m: on a dark floor, the range sensor is at its limit, and the failsafe is triggered.", ERR)(13.5).move_to([0, -1.1, 0])
