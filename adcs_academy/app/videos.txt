@@ -2,136 +2,146 @@
 # the video and hash of the script that it was made from; then its chapters and its
 # sources with their times. Written by lectures/pipeline/add_video.py.
 
-h01.L1 1489.6 28237028 70e9bce1bf81344926638de1f9f339a168dcafcd fea76226af9dad913ffb430750ab17baef141194
-  chapter 0.0 Half a bar of chocolate
-  chapter 116.367 Why such a small one?
-  chapter 272.767 One long line
-  chapter 389.5 One board, five jobs
-  chapter 588.1 Four muscles and some blood
-  chapter 781.633 Three more senses
-  chapter 986.433 The wire to your hand
-  chapter 1099.2 Before you press buy
-  chapter 1309.967 From the desk to the air
-  chapter 1415.5 What stays
+h01.L1 1467.6 29721104 26d06f152dcdfd8b0b8aae2652b089892e0487c8 26fc80ab762aac1df92bb7bffc88696ce8514ca7
+  chapter 0.0 Introduction
+  chapter 121.2 1 · Choice of the test vehicle
+  chapter 244.9 2 · Signal chain and timing
+  chapter 364.9 3 · Flight controller
+  chapter 550.3 4 · Speed controllers and DShot
+  chapter 693.9 5 · Motors, propellers and battery
+  chapter 862.6 6 · Additional sensors
+  chapter 1059.2 7 · Radio link and kill switch
+  chapter 1149.9 8 · Procurement checks
+  chapter 1294.1 9 · Test sequence
+  chapter 1391.6 Summary
   source 0.0 hardware guide, "Why a small whoop"
-  source 42.7 hardware guide, "Principle: you write the flight code, not the motor code"
-  source 59.1 hardware guide, "Status"
-  source 165.367 Grip et al. 2018, p. 4; JPL news, 19 April 2021
-  source 201.067 hardware guide, "Why a small whoop"; BetaFPV, Meteor75 Pro product page
-  source 216.767 hardware guide, "Bill of materials"
-  source 335.467 labs, Module 3, task 3
-  source 402.4 hardware guide, "Bill of materials"; ArduPilot docs, "GOKU F405 HD 1-2S 12A ELRS AIO V2"
-  source 420.1 STM32F405 datasheet, DS8626, §2 and §3.1
-  source 442.7 ICM-42688-P datasheet, DS-000347, highlights and §4.7
-  source 495.9 PX4 Guide, "Basic Concepts", ESCs & Motors
-  source 535.4 Betaflight docs, "DShot"; ArduPilot docs, "DShot ESCs"
-  source 557.1 Betaflight docs, "DShot"
-  source 588.1 GetFPV, "All About Multirotor Drone FPV Motors"
-  source 657.2 hardware guide, "Bill of materials"; BetaFPV, Meteor75 Pro product page
-  source 698.3 m07.L5; hardware guide, "Test stands before free flight"
-  source 795.033 M&C §5.1, p. 184; hardware guide, "Bill of materials"
-  source 817.133 M&C §4.5, p. 136
-  source 846.433 labs, Module 6, "Magnetometer"; M&C §4.5, p. 136
-  source 865.633 hardware guide, "Bill of materials"; ST VL53L0X datasheet, DS11555, p. 1
-  source 906.633 PX4 Guide, "Optical Flow"
-  source 953.233 Matek 3901-L0X product page
-  source 999.433 hardware guide, "Bill of materials"; labs, Module 7, "Safety rules"
-  source 1044.533 ExpressLRS docs, "Binding" and "Firmware Options"
-  source 1063.633 hardware guide, "Rules in Germany"; ExpressLRS docs, "Firmware Options"
-  source 1115.6 buying guide, "How reliable is this?"
-  source 1141.6 buying guide, "Before you order", point 1
-  source 1169.0 buying guide, "Before you order", point 3; hardware guide, "Bill of materials"
-  source 1184.3 buying guide, "Before you order", point 2; Matek 3901-L0X product page
-  source 1203.1 buying guide, "Before you order", points 4 and 8
-  source 1228.1 hardware guide, "When each part is needed"; buying guide, "Before you order", point 6
-  source 1246.4 hardware guide, "When each part is needed"
-  source 1252.7 hardware guide, "When each part is needed"; buying guide, "Before you order", point 9; Matek 3901-L0X product page
-  source 1309.967 hardware guide, "Test stands before free flight"
-  source 1359.767 Grip et al. 2018, §VIII, p. 14
+  source 23.1 hardware guide, "Principle: you write the flight code, not the motor code"
+  source 43.2 hardware guide, "Status"
+  source 168.0 Grip et al. 2018, p. 4; JPL news, 19 April 2021
+  source 188.4 hardware guide, "Why a small whoop"; BetaFPV, Meteor75 Pro product page
+  source 261.2 labs, Module 3, task 3
+  source 277.4 hardware guide, "Bill of materials"; STM32F405 product page
+  source 364.9 hardware guide, "Bill of materials"
+  source 406.6 STM32F405 product page
+  source 425.0 ICM-42688-P datasheet, DS-000347, highlights and §4.7; ICM-42688-P datasheet, DS-000347, §2
+  source 446.9 ICM-42688-P datasheet, DS-000347, Table 1
+  source 550.3 PX4 Guide, "Basic Concepts", ESCs & Motors
+  source 585.5 Betaflight docs, "DShot"; ArduPilot docs, "DShot ESCs"
+  source 601.9 Betaflight docs, "DShot"
+  source 618.9 PX4 Guide, "DShot ESCs"
+  source 655.7 labs, Module 7, "Safety rules"
+  source 693.9 GetFPV, "All About Multirotor Drone FPV Motors"
+  source 728.4 hardware guide, "Bill of materials"; BetaFPV, Meteor75 Pro product page
+  source 770.5 m07.L5; hardware guide, "Test stands before free flight"
+  source 862.6 M&C §5.1, p. 184
+  source 900.0 M&C §4.5, p. 136; M&C §11.1, p. 405
+  source 946.0 labs, Module 6, "Magnetometer"; M&C §4.5, p. 136
+  source 964.7 hardware guide, "Bill of materials"; ST VL53L0X datasheet, DS11555, p. 1
+  source 989.8 PX4 Guide, "Optical Flow"
+  source 1025.5 Matek 3901-L0X product page
+  source 1059.2 hardware guide, "Bill of materials"; labs, Module 7, "Safety rules"
+  source 1098.1 ExpressLRS docs, "Binding" and "Firmware Options"
+  source 1115.7 hardware guide, "Rules in Germany"; ExpressLRS docs, "Firmware Options"
+  source 1149.9 hardware guide, "Bill of materials"; buying guide, "How reliable is this?"
+  source 1169.1 buying guide, "Before you order", point 1
+  source 1191.4 buying guide, "Before you order", point 3; hardware guide, "Bill of materials"
+  source 1201.3 buying guide, "Before you order", point 2; Matek 3901-L0X product page
+  source 1222.6 buying guide, "Before you order", points 4 and 8
+  source 1241.2 hardware guide, "When each part is needed"; buying guide, "Before you order", point 6
+  source 1252.8 hardware guide, "When each part is needed"; buying guide, "Before you order", point 9; Matek 3901-L0X product page
+  source 1294.1 hardware guide, "Test stands before free flight"
+  source 1339.4 Grip et al. 2018, §VIII, p. 14
 
-h01.L2 1364.233 25971236 1bcba49bdbf3594c2bd78b58fe547e53a49bb859 aeb2bcdc8a9ca5b9493b29db7cff734678615d00
-  chapter 0.0 One moment
-  chapter 119.667 Three walls
-  chapter 213.833 The strongest part of the drone
-  chapter 409.167 When do the propellers come off?
-  chapter 568.733 The switch, and what it cannot do
-  chapter 721.433 When nobody has time to react
-  chapter 894.2 A room, a string, and a blanket
-  chapter 1034.967 What does the law say?
-  chapter 1178.2 One page
-  chapter 1294.633 What stays
-  source 0.0 Crahay et al. 2021, BMJ Case Reports 14(3), e238316
-  source 63.7 hardware guide, "Why a small whoop"
-  source 185.667 labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"
-  source 242.733 MIT EHS, "Lithium Battery Safety Guidance", pp. 8–9
-  source 272.033 MIT EHS, "Lithium Battery Safety Guidance", pp. 5, 6, 8
-  source 291.033 MIT EHS, "Lithium Battery Safety Guidance", p. 5
-  source 307.633 MIT EHS, "Lithium Battery Safety Guidance", p. 6; labs, Module 7, "Safety rules"
-  source 329.233 buying guide, "Before you order", point 8; MIT EHS, "Lithium Battery Safety Guidance", p. 6
-  source 359.533 MIT EHS, "Lithium Battery Safety Guidance", p. 7
-  source 379.133 MIT EHS, "Lithium Battery Safety Guidance", p. 11
-  source 393.533 MIT EHS, "Lithium Battery Safety Guidance", pp. 5–7
-  source 441.167 University of Florida IFAS, AE560
-  source 485.167 hardware guide, "Test stands before free flight"; Betaflight docs, "Motors Tab"
-  source 523.367 hardware guide, "Test stands before free flight"; labs, Module 7, "Safety rules"
-  source 534.067 hardware guide, "Rules and safety"; Crahay et al. 2021, BMJ Case Reports 14(3), e238316
-  source 591.633 PX4 Guide, "Safety Configuration", Kill Switch
-  source 629.833 labs, Module 7, "Safety rules"
-  source 678.833 labs, Module 7, "Safety rules"; hardware guide, "Rules and safety"
-  source 692.433 labs, Module 10, "Safety rules"
-  source 739.033 PX4 Guide, "Safety Configuration", Failsafes
-  source 821.233 labs, Module 9, "Safety rules"; labs, Module 10, "Safety rules"
-  source 842.433 labs, Module 9, "Safety rules"
-  source 909.4 hardware guide, "Test stands before free flight"
-  source 953.0 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
-  source 1034.967 hardware guide, "Rules and safety"
-  source 1048.767 LBA, "UAS-Betreiberregistrierung"
-  source 1076.067 buying guide, "Rules in Germany"; LBA, "UAS-Betreiberregistrierung"
-  source 1093.867 § 43 (2) LuftVG; buying guide, "Rules in Germany"
-  source 1114.867 EASA FAQ, "I build my own drones"
-  source 1131.967 Transpordiamet (Estonian Transport Administration), drone FAQ; buying guide, "Rules in Germany"
-  source 1217.4 labs, Module 7, "Stage 0"
+h01.L2 1432.2 28424637 1d185bd9174530d42a4656e5102a1e72a1edf29f b3a33b2e289a487b65af22a4694522728141173a
+  chapter 0.0 Introduction
+  chapter 107.4 1 · Hazards and severity
+  chapter 218.3 2 · Independent barriers
+  chapter 354.5 3 · Lithium battery
+  chapter 533.5 4 · Propellers
+  chapter 664.8 5 · Kill switch
+  chapter 802.4 6 · Failure detection and response
+  chapter 990.6 7 · Test area and tether
+  chapter 1120.9 8 · Legal framework
+  chapter 1245.1 9 · Test procedure
+  chapter 1365.1 Summary
+  source 15.8 hardware guide, "Why a small whoop"
+  source 34.4 ECSS-Q-ST-40C Rev.1, §6.4.2.1, p. 38
+  source 107.4 ECSS-Q-ST-40C Rev.1, Table 6-1, p. 37
+  source 127.2 Crahay et al. 2021, BMJ Case Reports 14(3), e238316
+  source 148.0 University of Florida IFAS, AE560
+  source 234.3 ECSS-Q-ST-40C Rev.1, §6.5.2, p. 40
+  source 245.6 CubeSat Design Specification Rev. 14.1, §2.3.7 and §2.3.8, pp. 15-16
+  source 303.0 labs, Module 7, "Safety rules"; labs, Module 10, "Safety rules"
+  source 395.7 MIT EHS, "Lithium Battery Safety Guidance", pp. 8–9
+  source 414.4 MIT EHS, "Lithium Battery Safety Guidance", pp. 5, 6, 8
+  source 433.6 MIT EHS, "Lithium Battery Safety Guidance", p. 5
+  source 454.2 MIT EHS, "Lithium Battery Safety Guidance", p. 6; labs, Module 7, "Safety rules"
+  source 469.7 buying guide, "Before you order", point 8; MIT EHS, "Lithium Battery Safety Guidance", p. 6
+  source 493.7 MIT EHS, "Lithium Battery Safety Guidance", p. 7
+  source 506.9 MIT EHS, "Lithium Battery Safety Guidance", p. 11
+  source 517.2 MIT EHS, "Lithium Battery Safety Guidance", pp. 5–7
+  source 552.7 hardware guide, "Test stands before free flight"; Betaflight docs, "Motors Tab"
+  source 566.4 ECSS-Q-ST-40C Rev.1, §6.3.3, p. 31
+  source 602.3 labs, Module 7, "Stage 0"
+  source 620.7 hardware guide, "Test stands before free flight"; labs, Module 7, "Safety rules"
+  source 635.5 hardware guide, "Rules and safety"; Crahay et al. 2021, BMJ Case Reports 14(3), e238316
+  source 664.8 PX4 Guide, "Safety Configuration", Kill Switch
+  source 713.3 labs, Module 7, "Safety rules"
+  source 750.4 labs, Module 10, "Safety rules"
+  source 802.4 PX4 Guide, "Safety Configuration", Failsafes
+  source 891.3 labs, Module 9, "Safety rules"; labs, Module 10, "Safety rules"
+  source 936.0 labs, Module 9, "Safety rules"
+  source 1003.7 hardware guide, "Test stands before free flight"
+  source 1042.0 ST VL53L0X datasheet, DS11555, §6.2, Table 12, p. 22
+  source 1120.9 hardware guide, "Rules and safety"
+  source 1136.9 LBA, "UAS-Betreiberregistrierung"
+  source 1152.6 buying guide, "Rules in Germany"; LBA, "UAS-Betreiberregistrierung"
+  source 1175.2 § 43 (2) LuftVG; buying guide, "Rules in Germany"
+  source 1193.3 EASA FAQ, "I build my own drones"
+  source 1211.5 Transpordiamet (Estonian Transport Administration), drone FAQ; buying guide, "Rules in Germany"
 
-h01.L3 1383.7 24978479 aa4a335e24c50906816103912171303e1beb0d5b 11a69d8153e725884c882e2e02da9277ccd92178
-  chapter 0.0 A phone on the table
-  chapter 123.7 Why the time matters
-  chapter 229.633 Is anybody there?
-  chapter 330.267 Asking for a name
-  chapter 467.4 How would you like it?
-  chapter 601.333 The bell at the door
-  chapter 733.633 A letter that cannot lie
-  chapter 905.467 Which way is forward?
-  chapter 1037.133 Ten quiet minutes
-  chapter 1173.267 What a sensor says when nothing happens
-  chapter 1312.4 What stays
-  source 0.0 Kok et al. 2017, §1.2, pp. 6–7, Fig. 1.6
-  source 47.0 labs, Module 3, "Why this lab"
-  source 70.233 labs, Module 3, "Safety"
-  source 85.633 labs, Module 3, "Rules"
-  source 106.5 labs, Module 3, "Acceptance criteria"
-  source 156.8 Kok et al. 2017, §3.5, p. 26, Eq. (3.57)
-  source 229.633 labs, Module 3, task 1
-  source 286.333 STM32F405 datasheet, DS8626, §3.13; ArduPilot docs, "GOKU F405 HD 1-2S 12A ELRS AIO V2"
-  source 330.267 labs, Module 3, task 2
-  source 391.367 labs, Module 3, task 2; ICM-42688-P datasheet, DS-000347, §14
-  source 467.4 labs, Module 3, task 3
-  source 480.4 ICM-42688-P datasheet, DS-000347, §5.6
-  source 490.4 ICM-42688-P datasheet, DS-000347, highlights
-  source 624.633 labs, Module 3, tasks 3 and 4
-  source 661.733 labs, Module 3, task 4
-  source 702.033 labs, Module 3, task 4; STM32F405 datasheet, DS8626, §2
-  source 767.333 labs, Module 3, task 5
-  source 871.833 labs, Module 3, task 6
-  source 905.467 labs, Module 3, task 7
-  source 913.567 ICM-42688-P datasheet, DS-000347, pinout and axes drawing; labs, Module 3, task 7
-  source 979.067 Kok et al. 2017, §2.3, p. 10, Eq. (2.3)
-  source 1037.133 labs, Module 3, task 8
-  source 1048.533 labs, Module 3, task 8 and "Acceptance criteria"
-  source 1111.033 labs, Module 3, task 8; ICM-42688-P datasheet, DS-000347, §4.10
-  source 1173.267 labs, Module 3, task 9
-  source 1186.167 Kok et al. 2017, §2.4, p. 12, Example 2.3
-  source 1201.667 ICM-42688-P datasheet, DS-000347, §3.1, Table 1
-  source 1249.067 labs, Module 3, "Acceptance criteria"; Vallado, 4th ed., p. 141, Eq. (3-12)
+h01.L3 1361.5 26801654 6596c3b14ef2742afa0693b293b5deba7769ae76 47e2de1a836c75aa5c08a9b11ae49bd135c9a09d
+  chapter 0.0 Introduction
+  chapter 114.9 1 · Timing requirements
+  chapter 228.4 2 · Toolchain and first program
+  chapter 313.1 3 · Interface to the sensor
+  chapter 436.6 4 · Sensor configuration
+  chapter 594.1 5 · Interrupt and time stamp
+  chapter 745.3 6 · Packet format and logging
+  chapter 910.4 7 · Sensor frame and body frame
+  chapter 1035.0 8 · Timing analysis
+  chapter 1167.0 9 · Static check of the sensor
+  chapter 1293.9 Summary
+  source 0.0 labs, Module 3, "Why this lab"
+  source 36.1 labs, Module 3, "Rules"
+  source 59.9 labs, Module 3, "Safety"
+  source 96.5 labs, Module 3, "Acceptance criteria"
+  source 114.9 Kok et al. 2017, §3.5, p. 26, Eq. (3.57)
+  source 134.2 Kok et al. 2017, §1.2, pp. 6–7, Fig. 1.6
+  source 228.4 labs, Module 3, task 1
+  source 265.3 STM32F405 datasheet, DS8626, §3.13; ArduPilot docs, "GOKU F405 HD 1-2S 12A ELRS AIO V2"
+  source 313.1 labs, Module 3, task 2
+  source 331.9 ICM-42688-P datasheet, DS-000347, highlights
+  source 369.9 labs, Module 3, task 2; ICM-42688-P datasheet, DS-000347, §14
+  source 436.6 labs, Module 3, task 3; ICM-42688-P datasheet, DS-000347, §5.6
+  source 485.2 ICM-42688-P datasheet, DS-000347, Table 1
+  source 531.9 labs, Module 3, task 3
+  source 594.1 labs, Module 3, tasks 3 and 4
+  source 628.1 Arm, "Beginner guide on interrupt latency"
+  source 666.6 labs, Module 3, task 4
+  source 688.7 labs, Module 3, task 4; STM32F405 datasheet, DS8626, §2
+  source 759.8 labs, Module 3, task 5
+  source 877.1 labs, Module 3, task 6
+  source 910.4 ICM-42688-P datasheet, DS-000347, pinout and axes drawing; labs, Module 3, task 7
+  source 927.8 labs, Module 3, task 7
+  source 983.9 Kok et al. 2017, §2.3, p. 10, Eq. (2.3)
+  source 1035.0 labs, Module 3, task 8
+  source 1045.6 labs, Module 3, task 8 and "Acceptance criteria"
+  source 1117.5 labs, Module 3, task 8; ICM-42688-P datasheet, DS-000347, §4.10
+  source 1167.0 labs, Module 3, task 9
+  source 1179.9 Kok et al. 2017, §2.4, p. 12, Example 2.3
+  source 1196.1 ICM-42688-P datasheet, DS-000347, §3.1, Table 1
+  source 1215.4 labs, Module 3, "Acceptance criteria"; Vallado, 4th ed., p. 141, Eq. (3-12)
 
 h01.L4 1286.0 23689255 4fb0a8c52f444f31ed4cadb7cc7d5e1ff750e97b 36ccb2d1793f79fa0c34569396af1a0cf41ec229
   chapter 0.0 A balloon with a telescope
