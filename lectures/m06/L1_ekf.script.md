@@ -92,7 +92,7 @@ A one-sided difference needs fewer evaluations of the function, but it is less a
 [jac.5 | normal | -]
 The size of the step is a compromise. If the step is large, the curvature causes an error. If it is very small, rounding errors dominate, because two almost equal numbers are subtracted. The figure shows both effects. For the central difference, the error decreases with the square of the step until rounding errors take over.
 [jac.6 | normal | Vallado §10.4.1, p. 763]
-States with different units need different steps. One millimetre is a small step for a position and a large step for a quaternion component. A practical test calculates the difference for several steps. If the analytical derivative is correct, the difference decreases as expected over a wide range. A wrong sign gives an error that doesn't change with the step.
+States with different units need different steps. A step of zero point zero zero one is small for a position in metres and large for a component of a quaternion. A practical test calculates the difference for several steps. If the analytical derivative is correct, the difference decreases as expected over a wide range. A wrong sign gives an error that doesn't change with the step.
 [jac.7 | normal | -]
 The test should use many random states and not only one convenient point. At special points, for example on an axis, wrong terms can be zero by chance. It belongs in the automatic tests of the software, because a filter with a wrong Jacobian matrix often still converges, only more slowly and with a wrong covariance.
 [jac.8 | key | Vallado §10.4.1, p. 764, Eq. (10-17)]

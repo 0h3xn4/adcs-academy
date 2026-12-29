@@ -158,7 +158,7 @@ For the approach, the standard deviation of the distance decreases from zero poi
 [smooth.7 | normal | NFBP Ch. 10, p. 95; M&C §12.3.7.3, p. 468]
 A smoother can't be used in a control loop, because it needs future measurements. Its applications are the reconstruction of a trajectory on the ground, the calibration of sensors, and the tuning of the filter. The smoothed trajectory of a flight is often the best available substitute for the truth.
 [smooth.8 | normal | NFBP Ch. 10, p. 95]
-A smoother doesn't correct a wrong model. In our example, the constant offset of three metres is still three metres after smoothing. Constant states can't be improved by smoothing at all. Only states that are influenced by process noise benefit from the later measurements. The consistency tests are therefore also necessary for the smoother.
+A smoother doesn't correct a wrong model. In our example, the constant offset of three metres is still three metres after smoothing. For a constant state, the smoother returns only the last estimate of the filter. Only states that are influenced by process noise benefit from the later measurements. The consistency tests are therefore also necessary for the smoother.
 [smooth.9 | key | M&C §12.3.7.3, p. 468, Eqs. (12.138)–(12.139)]
 With constant matrices, covariance and gain reach a steady state. The smoother combines a forward and a backward pass and uses all measurements of an interval. It is more accurate than the filter, but it is only available afterwards.
 
