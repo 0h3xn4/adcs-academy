@@ -1,1138 +1,982 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.990
-In India, a group of astronomers sends balloons into the sky.
+00:00:00.010 --> 00:00:03.610
+This video covers the noise characterisation of a gyroscope with
 
-00:00:04.755 --> 00:00:08.215
-Below the balloon hangs a small box with an instrument.
+00:00:03.550 --> 00:00:04.830
+the Allan deviation.
 
-00:00:08.755 --> 00:00:11.515
-It looks at the stars from high above the clouds.
+00:00:05.425 --> 00:00:09.405
+The output of the sensor is recorded at rest for one to three hours,
 
-00:00:12.045 --> 00:00:15.785
-And that's a cheap way to do it, much cheaper than a satellite.
+00:00:09.825 --> 00:00:12.725
+and its noise parameters are determined from this record.
 
-00:00:16.367 --> 00:00:18.102
-But the box swings and turns.
+00:00:13.210 --> 00:00:15.570
+It's the subject of the lab in Module four.
 
-00:00:18.757 --> 00:00:22.077
-To point the instrument, they have to know which way it looks.
+00:00:16.367 --> 00:00:18.822
+The result is used directly in the design.
 
-00:00:22.727 --> 00:00:26.147
-For that, they have a tiny motion sensor that weighs a few grams.
+00:00:19.387 --> 00:00:22.967
+The attitude filter of Module six needs two numbers per axis,
 
-00:00:26.627 --> 00:00:28.587
-The flight takes three to four hours.
+00:00:23.267 --> 00:00:27.047
+which are the density of the white noise, and the strength of the bias drift.
 
-00:00:29.512 --> 00:00:33.412
-And in all that time, the sensor makes small errors, and they add up.
+00:00:27.777 --> 00:00:30.957
+A datasheet gives typical values for the first one,
 
-00:00:34.132 --> 00:00:36.752
-So what would you do before such a flight?
+00:00:31.237 --> 00:00:33.697
+and often nothing for the second one.
 
-00:00:37.737 --> 00:00:39.857
-You cannot repair anything up there.
+00:00:34.300 --> 00:00:38.440
+The method is the usual one for inertial sensors in small payloads.
 
-00:00:43.100 --> 00:00:45.300
-They put the sensor on a heavy, quiet table.
+00:00:39.180 --> 00:00:43.440
+A published example is the attitude sensor of a balloon-borne telescope payload,
 
-00:00:46.000 --> 00:00:48.480
-They let it do nothing, and they wrote down what it said.
+00:00:43.780 --> 00:00:45.580
+with flights of three to four hours.
 
-00:00:49.160 --> 00:00:52.740
-And then they used a method that can take the errors apart, one by one.
+00:00:46.245 --> 00:00:50.605
+The authors placed the unit on an optical table, recorded it at rest,
 
-00:00:53.350 --> 00:00:55.850
-That's exactly what you do in this lab.
+00:00:51.025 --> 00:00:54.345
+and identified the noise from the slope of the Allan deviation.
 
-00:00:57.867 --> 00:01:01.042
-This is the second drone lab, and it belongs to Module four.
+00:00:54.933 --> 00:00:58.733
+We assume that you know variance, standard deviation and white noise,
 
-00:01:01.877 --> 00:01:04.977
-You already have the line from the sensor to the file.
+00:00:58.993 --> 00:01:02.473
+and that your data path delivers complete logs with time stamps.
 
-00:01:05.557 --> 00:01:07.357
-Now you let it run for three hours.
+00:01:03.163 --> 00:01:06.923
+The curves in this video come from a simulated gyroscope with the noise
 
-00:01:07.907 --> 00:01:10.407
-The board does nothing, and you do nothing.
+00:01:06.903 --> 00:01:08.463
+density of the datasheet.
 
-00:01:11.007 --> 00:01:14.567
-But afterwards, you know your gyro better than its maker does.
+00:01:08.988 --> 00:01:13.528
+The analysis software itself isn't shown, because it's part of your work in the lab.
 
-00:01:15.280 --> 00:01:16.440
-Why do you need that?
+00:01:14.200 --> 00:01:16.400
+The video has seven sections.
 
-00:01:17.495 --> 00:01:22.115
-In Module six, you'll write a filter, and this filter will ask you two questions
+00:01:17.030 --> 00:01:19.970
+The first three cover the definition of the Allan variance,
 
-00:01:22.035 --> 00:01:22.955
-about your gyro.
+00:01:20.390 --> 00:01:24.270
+the noise processes with their slopes, and the extraction of the parameters.
 
-00:01:23.640 --> 00:01:24.800
-How much does it tremble?
+00:01:25.070 --> 00:01:29.310
+The others cover the validation of the software, the design of the measurement,
 
-00:01:25.915 --> 00:01:28.375
-And how fast does its zero point wander?
+00:01:29.270 --> 00:01:32.570
+typical artefacts, and the confidence of the estimate.
 
-00:01:29.460 --> 00:01:31.960
-If you guess, the filter believes your guess.
+00:01:34.650 --> 00:01:38.210
+After this video, you can explain what the Allan deviation measures,
 
-00:01:32.840 --> 00:01:33.980
-So it's better to measure.
+00:01:38.490 --> 00:01:40.850
+assign the slopes of the curve to noise processes,
 
-00:01:36.003 --> 00:01:39.323
-By the end, you'll know how to take a log that you can trust.
+00:01:41.310 --> 00:01:45.490
+convert the parameters into datasheet units, plan a static measurement,
 
-00:01:39.963 --> 00:01:42.963
-You'll understand a curve that's called the Allan deviation,
+00:01:45.710 --> 00:01:48.350
+and state how reliable each part of the curve is.
 
-00:01:43.323 --> 00:01:44.663
-and why it looks like a valley.
+00:01:50.467 --> 00:01:55.497
+The first approach to noise is the mean and the standard deviation of a log at rest.
 
-00:01:45.373 --> 00:01:48.073
-And you'll know what can fool you when you read it.
+00:01:56.077 --> 00:01:58.397
+For white noise, this is a complete description.
 
-00:01:50.066 --> 00:01:54.441
-In the last video, we saw the two errors of a gyro that lies still.
+00:01:58.992 --> 00:02:01.232
+For a real gyroscope, it isn't.
 
-00:01:55.101 --> 00:01:55.881
-It trembles.
+00:02:01.833 --> 00:02:03.268
+The reason is the drift.
 
-00:01:56.581 --> 00:02:00.021
-And the middle of the trembling isn't zero, and it wanders slowly.
+00:02:03.678 --> 00:02:07.798
+The bias changes slowly, so the mean of the first hour differs from the mean
 
-00:02:00.733 --> 00:02:03.308
-Think of a person with a dog on a long leash.
+00:02:07.718 --> 00:02:08.618
+of the second one.
 
-00:02:03.853 --> 00:02:07.853
-The person walks slowly through a park, a bit to the left, a bit to the right.
+00:02:09.193 --> 00:02:12.333
+The standard deviation then depends on the length of the log.
 
-00:02:08.313 --> 00:02:10.033
-The dog runs around like crazy.
+00:02:13.113 --> 00:02:16.573
+A longer measurement gives a larger number, and it doesn't converge.
 
-00:02:10.743 --> 00:02:13.563
-And now it's night, and the dog wears a small light.
+00:02:17.073 --> 00:02:19.133
+It's therefore not a property of the sensor.
 
-00:02:14.048 --> 00:02:15.448
-You see only the light.
+00:02:19.767 --> 00:02:23.292
+The same problem was known from atomic frequency standards.
 
-00:02:15.908 --> 00:02:16.828
-That's your gyro.
+00:02:23.737 --> 00:02:28.077
+In nineteen sixty six, David Allan proposed a different statistic for them.
 
-00:02:17.683 --> 00:02:19.168
-You'd like to know two things.
+00:02:28.532 --> 00:02:31.912
+It doesn't compare the samples with the mean of the whole record.
 
-00:02:19.828 --> 00:02:21.408
-How wild is the dog?
+00:02:32.372 --> 00:02:35.152
+It compares averages over neighbouring intervals.
 
-00:02:22.433 --> 00:02:24.473
-And how fast does the person walk?
+00:02:35.787 --> 00:02:37.347
+The definition has three steps.
 
-00:02:25.428 --> 00:02:27.628
-But you see only one light.
+00:02:37.907 --> 00:02:40.707
+Divide the record into clusters of the duration tau.
 
-00:02:28.303 --> 00:02:30.343
-How can you separate the two?
+00:02:41.807 --> 00:02:43.907
+Average the angular rate in each cluster.
 
-00:02:33.633 --> 00:02:34.588
-Here's the idea.
+00:02:44.827 --> 00:02:48.967
+Then take the differences between consecutive averages, square them,
 
-00:02:35.343 --> 00:02:39.443
-If you look only for one second, the person has hardly moved.
+00:02:49.267 --> 00:02:50.787
+and compute half of their mean.
 
-00:02:40.073 --> 00:02:42.693
-All that you see is the dog.
+00:02:51.262 --> 00:02:55.802
+This is the Allan variance for this tau, and its square root is the Allan deviation.
 
-00:02:43.328 --> 00:02:46.388
-If you look at the average place of the light over ten minutes,
+00:02:56.433 --> 00:02:59.463
+The factor of one half follows from the difference of two values.
 
-00:02:46.848 --> 00:02:51.128
-the dog has cancelled itself, because it runs in all directions.
+00:03:00.023 --> 00:03:03.423
+If two averages are independent and have the same variance,
 
-00:02:51.758 --> 00:02:53.258
-What's left is the person.
+00:03:03.863 --> 00:03:07.783
+the variance of their difference is twice as large, and the factor corrects this.
 
-00:02:53.866 --> 00:02:55.626
-So you don't look at the data once.
+00:03:08.418 --> 00:03:11.998
+For white noise, the Allan deviation therefore equals the ordinary standard
 
-00:02:56.206 --> 00:02:59.966
-You look at it again and again, each time through a window of a different width.
+00:03:11.938 --> 00:03:13.698
+deviation of the cluster average.
 
-00:03:00.611 --> 00:03:03.291
-Short windows show you the noise.
+00:03:14.400 --> 00:03:16.135
+The difference has a second effect.
 
-00:03:04.041 --> 00:03:06.141
-Long windows show you the wandering.
+00:03:16.745 --> 00:03:20.465
+A constant bias is contained in both averages, so it cancels.
 
-00:03:06.741 --> 00:03:09.121
-The whole method is only that, done carefully.
+00:03:21.105 --> 00:03:24.485
+The Allan deviation says nothing about the initial bias of the sensor.
 
-00:03:09.916 --> 00:03:12.886
-Couldn't we simply take the standard deviation of the whole file?
+00:03:25.010 --> 00:03:28.950
+That has to be specified separately, and the filter has to estimate it.
 
-00:03:13.911 --> 00:03:16.651
-That's one number, and every program can do it.
+00:03:29.500 --> 00:03:32.095
+The calculation is repeated for many values of tau,
 
-00:03:19.818 --> 00:03:22.918
-You could, but it tells you nothing about the time.
+00:03:32.715 --> 00:03:35.895
+from one sampling interval up to a fraction of the record.
 
-00:03:23.578 --> 00:03:26.078
-The dog and the walker are in one pot.
+00:03:36.320 --> 00:03:40.140
+The result is a curve, and it's plotted with logarithmic axes.
 
-00:03:26.603 --> 00:03:27.883
-And there's something worse.
+00:03:40.690 --> 00:03:44.890
+Each point states how much an average over the time tau changes from one
 
-00:03:28.838 --> 00:03:33.598
-If the person walks on and on, the number keeps growing with the length
+00:03:44.870 --> 00:03:46.250
+interval to the next.
 
-00:03:33.538 --> 00:03:34.298
-of your file.
+00:03:47.322 --> 00:03:50.042
+The Allan variance is half the mean squared difference of
 
-00:03:34.918 --> 00:03:39.538
-You measure for one hour, or for three, and you get two different answers
+00:03:50.002 --> 00:03:51.622
+consecutive cluster averages.
 
-00:03:39.538 --> 00:03:40.498
-for the same gyro.
+00:03:52.147 --> 00:03:56.207
+It converges in the presence of a drift, a constant bias cancels,
 
-00:03:41.786 --> 00:03:44.646
-A gyro has a fast error and a slow error.
+00:03:56.407 --> 00:04:00.607
+and as a function of tau, it separates processes with different time scales.
 
-00:03:45.406 --> 00:03:48.726
-You separate them by the time over which you take the average.
+00:04:02.700 --> 00:04:06.355
+Each noise process has a characteristic slope in this diagram.
 
-00:03:49.486 --> 00:03:52.426
-One single number for the whole file cannot do that.
+00:04:06.910 --> 00:04:09.170
+Three of them matter for the lab.
 
-00:03:54.434 --> 00:03:57.369
-The method has a name, the Allan variance.
+00:04:09.767 --> 00:04:13.262
+The first one is white noise of the angular rate.
 
-00:03:58.114 --> 00:04:02.574
-It's about sixty years old, and it wasn't made for gyros at all.
+00:04:13.902 --> 00:04:18.562
+The samples are independent, so the average improves with the square root of the
 
-00:04:03.194 --> 00:04:07.334
-It was made for clocks, for the very best clocks that people can build.
-
-00:04:08.114 --> 00:04:10.374
-And it was David Allan who had the idea.
-
-00:04:11.290 --> 00:04:15.690
-A clock that wanders, and a gyro that wanders, are the same problem.
-
-00:04:16.335 --> 00:04:20.475
-You cannot compare it with the truth, because nothing in your room is better.
-
-00:04:21.215 --> 00:04:24.195
-So Allan compares it with itself.
-
-00:04:24.840 --> 00:04:27.720
-How different is it from what it was a moment ago?
-
-00:04:28.467 --> 00:04:29.822
-Let's do it step by step.
-
-00:04:30.397 --> 00:04:33.117
-Choose a window, for example ten seconds.
-
-00:04:33.757 --> 00:04:35.757
-Cut the file into pieces of ten seconds.
-
-00:04:36.412 --> 00:04:38.732
-Take the average of each piece.
-
-00:04:39.542 --> 00:04:42.542
-Now you have a list of averages, one after the other.
-
-00:04:43.287 --> 00:04:45.947
-Then take each average, and the one next to it.
-
-00:04:46.642 --> 00:04:49.522
-Subtract the two, and square the result.
-
-00:04:50.167 --> 00:04:53.727
-Do that for all the neighbours, and take the mean of all these squares.
-
-00:04:54.402 --> 00:04:55.622
-And then divide it by two.
-
-00:04:56.402 --> 00:04:58.682
-That's the Allan variance for ten seconds.
-
-00:04:59.312 --> 00:05:01.312
-The root of it is the Allan deviation.
-
-00:05:02.189 --> 00:05:03.409
-Why do we divide by two?
-
-00:05:04.299 --> 00:05:05.639
-It looks a bit like magic.
-
-00:05:08.700 --> 00:05:09.340
-It isn't.
-
-00:05:10.000 --> 00:05:13.040
-When you subtract two numbers that both tremble,
-
-00:05:13.560 --> 00:05:16.040
-then the trembling of both is in the result.
-
-00:05:16.565 --> 00:05:20.765
-So the variance of the difference is twice as large as the variance of one.
-
-00:05:21.275 --> 00:05:22.595
-The two takes this back.
-
-00:05:23.045 --> 00:05:27.125
-For pure noise, you get exactly what you'd expect for one single average.
-
-00:05:27.805 --> 00:05:29.925
-And here's why neighbours are such a good idea.
-
-00:05:30.625 --> 00:05:34.405
-The person with the dog may walk right through the whole park in three hours.
-
-00:05:35.050 --> 00:05:39.610
-But from one ten second window to the next, there are only a few steps.
-
-00:05:40.295 --> 00:05:44.155
-So the difference stays small, no matter how long your file is.
-
-00:05:44.800 --> 00:05:45.755
-There's one more gift.
-
-00:05:46.230 --> 00:05:50.810
-The gyro has a fixed error that's there from the moment when you turn it on.
-
-00:05:51.410 --> 00:05:52.730
-Both neighbours have it.
-
-00:05:53.425 --> 00:05:55.625
-So when you subtract them, it's gone.
-
-00:05:56.300 --> 00:05:58.540
-The method doesn't see it at all.
-
-00:05:59.240 --> 00:06:00.800
-It only looks at what changes.
-
-00:06:01.619 --> 00:06:04.719
-So the Allan deviation asks one simple question.
-
-00:06:05.319 --> 00:06:09.519
-If I average for this long, how much do two neighbours still disagree?
-
-00:06:11.533 --> 00:06:13.073
-You've done it for ten seconds.
-
-00:06:13.748 --> 00:06:17.548
-Now you do the same for one second, for a hundred, and for a thousand.
-
-00:06:18.158 --> 00:06:20.238
-For each window, you get one number.
-
-00:06:20.813 --> 00:06:22.913
-Then you draw these numbers in a picture.
-
-00:06:23.433 --> 00:06:25.433
-To the right, the length of the window.
-
-00:06:26.088 --> 00:06:27.928
-Upwards, the disagreement.
-
-00:06:28.428 --> 00:06:31.068
-And both axes count in powers of ten.
-
-00:06:31.821 --> 00:06:33.081
-Let's make one together.
-
-00:06:33.701 --> 00:06:38.141
-The computer plays a gyro for us, with the noise from the datasheet of our sensor,
-
-00:06:38.581 --> 00:06:40.881
-and with a slow wandering that I've made up.
-
-00:06:41.291 --> 00:06:43.071
-The file is three hours long.
-
-00:06:43.733 --> 00:06:49.353
-At one second, the neighbours disagree by zero point zero zero two eight
-
-00:06:49.393 --> 00:06:50.553
-degrees per second.
-
-00:06:51.228 --> 00:06:52.928
-That's the number from the datasheet.
-
-00:06:53.568 --> 00:06:56.928
-With a window of a hundred seconds, it's about ten times less.
-
-00:06:57.883 --> 00:07:02.763
-A window that's a hundred times longer, and the error is only ten times smaller.
-
-00:07:03.398 --> 00:07:04.458
-Do you remember why?
-
-00:07:07.753 --> 00:07:13.293
-You know that from Module five, or you'll meet it there very soon.
-
-00:07:13.958 --> 00:07:18.598
-If you average pure noise, the error shrinks with the square root of the
-
-00:07:18.558 --> 00:07:19.778
+00:04:18.542 --> 00:04:19.502
 number of samples.
 
-00:07:20.498 --> 00:07:21.698
-The root of a hundred is ten.
+00:04:20.127 --> 00:04:25.067
+The Allan deviation is the noise density, divided by the square root of tau.
 
-00:07:22.413 --> 00:07:26.693
-So on this kind of paper, the curve is a straight line that goes down,
+00:04:25.897 --> 00:04:30.977
+With logarithmic axes, that's a straight line with a slope of minus one half.
 
-00:07:26.933 --> 00:07:28.873
-and its slope is minus one half.
+00:04:31.600 --> 00:04:34.630
+The slope follows from the integral of the white noise.
 
-00:07:29.466 --> 00:07:31.666
-And then, the line stops falling.
+00:04:35.270 --> 00:04:40.230
+The angle that accumulates over the time tau has the variance N squared,
 
-00:07:32.216 --> 00:07:35.076
-It bends, it gets flat, and it goes up again.
+00:04:40.350 --> 00:04:41.510
+multiplied by tau.
 
-00:07:35.601 --> 00:07:35.781
-Why?
+00:04:42.340 --> 00:04:45.240
+The average rate is this angle, divided by tau.
 
-00:07:36.766 --> 00:07:41.026
-Because now the window is so long that the person has moved from one window
+00:04:46.130 --> 00:04:49.090
+Its variance is therefore N squared, divided by tau,
 
-00:07:41.066 --> 00:07:41.786
-to the next.
+00:04:49.830 --> 00:04:51.550
+and the square root gives the line.
 
-00:07:42.286 --> 00:07:44.166
-More averaging doesn't help any more.
+00:04:52.167 --> 00:04:55.607
+The datasheet value of our sensor gives a numerical example.
 
-00:07:44.791 --> 00:07:48.631
-It makes it worse, because the thing that you average is itself on the move.
+00:04:56.227 --> 00:05:00.687
+The noise density is two point eight millidegrees per second per square root hertz.
 
-00:07:49.325 --> 00:07:53.085
-On the way up, the slope is plus one half.
+00:05:01.337 --> 00:05:03.457
+For a cluster time of one hundred seconds,
 
-00:07:53.665 --> 00:07:58.885
-That's the sign of a zero point that takes a small random step again and again.
+00:05:03.917 --> 00:05:09.417
+the contribution of the white noise is ten times smaller than for one second,
 
-00:07:59.405 --> 00:08:01.145
-So the picture looks like a valley.
+00:05:09.897 --> 00:05:13.997
+so it's zero point two eight millidegrees per second.
 
-00:08:01.785 --> 00:08:03.605
-On the left side lives the noise.
+00:05:14.793 --> 00:05:18.333
+A sensor with white noise only would reach any accuracy,
 
-00:08:04.165 --> 00:08:06.165
-On the right side lives the wandering.
+00:05:18.793 --> 00:05:20.553
+if the averaging time is long enough.
 
-00:08:06.766 --> 00:08:09.871
-And the bottom of the valley is the best that this gyro can do.
+00:05:21.218 --> 00:05:24.078
+No real gyroscope behaves like this.
 
-00:08:10.531 --> 00:08:13.871
-If you average for a shorter time, there's too much noise.
+00:05:24.738 --> 00:05:28.658
+Beyond a certain time, a longer average no longer helps,
 
-00:08:14.591 --> 00:08:17.071
-If you average longer, it wanders away.
+00:05:29.158 --> 00:05:31.978
+because the measured quantity has changed in the meantime.
 
-00:08:17.771 --> 00:08:19.931
-Often the bottom is wide and flat.
+00:05:32.567 --> 00:05:35.267
+This is the second process, the rate random walk.
 
-00:08:20.591 --> 00:08:22.411
-That's called the bias instability.
+00:05:35.767 --> 00:05:39.007
+The bias is the sum of many small random steps.
 
-00:08:23.283 --> 00:08:24.648
-Here's a practical question.
+00:05:39.512 --> 00:05:42.932
+The longer two clusters are, the more their averages differ.
 
-00:08:25.103 --> 00:08:28.543
-In our example, the bottom is at about four minutes.
+00:05:43.497 --> 00:05:46.597
+The Allan deviation increases with the square root of tau,
 
-00:08:29.218 --> 00:08:32.838
-You want to measure the zero point of your gyro before each flight.
+00:05:47.117 --> 00:05:48.777
+so the slope is plus one half.
 
-00:08:33.453 --> 00:08:35.553
-How long do you leave the drone on the floor?
+00:05:49.400 --> 00:05:51.620
+Between the two, the curve has a minimum.
 
-00:08:38.800 --> 00:08:42.280
-About as long as the bottom of the valley says, and not longer.
+00:05:52.105 --> 00:05:57.225
+In many sensors, it's not a sharp transition but a flat region with a slope of zero.
 
-00:08:42.880 --> 00:08:45.880
-After ten seconds, you still have a lot of noise.
+00:05:57.835 --> 00:05:59.895
+This is called the bias instability.
 
-00:08:46.405 --> 00:08:49.605
-But if you wait for half an hour, it doesn't get better.
+00:06:00.570 --> 00:06:03.090
+It's caused by flicker noise in the electronics,
 
-00:08:50.285 --> 00:08:55.335
-In real life, you'll probably take less than four minutes, because you want to fly.
+00:06:03.330 --> 00:06:06.610
+whose power density is proportional to one over the frequency.
 
-00:08:56.220 --> 00:08:58.680
-But now you know what this costs you.
+00:06:07.302 --> 00:06:10.122
+The variances of independent processes add up.
 
-00:08:59.750 --> 00:09:02.530
-Noise goes down with a slope of minus one half.
+00:06:10.542 --> 00:06:14.202
+The measured curve is therefore the root of the sum of the squares,
 
-00:09:03.155 --> 00:09:05.795
-The wandering goes up with plus one half.
+00:06:14.562 --> 00:06:17.782
+and in each range of tau, one process dominates.
 
-00:09:06.520 --> 00:09:10.560
-And the flat bottom in between is the best that you can get from averaging.
+00:06:18.402 --> 00:06:22.202
+This makes it possible to read several parameters from a single measurement.
 
-00:09:12.567 --> 00:09:16.162
-From this valley, you read three numbers, one for each part.
+00:06:22.767 --> 00:06:26.187
+The minimum can be derived from the two outer processes,
 
-00:09:16.737 --> 00:09:20.117
-The first one is called N, and it's the strength of the noise.
+00:06:26.647 --> 00:06:28.767
+if the bias instability is neglected.
 
-00:09:20.827 --> 00:09:22.127
-It has a strange name, too.
+00:06:29.357 --> 00:06:33.417
+The derivative of the variance with respect to tau is set to zero.
 
-00:09:22.927 --> 00:09:24.587
-The angle random walk.
+00:06:34.147 --> 00:06:37.927
+The minimum then lies at the square root of three, multiplied by N,
 
-00:09:25.267 --> 00:09:27.907
-You put a straight line on the left side of the valley,
+00:06:38.327 --> 00:06:39.227
+and divided by K.
 
-00:09:28.367 --> 00:09:31.367
-with a slope of exactly minus one half.
+00:06:40.207 --> 00:06:44.667
+This relation is also a consistency check for fitted values of N and K.
 
-00:09:32.042 --> 00:09:33.202
-You don't fit the slope.
+00:06:45.467 --> 00:06:48.147
+The minimum has a direct meaning for the design.
 
-00:09:33.757 --> 00:09:36.897
-You only shift the line until it lies on the curve.
+00:06:48.657 --> 00:06:52.217
+In our simulated example, it lies at about four minutes,
 
-00:09:37.552 --> 00:09:39.612
-And then you read its height at one second.
+00:06:52.497 --> 00:06:55.677
+with about zero point three millidegrees per second.
 
-00:09:40.200 --> 00:09:43.295
-The second number is K, the strength of the wandering.
+00:06:56.287 --> 00:06:59.267
+If you determine the bias of this gyroscope at rest,
 
-00:09:43.695 --> 00:09:45.535
-It's called the rate random walk.
+00:06:59.467 --> 00:07:02.527
+an average over four minutes is the best that you can do.
 
-00:09:46.005 --> 00:09:49.705
-You do the same on the right side, with a slope of plus one half.
+00:07:03.412 --> 00:07:05.432
+A longer one makes the estimate worse.
 
-00:09:50.225 --> 00:09:52.965
-But this time, you read the line at three seconds.
+00:07:06.617 --> 00:07:11.482
+White noise has a slope of minus one half, bias instability a slope of zero,
 
-00:09:53.799 --> 00:09:57.639
-At one second for the first one, and at three seconds for the second one.
+00:07:11.822 --> 00:07:14.302
+and rate random walk a slope of plus one half.
 
-00:09:58.264 --> 00:09:59.204
-Isn't that odd?
+00:07:14.912 --> 00:07:17.992
+The minimum is the best bias estimate that averaging can provide.
 
-00:10:02.377 --> 00:10:06.157
-It is, and you'll have to explain it in your review.
+00:07:20.000 --> 00:07:23.950
+The first parameter is the angle random walk, with the symbol N.
 
-00:10:06.842 --> 00:10:09.402
-So I'll only say where the answer is hiding.
+00:07:24.650 --> 00:07:27.490
+You fit a line with a slope of exactly minus one half,
 
-00:10:09.982 --> 00:10:12.302
-Look at the two formulas in the table of the lab.
+00:07:28.030 --> 00:07:30.710
+only in the range where the curve really has this slope.
 
-00:10:13.282 --> 00:10:17.602
-Then ask for each of them, at which time does everything except
+00:07:31.350 --> 00:07:33.850
+The value of this line at one second is N.
 
-00:10:17.702 --> 00:10:18.902
-the letter disappear?
+00:07:34.500 --> 00:07:39.765
+The rate random walk, with the symbol K, is determined in the same way on
 
-00:10:19.700 --> 00:10:22.375
-But there's one thing that you should notice.
+00:07:39.685 --> 00:07:40.525
+the right side.
 
-00:10:23.055 --> 00:10:26.735
-At three seconds, the real curve is nowhere near this line.
+00:07:40.965 --> 00:07:46.285
+The line has a slope of exactly plus one half, and it's evaluated at three seconds.
 
-00:10:27.475 --> 00:10:31.115
-There, the curve is still on the left side, deep in the noise.
+00:07:46.933 --> 00:07:50.913
+The two evaluation times differ, and the lab asks you to explain why,
 
-00:10:31.585 --> 00:10:33.605
-You read the line, and not the curve.
+00:07:51.413 --> 00:07:52.873
+so the answer stays open here.
 
-00:10:34.255 --> 00:10:37.935
-You make the line longer, far beyond the place where you've found it.
+00:07:53.658 --> 00:07:56.878
+It needs nothing more than the two equations of the lines.
 
-00:10:38.567 --> 00:10:41.442
-The third number is B, for the flat bottom.
+00:07:57.493 --> 00:08:01.073
+The three seconds are far outside of the range in which the line was fitted.
 
-00:10:42.012 --> 00:10:46.112
-You take the lowest value, and divide it by zero point six six four.
+00:08:01.633 --> 00:08:05.373
+The value is an extrapolation, and not a point of the measured curve.
 
-00:10:46.987 --> 00:10:49.927
-That number comes from the mathematics of this kind of noise,
+00:08:06.000 --> 00:08:09.340
+For this reason, the slope is prescribed and not fitted.
 
-00:10:50.107 --> 00:10:51.967
-and you don't have to learn it by heart.
+00:08:10.040 --> 00:08:14.540
+If the slope is free, a small error in it is multiplied by the distance
 
-00:10:52.620 --> 00:10:56.020
-Now the units, and here you have to be awake.
+00:08:14.540 --> 00:08:15.780
+of the extrapolation.
 
-00:10:56.610 --> 00:10:58.950
-The computer wants radians and seconds.
+00:08:16.620 --> 00:08:19.500
+The range of the fit may lie at one thousand seconds.
 
-00:10:59.550 --> 00:11:03.010
-The datasheet speaks in degrees, and sometimes in hours.
+00:08:20.225 --> 00:08:25.365
+An error of zero point zero five in the slope then changes K by about a third.
 
-00:11:03.620 --> 00:11:06.800
-For N, there's even a square root of the time in the unit.
+00:08:25.967 --> 00:08:29.837
+The third parameter is the bias instability, with the symbol B.
 
-00:11:07.455 --> 00:11:10.375
-This is where most of the mistakes in this lab are made.
+00:08:30.627 --> 00:08:34.487
+It's the minimum of the curve, divided by zero point six six four.
 
-00:11:11.020 --> 00:11:12.900
-So let's do it once.
+00:08:35.217 --> 00:08:37.777
+This factor follows from the theory of flicker noise.
 
-00:11:13.765 --> 00:11:19.625
-The datasheet of our gyro says, two point eight thousandths of a degree per second,
+00:08:38.402 --> 00:08:41.342
+It's valid if the curve has a flat region.
 
-00:11:19.765 --> 00:11:20.765
-per root hertz.
+00:08:41.937 --> 00:08:45.257
+If the minimum is only the intersection of the two other lines,
 
-00:11:21.435 --> 00:11:23.315
-We want degrees per root of an hour.
+00:08:45.537 --> 00:08:47.837
+B isn't identified by the measurement.
 
-00:11:24.055 --> 00:11:26.995
-The root of three thousand six hundred seconds is sixty.
+00:08:48.440 --> 00:08:50.380
+Most of the mistakes come from the units.
 
-00:11:27.605 --> 00:11:31.425
-So we multiply by sixty, and we get about zero point one seven.
+00:08:51.030 --> 00:08:53.390
+The calculation uses SI units.
 
-00:11:32.170 --> 00:11:34.330
-And that's a number that you can feel.
+00:08:54.035 --> 00:08:56.715
+Datasheets use degrees, and frequently hours.
 
-00:11:35.065 --> 00:11:37.165
-If you only add up this noise for one hour,
+00:08:57.440 --> 00:09:00.800
+The angle random walk is given in degrees per square root hour,
 
-00:11:37.585 --> 00:11:40.665
-your angle is typically wrong by zero point one seven degrees.
+00:09:01.320 --> 00:09:03.820
+and the bias instability in degrees per hour.
 
-00:11:41.340 --> 00:11:42.960
-That's surprisingly little.
+00:09:04.500 --> 00:09:07.195
+The conversion is shown for the white noise.
 
-00:11:43.500 --> 00:11:46.780
-And that's how you find out that the noise isn't your biggest problem.
+00:09:07.885 --> 00:09:12.745
+One hour has three thousand six hundred seconds, and the square root is sixty.
 
-00:11:47.285 --> 00:11:48.325
-The zero point is.
+00:09:13.430 --> 00:09:18.690
+Two point eight millidegrees per second per square root hertz therefore correspond
 
-00:11:49.504 --> 00:11:54.064
-N from the left side, K from the right side, and B from the bottom.
+00:09:18.670 --> 00:09:21.610
+to zero point one seven degrees per square root hour.
 
-00:11:54.644 --> 00:11:57.084
-You read the fitted line, and not the curve.
+00:09:22.300 --> 00:09:25.100
+The second form has a useful interpretation.
 
-00:11:57.624 --> 00:11:59.864
-And you write the unit next to each number.
+00:09:25.605 --> 00:09:27.665
+If you integrate the white noise for one hour,
 
-00:12:01.866 --> 00:12:04.526
-So you write a small function that makes this curve.
+00:09:28.025 --> 00:09:31.645
+the standard deviation of the angle is zero point one seven degrees.
 
-00:12:05.231 --> 00:12:09.171
-And before you give it your precious data, the lab asks you for something else.
+00:09:32.285 --> 00:09:34.545
+It increases with the square root of the time.
 
-00:12:09.811 --> 00:12:11.091
-Test the function first.
+00:09:35.200 --> 00:09:39.060
+After ten minutes, it's zero point zero seven degrees.
 
-00:12:11.816 --> 00:12:15.691
-How can you test it, if nobody knows the right answer for your gyro?
+00:09:39.733 --> 00:09:44.718
+On a satellite, this is the attitude error during an outage of the star tracker,
 
-00:12:18.896 --> 00:12:21.376
-You use a gyro for which you do know it.
+00:09:44.838 --> 00:09:46.498
+as far as the white noise is concerned.
 
-00:12:21.841 --> 00:12:23.121
-One that you've invented.
+00:09:47.068 --> 00:09:50.648
+For this gyroscope and ten minutes, it's four minutes of arc.
 
-00:12:23.576 --> 00:12:27.996
-You let the computer make pure noise, with a strength that you've chosen.
+00:09:51.628 --> 00:09:56.168
+The error of the bias comes in addition, and it's usually larger.
 
-00:12:28.521 --> 00:12:31.101
-Then your function has to give you back this strength,
+00:09:57.048 --> 00:10:00.728
+This separation shows which parameter limits the design.
 
-00:12:31.221 --> 00:12:33.221
-and a slope of minus one half.
+00:10:01.783 --> 00:10:05.398
+The lines have a prescribed slope, and they're fitted in the range where it's valid.
 
-00:12:33.861 --> 00:12:36.081
-Then you do it with a pure random walk.
+00:10:06.038 --> 00:10:11.178
+N is read at one second, K at three seconds, and B from a flat minimum.
 
-00:12:36.561 --> 00:12:40.261
-The slope has to be plus one half, and K has to come back.
+00:10:11.878 --> 00:10:15.758
+Each value is stated in SI units and in datasheet units.
 
-00:12:40.800 --> 00:12:42.255
-It's like a kitchen scale.
+00:10:17.920 --> 00:10:21.600
+The lab requires your own implementation of the Allan deviation.
 
-00:12:42.895 --> 00:12:46.255
-Before you weigh the flour, you put a bag of sugar on it,
+00:10:22.235 --> 00:10:25.715
+Before it processes any measurement, it has to be validated.
 
-00:12:46.835 --> 00:12:48.495
-and you know that it's one kilo.
+00:10:26.325 --> 00:10:29.025
+With real data, the correct result isn't known.
 
-00:12:49.295 --> 00:12:52.615
-If the scale says one kilo and three hundred grams,
+00:10:29.670 --> 00:10:31.770
+With synthetic data, it is.
 
-00:12:53.155 --> 00:12:55.335
-you're glad that you've checked it before the cake.
+00:10:32.533 --> 00:10:34.473
+Two test signals are required.
 
-00:12:55.966 --> 00:12:58.846
-The lab allows an error of five percent.
+00:10:35.103 --> 00:10:38.143
+The first one is white noise with a known standard deviation.
 
-00:12:59.501 --> 00:13:03.121
-And use the same length and the same rate as in your real file.
+00:10:38.733 --> 00:10:42.673
+The second one is a random walk with a known variance of its increments.
 
-00:13:03.776 --> 00:13:07.916
-Then you see at the same time how well the method can work in the best case.
+00:10:43.213 --> 00:10:46.293
+Both have the length and the sampling rate of the planned measurement.
 
-00:13:08.561 --> 00:13:12.421
-If K comes out badly even here, your file is too short.
+00:10:46.853 --> 00:10:49.273
+The acceptance criteria are quantitative.
 
-00:13:13.026 --> 00:13:14.606
-And it isn't the fault of your gyro.
+00:10:49.868 --> 00:10:53.848
+The fitted slope must agree with the theory within zero point zero five,
 
-00:13:15.300 --> 00:13:19.460
-There are finished libraries that can do all of this in one line.
+00:10:54.148 --> 00:10:56.588
+and the recovered parameters within five percent.
 
-00:13:19.920 --> 00:13:22.980
-You may use one, but only at the end, to compare.
+00:10:57.287 --> 00:11:01.907
+A correct slope with a wrong parameter indicates an error in the scaling.
 
-00:13:23.855 --> 00:13:27.135
-If you take it from the start, you'll have a curve,
+00:11:02.507 --> 00:11:05.527
+Examples are a forgotten factor of one half,
 
-00:13:27.695 --> 00:13:29.535
-and you won't know what it means.
+00:11:05.807 --> 00:11:09.787
+or a wrong relation between the density and the standard deviation of one sample.
 
-00:13:30.190 --> 00:13:32.050
-The curve isn't what you're here for.
+00:11:10.497 --> 00:11:13.077
+Such an error only shifts the curve.
 
-00:13:32.820 --> 00:13:34.860
-And there's one refinement.
+00:11:13.852 --> 00:11:17.452
+A forgotten square root, in contrast, doubles the slope.
 
-00:13:35.455 --> 00:13:38.935
-We've cut the file into pieces, one next to the other.
+00:11:17.987 --> 00:11:20.467
+The slope alone isn't sufficient as a criterion.
 
-00:13:39.445 --> 00:13:42.585
-But you can also start a new piece at every single sample.
+00:11:21.033 --> 00:11:24.093
+Established libraries for this calculation exist.
 
-00:13:43.165 --> 00:13:45.905
-Then the pieces overlap, like tiles on a roof.
+00:11:24.693 --> 00:11:29.533
+The lab allows them as an independent cross-check, but not as a replacement.
 
-00:13:46.560 --> 00:13:50.240
-You use the same data more often, and the curve gets calmer,
+00:11:30.133 --> 00:11:34.673
+Two independent implementations that agree on the same data are strong evidence.
 
-00:13:50.720 --> 00:13:52.580
-above all for the long windows.
+00:11:35.367 --> 00:11:37.882
+The lab uses the version with overlapping clusters.
 
-00:13:53.350 --> 00:13:55.050
-The lab asks for this version.
+00:11:38.487 --> 00:11:43.467
+The clusters start at every sample, and not only at the end of the previous one.
 
-00:13:55.555 --> 00:13:58.275
-What exactly you gain is a question for your review.
+00:11:44.067 --> 00:11:48.147
+The review of the lab asks what this changes, and what it doesn't change.
 
-00:13:59.450 --> 00:14:02.320
-Test the ruler with something that you know.
+00:11:48.805 --> 00:11:50.705
+The run time has to be considered as well.
 
-00:14:03.170 --> 00:14:06.270
-First pure noise, then a pure random walk.
+00:11:51.270 --> 00:11:55.690
+Three hours at one kilohertz are ten point eight million samples per axis.
 
-00:14:06.775 --> 00:14:08.515
-And only then your own gyro.
+00:11:56.365 --> 00:12:00.485
+If each cluster is averaged separately, the calculation takes very long.
 
-00:14:10.540 --> 00:14:11.660
-Now to the real log.
+00:12:01.090 --> 00:12:05.310
+The averages can be computed from the integrated signal, which is the angle.
 
-00:14:12.450 --> 00:14:13.890
-Three hours of nothing.
+00:12:05.990 --> 00:12:08.350
+Each average then needs only two values.
 
-00:14:14.345 --> 00:14:17.705
-That's harder than it sounds, because your home isn't quiet.
+00:12:09.450 --> 00:12:13.970
+The function is validated with white noise and with a random walk of known strength.
 
-00:14:18.245 --> 00:14:19.845
-The washing machine starts.
+00:12:14.530 --> 00:12:16.970
+The criteria are the slope and the magnitude.
 
-00:14:20.600 --> 00:14:21.980
-Somebody closes a door.
+00:12:17.510 --> 00:12:21.850
+The tests stay in the repository, so that they run again after every change.
 
-00:14:22.845 --> 00:14:23.605
-A truck goes by.
+00:12:23.967 --> 00:12:27.702
+The measurement takes hours, and a mistake costs the complete run,
 
-00:14:24.670 --> 00:14:26.290
-The gyro feels it all.
+00:12:28.242 --> 00:12:29.482
+so it's planned in advance.
 
-00:14:26.938 --> 00:14:31.218
-So put the board on something heavy, on the floor, or on a stone plate.
+00:12:30.157 --> 00:12:34.457
+The board lies on a heavy surface without vibration, away from fans,
 
-00:14:31.763 --> 00:14:34.023
-Not next to a fan, and not in the sun.
+00:12:34.517 --> 00:12:35.737
+doors and foot traffic.
 
-00:14:34.528 --> 00:14:35.788
-The night is a good time.
+00:12:36.333 --> 00:12:38.553
+The supply is U S B only.
 
-00:14:36.483 --> 00:14:39.223
-And because nobody watches it, there's no battery.
+00:12:39.353 --> 00:12:42.713
+A lithium battery must never remain connected without supervision,
 
-00:14:39.953 --> 00:14:42.793
-Only the cable, and nothing near it that can burn.
+00:12:43.093 --> 00:12:44.853
+and this log runs unattended.
 
-00:14:43.467 --> 00:14:44.227
-And then you wait.
+00:12:45.688 --> 00:12:49.508
+Place the board on a surface that doesn't burn, and don't cover it.
 
-00:14:44.732 --> 00:14:47.132
-For fifteen minutes, you don't record anything.
+00:12:50.140 --> 00:12:54.780
+After power on, wait for at least fifteen minutes before the recording starts.
 
-00:14:47.652 --> 00:14:48.952
-You let the board warm up.
+00:12:55.415 --> 00:12:59.095
+The board heats itself, and the bias depends on the temperature.
 
-00:14:49.685 --> 00:14:51.205
-Why is that necessary?
+00:12:59.733 --> 00:13:03.168
+The size of this effect can be compared with the noise.
 
-00:14:51.995 --> 00:14:53.335
-The board doesn't get hot.
+00:13:03.843 --> 00:13:07.683
+The datasheet gives a typical value of about five millidegrees per
 
-00:14:53.825 --> 00:14:54.945
-You can hardly feel it.
+00:13:07.683 --> 00:13:08.883
+second per kelvin.
 
-00:14:58.000 --> 00:14:59.655
-But the gyro feels it.
+00:13:09.523 --> 00:13:11.803
+If the board warms up by ten kelvin,
 
-00:15:00.330 --> 00:15:03.070
-Its zero point moves with the temperature.
+00:13:12.103 --> 00:13:15.003
+the bias changes by fifty millidegrees per second.
 
-00:15:03.735 --> 00:15:08.655
-For our sensor, the maker names about five thousandths of a degree per second,
+00:13:15.743 --> 00:13:19.383
+The minimum of our example curve is more than one hundred times smaller.
 
-00:15:08.935 --> 00:15:10.495
-for each degree of temperature.
+00:13:20.088 --> 00:13:24.408
+Without the warm-up, the log contains the temperature, and not the noise.
 
-00:15:11.210 --> 00:15:16.550
-If the chip warms up by ten degrees, the zero point moves by zero point zero five.
+00:13:25.133 --> 00:13:28.308
+For this reason, the temperature is recorded together with the rates.
 
-00:15:17.177 --> 00:15:17.777
-Is that much?
+00:13:28.968 --> 00:13:30.988
+The sensor has a thermometer on the chip.
 
-00:15:18.887 --> 00:15:23.447
-The bottom of our valley was at about zero point zero zero zero three.
+00:13:31.793 --> 00:13:36.013
+With this channel, you can decide later whether a slow change has a thermal cause.
 
-00:15:24.067 --> 00:15:28.247
-So these ten degrees move the zero point by more than a hundred times the thing that
+00:13:36.667 --> 00:13:39.972
+The duration follows from the parameter that you want to identify.
 
-00:15:28.147 --> 00:15:28.867
-you want to measure.
+00:13:40.657 --> 00:13:43.657
+For the white noise, minutes are sufficient.
 
-00:15:29.712 --> 00:15:31.892
-You wouldn't see your gyro.
+00:13:44.257 --> 00:13:47.117
+The rate random walk appears only at long cluster times.
 
-00:15:32.612 --> 00:15:33.612
-You'd see your heating.
+00:13:47.762 --> 00:13:50.862
+The lab requires one hour, and it recommends three.
 
-00:15:34.300 --> 00:15:36.835
-That's why you also write down the temperature.
+00:13:51.600 --> 00:13:53.980
+The recommendation can be derived from the example.
 
-00:15:37.575 --> 00:15:41.415
-The sensor has a small thermometer inside, so it costs you nothing.
+00:13:54.655 --> 00:13:57.255
+At three times the cluster time of the minimum,
 
-00:15:42.295 --> 00:15:45.275
-When the line of the temperature is flat, you can begin.
+00:13:57.795 --> 00:14:01.855
+the variance of the random walk is nine times larger than the variance of the white
 
-00:15:45.955 --> 00:15:48.755
-And afterwards, you can look if it really stayed flat.
+00:14:01.815 --> 00:14:03.635
+noise, so its slope is visible.
 
-00:15:49.300 --> 00:15:52.555
-Then you start the log, and you leave the room.
+00:14:04.395 --> 00:14:05.475
+That's twelve minutes.
 
-00:15:53.140 --> 00:15:57.740
-Three hours at one thousand per second, that's almost eleven million samples.
+00:14:06.175 --> 00:14:09.475
+If the curve is evaluated up to one tenth of the record,
 
-00:15:58.380 --> 00:16:02.340
-And when you come back, the first thing that you look at isn't the beautiful curve.
+00:14:09.755 --> 00:14:11.655
+the log needs at least two hours.
 
-00:16:02.820 --> 00:16:03.620
-It's the counter.
+00:14:12.353 --> 00:14:15.473
+After the log, the data are checked before the analysis.
 
-00:16:04.200 --> 00:16:05.460
-Were any samples lost?
+00:14:16.118 --> 00:14:17.878
+Count the missing sequence numbers.
 
-00:16:06.270 --> 00:16:07.410
-When, and how many?
+00:14:18.398 --> 00:14:21.238
+At most one sample in one thousand may be lost,
 
-00:16:08.642 --> 00:16:11.862
-A heavy place, no sun, no fan, no battery.
+00:14:21.238 --> 00:14:23.258
+and each gap is listed with its time.
 
-00:16:12.517 --> 00:16:13.937
-Fifteen minutes to warm up.
+00:14:23.908 --> 00:14:26.828
+An interpolation across a gap has to be documented.
 
-00:16:14.437 --> 00:16:15.497
-Write down the temperature.
+00:14:27.367 --> 00:14:30.047
+Qualification campaigns use the same elements.
 
-00:16:16.017 --> 00:16:18.897
-And check the counter before you calculate anything.
+00:14:30.847 --> 00:14:35.347
+A thermal chamber replaces the warm-up, and a seismic block the heavy table.
 
-00:16:20.955 --> 00:16:24.355
-The engineers who work with atomic clocks at NASA have used this method for
+00:14:36.027 --> 00:14:41.047
+The test report contains the same information, which is the setup, the environment,
 
-00:16:24.355 --> 00:16:25.015
-a long time.
+00:14:41.267 --> 00:14:45.187
+the configuration of the unit, and all deviations from the plan.
 
-00:16:25.645 --> 00:16:29.265
-One of them has written down how you can be fooled by it.
+00:14:46.283 --> 00:14:50.363
+The measurement needs a stable surface, a supply over U S B,
 
-00:16:29.890 --> 00:16:32.730
-And two of his warnings fit our gyro perfectly.
+00:14:50.883 --> 00:14:55.183
+fifteen minutes of warm-up, a temperature channel, and three hours of data.
 
-00:16:33.410 --> 00:16:34.350
-Here's the first one.
+00:14:55.903 --> 00:14:59.103
+The completeness of the data is checked before any computation.
 
-00:16:34.950 --> 00:16:37.470
-In your three hours, there's one single jump.
+00:15:01.167 --> 00:15:04.807
+The Allan deviation is a compact statistic, and it can mislead.
 
-00:16:37.985 --> 00:16:39.765
-Somebody has bumped into the table.
+00:15:05.437 --> 00:15:09.197
+A paper by Charles Greenhall from nineteen eighty seven lists several cases.
 
-00:16:40.405 --> 00:16:44.825
-Or some samples were lost, and you've added up the rest as if nothing had happened.
+00:15:09.717 --> 00:15:10.997
+Two of them are relevant here.
 
-00:16:45.535 --> 00:16:48.095
-One jump in millions of samples.
+00:15:11.767 --> 00:15:14.882
+The first one is a single spike in the angular rate.
 
-00:16:48.800 --> 00:16:51.700
-In the curve, this one jump doesn't look like a jump.
+00:15:15.367 --> 00:15:17.067
+It can come from a shock to the table,
 
-00:16:52.160 --> 00:16:55.580
-It makes a clean line with a slope of minus one half.
+00:15:17.487 --> 00:15:20.607
+or from lost samples that were integrated incorrectly.
 
-00:16:56.325 --> 00:16:57.925
-Exactly like noise.
+00:15:21.287 --> 00:15:22.867
+In the angle, it's a step.
 
-00:16:58.605 --> 00:17:02.025
-So you'd write down a wonderful number for the noise,
+00:15:23.567 --> 00:15:28.427
+In the Allan deviation, this one event produces a slope of minus one half,
 
-00:17:02.225 --> 00:17:05.225
-and it would be the number of one kick against the table.
+00:15:28.847 --> 00:15:30.227
+exactly like white noise.
 
-00:17:06.085 --> 00:17:07.865
-How do you protect yourself?
+00:15:30.980 --> 00:15:32.740
+A simulation shows the effect.
 
-00:17:10.943 --> 00:17:12.003
-You look at the data.
+00:15:33.400 --> 00:15:37.360
+It contains a quiet gyroscope with one large spike in three hours.
 
-00:17:12.723 --> 00:17:15.723
-Not at the curve, but at the plain line over the time.
+00:15:38.020 --> 00:15:41.880
+The curve is a straight line, and the fit gives a plausible value for N.
 
-00:17:16.593 --> 00:17:19.213
-Your eye finds such a jump in one second.
+00:15:42.600 --> 00:15:45.140
+This value describes the spike, and not the sensor.
 
-00:17:19.953 --> 00:17:23.153
-The engineer says it in his paper almost in the same way.
+00:15:45.800 --> 00:15:47.560
+This case can't be detected from the curve.
 
-00:17:23.938 --> 00:17:27.518
-Look at the raw data first, or you cannot trust the conclusion.
+00:15:48.255 --> 00:15:50.975
+The paper recommends to look at the raw data first,
 
-00:17:28.133 --> 00:17:31.433
-The second warning is about a slow and steady drift.
+00:15:51.135 --> 00:15:53.095
+and this is the correct order of work.
 
-00:17:31.873 --> 00:17:34.653
-For example, the room gets warmer all night long.
+00:15:53.770 --> 00:15:58.590
+In a plot of the rate over the whole record, a spike is visible immediately,
 
-00:17:35.373 --> 00:17:38.713
-Then the zero point moves in one direction, like on a rail.
+00:15:59.300 --> 00:16:00.980
+and so is a step or a gap.
 
-00:17:39.388 --> 00:17:45.468
-In the curve, that gives a line that goes up, but steeper, with a slope of plus one.
+00:16:01.533 --> 00:16:04.153
+The second case is a linear drift of the rate,
 
-00:17:46.135 --> 00:17:49.075
-So there are two reasons to go up on the right side.
+00:16:04.683 --> 00:16:07.643
+for example when the room gets warmer over the afternoon.
 
-00:17:49.500 --> 00:17:51.760
-Plus one half is a real random walk.
+00:16:08.223 --> 00:16:11.683
+It produces a slope of plus one at long cluster times.
 
-00:17:52.370 --> 00:17:56.050
-Plus one is a ramp, and very often, it's only your heating.
+00:16:12.228 --> 00:16:13.808
+It isn't a random process.
 
-00:17:56.605 --> 00:17:58.945
-If you mix them up, your K is much too large.
+00:16:14.593 --> 00:16:18.273
+A line with a slope of plus one half must therefore not be fitted there,
 
-00:17:59.653 --> 00:18:02.613
-And at the far left, there may be a surprise, too.
+00:16:18.713 --> 00:16:20.713
+because it would give a wrong value for K.
 
-00:18:03.323 --> 00:18:06.283
-The curve might not follow the line at very short times.
+00:16:21.467 --> 00:16:23.347
+There are two legitimate ways to handle it.
 
-00:18:06.943 --> 00:18:10.083
-Remember that you've told the sensor to smooth its signal.
+00:16:23.997 --> 00:16:27.077
+Either the measurement is repeated in a more stable environment,
 
-00:18:10.818 --> 00:18:15.078
-If you ask for the noise within a time that's shorter than this smoothing,
+00:16:27.517 --> 00:16:31.777
+or the trend is removed with the measured temperature, and this step is documented.
 
-00:18:15.378 --> 00:18:18.198
-you get an answer from the filter, and not from the gyro.
+00:16:32.432 --> 00:16:35.952
+Removing a trend without a physical reason isn't legitimate,
 
-00:18:19.051 --> 00:18:22.251
-So the curve is a witness, and a good one.
+00:16:36.492 --> 00:16:38.792
+because the random walk itself looks like a trend.
 
-00:18:22.971 --> 00:18:24.811
-But it only answers what you ask.
+00:16:39.505 --> 00:16:44.025
+A third effect appears at the opposite end, at very short cluster times.
 
-00:18:25.331 --> 00:18:30.011
-You still have to look at the raw data, at the temperature, and at the settings.
+00:16:44.655 --> 00:16:47.655
+There, the curve lies below the line of the white noise.
 
-00:18:32.030 --> 00:18:33.230
-One last thing.
+00:16:48.330 --> 00:16:52.590
+The reason is the low-pass filter on the chip, which was configured in the last lab.
 
-00:18:33.935 --> 00:18:35.835
-Look at the far right end of the curve.
+00:16:53.130 --> 00:16:56.630
+It smooths the signal, so consecutive samples aren't independent.
 
-00:18:36.470 --> 00:18:38.030
-It usually looks wild.
+00:16:57.167 --> 00:17:02.402
+The fit for N therefore starts clearly above the time constant of this filter.
 
-00:18:38.695 --> 00:18:41.295
-It goes up, and down, and up again.
+00:17:03.072 --> 00:17:06.032
+In the example, with a bandwidth of forty two hertz,
 
-00:18:41.920 --> 00:18:44.420
-What does your gyro want to tell you there?
+00:17:06.332 --> 00:17:09.912
+the curve follows the line from about one tenth of a second upwards.
 
-00:18:45.502 --> 00:18:46.402
-Mostly nothing.
+00:17:10.547 --> 00:17:12.967
+The report has to state this range for each line.
 
-00:18:47.162 --> 00:18:47.902
-Why is that so?
+00:17:14.097 --> 00:17:18.497
+A spike looks like white noise, a linear drift has a slope of plus one,
 
-00:18:48.752 --> 00:18:50.692
-Count how many windows you have there.
+00:17:19.017 --> 00:17:22.657
+and the filter on the chip bends the curve at short cluster times.
 
-00:18:53.933 --> 00:18:58.588
-In three hours, you have more than ten thousand windows of one second.
+00:17:23.262 --> 00:17:26.242
+The raw data and the temperature are therefore examined first.
 
-00:18:59.028 --> 00:19:01.988
-So the average over all the neighbours is very solid.
+00:17:28.267 --> 00:17:31.247
+The uncertainty of the curve depends on the cluster time.
 
-00:19:02.553 --> 00:19:05.933
-But how many windows of eighteen minutes do you have?
+00:17:31.707 --> 00:17:36.227
+At short cluster times, each point is an average over millions of differences.
 
-00:19:06.823 --> 00:19:07.143
-Ten.
+00:17:36.827 --> 00:17:42.067
+At long cluster times, only a few clusters remain, and the curve becomes unreliable.
 
-00:19:09.003 --> 00:19:11.423
-And from ten windows, you get nine differences.
+00:17:42.862 --> 00:17:47.382
+A simple estimate of the relative error depends only on the number n
 
-00:19:11.888 --> 00:19:14.608
-That's like judging a football team after nine matches.
+00:17:47.442 --> 00:17:48.902
+of independent clusters.
 
-00:19:15.267 --> 00:19:18.777
-There's a simple formula for the error bar, and it stands in the lab.
+00:17:49.647 --> 00:17:52.947
+It's one divided by the square root of two times n minus one.
 
-00:19:19.597 --> 00:19:22.797
-For ten windows, it gives you about twenty four percent.
+00:17:53.547 --> 00:17:57.567
+Greenhall calls it naive, and he warns against using it for fewer
 
-00:19:23.317 --> 00:19:25.177
-For three windows, fifty percent.
+00:17:57.527 --> 00:17:58.527
+than four clusters.
 
-00:19:25.817 --> 00:19:28.037
-And the author himself calls it naive.
+00:17:59.182 --> 00:18:03.042
+With ten clusters, the relative error is twenty four percent.
 
-00:19:28.717 --> 00:19:31.097
-Don't use it with fewer than four, he writes.
+00:18:03.502 --> 00:18:05.982
+With three clusters, it would be fifty percent.
 
-00:19:32.022 --> 00:19:34.182
-And even then, don't take it seriously.
+00:18:06.482 --> 00:18:10.022
+In the second case, the error bar itself has no meaning anymore.
 
-00:19:34.833 --> 00:19:37.598
-That's why the lab stops at one tenth of the file.
+00:18:10.907 --> 00:18:14.607
+A common limit for the evaluation is one tenth of the length of the record.
 
-00:19:38.023 --> 00:19:40.923
-With three hours, the longest window is eighteen minutes.
+00:18:15.147 --> 00:18:18.107
+The lab uses it, and the balloon payload as well.
 
-00:19:41.543 --> 00:19:44.463
-The astronomers with the balloon took the same limit.
+00:18:18.747 --> 00:18:21.727
+For a log of three hours, that's eighteen minutes.
 
-00:19:45.108 --> 00:19:47.568
-And it's the reason why you need such a long file.
+00:18:22.442 --> 00:18:24.982
+The curve may be computed beyond this limit,
 
-00:19:48.288 --> 00:19:49.368
-Not because of the noise.
+00:18:25.222 --> 00:18:27.482
+but no parameter should be derived from it.
 
-00:19:49.898 --> 00:19:51.438
-You'd see the noise after a minute.
+00:18:28.113 --> 00:18:30.153
+A simulation demonstrates the effect.
 
-00:19:51.913 --> 00:19:53.233
-You need it for the right side.
+00:18:30.773 --> 00:18:33.973
+We generated twelve records of three hours with identical parameters.
 
-00:19:53.853 --> 00:19:57.353
-And if the curve doesn't go up at all, even at eighteen minutes?
+00:18:34.658 --> 00:18:37.458
+Up to one minute, the curves are practically the same.
 
-00:19:58.373 --> 00:20:00.613
-Then you cannot measure K with this file.
+00:18:37.933 --> 00:18:41.473
+At eighteen minutes, they differ considerably, although it's always the
 
-00:20:01.048 --> 00:20:02.048
-And that's a result, too.
+00:18:41.453 --> 00:18:42.593
+same sensor model.
 
-00:20:02.643 --> 00:20:05.503
-You write down, it's smaller than this.
+00:18:43.353 --> 00:18:46.613
+A wave on the right side of a curve is therefore not a feature of the sensor.
 
-00:20:06.143 --> 00:20:09.283
-An honest limit is worth more than an invented number.
+00:18:47.333 --> 00:18:48.948
+This has a consequence for K.
 
-00:20:10.417 --> 00:20:12.992
-The right side stands on only a few windows.
+00:18:49.778 --> 00:18:54.238
+If the log doesn't show a clear slope of plus one half, then K can't be determined.
 
-00:20:13.677 --> 00:20:18.097
-So draw the error bars, stop at one tenth of the file,
+00:18:54.838 --> 00:18:56.818
+The correct statement is an upper bound.
 
-00:20:18.257 --> 00:20:20.417
-and if you cannot see the slope, say so.
+00:18:57.238 --> 00:19:01.498
+K is at most as large as a line through the last reliable point permits.
 
-00:20:22.653 --> 00:20:27.193
-A gyro that lies still has two errors, the dog and the walker.
+00:19:02.167 --> 00:19:06.917
+An upper bound is a useful result for the filter design, because it's conservative.
 
-00:20:27.898 --> 00:20:30.378
-You separate them with windows of different lengths.
+00:19:07.657 --> 00:19:10.677
+A number without a visible slope looks more precise,
 
-00:20:31.118 --> 00:20:33.838
-For each window, you ask how much two neighbours disagree.
+00:19:11.197 --> 00:19:13.057
+but it has no basis in the data.
 
-00:20:34.567 --> 00:20:35.467
-That gives you a valley.
+00:19:13.857 --> 00:19:17.517
+A review will ask for the range of the fit, and there would be no answer.
 
-00:20:36.092 --> 00:20:38.732
-On the left, the noise, going down.
+00:19:18.683 --> 00:19:21.253
+The uncertainty increases with the cluster time.
 
-00:20:39.322 --> 00:20:41.162
-On the right, the wandering, going up.
+00:19:21.808 --> 00:19:27.128
+The curve is evaluated up to one tenth of the record and drawn with error bars.
 
-00:20:41.732 --> 00:20:44.452
-And at the bottom, the best that averaging can do.
+00:19:27.788 --> 00:19:31.968
+If the slope of plus one half isn't visible, the result for K is an upper bound.
 
-00:20:45.200 --> 00:20:49.285
-Before you believe it, you test your function with an invented gyro.
+00:19:33.977 --> 00:19:37.237
+The Allan deviation compares the averages of consecutive clusters.
 
-00:20:49.905 --> 00:20:51.285
-You let the board warm up.
+00:19:37.927 --> 00:19:42.527
+It separates the white noise, the bias instability and the rate random walk
 
-00:20:51.905 --> 00:20:56.045
-You check the counter, and you look at the raw data with your own eyes.
+00:19:42.507 --> 00:19:43.287
+by their slopes.
 
-00:20:56.760 --> 00:20:59.240
-And you don't trust the last few points too much.
+00:19:43.967 --> 00:19:48.882
+The parameters N, B and K come from lines with a prescribed slope and from
 
-00:21:00.185 --> 00:21:01.145
-Now it's your turn.
+00:19:48.882 --> 00:19:49.782
+a flat minimum.
 
-00:21:01.925 --> 00:21:03.805
-Write the function, and test it.
+00:19:50.302 --> 00:19:53.242
+They're valid only together with the range of the fit,
 
-00:21:04.315 --> 00:21:05.815
-Then find a quiet night.
+00:19:53.522 --> 00:19:55.842
+the temperature record and the error bars.
 
-00:21:06.295 --> 00:21:10.415
-The work itself takes you five to eight hours, and for a large part of that,
+00:19:56.500 --> 00:19:59.020
+The order of work is part of the method.
 
-00:21:10.635 --> 00:21:12.355
-the board works, and you don't.
+00:19:59.420 --> 00:20:03.960
+The validated software comes first, then the planned measurement,
 
-00:21:13.150 --> 00:21:15.665
-In the next video, you become a forger.
+00:20:04.240 --> 00:20:07.920
+then the check of the raw data, and only then the curve.
 
-00:21:16.285 --> 00:21:19.745
-You'll take your three numbers, and build an artificial gyro from them.
+00:20:08.617 --> 00:20:13.172
+The work for Module four takes five to eight hours, and during most of this time,
 
-00:21:20.180 --> 00:21:23.900
-And if you've done it well, nobody will be able to tell it from the real one.
+00:20:13.412 --> 00:20:15.532
+the board records without supervision.
 
-00:21:24.565 --> 00:21:25.065
-See you there.
+00:20:16.152 --> 00:20:20.652
+Start with the synthetic tests, because the first long log should meet a function
+
+00:20:20.632 --> 00:20:21.772
+that already works.
+
+00:20:22.650 --> 00:20:27.645
+The next video turns these parameters into a simulation model of your gyroscope.
+
+00:20:28.230 --> 00:20:32.290
+It covers the discretisation of the noise, the comparison of the model with the
+
+00:20:32.270 --> 00:20:34.710
+measurement, and the interface to the Kalman filter.

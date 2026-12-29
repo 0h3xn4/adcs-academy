@@ -1,1024 +1,991 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:01.320
-Imagine a forger.
+00:00:00.000 --> 00:00:04.840
+This video derives a simulation model of a gyroscope from its Allan deviation,
 
-00:00:01.950 --> 00:00:05.770
-This person wants to paint a picture that looks like an old master.
+00:00:05.160 --> 00:00:09.440
+and it verifies that the model reproduces the statistics of the real sensor.
 
-00:00:06.470 --> 00:00:10.030
-Copying one picture, line by line, isn't the hard part.
+00:00:10.130 --> 00:00:12.570
+It's the subject of the lab in Module five,
 
-00:00:10.730 --> 00:00:11.830
-A machine can do that.
+00:00:12.750 --> 00:00:15.390
+and it uses the static record of the previous lab.
 
-00:00:12.325 --> 00:00:16.505
-The hard part is to paint a new picture, one that never existed,
+00:00:15.933 --> 00:00:17.768
+The model has two users.
 
-00:00:16.465 --> 00:00:18.365
-and that every expert believes.
+00:00:18.383 --> 00:00:23.603
+The first one is the simulation, in which the filter and the controller are tested.
 
-00:00:19.183 --> 00:00:21.478
-What does the forger have to know for that?
+00:00:24.188 --> 00:00:26.708
+The second one is the Kalman filter itself.
 
-00:00:24.698 --> 00:00:25.478
-Not the picture.
+00:00:27.338 --> 00:00:30.958
+It contains the same noise parameters in its process noise matrix,
 
-00:00:26.223 --> 00:00:26.903
-The painter.
+00:00:30.878 --> 00:00:35.218
+so a wrong parameter leads to a wrong statement about the accuracy.
 
-00:00:27.473 --> 00:00:28.693
-How thick is the brush?
+00:00:35.877 --> 00:00:40.277
+We assume that you know the three slopes of the Allan deviation from the previous
 
-00:00:29.548 --> 00:00:30.968
-How fast is the hand?
+00:00:40.257 --> 00:00:43.377
+video, and the state equation of a Kalman filter.
 
-00:00:31.738 --> 00:00:34.618
-Which mistakes does the master make again and again?
+00:00:44.012 --> 00:00:48.412
+The lab is an analysis at the computer, and it needs no new hardware.
 
-00:00:35.408 --> 00:00:39.008
-If you know that, you can paint as many new pictures as you like.
+00:00:49.117 --> 00:00:51.257
+The curves in this video are simulated.
 
-00:00:39.633 --> 00:00:43.478
-Today, you're the forger, and your old master is a gyro.
+00:00:51.817 --> 00:00:56.357
+The derivation of the discrete noise isn't shown, because it's part of your report.
 
-00:00:44.263 --> 00:00:46.043
-This is the third drone lab.
+00:00:56.933 --> 00:00:59.133
+The video has seven sections.
 
-00:00:46.673 --> 00:00:48.673
-It belongs to Module five.
+00:00:59.758 --> 00:01:05.118
+They cover the purpose of the model, its structure, the discretisation of the noise,
 
-00:00:49.268 --> 00:00:52.108
-You'll build an artificial gyro on your computer,
+00:01:05.518 --> 00:01:10.218
+the Monte Carlo comparison with the measurement, the interpretation of deviations,
 
-00:00:52.548 --> 00:00:55.368
-and it should make the same kind of errors as the real one.
+00:01:10.538 --> 00:01:14.038
+the limits of validity, and the transfer to the Kalman filter.
 
-00:00:56.053 --> 00:00:57.753
-Not the same errors.
+00:01:16.170 --> 00:01:20.850
+After this video, you can state the equations of a gyroscope model and the meaning
 
-00:00:58.423 --> 00:00:59.403
-The same kind.
+00:01:20.790 --> 00:01:25.190
+of each term, plan a Monte Carlo comparison that is statistically sound,
 
-00:01:01.400 --> 00:01:04.040
-You don't need any new hardware for this lab.
+00:01:25.750 --> 00:01:29.990
+assign a deviation to a cause, and list the quantities that the filter needs,
 
-00:01:04.575 --> 00:01:07.215
-You have the long, quiet file from the last one,
+00:01:30.490 --> 00:01:32.050
+together with their verification.
 
-00:01:07.495 --> 00:01:09.175
-and the function that makes the valley.
+00:01:34.193 --> 00:01:38.013
+A static record of three hours could be used directly in the simulation.
 
-00:01:09.705 --> 00:01:12.505
-So this time, you work only at the computer.
+00:01:38.688 --> 00:01:41.908
+However, one record is one realisation of a random process.
 
-00:01:13.185 --> 00:01:15.125
-The drone may sleep in its box.
+00:01:42.568 --> 00:01:45.828
+If the filter is tested one hundred times with the same record,
 
-00:01:15.854 --> 00:01:17.074
-And what's it good for?
+00:01:46.228 --> 00:01:47.868
+it's tested against one case.
 
-00:01:18.139 --> 00:01:21.019
-In the next lab, your filter comes onto the drone.
+00:01:48.528 --> 00:01:53.348
+The result has no statistical significance, and a tuning on this record adapts the
 
-00:01:21.659 --> 00:01:24.739
-The filter carries a small picture of the gyro inside it.
+00:01:53.348 --> 00:01:55.148
+filter to its particular noise.
 
-00:01:25.309 --> 00:01:28.429
-If this picture is wrong, the filter is wrong, and it won't tell you.
+00:01:55.900 --> 00:02:01.040
+A model generates any number of independent realisations with the same statistics.
 
-00:01:29.009 --> 00:01:31.489
-So we test the picture before we hang it on the wall.
+00:02:01.630 --> 00:02:03.850
+That's the basis for a Monte Carlo analysis.
 
-00:01:33.483 --> 00:01:36.458
-By the end, you'll know the few bricks that make a gyro model.
+00:02:04.545 --> 00:02:08.285
+The parameters can also be varied, for example with twice the noise,
 
-00:01:37.058 --> 00:01:41.278
-You'll know how to check a model against real data, in a way that's fair.
+00:02:08.405 --> 00:02:10.445
+to determine the margin of the design.
 
-00:01:41.928 --> 00:01:44.288
-You'll know what it means when the check fails.
+00:02:11.045 --> 00:02:13.085
+The real sensor doesn't offer this.
 
-00:01:44.978 --> 00:01:48.218
-And you'll know what your filter takes from all of this.
+00:02:13.733 --> 00:02:15.938
+The second reason is more fundamental.
 
-00:01:50.256 --> 00:01:51.736
-Let's begin with an objection.
+00:02:16.518 --> 00:02:21.198
+The covariance matrix of a Kalman filter is propagated with the assumed noise,
 
-00:01:52.181 --> 00:01:54.661
-We have three hours of real data.
+00:02:21.498 --> 00:02:22.838
+and not with the measured one.
 
-00:01:55.176 --> 00:01:56.756
-Why don't we just use them?
+00:02:23.498 --> 00:02:26.998
+The filter computes how accurate it is, based on the model.
 
-00:01:57.621 --> 00:01:59.361
-Why do we need a model at all?
+00:02:27.548 --> 00:02:31.248
+If the model is wrong, the reported accuracy is wrong as well.
 
-00:02:02.433 --> 00:02:04.433
-Because the file is only one afternoon.
+00:02:31.838 --> 00:02:35.998
+If the assumed process noise is too small, the filter becomes overconfident.
 
-00:02:04.928 --> 00:02:07.028
-If you test your filter with it a hundred times,
+00:02:36.598 --> 00:02:40.338
+It trusts its prediction too much and ignores valid measurements.
 
-00:02:07.368 --> 00:02:09.908
-you test it a hundred times against the same afternoon.
+00:02:40.988 --> 00:02:43.868
+If it's too large, the filter is pessimistic,
 
-00:02:10.408 --> 00:02:13.488
-The filter may be good on this one, and bad on the next one.
+00:02:44.028 --> 00:02:46.928
+and it passes the measurement noise into the estimate.
 
-00:02:14.248 --> 00:02:16.228
-You remember the weather from Module five.
+00:02:47.438 --> 00:02:50.718
+In both cases, the output looks smooth and plausible.
 
-00:02:16.633 --> 00:02:19.313
-One day tells you nothing about a forecast.
+00:02:51.487 --> 00:02:54.687
+The effect can be computed for a filter with one axis.
 
-00:02:19.948 --> 00:02:22.928
-With a model, you can have a thousand afternoons.
+00:02:55.307 --> 00:02:58.047
+The example uses the noise of our gyroscope,
 
-00:02:23.643 --> 00:02:26.543
-Each one is different, and each one could have happened.
+00:02:58.427 --> 00:03:02.707
+and an angle measurement in every second, with a noise of ten millidegrees.
 
-00:02:27.243 --> 00:02:30.723
-And you can do things that you cannot do with the real gyro.
+00:03:03.392 --> 00:03:08.052
+With correct parameters, the standard deviation of the angle is five millidegrees,
 
-00:02:31.448 --> 00:02:35.108
-You can make it twice as bad, and see what your filter does then.
+00:03:08.412 --> 00:03:10.472
+and the filter reports the same value.
 
-00:02:35.773 --> 00:02:39.493
-And there's a second reason, and it's the more important one.
+00:03:11.143 --> 00:03:16.103
+If N is ten times too small, the filter reports half of this value,
 
-00:02:40.308 --> 00:02:43.068
-A Kalman filter doesn't want a file.
+00:03:16.773 --> 00:03:19.353
+and the actual error is fifty percent larger.
 
-00:02:43.648 --> 00:02:49.448
-It wants to know, how strong is the noise, and how fast does the zero point wander.
+00:03:20.073 --> 00:03:24.073
+The filter is then three times worse than its own statement.
 
-00:02:50.108 --> 00:02:52.328
-It wants two numbers for each axis.
+00:03:24.853 --> 00:03:30.813
+If K is ten times too small, the bias error is seven times larger than reported.
 
-00:02:52.993 --> 00:02:56.593
-A model is just these numbers, and a rule for how to use them.
+00:03:31.753 --> 00:03:34.573
+No measured signal shows this difference directly.
 
-00:02:57.293 --> 00:02:59.233
-What happens if the numbers are wrong?
+00:03:35.650 --> 00:03:39.765
+The model describes the statistics of the sensor, and not one record.
 
-00:03:00.013 --> 00:03:03.013
-You know both cases from the lecture on honest filters.
+00:03:40.395 --> 00:03:43.035
+The simulation uses it for independent test cases,
 
-00:03:03.498 --> 00:03:06.558
-If you tell the filter that the gyro is better than it is,
+00:03:43.475 --> 00:03:46.635
+and the filter uses the same parameters for its covariance.
 
-00:03:06.978 --> 00:03:08.598
-it gets too sure of itself.
+00:03:48.800 --> 00:03:51.440
+The standard model has two equations per axis.
 
-00:03:09.088 --> 00:03:12.608
-If you tell it that the gyro is worse, it gets too scared.
+00:03:52.020 --> 00:03:54.040
+The first one is the output equation.
 
-00:03:13.098 --> 00:03:15.418
-And the filter cannot notice it on its own.
+00:03:54.760 --> 00:03:58.660
+The measured rate is the true rate, plus the bias, plus white noise.
 
-00:03:16.696 --> 00:03:18.216
-A file is one afternoon.
+00:03:59.180 --> 00:04:02.340
+In the static record, the true rate is practically zero,
 
-00:03:18.961 --> 00:03:21.521
-A model is the character behind it.
+00:04:02.760 --> 00:04:04.780
+so only the two error terms remain.
 
-00:03:22.051 --> 00:03:25.091
-The filter needs the character, and not the afternoon.
+00:04:05.367 --> 00:04:07.217
+The white noise has no memory.
 
-00:03:27.120 --> 00:03:30.440
-So how do you build a gyro out of nothing?
+00:04:07.902 --> 00:04:13.422
+Its value at one instant contains no information about any other instant.
 
-00:03:31.360 --> 00:03:32.540
-You take very few bricks.
+00:04:13.962 --> 00:04:17.322
+Its strength is described by a spectral density,
 
-00:03:33.420 --> 00:03:35.180
-The art isn't to use many of them.
+00:04:17.842 --> 00:04:23.682
+and the square root of this density is N, the angle random walk of the last video.
 
-00:03:35.820 --> 00:03:38.360
-The art is to stop at the right moment.
+00:04:24.400 --> 00:04:26.780
+The second equation describes the bias.
 
-00:03:38.967 --> 00:03:40.677
-The first line of the model is easy.
+00:04:27.340 --> 00:04:31.640
+Its time derivative is also white noise, with the density K squared.
 
-00:03:41.237 --> 00:03:45.777
-What the gyro says is the truth, plus the zero point error, plus some noise.
+00:04:32.200 --> 00:04:35.680
+The bias is therefore an integrated white noise, a random walk.
 
-00:03:46.277 --> 00:03:48.737
-The drone lies still, so the truth is zero.
+00:04:36.240 --> 00:04:40.340
+It has no preferred value, and its variance increases without limit.
 
-00:03:49.517 --> 00:03:52.197
-What's left are the two errors, added together.
+00:04:40.958 --> 00:04:43.218
+The effect of K is shown with numbers.
 
-00:03:52.834 --> 00:03:54.419
-The first brick is the noise.
+00:04:43.773 --> 00:04:48.993
+In our simulated example, K is two times ten to the minus five degrees per second,
 
-00:03:55.039 --> 00:03:56.979
-For each sample, you throw dice.
+00:04:49.273 --> 00:04:50.473
+per square root second.
 
-00:03:57.559 --> 00:04:01.819
-The result has nothing to do with the one before, and nothing with the one after.
+00:04:50.913 --> 00:04:56.183
+After one hour, the standard deviation of the bias change is sixty times larger,
 
-00:04:02.419 --> 00:04:07.679
-How strong the dice are, that's your number N, from the left side of the valley.
+00:04:56.563 --> 00:04:58.883
+so it's about one millidegree per second.
 
-00:04:08.359 --> 00:04:10.439
-The second brick is the zero point.
+00:04:59.358 --> 00:05:03.978
+If this bias isn't tracked, it alone turns the attitude by four degrees in
 
-00:04:10.939 --> 00:04:13.379
-It also uses dice, but in another way.
+00:05:03.898 --> 00:05:04.618
+the next hour.
 
-00:04:14.089 --> 00:04:16.609
-Here, you don't forget the last value.
+00:05:05.272 --> 00:05:09.792
+The bias instability, which is the third parameter of the Allan deviation,
 
-00:04:17.399 --> 00:04:20.039
-You take it, and you add a tiny random step.
+00:05:09.872 --> 00:05:11.812
+doesn't appear in these two equations.
 
-00:04:20.679 --> 00:04:22.139
-And then another one.
+00:05:12.312 --> 00:05:15.372
+With N and K only, the curve has a narrow minimum.
 
-00:04:22.759 --> 00:04:24.559
-So the value goes for a walk.
+00:05:15.872 --> 00:05:18.132
+If the measured curve has a wide flat region,
 
-00:04:25.079 --> 00:04:29.479
-How large the steps are, that's your number K, from the right side.
+00:05:18.352 --> 00:05:20.452
+the model underestimates the errors there.
 
-00:04:30.250 --> 00:04:31.735
-Two bricks, two numbers.
+00:05:21.032 --> 00:05:24.092
+For this case, the lab offers an optional third term.
 
-00:04:32.275 --> 00:04:34.695
-But last time, we read three numbers from the valley.
+00:05:24.733 --> 00:05:28.288
+The two parameters also fix the position of the minimum,
 
-00:04:35.170 --> 00:04:37.190
-What about B, the flat bottom?
+00:05:28.768 --> 00:05:33.248
+which is the square root of three, multiplied by N, and divided by K.
 
-00:04:40.267 --> 00:04:42.562
-That's where it gets interesting.
+00:05:33.998 --> 00:05:36.358
+This gives a first check of the fit.
 
-00:04:43.117 --> 00:04:46.857
-Two bricks alone make a valley with a rather narrow bottom.
+00:05:37.023 --> 00:05:41.803
+If the computed position and the minimum of the measured curve differ clearly,
 
-00:04:47.387 --> 00:04:49.807
-The line comes down, and it goes up again.
+00:05:41.723 --> 00:05:46.483
+either a parameter is wrong, or a third process is present.
 
-00:04:50.417 --> 00:04:54.297
-If your real valley has a long, flat floor, then something is missing.
+00:05:47.100 --> 00:05:50.640
+The exact process behind a flat region is flicker noise.
 
-00:04:54.892 --> 00:04:56.812
-For that, there's a third brick.
+00:05:51.250 --> 00:05:54.510
+It has no exact state equation of finite order.
 
-00:04:57.412 --> 00:04:58.932
-The lab calls it optional.
+00:05:55.110 --> 00:05:58.670
+The usual approximation is a first order Gauss Markov process.
 
-00:04:59.600 --> 00:05:02.310
-It's the random walk again, but with a rubber band.
+00:05:59.150 --> 00:06:04.170
+It's a random walk with a restoring term, so its variance remains finite.
 
-00:05:02.890 --> 00:05:05.710
-The value takes its random steps, and at the same time,
+00:06:04.685 --> 00:06:07.505
+It has a correlation time and a driving noise.
 
-00:05:05.990 --> 00:05:07.890
-something pulls it gently back to zero.
+00:06:08.233 --> 00:06:13.213
+A published example is an industrial inertial unit, the A D I S one six
 
-00:05:08.510 --> 00:05:10.490
-It wanders, but it never goes far.
+00:06:13.233 --> 00:06:14.333
+four six five.
 
-00:05:11.410 --> 00:05:13.290
-You know this brick from Module five.
+00:06:15.013 --> 00:06:19.873
+For two axes of its gyroscope, the authors read a bias instability of three degrees
 
-00:05:14.030 --> 00:05:15.790
-It's called the Gauss Markov process.
+00:06:19.853 --> 00:06:24.293
+per hour, and they chose a correlation time of one hundred and six seconds.
 
-00:05:16.650 --> 00:05:18.185
-Then why not take ten bricks?
+00:06:24.993 --> 00:06:29.653
+They also point out that this choice is uncertain, and that it needs tuning.
 
-00:05:19.005 --> 00:05:22.445
-With enough of them, you could follow every little bump in the curve.
+00:06:30.233 --> 00:06:34.613
+The model isn't extended until it follows every detail of the measured curve,
 
-00:05:25.572 --> 00:05:27.792
-You could, and it would be a mistake.
+00:06:35.153 --> 00:06:37.353
+because a part of the detail is random.
 
-00:05:28.512 --> 00:05:30.552
-Many of these bumps are only chance.
+00:06:37.913 --> 00:06:41.213
+It belongs to this record, and it won't appear in the next one.
 
-00:05:31.077 --> 00:05:32.797
-They belong to this one afternoon.
+00:06:41.883 --> 00:06:46.043
+Every additional term adds parameters that have to be identified,
 
-00:05:33.397 --> 00:05:36.517
-With ten bricks, you'd copy the picture, and not the painter.
+00:06:46.443 --> 00:06:49.743
+and every state in the filter costs computing time.
 
-00:05:37.077 --> 00:05:40.497
-And each brick has its own numbers, that somebody has to measure,
+00:06:50.368 --> 00:06:53.968
+The right choice is the smallest model that explains the data
 
-00:05:41.037 --> 00:05:42.097
-and that can be wrong.
+00:06:54.148 --> 00:06:56.048
+within their confidence interval.
 
-00:05:43.257 --> 00:05:47.717
-Noise without memory, and a zero point that goes for a walk.
+00:06:57.227 --> 00:07:00.627
+White noise and a bias random walk are the standard model.
 
-00:05:48.342 --> 00:05:53.442
-If the valley has a long flat floor, add a third brick, a walk on a rubber band.
+00:07:01.412 --> 00:07:06.232
+A Gauss Markov process is added if the measured curve has a wide flat region.
 
-00:05:54.002 --> 00:05:54.842
-And then stop.
+00:07:06.792 --> 00:07:09.892
+The complexity is limited by what the data can support.
 
-00:05:56.878 --> 00:06:00.938
-Now you sit in front of your computer, and you want to throw the first dice.
+00:07:11.967 --> 00:07:14.162
+The two equations are continuous in time,
 
-00:06:01.703 --> 00:06:04.363
-And here comes the place where most forgers get caught.
+00:07:14.502 --> 00:07:16.662
+and the simulation works with discrete steps.
 
-00:06:05.073 --> 00:06:07.493
-Your number N belongs to the gyro.
+00:07:17.287 --> 00:07:20.347
+For the deterministic part, this is a routine task.
 
-00:06:08.293 --> 00:06:09.733
-It doesn't belong to your program.
+00:07:20.937 --> 00:07:24.077
+For the noise, it's the most frequent source of errors in this lab.
 
-00:06:10.298 --> 00:06:13.478
-But your program makes a certain number of samples per second.
+00:07:24.667 --> 00:07:27.167
+The parameters N and K are densities.
 
-00:06:14.133 --> 00:06:16.613
-Maybe one thousand, maybe one hundred.
+00:07:27.862 --> 00:07:32.252
+They're properties of the sensor, and they don't depend on your program.
 
-00:06:17.278 --> 00:06:18.858
-So how strong is one single throw?
+00:07:32.912 --> 00:07:37.192
+A random number generator requires a standard deviation per sample,
 
-00:06:19.723 --> 00:06:23.863
-Suppose that you use the same strength in both cases.
+00:07:37.612 --> 00:07:40.352
+and this quantity does depend on the step size.
 
-00:06:24.523 --> 00:06:29.903
-The same dice, once a thousand times per second, and once a hundred times.
+00:07:41.033 --> 00:07:45.833
+Consider the same standard deviation at one thousand hertz and at one hundred hertz.
 
-00:06:30.483 --> 00:06:31.663
-Is that the same gyro?
+00:07:46.503 --> 00:07:52.063
+In one second, the first simulation averages one thousand independent samples,
 
-00:06:34.945 --> 00:06:36.325
-No, and you can see why.
+00:07:52.063 --> 00:07:54.123
+and the second one only one hundred.
 
-00:06:36.925 --> 00:06:40.305
-In one second, the fast one gives you a thousand throws,
+00:07:54.688 --> 00:07:58.388
+The average over one second is noisier in the second case,
 
-00:06:40.765 --> 00:06:42.525
-and the slow one only a hundred.
+00:07:58.928 --> 00:08:00.348
+by the square root of ten.
 
-00:06:43.030 --> 00:06:47.810
-If you average over a second, a thousand throws cancel much better than a hundred.
+00:08:00.998 --> 00:08:06.398
+That's a factor of three point two in N, although no parameter was changed.
 
-00:06:48.280 --> 00:06:49.820
-So the slow one looks worse.
+00:08:06.933 --> 00:08:11.428
+The standard deviation of a sample therefore has to be scaled with the step size,
 
-00:06:50.505 --> 00:06:53.525
-In our test, by a factor of three point two.
+00:08:11.868 --> 00:08:14.048
+so that the density remains constant.
 
-00:06:54.272 --> 00:06:55.932
-The gyro hasn't changed.
+00:08:14.553 --> 00:08:17.653
+The increments of the bias need a scaling as well,
 
-00:06:56.372 --> 00:06:58.032
-You've only asked it less often.
+00:08:17.853 --> 00:08:19.873
+and it goes in the opposite direction.
 
-00:06:58.592 --> 00:07:02.532
-So a good forger changes the strength of the dice when the rate changes.
+00:08:20.418 --> 00:08:23.198
+Both rules are given in the text of the lab.
 
-00:07:03.062 --> 00:07:06.482
-And for the steps of the zero point, there's a rule as well.
+00:08:23.820 --> 00:08:27.040
+How they follow from the continuous model is a question in the review,
 
-00:07:07.062 --> 00:07:08.662
-But it goes the other way round.
+00:08:27.440 --> 00:08:29.020
+so the derivation stays with you.
 
-00:07:09.233 --> 00:07:11.973
-Which one gets larger, and which one gets smaller?
+00:08:29.780 --> 00:08:33.300
+Section four point seven of Markley and Crassidis is the reference.
 
-00:07:12.818 --> 00:07:14.898
-Both rules are in the text of the lab,
+00:08:34.095 --> 00:08:35.575
+A useful check is the limit.
 
-00:07:15.158 --> 00:07:18.238
-and you've met the reason in the lecture about discretization.
+00:08:36.085 --> 00:08:39.745
+The derivation has to state what happens to each quantity if the
 
-00:07:18.918 --> 00:07:20.058
-Don't just copy them.
+00:08:39.685 --> 00:08:41.285
+step size approaches zero.
 
-00:07:20.578 --> 00:07:24.358
-Take a sheet of paper, and explain to yourself why they have to be like that.
+00:08:41.967 --> 00:08:43.382
+The units support this check.
 
-00:07:25.038 --> 00:07:27.758
-The picture with the bucket in the rain, in Module six,
+00:08:43.987 --> 00:08:48.487
+In SI units, N has the unit radians per square root second,
 
-00:07:28.058 --> 00:07:30.038
-will come back to exactly this point.
+00:08:48.847 --> 00:08:52.167
+and K has radians per second to the power of three halves.
 
-00:07:30.677 --> 00:07:32.597
-And then the units, once again.
+00:08:52.902 --> 00:08:55.902
+If you multiply by the correct power of the step size,
 
-00:07:33.047 --> 00:07:35.467
-Your numbers have a square root of seconds in them,
+00:08:56.382 --> 00:08:58.782
+the result is a rate in radians per second.
 
-00:07:35.667 --> 00:07:38.407
-and the simulation wants plain radians per second.
+00:08:59.362 --> 00:09:01.782
+Every other combination fails this test.
 
-00:07:38.847 --> 00:07:40.427
-The lab says it very clearly.
+00:09:02.333 --> 00:09:04.353
+The magnitudes provide a second check.
 
-00:07:40.972 --> 00:07:43.772
-Most of the mistakes in this lab are mistakes with units.
+00:09:04.923 --> 00:09:10.023
+The datasheet value of our gyroscope is four point nine times ten to the minus five
 
-00:07:44.232 --> 00:07:45.592
-Degrees and radians.
+00:09:09.983 --> 00:09:11.683
+radians per square root second.
 
-00:07:46.122 --> 00:07:47.322
-Hours and seconds.
+00:09:12.368 --> 00:09:16.788
+A value that is about sixty times larger indicates that the conversion from degrees
 
-00:07:47.997 --> 00:07:49.957
-And the root of an hour.
+00:09:16.728 --> 00:09:17.908
+to radians is missing.
 
-00:07:50.667 --> 00:07:52.642
-Here's a quick test for that.
+00:09:18.533 --> 00:09:21.633
+The third check compares the simulation with a closed form solution.
 
-00:07:53.242 --> 00:07:55.922
-Simulate one minute, only with the first brick.
+00:09:22.248 --> 00:09:25.928
+Simulate only the white noise, and integrate it for one minute.
 
-00:07:56.622 --> 00:07:59.962
-Add up the angle, and do it a few hundred times.
+00:09:26.593 --> 00:09:29.973
+Over many runs, the standard deviation of the angle must be N,
 
-00:08:00.657 --> 00:08:05.317
-With the number from our datasheet, the angles should be spread by about zero point
+00:09:30.233 --> 00:09:32.513
+multiplied by the square root of sixty seconds.
 
-00:08:05.357 --> 00:08:06.557
-zero two degrees.
+00:09:33.093 --> 00:09:36.733
+With the datasheet value, that's zero point zero two degrees.
 
-00:08:07.257 --> 00:08:11.757
-If you get one degree, or almost nothing at all, you've lost a unit somewhere.
+00:09:37.817 --> 00:09:40.377
+N and K are independent of the step size,
 
-00:08:12.917 --> 00:08:15.972
-The numbers N and K belong to the gyro.
+00:09:40.817 --> 00:09:43.197
+but the standard deviation per sample isn't.
 
-00:08:16.622 --> 00:08:21.442
-The strength of each throw depends on them, and also on your time step.
+00:09:43.892 --> 00:09:47.672
+The implementation is verified with the units, with the magnitudes,
 
-00:08:22.002 --> 00:08:25.702
-If you change the rate and nothing else, you've built another gyro.
+00:09:47.992 --> 00:09:50.752
+and with the integrated angle after a fixed time.
 
-00:08:27.700 --> 00:08:28.955
-The dice are ready.
+00:09:52.800 --> 00:09:55.780
+The model now generates a record of three hours.
 
-00:08:29.455 --> 00:08:32.695
-You make one artificial file, three hours long.
+00:09:56.490 --> 00:09:59.430
+Its Allan deviation is drawn over the measured one.
 
-00:08:33.395 --> 00:08:37.395
-You calculate its valley, and you put it on top of the real one.
+00:10:00.315 --> 00:10:02.195
+On the left side, the curves agree.
 
-00:08:38.025 --> 00:08:38.725
-They don't match.
+00:10:03.035 --> 00:10:06.515
+On the right side, they differ by a factor of two point five.
 
-00:08:39.295 --> 00:08:42.795
-The left side is fine, but on the right, there's a clear gap.
+00:10:07.182 --> 00:10:09.622
+This comparison can't show whether the model is wrong.
 
-00:08:43.570 --> 00:08:45.210
-Is your model bad?
+00:10:10.302 --> 00:10:13.842
+At long cluster times, only a few independent clusters exist,
 
-00:08:48.281 --> 00:08:49.761
-You cannot know that yet.
+00:10:14.082 --> 00:10:16.922
+so each curve has a large random error there.
 
-00:08:50.361 --> 00:08:53.181
-Remember the right side, with only a few windows.
+00:10:17.662 --> 00:10:20.962
+The comparison is made between one realisation and another one.
 
-00:08:54.136 --> 00:08:55.776
-There, the curve is wild.
+00:10:21.547 --> 00:10:24.227
+Even two records of the same real sensor would differ.
 
-00:08:56.476 --> 00:09:01.256
-If you measured the real gyro again tomorrow, you'd get a different right side, too.
+00:10:24.940 --> 00:10:28.840
+For this reason, the lab requires twenty independent realisations
 
-00:09:02.176 --> 00:09:04.836
-So you're comparing one throw of the dice with another one.
+00:10:28.800 --> 00:10:30.260
+with identical parameters.
 
-00:09:05.481 --> 00:09:08.421
-So the lab asks you to do it twenty times.
+00:10:30.920 --> 00:10:34.940
+Each one has the same length and the same sampling rate as the measurement.
 
-00:09:09.056 --> 00:09:14.256
-Twenty artificial files, with the same numbers, but each time with new dice.
+00:10:35.480 --> 00:10:37.500
+The result is a set of twenty curves,
 
-00:09:14.856 --> 00:09:16.096
-Each one gives a valley.
+00:10:37.840 --> 00:10:40.280
+and its spread shows the statistical uncertainty.
 
-00:09:16.636 --> 00:09:18.816
-And now you have a bundle of twenty curves.
+00:10:40.938 --> 00:10:46.078
+In our simulation, the values at one second range from two point seven seven to two
 
-00:09:19.356 --> 00:09:21.556
-On the left, they lie on top of each other.
+00:10:46.078 --> 00:10:48.338
+point eight four millidegrees per second.
 
-00:09:22.081 --> 00:09:24.541
-On the right, they spread out like a broom.
+00:10:48.933 --> 00:10:51.093
+That's a spread below three percent.
 
-00:09:25.166 --> 00:09:28.586
-In our example, look at the noise side, at one second.
+00:10:51.673 --> 00:10:55.733
+At eighteen minutes, the largest value is more than twice the smallest.
 
-00:09:29.266 --> 00:09:34.686
-All twenty curves lie between zero point zero zero two seven seven and zero point
+00:10:56.633 --> 00:10:59.053
+The parameters are the same in all runs.
 
-00:09:34.666 --> 00:09:36.286
-zero zero two eight four.
+00:10:59.733 --> 00:11:02.448
+From these curves, an envelope is computed.
 
-00:09:36.926 --> 00:09:39.066
-They differ by less than three percent.
+00:11:02.988 --> 00:11:07.728
+For each cluster time, it's the range between the fifth and the ninety fifth
 
-00:09:39.541 --> 00:09:44.041
-At eighteen minutes, the highest one is more than twice as high as the lowest one.
+00:11:07.728 --> 00:11:11.128
+percentile, and the measured curve is drawn over it.
 
-00:09:44.521 --> 00:09:46.821
-It's the same gyro, with the same numbers.
+00:11:11.628 --> 00:11:13.748
+The question then becomes precise.
 
-00:09:47.466 --> 00:09:49.621
-From this bundle, you make a band.
+00:11:14.333 --> 00:11:18.553
+It's whether the measured curve is compatible with a realisation of this model.
 
-00:09:50.131 --> 00:09:53.511
-At each window length, you leave out the most extreme values,
+00:11:19.238 --> 00:11:20.938
+The number of twenty can be justified.
 
-00:09:53.751 --> 00:09:55.631
-and you keep the middle ninety percent.
+00:11:21.353 --> 00:11:26.073
+For independent values, the probability that a new value lies between the smallest
 
-00:09:56.241 --> 00:09:58.921
-Then you draw the real curve on top of it.
+00:11:26.053 --> 00:11:30.713
+and the largest of twenty is nineteen divided by twenty one, so ninety percent.
 
-00:09:59.551 --> 00:10:01.331
-And now the question is a fair one.
+00:11:31.273 --> 00:11:34.293
+The number is just large enough for an envelope of ninety percent.
 
-00:10:01.971 --> 00:10:04.211
-Could this curve have come out of my model?
+00:11:35.008 --> 00:11:37.268
+A smaller error probability needs more runs.
 
-00:10:04.963 --> 00:10:06.763
-One more thing makes it fair.
+00:11:37.933 --> 00:11:39.248
+One condition is essential.
 
-00:10:07.398 --> 00:10:12.138
-You use exactly the same function for the real file and for the artificial ones.
+00:11:39.953 --> 00:11:44.073
+The measured and the simulated records are processed with the same function and the
 
-00:10:12.638 --> 00:10:15.838
-The same length, the same rate, the same windows.
+00:11:44.033 --> 00:11:45.213
+same cluster times.
 
-00:10:16.343 --> 00:10:20.263
-If your function has some small weakness, then it has it on both sides,
+00:11:45.868 --> 00:11:49.708
+If the function has a small bias, for example at long cluster times,
 
-00:10:20.483 --> 00:10:21.363
-and it cancels.
+00:11:50.208 --> 00:11:54.408
+then it affects both sides equally, and the comparison remains valid.
 
-00:10:22.083 --> 00:10:24.318
-That's how an expert would do it with paintings, too.
+00:11:55.442 --> 00:11:58.162
+The measurement is compared with the distribution of the model,
 
-00:10:25.073 --> 00:10:28.053
-You don't compare the new picture with one original.
+00:11:58.542 --> 00:11:59.742
+and not with a single run.
 
-00:10:28.703 --> 00:10:31.803
-You compare it with everything that the master could have painted.
+00:12:00.402 --> 00:12:05.362
+The comparison uses twenty realisations, an envelope from the fifth to the ninety
 
-00:10:33.005 --> 00:10:37.125
-Make twenty artificial files, and draw a band around their valleys.
+00:12:05.342 --> 00:12:08.502
+fifth percentile, and the same processing for both.
 
-00:10:37.815 --> 00:10:40.975
-Then ask if the real curve lies inside the band.
+00:12:10.600 --> 00:12:12.815
+The comparison has four typical results.
 
-00:10:41.560 --> 00:10:42.980
-It doesn't have to lie in the middle.
+00:12:13.325 --> 00:12:16.345
+In the first one, the measured curve lies inside the envelope,
 
-00:10:44.966 --> 00:10:47.921
-You look at your picture, and now it can go in different ways.
+00:12:16.545 --> 00:12:18.245
+and a few points are outside.
 
-00:10:48.481 --> 00:10:51.401
-Let's play the detective, and look at four cases.
+00:12:18.853 --> 00:12:21.453
+This is the expected result for a correct model.
 
-00:10:52.066 --> 00:10:55.886
-In the first case, the real curve stays inside the band nearly everywhere.
+00:12:22.113 --> 00:12:26.873
+An envelope of ninety percent excludes one point in ten on average.
 
-00:10:56.616 --> 00:10:58.996
-At one or two points, it just touches the edge.
+00:12:27.588 --> 00:12:31.528
+Neighbouring points are correlated, so the excursions occur in groups.
 
-00:10:59.731 --> 00:11:00.551
-Is that all right?
+00:12:32.263 --> 00:12:35.443
+A curve that is always in the centre would be suspicious.
 
-00:11:01.566 --> 00:11:01.866
-Yes.
+00:12:36.167 --> 00:12:39.987
+In the second case, the measured curve rises at long cluster times,
 
-00:11:02.641 --> 00:11:05.301
-The band holds only ninety percent.
+00:12:39.987 --> 00:12:41.707
+and the envelope continues to fall.
 
-00:11:05.921 --> 00:11:10.161
-So a few small excursions are normal, even for a perfect model.
+00:12:42.462 --> 00:12:44.942
+The rate random walk is responsible.
 
-00:11:10.983 --> 00:11:14.978
-In the second case, the real curve follows the band on the left.
-
-00:11:15.458 --> 00:11:20.638
-But on the right, the real one goes up, and all the artificial ones keep falling.
-
-00:11:21.298 --> 00:11:22.698
-What did the forger forget?
-
-00:11:25.766 --> 00:11:27.681
-The walk of the zero point.
-
-00:11:28.266 --> 00:11:30.226
+00:12:45.557 --> 00:12:47.517
 K is too small, or it's missing.
 
-00:11:30.871 --> 00:11:31.671
-We've tried it.
+00:12:47.997 --> 00:12:52.277
+Without this term, our simulated gyroscope at eighteen minutes is better than the
 
-00:11:32.326 --> 00:11:36.406
-Without K, the artificial gyros at eighteen minutes are at least twice as good as
+00:12:52.237 --> 00:12:54.077
+reference by more than a factor of two.
 
-00:11:36.346 --> 00:11:36.946
-the real one.
+00:12:55.027 --> 00:12:58.907
+A filter with this model would trust an old bias estimate for too long.
 
-00:11:37.666 --> 00:11:40.026
-On paper, that would be a wonderful gyro.
+00:12:59.533 --> 00:13:05.113
+In the third case, the measured curve runs parallel to the envelope, but below it,
 
-00:11:40.726 --> 00:11:42.286
-But it isn't the one in your hand.
+00:13:05.333 --> 00:13:07.153
+over the complete left side.
 
-00:11:42.900 --> 00:11:47.800
-In the third case, the real curve lies below the band, on the whole left side.
-
-00:11:48.415 --> 00:11:51.195
-It has the same shape, but it's shifted.
-
-00:11:51.695 --> 00:11:53.055
+00:13:07.813 --> 00:13:09.133
 Then N is too large.
 
-00:11:53.725 --> 00:11:55.565
-If N is wrong by a factor of two,
+00:13:09.793 --> 00:13:14.333
+With a factor of two in N, almost ninety percent of the points are outside.
 
-00:11:56.045 --> 00:11:58.845
-almost ninety percent of the points are outside the band.
+00:13:14.933 --> 00:13:17.793
+So the test detects a wrong N very reliably.
 
-00:11:59.455 --> 00:12:02.115
-So this test finds a wrong N at once.
+00:13:18.467 --> 00:13:22.727
+In the fourth case, the deviation is limited to very short cluster times.
 
-00:12:02.833 --> 00:12:06.913
-And in the fourth case, the curve leaves the band only at the very left,
+00:13:23.432 --> 00:13:28.132
+The lab asks you to relate this range to a setting of the sensor from Module three.
 
-00:12:07.293 --> 00:12:08.473
-at the shortest times.
+00:13:28.937 --> 00:13:31.877
+Your configuration record contains the necessary value,
 
-00:12:08.973 --> 00:12:10.213
-You've met this one already.
+00:13:32.417 --> 00:13:34.617
+and the explanation belongs in your report.
 
-00:12:11.113 --> 00:12:13.933
-It's something that you've told the sensor yourself, months ago.
+00:13:35.187 --> 00:13:38.067
+If a deviation remains without an obvious explanation,
 
-00:12:14.673 --> 00:12:17.273
-Look at your notes from the lab in Module three.
+00:13:38.467 --> 00:13:41.767
+the parameters may not be adjusted until the curve fits.
 
-00:12:18.078 --> 00:12:19.438
-The rest is for your report.
+00:13:42.452 --> 00:13:44.652
+The acceptance criterion is clear.
 
-00:12:20.175 --> 00:12:21.115
-Now a harder one.
+00:13:45.312 --> 00:13:49.492
+Either the curve is inside the envelope, or the report names the cause
 
-00:12:21.575 --> 00:12:25.195
-The curve leaves the band somewhere on the right side, and you don't know why.
+00:13:49.452 --> 00:13:50.312
+of the excursion.
 
-00:12:25.890 --> 00:12:28.550
-May you just turn the numbers, until it fits?
+00:13:51.257 --> 00:13:53.777
+An adjustment without a cause is a curve fit,
 
-00:12:31.700 --> 00:12:32.760
-You can turn them.
+00:13:54.097 --> 00:13:57.097
+and it hides an effect that will appear again in the operation.
 
-00:12:33.240 --> 00:12:35.060
-But then you have to say what you did.
+00:13:57.800 --> 00:14:01.160
+A deviation of a single axis is a further indication.
 
-00:12:35.580 --> 00:12:37.940
-The lab gives you a choice for each excursion.
+00:14:01.610 --> 00:14:06.030
+The three axes of the sensor share the temperature, the supply and the software,
 
-00:12:38.470 --> 00:12:41.410
-Either the curve is inside, or you name the reason.
+00:14:06.270 --> 00:14:07.850
+but not the mechanical element.
 
-00:12:42.350 --> 00:12:45.360
-A ramp of the temperature, a step, a door.
+00:14:08.465 --> 00:14:13.125
+An excursion in all axes at the same cluster time points to the environment
 
-00:12:46.360 --> 00:12:50.340
-If you turn a number only to make the picture nice, you've hidden a question.
+00:14:13.225 --> 00:14:14.385
+or to the processing.
 
-00:12:51.160 --> 00:12:52.320
-You haven't answered it.
+00:14:15.045 --> 00:14:18.565
+An excursion in one axis points to the sensor itself.
 
-00:12:52.966 --> 00:12:55.696
-And a good reason is one that you can test.
+00:14:19.293 --> 00:14:20.813
+A cause must be testable.
 
-00:12:56.496 --> 00:13:00.686
-If you believe that it was the heating, look at the temperature in the file.
+00:14:21.558 --> 00:14:25.858
+If the temperature is suspected, check the temperature channel for this period,
 
-00:13:01.366 --> 00:13:04.106
-Or measure again, in a night without heating.
+00:14:26.318 --> 00:14:28.918
+or repeat the measurement in a stable environment.
 
-00:13:04.741 --> 00:13:07.101
-If the bump is gone, you were right.
+00:14:29.543 --> 00:14:32.883
+If the deviation disappears, the hypothesis is supported.
 
-00:13:07.601 --> 00:13:10.701
-If it's still there, you've learned something about your gyro.
+00:14:33.328 --> 00:14:36.928
+This is the same procedure as for an anomaly in a satellite test.
 
-00:13:11.866 --> 00:13:15.666
-On the right and too low, the walk is missing.
+00:14:38.050 --> 00:14:40.930
+A deviation at long cluster times points to K,
 
-00:13:16.201 --> 00:13:19.001
-Shifted on the left, the noise is wrong.
+00:14:40.930 --> 00:14:44.010
+a parallel shift on the left points to N,
 
-00:13:19.821 --> 00:13:24.361
-And for every excursion that's left, you need a reason that you can test.
+00:14:44.170 --> 00:14:47.470
+and short cluster times point to the configuration of the sensor.
 
-00:13:26.377 --> 00:13:29.837
-Your forgery is good now, and the real curve lies in the band.
+00:14:48.180 --> 00:14:50.980
+Every remaining excursion needs a testable cause.
 
-00:13:30.397 --> 00:13:32.717
-But a good forger knows what's not in the picture.
+00:14:53.110 --> 00:14:57.210
+The model is now verified for a sensor at rest, at a constant temperature.
 
-00:13:33.597 --> 00:13:36.477
-So let's ask, what have we left out?
+00:14:57.835 --> 00:15:02.655
+Before it's used for a vehicle in flight, the missing effects have to be listed.
 
-00:13:37.105 --> 00:13:38.845
-The gyro was lying on a table.
+00:15:03.272 --> 00:15:04.732
+Three effects are missing.
 
-00:13:39.505 --> 00:13:42.985
-It didn't turn, it didn't shake, and it didn't get warm.
+00:15:05.272 --> 00:15:09.872
+Scale factor errors and misalignment produce an error that is proportional to the
 
-00:13:43.745 --> 00:13:46.045
-On the drone, all three will happen.
+00:15:09.852 --> 00:15:12.052
+rate, so they're invisible at rest.
 
-00:13:46.585 --> 00:13:48.965
-When the motors run, they shake the board.
+00:15:12.487 --> 00:15:16.827
+The vibration of the motors increases the noise, and it can shift the bias.
 
-00:13:49.525 --> 00:13:52.825
-And when the drone turns quickly, other errors show up.
+00:15:17.367 --> 00:15:21.527
+And the temperature changes in flight, while it was constant in the test.
 
-00:13:53.505 --> 00:13:58.345
-A small error in the scale, for example, that you can only see when something turns.
+00:15:22.133 --> 00:15:25.293
+The effect of the scale factor can be estimated.
 
-00:13:59.213 --> 00:14:01.233
-So was all the work for nothing?
+00:15:25.863 --> 00:15:28.743
+Assume an error of half a percent.
 
-00:14:04.420 --> 00:14:05.180
-Not at all.
+00:15:29.463 --> 00:15:34.343
+During a slew of ninety degrees, it produces an attitude error of almost
 
-00:14:05.865 --> 00:14:07.385
-You have a floor now.
+00:15:34.263 --> 00:15:35.083
+half a degree.
 
-00:14:08.260 --> 00:14:12.200
-In flight, the gyro will never be better than on the table.
+00:15:36.023 --> 00:15:40.503
+The white noise contributes only about twenty millidegrees in the same minute.
 
-00:14:12.955 --> 00:14:16.815
-If you see more noise there, you can say how much more,
+00:15:41.143 --> 00:15:45.283
+For an agile vehicle, the static noise parameters are therefore not
 
-00:14:17.555 --> 00:14:19.795
-and you know that it comes from the flight.
+00:15:45.303 --> 00:15:46.303
+the dominant term.
 
-00:14:20.420 --> 00:14:22.900
-Without the quiet night, you couldn't separate the two.
+00:15:46.967 --> 00:15:50.947
+The static model remains useful, because it's the lower limit of the error.
 
-00:14:23.733 --> 00:14:30.033
-And one error was in your file from the start, and the method didn't show it to you.
+00:15:51.607 --> 00:15:53.967
+If the noise in flight is five times larger,
 
-00:14:30.723 --> 00:14:33.523
-The fixed zero point, when you turn on the gyro.
+00:15:54.467 --> 00:15:58.287
+the additional part comes from the vehicle, and not from the sensor.
 
-00:14:34.353 --> 00:14:36.973
-It cancels when you compare neighbours.
+00:15:58.987 --> 00:16:01.467
+That gives a clear direction for the investigation,
 
-00:14:37.693 --> 00:14:39.473
-But it's real, and it's large.
+00:16:01.947 --> 00:16:05.547
+for example the damping of the board or the balance of the propellers.
 
-00:14:40.153 --> 00:14:44.413
-For the filter, this means that it cannot begin with, the zero point is zero,
+00:16:06.200 --> 00:16:10.035
+One error was present from the beginning, and the method doesn't show it.
 
-00:14:44.713 --> 00:14:45.313
-and I'm sure.
+00:16:10.655 --> 00:16:14.375
+The constant bias after power on cancels in the Allan variance.
 
-00:14:46.033 --> 00:14:49.443
-It has to begin with, I don't know it yet.
+00:16:15.020 --> 00:16:19.180
+It has to be treated separately, as the initial uncertainty of the bias state
 
-00:14:50.250 --> 00:14:52.965
-There's one more comparison that the lab asks for.
+00:16:19.160 --> 00:16:19.800
+in the filter.
 
-00:14:53.720 --> 00:14:57.500
-You put your three numbers next to the numbers of the datasheet.
+00:16:20.620 --> 00:16:24.340
+For our sensor, the datasheet allows half a degree per second.
 
-00:14:58.025 --> 00:14:59.265
-What if they don't agree?
+00:16:24.933 --> 00:16:27.953
+The lab also asks for a comparison with the datasheet.
 
-00:15:02.467 --> 00:15:05.922
-First you check the units, because that's nearly always the reason.
+00:16:28.568 --> 00:16:31.168
+If the values differ, first check the units.
 
-00:15:06.422 --> 00:15:10.322
-If the units are right, then remember what a datasheet is.
+00:16:31.828 --> 00:16:34.408
+If the units are correct, consider the conditions.
 
-00:15:10.942 --> 00:15:14.422
-It describes a typical sensor, in the laboratory of the maker.
+00:16:35.143 --> 00:16:40.123
+The datasheet gives a typical value for the product, measured by the manufacturer.
 
-00:15:15.082 --> 00:15:19.262
-Yours sits on another board, with other neighbours, and in your flat.
+00:16:40.763 --> 00:16:43.483
+Your value describes one device on one board.
 
-00:15:19.992 --> 00:15:21.392
-A small difference is normal.
+00:16:44.067 --> 00:16:47.062
+For the filter, use the measured value of your device.
 
-00:15:22.012 --> 00:15:24.692
-A large one is a clue, so go and look for it.
+00:16:47.737 --> 00:16:51.737
+In a flight project, a margin is added, because the sensor ages,
 
-00:15:25.127 --> 00:15:27.547
-But for the filter, you take your own number.
+00:16:52.277 --> 00:16:55.677
+and because the environment in orbit differs from the laboratory.
 
-00:15:28.262 --> 00:15:30.602
-It's your gyro that will fly.
+00:16:56.567 --> 00:17:01.317
+The size of this margin is a design decision, and it's documented as one.
 
-00:15:31.583 --> 00:15:34.183
-So your numbers describe a gyro that lies still.
+00:17:02.150 --> 00:17:04.670
+A correct statement in the report contains the scope.
 
-00:15:34.608 --> 00:15:37.648
-That's an honest sentence, and it belongs in your report.
+00:17:05.330 --> 00:17:08.910
+The model is valid at rest, in the temperature range of the test,
 
-00:15:38.248 --> 00:15:42.168
-A model with a known edge is worth more than a model that claims to know everything.
+00:17:09.230 --> 00:17:11.810
+and for cluster times up to one tenth of the record.
 
-00:15:44.187 --> 00:15:46.287
-Now we come to the reason for all of this.
+00:17:13.867 --> 00:17:17.662
+The last step is the interface to the filter in Module six.
 
-00:15:47.047 --> 00:15:48.627
-Your filter in Module six.
+00:17:18.372 --> 00:17:22.452
+For a single axis, the state has two elements, the angle and the bias.
 
-00:15:49.367 --> 00:15:50.367
-What does it want to know?
+00:17:23.032 --> 00:17:27.212
+The angle is propagated with the measured rate, minus the estimated bias.
 
-00:15:51.200 --> 00:15:54.395
-For each axis, it carries two things.
+00:17:27.867 --> 00:17:31.687
+Between two steps, the uncertainty of both states increases.
 
-00:15:54.925 --> 00:15:57.825
-An angle, and the zero point of the gyro.
+00:17:32.232 --> 00:17:36.192
+The white noise enters the angle, and the driving noise enters the bias.
 
-00:15:58.385 --> 00:16:01.705
-From one step to the next, both get a bit more unsure.
+00:17:36.877 --> 00:17:41.577
+These are two sources, but the process noise matrix of the discrete model has more
 
-00:16:02.645 --> 00:16:05.165
-The angle, because the noise walks into it.
+00:17:41.597 --> 00:17:43.697
+than two entries that aren't zero.
 
-00:16:05.645 --> 00:16:08.985
-And the zero point, because it takes its small random steps.
+00:17:44.472 --> 00:17:47.492
+The errors of the angle and of the bias are correlated,
 
-00:16:09.817 --> 00:16:12.877
-And there's a third effect, one that connects the two.
+00:17:47.952 --> 00:17:50.152
+although their noise sources are independent.
 
-00:16:13.582 --> 00:16:14.382
-Can you see it?
+00:17:50.592 --> 00:17:53.652
+The reason is that the bias is integrated into the angle.
 
-00:16:17.472 --> 00:16:23.052
-If the zero point is wrong, then the angle gets more and more wrong, step by step.
+00:17:54.202 --> 00:17:59.102
+If the bias changes during the step, a part of this change is already contained in
 
-00:16:23.637 --> 00:16:26.717
-So the error of the zero point leaks into the angle.
+00:17:59.022 --> 00:18:00.622
+the angle at the end of the step.
 
-00:16:27.422 --> 00:16:29.622
-The two errors don't live apart.
+00:18:01.007 --> 00:18:05.567
+The same random contribution appears in both states, and without the correlation,
 
-00:16:30.247 --> 00:16:33.627
-They belong together, and the filter has to know that.
+00:18:05.927 --> 00:18:09.047
+the filter can't estimate the bias from the angle correctly.
 
-00:16:34.232 --> 00:16:36.392
-That's why this uncertainty isn't two numbers.
+00:18:09.700 --> 00:18:13.420
+The continuous model and the step size determine this matrix completely.
 
-00:16:37.107 --> 00:16:39.447
-It's a small matrix, two by two.
+00:18:14.070 --> 00:18:18.330
+In Module five, the method of Charles Van Loan was implemented for this purpose.
 
-00:16:40.234 --> 00:16:41.879
-You know this matrix.
+00:18:19.010 --> 00:18:24.990
+The inputs are the system matrix, the noise input, the densities and the step size.
 
-00:16:42.544 --> 00:16:47.644
-In the lecture, it was called Q d, the process noise for one step.
+00:18:25.810 --> 00:18:30.730
+The output is the discrete process noise, in the lectures called Q d.
 
-00:16:48.219 --> 00:16:52.079
-And you've written a function that calculates it from the continuous noise.
+00:18:31.400 --> 00:18:34.675
+For the single axis, the integral can also be solved by hand.
 
-00:16:53.029 --> 00:16:58.549
-In the lab, you put in N and K, and your time step, and you get the matrix.
+00:18:35.220 --> 00:18:39.840
+The lab requires both, and they must agree with a relative error of ten to
 
-00:16:59.149 --> 00:17:04.189
-The numbers from a quiet night turn into something that your filter can use.
+00:18:39.780 --> 00:18:40.640
+the minus twelve.
 
-00:17:04.867 --> 00:17:10.037
-And then the lab asks you to do it once by hand, too, with pencil and paper.
+00:18:41.270 --> 00:18:43.790
+That's close to the resolution of double precision,
 
-00:17:10.857 --> 00:17:14.457
-The two results have to agree in the first twelve digits.
+00:18:44.070 --> 00:18:46.790
+so an approximation isn't accepted as a match.
 
-00:17:15.412 --> 00:17:16.772
-That sounds pedantic.
+00:18:47.467 --> 00:18:50.362
+The derivation by hand is an independent verification.
 
-00:17:17.647 --> 00:17:18.647
-But there's a reason.
+00:18:50.967 --> 00:18:54.527
+An error in the function, for example a wrong transposition,
 
-00:17:19.399 --> 00:17:22.739
-Why should you calculate something by hand, if you already have a
+00:18:54.947 --> 00:18:56.647
+doesn't appear in the derivation.
 
-00:17:22.739 --> 00:17:23.839
-function that works?
+00:18:57.277 --> 00:19:01.577
+In addition, the closed form shows how each entry depends on the step size,
 
-00:17:26.934 --> 00:17:28.924
-Because the two ways are independent.
+00:19:01.837 --> 00:19:05.557
+and this determines which terms may be neglected on a small processor.
 
-00:17:29.389 --> 00:17:32.929
-If your function has a mistake, your pencil doesn't make the same one.
+00:19:06.167 --> 00:19:08.762
+The result is delivered as a configuration file.
 
-00:17:33.449 --> 00:17:37.189
-When two independent ways lead to the same number, you can believe it.
+00:19:09.362 --> 00:19:12.542
+Per axis, it contains the parameters with their units.
 
-00:17:37.809 --> 00:17:39.189
-You've seen this idea before.
+00:19:13.122 --> 00:19:16.722
+The filter reads this file, and the numbers aren't written into the source code.
 
-00:17:40.029 --> 00:17:42.509
-In safety, we called it two walls.
+00:19:17.142 --> 00:19:20.442
+If the sensor is replaced, a new measurement updates the file,
 
-00:17:43.220 --> 00:17:46.220
-At the end, you write the numbers into a small file.
+00:19:20.702 --> 00:19:22.442
+and the software remains unchanged.
 
-00:17:46.655 --> 00:17:50.635
-For each axis, the noise and the walk, with the units next to them.
+00:19:23.470 --> 00:19:27.270
+N, K and the step size determine the discrete process noise.
 
-00:17:51.115 --> 00:17:51.735
-Nothing else.
+00:19:27.850 --> 00:19:29.930
+The matrix has correlated entries.
 
-00:17:52.280 --> 00:17:54.900
-Your filter on the drone will read this file.
+00:19:30.435 --> 00:19:35.335
+It's verified by an independent derivation, and the parameters are transferred in a
 
-00:17:55.400 --> 00:17:59.180
-And if you buy a new board one day, you do the quiet night again,
+00:19:35.335 --> 00:19:37.515
+configuration file with units.
 
-00:17:59.480 --> 00:18:01.140
-and you only change this file.
+00:19:39.633 --> 00:19:43.193
+The model consists of white noise and a bias random walk,
 
-00:18:02.227 --> 00:18:06.807
-N and K go through your function, and they become the process noise of the filter.
+00:19:43.653 --> 00:19:45.613
+with an optional Gauss Markov process.
 
-00:18:07.482 --> 00:18:08.702
-You check it by hand.
+00:19:46.268 --> 00:19:49.768
+The parameters come from the Allan deviation of your own sensor.
 
-00:18:09.312 --> 00:18:12.772
-And you put the numbers into one small file, with their units.
+00:19:50.400 --> 00:19:53.260
+The densities are independent of the step size,
 
-00:18:14.937 --> 00:18:17.997
-A forger who copies one picture has learned nothing.
+00:19:53.800 --> 00:19:56.580
+and the standard deviation per sample is scaled.
 
-00:18:18.632 --> 00:18:21.652
-A forger who knows the painter can paint a thousand new ones.
+00:19:57.440 --> 00:20:01.000
+The model is verified with twenty realisations and an envelope.
 
-00:18:22.137 --> 00:18:24.537
-That's the difference between a file and a model.
+00:20:01.700 --> 00:20:04.220
+Every excursion needs a cause.
 
-00:18:25.253 --> 00:18:26.413
-You need two bricks.
+00:20:04.867 --> 00:20:07.572
+The scope is limited to the sensor at rest.
 
-00:18:27.058 --> 00:18:30.978
-Noise without a memory, and a zero point that goes for a walk.
+00:20:08.167 --> 00:20:12.747
+The initial bias, the scale factor, the vibration and the temperature in flight are
 
-00:18:31.538 --> 00:18:33.138
-Sometimes there's a third one.
+00:20:12.787 --> 00:20:15.027
+additional items in the error budget.
 
-00:18:33.698 --> 00:18:36.318
-The strength of the dice depends on your time step,
+00:20:15.633 --> 00:20:18.238
+The procedure isn't limited to gyroscopes.
 
-00:18:36.778 --> 00:18:38.598
-and that's where most mistakes happen.
+00:20:18.723 --> 00:20:23.583
+The parameters are identified from a measurement, the model is simulated many times,
 
-00:18:39.220 --> 00:18:41.680
-You don't compare one curve with one curve.
+00:20:23.883 --> 00:20:25.703
+and the distributions are compared.
 
-00:18:42.150 --> 00:18:44.270
-You make twenty, and you draw a band.
+00:20:26.203 --> 00:20:29.643
+In a satellite project, the same steps apply to a magnetometer,
 
-00:18:44.725 --> 00:18:47.885
-If the real curve leaves the band, that isn't a failure.
+00:20:30.043 --> 00:20:32.543
+to a reaction wheel or to a star tracker.
 
-00:18:48.610 --> 00:18:51.210
-It's a question, and you look for the answer.
+00:20:33.383 --> 00:20:36.058
+The lab in Module five takes four to six hours.
 
-00:18:52.123 --> 00:18:53.503
-Now it's your turn.
+00:20:36.688 --> 00:20:40.908
+Begin with a table of the units, and complete the test with the integrated angle
 
-00:18:54.123 --> 00:18:57.543
-Take your long file, and give yourself four to six hours.
+00:20:41.328 --> 00:20:43.488
+before you compare anything with the measurement.
 
-00:18:58.043 --> 00:19:00.563
-Begin with the units, and write them down in a table.
+00:20:44.317 --> 00:20:47.397
+The next video moves the filter to the microcontroller.
 
-00:19:01.243 --> 00:19:04.103
-And save the small file with the numbers in a safe place.
+00:20:48.127 --> 00:20:50.067
+It covers the port from Python to C,
 
-00:19:04.653 --> 00:19:05.833
-You'll need it very soon.
+00:20:50.447 --> 00:20:54.087
+the numerical verification against the reference, the processing time,
 
-00:19:06.690 --> 00:19:09.010
-In the next video, we go back to the board.
-
-00:19:09.620 --> 00:19:12.240
-Your filter leaves the comfortable world of Python,
-
-00:19:12.540 --> 00:19:15.120
-and moves to a chip that's as big as a fingernail.
-
-00:19:15.685 --> 00:19:17.765
-Will it still give the same answers there?
-
-00:19:18.745 --> 00:19:21.265
-We'll let two twins compete against each other.
-
-00:19:22.000 --> 00:19:22.500
-See you there.
+00:20:54.287 --> 00:20:57.207
+and the test of the accuracy against a mechanical reference.

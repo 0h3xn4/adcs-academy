@@ -1,1027 +1,1081 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.405
-You have a letter in German, and it's important.
+00:00:00.000 --> 00:00:03.575
+This video describes the port of an attitude filter from Python to a
 
-00:00:02.845 --> 00:00:05.885
-So you give it to somebody who translates it into Japanese.
+00:00:03.575 --> 00:00:06.835
+microcontroller, and the tests that prove its correctness.
 
-00:00:06.565 --> 00:00:10.405
-Now you hold the translation in your hand, and you cannot read a word of it.
+00:00:07.460 --> 00:00:10.020
+It's the subject of the lab in Module six.
 
-00:00:10.875 --> 00:00:12.435
-How do you find out if it's right?
+00:00:10.700 --> 00:00:15.660
+The filter is the multiplicative extended Kalman filter of the module project.
 
-00:00:13.183 --> 00:00:14.863
-You could ask the translator.
+00:00:16.080 --> 00:00:20.000
+It runs on the flight controller, at the rate of the inertial sensor.
 
-00:00:15.703 --> 00:00:17.183
-But what will the translator say?
+00:00:20.700 --> 00:00:24.705
+The estimate is the input of the attitude controller in the next lab,
 
-00:00:20.333 --> 00:00:21.228
-Of course it's right.
+00:00:24.965 --> 00:00:27.665
+so an error in the filter moves the vehicle.
 
-00:00:21.668 --> 00:00:22.908
-So you do something smarter.
+00:00:28.285 --> 00:00:31.845
+An attitude error of one degree tilts the thrust,
 
-00:00:23.403 --> 00:00:27.203
-You take ten sentences, and you ask questions about them, in both languages.
+00:00:32.065 --> 00:00:36.125
+and the vehicle accelerates sideways with about seventeen centimetres
 
-00:00:27.653 --> 00:00:28.373
-Who's coming?
+00:00:36.125 --> 00:00:37.265
+per second squared.
 
-00:00:29.473 --> 00:00:29.873
-When?
+00:00:37.720 --> 00:00:41.160
+After five seconds, it's two metres away from its position.
 
-00:00:30.978 --> 00:00:32.478
-With how many people?
+00:00:41.767 --> 00:00:45.697
+We assume that the filter in Python has passed its simulation tests,
 
-00:00:33.608 --> 00:00:37.968
-If the answers are the same in German and in Japanese, sentence after sentence,
+00:00:45.957 --> 00:00:49.437
+and that the inertial sensor delivers samples with time stamps,
 
-00:00:38.188 --> 00:00:39.528
-then the translation is good.
+00:00:49.777 --> 00:00:51.237
+as in the lab of Module three.
 
-00:00:39.988 --> 00:00:41.908
-You never had to learn Japanese for that.
+00:00:51.937 --> 00:00:54.757
+The equations of the filter aren't derived here.
 
-00:00:42.500 --> 00:00:44.395
-That's the fourth drone lab.
+00:00:55.527 --> 00:01:00.127
+No propellers are mounted in this lab, and U S B power is sufficient.
 
-00:00:45.025 --> 00:00:46.785
-It belongs to Module six.
+00:01:00.767 --> 00:01:02.967
+The video has seven sections.
 
-00:00:47.490 --> 00:00:50.970
-You've written your attitude filter in Python, and it works.
+00:01:03.597 --> 00:01:09.017
+They cover the magnetometer, the design for the target, the port and its unit tests,
 
-00:00:51.840 --> 00:00:55.220
-Now it has to run on the small chip, and the chip speaks C.
+00:01:09.517 --> 00:01:13.417
+the back to back test, the live operation, the timing budget,
 
-00:00:55.770 --> 00:00:56.790
-So you translate it.
+00:01:13.917 --> 00:01:15.297
+and the scope of the evidence.
 
-00:00:57.280 --> 00:00:59.580
-And then you prove that nothing has got lost.
+00:01:17.433 --> 00:01:20.768
+Flight software for satellites is verified in the same sequence.
 
-00:01:01.567 --> 00:01:06.642
-The drone stays on the desk, and the propellers stay in the box, for the whole lab.
+00:01:21.468 --> 00:01:26.228
+The algorithm is tested in the simulation, then as compiled code on the computer,
 
-00:01:07.342 --> 00:01:09.662
-But for the first time, it'll know something.
+00:01:26.788 --> 00:01:30.688
+then on the target processor, and finally with the real sensors.
 
-00:01:10.142 --> 00:01:13.242
-You take it in your hand, you turn it, and on the screen,
+00:01:31.308 --> 00:01:35.248
+The common names are model, software, processor and hardware in the loop.
 
-00:01:13.242 --> 00:01:15.322
-a picture of it turns in the same way.
+00:01:35.823 --> 00:01:39.343
+Each stage changes one element, so a fault can be assigned to it.
 
-00:01:16.022 --> 00:01:18.762
-That's a moment that you won't forget.
+00:01:40.437 --> 00:01:44.717
+After this video, you can select the numeric type and the schedule of an embedded
 
-00:01:20.750 --> 00:01:25.205
-By the end, you'll know how to move a filter onto a small computer, step by step.
+00:01:44.677 --> 00:01:48.197
+filter, plan a back to back test that localises a fault,
 
-00:01:25.610 --> 00:01:28.070
-You'll know how three twins can check each other.
+00:01:48.617 --> 00:01:51.437
+measure the worst case execution time against a budget,
 
-00:01:28.590 --> 00:01:31.350
-You'll know what your chip can manage in one millisecond.
+00:01:51.677 --> 00:01:53.917
+and state which test proves which property.
 
-00:01:31.820 --> 00:01:34.100
-And you'll know why the compass is the difficult one.
+00:01:56.038 --> 00:01:59.238
+The lab uses two sensors that are already in operation.
 
-00:01:36.115 --> 00:01:37.755
-Let's begin with the new part.
+00:01:59.798 --> 00:02:03.958
+The gyroscope propagates the attitude, and the accelerometer provides
 
-00:01:38.215 --> 00:01:42.735
-In the first video, we talked about the compass, the small magnetometer.
+00:02:03.878 --> 00:02:05.138
+the direction of gravity.
 
-00:01:43.450 --> 00:01:45.150
-Now you connect it.
+00:02:05.688 --> 00:02:08.928
+One direction determines two of the three attitude angles.
 
-00:01:45.795 --> 00:01:49.055
-And this sensor needs more attention than all the others.
+00:02:09.448 --> 00:02:13.588
+The rotation about the vertical, the yaw angle, remains unobservable.
 
-00:01:49.767 --> 00:01:52.342
-First, why do you need it at all?
+00:02:14.408 --> 00:02:16.848
+A second direction is necessary for it.
 
-00:01:53.352 --> 00:01:56.972
-The gyro carries the attitude from one moment to the next.
+00:02:17.433 --> 00:02:19.613
+The lab offers two options.
 
-00:01:57.532 --> 00:01:59.992
-The accelerometer says where down is.
+00:02:20.293 --> 00:02:25.253
+In the first one, a magnetometer is added, and all three angles are observable.
 
-00:02:00.727 --> 00:02:04.467
-With down, you can correct two angles, roll and pitch.
+00:02:25.873 --> 00:02:27.873
+In the second one, it's omitted.
 
-00:02:05.047 --> 00:02:07.847
-But if you turn on the spot, down stays down.
+00:02:28.443 --> 00:02:31.903
+The filter then has a yaw estimate that drifts with the gyroscope,
 
-00:02:08.432 --> 00:02:11.572
-For the third angle, you need a second direction.
+00:02:32.243 --> 00:02:34.743
+and its reported variance has to increase accordingly.
 
-00:02:12.227 --> 00:02:13.067
-And that's north.
+00:02:35.400 --> 00:02:38.060
+The second option tests an important property,
 
-00:02:13.915 --> 00:02:17.195
-Now let's see what this poor sensor has to live with.
+00:02:38.360 --> 00:02:41.540
+namely that the filter reports its own uncertainty.
 
-00:02:17.755 --> 00:02:21.215
-There's a wire to the battery, two centimetres away from it.
+00:02:42.180 --> 00:02:44.920
+With a residual bias of ten millidegrees per second,
 
-00:02:21.755 --> 00:02:23.875
-Say that five amperes flow through it.
+00:02:45.280 --> 00:02:48.420
+the yaw error reaches six degrees after ten minutes.
 
-00:02:24.735 --> 00:02:29.095
-How strong is the field of this wire, compared to the field of the Earth?
+00:02:49.085 --> 00:02:52.325
+If the reported standard deviation stays far below this value,
 
-00:02:32.277 --> 00:02:33.797
-We can calculate that.
+00:02:52.625 --> 00:02:54.285
+the filter is inconsistent.
 
-00:02:34.487 --> 00:02:37.067
-The wire makes about fifty microtesla.
+00:02:54.940 --> 00:02:58.800
+If the magnetometer is selected, the disturbances on the vehicle have
 
-00:02:37.722 --> 00:02:41.962
-And the Earth, if we treat it as a simple magnet, makes between thirty and sixty,
+00:02:58.840 --> 00:03:00.120
+to be estimated first.
 
-00:02:42.122 --> 00:02:43.322
-depending on where you live.
+00:03:00.590 --> 00:03:03.370
+The largest one comes from the supply line of the battery.
 
-00:02:43.962 --> 00:02:46.782
-So one single wire is as strong as the whole planet.
+00:03:04.155 --> 00:03:10.175
+A straight wire with a current of five amperes produces fifty microtesla at a
 
-00:02:47.367 --> 00:02:49.117
-In reality, it's a bit kinder.
+00:03:10.175 --> 00:03:12.195
+distance of two centimetres.
 
-00:02:49.737 --> 00:02:52.677
-The current also has to flow back, through a second wire.
+00:03:12.870 --> 00:03:16.950
+The field of the Earth has a magnitude of about thirty to sixty microtesla.
 
-00:02:53.437 --> 00:02:57.497
-And if the two wires lie close together, their fields nearly cancel each other.
+00:03:17.530 --> 00:03:19.530
+The disturbance is as large as the signal.
 
-00:02:58.037 --> 00:03:00.237
-So twist them, or tape them together.
+00:03:20.167 --> 00:03:21.782
+Two measures reduce it.
 
-00:03:00.882 --> 00:03:04.062
-That costs nothing, and it may help more than a better sensor.
+00:03:22.432 --> 00:03:27.832
+The return current flows in the opposite direction, so if both wires are twisted,
 
-00:03:04.767 --> 00:03:05.962
-And then, distance.
+00:03:27.972 --> 00:03:29.752
+most of their field cancels.
 
-00:03:06.502 --> 00:03:08.462
-You put the compass on the top of the drone,
+00:03:30.397 --> 00:03:32.257
+The second measure is the distance.
 
-00:03:08.642 --> 00:03:11.762
-as far away from the battery wire and the motors as you can.
+00:03:33.077 --> 00:03:36.597
+The field of a single wire decreases with the distance,
 
-00:03:12.327 --> 00:03:13.447
-Then you calibrate it there.
+00:03:36.997 --> 00:03:39.497
+and the field of a pair of wires with its square.
 
-00:03:14.247 --> 00:03:17.287
-Not on the desk next to the drone, but in its final place,
+00:03:40.305 --> 00:03:42.705
+The sensor is therefore mounted on top of the frame,
 
-00:03:17.767 --> 00:03:19.087
-and with the battery fitted.
+00:03:42.905 --> 00:03:46.045
+as far as possible from the battery line and the motors.
 
-00:03:19.607 --> 00:03:22.387
-Because the battery and the screws are part of what it feels.
+00:03:46.805 --> 00:03:49.225
+Satellites solve the same problem with a boom,
 
-00:03:23.067 --> 00:03:25.497
-You know from the lecture about sensors how that works.
+00:03:49.625 --> 00:03:52.765
+or by switching the magnetic torque rods off during the measurement.
 
-00:03:26.132 --> 00:03:29.932
-You turn the drone in all directions, and the points should lie around zero.
+00:03:53.367 --> 00:03:58.022
+The constant part of the disturbance is removed by a calibration for hard iron and
 
-00:03:30.607 --> 00:03:35.327
-If they're all shifted to one side, that's the iron on board, and you subtract it.
+00:03:57.962 --> 00:04:01.202
+soft iron, as discussed in lecture two of this module.
 
-00:03:35.927 --> 00:03:39.447
-And you should know that inside a house, with steel in the walls,
+00:04:01.822 --> 00:04:05.082
+It has to be done in the final position and with the battery installed.
 
-00:03:39.527 --> 00:03:40.927
-north isn't always north.
+00:04:05.542 --> 00:04:08.142
+The part that changes with the motor current remains.
 
-00:03:41.684 --> 00:03:44.434
-What if you don't want to do all of that?
+00:04:08.702 --> 00:04:11.662
+In a building, steel structures also distort the field,
 
-00:03:45.454 --> 00:03:47.894
-Is there a way without a compass?
+00:04:11.942 --> 00:04:14.002
+so the heading isn't an absolute reference.
 
-00:03:51.100 --> 00:03:52.725
-There is, and the lab allows it.
+00:04:14.667 --> 00:04:16.502
+The component itself needs a check.
 
-00:03:53.155 --> 00:03:53.875
-You leave it out.
+00:04:16.992 --> 00:04:20.972
+Two different magnetometer chips are sold on boards that look identical,
 
-00:03:54.490 --> 00:03:58.930
-Then roll and pitch are still good, but nobody corrects the heading any more.
+00:04:21.472 --> 00:04:22.692
+and their registers differ.
 
-00:03:59.700 --> 00:04:02.220
-It slowly runs away, with the gyro.
+00:04:23.247 --> 00:04:26.907
+The identification is read first, as with the inertial sensor.
 
-00:04:03.060 --> 00:04:04.700
-And a good filter knows that.
+00:04:27.667 --> 00:04:31.807
+A driver for the wrong chip delivers plausible numbers without any physical meaning.
 
-00:04:05.160 --> 00:04:07.800
-Its uncertainty about the heading grows and grows.
+00:04:32.917 --> 00:04:37.342
+Without a magnetometer, yaw is unobservable, and the variance has to show it.
 
-00:04:08.440 --> 00:04:11.100
-You should be able to see exactly that in your log.
+00:04:37.982 --> 00:04:41.862
+With a magnetometer, the position on the vehicle and the calibration in the final
 
-00:04:11.754 --> 00:04:15.914
-And if you do connect it, begin as you did with the motion sensor.
+00:04:41.842 --> 00:04:43.842
+configuration determine the quality.
 
-00:04:16.469 --> 00:04:17.589
-Ask for its name.
+00:04:44.502 --> 00:04:47.322
+The selected option is documented in the report.
 
-00:04:18.104 --> 00:04:22.024
-Remember that there are two different chips on boards that look the same.
+00:04:49.367 --> 00:04:51.402
+The lab begins with a design on paper.
 
-00:04:22.624 --> 00:04:27.624
-If you talk to one of them in the language of the other, you don't get an error.
+00:04:52.067 --> 00:04:56.667
+Three decisions are required before the implementation, namely the numeric type,
 
-00:04:28.334 --> 00:04:30.634
-You get numbers, and they're nonsense.
+00:04:56.747 --> 00:04:58.447
+the memory layout, and the schedule.
 
-00:04:31.354 --> 00:04:32.034
-That's worse.
+00:04:59.167 --> 00:05:03.367
+All three are difficult to change later, because every function depends on them.
 
-00:04:33.229 --> 00:04:36.069
-Mount the compass far away from the power wires,
+00:05:03.933 --> 00:05:05.898
+The numeric type comes first.
 
-00:04:36.389 --> 00:04:38.509
-and calibrate it in its final place.
+00:05:06.533 --> 00:05:10.853
+Python calculates in double precision, with about sixteen decimal digits.
 
-00:04:39.189 --> 00:04:42.469
-Or leave it out, and accept that nobody watches the heading.
+00:05:11.488 --> 00:05:14.908
+The floating point unit of our processor supports single precision only,
 
-00:04:43.269 --> 00:04:45.009
-Write down which way you took.
+00:05:15.208 --> 00:05:16.388
+with about seven digits.
 
-00:04:47.010 --> 00:04:48.010
-Now the translation.
+00:05:17.073 --> 00:05:20.453
+Double precision is possible, but it's emulated in software,
 
-00:04:48.910 --> 00:04:52.110
-And the lab starts in a place that surprises many people.
+00:05:20.933 --> 00:05:23.153
+and each operation takes many times longer.
 
-00:04:52.735 --> 00:04:55.195
-Not at the keyboard, but on a sheet of paper.
+00:05:23.838 --> 00:05:27.978
+Whether single precision is sufficient depends on the accumulated rounding error.
 
-00:04:55.735 --> 00:04:59.275
-There are three questions that you should answer before you write one line.
+00:05:28.628 --> 00:05:31.168
+We've examined it for the propagation.
 
-00:04:59.838 --> 00:05:03.338
-The first one is, with how many digits do you calculate?
+00:05:31.923 --> 00:05:35.123
+A simulated motion was integrated at one kilohertz,
 
-00:05:04.073 --> 00:05:07.013
-Python takes about sixteen, and it never asks you.
+00:05:35.483 --> 00:05:37.883
+once in double and once in single precision.
 
-00:05:07.793 --> 00:05:11.863
-On a small chip, there's also a smaller size, with only about seven.
+00:05:38.443 --> 00:05:42.163
+The diagram shows the difference between the two attitudes over two minutes.
 
-00:05:12.466 --> 00:05:14.586
-And here, the chip has an opinion.
+00:05:42.740 --> 00:05:46.940
+After one hundred and twenty thousand steps, the attitudes differ by less
 
-00:05:15.231 --> 00:05:19.451
-The part of our chip that's made for such calculations handles the small size
+00:05:46.980 --> 00:05:48.380
+than ten millidegrees.
 
-00:05:19.391 --> 00:05:20.931
-directly, in the hardware.
+00:05:49.180 --> 00:05:53.400
+The gyroscope noise alone causes a larger error in the same time,
 
-00:05:21.621 --> 00:05:23.401
-The large size isn't built in.
+00:05:53.860 --> 00:05:56.940
+so single precision is sufficient for the propagation.
 
-00:05:23.921 --> 00:05:27.661
-It has to be put together from many small steps, and that takes much longer.
+00:05:57.533 --> 00:06:00.348
+This result can't be transferred to every operation.
 
-00:05:28.470 --> 00:05:32.490
-Are seven digits enough for a filter that carries the attitude of a drone?
+00:06:00.828 --> 00:06:03.708
+Critical are the subtraction of nearly equal numbers,
 
-00:05:35.566 --> 00:05:36.306
-Let's try it.
+00:06:04.028 --> 00:06:06.908
+and the addition of a very small number to a large one.
 
-00:05:36.886 --> 00:05:39.846
-We take a drone that swings and turns for two minutes.
+00:06:07.538 --> 00:06:11.798
+In the filter, this concerns the normalisation of the quaternion,
 
-00:05:40.526 --> 00:05:45.146
-We add up the turns one thousand times per second, once with sixteen digits,
+00:06:12.298 --> 00:06:16.978
+the symmetry of the covariance matrix, and the small terms in the process noise.
 
-00:05:45.606 --> 00:05:46.686
-and once with seven.
+00:06:17.638 --> 00:06:21.838
+The lab asks you to identify the critical quantities in your own implementation.
 
-00:05:47.526 --> 00:05:51.946
-After one hundred and twenty thousand steps, the two attitudes differ by about zero
+00:06:22.500 --> 00:06:24.360
+The addition can be quantified.
 
-00:05:51.946 --> 00:05:53.426
-point zero one degrees.
+00:06:25.045 --> 00:06:28.085
+A single precision number stores twenty four significant bits.
 
-00:05:54.286 --> 00:05:55.266
-That's fine for us.
+00:06:28.770 --> 00:06:32.550
+Between two to the power of k, and two to the power of k plus one,
 
-00:05:55.933 --> 00:05:58.518
-But that was only one part of the filter.
+00:06:32.930 --> 00:06:36.530
+the numbers are equally spaced, and the spacing is two to the power of
 
-00:05:59.143 --> 00:06:01.923
-There are places where seven digits can hurt you.
+00:06:36.510 --> 00:06:37.630
+k minus twenty three.
 
-00:06:02.693 --> 00:06:05.033
-When you subtract two numbers that are almost the same.
+00:06:38.315 --> 00:06:43.015
+The relative resolution is constant, and the absolute resolution becomes worse as
 
-00:06:05.618 --> 00:06:08.058
-When something tiny is added to something large.
+00:06:42.975 --> 00:06:43.855
+the number grows.
 
-00:06:08.633 --> 00:06:11.613
-And when a matrix has to stay symmetric, step after step.
+00:06:44.500 --> 00:06:47.360
+The consequence is visible in a time stamp in seconds.
 
-00:06:12.158 --> 00:06:16.318
-The lab asks you to find these places in your own filter, and to write them down.
+00:06:48.065 --> 00:06:51.985
+After two hours and seventeen minutes, its value exceeds two to the power of
 
-00:06:16.933 --> 00:06:19.688
-The second question is, how large is everything?
+00:06:51.985 --> 00:06:54.805
+thirteen, and the spacing is one millisecond.
 
-00:06:20.688 --> 00:06:24.268
-On the chip, you don't ask for memory while the filter runs.
+00:06:55.385 --> 00:06:57.525
+That's the sampling interval itself.
 
-00:06:24.898 --> 00:06:28.518
-You say at the beginning, this matrix has six rows and six columns,
+00:06:58.240 --> 00:07:01.680
+The difference of two time stamps is then either one or two milliseconds.
 
-00:06:28.798 --> 00:06:30.258
-and it stays like that for ever.
+00:07:02.285 --> 00:07:04.365
+A time stamp is therefore stored as an integer.
 
-00:06:30.858 --> 00:06:33.278
-Then nothing can run out in the middle of the flight.
+00:07:05.033 --> 00:07:06.968
+The second decision is the memory layout.
 
-00:06:33.940 --> 00:06:36.900
-And the third question is, who works when?
+00:07:07.528 --> 00:07:10.968
+All matrices have a fixed size that is known at compile time.
 
-00:06:37.655 --> 00:06:40.855
-Carrying the attitude with the gyro has to happen with every sample.
+00:07:11.553 --> 00:07:14.433
+The covariance matrix has six rows and six columns.
 
-00:06:41.555 --> 00:06:43.935
-But gravity and north don't change so quickly.
+00:07:15.098 --> 00:07:19.538
+There's no dynamic memory allocation, so the memory can't run out or become
 
-00:06:44.485 --> 00:06:47.325
-So the accelerometer and the compass may come less often,
+00:07:19.498 --> 00:07:20.898
+fragmented in operation.
 
-00:06:47.565 --> 00:06:49.845
-perhaps fifty or a hundred times per second.
+00:07:21.493 --> 00:07:25.313
+Coding rules for flight software typically contain the same restriction.
 
-00:06:50.883 --> 00:06:53.818
-How many digits, how large, and how often.
+00:07:25.900 --> 00:07:28.585
+The third decision is the schedule.
 
-00:06:54.298 --> 00:06:56.098
-You answer these three on paper.
+00:07:29.280 --> 00:07:32.460
+The propagation runs with every sample of the gyroscope,
 
-00:06:56.938 --> 00:06:59.058
-Then the typing is the easy part.
+00:07:32.600 --> 00:07:34.760
+at five hundred to one thousand hertz.
 
-00:07:01.067 --> 00:07:02.107
-Then you translate.
+00:07:35.390 --> 00:07:40.370
+The updates with the accelerometer and the magnetometer run at a lower rate,
 
-00:07:02.577 --> 00:07:05.377
-And there's a mistake that nearly everybody makes the first time.
+00:07:40.370 --> 00:07:43.130
+for example at fifty to one hundred hertz.
 
-00:07:05.802 --> 00:07:09.282
-They translate the whole filter in one weekend, they load it onto the chip,
+00:07:43.800 --> 00:07:45.895
+The reason is the frequency content.
 
-00:07:09.462 --> 00:07:10.302
-and it doesn't work.
+00:07:46.320 --> 00:07:49.840
+The attitude can change quickly, and only the gyroscope measures this.
 
-00:07:10.782 --> 00:07:11.082
-And now?
+00:07:50.520 --> 00:07:55.320
+The bias changes slowly, and the two vector measurements correct it at a low rate.
 
-00:07:11.987 --> 00:07:14.247
-Now the mistake can be anywhere.
+00:07:56.150 --> 00:07:59.110
+A lower rate also reduces the average computing load.
 
-00:07:15.022 --> 00:07:20.342
-In the mathematics, in the language, in the sensor, in the cable, in the clock.
+00:07:59.730 --> 00:08:03.690
+It doesn't reduce the peak, because all the steps can coincide in one cycle.
 
-00:07:21.057 --> 00:07:25.297
-It's like a house where the light is out, and you don't know if it's the bulb,
+00:08:04.900 --> 00:08:08.400
+Single precision is selected, with a list of the critical operations.
 
-00:07:25.497 --> 00:07:27.457
-the switch, or the power station.
+00:08:09.060 --> 00:08:13.420
+All sizes are fixed at compile time, time stamps are integers,
 
-00:07:28.077 --> 00:07:30.057
-So the lab goes another way.
+00:08:13.820 --> 00:08:17.040
+and the fast propagation is separated from the slow updates.
 
-00:07:30.887 --> 00:07:33.687
-Your C code doesn't go onto the chip first.
+00:08:19.223 --> 00:08:23.603
+A direct step from Python to the running board changes everything at the same time,
 
-00:07:34.327 --> 00:07:36.127
-It stays on your computer.
+00:08:23.963 --> 00:08:28.863
+namely the language, the numeric type, the compiler, the processor,
 
-00:07:36.817 --> 00:07:41.017
-You write it in files of its own, that know nothing about sensors, or cables,
+00:08:29.123 --> 00:08:30.803
+the sensor and the timing.
 
-00:07:41.037 --> 00:07:41.537
-or chips.
+00:08:31.398 --> 00:08:34.858
+If the result is wrong, the cause can be in any of these.
 
-00:07:42.497 --> 00:07:44.497
-Only numbers in, and numbers out.
+00:08:35.533 --> 00:08:38.293
+The lab therefore requires an intermediate step.
 
-00:07:45.197 --> 00:07:47.437
-Then the same files can run in both worlds.
+00:08:38.673 --> 00:08:42.933
+The C code of the filter is in separate files, without any access to the hardware.
 
-00:07:48.250 --> 00:07:51.385
-What do you gain, if the code runs on the wrong computer?
+00:08:43.498 --> 00:08:48.178
+It receives numbers and returns numbers, so the same source code can be compiled for
 
-00:07:54.467 --> 00:07:56.852
-You've changed only one thing, the language.
+00:08:48.138 --> 00:08:50.518
+the computer and for the flight controller.
 
-00:07:57.402 --> 00:07:59.822
-All the rest is still your comfortable desk.
+00:08:51.167 --> 00:08:54.982
+This separation is an architecture decision, and not only a convenience
 
-00:08:00.542 --> 00:08:03.422
-If something is different now, it's the translation.
+00:08:54.942 --> 00:08:55.682
+for the test.
 
-00:08:03.917 --> 00:08:05.837
-And you can test it as you've learned it.
+00:08:56.282 --> 00:09:01.122
+The estimator is independent of the driver, the processor and the operating system.
 
-00:08:06.287 --> 00:08:10.487
-You call the C function from Python, you give the same numbers to both,
+00:09:02.052 --> 00:09:06.732
+If the hardware changes in the next project, the verified core remains unchanged.
 
-00:08:10.887 --> 00:08:12.967
-and you compare what comes out.
+00:09:07.333 --> 00:09:10.383
+On the computer, Python calls the C functions directly.
 
-00:08:13.612 --> 00:08:16.072
-And you do it in small pieces.
+00:09:11.038 --> 00:09:14.738
+Both implementations receive identical inputs, and the outputs
 
-00:08:16.822 --> 00:08:18.662
-First only one step of the gyro.
+00:09:14.738 --> 00:09:16.058
+are compared numerically.
 
-00:08:19.582 --> 00:08:21.182
-Then only one correction.
+00:09:16.898 --> 00:09:20.838
+The comparison begins with single functions, first with one propagation,
 
-00:08:21.682 --> 00:08:24.182
-With random inputs, a few thousand of them.
+00:09:21.158 --> 00:09:22.438
+and then with one update.
 
-00:08:24.927 --> 00:08:28.507
-When a small piece is right, you put it on the shelf,
+00:09:23.100 --> 00:09:24.215
+The inputs are random.
 
-00:08:28.887 --> 00:08:30.587
-and you don't touch it any more.
+00:09:24.810 --> 00:09:29.150
+A few thousand random states cover far more cases than a small number of examples
 
-00:08:31.347 --> 00:08:32.267
-Then the next one.
+00:09:29.110 --> 00:09:29.950
+written by hand.
 
-00:08:32.934 --> 00:08:36.149
-By the way, take random numbers that are ugly, too.
+00:09:30.530 --> 00:09:33.070
+The seed of the random number generator is recorded,
 
-00:08:36.934 --> 00:08:41.484
-Large angles, a zero point that's much too big, a drone that's upside down.
+00:09:33.370 --> 00:09:35.470
+so that each failure can be reproduced.
 
-00:08:42.264 --> 00:08:46.224
-If you test only with the drone standing level, then half of your matrix is zero.
+00:09:36.167 --> 00:09:39.247
+These inputs have to excite every element of every matrix.
 
-00:08:47.164 --> 00:08:49.764
-And a wrong sign in front of a zero is invisible.
+00:09:39.987 --> 00:09:44.707
+If the test uses a level vehicle with a bias of zero, many elements are zero,
 
-00:08:50.884 --> 00:08:53.504
-Change only one thing at a time.
+00:09:45.187 --> 00:09:48.147
+and a wrong sign or an exchanged index has no effect.
 
-00:08:54.159 --> 00:09:00.859
-First the language, on your own computer, in small pieces, with ugly random inputs.
+00:09:48.887 --> 00:09:52.947
+Suitable inputs have large rotations about all axes, a large bias,
 
-00:09:01.639 --> 00:09:02.639
-The chip comes later.
+00:09:53.447 --> 00:09:55.907
+and a covariance matrix with all correlations.
 
-00:09:04.643 --> 00:09:06.323
-Now comes the heart of this lab.
+00:09:56.533 --> 00:09:58.678
+The tolerance is defined before the test.
 
-00:09:06.823 --> 00:09:11.003
-You take the drone in your hand, with the cable, and you record a file.
+00:09:59.198 --> 00:10:03.858
+In single precision, one rounding error is about six times ten to the minus eight.
 
-00:09:11.888 --> 00:09:13.028
-Two to five minutes.
+00:10:04.303 --> 00:10:07.723
+For a single step, relative differences around ten to the minus six
 
-00:09:13.733 --> 00:09:17.833
-You turn it slowly, you turn it fast, around all three axes.
+00:10:07.723 --> 00:10:08.623
+are therefore normal.
 
-00:09:18.528 --> 00:09:22.628
-The board writes down the raw numbers of the sensors, with their times.
+00:10:09.278 --> 00:10:12.558
+A difference of ten to the minus three in one step isn't rounding.
 
-00:09:23.325 --> 00:09:26.365
-And then this one file goes through three filters.
+00:10:13.018 --> 00:10:14.338
+It's a mistake in the port.
 
-00:09:27.020 --> 00:09:29.820
-The first one is your old filter, in Python.
+00:10:15.317 --> 00:10:19.272
+The filter is independent of the hardware, and it's tested on the computer first.
 
-00:09:30.415 --> 00:09:32.935
-The second one is the C code on your computer.
+00:10:20.052 --> 00:10:23.612
+Single functions are compared with random inputs that excite all elements,
 
-00:09:33.595 --> 00:09:36.715
-And the third one is the same C code, but on the chip.
+00:10:23.872 --> 00:10:25.972
+and with a tolerance that was defined in advance.
 
-00:09:37.295 --> 00:09:39.675
-You send the file through the cable to the board,
+00:10:28.133 --> 00:10:31.153
+The next step tests the complete filter with real data.
 
-00:09:40.115 --> 00:09:43.015
-and the board pretends that all of this is happening right now.
+00:10:31.648 --> 00:10:34.328
+The vehicle is moved by hand for two to five minutes,
 
-00:09:43.810 --> 00:09:45.530
-All three get the same input.
+00:10:34.748 --> 00:10:37.788
+about all three axes and with some fast rotations.
 
-00:09:46.065 --> 00:09:47.985
-All three start with the same values.
+00:10:38.413 --> 00:10:42.033
+The board records the raw data of all sensors with their time stamps.
 
-00:09:48.465 --> 00:09:51.745
-So all three have to say the same thing, for each sample.
+00:10:42.700 --> 00:10:45.180
+This record is processed by three implementations.
 
-00:09:52.255 --> 00:09:56.155
-And if they don't, look at how nicely this is built.
+00:10:45.860 --> 00:10:47.660
+A is the reference in Python.
 
-00:09:56.927 --> 00:10:00.287
-Suppose that the first two agree, but the third one is different.
+00:10:48.325 --> 00:10:51.245
+B is the C code, compiled for the computer.
 
-00:10:00.787 --> 00:10:01.787
-Where's the mistake?
+00:10:51.960 --> 00:10:54.840
+C is the same C code on the flight controller.
 
-00:10:04.853 --> 00:10:09.213
-Not in the translation, because the second one has the same code as the third one.
+00:10:55.465 --> 00:10:58.325
+For this purpose, the board runs in a replay mode,
 
-00:10:09.683 --> 00:10:10.963
-So it's something on the chip.
+00:10:58.585 --> 00:11:01.705
+and receives the recorded samples instead of the sensor data.
 
-00:10:11.593 --> 00:10:15.213
-Maybe the compiler, maybe a number that got damaged in the cable,
+00:11:02.400 --> 00:11:05.340
+The initial state and the tuning parameters are identical.
 
-00:10:15.693 --> 00:10:18.533
-maybe a piece of memory that somebody else has used.
+00:11:05.995 --> 00:11:10.515
+The three outputs are compared sample by sample, and not only at the end.
 
-00:10:19.153 --> 00:10:21.373
-You've cut the house in half, with a single question.
+00:11:10.995 --> 00:11:15.315
+The time at which a difference begins is the most useful information for the search,
 
-00:10:22.160 --> 00:10:24.220
-And if it's the other way round?
+00:11:15.655 --> 00:11:17.815
+because the input at this time is known.
 
-00:10:24.990 --> 00:10:28.930
-The second and the third one agree, but the first one doesn't.
+00:11:18.467 --> 00:11:21.407
+The pair that disagrees contains the diagnosis.
 
-00:10:32.108 --> 00:10:33.328
-Then the chip is innocent.
+00:11:21.972 --> 00:11:26.012
+In the first case, A and B agree, and C deviates.
 
-00:10:33.813 --> 00:10:37.233
-The two languages say something different, so it's the translation,
+00:11:26.552 --> 00:11:30.812
+The source code of B and C is identical, so the port is correct,
 
-00:10:37.473 --> 00:10:38.553
-or the number of digits.
+00:11:31.132 --> 00:11:32.852
+and the cause is in the target.
 
-00:10:39.118 --> 00:10:43.298
-And you can look for it on your own computer, with all your tools, without a cable.
+00:11:33.467 --> 00:11:38.242
+Possible causes in the target are the compiler options, a stack overflow,
 
-00:10:43.898 --> 00:10:45.758
-That's why there are three, and not two.
+00:11:38.242 --> 00:11:41.202
+a variable that is changed by an interrupt,
 
-00:10:46.533 --> 00:10:48.028
-How close do they have to be?
+00:11:41.562 --> 00:11:43.682
+or samples that were damaged in the transfer.
 
-00:10:48.878 --> 00:10:53.578
-Between Python and C, the lab allows five times ten to the minus four radians.
+00:11:44.422 --> 00:11:48.042
+The last one is excluded with a checksum over the replayed data.
 
-00:10:54.323 --> 00:10:57.383
-That's about zero point zero three degrees.
+00:11:48.687 --> 00:11:52.487
+In the second case, B and C agree, and A deviates.
 
-00:10:58.053 --> 00:11:00.853
-That's the price for seven digits instead of sixteen.
+00:11:53.187 --> 00:11:57.307
+The target is correct, and the port or the numeric type is the cause.
 
-00:11:01.468 --> 00:11:06.528
-Between the two C versions, it's five times stricter, because there,
+00:11:57.847 --> 00:12:00.607
+This can be examined on the computer with a debugger.
 
-00:11:07.188 --> 00:11:09.988
-only the compiler and the hardware are different.
+00:12:01.307 --> 00:12:06.627
+With only two implementations, a deviation is detected, but it isn't localised.
 
-00:11:10.600 --> 00:11:13.955
-In our small test from before, with two minutes of turning,
+00:12:07.257 --> 00:12:09.037
+That's the reason for the third one.
 
-00:11:14.335 --> 00:11:17.515
-the seven digits cost less than half of what the lab allows.
+00:12:09.633 --> 00:12:11.673
+The lab specifies the tolerances.
 
-00:11:18.025 --> 00:11:19.045
-So the limit is fair.
+00:12:12.383 --> 00:12:17.063
+Between Python and C, the limit for the attitude is five times ten to the minus four
 
-00:11:19.790 --> 00:11:22.150
-If you're far above it, that isn't rounding.
+00:12:16.943 --> 00:12:19.363
+radians, which is about thirty millidegrees.
 
-00:11:22.970 --> 00:11:25.230
-Then you have a mistake, and you should look for it,
+00:12:19.828 --> 00:12:23.328
+Between the two versions in C, the limit is five times smaller,
 
-00:11:25.410 --> 00:11:27.430
-even if the picture on the screen looks good.
+00:12:23.888 --> 00:12:26.768
+because the source code and the numeric type are the same.
 
-00:11:28.483 --> 00:11:30.243
-One file, three filters.
+00:12:27.420 --> 00:12:31.180
+In our test of the propagation, single precision used less than a third of
 
-00:11:30.923 --> 00:11:34.263
-Python, C on your computer, and C on the chip.
+00:12:31.120 --> 00:12:32.140
+the first tolerance.
 
-00:11:34.798 --> 00:11:36.918
-Whoever disagrees tells you where to look.
+00:12:32.635 --> 00:12:36.115
+The limit can be met with a correct implementation, but the margin is small.
 
-00:11:38.963 --> 00:11:41.963
-Up to now, the chip has only listened to old stories.
+00:12:36.685 --> 00:12:40.985
+If the difference increases steadily, a systematic term is the probable cause,
 
-00:11:42.688 --> 00:11:45.108
-Now it gets the real sensors.
+00:12:41.325 --> 00:12:44.325
+for example a constant that was written with too few digits.
 
-00:11:45.803 --> 00:11:50.143
-A new sample comes, the bell rings, and the filter takes one step.
+00:12:45.483 --> 00:12:49.218
+The back to back test uses one record, three implementations,
 
-00:11:50.883 --> 00:11:53.423
-And in the next millisecond, again.
+00:12:49.458 --> 00:12:51.378
+and a comparison at every sample.
 
-00:11:54.133 --> 00:11:56.613
-The board sends its answer to your computer.
+00:12:52.043 --> 00:12:56.543
+The pair that disagrees shows whether the port or the target is the cause.
 
-00:11:57.283 --> 00:12:00.083
-The attitude, the zero point, and how sure it is.
+00:12:58.687 --> 00:13:02.027
+After the replay, the filter receives the real sensor data.
 
-00:12:00.743 --> 00:12:02.783
-But not a thousand times per second.
+00:13:02.697 --> 00:13:07.117
+It runs in the cycle of the gyroscope, from the interrupt or from the main loop.
 
-00:12:03.268 --> 00:12:06.828
-Fifty times is enough for your eyes, and it leaves the cable free.
+00:13:07.727 --> 00:13:10.727
+The algorithm hasn't changed since the last test.
 
-00:12:07.468 --> 00:12:11.048
-The raw sensor data goes into the log as well, at the full speed.
+00:13:11.327 --> 00:13:14.307
+The new elements are the timing and the real environment.
 
-00:12:11.783 --> 00:12:13.488
-Why should you still save the raw data?
+00:13:14.933 --> 00:13:17.958
+The telemetry contains the attitude, the bias,
 
-00:12:14.273 --> 00:12:15.213
-The filter works now.
+00:13:17.978 --> 00:13:21.618
+the diagonal of the covariance matrix and the innovations.
 
-00:12:18.500 --> 00:12:21.365
-Because one day, it'll do something strange.
+00:13:22.258 --> 00:13:25.078
+A rate of fifty hertz is sufficient for the supervision.
 
-00:12:22.085 --> 00:12:24.545
-And then you want to play the same moment again.
+00:13:25.718 --> 00:13:30.218
+At the same time, the raw sensor data are recorded at the full rate.
 
-00:12:25.025 --> 00:12:28.285
-You take the raw data from exactly this minute,
+00:13:30.833 --> 00:13:33.448
+The raw data make every event reproducible.
 
-00:12:28.345 --> 00:12:30.405
-and you send it through your filter in Python.
+00:13:34.128 --> 00:13:36.928
+If the live filter shows an unexpected behaviour,
 
-00:12:30.905 --> 00:12:33.725
-You can stop it, look inside, and go back.
+00:13:37.308 --> 00:13:41.048
+the same record is processed by the reference, step by step.
 
-00:12:34.565 --> 00:12:37.805
-A strange moment that you cannot repeat is only a story.
+00:13:41.483 --> 00:13:44.463
+Without raw data, only the symptom is available.
 
-00:12:38.665 --> 00:12:41.685
-A strange moment in a file is a piece of work.
+00:13:45.003 --> 00:13:49.203
+For the same reason, satellites transmit raw sensor data to the ground
 
-00:12:42.300 --> 00:12:43.140
-And then play with it.
+00:13:49.223 --> 00:13:50.143
+after an anomaly.
 
-00:12:43.840 --> 00:12:47.040
-Lay the drone on the table, and watch the uncertainty shrink.
+00:13:50.797 --> 00:13:53.217
+Specific situations are then tested.
 
-00:12:47.570 --> 00:12:49.970
-Move it quickly to the side, without turning it.
+00:13:53.827 --> 00:13:56.407
+If the vehicle is moved sideways without a rotation,
 
-00:12:50.565 --> 00:12:54.105
-The accelerometer now lies, because it feels your hand.
+00:13:56.627 --> 00:14:00.067
+the accelerometer measures an acceleration in addition to gravity,
 
-00:12:54.760 --> 00:12:59.800
-If your filter has the small guard from the lecture, the horizon stays where it is.
+00:14:00.447 --> 00:14:02.067
+and its direction is wrong.
 
-00:13:00.433 --> 00:13:02.498
-But a good feeling isn't a proof.
+00:14:02.687 --> 00:14:06.067
+If the filter rejects such measurements, as discussed in lecture four,
 
-00:13:03.173 --> 00:13:06.133
-So you test it as you've learned it, with the surprises.
+00:14:06.587 --> 00:14:08.907
+the estimated attitude stays constant.
 
-00:13:06.773 --> 00:13:10.613
-For each measurement, there's a difference between what the filter expected
+00:14:09.533 --> 00:14:13.173
+The quantitative criterion is the consistency of the innovations.
 
-00:13:10.633 --> 00:13:11.433
-and what came.
+00:14:13.818 --> 00:14:17.538
+The normalised innovation squared compares each innovation with
 
-00:13:12.113 --> 00:13:16.733
-You replay the flight in Python, and you check if these surprises are as large as
+00:14:17.538 --> 00:14:19.038
+its predicted covariance.
 
-00:13:16.673 --> 00:13:17.573
-the filter says.
+00:14:19.683 --> 00:14:23.083
+For a unit vector measurement, it has two degrees of freedom.
 
-00:13:18.253 --> 00:13:21.213
-And if they aren't, you write down where, and why.
+00:14:23.688 --> 00:14:26.768
+For a consistent filter, its average is close to two.
 
-00:13:22.138 --> 00:13:25.238
-And you watch two small signs of health on the board itself.
+00:14:27.500 --> 00:14:29.680
+The distribution gives a second criterion.
 
-00:13:25.928 --> 00:13:28.788
-The length of the quaternion has to stay at one.
+00:14:30.140 --> 00:14:34.500
+With two degrees of freedom, the probability that the value exceeds a limit is the
 
-00:13:29.428 --> 00:13:33.348
-And the smallest eigenvalue of the uncertainty matrix has to stay above zero.
+00:14:34.540 --> 00:14:36.820
+exponential function of minus half the limit.
 
-00:13:34.238 --> 00:13:38.278
-If one of them begins to creep away, the filter will soon tell you nonsense.
+00:14:37.250 --> 00:14:40.430
+For a probability of five percent, the limit is about six.
 
-00:13:39.243 --> 00:13:41.183
-It's like the temperature of a patient.
+00:14:41.070 --> 00:14:45.290
+A consistent filter therefore exceeds the value of six in one of twenty updates.
 
-00:13:42.260 --> 00:13:45.140
-Send a little to the screen, but save everything that's raw.
+00:14:45.967 --> 00:14:49.227
+The diagram shows both cases with simulated data.
 
-00:13:45.860 --> 00:13:48.380
-Then you can play every strange moment again.
+00:14:49.927 --> 00:14:53.467
+If the measurement noise is fifty percent larger than assumed,
 
-00:13:49.000 --> 00:13:52.860
-And watch the length of the quaternion, and the health of the matrix.
+00:14:53.787 --> 00:14:56.907
+the average increases from two to four point five,
 
-00:13:54.867 --> 00:13:58.607
-There's one question left, and in Python, you never had to ask it.
+00:14:57.267 --> 00:15:00.027
+and one quarter of the values exceeds the limit.
 
-00:13:59.207 --> 00:14:00.367
-Is it fast enough?
+00:15:00.717 --> 00:15:04.517
+A much smaller average means that the assumed noise is too large.
 
-00:14:01.087 --> 00:14:04.927
-Our chip makes one hundred and sixty eight million steps per second.
+00:15:05.157 --> 00:15:09.657
+The lab asks you to state the fraction inside the limits, and to explain it.
 
-00:14:05.477 --> 00:14:08.237
-The gyro gives one thousand samples per second.
+00:15:10.300 --> 00:15:13.240
+The board also monitors two health indicators.
 
-00:14:08.847 --> 00:14:12.527
-So for each sample, there are one hundred and sixty eight thousand steps.
+00:15:13.710 --> 00:15:16.590
+The norm of the quaternion must remain at one,
 
-00:14:13.022 --> 00:14:14.062
-That sounds like a lot.
+00:15:16.950 --> 00:15:21.590
+and the smallest eigenvalue of the covariance matrix must remain positive.
 
-00:14:14.642 --> 00:14:18.182
-But a matrix with six rows and six columns eats many of them.
+00:15:22.130 --> 00:15:25.170
+A drift of one of them precedes an invalid estimate,
 
-00:14:18.738 --> 00:14:20.918
-And the lab doesn't give you all of them.
+00:15:25.450 --> 00:15:27.650
+so these indicators give an early warning.
 
-00:14:21.508 --> 00:14:24.388
-The filter may use only thirty percent of the time.
+00:15:28.717 --> 00:15:33.222
+The estimate is transmitted at a low rate, and the raw data are recorded at
 
-00:14:24.943 --> 00:14:27.343
-That's about fifty thousand steps.
+00:15:33.122 --> 00:15:33.842
+the full rate.
 
-00:14:28.160 --> 00:14:29.020
-Only thirty?
+00:15:34.507 --> 00:15:37.687
+The normalised innovations verify the consistency.
 
-00:14:29.930 --> 00:14:31.550
-What do you do with the other seventy?
+00:15:38.327 --> 00:15:42.047
+The quaternion norm and the covariance are monitored on board.
 
-00:14:34.633 --> 00:14:35.333
-You'll need them.
+00:15:44.100 --> 00:15:48.060
+The filter on the target has a requirement that the Python program never had.
 
-00:14:35.813 --> 00:14:39.713
-The controllers will come in Module seven, and they want their share.
+00:15:48.560 --> 00:15:51.820
+In every cycle, it must finish before the next sample arrives.
 
-00:14:40.478 --> 00:14:44.058
-The radio wants to be heard, the diary wants to be written,
+00:15:52.600 --> 00:15:56.960
+A sample that is missed isn't integrated, and at a rate of two hundred degrees per
 
-00:14:44.418 --> 00:14:46.278
-and the laser sends its height.
+00:15:56.940 --> 00:16:01.660
+second, one missing sample causes an attitude error of two tenths of a degree.
 
-00:14:47.103 --> 00:14:49.063
-And some of the time has to stay free.
+00:16:02.400 --> 00:16:05.260
+The sampling interval has the same effect.
 
-00:14:49.743 --> 00:14:54.143
-Somebody who plans one hundred percent of the day is late every evening.
+00:16:05.885 --> 00:16:09.465
+If the real rate deviates from the nominal one by one percent,
 
-00:14:54.748 --> 00:14:55.428
-So you measure.
+00:16:09.785 --> 00:16:14.785
+and the program uses the nominal interval, a rotation of ninety degrees is estimated
 
-00:14:56.068 --> 00:14:58.968
-The chip has a small counter that counts its own steps.
+00:16:15.025 --> 00:16:17.425
+with an error of zero point nine degrees.
 
-00:14:59.468 --> 00:15:02.008
-You read it before the filter, and after it.
+00:16:18.065 --> 00:16:20.565
+The propagation therefore uses the measured time stamps,
 
-00:15:02.483 --> 00:15:04.663
-And you do that at least ten thousand times.
+00:16:20.845 --> 00:16:23.545
+and it bridges a missing sample with the longer interval.
 
-00:15:05.475 --> 00:15:06.615
-Why so many times?
+00:16:24.225 --> 00:16:26.245
+The budget follows from the clock.
 
-00:15:07.465 --> 00:15:09.565
-One measurement would tell you how long it takes.
+00:16:26.875 --> 00:16:29.715
+The processor runs at one hundred and sixty eight megahertz.
 
-00:15:12.700 --> 00:15:14.695
-Because it doesn't always take the same time.
+00:16:30.375 --> 00:16:34.235
+With one thousand samples per second, that's one hundred and sixty eight thousand
 
-00:15:15.350 --> 00:15:18.470
-Sometimes there's only the gyro step.
+00:16:34.235 --> 00:16:35.655
+clock cycles per sample.
 
-00:15:19.040 --> 00:15:22.800
-Sometimes the gyro, the accelerometer, and the compass all come together.
+00:16:36.367 --> 00:16:40.312
+The filter may use at most thirty percent of the period in the worst case.
 
-00:15:23.330 --> 00:15:25.530
-And sometimes a bell rings right in the middle.
+00:16:41.052 --> 00:16:44.952
+That's about fifty thousand cycles, or three hundred microseconds.
 
-00:15:26.005 --> 00:15:27.345
-The average is nice to know.
+00:16:45.732 --> 00:16:47.992
+The other functions share the remaining part.
 
-00:15:27.895 --> 00:15:30.695
-But the drone doesn't fall down because of the average.
+00:16:48.633 --> 00:16:51.828
+An estimate before the measurement shows whether the budget is realistic.
 
-00:15:31.205 --> 00:15:33.045
-It falls because of the worst case.
+00:16:52.353 --> 00:16:56.813
+The propagation of a covariance matrix with six rows and columns needs two matrix
 
-00:15:33.738 --> 00:15:34.818
-And then the long test.
+00:16:56.793 --> 00:17:00.553
+products, each with six to the power of three multiplications,
 
-00:15:35.438 --> 00:15:39.838
-Let the filter run for ten minutes, and count if it has missed a sample.
+00:17:00.573 --> 00:17:02.213
+and nearly as many additions.
 
-00:15:40.478 --> 00:15:42.838
-Ten minutes are six hundred thousand steps.
+00:17:02.743 --> 00:17:05.123
+The sum is four hundred and thirty two pairs.
 
-00:15:43.713 --> 00:15:45.473
-The number that you want to see is zero.
+00:17:05.788 --> 00:17:09.108
+With ten cycles for each pair, including the memory access,
 
-00:15:46.317 --> 00:15:48.597
-What if your filter is too slow?
+00:17:09.448 --> 00:17:13.188
+that's four thousand three hundred cycles, less than a tenth of the budget.
 
-00:15:49.692 --> 00:15:51.012
-Do you need a faster chip?
+00:17:13.793 --> 00:17:17.093
+The limit of thirty percent contains a reserve for other functions,
 
-00:15:54.143 --> 00:15:54.923
-Usually not.
+00:17:17.553 --> 00:17:20.353
+such as the attitude controller, the radio link,
 
-00:15:55.418 --> 00:15:58.998
-First you look at your table, and you find the step that eats the most.
+00:17:20.673 --> 00:17:22.793
+the data recording and the range sensor.
 
-00:15:59.468 --> 00:16:04.188
-Often, half of the numbers in a matrix are zero, and you calculate with them anyway.
+00:17:23.653 --> 00:17:26.493
+Changes later in the project also need computing time.
 
-00:16:04.918 --> 00:16:08.838
-Or something works with sixteen digits, because you've forgotten one small
+00:17:27.073 --> 00:17:31.973
+Processor load is therefore managed as a budget with a margin, like mass and power.
 
-00:16:08.858 --> 00:16:09.798
-letter in the code.
+00:17:32.667 --> 00:17:35.627
+The measurement uses the cycle counter of the processor.
 
-00:16:10.393 --> 00:16:13.533
-And if that isn't enough, the corrections can come less often.
+00:17:36.367 --> 00:17:40.667
+It's read before and after each step, for at least ten thousand calls.
 
-00:16:14.048 --> 00:16:15.188
-But you measure first.
+00:17:41.282 --> 00:17:45.782
+The report contains the mean and the worst case, separately for the propagation,
 
-00:16:15.818 --> 00:16:18.538
-If you guess, you'll make the wrong part faster.
+00:17:46.302 --> 00:17:47.862
+each update and the reset.
 
-00:16:19.670 --> 00:16:22.270
-Every sample has a budget of one millisecond,
+00:17:48.400 --> 00:17:53.360
+The large number of calls is necessary, because the execution time isn't constant.
 
-00:16:22.690 --> 00:16:24.550
-and the filter gets thirty percent of it.
+00:17:53.830 --> 00:17:57.790
+In some cycles, only the propagation is active, and in others,
 
-00:16:25.170 --> 00:16:27.850
-Measure the worst case, and not only the average.
+00:17:57.930 --> 00:17:59.370
+all the updates coincide.
 
-00:16:29.859 --> 00:16:32.739
-Let's stop for a moment, and look at what you have now.
+00:17:59.910 --> 00:18:02.750
+Interrupts and the wait states of the memory add to it.
 
-00:16:33.394 --> 00:16:34.194
-The twins agree.
+00:18:03.390 --> 00:18:07.310
+The mean describes the processor load, but the deadline is violated by
 
-00:16:34.809 --> 00:16:36.249
-The chip is fast enough.
+00:18:07.310 --> 00:18:08.130
+the worst case.
 
-00:16:36.709 --> 00:16:37.829
-Is the filter right?
+00:18:08.933 --> 00:18:11.733
+A measured maximum isn't a proven upper limit.
 
-00:16:38.650 --> 00:16:40.745
-Think about the letter from the beginning.
+00:18:12.358 --> 00:18:14.578
+It's the largest value that has occurred so far,
 
-00:16:41.325 --> 00:16:45.105
-If the German letter has a mistake, what's in the Japanese one?
+00:18:15.038 --> 00:18:17.418
+and the budget contains a margin for this reason.
 
-00:16:48.167 --> 00:16:50.492
-The same mistake, in perfect Japanese.
+00:18:18.018 --> 00:18:23.138
+For safety critical software, a static analysis of the worst case execution time is
 
-00:16:50.977 --> 00:16:54.337
-The twin test only says that both do the same thing.
+00:18:23.138 --> 00:18:23.938
+done in addition.
 
-00:16:55.097 --> 00:16:57.057
-It doesn't say that the thing is good.
+00:18:24.567 --> 00:18:29.827
+The final criterion is a continuous run of at least ten minutes without
 
-00:16:57.702 --> 00:17:00.622
-You've tested the filter itself before, in the project,
+00:18:29.827 --> 00:18:30.587
+a missed sample.
 
-00:17:00.902 --> 00:17:02.802
-with a hundred simulated flights.
+00:18:31.357 --> 00:18:34.537
+At one kilohertz, that's six hundred thousand cycles,
 
-00:17:03.467 --> 00:17:07.307
-The two tests answer two different questions, and you need both.
+00:18:35.157 --> 00:18:37.657
+and the counter of missed samples must be zero.
 
-00:17:07.944 --> 00:17:11.004
-And now there's a third one, that you can only do with the real thing.
+00:18:38.292 --> 00:18:43.352
+The counter is part of the telemetry, so a violation is detected during the run.
 
-00:17:11.489 --> 00:17:15.949
-Put the drone on a table, and turn it by ninety degrees against the edge of a book.
+00:18:44.000 --> 00:18:48.380
+If the budget is exceeded, the measured table determines the optimisation.
 
-00:17:16.489 --> 00:17:17.529
-What does the filter say?
+00:18:48.900 --> 00:18:52.720
+Typical causes are an accidental double precision constant,
 
-00:17:18.419 --> 00:17:19.359
-Turn it back.
+00:18:52.720 --> 00:18:57.980
+a matrix product with many zeros, or an update rate that is higher than necessary.
 
-00:17:20.299 --> 00:17:21.579
-Does it come back to zero?
+00:18:58.640 --> 00:19:02.540
+A change without a measurement often improves a step that hardly contributes.
 
-00:17:22.719 --> 00:17:26.319
-It's simple, and it finds mistakes that no simulation knows.
+00:19:03.670 --> 00:19:06.930
+At one kilohertz, the period is one millisecond,
 
-00:17:27.084 --> 00:17:29.984
-A sensor that's mounted the wrong way round, for example.
+00:19:07.110 --> 00:19:10.290
+and the filter gets thirty percent of it in the worst case.
 
-00:17:30.717 --> 00:17:33.157
-Why do we take this so seriously?
+00:19:11.090 --> 00:19:14.150
+Each step is measured over at least ten thousand calls,
 
-00:17:33.917 --> 00:17:35.297
-Because of what comes next.
+00:19:14.510 --> 00:19:17.050
+and the report contains the mean and the maximum.
 
-00:17:35.912 --> 00:17:38.912
-In the next lab, the drone gets its propellers.
+00:19:19.100 --> 00:19:22.660
+At this point, the three implementations agree, and the timing is correct.
 
-00:17:39.607 --> 00:17:42.687
-And then this filter decides how hard the motors push.
+00:19:23.230 --> 00:19:25.730
+This doesn't prove that the attitude is correct.
 
-00:17:43.367 --> 00:17:48.087
-If it's wrong by ten degrees, the drone will do its best to stand at an angle
+00:19:26.210 --> 00:19:30.030
+The back to back test shows that the embedded filter equals the reference.
 
-00:17:48.127 --> 00:17:49.007
-of ten degrees.
+00:19:30.575 --> 00:19:34.195
+If the reference contains a wrong sign, all three contain it.
 
-00:17:49.712 --> 00:17:50.912
-With full conviction.
+00:19:34.800 --> 00:19:37.660
+The test is a verification of the implementation,
 
-00:17:52.017 --> 00:17:54.472
-The twins prove that the translation is right.
+00:19:37.720 --> 00:19:39.480
+and not a validation of the filter.
 
-00:17:55.062 --> 00:17:57.702
-The simulation proves that the filter is good.
+00:19:40.155 --> 00:19:42.375
+The distinction is important for the test report,
 
-00:17:58.362 --> 00:18:01.562
-And the book on the table proves that it fits to this drone.
+00:19:42.695 --> 00:19:45.475
+because each statement needs the test that supports it.
 
-00:18:02.262 --> 00:18:05.302
-Before a propeller goes on, you want all three.
+00:19:46.067 --> 00:19:50.267
+The filter itself was tested in the module project, with a Monte Carlo simulation.
 
-00:18:07.300 --> 00:18:10.050
-You've moved a filter from one world into another.
+00:19:50.907 --> 00:19:55.387
+There, the true state is known, and the consistency can be evaluated.
 
-00:18:10.760 --> 00:18:13.920
-And the trick was never to change two things at once.
+00:19:55.842 --> 00:19:59.302
+However, the simulation contains only the errors that were modelled.
 
-00:18:14.425 --> 00:18:18.065
-First the language, then the chip, then the real sensors.
+00:19:59.900 --> 00:20:02.815
+The missing element is a test of the complete chain against an
 
-00:18:18.700 --> 00:18:21.680
-At each step, there was a twin that you could ask.
+00:20:02.755 --> 00:20:04.355
+independent physical reference.
 
-00:18:22.300 --> 00:18:25.495
-You've seen that a wire can be as strong as the Earth.
+00:20:04.845 --> 00:20:09.185
+For example, the vehicle is rotated by ninety degrees against a machinist's square,
 
-00:18:26.165 --> 00:18:29.285
-That seven digits are enough, if you know where they aren't.
+00:20:09.785 --> 00:20:11.845
+and the estimate is compared with this angle.
 
-00:18:29.905 --> 00:18:32.185
-And that a chip has a budget, just like you.
+00:20:12.570 --> 00:20:16.890
+It's then returned to the start position, and the estimate has to return as well.
 
-00:18:32.900 --> 00:18:35.375
-And you save the raw data, always.
+00:20:17.467 --> 00:20:21.787
+This test finds errors that neither the simulation nor the replay can find.
 
-00:18:36.060 --> 00:18:37.960
-It's your time machine.
+00:20:22.397 --> 00:20:27.497
+Examples are an exchanged axis, a sensor that is mounted differently than assumed,
 
-00:18:38.783 --> 00:18:39.738
-Now it's your turn.
+00:20:28.077 --> 00:20:29.357
+or a scale factor error.
 
-00:18:40.378 --> 00:18:43.258
-This lab is larger than the ones before.
+00:20:30.037 --> 00:20:34.937
+For a satellite, the corresponding steps are the alignment measurement and the end
 
-00:18:44.018 --> 00:18:47.158
-Plan eight to twelve hours, over one or two weeks.
+00:20:34.877 --> 00:20:36.917
+to end polarity test before the launch.
 
-00:18:47.978 --> 00:18:49.278
-Start with the sheet of paper.
+00:20:37.567 --> 00:20:40.262
+In the next lab, the estimate controls the motors.
 
-00:18:49.998 --> 00:18:54.018
-And enjoy the moment when the picture on the screen turns for the first time.
+00:20:41.127 --> 00:20:46.287
+A constant attitude error of the filter becomes a constant attitude error of the
 
-00:18:54.850 --> 00:18:57.000
-In the next video, it gets loud.
+00:20:46.267 --> 00:20:49.387
+vehicle, and the controller can't detect it.
 
-00:18:57.620 --> 00:18:58.960
-The propellers go on.
+00:20:50.007 --> 00:20:53.247
+The physical reference is therefore a precondition for the first
 
-00:18:59.780 --> 00:19:01.220
-But the drone won't fly yet.
+00:20:53.207 --> 00:20:54.407
+run with propellers.
 
-00:19:01.900 --> 00:19:06.620
-It'll hang on a hinge, like a door, and you'll teach it to hold still.
+00:20:55.517 --> 00:20:57.652
+Three tests support three statements.
 
-00:19:07.235 --> 00:19:08.275
-Bring your glasses.
+00:20:58.257 --> 00:21:01.697
+The back to back test shows that the implementation equals the reference.
 
-00:19:09.040 --> 00:19:09.540
-See you there.
+00:21:02.312 --> 00:21:04.712
+The simulation shows that the filter is consistent.
+
+00:21:05.142 --> 00:21:08.022
+The physical reference shows that the filter matches this vehicle.
+
+00:21:08.757 --> 00:21:11.477
+All three are required before the propellers are mounted.
+
+00:21:13.533 --> 00:21:16.268
+The filter was moved from Python to the target in steps,
+
+00:21:16.588 --> 00:21:19.088
+and each step changed one element only.
+
+00:21:19.748 --> 00:21:23.208
+The first step changed the language and the numeric type,
+
+00:21:23.668 --> 00:21:27.008
+the second one the processor, and the third one the sensors.
+
+00:21:27.735 --> 00:21:31.435
+Single precision is sufficient, if the critical operations are known.
+
+00:21:32.035 --> 00:21:35.475
+The back to back test with three implementations localises a fault.
+
+00:21:36.135 --> 00:21:40.035
+The worst case execution time is measured against a budget of thirty percent.
+
+00:21:40.667 --> 00:21:46.142
+The raw data are always recorded, because only a reproducible event can be analysed.
+
+00:21:46.662 --> 00:21:50.722
+Agreement with the reference doesn't replace a test against a physical angle.
+
+00:21:51.550 --> 00:21:55.650
+The lab takes eight to twelve hours, distributed over one or two weeks.
+
+00:21:56.310 --> 00:21:58.150
+A good start is the design on paper,
+
+00:21:58.490 --> 00:22:01.090
+with the tolerances defined before the first test.
+
+00:22:01.850 --> 00:22:04.735
+The next video covers the attitude control on a test stand,
+
+00:22:05.095 --> 00:22:09.435
+from the identification of the plant to the comparison of the measured step response
+
+00:22:09.555 --> 00:22:10.555
+with the simulation.
+
+00:22:11.135 --> 00:22:14.775
+There, the estimate closes a control loop for the first time.

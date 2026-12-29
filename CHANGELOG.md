@@ -4,9 +4,9 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.32.0] - 2026-12-29
 
-The video lectures are for engineers now (owner, 2026-12-28): each lecture
+The videos are for engineers now (owner, 2026-12-28): each lecture
 states its topic, purpose and plan, derives and applies the theory with real
 numbers, and ends with verification and limits.
 
@@ -24,6 +24,11 @@ numbers, and ends with verification and limits.
 - The other lectures follow module by module. Their new scripts and slides are
   in `lectures/` already.
 - Lecture 2.1 is now called "The inertia tensor".
+- **The nine videos of the drone project are new, for engineers and master's
+  students** (owner, 2026-12-28). New scripts and new slides: each video starts
+  with the topic, its purpose and its sections, then gives the theory, computed
+  examples, failure modes and acceptance criteria. The titles name the topic,
+  for example "MEKF on a microcontroller".
 
 ## [0.31.0] - 2026-12-27
 

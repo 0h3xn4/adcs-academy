@@ -30,6 +30,8 @@ partly as text copies (see "Limits"), the product and legal pages a second time 
 | Grip et al. 2017 | H. F. Grip et al., "Flight Dynamics of a Mars Helicopter", European Rotorcraft Forum 2017 |
 | Grip et al. 2018 | H. F. Grip et al., AIAA 2018-1849 (guidance and control of the Mars helicopter) |
 | Kraft et al. 1970 | C. C. Kraft Jr. et al., "Development of Guidance-Monitoring Techniques and Guidance-Monitoring Experience During the Apollo 11 Lunar Descent", NASA TM X-58038, NTRS 19700023940 |
+| ECSS-Q-ST-40C Rev.1 | European Cooperation for Space Standardization, *Space product assurance: Safety*, 15 February 2017 |
+| CubeSat Design Specification Rev. 14.1 | The CubeSat Program, Cal Poly SLO, CP-CDS-R14.1, February 2022 |
 | Crahay et al. 2021 | *BMJ Case Reports* 14(3), e238316 (PMC7978067) |
 
 ## Data sheets and web pages
@@ -37,6 +39,8 @@ partly as text copies (see "Limits"), the product and legal pages a second time 
 | key | source |
 |---|---|
 | STM32F405 datasheet | ST, DS8626 |
+| STM32F405 product page | st.com, "STM32F405/415" |
+| Arm, "Beginner guide on interrupt latency" | community.arm.com, "A Beginner's Guide on Interrupt Latency - and Interrupt Latency of the Arm Cortex-M processors" |
 | ICM-42688-P datasheet | TDK InvenSense, DS-000347 |
 | ST VL53L0X datasheet | ST, DS11555 Rev 6 |
 | Matek 3901-L0X product page | mateksys.com, "Optical Flow & LIDAR Sensor 3901-L0X" |
@@ -58,9 +62,9 @@ partly as text copies (see "Limits"), the product and legal pages a second time 
 
 | check | how | result |
 |---|---|---|
-| labs and guides | every cited passage was read next to the lab text or the guide | agree |
-| outside sources | read when the scripts were written; the passages on injuries, on the first flight on Mars, on PX4, on the VL53L0X and on Apollo were compared a second time | one number was removed (years of the injury data) |
-| numbers | `verification/h01/numbers_check.py` in the private `gnclab-sources` repository; it imports nothing from adcs_academy | all passed |
+| labs and guides | the scripts of 28 December were written from the lab texts and the guides | agree |
+| outside sources | read when the scripts were written; the passages on injuries, on the first flight on Mars, on PX4, on the VL53L0X and on Apollo were compared a second time for the first version of the videos | one number was removed (years of the injury data) |
+| numbers | `verification/h01/numbers_check.py` in the private `gnclab-sources` repository; it imports nothing from adcs_academy and repeats the simulations with another program | all passed; one statement about simulated landings (h01.L8, sil.5) was corrected |
 
 Limits: the writer of the scripts also did this check. It was not done by a second person. The pages of betafpv.com,
 betaflight.com, ardupilot.org, easa.europa.eu, lba.de and MIT EHS, and the ICM-42688-P data sheet, were read as text copies,
