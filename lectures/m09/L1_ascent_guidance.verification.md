@@ -1,10 +1,13 @@
-# m09.L1 Ascent guidance: verification (v7)
+# m09.L1 Ascent guidance: verification (v8)
 
-Date: 2026-12-25. Lecture: `L1_ascent_guidance.py` with `L1_ascent_guidance.script.md`.
+Date: 2026-12-29. Lecture: `L1_ascent_guidance.py` with `L1_ascent_guidance.script.md`.
 
 | check | how | result |
 |---|---|---|
-| sources | All cited pages were read again as text (Vallado p. 1041 in the earlier version of this lecture). NASA TN D-6846 pp. 13, 14 and 25 were opened as page images, the equation pages of the other sources in the earlier version of this lecture and compared with the narration and the formulas on screen. | 26 of 26 cited passages confirmed |
-| numbers | `verification/m09/lectures_v7_check.py` in the private `gnclab-sources` repository. It is written from the book's equations and imports nothing from the lecture or from adcs_academy. | all checks passed |
+| sources | the cited pages were read for this version on 29 December 2026 | agree |
+| pictures | a still of every passage was looked at | no open finding |
+| script tests | `python -m pytest tests/test_lecture_scripts.py` | passed |
+| numbers | `verification/m09/L1_v8_check.py` in the private `gnclab-sources` repository. It uses other algorithms than the lecture and imports nothing from the course. | all checks passed |
+| spoilers | Script and slides were searched for the answers of the lesson's derivations and drills. See the rows marked NOT in the claims table. | none shown |
 
 Limit of this check: the writer of the lecture also did this check. It was not done by a second person.
