@@ -1772,44 +1772,45 @@ m07.L3 1414.9 29193735 94441f1a6843156d1217ea76c9407c1ef04ef736 1a04c2f0cf5f6fe0
   source 1357.7 FBS §7.1, p. 7-4, Theorem 7.1; FBS §7.2, p. 7-15
   source 1371.3 FBS §7.5, p. 7-28; Kashyap and Lessard 2023, §2, p. 2; FBS §7.4, p. 7-25
 
-m07.L4 1425.3 25948333 8110417d01fcba35b718b1b5daa2b7c0db1bc355 215ffcfa505b3640615b00d872bee975d665799b
-  chapter 0.0 Point it there
-  chapter 84.667 One arrow says it all
-  chapter 202.433 A door that closes itself
-  chapter 329.6 The hidden half
-  chapter 442.6 Why it always arrives
-  chapter 599.167 The long way round
-  chapter 726.267 The short way, and its price
-  chapter 911.7 Make up your mind
-  chapter 1048.633 The push nobody ordered
-  chapter 1187.367 When the wheels say no
-  chapter 1353.4 What stays
-  source 50.0 M&C §7.2, p. 289; §7.3, p. 294
-  source 109.367 M&C §7.2, p. 289, Eq. (7.2)
-  source 124.367 M&C §2.9.3, p. 45, Eq. (2.124)
-  source 261.233 M&C §7.2, p. 290, Eq. (7.7)
-  source 341.7 M&C §6.2.1.1, p. 241, Eq. (6.16)
-  source 365.2 M&C §12.2.1.1
-  source 493.5 M&C §7.2, p. 290, Eq. (7.9)
-  source 512.1 M&C §7.2, p. 290, Eq. (7.11)
-  source 525.4 M&C §7.2, pp. 290–291
-  source 558.8 M&C §7.2, Example 7.1, p. 292
-  source 655.667 M&C §2.9.3, p. 47
-  source 670.567 M&C §7.6, p. 313
-  source 701.467 M&C §7.2, p. 291
-  source 736.267 M&C §7.2, p. 291, Eq. (7.12)
-  source 793.767 M&C §7.6, pp. 313–314
-  source 827.067 M&C §7.6, p. 314
-  source 886.067 Su & Zhang (arXiv:2206.15077) §I, p. 2
-  source 947.2 M&C §7.6, p. 315, Eq. (7.66)
-  source 988.6 M&C §7.6, Example 7.7, pp. 315–316
-  source 1011.2 M&C §7.6, p. 315
-  source 1060.233 M&C §7.2, p. 289, Eq. (7.1)
-  source 1081.933 M&C §7.2, p. 290, Eqs. (7.10)–(7.11)
-  source 1132.533 M&C Problems 7.1–7.2, pp. 337–338
-  source 1162.233 M&C §7.3, p. 294
-  source 1205.667 M&C §7.1, p. 287
-  source 1303.967 M&C §7.1, pp. 287–288
+m07.L4 1392.0 28237342 14d4cda93ae346238edb86f9b074c5826d104058 7e1e2be2f35d98a0daf3fa0414e5142fe2b2cb41
+  chapter 0.0 Introduction
+  chapter 125.9 1 · Attitude error
+  chapter 263.2 2 · Quaternion controller
+  chapter 415.6 3 · Stability for large angles
+  chapter 573.5 4 · Unwinding
+  chapter 723.7 5 · Hysteresis
+  chapter 892.1 6 · Gyroscopic torque
+  chapter 1028.6 7 · Torque limits
+  chapter 1200.5 8 · Implementation and verification
+  chapter 1331.9 Summary
+  source 0.0 M&C §7.2, p. 289
+  source 20.7 M&C §7.1, p. 287
+  source 125.9 M&C §7.2, p. 289, Eq. (7.1)
+  source 163.8 M&C §7.2, p. 289, Eq. (7.2)
+  source 184.3 M&C §2.9.3, p. 45, Eq. (2.124)
+  source 223.9 M&C §6.2.1.1, p. 241, Eq. (6.16)
+  source 243.7 M&C §7.2, p. 289, Eq. (7.2); M&C §2.9.3, p. 45, Eq. (2.124)
+  source 263.2 M&C §7.2, p. 290, Eq. (7.7)
+  source 432.5 M&C §7.2, p. 290
+  source 451.4 M&C §7.2, p. 290, Eq. (7.9)
+  source 470.7 M&C §7.2, p. 290, Eqs. (7.10) and (7.11)
+  source 491.1 M&C §7.2, pp. 290–291
+  source 573.5 M&C §7.6, p. 313
+  source 611.3 M&C §7.2, p. 291; Su and Zhang 2022, §I, p. 1
+  source 671.9 M&C §7.2, p. 291, Eq. (7.12)
+  source 708.3 M&C §7.2, p. 291, Eq. (7.12); M&C §7.6, p. 313
+  source 723.7 M&C §7.6, pp. 313–314
+  source 762.7 M&C §7.6, p. 314
+  source 779.8 Su and Zhang 2022, §I, p. 2
+  source 798.1 M&C §7.6, p. 315, Eq. (7.66)
+  source 833.2 M&C §7.6, p. 315
+  source 874.4 M&C §7.6, pp. 313–315
+  source 948.4 M&C Problem 7.1, p. 337
+  source 988.6 M&C §7.2, p. 291, Eqs. (7.15) and (7.16)
+  source 1008.1 M&C §7.2, pp. 289–291; M&C Problem 7.1, p. 337
+  source 1164.5 M&C §7.1, pp. 287–288
+  source 1331.9 M&C §7.2, pp. 289–291
+  source 1346.7 M&C §7.2, p. 291; M&C §7.6, pp. 313–315
 
 m07.L5 1364.5 28027219 2409331e893b2b7cc55279bdafb36f6d4155f819 dc9f04b72aab14d4debab27a34bb23ec15ec7bf3
   chapter 0.0 Introduction
