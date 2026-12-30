@@ -102,7 +102,7 @@ RESPELL = {
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
     "axes": ("axeez", "axes"), "quaternion": ("quaternyon", "quaternian"), "quaternions": ("quaternyons", "quaternians"),
-    "W map": ("Double-u map",), "roll": ("rohl", "roll"), "yaw": ("yaw", "yah"), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-sentid", "un sented"), "Karlgaard": ("Karlgaard", "Karl-guard"),
+    "W map": ("Double-u map",), "roll": ("rohl", "roll"), "yaw": ("yaw", "yah"), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-sentid", "un sented"), "isfinite": ("is-finite", "is finite"), "Karlgaard": ("Karlgaard", "Karl-guard"),
     "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "periapsis": ("peri apsis", "perry-apsis"),
     "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
@@ -235,7 +235,7 @@ MORE_WORDS: dict[str, str] = {
     "nasa": "nˈæsə", "Es": "ˈiːz",                           # "T L Es"
     "Runge": "ɹˈʊŋɡə", "Runge Kutta": "ɹˈʊŋɡə kˈʊtɑː",      # without the g it was heard as "Ruma"
     "close the loop": "klˈoʊz ðə lˈuːp", "close the outer": "klˈoʊz ðɪ ˈaʊɾɚ", "costates": "kˈoʊstˌeɪts", "costate": "kˈoʊstˌeɪt", "Zurich": "zˈʊɹɪk",
-    "Pontryagin": "pˌɑːntɹiˈɑːɡɪn", "tears it": "tˈɛɹz ɪt",
+    "isfinite": "ɪz fˈaɪnaɪt", "Friedrich": "fɹˈiːdɹɪk", "Pontryagin": "pˌɑːntɹiˈɑːɡɪn", "tears it": "tˈɛɹz ɪt",
 }
 
 
