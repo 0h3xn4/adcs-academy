@@ -84,7 +84,7 @@ The derivative of z is proportional to sigma, with a constant factor. All equati
 [mass.6 | normal | Malyuta Tutorial, p. 45]
 The objective changes as well. Minimum propellant means maximum final mass, and the logarithm increases with the mass. The final value of z is its initial value minus a constant times the integral of sigma. Minimising the integral of sigma therefore gives the same solution.
 [mass.7 | normal | Malyuta Tutorial, p. 45, Eq. (100)]
-The change of variables has a price. The thrust limits are constant numbers, but sigma is the slack divided by the mass. Its limits therefore depend on the mass, and in terms of z they contain an exponential function. The nonlinearity has moved from the equations of motion into the inequalities.
+The change of variables has a price. The limits of the thrust are constant numbers, but sigma is the slack divided by the mass. Its limits therefore depend on the mass, and in terms of z they contain an exponential function. The nonlinearity has moved from the equations of motion into the inequalities.
 [mass.8 | key | Malyuta Tutorial, p. 45, Eqs. (98)–(100)]
 The thrust acceleration, sigma and the logarithm of the mass replace the thrust, gamma and the mass. The equations of motion become exactly linear. The objective is the integral of sigma. Only the thrust limits are still nonlinear.
 
