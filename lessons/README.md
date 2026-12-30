@@ -1,5 +1,9 @@
 # All lessons
 
+**New here?** The
+[introduction video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m00-L1.mp4)
+explains the course in about four minutes.
+
 Read the lesson texts here on GitHub, or download the videos (19 to 27
 minutes each, 20 to 40 MB). To run the figures and check your code,
 [install the course](../docs/getting-started.md).

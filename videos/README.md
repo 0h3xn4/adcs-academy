@@ -1,8 +1,9 @@
 # Lecture videos
 
-All videos of the course: 42 lectures and the nine videos of the drone
-project. They come with every clone, so you can watch them without internet.
+All videos of the course: a short introduction, 42 lectures and the nine
+videos of the drone project. They come with every clone, so you can watch them without internet.
 
+- `m00-L1.mp4` introduces the course in about four minutes.
 - `m01-L1.mp4` is Module 1, Lesson 1. `h01-L1.mp4` is the first video of the
   drone project.
 - The `.vtt` file with the same name holds the English subtitles. Players such

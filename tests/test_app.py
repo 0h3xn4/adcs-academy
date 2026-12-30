@@ -379,7 +379,7 @@ def lecture_root(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x", "h01.L10", "h02.L1"])
+@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x", "h01.L10", "h02.L1", "m00.L2"])
 def test_lecture_ids_are_checked(bad):
     with pytest.raises(lectures.UnknownLecture):
         lectures.check_id(bad)
@@ -387,7 +387,8 @@ def test_lecture_ids_are_checked(bad):
 
 def test_lecture_listing(lecture_root):
     mods = lectures.listing()
-    assert [l["id"] for m in mods[:-1] for l in m["lectures"]] == [l.id for l in content.all_lessons()]
+    assert [l["id"] for m in mods[1:-1] for l in m["lectures"]] == [l.id for l in content.all_lessons()]
+    assert mods[0]["lectures"] == [{"id": "m00.L1", "title": "Introduction to ADCS Academy", "downloaded": False}]
     assert not any(l["downloaded"] for m in mods for l in m["lectures"])
 
 
@@ -401,6 +402,12 @@ def test_hardware_videos_have_the_titles_of_their_scripts(lecture_root):
     assert lectures.check_id("h01.L9") == "h01.L9"
     # every video belongs to the drone work of one module
     assert [v["id"] for m in content.MODULES for v in lectures.drone_videos(m)] == sorted(titles)
+
+
+def test_the_introduction_has_the_title_of_its_script(lecture_root):
+    from adcs_academy.lecture_script import load_script
+    s = load_script(next((Path(__file__).resolve().parents[1] / "lectures" / "m00").glob("L1_*.script.md")))
+    assert lectures.INTRO_TITLES == {s.lecture_id: s.title}
 
 
 def test_lecture_details(lecture_root):
@@ -440,14 +447,14 @@ def test_a_clone_plays_its_own_videos(lecture_root):
     assert d["video"] == "/base/m01-L1.mp4" and d["subtitles"] == "/base/m01-L1.vtt"
     assert d["downloaded"] and d["in_clone"] and gh.calls == []
     assert lectures.file_folder("m01-L1.mp4") == videos
-    assert lectures.listing()[0]["lectures"][0]["downloaded"]
+    assert lectures.listing()[1]["lectures"][0]["downloaded"]
     lectures.delete_download("m01.L1")                       # never touches a file of the repository
     assert (videos / "m01-L1.mp4").is_file()
 
 
 def test_chapters_and_posters_are_complete():
     table = lectures.video_table()
-    assert list(table) == sorted([l.id for l in content.all_lessons()] + list(lectures.HARDWARE_TITLES))
+    assert list(table) == sorted([l.id for l in content.all_lessons()] + list(lectures.EXTRA_TITLES))
     for lid, v in table.items():
         starts = [c["start"] for c in v.chapters]
         assert v.sources and all(0 <= c["time"] < v.duration for c in v.sources), lid
@@ -591,7 +598,7 @@ def test_lecture_routes(app_server):
     opener, xsrf, _ = _session(app_server)
     base = app_server["base"]
     mods = json.loads(opener.open(f"{base}/adcs-academy/api/lectures", timeout=10).read())
-    assert mods[0]["lectures"][0] == {"id": "m01.L1", "title": mods[0]["lectures"][0]["title"],
+    assert mods[1]["lectures"][0] == {"id": "m01.L1", "title": mods[1]["lectures"][0]["title"],
                                       "downloaded": True}
     d = json.loads(opener.open(f"{base}/adcs-academy/api/lectures/m01.L1", timeout=30).read())
     assert d["video"] == "/adcs-academy/lectures/files/m01-L1.mp4"
@@ -1182,6 +1189,8 @@ def test_the_hardware_videos_have_their_own_group(browser, app_server):
     page.route("**/adcs-academy/api/lectures/h01.*", lambda r: r.fulfill(status=502, body="{}"))  # offline here
     assert not page.locator("#tree [data-id=h01]").count()                  # Home shows modules only
     page.click("#tab-lectures")
+    groups = page.locator("#tree .tree-mod").evaluate_all("x => x.map((e) => e.dataset.id)")
+    assert (groups[0], groups[1], groups[-1]) == ("m00", "m01", "h01")      # the introduction comes first
     page.click("#tree .tree-mod[data-id=h01]")
     assert "1/9 watched" in page.inner_text("#tree .tree-mod[data-id=h01]")
     page.click("#tree .tree-lesson[data-id='h01.L3']")

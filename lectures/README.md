@@ -5,7 +5,8 @@
 for people who make them.
 
 One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene.
-`lectures/h01/` is the hardware series, one video per drone lab. The
+`lectures/h01/` is the hardware series, one video per drone lab, and
+`lectures/m00/` the short video about the whole course. The
 standard for content, length and style is `pipeline/LECTURE_BRIEF.md`.
 
 Every lecture has a script file and is built on `adcs_academy/lecture_pro.py` (the

@@ -368,6 +368,19 @@ h01.L9 1264.4 25736733 308e7cf1cd72bd40babfb81f4ba59ddd5f664654 02c89b307d4f6a15
   source 1077.7 labs, Module 10, "Stage 6"
   source 1225.1 labs, Module 10
 
+m00.L1 230.9 5326600 0b7964498d8f3149182e83e69e6379f5e097ec6d af6cf8c8aa74b52b101d9ff9b6d4d1690732fd7f
+  chapter 0.0 Introduction
+  chapter 17.7 1 · Subject
+  chapter 54.1 2 · Purpose and audience
+  chapter 105.3 3 · Content
+  chapter 137.5 4 · Method
+  chapter 174.2 5 · Sources
+  chapter 213.0 Summary
+  source 17.7 M&C Ch. 1, p. 1
+  source 36.2 Hanson et al. 1995, p. 308
+  source 54.1 Ariane 501 report, §§2.1–2.3
+  source 174.2 M&C; Vallado; FBS; NFBP
+
 m01.L1 1511.1 31742052 402d38a3984559a268a50af96e62ad20daa52c73 dea97a56818354ce842bea22272410e514c08696
   chapter 0.0 Introduction
   chapter 150.7 1 · Reference frames and notation

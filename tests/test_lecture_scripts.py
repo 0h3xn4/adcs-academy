@@ -16,6 +16,7 @@ from adcs_academy.paths import repo_root
 SCRIPTS = sorted((repo_root() / "lectures").glob("[mh][0-9][0-9]/L*.script.md"))
 ids = [f"{p.parent.name}.{p.name.split('_')[0]}" for p in SCRIPTS]
 DRAFTS = sorted((repo_root() / "lectures" / "drafts").glob("*.script.md"))     # scripts without scenes yet
+LECTURES = [p for p in SCRIPTS if p.parent.name != "m00"]         # m00.L1 is a short video about the course, not a lecture
 all_ids = ids + [p.name.split("_")[0] + " draft" for p in DRAFTS]
 
 
@@ -139,7 +140,7 @@ def test_no_long_narration_over_an_empty_screen(path):
     assert not late, f"(passage, words before the first picture): {late}; add a key phrase to LEADS"
 
 
-@pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)
+@pytest.mark.parametrize("path", LECTURES + DRAFTS, ids=lambda p: f"{p.parent.name}.{p.name.split('_')[0]}")
 def test_script_is_a_full_lesson(path):
     """The owner's standard: long enough to explain, context first, objectives, a summary."""
     script = load_script(path)
@@ -272,7 +273,13 @@ def test_a_longer_pause_before_a_new_thought(tmp_path):
     assert gap[2] > 3                                                           # the time to think stays
 
 
-@pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: p.stem)
+def test_the_video_about_the_course_is_short():
+    """Owner, 2026-12-30: five minutes at the most."""
+    script = load_script(next(p for p in SCRIPTS if p.parent.name == "m00"))
+    assert sum(len(b.text.split()) for b in script.blocks) < 600
+
+
+@pytest.mark.parametrize("path", LECTURES, ids=lambda p: p.stem)
 def test_the_introduction_ends_with_a_longer_pause(path):
     opening = load_script(path).chapters[0].blocks
     assert any(b.pause for b in opening[2:-1])
