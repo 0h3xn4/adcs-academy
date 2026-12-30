@@ -74,7 +74,7 @@ A slack variable turns the ring into a convex body in one more dimension. The bo
 [mass.1 | normal | Malyuta Tutorial, p. 45, Eq. (97c)]
 The second nonconvex element is the quotient of thrust and mass. The mass changes during the flight, in our example by about six percent. We could neglect this change, but there's an exact alternative. A suitable choice of variables makes the equations linear.
 [mass.2 | normal | Malyuta Tutorial, p. 45, Eq. (98)]
-The first new variable is the thrust acceleration, the thrust divided by the mass. It's the same quantity as in the last lecture. The equation of motion is linear in this variable, because the acceleration of the vehicle is simply the sum of this vector and gravity.
+The first new variable is the thrust acceleration, the thrust divided by the mass. It's the same quantity as in the last lecture. The equation of motion is linear in this variable, because we only have to add gravity to get the acceleration of the vehicle.
 [mass.3 | normal | Malyuta Tutorial, p. 45, Eq. (98)]
 The slack variable is divided by the mass in the same way. We call the result sigma. The condition that the thrust is limited by gamma keeps its form, because both sides are divided by the same positive number. The cone from the last section remains a cone.
 [mass.4 | normal | Malyuta Tutorial, p. 45, Eq. (99)]
