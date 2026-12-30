@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.0] - 2026-12-30
+
+Modules 9 and 10 of the video lectures are new. All 42 lectures now have the
+professional version.
+
+### Changed
+
+- **Lectures 9.1 to 9.3 are new**, with a new script, new slides and a new
+  recording: ascent guidance, powered descent guidance, and fuel-optimal
+  landing with convex optimisation.
+- **Lectures 10.1 to 10.4 are new** in the same way: the quadrotor model with
+  six degrees of freedom, closed-loop software-in-the-loop, flight code in C,
+  and verification and validation. They have the same style as the lectures
+  of modules 1 to 8.
+
 ## [0.37.0] - 2026-12-30
 
 Modules 7 and 8 of the video lectures are new.

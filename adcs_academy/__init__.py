@@ -14,7 +14,7 @@ Use it from the terminal (``adcs-academy next``) or from a lesson notebook::
 from adcs_academy.carry_over import environment
 
 # Modules such as ``adcs_academy.state`` read it.
-__version__ = "0.37.0"
+__version__ = "0.38.0"
 
 environment()
 
