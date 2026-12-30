@@ -1,1408 +1,1273 @@
 WEBVTT
 
-00:00:00.020 --> 00:00:02.300
-Imagine an airliner over the Pacific.
+00:00:00.000 --> 00:00:02.795
+This lecture covers the mathematical models of the sensors
 
-00:00:02.990 --> 00:00:05.870
-It's night, and there are ten hours to go.
+00:00:02.755 --> 00:00:04.095
+for attitude determination.
 
-00:00:06.790 --> 00:00:09.310
-And now the satellite navigation fails.
+00:00:04.855 --> 00:00:08.555
+A filter needs an equation for every measurement and a statistical
 
-00:00:10.081 --> 00:00:11.701
-No signal from outside.
+00:00:08.615 --> 00:00:09.875
+description of its error.
 
-00:00:12.350 --> 00:00:15.050
-How does the crew know where they are?
+00:00:10.535 --> 00:00:12.775
+The lecture shows how these models are built,
 
-00:00:15.860 --> 00:00:20.240
-There's still a box on board, with gyros and accelerometers in it.
+00:00:13.075 --> 00:00:15.695
+how their parameters are measured in the laboratory,
 
-00:00:21.170 --> 00:00:23.590
-A gyro feels how fast the plane turns.
+00:00:16.175 --> 00:00:18.795
+and how they decide on the selection of a sensor.
 
-00:00:24.310 --> 00:00:27.145
-If you know the start, and you add up every little turn,
+00:00:19.467 --> 00:00:24.387
+The extended Kalman filter of the last lecture assumed that the covariances of the
 
-00:00:27.425 --> 00:00:28.925
-you know which way you're pointing.
+00:00:24.387 --> 00:00:25.227
+noise are known.
 
-00:00:29.680 --> 00:00:32.497
-And from that, you can work out where you are.
+00:00:25.837 --> 00:00:28.537
+In a project, nobody supplies them in this form.
 
-00:00:33.307 --> 00:00:36.047
-But every gyro is a little bit wrong.
+00:00:29.132 --> 00:00:33.332
+Data sheets use different units, and some errors aren't noise at all.
 
-00:00:36.917 --> 00:00:40.995
-And if you add up something that's a little bit wrong, for ten hours,
+00:00:33.977 --> 00:00:38.337
+With wrong parameters the gain is wrong, and the calculated accuracy has no meaning.
 
-00:00:41.215 --> 00:00:42.895
-the mistake gets added up too.
+00:00:38.967 --> 00:00:43.227
+The example is an Earth observation satellite with a star tracker and a gyro.
 
-00:00:43.627 --> 00:00:47.107
-On many routes over the ocean, the rule is ten nautical miles.
+00:00:43.897 --> 00:00:46.637
+When the Sun or the Earth enters the field of view,
 
-00:00:47.667 --> 00:00:51.407
-After a ten hour flight, the plane has to be inside this distance,
+00:00:47.117 --> 00:00:49.517
+the star tracker fails for up to ten minutes.
 
-00:00:51.747 --> 00:00:53.647
-with ninety five percent certainty.
+00:00:50.182 --> 00:00:56.322
+During this time, the attitude error must stay below zero point zero two degrees per
 
-00:00:54.522 --> 00:00:56.702
-That's one nautical mile per hour.
+00:00:56.302 --> 00:00:58.702
+axis, as one standard deviation.
 
-00:00:57.462 --> 00:00:59.962
-So how good does the gyro have to be?
+00:00:59.332 --> 00:01:04.032
+Two gyros are available, a micromechanical one and a fibre optic one.
 
-00:01:00.653 --> 00:01:04.953
-In the last lecture, we just said, sigma is five metres, and nobody asked why.
+00:01:04.653 --> 00:01:09.213
+We assume white noise, its spectral density and the random walk from module five.
 
-00:01:05.613 --> 00:01:06.845
-Today we ask.
+00:01:09.773 --> 00:01:14.053
+The scatter of a single gyro sample and the Allan variance of the two noise
 
-00:01:07.513 --> 00:01:10.613
-Because your filter believes every number that you give it.
+00:01:14.033 --> 00:01:18.393
+processes are your derivations on paper, so these formulas aren't given here.
 
-00:01:11.403 --> 00:01:15.263
-If you tell it a fairy tale about the sensor, it'll be wrong,
+00:01:20.607 --> 00:01:22.287
+The lecture has eight sections.
 
-00:01:15.683 --> 00:01:16.983
-and it'll be proud of it.
+00:01:22.942 --> 00:01:26.262
+We start with the role of the sensor models and with the model of a gyro.
 
-00:01:19.023 --> 00:01:20.823
-So where do these numbers come from?
+00:01:26.767 --> 00:01:31.127
+Then follow the noise densities, the discrete simulation and the Allan variance.
 
-00:01:21.803 --> 00:01:23.783
-Can you measure them yourself?
+00:01:31.857 --> 00:01:35.137
+Section six treats the accelerometer and the magnetometer,
 
-00:01:27.150 --> 00:01:27.730
-You can.
+00:01:35.517 --> 00:01:38.117
+section seven the Sun sensor and the star tracker.
 
-00:01:28.290 --> 00:01:29.530
-And that's the plan for today.
+00:01:38.832 --> 00:01:42.092
+The last section compares the two gyros in an error budget.
 
-00:01:30.234 --> 00:01:33.410
-We look inside a gyro, and we write down its errors.
+00:01:44.170 --> 00:01:48.090
+After this lecture you can write the measurement model of a gyro and of a vector
 
-00:01:34.023 --> 00:01:35.530
-We learn to read a datasheet.
+00:01:48.090 --> 00:01:52.870
+sensor, convert the units of data sheets, verify a sensor simulation,
 
-00:01:36.103 --> 00:01:39.575
-We measure the errors with a clever trick, the Allan variance.
+00:01:53.270 --> 00:01:57.730
+read an Allan deviation plot, and predict the attitude error during the failure
 
-00:01:40.374 --> 00:01:44.434
-And then we meet three more sensors, that feel the ground, the magnetic field,
+00:01:57.770 --> 00:01:58.650
+of a star tracker.
 
-00:01:44.474 --> 00:01:45.254
-and the stars.
+00:02:00.833 --> 00:02:02.593
+A sensor model has two parts.
 
-00:01:47.327 --> 00:01:48.747
-Let's start in the kitchen.
+00:02:03.313 --> 00:02:07.753
+The first is a deterministic function that calculates the ideal measurement
 
-00:01:49.327 --> 00:01:51.816
-Take a scale, one of those with a digital display.
+00:02:07.733 --> 00:02:08.513
+from the state.
 
-00:01:52.457 --> 00:01:54.381
-There's nothing on it, and it should say zero.
+00:02:09.333 --> 00:02:13.273
+It contains the geometry, for example the mounting matrix of the sensor
 
-00:01:55.282 --> 00:01:56.842
-But it says three grams.
+00:02:13.753 --> 00:02:15.073
+and the reference direction.
 
-00:01:57.574 --> 00:01:58.454
-That's an offset.
+00:02:15.693 --> 00:02:18.533
+The second part describes the error, that is,
 
-00:01:59.040 --> 00:02:02.354
-It's there all the time, and it's the same for everything that you put on it.
+00:02:18.573 --> 00:02:21.293
+the difference between the real and the ideal measurement.
 
-00:02:03.030 --> 00:02:05.330
-If you know it, you can subtract it.
+00:02:21.900 --> 00:02:24.960
+Errors differ in their behaviour over time.
 
-00:02:06.050 --> 00:02:07.412
-We call this a bias.
+00:02:25.665 --> 00:02:29.805
+Noise changes from sample to sample, and averaging reduces it.
 
-00:02:08.127 --> 00:02:08.927
-Now look closer.
+00:02:30.485 --> 00:02:34.825
+A bias is constant or changes slowly, so averaging doesn't help.
 
-00:02:09.567 --> 00:02:11.179
-The last digit isn't quiet.
+00:02:35.465 --> 00:02:39.325
+Scale factor errors and misalignments grow with the measured quantity.
 
-00:02:11.677 --> 00:02:12.852
-It jumps up and down.
+00:02:40.285 --> 00:02:44.025
+A delay of the time stamp acts only while the satellite is rotating.
 
-00:02:13.637 --> 00:02:15.897
-Three, two, three, four, three.
+00:02:44.682 --> 00:02:46.222
+Each type is treated differently.
 
-00:02:16.797 --> 00:02:17.857
-That's noise.
+00:02:46.797 --> 00:02:48.777
+Noise is described by a covariance.
 
-00:02:18.527 --> 00:02:21.417
-You can't predict the next one, and you can't subtract it.
+00:02:49.437 --> 00:02:52.757
+A bias that can be observed becomes an additional state of the filter.
 
-00:02:22.007 --> 00:02:25.087
-And if you come back after an hour, the scale says five grams.
+00:02:53.382 --> 00:02:56.282
+Scale factors and misalignments are usually calibrated,
 
-00:02:25.827 --> 00:02:26.887
-Nobody touched it.
+00:02:56.642 --> 00:02:58.862
+and the time stamp is corrected in the software.
 
-00:02:27.560 --> 00:02:28.780
-Maybe the kitchen got warmer.
+00:02:59.462 --> 00:03:01.302
+If a bias is described as noise,
 
-00:02:29.327 --> 00:02:31.225
-So the bias isn't fixed for ever.
+00:03:01.382 --> 00:03:04.282
+the filter becomes overconfident after many measurements.
 
-00:02:32.187 --> 00:02:33.845
-It wanders, very slowly.
+00:03:04.967 --> 00:03:07.622
+The gyro has a special role.
 
-00:02:34.587 --> 00:02:36.467
-A gyro does exactly the same.
+00:03:08.287 --> 00:03:11.747
+Most attitude filters don't treat its data as a measurement.
 
-00:02:36.917 --> 00:02:39.542
-You put it on the table, and it doesn't turn.
+00:03:12.317 --> 00:03:16.637
+They use it in the prediction, in place of a model of the rotational dynamics.
 
-00:02:40.017 --> 00:02:41.212
-It should say zero.
+00:03:17.292 --> 00:03:21.432
+The noise of the gyro therefore isn't part of the measurement covariance.
 
-00:02:41.807 --> 00:02:44.934
-But it gives you a shaking line, a bit away from zero,
+00:03:22.122 --> 00:03:24.222
+It determines the process noise.
 
-00:02:45.114 --> 00:02:47.874
-and the middle of the line slowly wanders.
+00:03:24.900 --> 00:03:27.095
+Two models exist in every project.
 
-00:02:48.454 --> 00:02:49.474
-So we can write it down.
+00:03:27.635 --> 00:03:30.335
+The model in the simulation contains all known effects,
 
-00:02:50.234 --> 00:02:53.874
-The measured rate is the true rate, plus the bias, plus noise.
+00:03:30.655 --> 00:03:33.215
+including those that the filter can't estimate.
 
-00:02:54.594 --> 00:02:56.026
-The rate is called omega.
+00:03:33.805 --> 00:03:37.665
+The model in the filter is simpler and contains only what is
 
-00:02:56.594 --> 00:02:59.140
-The one with the little wave on top is the measured one.
+00:03:37.625 --> 00:03:39.085
+observable and relevant.
 
-00:02:59.804 --> 00:03:02.033
-The bias is called beta.
+00:03:39.740 --> 00:03:44.120
+If both were identical, the simulation couldn't show how the filter reacts to
 
-00:03:02.737 --> 00:03:06.017
-And the noise is called eta, with an index v.
+00:03:44.100 --> 00:03:45.640
+effects that aren't modelled.
 
-00:03:06.807 --> 00:03:09.807
-And there's a second line, for the wandering.
+00:03:46.817 --> 00:03:50.877
+A sensor model consists of an ideal measurement and a description of the error.
 
-00:03:10.447 --> 00:03:12.747
-The change of beta is noise too.
+00:03:51.617 --> 00:03:56.097
+Noise belongs in a covariance, an observable bias in the state,
 
-00:03:13.550 --> 00:03:16.350
-It's called eta, with an index u.
+00:03:56.397 --> 00:03:58.317
+scale factors in the calibration.
 
-00:03:17.097 --> 00:03:20.130
-So the bias gets a tiny random push, all the time.
+00:03:58.957 --> 00:04:03.697
+The gyro usually replaces the dynamic model, so its noise becomes process noise.
 
-00:03:20.837 --> 00:03:23.002
-You know this from module five.
+00:04:05.900 --> 00:04:09.460
+A rate gyro measures the angular velocity relative to inertial space.
 
-00:03:23.677 --> 00:03:25.137
-That's a random walk.
+00:04:10.080 --> 00:04:11.520
+Three principles are in use.
 
-00:03:25.850 --> 00:03:27.284
-By the way, one small trap.
+00:04:12.340 --> 00:04:14.360
+Mechanical gyros use a spinning mass.
 
-00:03:27.830 --> 00:03:31.649
-If you put a very good gyro on your table, it doesn't say zero,
+00:04:15.085 --> 00:04:18.485
+Optical gyros compare light that travels around a closed path
 
-00:03:31.709 --> 00:03:32.969
-even without any error.
+00:04:18.585 --> 00:04:19.885
+in opposite directions.
 
-00:03:33.500 --> 00:03:33.905
-Why not?
+00:04:20.545 --> 00:04:24.725
+Vibrating gyros measure the Coriolis force on an oscillating structure,
 
-00:03:37.080 --> 00:03:38.460
-Because the table turns.
+00:04:25.105 --> 00:04:27.905
+and micromechanical gyros belong to this group.
 
-00:03:39.330 --> 00:03:43.370
-The earth turns once per day, and that's about fifteen degrees per hour.
+00:04:28.433 --> 00:04:31.088
+The accuracy differs by orders of magnitude.
 
-00:03:44.236 --> 00:03:46.916
-A gyro feels every turn against the stars.
+00:04:31.633 --> 00:04:36.413
+The textbook of Markley and Crassidis gives a sensitivity of one thousandth of a
 
-00:03:47.650 --> 00:03:51.070
-A cheap one can't see it, because its noise is much larger.
+00:04:36.413 --> 00:04:41.633
+degree per hour for ring laser gyros, and typically one tenth of a degree per hour
 
-00:03:51.776 --> 00:03:53.156
-A good one sees it at once.
+00:04:41.953 --> 00:04:43.533
+for fibre optic gyros.
 
-00:03:54.310 --> 00:03:58.050
-So that's the whole gyro model, and it's the one that satellites use.
+00:04:44.213 --> 00:04:47.733
+Micromechanical gyros are cheap, light and need little power,
 
-00:03:58.760 --> 00:04:02.400
-The truth, plus a bias that wanders, plus noise that shakes.
+00:04:48.133 --> 00:04:49.593
+but their performance is lower.
 
-00:04:03.080 --> 00:04:04.401
-Two numbers describe it.
+00:04:50.300 --> 00:04:52.995
+The standard model for each axis is short.
 
-00:04:04.920 --> 00:04:06.172
-How strong is the shaking?
+00:04:53.610 --> 00:04:56.930
+The measured rate is the true rate plus the bias plus white noise.
 
-00:04:07.337 --> 00:04:10.237
-And how strong is the wandering?
+00:04:57.625 --> 00:05:01.365
+The bias is the output that remains on average when the sensor is at
 
-00:04:12.253 --> 00:04:13.873
-What do these errors do to us?
+00:05:01.305 --> 00:05:02.725
+rest in inertial space.
 
-00:04:14.783 --> 00:04:16.361
-We don't want the rate.
+00:05:03.400 --> 00:05:06.640
+The noise is denoted by eta v.
 
-00:04:16.913 --> 00:04:17.703
-We want the angle.
+00:05:07.377 --> 00:05:08.797
+The bias isn't constant.
 
-00:04:18.344 --> 00:04:20.604
-So we add up the rate, second by second.
+00:05:09.372 --> 00:05:15.692
+Its derivative is a second white noise, eta u, so the bias performs a random walk.
 
-00:04:21.107 --> 00:04:23.287
-Let's first take only the noise.
+00:05:16.287 --> 00:05:21.127
+The model therefore has two parameters, the density sigma v of the rate noise and
 
-00:04:24.027 --> 00:04:27.774
-In each second, the gyro is a bit too high, or a bit too low.
+00:05:21.027 --> 00:05:23.387
+the density sigma u of the bias noise.
 
-00:04:28.417 --> 00:04:30.124
-It's like a coin that you throw.
+00:05:24.072 --> 00:05:26.852
+The two noise processes are independent of each other,
 
-00:04:30.837 --> 00:04:33.385
-Heads, one small step to the left.
+00:05:27.332 --> 00:05:29.492
+and they are independent on the three axes.
 
-00:04:34.139 --> 00:04:36.599
-Tails, one small step to the right.
+00:05:30.233 --> 00:05:34.213
+A more complete model adds a matrix with scale factors and misalignments,
 
-00:04:37.153 --> 00:04:39.353
-You might think that it all cancels.
+00:05:34.413 --> 00:05:35.853
+multiplied by the true rate.
 
-00:04:40.033 --> 00:04:41.993
-And on average, it does.
+00:05:36.463 --> 00:05:38.743
+Consider a slew of thirty degrees.
 
-00:04:43.003 --> 00:04:45.583
-The average of all gyros stays at zero.
+00:05:39.558 --> 00:05:44.918
+A scale factor error of one part in a thousand gives an attitude error of zero point
 
-00:04:46.323 --> 00:04:47.777
-But your own gyro doesn't.
+00:05:44.838 --> 00:05:45.958
+zero three degrees.
 
-00:04:48.333 --> 00:04:51.221
-It walks away, and it doesn't come back on purpose.
+00:05:46.803 --> 00:05:52.283
+A misalignment of one milliradian gives almost the same error about another axis.
 
-00:04:52.063 --> 00:04:53.323
-Nobody pulls it home.
+00:05:52.915 --> 00:05:55.635
+Inertial space matters in the laboratory.
 
-00:04:54.097 --> 00:04:58.597
-Let's say that after one hundred seconds, the typical distance from zero is one.
+00:05:56.420 --> 00:06:00.300
+A gyro at rest on the ground measures the rotation of the Earth,
 
-00:04:59.163 --> 00:05:01.277
-How large is it after four hundred seconds?
+00:06:00.600 --> 00:06:02.240
+which is fifteen degrees per hour.
 
-00:05:04.340 --> 00:05:06.480
-It's two, and not four.
+00:06:02.880 --> 00:06:07.220
+At a latitude of fifty degrees, a vertical axis measures eleven and a
 
-00:05:07.340 --> 00:05:09.075
-The variance grows with the time.
+00:06:07.220 --> 00:06:08.460
+half degrees per hour.
 
-00:05:09.830 --> 00:05:12.850
-So sigma grows with the square root of the time.
+00:06:09.000 --> 00:06:12.040
+This is a large signal compared with the bias of a good sensor,
 
-00:05:13.520 --> 00:05:15.888
-Four times as long, and twice as far.
+00:06:12.400 --> 00:06:13.760
+and it must be subtracted.
 
-00:05:16.700 --> 00:05:20.400
-You can see it here, with two thousand simulated gyros.
+00:06:14.400 --> 00:06:16.080
+The model doesn't contain everything.
 
-00:05:21.020 --> 00:05:24.180
-That's why the strength of this noise has a strange name.
+00:06:16.510 --> 00:06:20.210
+Many sensors also show flicker noise, which lies between white noise
 
-00:05:24.870 --> 00:05:26.970
-It's called the angle random walk.
+00:06:20.230 --> 00:06:21.050
+and random walk.
 
-00:05:27.627 --> 00:05:29.027
-And it has a strange unit too.
+00:06:21.515 --> 00:06:26.095
+The drift of a real gyro remains bounded, while a random walk grows without limit.
 
-00:05:29.940 --> 00:05:32.560
-Radians per square root of a second.
+00:06:26.580 --> 00:06:28.120
+And the bias depends on the temperature.
 
-00:05:33.250 --> 00:05:37.350
-If you multiply it with the square root of the time, you get an angle.
+00:06:28.920 --> 00:06:32.620
+These effects are covered by larger noise parameters or by a calibration.
 
-00:05:38.080 --> 00:05:39.020
-Now the bias.
+00:06:33.698 --> 00:06:37.378
+Measured rate equals true rate plus bias plus white noise,
 
-00:05:39.880 --> 00:05:41.660
-A bias doesn't throw coins.
+00:06:37.678 --> 00:06:39.258
+and the bias is a random walk.
 
-00:05:42.465 --> 00:05:45.305
-It pushes in the same direction, again and again.
+00:06:39.698 --> 00:06:44.158
+Two densities, sigma v and sigma u, describe one axis.
 
-00:05:45.900 --> 00:05:48.146
-So the angle error grows with the time itself.
+00:06:44.653 --> 00:06:48.513
+For large slews, scale factors and misalignments must be added.
 
-00:05:48.740 --> 00:05:51.293
-Four times as long, and four times as far.
+00:06:50.607 --> 00:06:53.807
+Sigma v isn't the standard deviation of the measured rate.
 
-00:05:52.070 --> 00:05:54.750
-In the long run, the bias always wins.
+00:06:54.402 --> 00:06:58.682
+Continuous white noise has no correlation between two different times,
 
-00:05:55.387 --> 00:05:57.147
-And the bias itself wanders.
+00:06:59.082 --> 00:07:00.622
+and its variance is infinite.
 
-00:05:57.732 --> 00:06:01.707
-The strength of this wandering is called the rate random walk,
+00:07:01.147 --> 00:07:02.747
+The parameter is a density.
 
-00:06:01.887 --> 00:06:04.427
-because now it's the rate that does the walking.
+00:07:03.447 --> 00:07:07.147
+A finite value results only after an operation that takes time,
 
-00:06:04.943 --> 00:06:06.323
-Its symbol is sigma u.
+00:07:07.567 --> 00:07:09.587
+such as averaging or integration.
 
-00:06:07.212 --> 00:06:09.184
-And the angle random walk is sigma v.
+00:07:10.220 --> 00:07:12.660
+Integration of the rate gives the angle.
 
-00:06:09.887 --> 00:06:11.527
-Let's go back to our plane.
+00:07:13.330 --> 00:07:17.090
+The variance of the angle error grows in proportion to time,
 
-00:06:12.289 --> 00:06:16.449
-On the ground below, one nautical mile is one sixtieth of a degree.
+00:07:17.570 --> 00:07:21.090
+and its standard deviation grows with the square root of time.
 
-00:06:17.429 --> 00:06:21.289
-So if a gyro drifts by only one hundredth of a degree per hour,
+00:07:21.680 --> 00:07:24.880
+The first parameter is therefore called the angle random walk.
 
-00:06:21.789 --> 00:06:25.129
-that's a bit more than half a nautical mile, every hour.
+00:07:25.530 --> 00:07:29.090
+The picture shows simulated angle errors of the micromechanical gyro
 
-00:06:26.091 --> 00:06:29.209
-This is roughly where a gyro starts to be good enough for the ocean.
+00:07:29.010 --> 00:07:30.030
+over ten minutes.
 
-00:06:29.840 --> 00:06:32.120
-One hundredth of a degree per hour.
+00:07:30.633 --> 00:07:32.188
+The unit follows from this law.
 
-00:06:33.195 --> 00:06:36.855
-The hour hand of a clock moves three thousand times faster.
+00:07:32.833 --> 00:07:36.873
+An angle divided by the square root of a time gives degrees per root hour,
 
-00:06:37.436 --> 00:06:39.755
-That's how quiet such a gyro has to be.
+00:07:37.333 --> 00:07:41.053
+or in the unit system of the filter, radians per root second.
 
-00:06:40.970 --> 00:06:42.810
-So keep the two apart.
+00:07:41.673 --> 00:07:46.093
+The micromechanical gyro has zero point one five degrees per root hour.
 
-00:06:43.660 --> 00:06:46.980
-The noise makes the angle walk, with the square root of time.
+00:07:46.828 --> 00:07:51.588
+After one hour, the standard deviation of the angle from this noise is zero point
 
-00:06:47.650 --> 00:06:50.234
-The bias makes the angle run, with the time itself.
+00:07:51.548 --> 00:07:52.428
+one five degrees.
 
-00:06:50.780 --> 00:06:52.960
-For a short moment, you see the noise.
+00:07:53.100 --> 00:07:57.075
+Data sheets often use a second unit, degrees per hour per root hertz.
 
-00:06:53.760 --> 00:06:56.580
-For a long flight, you see the bias.
+00:07:57.745 --> 00:08:00.965
+Because one hour has three thousand six hundred seconds,
 
-00:06:58.607 --> 00:07:00.987
-Now you want to buy a gyro.
+00:08:01.225 --> 00:08:04.605
+the numerical value is larger by a factor of sixty.
 
-00:07:01.667 --> 00:07:02.734
-There's a large choice.
+00:08:05.160 --> 00:08:08.400
+The micromechanical gyro has nine in this unit.
 
-00:07:03.477 --> 00:07:06.532
-The tiny ones in your phone are made like computer chips.
+00:08:09.020 --> 00:08:12.940
+The fibre optic gyro has six tenths, which is one hundredth of a degree
 
-00:07:07.327 --> 00:07:09.907
-They're cheap and light, but they aren't very precise.
+00:08:13.000 --> 00:08:13.860
+per root hour.
 
-00:07:10.697 --> 00:07:14.757
-And there are gyros with laser light, that run around in a ring.
+00:08:14.700 --> 00:08:16.660
+A comparison without conversion is wrong.
 
-00:07:15.607 --> 00:07:18.567
-The good ones feel a thousandth of a degree per hour.
+00:08:17.410 --> 00:08:19.190
+A constant bias has a different law.
 
-00:07:19.187 --> 00:07:22.467
-And you look into the datasheet, and you find something like this.
+00:08:19.955 --> 00:08:22.935
+Its angle error grows in proportion to time.
 
-00:07:23.237 --> 00:07:26.657
-Angle random walk, in degrees per square root of an hour.
+00:08:23.565 --> 00:08:27.485
+The filter estimates the bias as long as the star tracker works,
 
-00:07:27.437 --> 00:07:31.957
-In another datasheet, it says degrees per hour, per square root of hertz.
+00:08:27.925 --> 00:08:29.785
+but a residual error remains.
 
-00:07:32.757 --> 00:07:36.137
-And your code wants radians per square root of a second.
+00:08:30.445 --> 00:08:34.745
+We assume a residual error of three tenths of a degree per hour
 
-00:07:36.877 --> 00:07:38.597
-Are these three different things?
+00:08:34.845 --> 00:08:36.505
+for the micromechanical gyro.
 
-00:07:41.760 --> 00:07:41.940
-No.
+00:08:37.230 --> 00:08:40.590
+After ten minutes this gives zero point zero five degrees.
 
-00:07:42.790 --> 00:07:47.470
-It's always the same number, sigma v, in three different coats.
+00:08:41.233 --> 00:08:45.398
+The second density, sigma u, is called the rate random walk.
 
-00:07:48.210 --> 00:07:53.139
-Hertz is one over a second, so the second one is only a different way to write it.
+00:08:45.958 --> 00:08:48.858
+It moves the bias away from the last estimated value.
 
-00:07:53.710 --> 00:07:57.150
-You only have to change the units, and you have to do it carefully.
+00:08:49.608 --> 00:08:54.028
+The integral of this drift is an angle error that grows even faster than linearly.
 
-00:07:57.733 --> 00:08:00.650
-There's one place where almost everybody stumbles.
+00:08:54.703 --> 00:08:58.903
+In a short failure it is hardly visible, in a long one it dominates.
 
-00:08:01.393 --> 00:08:04.213
-An hour has three thousand six hundred seconds.
+00:08:59.600 --> 00:09:04.175
+The diagram shows the three contributions for the micromechanical gyro.
 
-00:08:04.933 --> 00:08:07.673
-But here, the hour is under a root.
+00:09:04.870 --> 00:09:08.890
+After one minute, the angle random walk is the largest by a factor of four.
 
-00:08:08.483 --> 00:08:11.583
-And the root of three thousand six hundred is sixty.
+00:09:09.650 --> 00:09:14.050
+After ten minutes, the contributions are zero point zero six,
 
-00:08:12.323 --> 00:08:16.072
-So you divide by sixty, and not by three thousand six hundred.
+00:09:14.550 --> 00:09:18.350
+zero point zero five and zero point zero four degrees.
 
-00:08:16.740 --> 00:08:18.580
-A mistake here is a factor of sixty.
+00:09:19.045 --> 00:09:21.685
+After twenty minutes, the order is reversed.
 
-00:08:19.261 --> 00:08:20.800
-Your filter won't crash.
+00:09:22.165 --> 00:09:25.805
+The duration of the failure decides which parameter is important.
 
-00:08:21.631 --> 00:08:25.511
-The filter will simply believe that the gyro is sixty times better than it is.
+00:09:26.783 --> 00:09:29.223
+Gyro noise is given as a density.
 
-00:08:26.251 --> 00:08:29.191
-And you know from module five what happens then.
+00:09:29.933 --> 00:09:34.073
+The angle error from white noise grows with the square root of time,
 
-00:08:29.888 --> 00:08:31.608
-It stops listening to all the others.
+00:09:34.473 --> 00:09:37.533
+the error from a constant bias grows linearly,
 
-00:08:32.300 --> 00:08:34.460
-So here's a small habit.
+00:09:38.053 --> 00:09:41.373
+and the error from the rate random walk grows faster.
 
-00:08:35.150 --> 00:08:39.309
-Before you use a number from a datasheet, ask what it does in one hour.
+00:09:42.073 --> 00:09:45.373
+Convert all data sheets to one unit before you compare them.
 
-00:08:39.908 --> 00:08:43.970
-If the paper says zero point seven degrees per square root of an hour,
+00:09:47.560 --> 00:09:50.760
+A digital gyro delivers one value per sampling interval.
 
-00:08:44.550 --> 00:08:48.470
-then after one hour, the angle has typically walked away by zero
+00:09:51.410 --> 00:09:54.990
+This value is approximately the mean of the rate over the interval.
 
-00:08:48.510 --> 00:08:49.549
-point seven degrees.
+00:09:55.640 --> 00:09:59.800
+Many sensors deliver the integral instead, called the angle increment,
 
-00:08:50.472 --> 00:08:52.192
-Can that be true for this price?
+00:10:00.160 --> 00:10:03.580
+and the two differ only by the factor of the interval length.
 
-00:08:53.068 --> 00:08:54.385
-If yes, go on.
+00:10:04.220 --> 00:10:07.840
+The simulation must therefore produce the average of the noise.
 
-00:08:55.597 --> 00:08:58.497
-A datasheet is a promise in somebody else's units.
+00:10:08.533 --> 00:10:11.113
+Two random numbers are necessary per step.
 
-00:08:59.237 --> 00:09:04.620
-Bring sigma v and sigma u into your own units, once, at the beginning of your code.
+00:10:11.773 --> 00:10:15.113
+The first represents the average of the white noise over the interval.
 
-00:09:05.316 --> 00:09:07.216
-And write the unit next to the number.
+00:10:15.638 --> 00:10:20.258
+The second represents the change of the bias, which is an integral of white noise.
 
-00:09:09.220 --> 00:09:11.140
-Now we want to simulate this gyro.
+00:10:20.818 --> 00:10:24.998
+Both standard deviations depend on the sampling interval, but in a different way.
 
-00:09:11.740 --> 00:09:14.466
-And there's a step that looks harmless, but it isn't.
+00:10:25.678 --> 00:10:28.218
+Derive the two laws before you write the program.
 
-00:09:15.120 --> 00:09:18.380
-Our noise eta is a thing of pure mathematics.
+00:10:28.963 --> 00:10:31.743
+A frequent error is a fixed scatter per sample,
 
-00:09:19.110 --> 00:09:22.005
-It jumps at every moment, infinitely fast.
+00:10:32.263 --> 00:10:34.783
+for example a value read from a recording.
 
-00:09:22.825 --> 00:09:24.545
-And its variance is infinite.
+00:10:35.408 --> 00:10:39.968
+If the program later runs at another rate, the sensor in the simulation changes.
 
-00:09:25.153 --> 00:09:27.833
-So sigma v isn't the size of the noise.
+00:10:40.488 --> 00:10:42.328
+We test this with ten minutes of data.
 
-00:09:28.553 --> 00:09:30.013
-It's a density.
+00:10:43.028 --> 00:10:45.148
+The scatter was adjusted at ten hertz.
 
-00:09:30.823 --> 00:09:31.778
-It's like with rain.
+00:10:45.848 --> 00:10:49.148
+At one hertz the angle error is three times too large,
 
-00:09:32.363 --> 00:09:35.312
-You can't say how much water is in the rain at one single moment.
+00:10:49.728 --> 00:10:52.628
+at one hundred hertz it is three times too small.
 
-00:09:35.793 --> 00:09:39.637
-You can only say how much falls into a bucket, if you wait for a while.
+00:10:53.253 --> 00:10:55.373
+This gives the test for the simulation.
 
-00:09:40.220 --> 00:09:43.040
-And that's what a real gyro does.
+00:10:55.888 --> 00:10:59.528
+The angle error after a fixed time is a physical quantity,
 
-00:09:43.810 --> 00:09:47.030
-It holds a bucket into the rain, for a short time delta t.
+00:10:59.828 --> 00:11:01.968
+so it mustn't depend on the sampling rate.
 
-00:09:47.840 --> 00:09:50.797
-Then it looks at the average, and it gives you one number.
+00:11:02.423 --> 00:11:06.763
+With the correct scaling, all three rates give zero point zero six degrees.
 
-00:09:51.577 --> 00:09:52.717
-Then the next bucket.
+00:11:07.283 --> 00:11:08.903
+The test needs many runs.
 
-00:09:53.418 --> 00:09:56.038
-So each sample is an average over delta t.
+00:11:09.458 --> 00:11:13.478
+From two thousand runs, the standard deviation is known to about one
 
-00:09:57.316 --> 00:09:59.316
-So here are two questions for you.
+00:11:13.458 --> 00:11:14.598
+point six percent.
 
-00:10:00.076 --> 00:10:03.471
-First, you average the noise eta v over one bucket.
+00:11:15.197 --> 00:11:18.337
+Markley and Crassidis derive the exact discrete model.
 
-00:10:04.126 --> 00:10:06.826
-How large is sigma of this average?
+00:11:19.042 --> 00:11:21.842
+It uses the average of the old and the new bias,
 
-00:10:10.050 --> 00:10:10.670
-And second.
+00:11:22.142 --> 00:11:24.702
+and it adds a small term to the variance of the noise.
 
-00:10:11.580 --> 00:10:15.560
-The bias gets all the little pushes of eta u during one bucket.
+00:11:25.337 --> 00:11:29.617
+For the micromechanical gyro at ten hertz, this term is about three
 
-00:10:16.240 --> 00:10:17.581
-They add up to one step.
+00:11:29.697 --> 00:11:30.977
+billionths of the total.
 
-00:10:18.010 --> 00:10:20.162
-How large is sigma of this step?
+00:11:31.662 --> 00:11:34.022
+The simpler model is sufficient in this case.
 
-00:10:23.136 --> 00:10:25.496
-I won't give you the answer.
+00:11:34.830 --> 00:11:37.390
+A complete simulation contains further effects.
 
-00:10:26.240 --> 00:10:27.562
-But I'll tell you how it looks.
+00:11:37.995 --> 00:11:40.755
+Quantisation rounds the output to steps.
 
-00:10:28.330 --> 00:10:32.010
-One of the two gets larger, if you take a longer delta t.
+00:11:41.535 --> 00:11:45.175
+A sensor with sixteen bits and a range of plus and minus two hundred and fifty
 
-00:10:32.780 --> 00:10:34.236
-The other one gets smaller.
+00:11:45.135 --> 00:11:48.795
+degrees per second has a step of twenty-seven degrees per hour.
 
-00:10:35.020 --> 00:10:37.260
-Both go with the square root.
+00:11:49.375 --> 00:11:52.815
+The rounding error has a standard deviation of eight degrees per hour.
 
-00:10:38.000 --> 00:10:40.593
-And if you mix them up, it's a serious mistake.
+00:11:53.900 --> 00:11:57.600
+The range, the bandwidth and the delay must also be simulated.
 
-00:10:41.133 --> 00:10:44.413
-Because then your simulated gyro depends on how often you ask it.
+00:11:58.153 --> 00:12:00.313
+The random numbers need a clear structure.
 
-00:10:44.823 --> 00:10:47.891
-At one hundred samples per second, it looks fine.
+00:12:01.003 --> 00:12:03.443
+A fixed seed makes every run repeatable.
 
-00:10:48.433 --> 00:10:53.354
-At one thousand, it's suddenly much better, or much worse, than the real one.
+00:12:04.243 --> 00:12:08.103
+Each axis and each sensor gets its own independent sequence.
 
-00:10:53.954 --> 00:10:55.354
-And the real one never changed.
+00:12:08.838 --> 00:12:12.698
+Then a change to the star tracker model doesn't change the noise of the gyro,
 
-00:10:56.266 --> 00:10:59.346
-So work it out on paper, before you write the simulator.
+00:12:13.138 --> 00:12:17.238
+and two versions of the filter can be compared with exactly the same data.
 
-00:11:00.016 --> 00:11:02.476
-You have all the tools from module five.
+00:12:18.515 --> 00:12:22.035
+A digital sample is an average over the sampling interval.
 
-00:11:03.066 --> 00:11:07.566
-And when you have your answer, read the pages in the book of Markley and Crassidis.
+00:12:22.655 --> 00:12:25.395
+The scatter per sample depends on the sampling rate,
 
-00:11:08.476 --> 00:11:11.407
-They do it in full detail, and a little more exactly than we do.
+00:12:25.635 --> 00:12:28.695
+but the angle error after a fixed time doesn't.
 
-00:11:12.503 --> 00:11:13.503
-Remember the bucket.
+00:12:29.270 --> 00:12:32.890
+Test every simulation of a gyro with at least three rates.
 
-00:11:14.058 --> 00:11:16.023
-The density belongs to the sensor.
+00:12:35.000 --> 00:12:38.925
+The two densities are determined from a recording of the sensor at rest.
 
-00:11:16.823 --> 00:11:20.063
-The size of one sample belongs to the sensor and to your clock.
+00:12:39.510 --> 00:12:44.810
+The ordinary standard deviation isn't suitable, because it mixes all noise processes
 
-00:11:20.723 --> 00:11:23.103
-If you change the clock, you have to change the size.
+00:12:45.170 --> 00:12:48.550
+and increases with the length of the recording if the bias drifts.
 
-00:11:25.200 --> 00:11:27.320
-So far, we trusted the datasheet.
+00:12:49.225 --> 00:12:52.685
+The Allan variance separates the processes by their time scale.
 
-00:11:28.170 --> 00:11:28.970
-Now let's measure.
+00:12:53.300 --> 00:12:56.160
+It was originally developed for frequency standards.
 
-00:11:29.673 --> 00:11:33.650
-You put the gyro on the table, you don't touch it, and you record.
+00:12:56.800 --> 00:12:59.640
+The recording is divided into sections of length tau,
 
-00:11:34.383 --> 00:11:37.183
-For some hours, or for a whole night.
+00:13:00.440 --> 00:13:02.760
+and the mean of each section is calculated.
 
-00:11:37.740 --> 00:11:40.820
-In the morning, you have a long line of numbers.
+00:13:03.335 --> 00:13:06.675
+The Allan variance is half of the mean squared difference between
 
-00:11:41.450 --> 00:11:45.117
-The noise is in there, and the wandering is in there, all mixed up.
+00:13:06.695 --> 00:13:07.815
+two adjacent means.
 
-00:11:45.680 --> 00:11:47.300
-How do you get them apart?
+00:13:08.450 --> 00:13:10.990
+Its square root is the Allan deviation.
 
-00:11:48.017 --> 00:11:52.017
-The first idea would be, just calculate sigma of the whole line.
+00:13:11.645 --> 00:13:14.405
+The calculation is repeated for many values of tau,
 
-00:11:52.667 --> 00:11:53.729
-Why is that not enough?
+00:13:15.065 --> 00:13:17.825
+from one sample to a considerable part of the recording.
 
-00:11:56.673 --> 00:11:59.393
-Because you get one number for two things.
+00:13:18.467 --> 00:13:21.172
+The use of differences has a practical advantage.
 
-00:12:00.163 --> 00:12:01.419
-You can't see who made it.
+00:13:21.702 --> 00:13:26.482
+Every constant part of the signal cancels, for example the constant bias and the
 
-00:12:02.187 --> 00:12:03.127
-And it gets worse.
+00:13:26.442 --> 00:13:27.502
+rotation of the Earth.
 
-00:12:03.793 --> 00:12:07.347
-If the bias wanders, then a longer record gives you a larger sigma.
+00:13:28.057 --> 00:13:30.557
+The result contains only changes of the signal.
 
-00:12:07.923 --> 00:12:09.182
-The number never settles.
+00:13:31.202 --> 00:13:34.882
+The Allan variance therefore says nothing about the size of the constant bias,
 
-00:12:09.860 --> 00:12:13.380
-There's a better idea, and it comes from people who had to judge clocks.
+00:13:35.202 --> 00:13:36.842
+which must be determined separately.
 
-00:12:14.080 --> 00:12:18.232
-Cut the line into blocks of the same length, for example ten seconds.
+00:13:37.567 --> 00:13:40.207
+The sections can start at any sample.
 
-00:12:19.040 --> 00:12:20.592
-Take the average of each block.
+00:13:40.952 --> 00:13:42.572
+This is the overlapping estimate.
 
-00:12:21.114 --> 00:12:23.054
-And then, don't look at the averages.
+00:13:43.127 --> 00:13:44.807
+An example shows the difference.
 
-00:12:23.590 --> 00:12:26.754
-Look at how much they change, from one block to the next.
+00:13:45.462 --> 00:13:50.442
+A recording of ten hours at ten hertz and a section length of one thousand seconds
 
-00:12:27.287 --> 00:12:28.447
-Let's do a tiny example.
+00:13:50.742 --> 00:13:53.542
+give thirty-five differences without overlap.
 
-00:12:28.937 --> 00:12:32.297
-We have three blocks, and their averages are three, five, and four.
+00:13:54.122 --> 00:13:57.942
+With overlap there are three hundred and forty thousand.
 
-00:12:33.137 --> 00:12:36.037
-From the first to the second, that's a change of two.
+00:13:58.567 --> 00:14:01.507
+They aren't independent, but they use all of the data.
 
-00:12:36.857 --> 00:12:39.390
-From the second to the third, it's minus one.
+00:14:02.167 --> 00:14:06.967
+The diagram shows the simulated micromechanical gyro with logarithmic axes.
 
-00:12:40.027 --> 00:12:41.467
-Now square the changes.
+00:14:07.652 --> 00:14:11.312
+White noise gives a straight line with slope minus one half on the left.
 
-00:12:42.366 --> 00:12:43.586
-Four, and one.
+00:14:11.972 --> 00:14:15.732
+The rate random walk gives a line with slope plus one half on the right.
 
-00:12:44.266 --> 00:12:46.146
-The average is two point five.
+00:14:16.352 --> 00:14:21.592
+The minimum lies between them, here about four tenths of a degree per hour at an
 
-00:12:46.605 --> 00:12:47.597
-And then we take the half.
+00:14:21.592 --> 00:14:23.692
+averaging time of a quarter of an hour.
 
-00:12:48.238 --> 00:12:49.658
-One point two five.
+00:14:24.402 --> 00:14:28.142
+The angle random walk is read from the falling line at an averaging time
 
-00:12:50.125 --> 00:12:52.995
-That's the Allan variance, for this length of the block.
+00:14:28.062 --> 00:14:28.922
+of one second.
 
-00:12:53.562 --> 00:12:57.496
-And the root of it is the Allan deviation, about one point one.
+00:14:29.502 --> 00:14:33.702
+The value is nine degrees per hour, so the density is nine degrees per hour
 
-00:12:58.127 --> 00:12:58.907
-Why the half?
+00:14:33.782 --> 00:14:34.562
+per root hertz.
 
-00:12:59.937 --> 00:13:02.297
-Because a difference has two shaky ends.
+00:14:35.042 --> 00:14:38.562
+The rate random walk follows from the height of the rising line.
 
-00:13:03.209 --> 00:13:07.089
-Both averages are uncertain, so the difference carries the variance of both.
+00:14:39.157 --> 00:14:41.817
+The place where you read it results from your derivation.
 
-00:13:07.757 --> 00:13:09.917
-With the half, we're back at one.
+00:14:42.482 --> 00:14:44.262
+Real sensors often show more.
 
-00:13:10.620 --> 00:13:13.380
-In symbols, we call the length of a block tau.
+00:14:45.162 --> 00:14:48.542
+Flicker noise gives a horizontal section between the two lines.
 
-00:13:14.143 --> 00:13:16.160
-The average of a block is y bar.
+00:14:49.072 --> 00:14:53.232
+If the drift is bounded, the curve falls again at very long times.
 
-00:13:16.893 --> 00:13:21.182
-And sigma squared of tau is one half, times the average of the squared change.
+00:14:53.812 --> 00:14:58.692
+The minimum alone is a popular number, but Wheeler and colleagues show that it isn't
 
-00:13:21.984 --> 00:13:23.282
-This is a function of tau.
+00:14:58.632 --> 00:15:00.492
+sufficient as a measure of the drift.
 
-00:13:24.295 --> 00:13:25.162
-And that's the trick.
+00:15:01.067 --> 00:15:03.367
+The estimate itself is uncertain.
 
-00:13:25.720 --> 00:13:26.642
-We don't do it once.
+00:15:03.887 --> 00:15:07.407
+We simulated two hundred recordings of ten hours with the same sensor.
 
-00:13:27.240 --> 00:13:31.685
-We do it for short blocks, and for long blocks, and for everything in between.
+00:15:08.047 --> 00:15:12.207
+At one second, the results scatter by three tenths of a percent.
 
-00:13:32.307 --> 00:13:35.007
-With long blocks, there's a small problem.
+00:15:13.027 --> 00:15:16.007
+At one thousand seconds the scatter is ten percent,
 
-00:13:35.647 --> 00:13:38.627
-In six hours, there are only six blocks of one hour.
+00:15:16.387 --> 00:15:18.847
+and at one hour it is almost a quarter.
 
-00:13:39.390 --> 00:13:42.210
-So you get five changes, and that's very little.
+00:15:19.757 --> 00:15:24.097
+The recording must therefore be many times longer than the longest averaging time
 
-00:13:42.863 --> 00:13:45.870
-But who says that a block has to start at the full hour?
+00:15:24.077 --> 00:15:25.157
+that you want to use.
 
-00:13:46.823 --> 00:13:48.676
-You can start at every second.
+00:15:25.800 --> 00:15:27.440
+The measurement needs care.
 
-00:13:49.236 --> 00:13:53.056
-Then you get more than fourteen thousand changes from the same recording.
+00:15:28.270 --> 00:15:32.110
+The sensor stands on a base without vibration, at a constant temperature,
 
-00:13:53.739 --> 00:13:55.336
-That's called overlapping.
+00:15:32.550 --> 00:15:35.110
+and it is recorded only after it has warmed up.
 
-00:13:56.013 --> 00:13:58.733
-These fourteen thousand aren't independent, of course.
+00:15:35.870 --> 00:15:40.130
+A slow change of temperature looks like a rate random walk in the diagram.
 
-00:13:59.453 --> 00:14:00.892
-They share most of their data.
+00:15:40.750 --> 00:15:43.530
+The raw data must be recorded without a filter,
 
-00:14:01.693 --> 00:14:04.953
-But they squeeze more out of your night, and you get them for free.
+00:15:44.170 --> 00:15:47.730
+because a low-pass filter changes the left part of the curve.
 
-00:14:06.137 --> 00:14:09.257
-So the Allan variance asks one simple question.
+00:15:48.750 --> 00:15:53.285
+The Allan variance is half of the mean squared difference between adjacent averages.
 
-00:14:09.757 --> 00:14:14.954
-If I average for the time tau, how much does my average change to the next one?
+00:15:53.935 --> 00:15:56.295
+White noise falls with slope minus one half,
 
-00:14:15.777 --> 00:14:17.943
-And it asks this for every tau.
+00:15:56.595 --> 00:15:59.455
+the rate random walk rises with slope plus one half.
 
-00:14:19.933 --> 00:14:22.613
-Let's do it with our simulated gyro.
+00:16:00.080 --> 00:16:02.800
+The value at one second gives the angle random walk.
 
-00:14:23.363 --> 00:14:25.322
-It lay still for six hours.
+00:16:03.640 --> 00:16:05.640
+The right part requires long recordings.
 
-00:14:26.215 --> 00:14:29.275
-The noise is one degree per hour in each second.
+00:16:07.700 --> 00:16:10.015
+The gyro measures only changes of the attitude.
 
-00:14:29.833 --> 00:14:33.692
-And the bias wanders between about minus two and plus two and a half.
+00:16:10.650 --> 00:16:14.390
+An absolute attitude requires directions whose components are known in
 
-00:14:34.153 --> 00:14:38.573
-We take blocks of one second, two seconds, five, ten, and so on,
+00:16:14.390 --> 00:16:15.790
+a reference coordinate system.
 
-00:14:38.873 --> 00:14:40.133
-up to one and a half hours.
+00:16:16.395 --> 00:16:18.475
+The model is the same for all these sensors.
 
-00:14:40.703 --> 00:14:42.464
-For each length, we get one point.
+00:16:18.955 --> 00:16:22.675
+The attitude matrix transforms the reference vector into body axes.
 
-00:14:42.983 --> 00:14:45.141
-And we draw them, with a special paper.
+00:16:23.315 --> 00:16:26.335
+One direction fixes only two of the three degrees of freedom,
 
-00:14:45.794 --> 00:14:48.114
-Each step to the right means ten times longer.
+00:16:27.035 --> 00:16:30.115
+because the rotation about the vector itself remains unknown.
 
-00:14:48.903 --> 00:14:51.263
-Each step up means ten times larger.
+00:16:30.733 --> 00:16:33.413
+An accelerometer measures the specific force.
 
-00:14:52.036 --> 00:14:55.116
-Before I show you the curve, what do you expect?
+00:16:34.113 --> 00:16:38.133
+This is the acceleration minus the gravitational acceleration, in body axes.
 
-00:14:56.146 --> 00:14:57.689
-Does it help to average longer?
+00:16:38.783 --> 00:16:41.343
+The bias and the noise are added, as for the gyro.
 
-00:15:00.800 --> 00:15:02.000
-At first, yes.
+00:16:41.963 --> 00:16:45.323
+If the vehicle stands still, only the support force remains,
 
-00:15:02.790 --> 00:15:05.190
-On the left side, the noise rules.
+00:16:45.503 --> 00:16:47.883
+and the sensor shows the direction of the vertical.
 
-00:15:05.840 --> 00:15:09.412
-If you average longer, the ups and downs cancel better.
+00:16:48.553 --> 00:16:50.813
+In orbit, a satellite is in free fall.
 
-00:15:09.970 --> 00:15:11.431
-So the curve falls.
+00:16:51.333 --> 00:16:55.713
+Apart from small forces, such as drag and thrust, the specific force is zero,
 
-00:15:12.001 --> 00:15:14.381
-It falls with a slope of minus one half.
+00:16:56.113 --> 00:16:59.333
+so the accelerometer gives no information about the attitude.
 
-00:15:14.816 --> 00:15:17.996
-One hundred times longer, and ten times smaller.
+00:16:59.753 --> 00:17:01.713
+It is useful there for measuring a manoeuvre.
 
-00:15:18.600 --> 00:15:21.860
-But then it stops falling, and it turns around.
+00:17:02.273 --> 00:17:05.113
+As an attitude sensor it is suitable for drones,
 
-00:15:22.540 --> 00:15:26.360
-Now the blocks are so long that the bias has moved from one to the next.
+00:17:05.153 --> 00:17:07.493
+aircraft and launch vehicles before lift-off.
 
-00:15:26.956 --> 00:15:29.020
-The longer you wait, the more it has moved.
+00:17:08.167 --> 00:17:11.302
+An acceleration of the vehicle falsifies the direction.
 
-00:15:29.600 --> 00:15:31.080
-So the curve rises again.
+00:17:11.902 --> 00:17:16.202
+A drone with a horizontal acceleration of two metres per second squared has an error
 
-00:15:31.785 --> 00:15:33.779
-Here, the slope is plus one half.
+00:17:16.282 --> 00:17:17.642
+of eleven and a half degrees.
 
-00:15:34.286 --> 00:15:35.946
-In between, there's a valley.
+00:17:18.142 --> 00:17:21.662
+The magnitude of the measured vector increases by only two percent,
 
-00:15:36.755 --> 00:15:39.686
-For our gyro, the bottom is at about eighty seconds.
+00:17:22.002 --> 00:17:24.682
+so a test of the magnitude barely detects this.
 
-00:15:40.261 --> 00:15:41.586
-That's the best time to average.
+00:17:25.407 --> 00:17:28.667
+Low-cost filters simply treat the acceleration as noise.
 
-00:15:42.346 --> 00:15:44.206
-Shorter, and you still have noise.
+00:17:29.360 --> 00:17:32.580
+A magnetometer measures the magnetic field at its location.
 
-00:15:44.810 --> 00:15:47.110
-Longer, and the bias has already walked away.
+00:17:33.210 --> 00:17:38.240
+The reference vector comes from a model of the Earth's field, such as the IGRF.
 
-00:15:48.030 --> 00:15:51.850
-At the bottom, the change is only zero point one five degrees per hour.
+00:17:38.950 --> 00:17:42.030
+The sensor also measures the fields of the satellite itself,
 
-00:15:52.466 --> 00:15:54.946
-And now you see why this curve is so useful.
+00:17:42.490 --> 00:17:45.250
+and a constant part is described as an offset.
 
-00:15:55.556 --> 00:15:58.880
-The two things that were mixed up are now in two different places.
+00:17:45.830 --> 00:17:49.870
+The field model limits the use for attitude determination to low orbits.
 
-00:15:59.560 --> 00:16:02.820
-The noise is on the left, the wandering is on the right.
+00:17:50.567 --> 00:17:52.587
+The influence of the satellite is considerable.
 
-00:16:03.767 --> 00:16:04.740
-You only have to look.
+00:17:53.227 --> 00:17:59.307
+In a field of forty microtesla, an offset of one microtesla changes the direction by
 
-00:16:05.406 --> 00:16:07.806
-And you can read off the numbers.
+00:17:59.367 --> 00:18:01.047
+up to one point four degrees.
 
-00:16:08.586 --> 00:16:12.166
-For the noise, go to one second, on the falling line.
+00:18:01.807 --> 00:18:07.587
+A magnetic torquer with ten ampere square metres produces sixteen microtesla along
 
-00:16:12.846 --> 00:16:15.695
-The value there is N, and that's our sigma v.
+00:18:07.527 --> 00:18:10.687
+its axis at half a metre, and two at one metre.
 
-00:16:16.566 --> 00:16:18.926
-In our curve, it's one point zero.
+00:18:11.452 --> 00:18:14.492
+Therefore, the torquers are switched off during the measurement.
 
-00:16:19.646 --> 00:16:21.226
-That's what we put in.
+00:18:15.105 --> 00:18:19.405
+Offsets are calibrated in flight, even without knowledge of the attitude.
 
-00:16:21.873 --> 00:16:25.073
-For the wandering, there's a second number, and we call it K.
+00:18:20.005 --> 00:18:22.905
+The magnitude of the field is the same in every coordinate system.
 
-00:16:25.853 --> 00:16:26.887
-That's our sigma u.
+00:18:23.545 --> 00:18:27.205
+The difference between the measured magnitude and the magnitude of the model depends
 
-00:16:27.583 --> 00:16:28.953
-You find it on the rising line.
+00:18:27.205 --> 00:18:28.745
+only on the errors of the sensor.
 
-00:16:29.443 --> 00:16:30.742
-But not at one second.
+00:18:29.680 --> 00:18:34.720
+The offsets, the scale factors and the non-orthogonality can be estimated from many
 
-00:16:31.185 --> 00:16:35.085
-There's a special place for it, and you'll find it in your own derivation.
+00:18:34.700 --> 00:18:36.260
+measurements in different directions.
 
-00:16:35.706 --> 00:16:39.486
-Many real curves also have a flat piece between the two slopes.
+00:18:37.388 --> 00:18:41.008
+Vector sensors compare a measured direction with a reference direction,
 
-00:16:40.196 --> 00:16:42.192
-This is called flicker noise.
+00:18:41.248 --> 00:18:43.708
+and each direction gives two degrees of freedom.
 
-00:16:42.946 --> 00:16:44.746
-Our simple model doesn't have it.
+00:18:44.428 --> 00:18:49.068
+Accelerometers show the vertical only without acceleration and not in orbit.
 
-00:16:45.316 --> 00:16:48.396
-So if your measured valley is flat and wide, don't worry.
+00:18:49.738 --> 00:18:53.538
+Magnetometers need a field model and a calibration of the offsets.
 
-00:16:49.110 --> 00:16:51.350
-It's the sensor that is richer than the model.
+00:18:55.782 --> 00:18:58.682
+A coarse Sun sensor consists of photocells.
 
-00:16:52.006 --> 00:16:54.966
-And then you give the two numbers to your filter.
+00:18:59.332 --> 00:19:03.812
+The current of a cell is proportional to the cosine of the angle between its normal
 
-00:16:55.706 --> 00:16:56.619
-They go into Q.
+00:19:03.872 --> 00:19:05.232
+and the direction to the Sun.
 
-00:16:57.226 --> 00:16:59.329
-That's a good start, but it's only a start.
+00:19:05.907 --> 00:19:08.687
+If the cell faces away, the current is zero.
 
-00:16:59.846 --> 00:17:02.953
-In flight, there's also vibration, and warm and cold.
+00:19:09.407 --> 00:19:13.727
+Six cells on opposite sides of three axes give all three components
 
-00:17:03.446 --> 00:17:07.236
-So you test the filter with real data, and you adjust it.
+00:19:13.727 --> 00:19:14.567
+of the direction.
 
-00:17:07.839 --> 00:17:09.636
-You remember, that's called tuning.
+00:19:15.357 --> 00:19:17.737
+A cosine is flat near zero.
 
-00:17:10.676 --> 00:17:12.676
-Falling means noise.
+00:19:18.492 --> 00:19:23.632
+An error of one percent of the maximum current causes an angle error of three point
 
-00:17:13.432 --> 00:17:15.612
-Rising means a wandering bias.
+00:19:23.592 --> 00:19:26.652
+three degrees at an angle of incidence of ten degrees,
 
-00:17:16.185 --> 00:17:18.265
-The valley is the best time to average.
+00:19:27.172 --> 00:19:30.112
+but only seven tenths of a degree at sixty degrees.
 
-00:17:18.996 --> 00:17:20.896
-With one quiet night and this one curve,
+00:19:30.842 --> 00:19:36.142
+Light reflected from the Earth can falsify the direction by up to twenty degrees.
 
-00:17:21.316 --> 00:17:23.676
-you know your gyro better than its datasheet does.
+00:19:36.817 --> 00:19:40.617
+Fine Sun sensors reach one degree to better than one arcminute.
 
-00:17:25.802 --> 00:17:28.582
-A gyro only tells you about changes.
+00:19:41.293 --> 00:19:44.473
+A star tracker is a digital camera with a star catalogue.
 
-00:17:29.357 --> 00:17:32.212
-To know where down is, we need another sensor.
+00:19:45.133 --> 00:19:49.033
+The image of a star is slightly defocused and covers several pixels,
 
-00:17:33.127 --> 00:17:34.279
-Your phone has one.
+00:19:49.453 --> 00:19:53.313
+so its centre can be determined to about a tenth of a pixel.
 
-00:17:34.879 --> 00:17:36.859
-If you turn it, the picture turns too.
+00:19:53.943 --> 00:19:57.783
+The software identifies the stars and calculates the complete attitude,
 
-00:17:37.661 --> 00:17:39.121
-That's the accelerometer.
+00:19:58.003 --> 00:19:59.443
+usually as a quaternion.
 
-00:17:39.917 --> 00:17:41.477
-The phone lies still on the table.
+00:20:00.033 --> 00:20:02.458
+The accuracy follows from the optics.
 
-00:17:42.037 --> 00:17:45.086
-Its speed is zero, and its acceleration is zero.
+00:20:03.133 --> 00:20:05.573
+We assume a field of view of twelve degrees,
 
-00:17:45.867 --> 00:17:47.687
-What does the accelerometer say?
+00:20:05.573 --> 00:20:09.413
+two thousand and forty-eight pixels per side, and nine stars.
 
-00:17:50.820 --> 00:17:55.760
-It says nine point eight one metres per second squared, straight up.
+00:20:10.073 --> 00:20:14.353
+Perpendicular to the boresight, the random error is seven tenths of an arcsecond.
 
-00:17:56.320 --> 00:17:57.661
-That's strange, isn't it?
+00:20:14.998 --> 00:20:18.678
+About the boresight it is eight arcseconds, almost twelve times larger,
 
-00:17:58.480 --> 00:18:00.731
-Inside, there's a small mass on a spring.
+00:20:19.118 --> 00:20:22.638
+because the stars have only a short lever arm for this rotation.
 
-00:18:01.290 --> 00:18:05.120
-The table holds the phone up, and the spring has to hold the mass up.
+00:20:23.267 --> 00:20:27.462
+The model describes the error as a small rotation in the axes of the sensor.
 
-00:18:05.500 --> 00:18:07.141
-The sensor feels this push.
+00:20:28.097 --> 00:20:32.217
+The measured quaternion is the error quaternion times the true quaternion.
 
-00:18:07.800 --> 00:18:09.474
-It doesn't feel gravity itself.
+00:20:32.802 --> 00:20:36.242
+The three standard deviations are different, and the order of the product matters.
 
-00:18:10.130 --> 00:18:11.430
-It feels the floor.
+00:20:36.997 --> 00:20:41.457
+In the opposite order, the large error would lie about an axis of the reference
 
-00:18:12.200 --> 00:18:14.117
-And now let the phone fall.
+00:20:41.397 --> 00:20:43.317
+system instead of the boresight.
 
-00:18:14.840 --> 00:18:16.808
-For a short moment, nothing holds it.
+00:20:43.987 --> 00:20:47.627
+Two star trackers with perpendicular boresights solve this problem.
 
-00:18:17.330 --> 00:18:20.719
-The mass and the phone fall together, and the spring is relaxed.
+00:20:48.267 --> 00:20:51.847
+Each one measures the weak axis of the other with high accuracy.
 
-00:18:21.163 --> 00:18:25.703
-So the accelerometer says zero, although the phone gets faster and faster.
+00:20:52.577 --> 00:20:57.497
+In our example, the combined random error is at most seven tenths of an arcsecond
 
-00:18:26.260 --> 00:18:28.777
-An astronaut in orbit knows this feeling.
+00:20:57.497 --> 00:20:58.597
+about every axis.
 
-00:18:29.354 --> 00:18:32.634
-What the sensor really measures is called the specific force.
+00:20:59.292 --> 00:21:02.912
+The two units also rarely lose their stars at the same time,
 
-00:18:33.174 --> 00:18:35.578
-It's the acceleration, minus gravity.
+00:21:03.192 --> 00:21:05.232
+if their directions are selected properly.
 
-00:18:36.114 --> 00:18:39.562
-And then this arrow is turned into the axes of the sensor,
+00:21:05.945 --> 00:21:07.685
+Some errors are deterministic.
 
-00:18:40.082 --> 00:18:41.562
-with the attitude matrix A.
+00:21:08.185 --> 00:21:12.305
+Because of the finite speed of light, the motion of the observer shifts the apparent
 
-00:18:42.454 --> 00:18:43.714
-Check it with the table.
+00:21:12.245 --> 00:21:13.445
+positions of the stars.
 
-00:18:44.434 --> 00:18:48.553
-The acceleration is zero, so only minus gravity is left.
+00:21:13.985 --> 00:21:17.365
+The motion of the Earth around the Sun causes about twenty arcseconds,
 
-00:18:49.224 --> 00:18:50.944
-That's the push upwards.
+00:21:17.605 --> 00:21:19.665
+the motion in a low orbit about five.
 
-00:18:51.634 --> 00:18:52.614
-And here's the gift.
+00:21:20.225 --> 00:21:22.485
+This aberration is calculated and corrected.
 
-00:18:53.114 --> 00:18:58.374
-If the drone stands still, or flies steadily, this arrow points up.
+00:21:23.060 --> 00:21:25.420
+It doesn't belong in the noise covariance.
 
-00:18:59.174 --> 00:19:03.294
-And the sensor tells us where up is in its own axes.
+00:21:26.067 --> 00:21:28.622
+The time of the measurement is equally important.
 
-00:19:04.056 --> 00:19:06.574
-From that, we get the roll and the pitch.
+00:21:29.262 --> 00:21:34.362
+A satellite in a low orbit that always points to the Earth rotates by about zero
 
-00:19:07.384 --> 00:19:07.844
-And the yaw?
+00:21:34.402 --> 00:21:36.542
+point zero six degrees per second.
 
-00:19:08.914 --> 00:19:11.867
-If the drone stands still, and I turn it to the left,
+00:21:37.167 --> 00:21:42.067
+An error of one tenth of a second in the time stamp gives twenty-three arcseconds.
 
-00:19:12.227 --> 00:19:13.907
-what changes in the accelerometer?
+00:21:42.742 --> 00:21:46.702
+This is more than thirty times the random error of the star tracker.
 
-00:19:17.060 --> 00:19:17.700
-Nothing at all.
+00:21:47.857 --> 00:21:52.857
+The error of a star tracker is a small rotation in sensor axes,
 
-00:19:18.340 --> 00:19:19.258
-Up stays up.
+00:21:53.237 --> 00:21:55.617
+with a much larger part about the boresight.
 
-00:19:19.650 --> 00:19:23.669
-You can turn around the arrow as much as you want, and the sensor doesn't notice.
+00:21:56.332 --> 00:22:00.672
+Aberration and time delay are systematic effects, and they can be larger
 
-00:19:24.344 --> 00:19:26.969
-One direction gives you two of the three angles.
+00:22:00.652 --> 00:22:01.292
+than the noise.
 
-00:19:27.635 --> 00:19:31.248
-The third one, the turn around this direction, stays unknown.
+00:22:01.917 --> 00:22:04.037
+Correct them before you select a covariance.
 
-00:19:31.955 --> 00:19:33.755
-We've seen this in module five.
+00:22:06.192 --> 00:22:09.112
+We return to the failure of the star tracker.
 
-00:19:34.455 --> 00:19:35.474
-It's a blind spot.
+00:22:09.807 --> 00:22:14.267
+Four errors contribute to the attitude error at the end, the initial error,
 
-00:19:35.960 --> 00:19:37.580
-There's another weak point.
+00:22:14.507 --> 00:22:18.487
+the angle random walk, the residual bias and the rate random walk.
 
-00:19:38.230 --> 00:19:42.630
-If the drone brakes or climbs, then the push isn't straight up any more.
+00:22:19.087 --> 00:22:21.967
+They are independent, so their variances are added.
 
-00:19:43.490 --> 00:19:46.570
-Simple filters just treat this as extra noise.
+00:22:22.552 --> 00:22:27.492
+The initial error is zero point zero zero three degrees for both gyros.
 
-00:19:47.294 --> 00:19:49.094
-In our course, we do a small check.
+00:22:28.168 --> 00:22:31.948
+The micromechanical gyro reaches about zero point zero nine degrees
 
-00:19:49.694 --> 00:19:52.574
-If the length of the arrow isn't close to nine point eight one,
+00:22:31.968 --> 00:22:32.868
+after ten minutes.
 
-00:19:53.114 --> 00:19:55.414
-something else is pushing, and we trust it less.
+00:22:33.563 --> 00:22:35.483
+This is more than four times the limit.
 
-00:19:56.167 --> 00:19:57.567
-But the check isn't perfect.
+00:22:36.263 --> 00:22:41.543
+No contribution is negligible, so an improvement of one parameter isn't sufficient.
 
-00:19:58.087 --> 00:20:01.331
-If the drone speeds up with three metres per second squared,
+00:22:42.138 --> 00:22:46.798
+For the fibre optic gyro, the result is zero point zero zero six degrees,
 
-00:20:01.851 --> 00:20:04.071
-the arrow leans by seventeen degrees.
+00:22:47.098 --> 00:22:51.278
+and three quarters of the variance come from noise and residual bias.
 
-00:20:04.824 --> 00:20:09.051
-But it gets only a little longer, from nine point eight one to ten point two six.
+00:22:51.967 --> 00:22:54.907
+The diagram shows the development over time.
 
-00:20:09.764 --> 00:20:11.344
-So be strict here.
+00:22:55.542 --> 00:22:59.342
+The micromechanical gyro exceeds the limit after one minute.
 
-00:20:12.404 --> 00:20:15.384
-The accelerometer feels the floor, and not gravity.
+00:22:59.957 --> 00:23:03.757
+The fibre optic gyro would stay below it for three quarters of an hour.
 
-00:20:16.144 --> 00:20:18.604
-When you're calm, it gives you roll and pitch.
+00:23:04.497 --> 00:23:07.377
+The requirement therefore demands the more accurate gyro,
 
-00:20:19.434 --> 00:20:21.214
-It never gives you yaw.
+00:23:07.797 --> 00:23:11.477
+or a second star tracker with another viewing direction that continues
 
-00:20:23.240 --> 00:20:28.220
-So for the yaw angle, we need a second arrow, and it must not point straight up.
+00:23:11.417 --> 00:23:12.317
+to supply data.
 
-00:20:28.890 --> 00:20:31.302
-The magnetic field of the earth is a good one.
+00:23:12.967 --> 00:23:15.372
+The budget is verified with a simulation.
 
-00:20:31.948 --> 00:20:34.988
-A magnetometer measures it, in its own three axes.
+00:23:15.977 --> 00:23:20.477
+Twenty thousand random failures with the discrete gyro model give the same standard
 
-00:20:35.565 --> 00:20:39.017
-If you know from a map how the field should look here, you can compare.
+00:23:20.437 --> 00:23:22.357
+deviations, within one percent.
 
-00:20:39.800 --> 00:20:41.760
-But a magnetometer isn't polite.
+00:23:22.902 --> 00:23:26.382
+This agreement shows that the units and the scaling are correct.
 
-00:20:42.331 --> 00:20:45.271
-It measures every magnetic field that it can find.
+00:23:27.002 --> 00:23:29.402
+It doesn't show that the parameters are correct,
 
-00:20:45.780 --> 00:20:48.216
-The field of the earth, the field of the motors,
+00:23:29.722 --> 00:23:32.402
+because both calculations use the same values.
 
-00:20:48.416 --> 00:20:50.936
-the field of a steel screw next to it.
+00:23:33.067 --> 00:23:34.887
+An incomplete model is dangerous.
 
-00:20:51.452 --> 00:20:52.992
-And it adds them all up.
+00:23:35.412 --> 00:23:37.932
+If the filter knows only the angle random walk,
 
-00:20:53.453 --> 00:20:54.813
-The nasty part is this.
+00:23:37.992 --> 00:23:42.332
+it predicts zero point zero six degrees for the micromechanical gyro.
 
-00:20:55.573 --> 00:20:58.113
-The screw is bolted to the drone.
+00:23:42.967 --> 00:23:45.647
+The real error is more than forty percent larger.
 
-00:20:58.863 --> 00:21:01.943
-So when the drone turns, the screw turns with it.
+00:23:46.297 --> 00:23:50.657
+The average NEES of one axis is two point one instead of one.
 
-00:21:02.633 --> 00:21:07.173
-In the axes of the sensor, its field is always the same arrow.
+00:23:51.342 --> 00:23:55.582
+After the failure, the filter gives the new star tracker data too little weight.
 
-00:21:08.023 --> 00:21:09.365
-So it's a bias again.
+00:23:56.133 --> 00:23:58.993
+In practice, the measured parameters are the starting values.
 
-00:21:10.083 --> 00:21:13.123
-In our course, we call it hard iron.
+00:23:59.603 --> 00:24:03.663
+The process noise is then adjusted until the performance is acceptable,
 
-00:21:13.816 --> 00:21:15.036
-How could you find it?
+00:24:04.413 --> 00:24:08.933
+usually to larger values, because the model doesn't contain all effects.
 
-00:21:16.126 --> 00:21:18.466
-You can't take out all the screws.
+00:24:09.588 --> 00:24:12.688
+Record the measured value, the selected value and the reason.
 
-00:21:21.860 --> 00:21:26.420
-You turn the drone around, once in a full circle, and you draw what the sensor says.
+00:24:13.203 --> 00:24:16.723
+Otherwise nobody can later judge whether the factor is still necessary.
 
-00:21:27.010 --> 00:21:30.700
-Without any iron, the points lie on a circle around zero.
+00:24:17.333 --> 00:24:19.553
+The parameters are checked in flight.
 
-00:21:31.290 --> 00:21:34.164
-With the iron, the whole circle is pushed to the side.
+00:24:20.228 --> 00:24:24.368
+The differences between the predicted attitude and the star tracker measurement show
 
-00:21:34.670 --> 00:21:37.132
-And the middle of the circle, that's your bias.
+00:24:24.388 --> 00:24:26.088
+whether the noise model is correct.
 
-00:21:37.940 --> 00:21:39.800
-Subtract it, and you're done.
+00:24:26.673 --> 00:24:31.233
+Slews in several directions make scale factors and misalignments visible.
 
-00:21:40.473 --> 00:21:43.233
-That works for iron that stays the same.
+00:24:31.898 --> 00:24:34.958
+Such calibrations are repeated during the mission,
 
-00:21:43.913 --> 00:21:46.274
-But the field of a motor changes with the current.
+00:24:35.358 --> 00:24:38.358
+because the properties of the sensors change with time.
 
-00:21:46.839 --> 00:21:50.934
-On a satellite, people sometimes put the magnetometer on a long arm,
+00:24:39.450 --> 00:24:43.460
+An error budget shows which parameter limits the accuracy for a given duration.
 
-00:21:51.234 --> 00:21:52.414
-far away from everything.
+00:24:44.065 --> 00:24:46.485
+Verify it with a Monte Carlo simulation,
 
-00:21:52.989 --> 00:21:56.000
-And inside a building, with all the steel in the walls,
+00:24:46.825 --> 00:24:50.725
+and verify the parameters with laboratory data and flight data.
 
-00:21:56.000 --> 00:21:58.200
-a compass is only a weak witness.
+00:24:51.380 --> 00:24:55.220
+Select the covariance of the filter larger than the measured one if effects are
 
-00:21:59.383 --> 00:22:02.903
-A magnetometer measures the earth and your own vehicle together.
+00:24:55.220 --> 00:24:56.100
+missing in the model.
 
-00:22:03.473 --> 00:22:06.774
-So calibrate first, and only then, trust it as a compass.
+00:24:58.360 --> 00:25:03.260
+A gyro is described by the true rate, a bias and white noise.
 
-00:22:08.787 --> 00:22:11.047
-And now the best of them all.
+00:25:03.920 --> 00:25:05.560
+The bias is a random walk.
 
-00:22:11.847 --> 00:22:14.547
-A star tracker is basically a digital camera.
+00:25:06.220 --> 00:25:10.580
+The parameters are densities, so the scatter of one sample depends on
 
-00:22:15.267 --> 00:22:18.746
-It takes a picture of the sky, it finds the stars in it,
+00:25:10.500 --> 00:25:11.500
+the sampling rate.
 
-00:22:19.046 --> 00:22:20.906
-and it compares them with a catalogue.
+00:25:12.220 --> 00:25:17.460
+A simulation is correct when the angle error after a fixed time doesn't
 
-00:22:21.487 --> 00:22:24.103
-The stars don't move, so they're a perfect map.
+00:25:17.460 --> 00:25:18.900
+depend on this rate.
 
-00:22:24.777 --> 00:22:28.377
-And the result is the full attitude, all three angles at once.
+00:25:19.600 --> 00:25:25.060
+The Allan deviation of a long recording at rest shows the angle random walk as a
 
-00:22:29.000 --> 00:22:31.020
-It's precise to a few arcseconds.
+00:25:25.060 --> 00:25:28.660
+falling line and the rate random walk as a rising line.
 
-00:22:31.620 --> 00:22:35.222
-One arcsecond is a coin, seen from about four kilometres away.
+00:25:29.245 --> 00:25:33.585
+The recording must be much longer than the averaging times that are evaluated.
 
-00:22:36.008 --> 00:22:39.821
-And many of them give you a finished quaternion, a few times per second.
+00:25:34.525 --> 00:25:36.565
+A constant bias isn't visible in it.
 
-00:22:40.367 --> 00:22:42.287
-But this isn't true for all directions.
+00:25:37.207 --> 00:25:39.947
+Vector sensors supply an absolute reference.
 
-00:22:42.837 --> 00:22:47.136
-The camera looks along a line, and we call it the boresight.
+00:25:40.577 --> 00:25:44.697
+One direction gives two degrees of freedom, a star tracker gives three,
 
-00:22:47.979 --> 00:22:49.779
-Across this line, it's excellent.
+00:25:45.097 --> 00:25:47.637
+with a larger error about the boresight.
 
-00:22:50.499 --> 00:22:52.239
-Around this line, it's much worse.
+00:25:48.302 --> 00:25:51.702
+Offsets, aberration and delays are systematic errors.
 
-00:22:52.984 --> 00:22:56.524
-Why should a camera be worse in one direction than in the others?
+00:25:52.392 --> 00:25:55.692
+They are calibrated or corrected and not hidden in the noise.
 
-00:22:59.634 --> 00:23:02.774
-Take a photo of the stars, and tilt the camera a tiny bit.
+00:25:56.817 --> 00:26:01.172
+The error budget connects the sensor parameters with the requirement of the mission.
 
-00:23:03.494 --> 00:23:06.954
-All the stars in the picture move together, by the same amount.
+00:26:01.832 --> 00:26:04.672
+In our example, it decided between two gyros.
 
-00:23:07.764 --> 00:23:08.528
-That's easy to see.
+00:26:05.347 --> 00:26:09.807
+The next lecture calculates a complete attitude from several measured directions at
 
-00:23:09.414 --> 00:23:12.014
-Now turn the camera around its line of sight.
-
-00:23:12.884 --> 00:23:14.973
-The star in the middle doesn't move at all.
-
-00:23:15.494 --> 00:23:18.784
-And the others move only a little, because they're close to the middle.
-
-00:23:19.367 --> 00:23:20.047
-It's like a door.
-
-00:23:20.994 --> 00:23:24.234
-If you push it far from the hinge, a small turn is a long way.
-
-00:23:24.917 --> 00:23:28.097
-If you push it close to the hinge, you hardly see it move.
-
-00:23:28.537 --> 00:23:30.737
-For a camera that sees ten by ten degrees,
-
-00:23:31.097 --> 00:23:34.777
-the turn around the boresight is about fourteen times less precise.
-
-00:23:35.460 --> 00:23:36.800
-So how do we write this error?
-
-00:23:37.937 --> 00:23:39.317
-As a small turn.
-
-00:23:40.230 --> 00:23:44.190
-The measured quaternion is a small turn delta q, after the true one.
-
-00:23:44.870 --> 00:23:47.870
-And this small turn lives in the axes of the camera,
-
-00:23:48.190 --> 00:23:50.570
-because that's where the good and the bad directions are.
-
-00:23:51.680 --> 00:23:54.540
-Its three sigmas are two small ones, and a large one.
-
-00:23:55.240 --> 00:23:59.600
-If you put the small turn on the other side of the product, it's a different sensor.
-
-00:24:00.420 --> 00:24:04.500
-Then the bad direction is fixed in the sky, and not in the camera.
-
-00:24:05.200 --> 00:24:08.400
-The numbers still look fine, so you won't notice it by accident.
-
-00:24:09.204 --> 00:24:10.400
-So always test that.
-
-00:24:11.517 --> 00:24:16.037
-A star tracker gives you everything at once, but not everything equally well.
-
-00:24:16.627 --> 00:24:19.956
-The weak direction is the turn around its own line of sight.
-
-00:24:20.857 --> 00:24:22.128
-And it turns with the camera.
-
-00:24:24.173 --> 00:24:25.073
-Let's collect.
-
-00:24:25.933 --> 00:24:29.453
-A gyro tells you the truth, plus a bias, plus noise.
-
-00:24:30.193 --> 00:24:32.413
-The noise makes the angle walk.
-
-00:24:33.113 --> 00:24:36.089
-The bias makes it run, and it wanders on its own.
-
-00:24:36.707 --> 00:24:38.827
-You can measure both with one quiet night.
-
-00:24:39.337 --> 00:24:42.600
-Cut the record into blocks, and look how much the average changes.
-
-00:24:43.190 --> 00:24:46.520
-The falling side is the noise, the rising side is the bias,
-
-00:24:47.120 --> 00:24:49.620
-and the valley is the best time to average.
-
-00:24:50.267 --> 00:24:53.246
-The accelerometer feels the floor, but it's blind for yaw.
-
-00:24:54.163 --> 00:24:57.723
-The magnetometer feels the earth and your own screws.
-
-00:24:58.327 --> 00:25:03.007
-And the star tracker sees everything, but it's weak around its line of sight.
-
-00:25:03.587 --> 00:25:07.467
-In the lesson, you build all these sensors yourself, in code.
-
-00:25:08.207 --> 00:25:12.307
-And then you let your gyro lie on the table for an hour, and you draw its curve.
-
-00:25:12.907 --> 00:25:16.824
-In module four, you recorded the sensor of the drone at rest.
-
-00:25:17.508 --> 00:25:18.928
-Now you can find out what's in it.
-
-00:25:19.657 --> 00:25:21.657
-And now we have a new problem.
-
-00:25:22.147 --> 00:25:24.402
-The accelerometer gives us one arrow.
-
-00:25:25.027 --> 00:25:26.947
-The magnetometer gives us another one.
-
-00:25:27.487 --> 00:25:28.986
-Every star is an arrow too.
-
-00:25:29.890 --> 00:25:33.070
-And they all have errors, so they don't quite fit together.
-
-00:25:34.277 --> 00:25:36.777
-Which attitude is the best one for all of them?
-
-00:25:39.387 --> 00:25:43.427
-A young mathematician asked exactly this, in nineteen sixty five,
-
-00:25:43.787 --> 00:25:45.187
-in a few lines in a journal.
-
-00:25:45.981 --> 00:25:49.181
-And it turned into one of the most beautiful problems of our field.
-
-00:25:49.971 --> 00:25:53.922
-Her name is Grace Wahba, and she's waiting for us in the next lecture.
+00:26:09.747 --> 00:26:13.607
+one time, with the TRIAD method and the solution of Wahba's problem.

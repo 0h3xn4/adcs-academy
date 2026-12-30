@@ -1356,236 +1356,259 @@ m05.L4 1537.5 32683170 77f976032cb3c942a03140c942a7dc45ad394e81 bda0dd43b1632320
   source 1458.0 Chen et al. 2023, §III, pp. 6–7, Eqs. (7)–(14)
   source 1480.3 NFBP §4.1, pp. 33–34; §2.3.2, p. 27
 
-m06.L1 1673.7 29082704 66141ccda404fe1281972795c6047fe41a78de2a 61ee068a6c5856e0aa1c46ebd5e16fa48107a92b
-  chapter 0.0 A ship in the fog
-  chapter 128.033 What a curve does to a bell
-  chapter 270.633 Pretend that it's straight
-  chapter 409.167 Two roads through the filter
-  chapter 578.567 Our ship, in numbers
-  chapter 735.3 The matrix of slopes
-  chapter 932.133 Two minutes to midnight
-  chapter 1094.067 Let it run
-  chapter 1228.367 The banana
-  chapter 1377.2 A good sensor makes it worse
-  chapter 1572.3 What stays
-  source 49.4 M&C §12.3.7, p. 463; M&C §12.3.7.2, pp. 466–467
-  source 92.3 NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467
-  source 141.633 ADAC, Bremsweg berechnen
-  source 205.833 M&C §12.3.7.2, p. 467
-  source 234.533 M&C §12.3.7.2, pp. 466–467
-  source 429.067 M&C §12.3.7.2, p. 467, Table 12.3
-  source 495.367 M&C §12.3.7.2, p. 467, Table 12.3; M&C §12.3.7.1, p. 466, Eq. (12.131)
-  source 527.867 M&C §12.3.7.1, p. 464, Eq. (12.126); M&C §12.3.7.2, p. 467, Table 12.3
-  source 552.767 M&C §12.3.7.1, p. 465, Table 12.1; M&C §12.3.7.2, p. 467
-  source 633.667 NumPy arctan2
-  source 700.967 M&C §6.2.4, p. 258, Eq. (6.84)
-  source 839.5 Vallado §10.4.1, pp. 763–764, Eq. (10-17)
-  source 858.6 Vallado §10.4.1, p. 764, Eq. (10-17)
-  source 1150.967 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14)
-  source 1170.667 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (11)–(14)
-  source 1310.967 Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)
-  source 1330.167 Chen et al. 2023, §III.B, p. 7
-  source 1359.967 M&C §12.3.7.4, p. 469
-  source 1439.9 NFBP §4.1, pp. 33–34
-  source 1464.0 NFBP §4.3.3, p. 39, Eq. (4.36)
-  source 1498.7 M&C §12.3.7.1, pp. 464–465, Eqs. (12.124) and (12.127); M&C §12.3.7.4, p. 468
-  source 1518.3 M&C Ch. 1, p. 2
-  source 1538.4 NFBP, Editor's Preface, p. v
+m06.L1 1412.4 29106852 7252f6181ec29aff61f7bf769abbe9169c068fbe 07720b31754cbdf45a4f1bad78ddea2b82ca85a1
+  chapter 0.0 Introduction
+  chapter 124.9 1 · Nonlinear models
+  chapter 259.4 2 · Linearisation at the current estimate
+  chapter 400.3 3 · Equations of the filter
+  chapter 534.3 4 · Model of the flyby
+  chapter 700.9 5 · Jacobian matrix and its test
+  chapter 866.4 6 · Innovation of an angle
+  chapter 1006.7 7 · Linearisation error
+  chapter 1171.3 8 · Verification and measures
+  chapter 1340.5 Summary
+  source 0.0 M&C §12.3.7.2, pp. 466–467
+  source 21.0 NFBP Editor's Preface, p. v
+  source 124.9 NFBP §1.1.1–§1.1.2, pp. 1–2, Eqs. (1.1), (1.7)
+  source 163.3 NFBP §1.1.1, p. 2
+  source 204.9 NFBP §1.1.4, p. 5, Eq. (1.34)
+  source 223.2 M&C Ch. 1, p. 2
+  source 242.6 NFBP §1.1.1–§1.1.4, pp. 1–5
+  source 259.4 M&C §12.3.7.2, p. 467
+  source 278.7 M&C §12.3.7.2, p. 467, Table 12.3
+  source 341.6 NFBP §4.3, p. 38
+  source 400.3 M&C §12.3.7.2, p. 467, Table 12.3; NFBP §1.1.4, p. 5, Eq. (1.26)
+  source 420.1 M&C §12.3.7.1, p. 466, Eq. (12.131); NFBP §1.1.4, p. 5, Eq. (1.30)
+  source 440.4 M&C §12.3.7.2, p. 467, Table 12.3; NFBP §1.1.4, p. 5, Eq. (1.32)
+  source 480.2 NFBP §1.1.4, pp. 6–7, Eqs. (1.41), (1.52)
+  source 517.7 M&C §12.3.7.2, p. 467, Table 12.3; NFBP §1.1.4, p. 7
+  source 596.6 M&C §6.2.4, p. 258
+  source 642.8 NumPy arctan2
+  source 745.0 Vallado §10.4.1, p. 764, Eq. (10-17)
+  source 765.4 Vallado §10.4.1, p. 764
+  source 803.5 Vallado §10.4.1, p. 763
+  source 971.7 NFBP §9.1, p. 93
+  source 1006.7 NFBP §4.2.3, p. 37
+  source 1026.0 Wang & Bao 2020, §II, p. 2
+  source 1087.8 NFBP §4.2.3, pp. 37–38
+  source 1109.0 NFBP §4.1, p. 34
+  source 1153.1 NFBP §4.2.3–§4.3, pp. 37–38
+  source 1171.3 Chen et al. 2023, §III.B, p. 7, Eqs. (12)–(14)
+  source 1192.0 NFBP §4.3.3, p. 39, Eq. (4.36)
+  source 1235.0 M&C §12.3.5, p. 458
+  source 1303.6 NFBP §1.1.4, p. 5, Eq. (1.36), and Editor's Preface, p. v
+  source 1323.9 NFBP §4.3.3, p. 39; Chen et al. 2023, §III.B, p. 7
+  source 1357.4 Vallado §10.4.1, p. 764, Eq. (10-17); NFBP §4.2.3, pp. 37–38
 
-m06.L2 1554.6 27819777 5d58ef492469bd99142e040e4340d3dfd8444369 3566358d5a1236beb912da295702c49a6a24ee64
-  chapter 0.0 Ten hours in the dark
-  chapter 107.267 A gyro on the table
-  chapter 252.2 Small errors add up
-  chapter 418.6 How to read a datasheet
-  chapter 549.233 From a river to a bucket
-  chapter 685.1 Cut it into blocks
-  chapter 859.933 A curve with a valley
-  chapter 1045.667 The sensor that feels the floor
-  chapter 1223.233 The compass and its own iron
-  chapter 1328.767 A camera for the stars
-  chapter 1464.1 What stays
-  source 0.0 Wheeler et al. 2022, §I, p. 1
-  source 15.8 Wheeler et al. 2022, §I, pp. 1–2
-  source 154.467 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)
-  source 168.467 M&C §4.7.1, p. 143, Eq. (4.31a)
-  source 186.767 M&C §4.7.1, p. 143, Eq. (4.31b)
-  source 205.667 M&C §4.7, p. 141
-  source 216.867 M&C §4.7, p. 141; M&C §4.6, p. 139
-  source 304.3 Wheeler et al. 2022, §III.A, p. 4, Eq. (7)
-  source 321.0 Wheeler et al. 2022, §II, p. 4; M&C Example 6.2, p. 261
-  source 355.4 M&C Example 6.2, p. 261
-  source 369.9 Wheeler et al. 2022, §I, p. 2
-  source 418.6 M&C §4.7, p. 143
-  source 439.2 Wheeler et al. 2022, §II, pp. 2–4
-  source 549.233 NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 144, Eqs. (4.32)–(4.33)
-  source 565.133 NFBP §1.1.1, p. 2, Eq. (1.5)
-  source 580.233 M&C §4.7.1, p. 144, Eq. (4.35)
-  source 623.133 M&C §4.7.1, pp. 144–147
-  source 685.1 Wheeler et al. 2022, §II, p. 3
-  source 729.8 Malkin 2016, p. 1; §2, p. 5, Eq. (6)
-  source 747.3 Malkin 2016, §2, p. 5, Eq. (6)
-  source 790.6 Wheeler et al. 2022, §II, p. 3, Eq. (4); Malkin 2016, §2, p. 5, Eq. (6)
-  source 812.3 Wheeler et al. 2022, §II, p. 3, Eq. (4)
-  source 845.7 Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)
-  source 900.833 Wheeler et al. 2022, §II, p. 4
-  source 995.633 Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4
-  source 1011.933 Wheeler et al. 2022, §II, p. 4; M&C §12.3.7.4, p. 469
-  source 1070.767 Solà 2017, §5.3.1, p. 55, Eq. (231)
-  source 1156.967 M&C §5.1, p. 184
-  source 1175.867 De Silva & Mann 2016, §2.1, p. 3
-  source 1211.967 Solà 2017, §5.3.1, p. 55, Eq. (231); M&C §5.1, p. 184
-  source 1223.233 M&C §4.5, pp. 135–136
-  source 1239.833 M&C §4.5, p. 136
-  source 1300.433 M&C §4.5, p. 136; De Silva & Mann 2016, §2.1, p. 3
-  source 1328.767 M&C §4.2.1, p. 125
-  source 1348.967 M&C §4.2.1, p. 125; M&C §6.2.1, p. 242
-  source 1379.667 M&C §4.2.3, p. 128
-  source 1399.367 M&C §4.2.3, p. 128, Eqs. (4.6)–(4.8)
-  source 1415.367 M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239
-  source 1435.167 M&C §6.1.3, p. 239
-  source 1476.7 Wheeler et al. 2022, §II, pp. 3–4
-  source 1490.3 M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128
+m06.L2 1575.7 33772735 8f3e91369f7d6a05ae43b23c2705aec3b3ceb886 fa0ac65867fbb175cca6a2efcf74a202afce7232
+  chapter 0.0 Introduction
+  chapter 120.7 1 · Role of the sensor models
+  chapter 245.8 2 · Model of a rate gyro
+  chapter 410.6 3 · Noise densities and angle error
+  chapter 587.4 4 · Discrete simulation of a gyro
+  chapter 755.0 5 · Allan variance
+  chapter 967.7 6 · Accelerometer and magnetometer
+  chapter 1135.7 7 · Sun sensor and star tracker
+  chapter 1326.2 8 · Error budget and verification
+  chapter 1498.2 Summary
+  source 120.7 NFBP §1.1.2, p. 2, Eq. (1.7)
+  source 185.0 M&C §6.2.1.4, pp. 245–246
+  source 245.8 M&C §4.7, pp. 141–143
+  source 290.3 M&C §4.7.1, p. 143, Eq. (4.31a)
+  source 307.4 M&C §4.7.1, pp. 143–144, Eqs. (4.31b), (4.32)
+  source 330.1 M&C §4.7.1, p. 144, Eq. (4.34)
+  source 352.9 M&C §4.6, p. 139
+  source 374.4 Malkin 2016, §2, p. 5, Eq. (7); Wheeler et al. 2022, §II, pp. 2–3
+  source 393.2 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.34)
+  source 410.6 NFBP §1.1.1, p. 2, Eq. (1.5)
+  source 430.2 Wheeler et al. 2022, §III.A, p. 4, Eq. (7)
+  source 450.6 M&C Example 6.2, p. 261
+  source 473.1 Wheeler et al. 2022, §II, pp. 2–4
+  source 587.4 M&C §4.7.1, p. 144, Eq. (4.35)
+  source 608.5 M&C §4.7.1, pp. 144–147
+  source 675.2 M&C §4.7.1, pp. 145–147, Eq. (4.54)
+  source 755.0 Malkin 2016, abstract and §1, p. 1
+  source 776.8 Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)
+  source 817.6 Wheeler et al. 2022, §II, p. 3, Eq. (4)
+  source 842.2 Wheeler et al. 2022, §II, p. 4
+  source 882.5 Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4; Wheeler et al. 2022, §II, p. 4
+  source 948.3 Wheeler et al. 2022, §II, pp. 3–4
+  source 967.7 M&C §5.1, p. 184
+  source 990.7 Solà 2017, §5.3.1, p. 55, Eq. (231)
+  source 1028.2 De Silva and Mann 2016, §2.1, p. 3
+  source 1049.3 M&C §4.5, pp. 135–136
+  source 1070.6 M&C §4.5, p. 136; M&C §11.1.1, pp. 404–405, Eq. (11.5)
+  source 1095.1 M&C §6.4, pp. 269–270
+  source 1116.9 M&C §5.1, p. 184; M&C §4.5, p. 136
+  source 1135.7 M&C §4.3, pp. 133–134, Eqs. (4.18)–(4.22)
+  source 1155.2 M&C §4.3, pp. 133–134
+  source 1181.2 M&C §4.2.1–§4.2.2, pp. 125–127
+  source 1200.0 M&C §4.2.3, p. 128, Eqs. (4.6), (4.8)
+  source 1223.3 M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239
+  source 1265.9 M&C §4.2.5, pp. 130–133
+  source 1307.4 M&C §4.2.3, p. 128; M&C §6.2.1, p. 242, Eq. (6.21)
+  source 1436.1 M&C §12.3.7.4, p. 469
+  source 1457.3 M&C §6.3–§6.4, pp. 262–270
+  source 1498.2 M&C §4.7.1, pp. 143–147, Eqs. (4.31)–(4.54)
+  source 1537.2 M&C §5.1, p. 184; M&C §4.2.3, p. 128
+  source 1556.4 M&C §5.1–§5.2, pp. 184–187
 
-m06.L3 1738.467 29631097 a957644343306e53722aaac3069a5433819fe796 da4b6df0aef8e7c8f81a2558a629c8bf19b418ed
-  chapter 0.0 Opening
-  chapter 102.1 Two lists of arrows
-  chapter 282.167 Build a corner
-  chapter 453.267 Who goes first?
-  chapter 614.767 The best fit
-  chapter 815.267 One box for all arrows
-  chapter 1000.667 The top of the hill
-  chapter 1227.6 A race against the computer
-  chapter 1361.2 How good is the answer?
-  chapter 1539.867 Two answers that are both right
-  chapter 1651.367 What stays
-  source 38.6 M&C Ch. 5, p. 184
-  source 71.8 M&C Ch. 5, p. 183; M&C Ch. 1, p. 2
-  source 102.1 M&C §5.1, p. 184
-  source 137.8 M&C §5.1, p. 185, Eq. (5.1)
-  source 241.6 M&C Ch. 5, p. 183
-  source 282.167 M&C Ch. 1, p. 2; M&C §5.1, p. 184
-  source 316.367 M&C §5.1, p. 185, Eq. (5.5)
-  source 391.467 M&C §5.1, p. 185, Eqs. (5.4)–(5.5)
-  source 406.967 M&C §5.1, p. 185, Eq. (5.4)
-  source 470.267 M&C §5.1, p. 185
-  source 576.067 M&C §5.1, p. 184; M&C §5.2, p. 186
-  source 589.567 M&C §5.2, p. 186
-  source 700.067 M&C §5.2, p. 186, Eq. (5.7)
-  source 740.367 M&C §5.5.2, pp. 206–207, Eq. (5.112)
-  source 838.167 M&C §5.2, p. 186, Eq. (5.8)
-  source 875.067 M&C §5.2, p. 186, Eqs. (5.9) and (5.11)
-  source 933.767 M&C §5.2, pp. 186–187, Eqs. (5.12)–(5.13)
-  source 1028.867 M&C §5.3.1, p. 187
-  source 1044.867 M&C §2.9.3, p. 46; M&C §5.3.1, p. 187, Eqs. (5.16)–(5.17)
-  source 1064.767 M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18)
-  source 1159.867 M&C §5.3.1, p. 188, Eqs. (5.19)–(5.23)
-  source 1177.067 M&C §5.3.1, pp. 187–189
-  source 1197.767 M&C §5.3.1, p. 189
-  source 1217.967 M&C §5.3.1, p. 188, Eq. (5.23)
-  source 1227.6 M&C Ch. 1, p. 2; M&C §5.3.2, p. 189
-  source 1259.7 M&C §5.3.2, pp. 190–191
-  source 1370.8 M&C §5.5.2, pp. 206–207, Eq. (5.114)
-  source 1408.6 M&C §5.5.2, pp. 206–207, Eqs. (5.113)–(5.114)
-  source 1423.7 M&C §5.5.2, p. 207, Eq. (5.114)
-  source 1467.8 M&C §5.5.3, pp. 207–208, Eq. (5.120)
-  source 1524.4 M&C §5.5.2, p. 207, Eq. (5.114); M&C §5.5.3, pp. 207–208, Eq. (5.120)
-  source 1570.767 SciPy documentation, Rotation.align_vectors; lesson
-  source 1671.767 M&C §5.2, p. 186, Eqs. (5.7) and (5.11); M&C §5.3.1, p. 188, Eq. (5.23)
+m06.L3 1477.7 30485712 d767bb79e917ce7ac43c060912535ae32f7d70fc b05fffb0327c12621bbf10c470f202c6206dbaff
+  chapter 0.0 Introduction
+  chapter 120.0 1 · Vector pairs and degrees of freedom
+  chapter 259.1 2 · The TRIAD method
+  chapter 389.2 3 · Accuracy of TRIAD
+  chapter 527.2 4 · Wahba's problem
+  chapter 708.2 5 · Davenport's q method
+  chapter 875.3 6 · QUEST and implementation
+  chapter 1046.6 7 · Covariance and geometry
+  chapter 1238.5 8 · Data check and operation
+  chapter 1410.6 Summary
+  source 0.0 M&C Ch. 5, pp. 183–184
+  source 120.0 M&C §5.1, p. 184
+  source 158.1 M&C §5.1, pp. 184–185, Eq. (5.1)
+  source 199.6 M&C §5.1, pp. 184–185, Eq. (5.2)
+  source 276.3 M&C §5.1, p. 185, Eq. (5.5)
+  source 296.7 M&C §5.1, p. 185, Eqs. (5.3)–(5.5)
+  source 315.1 M&C §5.1, p. 185, Eq. (5.4)
+  source 353.6 M&C Ch. 5, p. 184
+  source 372.5 M&C §5.1, p. 185, Eqs. (5.4)–(5.5)
+  source 389.2 M&C §5.1, p. 185
+  source 466.6 M&C §5.1–§5.2, pp. 185–186
+  source 527.2 M&C §5.2, p. 186
+  source 548.5 M&C §5.2, p. 186, Eq. (5.7)
+  source 567.5 M&C §5.5.2, pp. 206–207, Eq. (5.112)
+  source 587.1 M&C §5.6, pp. 209–210
+  source 609.9 M&C §5.2, p. 186, Eqs. (5.8)–(5.9)
+  source 628.6 M&C §5.2, p. 186, Eqs. (5.9), (5.11)
+  source 648.3 M&C §5.2, pp. 186–187, Eqs. (5.12)–(5.13)
+  source 691.7 M&C §5.2, p. 186, Eqs. (5.7), (5.11)
+  source 708.2 M&C §5.3.1, p. 187
+  source 728.5 M&C §5.3.1, p. 187, Eqs. (5.16)–(5.17)
+  source 749.5 M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18)
+  source 791.2 M&C §5.3.1, p. 188, Eqs. (5.19)–(5.23)
+  source 813.5 M&C §5.3.1, pp. 188–189
+  source 833.1 M&C §5.3.1, p. 189
+  source 857.4 M&C §5.3.1, p. 188, Eq. (5.23)
+  source 875.3 M&C §5.3.2, p. 189
+  source 896.9 M&C §5.3.2, pp. 190–191
+  source 918.7 M&C §5.3.2–§5.3.4, pp. 191–192
+  source 940.4 M&C §5.2, p. 187; M&C §5.3.1, p. 189; M&C §5.4.1, pp. 196–197
+  source 964.4 SciPy documentation, Rotation.align_vectors
+  source 1030.8 M&C §5.3.1–§5.3.2, pp. 189–191
+  source 1046.6 M&C §5.5.2, pp. 205–206, Eq. (5.107)
+  source 1064.8 M&C §5.5.2, pp. 206–207, Eqs. (5.113)–(5.114)
+  source 1088.6 M&C §5.5.2, pp. 206–207, Eq. (5.114)
+  source 1149.9 M&C §5.5.3, pp. 207–208, Eq. (5.120)
+  source 1171.1 M&C §5.5.2, p. 207, Eq. (5.114)
+  source 1197.7 M&C §5.5.2, p. 206, Eq. (5.109)
+  source 1323.9 M&C Ch. 5, p. 183
+  source 1410.6 M&C §5.1, pp. 184–185
+  source 1426.2 M&C §5.2, p. 186, Eqs. (5.7), (5.11); M&C §5.3.1, p. 188, Eq. (5.23)
 
-m06.L4 1704.067 29398136 4b3fdf35d2c5494278daf4a85ed1f0de8f3cc039 5c535b98038d7c8ead25b9ce027bd9931b114984
-  chapter 0.0 Opening
-  chapter 136.967 Eyes closed, eyes open
-  chapter 274.467 Why you can't just add
-  chapter 467.733 The address and the note
-  chapter 658.6 The gyro carries
-  chapter 846.467 The secret of the bias
-  chapter 995.5 An arrow corrects
-  chapter 1146.867 Clean up the note
-  chapter 1307.1 Let it run
-  chapter 1504.833 From the satellite to your drone
-  chapter 1608.267 What stays
-  source 72.3 M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; Markley et al. 2005, §XII, p. 27
-  source 239.367 M&C §6.2.1.4, pp. 245–246
-  source 274.467 M&C §6.1.2, p. 237
-  source 295.567 M&C §6.1.2, p. 237, Eq. (6.1)
-  source 350.367 M&C §6.1.2, p. 238
-  source 399.667 M&C §6.1.2, p. 238, Eq. (6.8)
-  source 425.567 M&C §6.1.2, p. 238, Eq. (6.8) and footnote 2
-  source 441.367 M&C §6.1.3, p. 240
-  source 456.867 M&C §6.1.2, pp. 237–238
-  source 505.733 M&C §6.1.3, p. 239, Eq. (6.11)
-  source 558.633 M&C §6.2.1.1, p. 241, Eq. (6.16)
-  source 580.633 M&C §6.1.3, p. 239
-  source 598.333 M&C §6.1.3, p. 239, Eq. (6.12); M&C §6.2.4, p. 257
-  source 658.6 M&C §6.2.1, p. 240
-  source 675.0 M&C §6.2.4, p. 257, Table 6.3
-  source 694.9 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
-  source 726.0 M&C §6.2.1.3, p. 245, Eq. (6.36)
-  source 745.1 M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 258, Eq. (6.82)
-  source 785.1 M&C §6.2.4, p. 258, Eq. (6.82)
-  source 816.4 M&C §12.3.7.1, p. 466, Eq. (12.131)
-  source 834.0 M&C §6.2.4, p. 257, Table 6.3; M&C §6.2.1.3, p. 245, Eq. (6.36)
-  source 878.367 M&C §6.2.4, p. 258, Eqs. (6.82) and (6.83)
-  source 995.5 M&C §6.2.2, p. 249, Eq. (6.51)
-  source 1027.7 M&C §6.2.1.1, p. 241, Eq. (6.15); M&C §6.2.4, p. 257, Table 6.3
-  source 1063.9 M&C §6.2.1.2, p. 243, Eq. (6.24)
-  source 1095.2 M&C §6.2.2, p. 249; M&C §6.2.3, p. 254
-  source 1115.3 M&C §6.2.3, pp. 254–256, Eq. (6.81)
-  source 1134.8 M&C §6.2.2, p. 249, Eq. (6.51); M&C §6.2.1.2, p. 243, Eq. (6.24)
-  source 1166.267 M&C §6.2.1, p. 240; M&C §6.2.1.2, p. 242, Eq. (6.23)
-  source 1185.867 M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)
-  source 1205.967 M&C §6.2.1.2, p. 242, Eq. (6.23)
-  source 1253.567 M&C §6.2.1.2, p. 243 and footnote 4
-  source 1296.767 M&C §6.2.1.2, pp. 242–243, Eq. (6.23)
-  source 1394.1 Chen et al. 2023, §III.A, pp. 6–7, Eqs. (7) and (11)
-  source 1408.1 Chen et al. 2023, §III.B, p. 7, Eqs. (12) and (14)
-  source 1464.0 M&C §12.3.7.2, p. 467
-  source 1489.9 Chen et al. 2023, §III.A, pp. 6–7, Eq. (11)
-  source 1504.833 lesson
-  source 1608.267 M&C §6.1.3, p. 239, Eqs. (6.11) and (6.12)
+m06.L4 1534.8 32669127 9e49510471fde125c4afb7d1b75d35f764cf7831 6261cb822fb3faad28545fbd7c2595ec447ea70a
+  chapter 0.0 Introduction
+  chapter 122.5 1 · Choice of the state
+  chapter 270.7 2 · Multiplicative error
+  chapter 447.2 3 · Propagation with the gyro
+  chapter 611.1 4 · Propagation of the covariance
+  chapter 758.5 5 · Measurement update
+  chapter 925.1 6 · Reset of the error state
+  chapter 1085.1 7 · Accuracy in the example
+  chapter 1282.6 8 · Consistency and monitoring
+  chapter 1461.8 Summary
+  source 0.0 M&C §6.1.3, p. 239
+  source 122.5 M&C §6.1.2, p. 237, Eq. (6.1)
+  source 142.6 M&C §6.1.2, pp. 237–238, Eq. (6.9)
+  source 169.3 M&C §6.1.2, p. 237, Eqs. (6.2)–(6.5)
+  source 190.7 M&C §6.1.2, p. 238, Eq. (6.8)
+  source 212.2 M&C §6.1.2, p. 238, footnote 2
+  source 234.5 M&C §6.1.2, pp. 238–239
+  source 253.6 M&C §6.1.2, pp. 237–238, Eqs. (6.5), (6.8)
+  source 270.7 M&C §6.1.3, p. 239, Eq. (6.11)
+  source 293.5 M&C §6.2.1.1, p. 241, Eq. (6.16)
+  source 338.1 M&C §6.1.3, pp. 239–240, Eq. (6.12); M&C §6.2.4, p. 257
+  source 360.4 M&C §6.1.3, pp. 239–240
+  source 381.1 M&C §6.2.1.1, p. 241
+  source 403.6 M&C §6.1.3, p. 240, Eq. (6.13)
+  source 425.9 M&C §6.1.3, p. 239, Eqs. (6.11), (6.12)
+  source 447.2 M&C §6.2.1, p. 240
+  source 468.7 M&C §6.2.1.4, pp. 245–246
+  source 487.4 M&C §6.2.4, p. 257, Table 6.3
+  source 508.2 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
+  source 527.2 M&C §6.2.1.3, pp. 244–245, Eqs. (6.32)–(6.35)
+  source 550.9 M&C §6.2.4, p. 258, Eq. (6.82)
+  source 573.3 M&C §6.2.1.3, p. 245, Eq. (6.36)
+  source 592.6 M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 257, Table 6.3
+  source 611.1 M&C §12.3.7.1, p. 466, Eq. (12.131)
+  source 632.8 M&C §6.2.4, p. 258, Eqs. (6.83); M&C §6.2.2, p. 251, Eq. (6.59)
+  source 657.2 M&C §6.2.4, p. 258, Eqs. (6.82), (6.84)
+  source 677.9 M&C §6.2.4, p. 258, Eq. (6.83c)
+  source 719.0 M&C §6.3, p. 265, Eqs. (6.105)–(6.106)
+  source 739.8 M&C §6.2.4, p. 258, Eqs. (6.82)–(6.84)
+  source 758.5 M&C §6.2.2, p. 249, Eqs. (6.51)–(6.53)
+  source 782.8 M&C §6.2.2, p. 249, Eq. (6.53)
+  source 801.2 M&C §6.2.3, pp. 254–256, Eqs. (6.65), (6.81)
+  source 823.4 M&C §6.2.1.1, p. 242, Eqs. (6.21)–(6.22)
+  source 868.1 M&C §6.2.1.2, p. 243, Eq. (6.24)
+  source 887.3 M&C §6.2.5, p. 260
+  source 906.6 M&C §6.2.1.2, p. 243, Eq. (6.24); M&C §6.2.3, p. 256
+  source 925.1 M&C §6.2.1.2, pp. 242–243, Eq. (6.23)
+  source 945.8 M&C §6.2.1.2, pp. 243–244, Eqs. (6.26)–(6.28)
+  source 968.1 M&C §6.2.1.2, p. 243, Eq. (6.25)
+  source 1028.1 M&C §6.2.1.2, p. 243 and footnote 4
+  source 1051.0 M&C §6.2.1.2, p. 243; M&C §6.2.5, p. 260
+  source 1069.0 M&C §6.2.1.2, pp. 242–243, Eqs. (6.23), (6.27)–(6.28)
+  source 1176.2 M&C §6.3, p. 268, Eq. (6.119)
+  source 1244.1 M&C §6.2.4, p. 263
+  source 1263.0 M&C §6.3, p. 268, Eqs. (6.119)–(6.120)
+  source 1282.6 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14)
+  source 1306.2 Chen et al. 2018, §II.A–B, Eqs. (13)–(15), (19)
+  source 1480.2 M&C §6.2.1, p. 240; M&C §6.2.4, p. 257, Table 6.3
 
-m06.L5 1555.1 27296895 e138e536e72f18d10bb133474ff7d336d588226f fa938dbddb5b7fa00660374f44c07337c993ddd8
-  chapter 0.0 Opening
-  chapter 113.267 The pizza baker
-  chapter 242.933 Three scouts
-  chapter 403.9 Scouts in many dimensions
-  chapter 552.333 Three knobs
-  chapter 695.5 Back to the banana
-  chapter 844.3 What's exact, and what isn't
-  chapter 967.233 Build the filter
-  chapter 1113.2 One echo, with numbers
-  chapter 1276.1 Traps and limits
-  chapter 1459.5 What stays
-  source 69.3 Vedvik & Karlgaard 2024, §1, p. 3
-  source 216.867 M&C §12.3.7.2, p. 467, Table 12.3
-  source 242.933 Markley et al. 2005, §VI, p. 17
-  source 262.733 Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4) and (7)
-  source 289.833 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7)
-  source 391.933 Markley et al. 2005, §VI, p. 17; Vedvik & Karlgaard 2024, §1, p. 3
-  source 417.7 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (4)
-  source 460.7 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)
-  source 478.1 Vedvik & Karlgaard 2024, §2.1, p. 5
-  source 524.5 Luo et al. 2010, §3.1, p. 6, Eq. (5)
-  source 626.533 Vedvik & Karlgaard 2024, §2.1, p. 6, Table 1
-  source 642.433 Vedvik & Karlgaard 2024, §2.1, p. 6
-  source 656.233 Vedvik & Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7
-  source 684.133 Vedvik & Karlgaard 2024, §2.1, pp. 5–6
-  source 746.8 Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)
-  source 798.7 Chen et al. 2023, §III.B, p. 7
-  source 888.0 Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9) and (10)
-  source 937.2 Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)
-  source 956.0 Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)
-  source 992.833 Vedvik & Karlgaard 2024, §2.1, p. 6, Eqs. (8) and (9)
-  source 1040.533 Markley et al. 2005, §VI, pp. 17–18
-  source 1055.833 Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (10); Markley et al. 2005, §VI, p. 17, Eq. (88)
-  source 1070.833 Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
-  source 1103.533 Markley et al. 2005, §I, p. 2
-  source 1299.5 lesson
-  source 1313.6 Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18
-  source 1330.4 Markley et al. 2005, §VI, p. 18
-  source 1350.7 Markley et al. 2005, §VI, p. 19
-  source 1426.1 Vedvik & Karlgaard 2024, §3.2, p. 21
-  source 1447.3 Markley et al. 2005, §VI, p. 19; Markley et al. 2005, §I, p. 2
+m06.L5 1494.2 31312951 7620c9949499b073216008e8d335b4bd85917e31 b961cad08ca48647e6a74ab465a314b42fe7829a
+  chapter 0.0 Introduction
+  chapter 122.5 1 · Approximating the distribution
+  chapter 258.4 2 · Sigma points
+  chapter 409.9 3 · Weights and parameters
+  chapter 603.6 4 · Unscented transform
+  chapter 759.7 5 · Accuracy of the transform
+  chapter 920.6 6 · Equations of the filter
+  chapter 1080.2 7 · Comparison with the extended filter
+  chapter 1265.8 8 · Implementation and limits
+  chapter 1430.7 Summary
+  source 0.0 Vedvik and Karlgaard 2024, §1, p. 3
+  source 45.0 Vedvik and Karlgaard 2024, §1, pp. 3–4
+  source 122.5 M&C §12.3.7.2, p. 467
+  source 143.1 Markley et al. 2005, §VI, p. 17
+  source 162.6 Markley et al. 2005, §VI, pp. 17–18
+  source 203.4 Markley et al. 2005, §I, p. 2
+  source 258.4 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4)
+  source 295.0 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)
+  source 314.5 Vedvik and Karlgaard 2024, §2.1, p. 5
+  source 409.9 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7)
+  source 429.8 Luo et al. 2010, §3.1, p. 6, Eq. (5)
+  source 449.0 Vedvik and Karlgaard 2024, §2.1, pp. 5–6 and Table 1
+  source 470.1 Vedvik and Karlgaard 2024, §2.1, p. 6, Table 1
+  source 515.6 Vedvik and Karlgaard 2024, §2.1, p. 6
+  source 538.2 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7
+  source 583.4 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eq. (7) and Table 1
+  source 603.6 Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (8)–(9)
+  source 624.1 Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (9)
+  source 642.5 Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (9)–(10)
+  source 782.9 Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)
+  source 841.9 Ebeigbe et al. 2021, §II.A–B, pp. 3–4
+  source 905.9 Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)
+  source 920.6 Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
+  source 981.5 Markley et al. 2005, §VI, pp. 17–18, Eq. (88)
+  source 998.6 Markley et al. 2005, §VI, p. 17, Eq. (88)
+  source 1039.8 Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (10)
+  source 1058.5 Markley et al. 2005, §VI, pp. 17–18, Eq. (88); Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
+  source 1164.1 Markley et al. 2005, §VI, pp. 18–19, Eqs. (94)–(96)
+  source 1208.8 Markley et al. 2005, §VI, p. 19
+  source 1233.1 Markley et al. 2005, §XII, p. 27
+  source 1331.5 Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18
+  source 1430.7 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (7)
 
 m07.L1 1767.167 30366177 b5805e2376ae57a79a2947efcc02a8711c62d841 d2904a4db7616d44f8135e50a810ab7e56f05bbd
   chapter 0.0 Opening

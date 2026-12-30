@@ -57,7 +57,7 @@ SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to an
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
     "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "klɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
-    "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn",                               # cone, hole, tenths, coat, nan
+    "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn", "tɹˈækɚz?", "ˈælən",            # cone, hole, tenths, coat, nan, tracker, Allan
     "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
 )) + r")(?![^\s.,?!])")
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
@@ -98,16 +98,16 @@ RESPELL = {
     "Xombie": ("Zombie",), "nan": ("Nan", "nann"), "metres": ("meters", "metres"), "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
     "Runge Kutta": ("Runga Kutta", "Roonga Koota", "Runge Kutta"), "Fehlberg": ("Failberg", "Fehlberg"),
     "Lyapunov": ("Lyapunov", "Lya-poonoff"), "chi": ("kai", "chi"), "psi": ("sigh", "sai"), "tau": ("taow", "tau"), "nu": ("new", "nu"), "error": ("errer", "air-er"), "turn": ("tern", "turn"), "Encke": ("Enka", "Enkuh"), "Wahba": ("Wahbah", "Wahba"),
-    "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Sholesky"),
+    "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Shullesky"),
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
-    "axes": ("axeez", "axes"), "quaternion": ("quaternian", "quaternion"), "quaternions": ("quaternians", "quaternions"),
-    "W map": ("Double-u map",), "roll": ("rohl", "roll"), "yaw": ("yaw", "yah"), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-scented", "unscented"),
+    "axes": ("axeez", "axes"), "quaternion": ("quaternyon", "quaternian"), "quaternions": ("quaternyons", "quaternians"),
+    "W map": ("Double-u map",), "roll": ("rohl", "roll"), "yaw": ("yaw", "yah"), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-sentid", "un sented"), "isfinite": ("is-finite", "is finite"), "Herrick": ("Hair-ick", "Herrick"), "Clohessy": ("Clo-hessee", "Klo-hessy"), "costate": ("co-state", "coe-state"), "quadrotor": ("quad rotor", "quadrotor"), "Tschauner": ("Chow-ner", "Chowner"), "Tustin": ("Tuss-tin", "Tustin"), "Stumpff": ("Shtumpf", "Stumpff"), "LaSalle": ("Luh-sal", "LaSalle"), "Karlgaard": ("Karlgaard", "Karl-guard"),
     "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "periapsis": ("peri apsis", "perry-apsis"),
     "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
     "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Izzo": ("Eetso", "Izzo"),
-    "Cowell": ("Cowwell", "Cow-ell"), "Loan": ("Lone", "Loan"), "RADARSAT": ("Radar-sat", "Radar sat"),
+    "Cowell": ("Cowwell", "Cow-ell"), "Loan": ("Lone", "Loan"), "Allan": ("Allen", "Allan"), "tracker": ("tracka", "Tracker"), "trackers": ("trackas", "Trackers"), "boresight": ("bore-sight", "bore sight", "boresight"), "boresights": ("bore-sights", "bore sights"), "RADARSAT": ("Radar-sat", "Radar sat"),
     "osculating": ("os-cue-lating", "oss-kew-lating"), "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
@@ -235,7 +235,7 @@ MORE_WORDS: dict[str, str] = {
     "nasa": "nˈæsə", "Es": "ˈiːz",                           # "T L Es"
     "Runge": "ɹˈʊŋɡə", "Runge Kutta": "ɹˈʊŋɡə kˈʊtɑː",      # without the g it was heard as "Ruma"
     "close the loop": "klˈoʊz ðə lˈuːp", "close the outer": "klˈoʊz ðɪ ˈaʊɾɚ", "costates": "kˈoʊstˌeɪts", "costate": "kˈoʊstˌeɪt", "Zurich": "zˈʊɹɪk",
-    "Pontryagin": "pˌɑːntɹiˈɑːɡɪn", "tears it": "tˈɛɹz ɪt",
+    "isfinite": "ɪz fˈaɪnaɪt", "Friedrich": "fɹˈiːdɹɪk", "Pontryagin": "pˌɑːntɹiˈɑːɡɪn", "tears it": "tˈɛɹz ɪt",
 }
 
 
