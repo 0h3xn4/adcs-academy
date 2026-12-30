@@ -32,7 +32,7 @@ Verification supplies evidence for the fulfilment of the requirements. Validatio
 [req.1 | normal | NASA SE Handbook, App. C, pp. 236–239]
 A requirement is only useful if one can decide whether it's fulfilled. It states what the product shall do, with a measurable value and a tolerance. It also states the conditions. Each statement contains only one requirement, because otherwise a test could be passed and failed at the same time.
 [req.2 | normal | NASA SE Handbook, App. C.4, p. 239]
-Some words make a requirement unverifiable. The handbook of NASA lists examples such as easy, fast, safe and robust, and adverbs such as quickly and clearly. The sentence, the satellite shall point precisely, can't be verified. Two engineers can look at the same measurement and reach opposite conclusions.
+Some words make a requirement unverifiable. The handbook of NASA lists examples such as easy, fast, safe and robust, and adverbs such as quickly and clearly. No test can verify the sentence, the satellite shall point precisely. Two engineers can look at the same measurement and reach opposite conclusions.
 [req.3 | normal | -]
 The example of this lecture is a small satellite with reaction wheels. The requirement is as follows. During a rotation of fifty degrees, the pointing error shall be at most zero point one five degrees, from seventy seconds after the command on. The conditions are the listed ranges of the parameters.
 [req.4 | normal | -]
@@ -130,7 +130,7 @@ One procedure is not permitted. The campaign shows a failure, so further runs ar
 [size.6 | normal | -]
 We've calculated the effect. The true probability is exactly at the limit of ninety-nine percent. A planned campaign accepts this design in ten percent of the cases. If the campaign may be extended up to three times, it's twenty percent. With ten extensions, it's twenty-eight percent. The risk has almost tripled, although the report still states ninety percent confidence.
 [size.7 | normal | -]
-What can be done if the number of runs is limited by the computing time? The simulation can be made faster, or the requirement can be examined near its limits, with specific cases. But the statement must fit the effort. A campaign with one hundred runs can't support a claim of ninety-nine point nine percent.
+What can be done if the number of runs is limited by the computing time? The simulation can be made faster, or the requirement can be examined near its limits, with specific cases. But the statement must fit the effort. One hundred runs are too few for a claim of ninety-nine point nine percent.
 [size.8 | key | -]
 Determine the number of runs and permitted failures before the campaign, from the required probability and the confidence. Higher probabilities require many more runs. Don't extend a campaign because its result is unwelcome. A changed design needs a new campaign.
 
