@@ -2068,242 +2068,278 @@ m08.L5 1317.9 27350016 2355f13e434afa3916f9bd1d530ece131b77ed0b 64c9ebd1a7269ecc
   source 1275.8 Vallado §6.8.2, pp. 408–411
   source 1287.4 Hanson & Beard 2010, §2, p. 9
 
-m09.L1 1433.667 24227900 5dc177814e3d9961cfcbe17f00de04d50d02dced 2003bdb9a50ad8a0fc501e1d0a5d092aca90b98b
-  chapter 0.0 Seven minutes from the Moon
-  chapter 114.167 A very simple Moon
-  chapter 267.867 Let gravity steer
-  chapter 510.3 What is the best way?
-  chapter 754.8 A light on the wall
-  chapter 928.567 Three knobs, three wishes
-  chapter 1145.967 But the Moon is round
-  chapter 1350.067 What stays
-  source 17.6 NASA TN D-6846, p. 25
-  source 169.367 Han et al. 2024, §II.A, p. 4
-  source 222.167 Mahajan & Condon 2025, Eqs. (2)–(3), p. 3
-  source 292.967 Hanson et al. 1995, pp. 309 and 313
-  source 349.167 Han et al. 2024, Eq. (1a), p. 4
-  source 367.467 Han et al. 2024, Eq. (1b), p. 4
-  source 416.767 Hanson et al. 1995, p. 314
-  source 471.967 Chapman 1958, Eq. (6), p. 11
-  source 524.4 Mahajan & Condon 2025, Eq. (4), pp. 4–5
-  source 577.3 NASA TN D-6846, p. 14
-  source 639.1 Mahajan & Condon 2025, Eqs. (5)–(6), p. 4
-  source 660.6 Mahajan & Condon 2025, p. 5
-  source 679.3 Mahajan & Condon 2025, p. 6; NASA TN D-6846, p. 13
-  source 696.8 Mahajan & Condon 2025, Eq. (6), p. 4
-  source 754.8 Mahajan & Condon 2025, p. 6; Hanson et al. 1995, p. 319
-  source 864.0 Mahajan & Condon 2025, Eq. (21), p. 6
-  source 881.9 Mahajan & Condon 2025, pp. 1–2
-  source 898.9 Hanson et al. 1995, pp. 308 and 310; Mahajan & Condon 2025, p. 1
-  source 945.567 Mahajan & Condon 2025, p. 6
-  source 1194.467 Vallado, Table D-3, p. 1041
-  source 1249.167 Mahajan & Condon 2025, p. 2
-  source 1289.967 Hanson et al. 1995, p. 308
-  source 1318.967 NASA TN D-6846, pp. 13–14
+m09.L1 1325.7 27609611 eaad5578b2f1c8ca96644e8dbe6eafb0167b6d8d e9c8335d08b2eaec5af651f930622f1c426a4ce5
+  chapter 0.0 Introduction
+  chapter 116.8 1 · Phases of an ascent
+  chapter 229.3 2 · Model
+  chapter 359.4 3 · Gravity turn
+  chapter 542.3 4 · Optimal steering
+  chapter 691.7 5 · Linear tangent law
+  chapter 821.9 6 · Targeting
+  chapter 958.8 7 · Closed-loop guidance
+  chapter 1119.0 8 · Limits of the flat model
+  chapter 1267.9 Summary
+  source 0.0 Hanson et al. 1995, p. 308
+  source 19.2 Hanson et al. 1995, pp. 307–308
+  source 36.9 Mahajan & Condon 2025, pp. 3–4
+  source 139.7 Hanson et al. 1995, pp. 308–309; Hanson et al. 1995, p. 324
+  source 156.7 Hanson et al. 1995, p. 310
+  source 177.5 Mahajan & Condon 2025, pp. 1–2
+  source 196.3 NASA TN D-6846, pp. 13–14
+  source 213.5 Hanson et al. 1995, p. 308; Hanson et al. 1995, p. 310
+  source 229.3 Han et al. 2024, §II.A, p. 4
+  source 252.4 Mahajan & Condon 2025, Eq. (2), p. 3; Mahajan & Condon 2025, p. 5
+  source 269.6 Mahajan & Condon 2025, Eq. (3), p. 3; Vallado §6.7, p. 373
+  source 307.4 Vallado, Table D-3, p. 1041
+  source 327.4 NASA TN D-6846, p. 13
+  source 343.9 Mahajan & Condon 2025, Eqs. (2)–(3), p. 3
+  source 359.4 Hanson et al. 1995, p. 313
+  source 393.0 Han et al. 2024, Eqs. (1a)–(1b), p. 4
+  source 412.5 Han et al. 2024, Eq. (1b), p. 4
+  source 431.8 Vallado, Table 8-4, p. 567
+  source 477.3 Hanson et al. 1995, pp. 313–314
+  source 525.3 Han et al. 2024, §II.A, p. 4; Hanson et al. 1995, p. 309
+  source 542.3 Mahajan & Condon 2025, Eq. (4), p. 4
+  source 595.7 Mahajan & Condon 2025, Eqs. (5)–(6), p. 4
+  source 615.8 Mahajan & Condon 2025, Eq. (6), p. 4
+  source 634.5 Mahajan & Condon 2025, p. 5
+  source 651.8 Mahajan & Condon 2025, p. 6
+  source 673.1 Mahajan & Condon 2025, Eq. (6), p. 4; Mahajan & Condon 2025, pp. 5–6
+  source 691.7 Mahajan & Condon 2025, Eq. (22), p. 6; Hanson et al. 1995, p. 319
+  source 785.6 Mahajan & Condon 2025, Eq. (21), p. 6; Mahajan & Condon 2025, p. 3
+  source 802.6 Mahajan & Condon 2025, Eqs. (21)–(22), p. 6
+  source 821.9 Mahajan & Condon 2025, pp. 6–7
+  source 997.5 Mahajan & Condon 2025, p. 2
+  source 1100.8 Hanson et al. 1995, p. 308; Mahajan & Condon 2025, p. 2
+  source 1119.0 Chapman 1958, Eq. (6), p. 11
+  source 1251.1 Chapman 1958, Eq. (6), p. 11; Mahajan & Condon 2025, p. 2
+  source 1267.9 Hanson et al. 1995, pp. 308–310; Han et al. 2024, §II.A, p. 4
 
-m09.L2 1591.2 26700463 c9699ec510120a7483f03344ffae37675d054078 574e1233fb376f3de71cfaa774cdd14c8f1c043e
-  chapter 0.0 Two kilometres above the Moon
-  chapter 125.833 The last few kilometres
-  chapter 274.6 What if you do nothing?
-  chapter 472.567 The gentlest way
-  chapter 713.867 One line for the computer
-  chapter 914.733 On the way down
-  chapter 1139.933 A window for the crew
-  chapter 1321.9 How long should it take?
-  chapter 1505.0 What stays
-  source 0.0 NASA TN D-6846, pp. 9–10
-  source 18.0 NASA TN D-6846, pp. 4, 6
-  source 125.833 Malyuta Survey §3.1, p. 30
-  source 144.733 Malyuta Survey §3.1, Eq. (59b), p. 31
-  source 350.3 Malyuta Survey §3.1, Eq. (61a), pp. 31–32
-  source 365.9 Malyuta Survey §3.1, Eq. (61a), p. 31
-  source 386.2 Malyuta Survey §3.1, Eq. (61b), p. 32
-  source 505.067 Malyuta Survey §3.1, Eq. (59a), p. 31
-  source 645.567 Malyuta Survey §3.1, p. 32
-  source 770.667 Malyuta Survey §3.1, p. 31
-  source 875.567 Everett & Iyer 2020, p. 3
-  source 1089.633 NASA TN D-6846, p. 6
-  source 1102.933 Kraft et al. 1970, pp. 2–3
-  source 1188.433 NASA TN D-6846, p. 10
-  source 1287.033 NASA TN D-6846, pp. 24–25
-  source 1383.3 Vallado Eq. (6-42), p. 373
-  source 1477.0 Everett & Iyer 2020, p. 4
+m09.L2 1266.0 26443586 a2c202ec9a919378bb365c89c408a3b0f3e96a8b 19b386b8e37ae2614831ec55a8250baa0a2aa1ee
+  chapter 0.0 Introduction
+  chapter 118.6 1 · Phases of a landing
+  chapter 223.0 2 · Model
+  chapter 351.7 3 · Zero-effort errors
+  chapter 472.7 4 · Minimum-energy guidance
+  chapter 627.6 5 · Feedback in flight
+  chapter 774.5 6 · Final attitude
+  chapter 898.3 7 · Time-to-go
+  chapter 1040.0 8 · Constraints
+  chapter 1207.6 Summary
+  source 0.0 Malyuta Survey §3.1, p. 30
+  source 37.5 Everett & Iyer 2020, pp. 1–3
+  source 118.6 Kraft et al. 1970, p. 2; NASA TN D-6846, pp. 8–10
+  source 136.7 NASA TN D-6846, Table I, p. 9
+  source 154.7 NASA TN D-6846, p. 8
+  source 170.5 Kraft et al. 1970, pp. 2–3; NASA TN D-6846, p. 7
+  source 207.4 Kraft et al. 1970, pp. 2–3
+  source 223.0 Malyuta Survey §3.1, Eq. (59b), p. 31
+  source 262.2 NASA TN D-6846, p. 7
+  source 317.7 Vallado Eq. (6-42), p. 373
+  source 334.9 Malyuta Survey §3.1, Eq. (59), p. 31
+  source 351.7 Malyuta Survey §3.1, Eq. (61), pp. 31–32
+  source 369.3 Malyuta Survey §3.1, Eq. (61a), pp. 31–32
+  source 384.9 Malyuta Survey §3.1, Eq. (61b), p. 32
+  source 491.3 Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 2
+  source 510.3 Everett & Iyer 2020, p. 2
+  source 529.0 Malyuta Survey §3.1, Eq. (60), p. 31
+  source 586.4 Everett & Iyer 2020, p. 3; Malyuta Survey §3.1, p. 32
+  source 608.9 Malyuta Survey §3.1, pp. 31–32
+  source 627.6 Malyuta Survey §3.1, p. 31
+  source 661.3 NASA TN D-6846, pp. 4 and 8
+  source 717.1 NASA TN D-6846, p. 6
+  source 737.1 NASA TN D-6846, p. 6; Kraft et al. 1970, pp. 2–3
+  source 757.7 Malyuta Survey §3.1, p. 31; NASA TN D-6846, p. 6
+  source 774.5 Everett & Iyer 2020, p. 3
+  source 793.7 Malyuta Survey §3.1, p. 32; NASA TN D-6846, p. 6
+  source 810.5 Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 3
+  source 829.8 NASA TN D-6846, pp. 6–7 and 10
+  source 864.8 Everett & Iyer 2020, p. 4
+  source 1040.0 Malyuta Survey §3.1, p. 32
+  source 1059.9 NASA TN D-6846, p. 4
+  source 1096.7 Kraft et al. 1970, p. 3
+  source 1174.0 Malyuta Survey §3.1, pp. 32–33
+  source 1223.3 NASA TN D-6846, p. 6; Everett & Iyer 2020, p. 3
+  source 1236.0 Everett & Iyer 2020, p. 4; Malyuta Survey §3.1, p. 32
 
-m09.L3 1440.9 24720697 5fb58456c07de3be893dd69794ad49fbf8f0a61c 213c8c76d05dd9bc3c925c702503cacb3f4d5761
-  chapter 0.0 A rocket that changes its mind
-  chapter 121.4 A stove that goes out
-  chapter 281.767 Why holes are bad
-  chapter 449.2 How to fill a hole
-  chapter 661.5 The division that disturbs
-  chapter 859.167 A flight as a list
-  chapter 1004.033 What comes out
-  chapter 1189.667 One number is still missing
-  chapter 1357.0 What stays
-  source 0.0 Malyuta Tutorial, Fig. 18, p. 44
-  source 17.8 Malyuta Survey §3.1, p. 34
-  source 47.2 Malyuta Survey §3.1, pp. 32–33
-  source 132.7 Malyuta Tutorial, p. 8
-  source 149.6 Malyuta Tutorial, Eq. (108), p. 47
-  source 200.1 Malyuta Tutorial, Eqs. (95d) and (96), p. 45
-  source 216.0 Malyuta Tutorial, p. 10, Eq. (S9)
-  source 245.9 Malyuta Survey §3.1, Eqs. (63a)–(63f), pp. 32–33
-  source 317.167 Malyuta Tutorial, p. 6
-  source 338.567 Malyuta Tutorial, p. 5, Eq. (2)
-  source 383.567 Malyuta Tutorial, p. 8, Fig. S1
-  source 410.267 Malyuta Tutorial, pp. 3, 5–6
-  source 475.1 Malyuta Survey §2.3, p. 20, Eq. (38)
-  source 491.0 Malyuta Tutorial, Eq. (97), p. 45
-  source 610.3 Malyuta Survey §2.3, pp. 20–21
-  source 629.1 Malyuta Tutorial, pp. 46–47
-  source 661.5 Malyuta Tutorial, Eq. (97c), p. 45
-  source 693.0 Malyuta Tutorial, Eq. (98), p. 45
-  source 751.6 Malyuta Tutorial, Eqs. (98)–(99), p. 45
-  source 774.2 Malyuta Tutorial, p. 45
-  source 789.8 Malyuta Tutorial, Eq. (100), p. 45
-  source 808.5 Malyuta Tutorial, pp. 45–46
-  source 912.967 Malyuta Tutorial, p. 30
-  source 932.967 Malyuta Tutorial, p. 52
-  source 1035.033 Malyuta Survey §3.1, p. 33
-  source 1274.767 Malyuta Tutorial, p. 47
-  source 1326.467 Malyuta Survey §3.1, p. 34; Malyuta Tutorial, p. 44
+m09.L3 1367.3 28599499 900b563f2ff2e59acbaeebcc47fd52aadd75171d 589bbbd5b43b00ccbeab9832386e044b6d783ec9
+  chapter 0.0 Introduction
+  chapter 119.1 1 · Problem statement
+  chapter 255.8 2 · Convexity
+  chapter 403.5 3 · Lossless convexification
+  chapter 566.7 4 · Change of variables
+  chapter 709.4 5 · Approximation of the thrust limits
+  chapter 841.1 6 · Discretisation
+  chapter 974.4 7 · Flight time
+  chapter 1100.7 8 · Solution and use in flight
+  chapter 1296.2 Summary
+  source 0.0 Malyuta Survey §3.1, p. 32
+  source 19.4 Malyuta Tutorial, pp. 3, 44
+  source 38.5 Malyuta Tutorial, p. 6
+  source 119.1 Malyuta Survey §3.1, Eq. (63b), p. 33
+  source 137.4 Malyuta Survey §3.1, Eqs. (63a), (63c), pp. 32–33
+  source 154.0 Malyuta Tutorial, p. 8
+  source 169.2 Malyuta Survey §3.1, Eq. (63e), p. 33; Malyuta Tutorial, p. 10
+  source 240.1 Malyuta Survey §3.1, Eq. (63), pp. 32–33
+  source 255.8 Malyuta Tutorial, p. 5, Eq. (2)
+  source 276.3 Malyuta Tutorial, p. 5, Eq. (3)
+  source 292.5 Malyuta Tutorial, pp. 5–6, Eq. (4)
+  source 328.2 Malyuta Tutorial, pp. 3, 6
+  source 346.0 Malyuta Tutorial, p. 8, Fig. S1
+  source 367.3 Malyuta Tutorial, p. 45
+  source 423.1 Malyuta Survey §2.3, p. 20, Eq. (38)
+  source 439.0 Malyuta Tutorial, p. 45, Eq. (97)
+  source 454.9 Malyuta Tutorial, p. 8, Fig. S1; Malyuta Survey, Fig. 4, p. 20
+  source 489.3 Malyuta Survey §2.3, pp. 20–21
+  source 514.4 Malyuta Tutorial, pp. 46–47
+  source 566.7 Malyuta Tutorial, p. 45, Eq. (97c)
+  source 584.0 Malyuta Tutorial, p. 45, Eq. (98)
+  source 615.3 Malyuta Tutorial, p. 45, Eq. (99)
+  source 670.5 Malyuta Tutorial, p. 45, Eq. (100)
+  source 691.6 Malyuta Tutorial, p. 45, Eqs. (98)–(100)
+  source 763.1 Malyuta Tutorial, pp. 45–46
+  source 781.8 Malyuta Tutorial, p. 46, Eq. (103)
+  source 861.9 Malyuta Tutorial, p. 30
+  source 921.0 Malyuta Tutorial, p. 52
+  source 956.5 Malyuta Tutorial, pp. 30, 52
+  source 974.4 Malyuta Tutorial, p. 47
+  source 1100.7 Malyuta Survey §3.1, p. 33, Fig. 11
+  source 1180.8 Malyuta Tutorial, p. 8, Eq. (9d), and p. 45, Eq. (95f)
+  source 1236.2 Malyuta Survey §3.1, p. 34
+  source 1255.3 Malyuta Survey §3.1, pp. 34–35
+  source 1273.7 Malyuta Survey §3.1, p. 33
+  source 1296.2 Malyuta Survey §2.3, pp. 20–21; Malyuta Tutorial, p. 45
+  source 1315.2 Malyuta Tutorial, pp. 47, 52
 
-m10.L1 1789.667 30260456 4890eabfba844db000fa08d7c8e355e789acb722 3aae79ede54e16196625c8354507addd52e5f4e7
-  chapter 0.0 A rocket that turned over
-  chapter 140.067 Six arrows
-  chapter 326.633 Thirteen numbers
-  chapter 449.633 Newton stands on the ground
-  chapter 623.6 Euler rides along
-  chapter 760.633 It cannot go sideways
-  chapter 918.333 Four propellers and a spare hand
-  chapter 1125.333 Four in, four out
-  chapter 1311.567 From one moment to the next
-  chapter 1428.533 Can you believe it?
-  chapter 1700.267 What stays
-  source 0.0 RIA Novosti, 18 July 2013; FlightGlobal, July 2013
-  source 16.9 RIA Novosti, 18 July 2013
-  source 198.467 Leake et al. 2024, p. 14, Fig. 9
-  source 239.367 M&C §2.9.6, p. 55
-  source 279.767 Faessler et al. 2018, §II and Eq. (2), p. 2
-  source 384.933 M&C §3.2, p. 71
-  source 519.633 M&C §3.3.1, p. 79
-  source 544.233 M&C §3.1.3, Eq. (3.15), p. 70
-  source 641.7 M&C §3.3.2, pp. 80–81
-  source 662.8 M&C §3.3.2, Eqs. (3.79d)–(3.81), p. 84
-  source 698.3 M&C §3.2.1, Eq. (3.18), p. 71
-  source 773.233 Grip et al. 2018, §II.A, p. 4
-  source 870.033 Faessler et al. 2018, Eqs. (2) and (4), p. 2
-  source 931.533 PX4 airframe 4001_quad_x
-  source 1352.967 Vallado §8.5, Eq. (8-6), p. 529
-  source 1442.633 Grip et al. 2018, §I.A, p. 2
-  source 1529.333 M&C §3.3.1–3.3.2, pp. 79–84
-  source 1599.933 Vallado §8.5, p. 529
-  source 1635.233 Leake et al. 2024, p. 11
-  source 1665.133 Gundy-Burlet 2013, §III, p. 3
+m10.L1 1369.8 27463418 4dfd4c569af960a1c65bd8573e2e88868b4060a3 0e7dbcdd59404773c8dd8e8a604acf99177cb7da
+  chapter 0.0 Introduction
+  chapter 117.5 1 · Reference frames
+  chapter 247.1 2 · State vector
+  chapter 360.5 3 · Translational dynamics
+  chapter 489.9 4 · Rotational dynamics
+  chapter 630.2 5 · Coupling and stability
+  chapter 770.5 6 · Rotors and mixer
+  chapter 951.4 7 · Numerical integration
+  chapter 1087.4 8 · Verification of the simulator
+  chapter 1303.2 Summary
+  source 154.0 M&C §2.9.6, p. 55
+  source 187.8 Faessler et al. 2018, §§II–III, p. 2
+  source 264.3 M&C §3.2, p. 71
+  source 377.3 M&C §3.3.1, p. 79
+  source 394.5 M&C §3.1.3, Eq. (3.15), p. 70
+  source 413.7 Faessler et al. 2018, Eq. (2), p. 2
+  source 489.9 M&C §3.3.2, pp. 80–81
+  source 510.2 M&C §3.3.2, Eq. (3.81), p. 84
+  source 572.0 M&C §3.2.1, Eq. (3.18), p. 71
+  source 592.3 M&C §3.3.2, p. 84
+  source 729.6 Faessler et al. 2018, Eqs. (2) and (4), p. 2
+  source 770.5 PX4 airframe 4001_quad_x
+  source 971.3 Vallado §8.5, Eq. (8-6), p. 529
+  source 1011.7 Vallado §8.5, p. 529
+  source 1087.4 Gundy-Burlet 2013, §III, p. 3
+  source 1144.6 M&C §3.3.1–3.3.2, pp. 79–84
 
-m10.L2 1577.3 27720610 4158b7b7703e3e0dd5686aa94f5bbdafca81c0a4 df97ab380459c226bdfcc94221db736a9428ddcc
-  chapter 0.0 Fifty four seconds
-  chapter 133.2 Two worlds and a wall
-  chapter 273.633 Four bosses in a row
-  chapter 452.2 Stay where you are
-  chapter 581.633 One arrow says it all
-  chapter 813.833 What does a drone feel?
-  chapter 1026.1 Two bad witnesses
-  chapter 1278.2 When is it good enough?
-  chapter 1476.1 What stays
-  source 0.0 NASA, H. Grip, 27 May 2021
-  source 168.5 NASA Tech Briefs NPO-30689, 2004
-  source 308.633 FBS §15.4, p. 15-18
-  source 358.633 FBS §15.4, p. 15-19
-  source 377.233 FBS Example 12.9, pp. 12-27, 12-28
-  source 396.633 FBS Example 12.9, p. 12-27
-  source 530.2 FBS §11.1, p. 11-4
-  source 595.933 M&C §3.3.1, p. 79
-  source 653.633 M&C §2.4, p. 27
-  source 690.833 M&C §7.2, Eq. (7.2), p. 289
-  source 726.633 M&C §7.2, Eq. (7.12), p. 291
-  source 778.733 PX4 parameters CA_METHOD, MC_YAW_WEIGHT
-  source 892.233 Martin & Sarras 2016, §II, p. 2
-  source 906.933 Martin & Sarras 2016, §I, p. 1
-  source 978.933 Martin & Sarras 2016, §§I–II, pp. 1–2
-  source 1122.6 M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251
-  source 1180.7 FBS §15.4, pp. 15-23, 15-24
-  source 1244.9 M&C §5.1, p. 184
+m10.L2 1505.7 30701829 f9ae05194771d08280dadafae0a6a7b80b539451 3e026f309aebaab129df7a7f779caa9a18fb66f6
+  chapter 0.0 Introduction
+  chapter 123.0 1 · Software in the loop
+  chapter 264.1 2 · The control cascade
+  chapter 420.5 3 · Position control
+  chapter 557.8 4 · Thrust, attitude and allocation
+  chapter 736.4 5 · What the accelerometer measures
+  chapter 911.2 6 · The complementary filter
+  chapter 1097.7 7 · Loop order and delay
+  chapter 1260.5 8 · Requirements and results
+  chapter 1432.6 Summary
+  source 0.0 NASA Tech Briefs NPO-30689, 2004
+  source 305.7 FBS §15.4, p. 15-18
+  source 325.8 FBS §15.4, p. 15-19
+  source 342.9 FBS Example 12.9, pp. 12-27–12-28
+  source 499.3 FBS §11.1, p. 11-4
+  source 557.8 M&C §3.3.1, p. 79
+  source 579.2 M&C §2.4, p. 27
+  source 617.6 M&C §7.2, Eq. (7.2), p. 289
+  source 638.6 M&C §7.2, Eq. (7.12), p. 291
+  source 677.9 PX4 Parameter Reference, CA_METHOD
+  source 700.1 PX4 Parameter Reference, MC_YAW_WEIGHT
+  source 736.4 Martin & Sarras 2016, §II, p. 2
+  source 796.3 Martin & Sarras 2016, §I, p. 1
+  source 851.7 Martin & Sarras 2016, §§I–II, pp. 1–2
+  source 931.6 M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251
+  source 971.1 FBS §15.4, pp. 15-23–15-24
+  source 1056.8 FBS §15.4, p. 15-24
+  source 1139.8 NASA, H. Grip, 27 May 2021
 
-m10.L3 1574.5 27504362 c6837eac97fd72951a467fd1aa472d1048f322ed 7d7ddd0ddbb889dc4a7abf314d5ec4ea5253f344
-  chapter 0.0 A clock in the desert
-  chapter 121.6 From the desk to the chip
-  chapter 279.133 Boring is good
-  chapter 506.733 When a sensor sends nonsense
-  chapter 748.1 The controller that never gives up
-  chapter 966.3 When a number stops counting
-  chapter 1249.767 Are they really twins?
-  chapter 1495.5 What stays
-  source 0.0 GAO/IMTEC-92-26, pp. 1, 9
-  source 17.6 GAO/IMTEC-92-26, pp. 4, 5
-  source 54.2 GAO/IMTEC-92-26, pp. 5, 6, 15
-  source 72.1 GAO/IMTEC-92-26, pp. 9, 15
-  source 166.8 Holzmann P10, pp. 1, 2
-  source 188.8 Gundy-Burlet 2013, p. 1
-  source 300.133 Holzmann P10, p. 2, Rule 3
-  source 323.233 Bagnara et al. 2021, pp. 7, 8
-  source 359.933 Bagnara et al. 2021, p. 8
-  source 381.633 Holzmann P10, p. 2, Rule 2
-  source 475.733 Holzmann P10, p. 4, Rule 7
-  source 574.033 N1256 §7.12.14, p. 240
-  source 596.633 N1256 §7.12.3.2, p. 216
-  source 779.0 FBS §11.5, p. 11-20
-  source 815.5 FBS §11.4, p. 11-15
-  source 885.6 Caparroz et al. 2026, §3, p. 8; p. 11
-  source 984.2 Benner & Liu 2026, Table 1.1, p. 3
-  source 1088.9 Bagnara et al. 2021b, §1.3, p. 6
-  source 1154.1 GAO/IMTEC-92-26, pp. 5, 6
-  source 1175.3 GAO/IMTEC-92-26, pp. 6, 7, 9
-  source 1317.567 Bagnara et al. 2021b, §1, p. 2
-  source 1420.067 GCC manual, Optimize Options
-  source 1446.767 Holzmann P10, p. 5, Rule 10
-  source 1464.567 Gundy-Burlet 2013, §§V–VI, pp. 4, 5
+m10.L3 1561.7 31852832 bbbdfd4ad84d0131bc755b4b9b990814d63ed125 60f72fa8467cee7b5117d598faae17785372c5ec
+  chapter 0.0 Introduction
+  chapter 117.9 1 · From the design model to C
+  chapter 274.7 2 · Rules for flight code
+  chapter 430.2 3 · Interface and state
+  chapter 601.4 4 · Invalid inputs
+  chapter 783.6 5 · Output limits and integrator windup
+  chapter 962.0 6 · Floating-point numbers
+  chapter 1150.3 7 · Back-to-back tests
+  chapter 1344.4 8 · Compiler and regression
+  chapter 1494.0 Summary
+  source 18.7 Holzmann P10, pp. 1–2
+  source 135.5 Gundy-Burlet 2013, p. 1
+  source 156.3 Gundy-Burlet 2013, §§V–VI, pp. 4–5
+  source 274.7 Holzmann P10, p. 1
+  source 294.1 Holzmann P10, p. 2, Rule 3
+  source 311.0 Bagnara et al. 2021, pp. 7–8
+  source 331.9 Holzmann P10, pp. 2–3, Rules 1 and 3
+  source 349.2 Holzmann P10, p. 2, Rule 2
+  source 369.8 Holzmann P10, p. 4, Rule 7
+  source 527.0 Holzmann P10, p. 4, Rule 6
+  source 621.9 N1256 §7.12.14, p. 240
+  source 663.3 N1256 §7.12.3.2, p. 216
+  source 783.6 FBS §11.4, p. 11-15
+  source 841.5 Caparroz et al. 2026, §3, p. 8
+  source 880.6 Caparroz et al. 2026, §3, pp. 7–8
+  source 902.1 FBS §11.5, p. 11-20
+  source 962.0 Benner & Liu 2026, Table 1.1, p. 3
+  source 1028.5 Bagnara et al. 2021b, §1.3, p. 6
+  source 1048.6 GAO/IMTEC-92-26, pp. 5–6, 15
+  source 1068.4 GAO/IMTEC-92-26, pp. 1, 9, 15
+  source 1168.4 Bagnara et al. 2021b, §1, p. 2
+  source 1344.4 Holzmann P10, p. 5, Rule 10
+  source 1383.2 GCC manual, Optimize Options
+  source 1421.4 Gundy-Burlet 2013, §VI, p. 5
+  source 1440.0 Gundy-Burlet 2013, §V, pp. 4–5
+  source 1494.0 Holzmann P10, pp. 2–4
 
-m10.L4 1624.7 29778870 9fb29ea6a0c097c1b72fb9ba5ce7e2cfa0bfca80 c8cd78889b8ef3e37a4ee1ba4752dfdb81bb93d8
-  chapter 0.0 Thirty seven seconds
-  chapter 123.7 Two questions
-  chapter 259.6 A sentence that you can test
-  chapter 410.367 No gaps, and no orphans
-  chapter 531.8 Forty drones out of the box
-  chapter 733.8 What the failures tell you
-  chapter 904.3 How sure are you?
-  chapter 1128.867 When everything is green
-  chapter 1335.133 From the desk to the sky
-  chapter 1526.3 What stays
-  source 0.0 Ariane 501 report, Foreword; §1.1
-  source 17.5 Ariane 501 report, §§1.1, 2.1
-  source 35.0 Ariane 501 report, §2.1
-  source 56.1 Ariane 501 report, §2.2
-  source 71.0 Ariane 501 report, §§2.1, 2.3
-  source 142.3 NASA SE Handbook, §5.4, p. 116
-  source 177.4 Ariane 501 report, §2.3
-  source 195.9 Gundy-Burlet 2013, §III, p. 3
-  source 225.7 Hanson & Beard 2010, §1.2, p. 5; §3, p. 19
-  source 281.1 NASA SE Handbook, App. C.4, p. 239
-  source 302.5 NASA SE Handbook, App. C.2, p. 236; App. C.4, p. 239
-  source 341.4 NASA SE Handbook, §5.3, p. 108
-  source 382.9 NASA SE Handbook, p. 108; p. 142
-  source 478.867 NASA SE Handbook, §6.2.1.2.2, p. 152
-  source 491.767 Gundy-Burlet 2013, §VI, p. 5
-  source 546.3 Hanson & Beard 2010, §1.2, p. 5
-  source 575.8 Hanson & Beard 2010, §1.1, p. 4
-  source 600.6 Hanson & Beard 2010, §2.3.3 and §2.4, p. 14
-  source 733.8 Hanson & Beard 2010, §3, p. 19
-  source 755.3 Hanson & Beard 2010, §4.5, p. 29
-  source 875.1 Hanson & Beard 2010, §1.5, p. 8; §1.2, p. 5
-  source 954.0 Thulin 2013, §2.1, p. 3, Eq. (1); Hanson & Beard 2010, App. B.2, p. 60
-  source 976.2 Thulin 2013, §2.1, p. 3, Eq. (1)
-  source 991.5 Thulin 2013, §2.1, p. 3, Eq. (2)
-  source 1027.0 Thulin 2013, abstract and §1, pp. 1, 2
-  source 1050.5 Thulin 2013, §1, p. 2; §2.3, p. 6; O'Neill 2021, §1, p. 4
-  source 1087.0 Thulin 2013, §2.3, p. 6
-  source 1189.667 Hanson & Beard 2010, App. B.2, p. 58; Thulin 2013, §2.1, p. 4
-  source 1254.067 Hanson & Beard 2010, §4.1, p. 24, Table 2
-  source 1290.767 Hanson & Beard 2010, §4.1, p. 25
-  source 1357.033 Gundy-Burlet 2013, §V, pp. 4, 5
-  source 1379.333 Gundy-Burlet 2013, §V, p. 5
-  source 1469.333 Ariane 501 report, §2.3; §4, R2
+m10.L4 1427.2 29508849 88734e0f8e6ba92135f84da2d00d604640bfb0a2 4f2e40ff92f9692178daadba864638d112b8602d
+  chapter 0.0 Introduction
+  chapter 123.9 1 · Verification and validation
+  chapter 240.5 2 · Verifiable requirements
+  chapter 384.1 3 · Methods and traceability
+  chapter 524.3 4 · Dispersion analysis
+  chapter 682.4 5 · Evaluation of the campaign
+  chapter 850.1 6 · Confidence intervals
+  chapter 1035.7 7 · The number of runs
+  chapter 1197.0 8 · From the simulation to the flight
+  chapter 1352.1 Summary
+  source 37.9 Ariane 501 report, §§2.1–2.3
+  source 123.9 NASA SE Handbook, §5.4, p. 116
+  source 160.7 Gundy-Burlet 2013, §III, p. 3
+  source 199.1 Hanson & Beard 2010, §1.2, p. 5
+  source 240.5 NASA SE Handbook, App. C, pp. 236–239
+  source 259.6 NASA SE Handbook, App. C.4, p. 239
+  source 384.1 NASA SE Handbook, §5.3, p. 108
+  source 404.3 NASA SE Handbook, §5.3, p. 108; §6.1, p. 142
+  source 443.5 NASA SE Handbook, §6.2.1.2.2, p. 152
+  source 483.5 Gundy-Burlet 2013, §VI, p. 5
+  source 544.4 Hanson & Beard 2010, §1.1, p. 4, Fig. 1
+  source 564.3 Hanson & Beard 2010, §2.4, p. 14
+  source 623.0 Hanson & Beard 2010, §4.5, p. 29
+  source 791.0 Hanson & Beard 2010, §1.5, p. 8
+  source 870.4 Thulin 2013, §2.1, p. 3
+  source 930.6 Thulin 2013, abstract and §1, pp. 1–2
+  source 950.4 Thulin 2013, §2.3, p. 6
+  source 995.3 Thulin 2013, §2.3, p. 6; O'Neill 2021, §1
+  source 1035.7 Hanson & Beard 2010, §1.6, p. 8
+  source 1097.4 Hanson & Beard 2010, §4.1, p. 24, Table 2
+  source 1117.4 Hanson & Beard 2010, §4.1, p. 25
+  source 1197.0 Gundy-Burlet 2013, §V, pp. 4–5
+  source 1214.0 Gundy-Burlet 2013, §V, p. 5
+  source 1274.6 Ariane 501 report, §2.3; §4, R2
+  source 1292.5 Hanson & Beard 2010, §3, p. 19

@@ -1,1285 +1,1138 @@
 WEBVTT
 
-00:00:00.140 --> 00:00:03.360
-A small rocket is in the air, over a test field.
+00:00:00.000 --> 00:00:04.185
+This lecture is about landing guidance with minimum propellant.
 
-00:00:04.295 --> 00:00:05.895
-It could just come down where it is.
+00:00:04.765 --> 00:00:07.625
+The guidance law of the last lecture has a closed form,
 
-00:00:06.360 --> 00:00:11.000
-But it has to land somewhere else, seven hundred and fifty metres to the side.
+00:00:07.965 --> 00:00:12.065
+but it minimises the wrong quantity, and it doesn't know the limits of the
 
-00:00:11.971 --> 00:00:12.971
-So it needs a new way.
+00:00:12.085 --> 00:00:13.365
+engine or the terrain.
 
-00:00:13.692 --> 00:00:17.212
-And it needs it now, while it's flying, and while it's burning fuel.
+00:00:13.885 --> 00:00:17.325
+Here we state the complete problem, with all its constraints,
 
-00:00:17.840 --> 00:00:18.820
-That really happened.
+00:00:17.405 --> 00:00:18.705
+and solve it numerically.
 
-00:00:19.520 --> 00:00:23.780
-The rocket was called Xombie, and it flew seven times in three years.
+00:00:19.400 --> 00:00:22.760
+The practical question is whether a flight computer can do this reliably
 
-00:00:24.500 --> 00:00:28.080
-The method that you'll learn today is the heart of its computer program.
+00:00:22.900 --> 00:00:24.000
+within a short time.
 
-00:00:28.770 --> 00:00:33.485
-It finds the cheapest way to the ground, and it needs one tenth of a second for it.
+00:00:24.480 --> 00:00:27.620
+For general nonlinear problems there's no such guarantee.
 
-00:00:34.183 --> 00:00:37.543
-But we already have a landing law, from the last lecture.
+00:00:28.270 --> 00:00:30.570
+For convex problems there is one.
 
-00:00:38.355 --> 00:00:42.015
-ZEM and ZEV, one line, done.
+00:00:31.290 --> 00:00:33.830
+Methods of this kind have been flown on test rockets,
 
-00:00:42.649 --> 00:00:44.075
-So why do we need something new?
+00:00:34.090 --> 00:00:37.870
+and convex optimisation is used for the landing of the Falcon Nine.
 
-00:00:47.293 --> 00:00:50.173
-Because the old law is polite, but it's blind.
+00:00:38.467 --> 00:00:41.427
+The landing problem isn't convex in its original form.
 
-00:00:50.660 --> 00:00:53.160
-It doesn't know that an engine has limits.
+00:00:41.942 --> 00:00:45.962
+The main topic of this lecture is therefore a sequence of reformulations.
 
-00:00:53.733 --> 00:00:57.765
-It doesn't know that there may be a hill next to the landing place.
+00:00:46.417 --> 00:00:50.457
+The remarkable point is that the most important one loses nothing.
 
-00:00:58.355 --> 00:01:01.255
-And it saves effort, but it doesn't save fuel.
+00:00:51.127 --> 00:00:55.467
+The solution of the new problem is also the solution of the original problem.
 
-00:01:01.798 --> 00:01:04.691
-We had to check all of that afterwards, and hope.
+00:00:56.067 --> 00:01:00.257
+We assume that you know the example and the minimum-energy law of the last lecture,
 
-00:01:05.453 --> 00:01:07.593
-Today, we do it the other way round.
+00:01:00.817 --> 00:01:04.777
+the relation between thrust and propellant, and the discretisation of
 
-00:01:08.273 --> 00:01:12.593
-We write down everything that we want, and everything that's forbidden.
+00:01:04.777 --> 00:01:05.677
+a linear system.
 
-00:01:13.373 --> 00:01:17.173
-Then we give the whole list to the computer, and it finds the best landing.
+00:01:06.242 --> 00:01:07.762
+Two derivations are left to you.
 
-00:01:18.027 --> 00:01:19.087
-Not a good one.
+00:01:08.277 --> 00:01:11.677
+They concern the approximation of the thrust limits in section five.
 
-00:01:19.603 --> 00:01:20.295
-The best one.
+00:01:13.733 --> 00:01:15.473
+The lecture has eight sections.
 
-00:01:22.320 --> 00:01:24.220
-Three things from before will help you.
+00:01:16.013 --> 00:01:19.853
+Section one states the problem, and section two explains convexity.
 
-00:01:24.986 --> 00:01:28.040
-From Module eight, the rocket loses mass while it burns.
+00:01:20.373 --> 00:01:22.873
+Section three relaxes the thrust limits.
 
-00:01:28.859 --> 00:01:33.460
-From the last lecture, the push is thrust divided by mass, and gravity is separate.
+00:01:23.493 --> 00:01:27.013
+Section four changes the variables, and section five approximates
 
-00:01:34.129 --> 00:01:36.649
-And from school, the logarithm.
+00:01:26.993 --> 00:01:27.933
+the remaining limits.
 
-00:01:37.477 --> 00:01:38.797
-I'll remind you when we need it.
+00:01:28.633 --> 00:01:31.413
+Section six discretises the problem.
 
-00:01:40.784 --> 00:01:44.524
-By the end of this lecture, you'll know why a landing problem can be hard for a
+00:01:32.068 --> 00:01:36.968
+Section seven searches the flight time, and section eight examines the solution and
 
-00:01:44.524 --> 00:01:47.044
-computer, and what makes it easy.
+00:01:36.868 --> 00:01:37.828
+its use in flight.
 
-00:01:47.702 --> 00:01:50.504
-You'll know the trick that turns the hard one into an easy one,
+00:01:39.957 --> 00:01:45.117
+After this lecture you can formulate the landing as a convex optimisation problem,
 
-00:01:50.644 --> 00:01:51.964
-without losing anything.
+00:01:45.537 --> 00:01:48.337
+and you can explain why each step is necessary.
 
-00:01:52.559 --> 00:01:55.024
-You'll know how a flight becomes a list of numbers.
+00:01:49.017 --> 00:01:52.417
+You can explain what lossless means and how to check it.
 
-00:01:55.599 --> 00:01:59.450
-And you'll know what the cheapest landing looks like, and why it looks so strange.
+00:01:53.062 --> 00:01:56.022
+You can interpret the optimal thrust profile, and you know what the
 
-00:02:01.473 --> 00:02:03.273
-Let's start with a gas stove.
+00:01:55.982 --> 00:01:56.902
+method doesn't cover.
 
-00:02:03.913 --> 00:02:06.993
-You can turn the flame up, but only to a maximum.
+00:01:59.067 --> 00:02:03.847
+The vehicle is again a point mass above a flat surface with constant gravity.
 
-00:02:07.663 --> 00:02:08.952
-And you can turn it down.
+00:02:04.487 --> 00:02:06.307
+There's one difference from the last lecture.
 
-00:02:09.663 --> 00:02:11.963
-But what happens if you turn it down too far?
+00:02:06.822 --> 00:02:09.382
+The control is now the thrust vector itself,
 
-00:02:12.773 --> 00:02:13.693
-It goes out.
+00:02:09.602 --> 00:02:12.762
+and the acceleration is the thrust divided by the mass.
 
-00:02:14.361 --> 00:02:16.161
-A rocket engine is like that.
+00:02:13.267 --> 00:02:16.827
+The mass is a state of the system, because propellant is consumed.
 
-00:02:16.752 --> 00:02:20.422
-If it burns too weakly, the flame inside gets unstable.
+00:02:17.367 --> 00:02:20.682
+The mass decreases in proportion to the magnitude of the thrust.
 
-00:02:21.055 --> 00:02:23.295
-So there's not only a largest thrust.
+00:02:21.262 --> 00:02:24.802
+The constant of proportionality follows from the specific impulse.
 
-00:02:23.787 --> 00:02:25.206
-There's also a smallest one.
+00:02:25.337 --> 00:02:28.957
+The propellant consumption is therefore the integral of the thrust magnitude,
 
-00:02:25.757 --> 00:02:29.055
-And in our problem, the engine stays on until the landing.
+00:02:29.117 --> 00:02:30.417
+apart from this constant.
 
-00:02:29.640 --> 00:02:31.880
-Our example today is a Mars lander.
+00:02:31.117 --> 00:02:33.397
+This integral is the objective that we minimise.
 
-00:02:32.523 --> 00:02:35.640
-With a full tank, it has nineteen hundred and five kilos,
+00:02:34.033 --> 00:02:36.068
+The magnitude of the thrust has two limits.
 
-00:02:35.760 --> 00:02:37.680
-and four hundred of them are fuel.
+00:02:36.668 --> 00:02:38.888
+The upper limit is the performance of the engine.
 
-00:02:38.400 --> 00:02:41.920
-Its engine can push with thirteen thousand newtons at most.
+00:02:39.348 --> 00:02:43.568
+The lower limit exists because the combustion becomes unstable at small thrust.
 
-00:02:42.442 --> 00:02:44.920
-And it cannot go below five thousand.
+00:02:44.148 --> 00:02:46.588
+The engine runs continuously during the descent,
 
-00:02:45.657 --> 00:02:47.097
-Now compare that with its weight.
+00:02:46.888 --> 00:02:48.568
+so switching it off isn't an option.
 
-00:02:47.597 --> 00:02:50.894
-On Mars, gravity is three point seven one metres per second squared.
+00:02:49.167 --> 00:02:51.567
+The path is limited by a glide slope.
 
-00:02:51.517 --> 00:02:54.167
-So our lander weighs about seven thousand newtons.
+00:02:52.067 --> 00:02:55.067
+The vehicle must stay inside a cone above the landing site.
 
-00:02:54.731 --> 00:02:55.647
-Can it hang in the air?
+00:02:55.557 --> 00:02:59.057
+This ensures sufficient altitude during the approach and prevents a
 
-00:02:56.711 --> 00:02:58.671
-And what does it do at the smallest thrust?
+00:02:59.057 --> 00:03:00.617
+collision with nearby terrain.
 
-00:03:01.667 --> 00:03:05.527
-It can hang in the air, because seven lies between five and thirteen.
+00:03:01.067 --> 00:03:04.587
+In this lecture, the angle of the cone is measured from the horizontal.
 
-00:03:06.407 --> 00:03:08.247
-But at the smallest thrust, it falls.
+00:03:05.272 --> 00:03:07.952
+The example is the cargo lander of the last lecture,
 
-00:03:08.615 --> 00:03:11.015
-Slower than a stone, but it falls.
+00:03:08.312 --> 00:03:10.312
+but on a lower and slower approach.
 
-00:03:11.735 --> 00:03:13.467
-That's going to be important later on.
+00:03:11.017 --> 00:03:16.677
+It starts at an altitude of two thousand metres and a horizontal distance of three
 
-00:03:14.116 --> 00:03:15.747
-So keep the two numbers in mind.
+00:03:16.717 --> 00:03:18.177
+thousand two hundred metres.
 
-00:03:16.318 --> 00:03:19.647
-Five is a slow fall, and thirteen is a hard brake.
+00:03:18.817 --> 00:03:22.437
+It approaches with thirty-five metres per second and descends with forty-five.
 
-00:03:20.087 --> 00:03:21.227
-And what does it cost?
+00:03:23.217 --> 00:03:24.617
+The gate is unchanged.
 
-00:03:22.100 --> 00:03:25.160
-The engine burns fuel in proportion to its thrust.
+00:03:25.233 --> 00:03:28.788
+The mass is four tonnes, and the thrust can be varied between eight
 
-00:03:25.717 --> 00:03:29.401
-At the smallest thrust, that's two and a quarter kilos each second.
+00:03:28.768 --> 00:03:29.988
+and twenty kilonewtons.
 
-00:03:29.897 --> 00:03:31.404
-At the largest one, it's six.
+00:03:30.608 --> 00:03:34.168
+The weight on the Moon is only six and a half kilonewtons.
 
-00:03:32.187 --> 00:03:35.267
-So even if you do almost nothing, the tank gets empty.
+00:03:34.843 --> 00:03:38.343
+Even at minimum thrust, the upright vehicle would accelerate upwards.
 
-00:03:36.153 --> 00:03:37.373
-Then there's the ground.
+00:03:38.858 --> 00:03:42.178
+It can't hover, so the braking has to end exactly at the gate.
 
-00:03:38.053 --> 00:03:43.293
-Imagine a big ice cream cone that stands on its tip, exactly on the landing place.
+00:03:42.800 --> 00:03:45.435
+The glide slope is thirty degrees above the horizontal.
 
-00:03:44.013 --> 00:03:47.714
-The lander has to stay inside this cone, all the way down.
+00:03:46.055 --> 00:03:50.235
+The start lies only two degrees above this limit, so the constraint will matter.
 
-00:03:48.236 --> 00:03:52.136
-So it always stays high enough, and it doesn't touch a hill next to the target.
+00:03:50.855 --> 00:03:53.775
+The specific impulse is three hundred and twenty seconds.
 
-00:03:52.609 --> 00:03:53.996
-That's called the glide slope.
+00:03:54.405 --> 00:03:57.525
+The initial and the final state are fixed.
 
-00:03:54.507 --> 00:03:58.567
-In our example, the side of the cone goes up with thirty degrees.
+00:03:58.115 --> 00:03:59.355
+The flight time is free.
 
-00:03:59.417 --> 00:04:01.457
-If you're far away, you have to be high.
+00:04:00.550 --> 00:04:01.850
+The problem is now complete.
 
-00:04:02.377 --> 00:04:05.237
-And you may only be low when you're almost there.
+00:04:02.330 --> 00:04:06.670
+Find the thrust as a function of time and the flight time so that the propellant
 
-00:04:06.093 --> 00:04:07.553
-Now we have the whole list.
+00:04:06.630 --> 00:04:08.490
+consumption becomes minimal.
 
-00:04:08.073 --> 00:04:11.572
-We know the start, and we want to be at the target with a speed of zero.
+00:04:09.125 --> 00:04:12.245
+The equations of motion, the thrust limits, the glide slope and both
 
-00:04:12.163 --> 00:04:15.647
-The engine pushes, gravity pulls, and the mass gets smaller.
+00:04:12.245 --> 00:04:13.645
+boundary states are constraints.
 
-00:04:16.243 --> 00:04:18.447
-The thrust stays between its two limits.
+00:04:15.767 --> 00:04:17.162
+Two definitions are needed.
 
-00:04:19.143 --> 00:04:21.222
-The way stays inside the cone.
+00:04:17.762 --> 00:04:22.242
+A set is convex if it contains the complete straight line between any two
 
-00:04:21.931 --> 00:04:25.571
-And of all the landings that do this, we want the one with the least fuel.
+00:04:22.382 --> 00:04:23.222
+of its points.
 
-00:04:26.703 --> 00:04:29.283
-A real landing problem has a list of rules.
+00:04:23.962 --> 00:04:25.122
+A disc is convex.
 
-00:04:30.063 --> 00:04:35.023
-The thrust has a top and a bottom, the way has to stay inside the cone,
+00:04:25.907 --> 00:04:29.947
+A ring isn't, because a line between opposite points crosses the hole.
 
-00:04:35.323 --> 00:04:36.823
-and the tank is limited.
+00:04:30.532 --> 00:04:35.712
+The intersection of convex sets is also convex, so constraints can be combined.
 
-00:04:37.443 --> 00:04:39.763
-And the price is the fuel.
+00:04:36.400 --> 00:04:40.100
+A function is convex if its graph lies below the straight line between any
 
-00:04:41.807 --> 00:04:44.487
-Why cannot the computer just try everything?
+00:04:40.100 --> 00:04:40.960
+two of its points.
 
-00:04:45.317 --> 00:04:46.681
-Because there's too much to try.
+00:04:41.755 --> 00:04:44.375
+A parabola that opens upwards has this property.
 
-00:04:47.607 --> 00:04:52.287
-For each second of the flight, you can choose a strength and a direction.
+00:04:45.095 --> 00:04:47.195
+So does the magnitude of a vector.
 
-00:04:53.017 --> 00:04:55.170
-So let's see how a computer searches.
+00:04:48.005 --> 00:04:51.805
+A linear function is convex as well, as the limiting case.
 
-00:04:55.807 --> 00:04:58.847
-Imagine that you stand in the mountains, in thick fog.
+00:04:52.633 --> 00:04:57.113
+A convex problem minimises a convex function subject to convex constraints.
 
-00:04:59.567 --> 00:05:01.867
-You want to find the lowest point.
+00:04:57.648 --> 00:05:01.688
+Equality constraints must be linear, apart from a constant offset.
 
-00:05:02.797 --> 00:05:06.677
-You cannot see it, but you can feel with your feet where it goes down.
+00:05:02.163 --> 00:05:04.663
+This is a severe restriction for trajectories,
 
-00:05:07.477 --> 00:05:11.637
-So you take a step down, and another one, until it doesn't go down any more.
+00:05:04.943 --> 00:05:07.963
+because the equations of motion are equality constraints.
 
-00:05:12.524 --> 00:05:14.064
-Are you at the lowest point now?
+00:05:08.603 --> 00:05:11.223
+They must therefore be linear in the unknown variables.
 
-00:05:17.220 --> 00:05:19.780
-Only if there's just one valley.
+00:05:11.940 --> 00:05:12.920
+What's the benefit?
 
-00:05:20.450 --> 00:05:24.220
-If there are two, you may sit in the wrong one, and you'd never know.
+00:05:13.950 --> 00:05:18.010
+Every local minimum of a convex problem is a global minimum.
 
-00:05:25.039 --> 00:05:29.680
-But if the whole landscape is a single bowl, it doesn't matter where you start.
+00:05:18.695 --> 00:05:20.835
+A solver can't get stuck in a poor solution,
 
-00:05:30.203 --> 00:05:34.423
-You always arrive at the bottom, and the bottom is the best there is.
+00:05:21.055 --> 00:05:23.495
+and its result doesn't depend on a good initial guess.
 
-00:05:35.303 --> 00:05:37.903
-Such a landscape is called convex.
+00:05:24.235 --> 00:05:27.555
+If no solution exists, this can be detected as well.
 
-00:05:38.620 --> 00:05:40.260
-And it's not only the landscape.
+00:05:28.167 --> 00:05:30.562
+The second benefit concerns the computing time.
 
-00:05:40.930 --> 00:05:44.310
-The area in which you're allowed to walk must be convex, too.
+00:05:31.102 --> 00:05:34.762
+Interior-point methods need a few tens of iterations.
 
-00:05:45.070 --> 00:05:46.392
-There's a simple test for that.
+00:05:35.402 --> 00:05:40.262
+For a required accuracy, the number of operations is bounded by a polynomial
 
-00:05:47.070 --> 00:05:49.750
-Take any two points that are allowed.
+00:05:40.382 --> 00:05:41.422
+of the problem size.
 
-00:05:50.461 --> 00:05:52.121
-Draw a straight line between them.
+00:05:42.172 --> 00:05:45.372
+A flight computer can therefore be dimensioned for the worst case.
 
-00:05:52.850 --> 00:05:58.290
-If the whole line is allowed, for each pair of points, the area is convex.
+00:05:46.033 --> 00:05:49.333
+Our landing problem violates these conditions in two places.
 
-00:05:59.124 --> 00:06:00.924
-So a round plate is convex.
+00:05:49.968 --> 00:05:51.648
+The first is the thrust limit.
 
-00:06:01.604 --> 00:06:02.504
-A star isn't.
+00:05:52.168 --> 00:05:55.928
+The admissible thrust vectors form a shell between two spheres,
 
-00:06:03.257 --> 00:06:04.317
-Now look at our engine.
+00:05:56.228 --> 00:05:57.688
+or a ring in the plane.
 
-00:06:04.937 --> 00:06:08.976
-We draw the thrust as an arrow, and we only look at two directions.
+00:05:58.333 --> 00:06:02.033
+Eight kilonewtons to the left and eight kilonewtons to the right
 
-00:06:09.827 --> 00:06:14.132
-The arrow cannot be longer than thirteen, and it cannot be shorter than five.
+00:06:02.053 --> 00:06:03.013
+are both admissible.
 
-00:06:14.713 --> 00:06:17.092
-What does the allowed area look like?
+00:06:03.678 --> 00:06:06.578
+Their mean value is zero, and zero isn't.
 
-00:06:18.213 --> 00:06:20.513
-And does it pass the test?
+00:06:07.267 --> 00:06:09.047
+The second is the division by the mass.
 
-00:06:23.587 --> 00:06:24.207
-It's a ring.
+00:06:09.792 --> 00:06:14.452
+Thrust and mass are both unknown, so the quotient isn't linear.
 
-00:06:24.747 --> 00:06:25.871
-And a ring doesn't pass.
+00:06:15.142 --> 00:06:19.102
+The equations of motion are therefore not admissible as equality constraints.
 
-00:06:26.467 --> 00:06:28.711
-Take a thrust to the left, and a thrust to the right.
+00:06:19.732 --> 00:06:23.052
+The upper thrust limit and the glide slope cause no difficulty,
 
-00:06:29.273 --> 00:06:30.333
-Both are allowed.
+00:06:23.392 --> 00:06:25.412
+because both describe convex sets.
 
-00:06:30.847 --> 00:06:34.606
-But the middle between them is almost zero, and that's in the hole.
+00:06:26.550 --> 00:06:31.370
+Convex problems have one global minimum, and it can be found in a limited time.
 
-00:06:35.225 --> 00:06:36.527
-The engine cannot do that.
+00:06:31.910 --> 00:06:34.590
+The landing problem has two nonconvex elements.
 
-00:06:37.094 --> 00:06:39.034
-The hole is the whole problem.
+00:06:35.145 --> 00:06:38.325
+These are the lower thrust limit and the division by the mass.
 
-00:06:39.814 --> 00:06:43.654
-If you walk from the left side to the right side, you have to go around it,
+00:06:38.870 --> 00:06:41.370
+The next sections remove them one after the other.
 
-00:06:44.014 --> 00:06:45.454
-on one side or on the other.
+00:06:43.467 --> 00:06:46.732
+The simplest approach is to omit the lower thrust limit.
 
-00:06:46.187 --> 00:06:49.727
-So there are two ways, and suddenly there's more than one valley.
+00:06:47.292 --> 00:06:50.652
+The ring becomes a disc, and the disc is convex.
 
-00:06:50.360 --> 00:06:53.040
-And for a rocket, that's dangerous.
+00:06:51.312 --> 00:06:54.912
+For our lander, the solution then needs two hundred and fifteen
 
-00:06:53.860 --> 00:06:58.700
-A search with many valleys can take very long, or it can end in a bad place.
+00:06:54.872 --> 00:06:56.432
+kilograms of propellant.
 
-00:06:59.410 --> 00:07:03.867
-For a convex problem, you know before the flight how much work the computer
+00:06:57.032 --> 00:06:59.652
+But the engine is switched off for twenty-eight seconds.
 
-00:07:03.887 --> 00:07:04.947
-has at most.
+00:07:00.472 --> 00:07:02.552
+This engine can't execute the result.
 
-00:07:05.390 --> 00:07:07.842
-And you know that the answer is the best one.
+00:07:03.100 --> 00:07:07.100
+The better approach introduces an additional variable, called a slack variable.
 
-00:07:08.365 --> 00:07:12.125
-That's exactly what you want, if you've got fuel for one minute.
+00:07:07.770 --> 00:07:09.730
+It's written as a capital gamma.
 
-00:07:12.884 --> 00:07:14.799
-So the goal for today is clear.
+00:07:10.455 --> 00:07:13.035
+The lower and the upper limit now apply to gamma.
 
-00:07:15.714 --> 00:07:20.994
-We want a landscape with one valley, and an allowed area without holes.
+00:07:13.795 --> 00:07:18.295
+The magnitude of the thrust only has to be smaller than or equal to gamma.
 
-00:07:21.621 --> 00:07:24.041
-The cone of the glide slope is already fine.
+00:07:18.967 --> 00:07:23.927
+Gamma also replaces the thrust magnitude in the mass equation and in the objective.
 
-00:07:24.584 --> 00:07:27.377
-But the engine makes a hole, and we have to get rid of it.
+00:07:24.592 --> 00:07:28.472
+The vehicle pays for gamma, and not for the thrust that it really uses.
 
-00:07:29.423 --> 00:07:31.443
-What do you do with a hole?
+00:07:29.177 --> 00:07:30.737
+If the thrust is smaller than gamma,
 
-00:07:32.523 --> 00:07:34.743
-The simplest idea is to fill it.
+00:07:31.017 --> 00:07:34.277
+the difference is propellant that's consumed without any effect.
 
-00:07:35.433 --> 00:07:37.933
-We just say that a weak thrust is allowed, too.
+00:07:34.900 --> 00:07:37.470
+The picture shows the new set for a thrust in the plane.
 
-00:07:38.742 --> 00:07:39.773
-Why is that a bad idea?
+00:07:37.915 --> 00:07:39.375
+The vertical axis is gamma.
 
-00:07:42.820 --> 00:07:44.460
-Because the computer would use it.
+00:07:39.860 --> 00:07:42.280
+The condition describes a cone that opens upwards,
 
-00:07:45.070 --> 00:07:49.490
-It'd plan a landing with a weak flame, and the real engine would go out.
+00:07:42.520 --> 00:07:44.200
+and the two limits cut it horizontally.
 
-00:07:50.223 --> 00:07:52.723
-So the answer would be cheap, and wrong.
+00:07:44.705 --> 00:07:46.365
+The result is a truncated cone.
 
-00:07:53.612 --> 00:07:54.712
-We need something smarter.
+00:07:46.865 --> 00:07:49.525
+It's a solid body without a hole, and it's convex.
 
-00:07:55.100 --> 00:07:55.896
-Here's the trick.
+00:07:50.267 --> 00:07:52.192
+This set is larger than the original one.
 
-00:07:56.590 --> 00:07:59.370
-We introduce a new number, capital gamma.
+00:07:52.792 --> 00:07:55.852
+It contains points in the interior of the cone,
 
-00:08:00.070 --> 00:08:03.147
-Think of it as the throttle, so the thrust that you pay for.
+00:07:56.392 --> 00:07:59.892
+for example zero thrust with a gamma of eight kilonewtons.
 
-00:08:04.028 --> 00:08:06.788
-Gamma has to stay between five and thirteen.
+00:08:00.647 --> 00:08:02.667
+Such a point violates the original limit.
 
-00:08:07.374 --> 00:08:10.355
-And the real thrust may be as large as gamma, or smaller.
+00:08:03.182 --> 00:08:07.602
+Only the points on the lateral surface of the cone correspond to a thrust that the
 
-00:08:10.987 --> 00:08:13.007
-And now the important part.
+00:08:07.622 --> 00:08:08.622
+engine can deliver.
 
-00:08:13.807 --> 00:08:17.767
-The fuel that you burn depends on gamma, and not on the thrust.
+00:08:09.333 --> 00:08:11.743
+Why should the solution lie on this surface?
 
-00:08:18.358 --> 00:08:21.438
-So if you set gamma to five, you burn for five.
+00:08:12.563 --> 00:08:16.583
+Gamma costs propellant, and only the thrust changes the trajectory.
 
-00:08:22.165 --> 00:08:26.265
-If the engine then only pushes with two, that's allowed in our calculation.
+00:08:17.293 --> 00:08:20.753
+An interior point pays for an effect that it doesn't use.
 
-00:08:27.027 --> 00:08:29.487
-But you've paid for five.
+00:08:21.443 --> 00:08:24.063
+Açıkmeşe and Ploen gave the proof.
 
-00:08:30.207 --> 00:08:31.210
-The rest is wasted.
+00:08:24.743 --> 00:08:28.983
+They applied the maximum principle and showed that the optimum uses only
 
-00:08:32.260 --> 00:08:33.080
-Let's draw it.
+00:08:28.983 --> 00:08:30.143
+points of this surface.
 
-00:08:34.040 --> 00:08:38.224
-The thrust goes to the left and to the right, and gamma goes up.
+00:08:30.948 --> 00:08:33.708
+The relaxation is therefore called lossless.
 
-00:08:39.030 --> 00:08:43.000
-The rule that the thrust may not be larger than gamma gives us a cone,
+00:08:34.433 --> 00:08:37.968
+The proof has conditions, and they must be verified for each problem.
 
-00:08:43.240 --> 00:08:44.420
-like the one for ice cream.
+00:08:38.668 --> 00:08:41.688
+One of them concerns state constraints such as the glide slope.
 
-00:08:45.376 --> 00:08:48.656
-And with the two limits, we cut off the tip and the top.
+00:08:42.368 --> 00:08:45.208
+The path may touch the limit at isolated instants,
 
-00:08:49.330 --> 00:08:52.679
-What's left is a solid piece, like a bucket full of sand.
+00:08:45.568 --> 00:08:47.908
+but it must not follow it for a finite time.
 
-00:08:53.463 --> 00:08:55.763
-Check it with our test.
+00:08:48.508 --> 00:08:50.128
+Otherwise the proof doesn't apply.
 
-00:08:56.453 --> 00:08:59.659
-The thrust to the left, and the thrust to the right.
+00:08:50.910 --> 00:08:53.830
+In practice, the result is also checked numerically.
 
-00:09:00.303 --> 00:09:01.494
-Is the middle allowed now?
+00:08:54.450 --> 00:08:59.470
+We compare the thrust magnitude with gamma in every interval of the solution.
 
-00:09:04.773 --> 00:09:05.073
-Yes.
+00:09:00.170 --> 00:09:05.530
+In our example, the two values differ by less than one tenth of a newton.
 
-00:09:05.863 --> 00:09:09.803
-In the middle, the thrust is almost zero, but gamma is still the same.
+00:09:06.380 --> 00:09:09.720
+The solution therefore satisfies the original thrust limits.
 
-00:09:10.463 --> 00:09:11.534
-You're inside the bucket.
+00:09:10.950 --> 00:09:14.950
+A slack variable turns the ring into a convex body in one more dimension.
 
-00:09:12.123 --> 00:09:15.095
-The hole is gone, and the set is convex.
+00:09:15.350 --> 00:09:17.770
+The body contains points that aren't admissible,
 
-00:09:15.791 --> 00:09:19.035
-It's got one dimension more, and that made space.
+00:09:18.190 --> 00:09:21.910
+but under the conditions of the proof the optimal solution never uses them.
 
-00:09:19.783 --> 00:09:20.343
-But wait.
+00:09:22.530 --> 00:09:24.670
+Check the equality in every solution.
 
-00:09:21.003 --> 00:09:24.083
-We've allowed a thing that the real engine cannot do.
+00:09:26.700 --> 00:09:30.295
+The second nonconvex element is the quotient of thrust and mass.
 
-00:09:24.871 --> 00:09:28.511
-In the middle of the bucket, it burns a lot and pushes only a little.
+00:09:30.960 --> 00:09:35.720
+The mass changes during the flight, in our example by about six percent.
 
-00:09:29.311 --> 00:09:32.251
-So how can we be sure that the computer doesn't use that?
+00:09:36.320 --> 00:09:39.380
+We could neglect this change, but there's an exact alternative.
 
-00:09:35.133 --> 00:09:36.833
-Remember the ascent.
+00:09:40.090 --> 00:09:43.350
+A suitable choice of variables makes the equations linear.
 
-00:09:37.550 --> 00:09:39.010
-There, a push had a price.
+00:09:44.033 --> 00:09:48.008
+The first new variable is the thrust acceleration, the thrust divided by the mass.
 
-00:09:39.698 --> 00:09:43.278
-At each moment, there's one direction in which a push helps you the most.
+00:09:48.653 --> 00:09:50.793
+It's the same quantity as in the last lecture.
 
-00:09:44.003 --> 00:09:47.023
-Now suppose that you've already paid for gamma.
+00:09:51.498 --> 00:09:53.958
+The equation of motion is linear in this variable,
 
-00:09:47.743 --> 00:09:49.283
-Would you push only a little?
+00:09:54.278 --> 00:09:58.118
+because we only have to add gravity to get the acceleration of the vehicle.
 
-00:09:49.993 --> 00:09:50.333
-Never.
+00:09:58.800 --> 00:10:01.995
+The slack variable is divided by the mass in the same way.
 
-00:09:51.123 --> 00:09:53.763
-You'd take all of it, in the best direction.
+00:10:02.745 --> 00:10:04.205
+We call the result sigma.
 
-00:09:54.575 --> 00:09:56.875
-Everything else would be like buying a full tank,
+00:10:04.805 --> 00:10:08.025
+The condition that the thrust is limited by gamma keeps its form,
 
-00:09:57.115 --> 00:09:58.975
-and pouring half of it on the street.
+00:10:08.585 --> 00:10:11.605
+because both sides are divided by the same positive number.
 
-00:09:59.653 --> 00:10:05.059
-So whoever wants to save fuel sits on the outer wall of the bucket, all by himself.
+00:10:12.275 --> 00:10:14.675
+The cone from the last section remains a cone.
 
-00:10:05.661 --> 00:10:09.721
-And on the wall, the thrust is exactly as large as gamma.
+00:10:15.300 --> 00:10:16.850
+The mass equation is still missing.
 
-00:10:10.353 --> 00:10:11.593
-That's the great discovery.
+00:10:17.485 --> 00:10:21.885
+Its right side contains gamma, which is now the product of sigma and the mass.
 
-00:10:12.133 --> 00:10:14.756
-Two researchers proved it in two thousand seven.
+00:10:22.615 --> 00:10:27.495
+If we divide the equation by the mass, the left side becomes the derivative of the
 
-00:10:15.293 --> 00:10:18.431
-You solve the easy problem, with the filled hole.
+00:10:27.495 --> 00:10:28.775
+logarithm of the mass.
 
-00:10:18.975 --> 00:10:23.015
-And the answer is automatically one that the real engine can do.
+00:10:29.500 --> 00:10:32.240
+The third new variable is therefore this logarithm.
 
-00:10:23.761 --> 00:10:24.841
-Nothing is lost.
+00:10:32.880 --> 00:10:33.800
+It's called z.
 
-00:10:25.407 --> 00:10:28.547
-That's why it's called lossless convexification.
+00:10:34.500 --> 00:10:38.255
+The derivative of z is proportional to sigma, with a constant factor.
 
-00:10:29.252 --> 00:10:31.912
-A proof has conditions, and you should know them.
+00:10:38.875 --> 00:10:43.135
+All equations of motion are now linear, and we've made no approximation.
 
-00:10:32.703 --> 00:10:35.806
-For example, there must really be a best direction.
+00:10:43.895 --> 00:10:46.875
+Position, velocity and z are the states.
 
-00:10:36.303 --> 00:10:39.493
-And the way may touch the cone of the glide slope for a moment,
+00:10:47.575 --> 00:10:50.595
+The thrust acceleration and sigma are the controls.
 
-00:10:39.873 --> 00:10:42.153
-but it may not slide along it for a long time.
+00:10:51.300 --> 00:10:53.275
+The objective changes as well.
 
-00:10:42.873 --> 00:10:45.173
-For a normal landing, that's fine.
+00:10:53.985 --> 00:10:58.265
+Minimum propellant means maximum final mass, and the logarithm increases
 
-00:10:45.833 --> 00:10:46.633
-But you check it.
+00:10:58.225 --> 00:10:58.825
+with the mass.
 
-00:10:47.193 --> 00:10:50.454
-You look at the result, and you compare the thrust with gamma.
+00:10:59.395 --> 00:11:03.995
+The final value of z is its initial value minus a constant times the
 
-00:10:51.537 --> 00:10:54.697
-Fill the hole with a new number, and pay for that number.
+00:11:03.975 --> 00:11:05.335
+integral of sigma.
 
-00:10:55.437 --> 00:10:59.518
-Then the cheapest answer has no waste, and it's an answer for the real engine.
+00:11:05.955 --> 00:11:09.795
+Minimising the integral of sigma therefore gives the same solution.
 
-00:11:01.533 --> 00:11:02.513
-One problem is left.
+00:11:10.467 --> 00:11:13.247
+The change of variables has a price.
 
-00:11:03.013 --> 00:11:05.420
-The push is the thrust divided by the mass.
+00:11:13.922 --> 00:11:18.402
+The limits of the thrust are constant numbers, but sigma is the slack divided
 
-00:11:06.233 --> 00:11:08.573
-And the mass isn't a fixed number.
+00:11:18.322 --> 00:11:18.962
+by the mass.
 
-00:11:09.303 --> 00:11:12.933
-It gets smaller, and how fast it gets smaller depends on the thrust.
+00:11:19.522 --> 00:11:23.402
+Its limits therefore depend on the mass, and in terms of z they
 
-00:11:13.433 --> 00:11:15.669
-So one unknown is divided by another unknown.
+00:11:23.382 --> 00:11:25.362
+contain an exponential function.
 
-00:11:16.393 --> 00:11:18.873
-For our computer, that's crooked.
+00:11:25.827 --> 00:11:30.967
+The nonlinearity has moved from the equations of motion into the inequalities.
 
-00:11:19.552 --> 00:11:21.252
-It only likes straight rules.
+00:11:32.050 --> 00:11:36.745
+The thrust acceleration, sigma and the logarithm of the mass replace the thrust,
 
-00:11:21.883 --> 00:11:22.603
-What can we do?
+00:11:37.005 --> 00:11:38.025
+gamma and the mass.
 
-00:11:23.653 --> 00:11:26.115
-In the last lecture, we had the same question,
+00:11:38.725 --> 00:11:41.305
+The equations of motion become exactly linear.
 
-00:11:26.735 --> 00:11:28.495
-and we found an elegant way around it.
+00:11:41.975 --> 00:11:44.275
+The objective is the integral of sigma.
 
-00:11:29.133 --> 00:11:29.893
-Do you remember?
+00:11:44.915 --> 00:11:47.235
+Only the thrust limits are still nonlinear.
 
-00:11:33.020 --> 00:11:35.940
-We didn't ask for the thrust at all.
+00:11:49.367 --> 00:11:51.787
+The two limits need different treatment.
 
-00:11:36.770 --> 00:11:38.690
-We asked for the acceleration.
+00:11:52.382 --> 00:11:56.382
+The exponential function decreases with z, and it's convex.
 
-00:11:39.390 --> 00:11:40.979
-So we do that again.
+00:11:57.047 --> 00:11:59.987
+For the lower limit, sigma must lie above the curve.
 
-00:11:41.770 --> 00:11:45.650
-We divide the thrust by the mass right away, and we call it u.
+00:12:00.587 --> 00:12:03.907
+The region above a convex function is a convex set,
 
-00:11:46.684 --> 00:11:48.044
-And we do the same with gamma.
+00:12:04.467 --> 00:12:06.647
+so the lower limit is already admissible.
 
-00:11:48.764 --> 00:11:50.803
-Gamma divided by the mass is called sigma.
+00:12:07.367 --> 00:12:10.327
+For the upper limit, sigma must lie below the curve.
 
-00:11:51.407 --> 00:11:52.747
-Look what happens to the motion.
+00:12:10.867 --> 00:12:13.847
+The region below a convex function isn't convex,
 
-00:11:53.837 --> 00:11:56.197
-The acceleration is u plus gravity.
+00:12:14.307 --> 00:12:18.047
+because the straight line between two points of the curve lies above it.
 
-00:11:56.915 --> 00:11:58.495
-Nothing is divided any more.
+00:12:18.587 --> 00:12:20.347
+This limit must be changed.
 
-00:11:59.287 --> 00:12:00.309
-That's a straight rule.
+00:12:20.912 --> 00:12:23.192
+The natural replacement is a straight line.
 
-00:12:00.877 --> 00:12:02.988
-And the rule of the bucket stays the same,
+00:12:23.867 --> 00:12:25.487
+There's a second consideration.
 
-00:12:03.048 --> 00:12:05.588
-because we've divided both sides by the same mass.
+00:12:26.167 --> 00:12:30.327
+We want a standard problem class for which fast and reliable solvers exist.
 
-00:12:06.247 --> 00:12:08.972
-The length of u may not be larger than sigma.
+00:12:30.872 --> 00:12:35.412
+In a second-order cone program, all constraints are linear or have the form
 
-00:12:09.607 --> 00:12:11.067
-And the mass itself?
+00:12:35.332 --> 00:12:36.392
+of the thrust cone.
 
-00:12:12.117 --> 00:12:14.237
-Here we need the logarithm.
+00:12:37.067 --> 00:12:42.447
+An exponential function isn't contained in this class, but a quadratic function is.
 
-00:12:15.237 --> 00:12:18.397
-The rocket burns a certain share of itself each second.
+00:12:43.133 --> 00:12:46.168
+Both limits are therefore replaced by Taylor polynomials.
 
-00:12:18.908 --> 00:12:22.377
-And whenever something changes by shares, the logarithm makes it simple.
+00:12:47.028 --> 00:12:50.008
+The lower limit receives a polynomial of second order,
 
-00:12:23.308 --> 00:12:25.088
-A share becomes a step.
+00:12:50.568 --> 00:12:52.568
+and the upper limit one of first order.
 
-00:12:25.728 --> 00:12:29.588
-So we don't calculate with the mass, but with its logarithm.
+00:12:53.368 --> 00:12:57.308
+Both are expanded about a reference mass that's a known function of time.
 
-00:12:30.238 --> 00:12:30.917
-We call it z.
+00:12:58.153 --> 00:13:01.193
+The polynomials and the reference are your derivations.
 
-00:12:31.600 --> 00:12:33.399
-And z has a wonderfully simple rule.
+00:13:01.853 --> 00:13:05.853
+An approximation must not permit a thrust that the engine can't deliver.
 
-00:12:33.969 --> 00:12:36.679
-It falls, with a speed that's proportional to sigma.
+00:13:06.518 --> 00:13:08.578
+The choice of the reference ensures this.
 
-00:12:37.289 --> 00:12:37.741
-That's all.
+00:13:09.513 --> 00:13:13.673
+The mass is also restricted to the range that's physically possible at each time.
 
-00:12:38.661 --> 00:12:40.500
-The mass has disappeared from the equations.
+00:13:14.433 --> 00:13:17.013
+Both approximations then lie on the safe side.
 
-00:12:41.281 --> 00:12:42.021
-Now the price.
+00:13:17.693 --> 00:13:19.893
+This is one of the results of the original paper.
 
-00:12:42.780 --> 00:12:44.580
-We want the least fuel.
+00:13:20.567 --> 00:13:21.562
+How much is lost?
 
-00:12:45.296 --> 00:12:47.936
-That's the same as the most mass at the end.
+00:13:22.307 --> 00:13:28.347
+In our example, the approximation reduces the available maximum thrust by at most
 
-00:12:48.560 --> 00:12:51.120
-How do you say that with our new letters?
+00:13:28.687 --> 00:13:31.687
+zero point one three percent, at the end of the flight.
 
-00:12:54.167 --> 00:12:56.787
-The largest mass means the largest z.
+00:13:32.207 --> 00:13:35.507
+The error of the lower limit is about sixty times smaller.
 
-00:12:57.637 --> 00:13:01.005
-And z starts at a fixed value, and sigma pulls it down.
+00:13:36.202 --> 00:13:39.842
+Compared with the uncertainty of a real engine, both are negligible.
 
-00:13:01.586 --> 00:13:06.046
-So you want as little sigma as possible, added up over the whole flight.
+00:13:40.950 --> 00:13:45.240
+The lower limit becomes a quadratic function, and the upper limit becomes
 
-00:13:06.732 --> 00:13:07.725
-That's our new price.
+00:13:45.240 --> 00:13:46.280
+a linear function.
 
-00:13:08.317 --> 00:13:09.177
-It's straight, too.
+00:13:46.880 --> 00:13:48.260
+Both are conservative.
 
-00:13:09.833 --> 00:13:11.353
-There's no free lunch, though.
+00:13:48.940 --> 00:13:53.790
+This step isn't exact, unlike the previous ones, but the loss is small.
 
-00:13:12.253 --> 00:13:15.273
-The limits of the engine are still limits for the thrust.
+00:13:54.390 --> 00:13:58.930
+The result is a convex problem that still depends on continuous time.
 
-00:13:15.853 --> 00:13:18.542
-If we divide them by the mass, they start to move.
+00:14:01.167 --> 00:14:03.967
+A solver works with a finite number of unknowns.
 
-00:13:19.320 --> 00:13:23.122
-The lighter the lander gets, the more acceleration the same engine makes.
+00:14:04.447 --> 00:14:08.107
+We therefore divide the flight time into intervals of equal length.
 
-00:13:23.870 --> 00:13:27.950
-In our letters, that's an e function of z, and that's a bent line.
+00:14:08.672 --> 00:14:12.972
+In each interval, the thrust acceleration and sigma are constant.
 
-00:13:28.533 --> 00:13:31.833
-The way out is an old friend, the Taylor polynomial.
+00:14:13.407 --> 00:14:16.667
+This is the zero-order hold that you know from digital control.
 
-00:13:32.413 --> 00:13:36.497
-We replace the bent line by a simple curve that lies very close to it.
+00:14:17.097 --> 00:14:21.257
+The unknowns are the values in the intervals and the states at the nodes.
 
-00:13:37.153 --> 00:13:39.833
-The clever part is the choice of the side.
+00:14:21.933 --> 00:14:25.553
+The system is linear, and the control is constant in each interval.
 
-00:13:40.493 --> 00:13:41.559
-We take the safe one.
+00:14:26.263 --> 00:14:30.683
+The state at the next node therefore follows exactly from the state at the present
 
-00:13:42.199 --> 00:13:45.979
-Then the computer's limits are a tiny bit tighter than the real ones,
+00:14:30.643 --> 00:14:33.043
+node, without numerical integration.
 
-00:13:46.119 --> 00:13:47.039
-and never wider.
+00:14:33.578 --> 00:14:36.918
+The derivation of the two matrices is part of the exercise.
 
-00:13:47.667 --> 00:13:49.727
-Which polynomials do you take?
+00:14:37.418 --> 00:14:40.558
+The equations of motion become linear equality constraints.
 
-00:13:50.727 --> 00:13:53.344
-And around which mass do you build them?
+00:14:41.200 --> 00:14:45.580
+With sixty intervals, our problem has four hundred and eighty-five unknowns.
 
-00:13:54.397 --> 00:13:56.997
-That's D five and D six on paper.
+00:14:46.195 --> 00:14:48.615
+The solver needs about twenty iterations.
 
-00:13:57.917 --> 00:14:00.398
-I'll only give you a hint about the idea.
+00:14:49.325 --> 00:14:52.045
+On a server, this takes roughly ten milliseconds.
 
-00:14:01.157 --> 00:14:04.557
-You need a guess for the mass that you can calculate before you know the flight.
+00:14:52.645 --> 00:14:55.785
+The size grows only linearly with the number of intervals.
 
-00:14:05.550 --> 00:14:08.317
-Don't calculate with thrust and mass.
+00:14:56.305 --> 00:14:59.545
+With one hundred and sixty intervals, the computing time is still far
 
-00:14:09.140 --> 00:14:13.141
-Calculate with accelerations, and with the logarithm of the mass.
+00:14:59.605 --> 00:15:00.685
+below one second.
 
-00:14:13.777 --> 00:14:17.277
-Then the motion, the fuel, and the price are all straight.
+00:15:01.233 --> 00:15:03.108
+How many intervals are necessary?
 
-00:14:19.304 --> 00:14:22.244
-We still have a flight that goes on without a break.
+00:15:04.108 --> 00:15:08.748
+With only twelve intervals, the propellant increases by three tenths of a percent,
 
-00:14:22.944 --> 00:14:25.524
-In fifty seconds, there are infinitely many moments.
+00:15:09.068 --> 00:15:11.468
+because the thrust can change only at the nodes.
 
-00:14:26.264 --> 00:14:27.888
-How do you put that into a computer?
+00:15:12.098 --> 00:15:15.418
+With forty intervals, the difference from a very fine division
 
-00:14:30.934 --> 00:14:32.454
-You cut it into pieces.
+00:15:15.398 --> 00:15:16.578
+is already negligible.
 
-00:14:33.004 --> 00:14:36.525
-We take forty pieces of the same length, and in each piece,
+00:15:17.133 --> 00:15:20.493
+The accuracy of the consumption is therefore not the critical point.
 
-00:14:36.625 --> 00:14:38.025
-the engine holds its push.
+00:15:21.033 --> 00:15:23.628
+The critical point is the path between the nodes.
 
-00:14:38.624 --> 00:14:40.599
-So the push looks like a staircase.
+00:15:24.273 --> 00:15:27.353
+The solver enforces the constraints only at the nodes.
 
-00:14:41.394 --> 00:14:45.794
-That's called a zero order hold, and you know it from the lectures about control.
+00:15:28.083 --> 00:15:32.443
+In our example with twelve intervals, all nodes satisfy the glide slope,
 
-00:14:46.387 --> 00:14:49.007
-For each step, you now need three numbers.
+00:15:32.723 --> 00:15:36.323
+but the path between them falls almost two metres below the limit.
 
-00:14:49.640 --> 00:14:52.927
-The push to the side, the push up, and sigma.
+00:15:36.953 --> 00:15:38.713
+This effect is called clipping.
 
-00:14:53.660 --> 00:14:57.400
-Forty steps, that's one hundred and twenty numbers.
+00:15:39.392 --> 00:15:40.992
+More nodes reduce the effect.
 
-00:14:58.160 --> 00:14:59.169
-That's our flight.
+00:15:41.632 --> 00:15:44.872
+With eighty intervals, the violation is only four centimetres.
 
-00:14:59.823 --> 00:15:02.708
-From an infinite question, we've made a list.
+00:15:45.492 --> 00:15:48.532
+Alternatively, the constraint is formulated with a margin.
 
-00:15:03.384 --> 00:15:05.073
-But isn't that inaccurate?
+00:15:48.992 --> 00:15:54.132
+In both cases, integrate the result independently with small steps and check all
 
-00:15:06.314 --> 00:15:09.874
-If you calculate in large steps, you usually make errors.
+00:15:54.112 --> 00:15:55.772
+constraints along the complete path.
 
-00:15:13.040 --> 00:15:13.480
-Not here.
+00:15:56.950 --> 00:16:01.565
+With constant controls in each interval, the discrete equations are exact.
 
-00:15:14.420 --> 00:15:17.900
-If the push is constant, the acceleration is constant.
+00:16:02.085 --> 00:16:06.245
+The result is a second-order cone program with a few hundred unknowns.
 
-00:15:18.271 --> 00:15:20.645
-And then you know the way exactly, from school.
+00:16:06.845 --> 00:16:12.365
+The constraints hold only at the nodes, so the path between them has to be verified.
 
-00:15:21.413 --> 00:15:23.426
-So a step isn't an approximation.
+00:16:14.405 --> 00:16:16.705
+Up to now the flight time was a given number.
 
-00:15:24.005 --> 00:15:27.525
-At the end of each step, the calculated place is the real place.
+00:16:17.250 --> 00:16:21.410
+If it were an additional unknown, it would multiply the other variables,
 
-00:15:28.261 --> 00:15:32.401
-How you write that with two matrices, you'll find out yourself in the lesson.
+00:16:21.810 --> 00:16:23.930
+and the problem would no longer be convex.
 
-00:15:32.987 --> 00:15:34.827
-But there's one trap.
+00:16:24.535 --> 00:16:27.315
+The flight time is therefore determined in an outer loop.
 
-00:15:35.487 --> 00:15:38.024
-We only check the rules at the end of each step.
+00:16:27.795 --> 00:16:31.095
+For each candidate, the convex problem is solved once.
 
-00:15:38.532 --> 00:15:40.784
-Between two of these points, nobody looks.
+00:16:31.833 --> 00:16:34.388
+The curve shows the propellant for our lander.
 
-00:15:41.472 --> 00:15:45.232
-So the way can cut a corner, and leave the cone for a moment.
+00:16:35.063 --> 00:16:39.663
+The minimum lies at sixty-four seconds, with two hundred and twenty-three kilograms.
 
-00:15:46.082 --> 00:15:48.298
-It's like a fence with only a few posts.
+00:16:40.403 --> 00:16:44.043
+At fifty-five seconds the consumption is ten kilograms higher.
 
-00:15:48.915 --> 00:15:50.095
-More posts help.
+00:16:44.693 --> 00:16:49.573
+The curve is flat near the minimum, so a small error of the flight time
 
-00:15:50.687 --> 00:15:52.387
-And what kind of problem do we have now?
+00:16:49.793 --> 00:16:50.953
+costs very little.
 
-00:15:53.500 --> 00:15:55.300
-The rules for the motion are straight.
+00:16:51.667 --> 00:16:54.562
+Below forty-eight and a half seconds there's no solution.
 
-00:15:55.877 --> 00:15:57.782
-And two of the rules are cones.
+00:16:55.112 --> 00:16:58.092
+The solver reports that the problem is infeasible.
 
-00:15:58.357 --> 00:16:01.283
-The glide slope is one, and the bucket is the other one.
+00:16:58.817 --> 00:17:02.597
+This isn't a failure of the method, but information about the vehicle.
 
-00:16:02.037 --> 00:16:04.937
-The length of an arrow has to be smaller than a number.
+00:17:03.272 --> 00:17:07.332
+The physical reasons for such a limit are one of the questions of the exercise.
 
-00:16:05.688 --> 00:16:09.308
-That's why it's called a second order cone program.
+00:17:07.932 --> 00:17:11.152
+Shortly above the limit, the consumption rises steeply.
 
-00:16:09.834 --> 00:16:11.894
-You don't have to write the solver yourself.
+00:17:11.800 --> 00:17:14.805
+For long flight times the consumption increases as well,
 
-00:16:12.484 --> 00:16:14.324
-There are good ones, and they're free.
+00:17:15.045 --> 00:17:17.845
+because the engine can't run below its minimum thrust.
 
-00:16:15.094 --> 00:16:17.831
-You hand over the list, the rules, and the price.
+00:17:18.525 --> 00:17:21.125
+Every additional second then consumes propellant.
 
-00:16:18.485 --> 00:16:19.991
-And you get back an answer.
+00:17:21.605 --> 00:17:25.265
+At one hundred seconds the lander needs forty-five kilograms more than in
 
-00:16:20.771 --> 00:16:23.291
-Or you get a word that's just as valuable.
+00:17:25.205 --> 00:17:25.985
+the best case.
 
-00:16:24.150 --> 00:16:24.851
-Infeasible.
+00:17:26.667 --> 00:17:29.047
+The curve has a single minimum.
 
-00:16:25.570 --> 00:16:28.171
-It means that no such landing exists.
+00:17:29.722 --> 00:17:34.542
+This property is known for this type of problem, and it permits a simple search.
 
-00:16:28.937 --> 00:16:32.297
-Cut the flight into steps, hold the push in each step,
+00:17:35.102 --> 00:17:39.022
+The golden-section search starts with an interval that contains the minimum.
 
-00:16:32.717 --> 00:16:34.357
-and check the rules at the ends.
+00:17:39.462 --> 00:17:42.762
+It removes about thirty-eight percent of the interval with
 
-00:16:35.137 --> 00:16:39.244
-Then a landing is a list of numbers with straight rules and cones.
+00:17:42.762 --> 00:17:44.082
+every additional solution.
 
-00:16:39.814 --> 00:16:42.064
-And for that, there are very good programs.
+00:17:44.667 --> 00:17:50.127
+In our example, we start between fifty and eighty seconds and stop at an interval of
 
-00:16:44.106 --> 00:16:45.266
-Now let's do it.
+00:17:50.127 --> 00:17:51.127
+half a second.
 
-00:16:46.036 --> 00:16:49.676
-Our lander is two kilometres to the side of the target,
+00:17:51.722 --> 00:17:53.762
+This requires eleven solutions.
 
-00:16:50.076 --> 00:16:51.976
-and one and a half kilometres high.
+00:17:54.447 --> 00:17:58.467
+For the computing time on board, count the complete search and not
 
-00:16:52.816 --> 00:16:56.088
-It moves away from the target with forty metres per second,
+00:17:58.467 --> 00:17:59.487
+a single solution.
 
-00:16:56.128 --> 00:16:57.328
-and it sinks with thirty.
+00:18:00.157 --> 00:18:04.597
+An infeasible candidate also needs time, and the search has to handle it.
 
-00:16:57.885 --> 00:17:00.288
-So it even flies in the wrong direction.
+00:18:05.617 --> 00:18:08.487
+The flight time is searched outside the convex problem.
 
-00:17:01.003 --> 00:17:03.423
-Before I show you the answer, make a guess.
+00:18:08.912 --> 00:18:13.632
+The consumption has one minimum, a lower limit of feasibility and a slow increase
 
-00:17:04.203 --> 00:17:06.603
-The computer wants to save fuel.
+00:18:13.592 --> 00:18:14.552
+for long flights.
 
-00:17:07.283 --> 00:17:11.903
-When does it push hard, when does it push weakly, and when does it take the middle?
+00:18:15.047 --> 00:18:18.627
+The number of solutions in the search determines the computing time.
 
-00:17:15.060 --> 00:17:15.720
-Here it is.
+00:18:20.700 --> 00:18:23.180
+The optimal thrust has a clear structure.
 
-00:17:16.275 --> 00:17:18.909
-It pushes with everything for fifteen seconds.
+00:18:23.815 --> 00:18:26.975
+The engine runs at maximum thrust for three and a half seconds,
 
-00:17:19.445 --> 00:17:21.482
-Then it goes down to the smallest thrust,
+00:18:27.375 --> 00:18:30.475
+then at minimum thrust until fifty-one and a half seconds,
 
-00:17:21.782 --> 00:17:24.002
-and stays there for more than twenty seconds.
+00:18:30.815 --> 00:18:33.095
+and at maximum thrust until the end.
 
-00:17:24.559 --> 00:17:28.339
-And then it pushes with everything again, until it stands on the ground.
+00:18:33.535 --> 00:18:37.375
+This sequence of maximum, minimum and maximum is the known form of
 
-00:17:28.795 --> 00:17:30.829
-Maximum, minimum, maximum.
+00:18:37.315 --> 00:18:38.535
+the optimal solution.
 
-00:17:31.455 --> 00:17:32.795
-It never wants the middle.
+00:18:39.200 --> 00:18:42.275
+The structure has a physical interpretation.
 
-00:17:33.550 --> 00:17:35.089
-That's strange, isn't it?
+00:18:42.835 --> 00:18:46.975
+The first phase corrects the initial velocity and accelerates the lander
 
-00:17:35.830 --> 00:17:37.490
-Nobody drives a car like that.
+00:18:47.235 --> 00:18:48.195
+towards the site.
 
-00:17:38.172 --> 00:17:40.009
-Why does it never take the middle?
+00:18:48.755 --> 00:18:53.195
+During the long middle phase, the engine consumes as little as possible.
 
-00:17:43.153 --> 00:17:45.113
-Think of the price again.
+00:18:53.770 --> 00:18:56.570
+The velocity is then removed as late as possible,
 
-00:17:45.903 --> 00:17:48.300
-At each moment, you ask one question.
+00:18:56.930 --> 00:19:00.810
+because every second of flight against gravity costs propellant.
 
-00:17:48.803 --> 00:17:51.410
-Is a bit more push worth its fuel, right now?
+00:19:01.433 --> 00:19:05.453
+The path touches the glide slope once, after about twenty seconds.
 
-00:17:52.383 --> 00:17:56.293
-If the answer is yes, then it's yes for each newton, so you take them all.
+00:19:06.053 --> 00:19:08.813
+The proof of the lossless relaxation permits this.
 
-00:17:57.049 --> 00:17:59.553
-If it's no, you take as few as you can.
+00:19:09.558 --> 00:19:13.958
+Without the glide slope, the path would run about fifty metres below the limit,
 
-00:18:00.089 --> 00:18:01.301
-It's like a light switch.
+00:19:14.258 --> 00:19:17.298
+and the lander would save only seven tenths of a kilogram.
 
-00:18:01.919 --> 00:18:05.239
-Only at the moment when the answer changes, it's in between.
+00:19:17.933 --> 00:19:20.073
+Safety is inexpensive here.
 
-00:18:05.833 --> 00:18:07.533
-And now look at the way.
+00:19:20.700 --> 00:19:24.280
+Compare this with the minimum-energy law, with its best flight time for
 
-00:18:08.445 --> 00:18:10.453
-At the start, the lander turns around.
+00:19:24.240 --> 00:19:25.020
+the same engine.
 
-00:18:11.003 --> 00:18:14.943
-It stops the wrong movement, and it takes speed towards the target.
+00:19:25.615 --> 00:19:30.095
+It needs two hundred and twenty-nine kilograms, which is five kilograms more.
 
-00:18:15.569 --> 00:18:19.643
-Then it lets itself fall, with the engine as weak as possible, and that's cheap.
+00:19:30.875 --> 00:19:33.215
+Its thrust remains within the limits in this case.
 
-00:18:20.286 --> 00:18:23.003
-And then it brakes, late and hard, and it stands.
+00:19:33.830 --> 00:19:38.410
+But its path runs almost one hundred and twenty metres below the glide slope,
 
-00:18:23.943 --> 00:18:26.063
-A long and careful descent would cost more.
+00:19:38.690 --> 00:19:40.150
+and the law can't know that.
 
-00:18:26.786 --> 00:18:27.966
-Do you see the cone?
+00:19:40.767 --> 00:19:44.347
+Further constraints can be added if they fit into the convex form.
 
-00:18:29.076 --> 00:18:30.655
-The way touches it twice.
+00:19:44.917 --> 00:19:47.257
+An example is the inclination of the thrust,
 
-00:18:31.285 --> 00:18:35.685
-Once after about thirteen seconds, when the lander is still far away.
+00:19:47.377 --> 00:19:51.077
+which is unlimited so far and reaches forty-seven degrees.
 
-00:18:36.549 --> 00:18:40.629
-There, it even cuts the wall between two of our posts, by ninety centimetres.
+00:19:51.737 --> 00:19:56.117
+With a limit of thirty-five degrees, the lander needs four and a half kilograms
 
-00:18:41.132 --> 00:18:45.352
-And at the end, it comes down along the wall, for the last seven seconds.
+00:19:56.097 --> 00:19:59.217
+more, and the flight takes six seconds longer.
 
-00:18:46.106 --> 00:18:48.726
-That's not a short moment any more.
+00:19:59.972 --> 00:20:02.672
+An optimal profile is still only a plan.
 
-00:18:49.736 --> 00:18:53.616
-So here, the proof alone doesn't help us, and we have to look.
+00:20:03.317 --> 00:20:06.737
+Assume that the real thrust is two percent below the commanded value.
 
-00:18:54.240 --> 00:18:55.060
-So let's look.
+00:20:07.387 --> 00:20:11.207
+If the lander follows the stored profile, it's about eighty-five metres too
 
-00:18:55.860 --> 00:18:58.780
-We compare the thrust with gamma, for all forty steps.
+00:20:11.227 --> 00:20:12.147
+low at the end.
 
-00:18:59.580 --> 00:19:02.840
-The largest difference is less than one hundredth of a newton.
+00:20:12.612 --> 00:20:14.952
+It would hit the ground before it reaches the gate.
 
-00:19:03.520 --> 00:19:04.905
-So nothing was wasted.
+00:20:15.600 --> 00:20:18.320
+The remedy is feedback by repeated optimisation.
 
-00:19:05.430 --> 00:19:08.825
-The computer had the permission to cheat, and it didn't use it.
+00:20:18.790 --> 00:20:22.430
+About every five seconds, the problem is solved again from the measured state.
 
-00:19:09.636 --> 00:19:14.096
-What would our old law do here, the one with ZEM and ZEV?
+00:20:23.065 --> 00:20:27.945
+In our simulation, the lander then reaches the gate to within three metres.
 
-00:19:15.286 --> 00:19:18.121
-We give it the same start and the same time.
+00:20:28.625 --> 00:20:31.805
+The plan must use less than the full thrust, here ninety-five percent.
 
-00:19:21.206 --> 00:19:23.666
-It wants fourteen thousand newtons at the start.
+00:20:32.495 --> 00:20:35.535
+A maximum that's already used leaves no reserve for corrections.
 
-00:19:24.556 --> 00:19:27.136
-But the engine ends at thirteen thousand.
+00:20:36.167 --> 00:20:38.787
+The method has been demonstrated in flight.
 
-00:19:27.706 --> 00:19:32.139
-So already in the first second, the old law asks for something that doesn't exist.
+00:20:39.467 --> 00:20:44.927
+An experimental rocket with the name Xombie flew trajectories that were optimised on
 
-00:19:32.736 --> 00:19:36.487
-How large the difference in fuel is, that's what you'll find out in the
+00:20:44.927 --> 00:20:47.027
+board, in a campaign of seven flights.
 
-00:19:36.467 --> 00:19:37.687
-project of this module.
+00:20:47.727 --> 00:20:52.527
+The algorithm calculated a landing trajectory in one hundred milliseconds on a
 
-00:19:38.783 --> 00:19:40.803
-The cheapest landing has three parts.
+00:20:52.527 --> 00:20:54.667
+processor with one point four gigahertz.
 
-00:19:41.543 --> 00:19:44.603
-Full thrust, smallest thrust, full thrust.
+00:20:55.363 --> 00:20:57.603
+The limits of the method follow from the model.
 
-00:19:45.133 --> 00:19:47.713
-Turn, fall, and brake late.
+00:20:58.123 --> 00:21:01.243
+The attitude is represented only by the direction of the thrust,
 
-00:19:49.700 --> 00:19:52.980
-The solver needs to know how long the flight takes.
+00:21:01.543 --> 00:21:04.663
+so the rotation has to be verified in a separate simulation.
 
-00:19:53.673 --> 00:19:56.940
-We have to give it this number, and it finds the best landing for it.
+00:21:05.223 --> 00:21:09.343
+If the attitude dynamics are included, the problem is no longer convex.
 
-00:19:57.453 --> 00:19:58.983
-So how do we find the best time?
+00:21:09.923 --> 00:21:13.063
+It's then solved as a sequence of convex approximations.
 
-00:19:59.640 --> 00:20:00.020
-We try.
+00:21:14.183 --> 00:21:19.198
+The optimal thrust uses only its limits, in the order maximum, minimum, maximum.
 
-00:20:00.860 --> 00:20:05.820
-We solve the whole problem for forty four seconds, for forty six, for forty eight,
+00:21:19.803 --> 00:21:24.443
+In our example, the gain in propellant over the simple law is small.
 
-00:20:05.960 --> 00:20:06.640
-and so on.
+00:21:25.003 --> 00:21:29.163
+The decisive advantage is that the constraints are guaranteed at the nodes.
 
-00:20:07.603 --> 00:20:10.043
-Each point on this picture is a complete landing.
+00:21:29.703 --> 00:21:34.143
+In flight, the solution has to be repeated, with a reserve of thrust.
 
-00:20:10.484 --> 00:20:11.942
-The first two points are missing.
+00:21:36.167 --> 00:21:40.452
+We've stated the landing with minimum propellant as an optimisation problem.
 
-00:20:12.605 --> 00:20:16.642
-At forty four and at forty six seconds, the solver says infeasible.
+00:21:41.282 --> 00:21:42.942
+Two elements weren't convex.
 
-00:20:17.655 --> 00:20:19.074
-What does it want to tell us?
+00:21:43.782 --> 00:21:47.022
+A slack variable removed the lower thrust limit without loss,
 
-00:20:22.100 --> 00:20:23.760
-That there's no such landing.
+00:21:47.522 --> 00:21:50.422
+and new variables made the equations of motion linear.
 
-00:20:24.400 --> 00:20:26.780
-Not a bad one, not an expensive one.
+00:21:51.142 --> 00:21:54.522
+The remaining thrust limits were approximated conservatively.
 
-00:20:27.617 --> 00:20:30.677
-None at all that follows all of our rules.
+00:21:55.167 --> 00:21:58.232
+Discretisation gives a second-order cone program.
 
-00:20:31.493 --> 00:20:33.593
-Why exactly, that's a question for you.
+00:21:59.002 --> 00:22:01.162
+A search over the flight time surrounds it.
 
-00:20:34.580 --> 00:20:35.880
-It's at the end of the lesson.
+00:22:01.802 --> 00:22:05.522
+The solution has one global minimum, and the computing time is limited.
 
-00:20:36.357 --> 00:20:39.469
-The border is a little below forty eight seconds.
+00:22:06.177 --> 00:22:09.817
+The equality of thrust and slack, and the constraints between the nodes,
 
-00:20:40.200 --> 00:20:42.200
-Then the fuel goes down.
+00:22:09.977 --> 00:22:11.917
+have to be checked after every solution.
 
-00:20:42.910 --> 00:20:46.290
-At forty eight seconds, it's two hundred seventy seven kilos.
+00:22:12.500 --> 00:22:16.165
+The exercise for this lecture implements the discrete equations,
 
-00:20:47.050 --> 00:20:50.170
-At fifty six, it's two hundred forty three.
+00:22:16.465 --> 00:22:19.065
+the cone program and the search of the flight time,
 
-00:20:50.963 --> 00:20:52.823
-And after that, it goes up again.
+00:22:19.285 --> 00:22:21.165
+and it asks for the two derivations.
 
-00:20:53.563 --> 00:20:55.903
-That's the valley that you know from the last lecture.
+00:22:21.845 --> 00:22:25.545
+In the project of this module you then compare the convex guidance with the
 
-00:20:56.534 --> 00:20:57.474
-Look at the right side.
+00:22:25.525 --> 00:22:29.085
+minimum-energy law for a Mars lander, including dispersions.
 
-00:20:57.914 --> 00:21:03.316
-For long flights, the fuel goes up by about two and a quarter kilos each second.
+00:22:30.198 --> 00:22:32.998
+This lecture completes the module on ascent and landing.
 
-00:21:03.830 --> 00:21:04.910
-Do you know this number?
+00:22:33.623 --> 00:22:36.103
+The next module turns to a complete vehicle.
 
-00:21:05.834 --> 00:21:08.409
-It's what the engine burns at its smallest thrust.
+00:22:36.863 --> 00:22:41.883
+It begins with a simulation model of a quadrotor with six degrees of freedom,
 
-00:21:08.934 --> 00:21:10.275
-You cannot switch it off.
-
-00:21:10.914 --> 00:21:14.074
-So each second that you hesitate costs you about that much.
-
-00:21:14.734 --> 00:21:18.434
-Now we want the bottom of the valley, and we want it with few attempts.
-
-00:21:19.444 --> 00:21:21.523
-Because each attempt is a complete landing.
-
-00:21:22.044 --> 00:21:23.365
-There's a nice method for this.
-
-00:21:23.984 --> 00:21:28.418
-It works because there's only one valley, and that has been shown for this problem.
-
-00:21:29.074 --> 00:21:31.894
-You take two points inside, and you compare them.
-
-00:21:32.614 --> 00:21:36.211
-If the left one is cheaper, the bottom cannot be at the far right.
-
-00:21:36.754 --> 00:21:38.076
-So you cut that part off.
-
-00:21:38.770 --> 00:21:40.176
-Then you do it again with the rest.
-
-00:21:40.782 --> 00:21:44.502
-If you place the points cleverly, you can use one of them again.
-
-00:21:45.362 --> 00:21:47.742
-So each round only costs one new landing.
-
-00:21:48.320 --> 00:21:52.320
-The clever place is the golden section, so the method is called
-
-00:21:52.420 --> 00:21:53.620
-golden section search.
-
-00:21:54.230 --> 00:21:57.475
-We start with four seconds, from fifty four to fifty eight.
-
-00:21:58.075 --> 00:22:01.575
-After nine landings, we know it to a fifth of a second.
-
-00:22:02.249 --> 00:22:05.869
-Fifty five and a half seconds, and two hundred forty three kilos.
-
-00:22:06.506 --> 00:22:09.026
-And is that fast enough for a real rocket?
-
-00:22:10.097 --> 00:22:11.337
-You've heard it at the beginning.
-
-00:22:12.077 --> 00:22:15.417
-One tenth of a second for a landing, on an old processor.
-
-00:22:16.147 --> 00:22:19.261
-And the big rockets that come back from space and land on their legs
-
-00:22:19.521 --> 00:22:21.301
-use convex optimization, too.
-
-00:22:22.224 --> 00:22:25.804
-Try the time from outside, and let the solver do the rest.
-
-00:22:26.384 --> 00:22:28.524
-Too short, and there's no landing.
-
-00:22:29.264 --> 00:22:31.656
-Too long, and the engine burns for nothing.
-
-00:22:32.153 --> 00:22:35.016
-And with the golden section, you need only a few attempts.
-
-00:22:37.120 --> 00:22:37.960
-What stays?
-
-00:22:39.080 --> 00:22:43.880
-A search is safe if there's only one valley, and if the allowed area has no holes.
-
-00:22:44.590 --> 00:22:45.969
-That's what convex means.
-
-00:22:46.587 --> 00:22:49.447
-An engine has a hole, because it cannot burn weakly.
-
-00:22:50.197 --> 00:22:53.588
-You fill the hole with a new number, and you pay for this number.
-
-00:22:54.167 --> 00:22:56.281
-And because nobody wants to pay for nothing,
-
-00:22:56.961 --> 00:22:58.861
-the answer is right for the real engine.
-
-00:22:59.977 --> 00:23:04.817
-Divide by the mass, take the logarithm, and cut the flight into steps.
-
-00:23:05.717 --> 00:23:09.397
-Then the cheapest landing is a problem that a small computer can solve
-
-00:23:09.377 --> 00:23:10.237
-while you're falling.
-
-00:23:11.067 --> 00:23:14.927
-And the answer is full thrust, then weak, then full again.
-
-00:23:15.467 --> 00:23:17.566
-Turn, fall, and brake late.
-
-00:23:18.269 --> 00:23:20.427
-The time, you search from outside.
-
-00:23:20.984 --> 00:23:23.984
-In the lesson, you'll build this solver yourself.
-
-00:23:24.567 --> 00:23:28.015
-Start with ten steps, then it's fast, and you find your mistakes.
-
-00:23:28.797 --> 00:23:31.697
-On paper, there are D five and D six.
-
-00:23:32.457 --> 00:23:35.888
-And in the project, your two landing laws fly against each other.
-
-00:23:36.507 --> 00:23:37.707
-That was Module nine.
-
-00:23:38.340 --> 00:23:41.800
-Now you can navigate, you can control, and you can plan a path.
-
-00:23:42.225 --> 00:23:45.925
-Until now, those were separate pieces, and we tested each one alone.
-
-00:23:46.627 --> 00:23:50.487
-In Module ten, we put them all into one vehicle that really flies.
-
-00:23:51.277 --> 00:23:54.974
-With sensors that lie, and with a computer that has little time.
-
-00:23:55.743 --> 00:23:58.723
-Do the pieces still work, when they all depend on each other?
-
-00:23:59.636 --> 00:24:00.156
-See you there.
+00:22:42.303 --> 00:22:45.123
+in which translation and rotation are coupled.

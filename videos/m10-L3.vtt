@@ -1,1468 +1,1300 @@
 WEBVTT
 
-00:00:00.040 --> 00:00:02.160
-It's February, nineteen ninety one.
+00:00:00.000 --> 00:00:03.580
+This lecture is about the step from an algorithm to flight code.
 
-00:00:02.880 --> 00:00:04.900
-There's a war in the Persian Gulf.
+00:00:04.160 --> 00:00:07.580
+The control loop of the previous lecture works in a simulation,
 
-00:00:05.590 --> 00:00:09.550
-Near the city of Dhahran stands a battery of air defence missiles.
+00:00:07.920 --> 00:00:10.540
+but it's written in a language for design and analysis.
 
-00:00:10.577 --> 00:00:13.257
-It's there to stop other missiles before they hit.
+00:00:11.400 --> 00:00:14.720
+The flight computer needs a compiled program with a known behaviour,
 
-00:00:13.620 --> 00:00:17.000
-It has been switched on for more than one hundred hours, without a break.
+00:00:15.180 --> 00:00:17.920
+including the behaviour for inputs that should never occur.
 
-00:00:17.677 --> 00:00:19.917
-A missile appears on the radar.
+00:00:18.672 --> 00:00:20.492
+We use the programming language C.
 
-00:00:20.830 --> 00:00:23.770
-Now the computer has to work out where to look next.
+00:00:21.062 --> 00:00:24.702
+It's an old language, but it's still common in safety-critical systems.
 
-00:00:24.340 --> 00:00:25.955
-For that, it needs two things.
+00:00:25.282 --> 00:00:27.902
+There are many mature compilers and analysis tools,
 
-00:00:26.560 --> 00:00:29.598
-How fast the missile is, and how much time has passed.
+00:00:28.382 --> 00:00:30.682
+and most coding guidelines were written for it.
 
-00:00:30.350 --> 00:00:31.795
-That's a simple piece of physics.
+00:00:31.322 --> 00:00:34.662
+The price is that the language permits many errors that a modern
 
-00:00:32.445 --> 00:00:34.745
-Speed, times time.
+00:00:34.602 --> 00:00:35.782
+language would reject.
 
-00:00:35.267 --> 00:00:37.027
-It looks at the wrong place in the sky.
+00:00:36.333 --> 00:00:40.368
+The central question of this lecture is the equivalence of two programs.
 
-00:00:37.677 --> 00:00:38.409
-There's nothing there.
+00:00:40.978 --> 00:00:44.998
+How can we show that the C code calculates the same as the design model?
 
-00:00:39.078 --> 00:00:40.298
-So it does nothing.
+00:00:46.028 --> 00:00:47.248
+The question sounds simple.
 
-00:00:40.817 --> 00:00:42.996
-The missile hits a building where soldiers live.
+00:00:47.868 --> 00:00:51.508
+But two correct programs usually differ in the last digits,
 
-00:00:43.867 --> 00:00:44.934
-Twenty eight of them die.
+00:00:51.808 --> 00:00:54.768
+and two different programs can agree for every normal input.
 
-00:00:45.790 --> 00:00:47.450
-The radar worked.
+00:00:55.433 --> 00:00:58.833
+We assume that you know the filter and the rate controller of the previous lecture,
 
-00:00:48.050 --> 00:00:49.550
-The formula was right.
+00:00:58.893 --> 00:01:00.173
+and the basic elements of C.
 
-00:00:50.254 --> 00:00:51.174
-So what was wrong?
+00:01:00.953 --> 00:01:02.553
+Two derivations are left to you.
 
-00:00:54.200 --> 00:00:54.700
-The clock.
+00:01:03.298 --> 00:01:07.958
+The first is an approximation for the normalisation of a quaternion without
 
-00:00:55.279 --> 00:00:58.180
-The computer counted the time in tenths of a second.
+00:01:07.958 --> 00:01:08.758
+a square root.
 
-00:00:58.969 --> 00:01:01.949
-And one tenth cannot be written exactly in a computer.
+00:01:09.383 --> 00:01:12.943
+The second is the discrete transfer function of the integral part.
 
-00:01:02.759 --> 00:01:06.799
-A tiny rest is cut off, at the seventh place behind the point.
+00:01:15.172 --> 00:01:16.832
+The lecture has eight sections.
 
-00:01:07.393 --> 00:01:11.513
-After one hundred hours, these tiny rests had grown to a third of a second.
+00:01:17.452 --> 00:01:20.352
+Section one compares the design model with the flight code.
 
-00:01:12.227 --> 00:01:14.007
-A third of a second sounds harmless.
+00:01:20.992 --> 00:01:24.692
+Section two presents rules for flight code, and section three the interface
 
-00:01:14.767 --> 00:01:18.107
-But at the speed of that missile, it's almost seven hundred metres.
+00:01:24.672 --> 00:01:25.392
+of a function.
 
-00:01:18.937 --> 00:01:21.437
-The corrected program arrived one day later.
+00:01:26.007 --> 00:01:30.487
+Section four treats invalid inputs, and section five the limitation of the output.
 
-00:01:22.093 --> 00:01:24.693
-I don't tell you this to frighten you.
+00:01:31.212 --> 00:01:36.052
+Section six is about floating-point numbers, section seven about back-to-back tests,
 
-00:01:25.423 --> 00:01:30.614
-I tell you because in the last lecture, we let a drone fly on a large computer,
+00:01:36.412 --> 00:01:38.152
+and section eight about the compiler.
 
-00:01:30.754 --> 00:01:32.154
-and everything was beautiful.
+00:01:40.283 --> 00:01:44.243
+After this lecture you can write flight functions in C with fixed memory
 
-00:01:32.806 --> 00:01:35.075
-Today, we move to the real chip.
+00:01:44.303 --> 00:01:45.343
+and status codes.
 
-00:01:35.639 --> 00:01:40.614
-And there, a program can be right on paper, and still be wrong in the air.
+00:01:45.823 --> 00:01:49.223
+You can explain integrator windup and one common remedy.
 
-00:01:42.697 --> 00:01:46.737
-By the end of this lecture, you'll know the rules that keep flight code boring,
+00:01:49.908 --> 00:01:52.928
+And you can plan a comparison between the code and the model,
 
-00:01:47.037 --> 00:01:48.677
-and why boring is good.
+00:01:53.388 --> 00:01:55.788
+with suitable inputs and a justified tolerance.
 
-00:01:49.427 --> 00:01:51.718
-You'll know what to do with a sensor that sends nonsense.
+00:01:57.900 --> 00:02:00.905
+The design model and the flight code have different purposes.
 
-00:01:52.457 --> 00:01:54.737
-You'll know when a number stops counting.
+00:02:01.545 --> 00:02:04.725
+The design model must be easy to change and to plot.
 
-00:01:55.477 --> 00:01:59.617
-And you'll know how to prove that your C code does the same as your Python model.
+00:02:05.405 --> 00:02:09.185
+The flight code must have a bounded execution time and bounded memory,
 
-00:02:01.673 --> 00:02:02.873
-Let's look at what we have.
+00:02:09.505 --> 00:02:12.185
+and it must react to every input in a defined way.
 
-00:02:03.493 --> 00:02:05.693
-Our pilot is written in Python.
+00:02:12.925 --> 00:02:14.865
+Both contain the same algorithm.
 
-00:02:06.383 --> 00:02:10.338
-It's easy to read, easy to change, and you can plot everything.
+00:02:15.467 --> 00:02:17.327
+There are two ways to obtain the code.
 
-00:02:10.940 --> 00:02:12.399
-That's called the design model.
+00:02:17.887 --> 00:02:20.307
+It can be generated from the model automatically.
 
-00:02:13.013 --> 00:02:14.153
-It says what we want.
+00:02:21.032 --> 00:02:25.652
+The control software of the lunar spacecraft LADEE was developed in this way,
 
-00:02:14.812 --> 00:02:15.572
-But it won't fly.
+00:02:26.072 --> 00:02:29.512
+with models in a graphical environment and generated C code.
 
-00:02:16.437 --> 00:02:17.017
-Why not?
+00:02:30.147 --> 00:02:33.307
+The other way is programming by hand, which we use here,
 
-00:02:18.077 --> 00:02:20.637
-The computer in the drone is a computer, too.
+00:02:33.967 --> 00:02:35.707
+because it shows every decision.
 
-00:02:21.447 --> 00:02:23.030
-Why don't we just put Python on it?
+00:02:36.333 --> 00:02:38.973
+Generated code isn't automatically correct either.
 
-00:02:26.033 --> 00:02:28.893
-Because the innermost loop has to run on time.
+00:02:39.643 --> 00:02:44.103
+The LADEE team tested its code on processors similar to those of the spacecraft,
 
-00:02:29.763 --> 00:02:32.596
-Hundreds of times in a second, and never late.
+00:02:44.463 --> 00:02:46.803
+and on engineering models of the avionics.
 
-00:02:33.217 --> 00:02:36.497
-A language like Python does a lot of work behind your back.
+00:02:47.503 --> 00:02:52.173
+In both cases, the question is the same, and so are the tests.
 
-00:02:37.142 --> 00:02:40.977
-It looks for memory, it cleans up, and you don't know when.
+00:02:52.803 --> 00:02:55.043
+The design model supplies the reference values.
 
-00:02:41.832 --> 00:02:43.429
-For a plot, that doesn't matter.
+00:02:55.700 --> 00:02:58.485
+Between the model and the code stands a contract.
 
-00:02:44.162 --> 00:02:46.142
-For a falling drone, it does.
+00:02:59.070 --> 00:03:01.070
+In C, this is the header file.
 
-00:02:46.780 --> 00:02:49.160
-So flight code is often written in C.
+00:03:01.680 --> 00:03:04.540
+It contains the data types, the signature of each function,
 
-00:02:49.957 --> 00:02:52.717
-That's an old language, and it's a very plain one.
+00:03:04.860 --> 00:03:08.600
+the return codes and an exact description of the algorithm.
 
-00:02:53.457 --> 00:02:56.037
-It does what you write, and nearly nothing else.
+00:03:09.190 --> 00:03:12.370
+The program and the tests are both written against this document,
 
-00:02:56.779 --> 00:03:01.999
-At NASA's laboratory for planetary missions, critical code is written in C, too.
+00:03:12.750 --> 00:03:13.890
+and not against each other.
 
-00:03:03.054 --> 00:03:04.554
-One reason is its age.
+00:03:14.567 --> 00:03:16.207
+How exact must the description be?
 
-00:03:05.297 --> 00:03:08.217
-There are many good tools that can check it.
+00:03:17.097 --> 00:03:21.637
+A sentence such as, the controller has an integral part, isn't sufficient.
 
-00:03:08.820 --> 00:03:10.860
-There are two ways to get there.
+00:03:22.197 --> 00:03:27.377
+The contract must state whether the integrator is updated before or after its use,
 
-00:03:11.520 --> 00:03:15.900
-The team of the small moon probe Ladee drew its controllers as models,
+00:03:27.697 --> 00:03:30.317
+when it's limited, and what happens at the limit.
 
-00:03:16.460 --> 00:03:19.040
-and a program wrote the C code from them.
+00:03:30.977 --> 00:03:34.597
+Each open point permits two programs with different results.
 
-00:03:19.710 --> 00:03:20.709
-We take the other way.
+00:03:35.287 --> 00:03:37.867
+In this module, three parts move to C.
 
-00:03:21.520 --> 00:03:25.820
-You write the C code by hand, because you should have done that once in your life.
+00:03:38.577 --> 00:03:41.837
+These are the product and the normalisation of quaternions,
 
-00:03:26.367 --> 00:03:28.127
-You move three pieces.
+00:03:42.357 --> 00:03:46.657
+one step of the complementary filter, and one step of the rate controller.
 
-00:03:28.887 --> 00:03:32.214
-The multiplication of quaternions, with the normalisation.
+00:03:47.357 --> 00:03:50.117
+In this lecture we use a different and simpler example.
 
-00:03:32.967 --> 00:03:35.307
-One step of the complementary filter.
+00:03:50.757 --> 00:03:54.017
+It's a function that limits the rate of change of a torque command.
 
-00:03:36.221 --> 00:03:37.981
-And one step of the rate controller.
+00:03:54.635 --> 00:03:58.495
+Such a limiter protects the actuators and the structure from sudden changes.
 
-00:03:38.600 --> 00:03:42.060
-That's a small part, but it's the part that runs the fastest.
+00:03:59.150 --> 00:04:03.110
+It receives the desired torque and the largest permitted change for one step.
 
-00:03:42.533 --> 00:03:44.713
-And there's a second file, a very short one.
+00:04:03.630 --> 00:04:08.310
+The output moves towards the command, but never faster than permitted.
 
-00:03:45.313 --> 00:03:46.305
-It's called a header.
+00:04:08.970 --> 00:04:12.530
+The function has one internal value, the last output.
 
-00:03:46.996 --> 00:03:50.096
-It lists the functions, what goes in, what comes out,
+00:04:12.995 --> 00:04:15.635
+This is enough to show all problems of this lecture.
 
-00:03:50.236 --> 00:03:51.936
-and what happens when something is wrong.
+00:04:16.750 --> 00:04:20.145
+Flight code implements the same algorithm as the design model,
 
-00:03:52.790 --> 00:03:54.230
-Think of it as a contract.
+00:04:20.605 --> 00:04:24.025
+but with bounded resources and a defined reaction to every input.
 
-00:03:54.631 --> 00:03:57.329
-You sign it, and the rest of the drone relies on it.
+00:04:24.650 --> 00:04:26.470
+The header file is the contract.
 
-00:03:58.070 --> 00:04:00.770
-So now there are two programs that should do the same thing.
+00:04:27.090 --> 00:04:29.630
+Code and tests are derived from the contract,
 
-00:04:01.470 --> 00:04:04.050
-The Python model and the C code.
+00:04:29.950 --> 00:04:32.570
+and each detail in it prevents an ambiguity.
 
-00:04:04.960 --> 00:04:06.613
-What's the most important question?
+00:04:34.727 --> 00:04:37.807
+Most coding guidelines contain more than one hundred rules.
 
-00:04:09.660 --> 00:04:11.840
-Do they really do the same thing?
+00:04:38.462 --> 00:04:42.802
+Gerard Holzmann of the Jet Propulsion Laboratory proposed only ten,
 
-00:04:13.050 --> 00:04:15.150
-Not, does the C code look good.
+00:04:43.062 --> 00:04:47.922
+with the argument that a small set of clear rules is more likely to be followed,
 
-00:04:15.800 --> 00:04:16.855
-Not, does it run.
+00:04:48.262 --> 00:04:50.022
+and that tools can check it.
 
-00:04:17.700 --> 00:04:20.340
-We've tested the model for a whole lecture.
+00:04:50.672 --> 00:04:53.412
+We look at the rules that influence our functions directly.
 
-00:04:21.190 --> 00:04:25.530
-If the C code is its twin, then all of these tests count for the C code, too.
+00:04:54.067 --> 00:04:55.332
+The first is about memory.
 
-00:04:26.356 --> 00:04:28.796
-If it isn't, we've tested the wrong program.
+00:04:55.817 --> 00:04:59.477
+Dynamic memory allocation isn't permitted after the initialisation.
 
-00:04:29.403 --> 00:04:31.003
-So that's the plan.
+00:05:00.127 --> 00:05:03.647
+The functions for memory allocation often have an unpredictable behaviour,
 
-00:04:31.673 --> 00:04:37.133
-We write a twin of the model, by simple rules, and then we prove that it's a twin.
+00:05:04.207 --> 00:05:06.607
+and they're the origin of a whole class of errors,
 
-00:04:39.213 --> 00:04:41.733
-How do you write code that you can trust?
+00:05:06.967 --> 00:05:10.307
+for example memory that's never released or used after its release.
 
-00:04:42.843 --> 00:04:45.523
-Most rule books have more than a hundred rules.
+00:05:10.967 --> 00:05:14.447
+The guidelines MISRA C contain a similar directive.
 
-00:04:46.393 --> 00:04:51.813
-Gerard Holzmann, from that same laboratory, thought that a set of rules has to be
+00:05:14.997 --> 00:05:18.857
+In a system that runs for weeks, the free memory can become fragmented.
 
-00:04:51.793 --> 00:04:54.433
-small, or nobody remembers it.
+00:05:19.657 --> 00:05:24.057
+A request may then fail although enough memory is available in total.
 
-00:04:55.166 --> 00:04:56.806
-So he wrote down ten.
+00:05:24.732 --> 00:05:27.652
+The time for an allocation also isn't constant.
 
-00:04:57.418 --> 00:04:59.706
-They're strict, and he said so himself.
+00:05:28.207 --> 00:05:31.247
+For these reasons, all arrays in our code have a fixed size.
 
-00:05:00.186 --> 00:05:02.106
-We'll look at the ones that matter for us.
+00:05:31.900 --> 00:05:36.580
+The second rule is that functions mustn't call themselves, directly or indirectly.
 
-00:05:02.716 --> 00:05:04.341
-The first one is about memory.
+00:05:37.215 --> 00:05:40.395
+Without recursion, the largest possible size of the stack can be
 
-00:05:04.940 --> 00:05:07.480
-A program can ask for memory while it's running.
+00:05:40.375 --> 00:05:42.115
+calculated before the flight.
 
-00:05:08.216 --> 00:05:10.312
-In C, that's called malloc.
+00:05:42.975 --> 00:05:47.215
+Together with the first rule, this proves that the program always remains within the
 
-00:05:11.026 --> 00:05:13.326
-It's like the cloakroom of a theatre.
+00:05:47.195 --> 00:05:48.695
+memory that was assigned to it.
 
-00:05:14.016 --> 00:05:16.924
-You ask for a hook, and later, you give it back.
+00:05:49.233 --> 00:05:51.093
+The third rule is about loops.
 
-00:05:17.670 --> 00:05:20.270
-What could go wrong in such a cloakroom?
+00:05:51.808 --> 00:05:55.068
+Every loop needs a fixed upper limit that a tool can prove.
 
-00:05:23.446 --> 00:05:23.806
-A lot.
+00:05:55.703 --> 00:06:00.643
+An iteration that runs until a result is accurate enough doesn't satisfy this.
 
-00:05:24.316 --> 00:05:28.549
-You may forget to give it back, and one day, all the hooks are taken.
+00:06:01.338 --> 00:06:04.818
+Such a loop can become infinite with an unexpected input.
 
-00:05:29.286 --> 00:05:33.346
-Or there are enough hooks, but only single ones between the coats,
+00:06:05.428 --> 00:06:09.208
+The remedy is a maximum number of iterations and an error code.
 
-00:05:33.746 --> 00:05:35.546
-and you need five next to each other.
+00:06:09.800 --> 00:06:13.320
+The fourth rule is about the communication between functions.
 
-00:05:36.286 --> 00:05:38.005
-That's called fragmentation.
+00:06:13.840 --> 00:06:18.060
+Each function checks its parameters, and each caller checks the return value.
 
-00:05:38.526 --> 00:05:42.295
-And how long you wait depends on the others, so you never know the time.
+00:06:18.545 --> 00:06:22.865
+According to the author, this is probably the rule that's violated most frequently.
 
-00:05:42.893 --> 00:05:46.293
-So the rule says, no new memory after the start.
+00:06:23.620 --> 00:06:26.300
+A status that nobody reads has no effect.
 
-00:05:46.803 --> 00:05:49.098
-You take all that you need before the flight.
+00:06:26.900 --> 00:06:30.360
+These rules restrict the programmer, but they permit proofs.
 
-00:05:49.813 --> 00:05:53.573
-Each array has a fixed size, and it's written in the code.
+00:06:31.020 --> 00:06:35.160
+Without dynamic memory and recursion, the memory demand is known.
 
-00:05:54.337 --> 00:05:56.317
-A quaternion has four numbers.
+00:06:35.815 --> 00:06:39.755
+With bounded loops, an upper limit for the execution time exists.
 
-00:05:57.076 --> 00:05:59.216
-It'll have four numbers tomorrow, too.
+00:06:40.535 --> 00:06:42.995
+A test shows the behaviour for some inputs.
 
-00:05:59.953 --> 00:06:00.733
-The second rule.
+00:06:43.515 --> 00:06:48.055
+These properties are valid for all inputs, and a tool can verify them
 
-00:06:01.549 --> 00:06:03.229
-A function doesn't call itself.
+00:06:48.215 --> 00:06:49.195
+at every build.
 
-00:06:03.747 --> 00:06:06.609
-That's called recursion, and it can be very elegant.
+00:06:50.250 --> 00:06:53.895
+Use no dynamic memory after the start, no recursion,
 
-00:06:07.314 --> 00:06:12.310
-But each call puts something on a pile, and that pile is called the stack.
+00:06:54.095 --> 00:06:56.655
+and only loops with a fixed upper limit.
 
-00:06:12.804 --> 00:06:13.728
-How high does it get?
+00:06:57.175 --> 00:06:59.275
+Check parameters and return values.
 
-00:06:14.824 --> 00:06:17.064
-With recursion, that's hard to say.
+00:06:59.975 --> 00:07:05.495
+The purpose of these rules is a program whose memory and execution time are bounded,
 
-00:06:17.948 --> 00:06:20.988
-And if the pile gets too high, it falls onto something else.
+00:07:05.855 --> 00:07:08.015
+and can be verified by tools.
 
-00:06:21.620 --> 00:06:22.700
-The third rule.
+00:07:10.167 --> 00:07:12.862
+The slide shows the interface of our limiter.
 
-00:06:23.530 --> 00:06:25.485
-Each loop has a fixed upper limit.
+00:07:13.547 --> 00:07:15.847
+The first parameter is a pointer to the state.
 
-00:06:26.245 --> 00:06:28.225
-Not, repeat until it's good enough.
+00:07:16.302 --> 00:07:21.222
+Then follow the command and the largest permitted change, both in newton metres.
 
-00:06:28.701 --> 00:06:31.261
-But, repeat at most ten times.
+00:07:21.867 --> 00:07:24.467
+The last parameter is a pointer to the output.
 
-00:06:31.877 --> 00:06:36.357
-Then you know, before the flight, that the program always comes to an end.
+00:07:25.097 --> 00:07:27.337
+The return value is reserved for the status.
 
-00:06:37.070 --> 00:06:39.130
-What do these three rules have in common?
+00:07:28.053 --> 00:07:29.853
+Status codes have a fixed meaning.
 
-00:06:42.100 --> 00:06:44.640
-You can answer three questions at your desk.
+00:07:30.553 --> 00:07:33.393
+Zero means that the output is a regular result.
 
-00:06:45.140 --> 00:06:46.877
-How much memory does it need?
+00:07:34.153 --> 00:07:36.793
+A negative number means that an input was invalid,
 
-00:06:47.670 --> 00:06:48.805
-How long does it take?
+00:07:36.993 --> 00:07:39.013
+and that the output is a fallback value.
 
-00:06:49.616 --> 00:06:50.756
-Does it always finish?
+00:07:39.563 --> 00:07:42.403
+The caller must be able to distinguish the two cases,
 
-00:06:51.650 --> 00:06:52.689
-You don't have to hope.
+00:07:42.723 --> 00:07:45.323
+because both outputs look like normal numbers.
 
-00:06:53.369 --> 00:06:54.949
-That's what I mean by boring.
+00:07:45.967 --> 00:07:48.322
+Where is the last output stored?
 
-00:06:55.560 --> 00:06:58.600
-Nothing surprises you, not even on a bad day.
+00:07:49.347 --> 00:07:53.767
+C offers the simple possibility of a static variable inside the function.
 
-00:06:59.300 --> 00:07:01.960
-The fourth rule is from our own contract.
+00:07:54.407 --> 00:07:57.207
+It keeps its value between two calls.
 
-00:07:02.620 --> 00:07:05.641
-A function has no secret memory.
+00:07:57.902 --> 00:08:01.722
+The program becomes shorter, and with one instance it works correctly.
 
-00:07:06.488 --> 00:07:12.000
-In C, you can keep a value inside a function, from one call to the next.
+00:08:02.322 --> 00:08:05.622
+The problem appears as soon as the function is used a second time.
 
-00:07:12.637 --> 00:07:14.597
-That's called a static variable.
+00:08:06.353 --> 00:08:10.273
+A vehicle with several actuators calls the limiter once for each of them.
 
-00:07:15.378 --> 00:07:17.152
-It's handy, and it's a trap.
+00:08:10.863 --> 00:08:14.483
+With a static variable, all of them share a single memory.
 
-00:07:17.566 --> 00:07:19.126
-Look at this small function.
+00:08:15.163 --> 00:08:18.863
+In our test with two channels, the outputs are wrong by up to
 
-00:07:19.838 --> 00:07:22.598
-It adds a number to a sum, and it gives you the sum.
+00:08:18.843 --> 00:08:20.303
+twenty millinewton metres.
 
-00:07:23.016 --> 00:07:25.476
-You call it with one, and you get one.
+00:08:20.863 --> 00:08:22.863
+That's as large as the signal itself.
 
-00:07:26.179 --> 00:07:28.339
-You call it with one again, and you get two.
+00:08:23.393 --> 00:08:26.133
+Each channel alone passes every test.
 
-00:07:28.966 --> 00:07:30.774
-The same question, and another answer.
+00:08:26.767 --> 00:08:30.267
+The solution is a structure for the state, which belongs to the caller.
 
-00:07:31.426 --> 00:07:32.833
-How do you want to test that?
+00:08:30.982 --> 00:08:34.302
+The function receives a pointer and changes only this structure.
 
-00:07:33.346 --> 00:07:35.686
-But our controller needs a memory.
+00:08:34.997 --> 00:08:36.657
+Each instance has its own memory.
 
-00:07:36.416 --> 00:07:38.956
-The integrator has to remember its sum.
+00:08:37.322 --> 00:08:40.062
+The result then depends only on the parameters.
 
-00:07:39.647 --> 00:07:42.507
-So we take the memory out, and put it on the table.
+00:08:40.752 --> 00:08:44.712
+The same state and the same inputs always give the same output,
 
-00:07:43.344 --> 00:07:45.307
-It's a small box, called the state.
+00:08:44.792 --> 00:08:46.432
+so every test can be repeated.
 
-00:07:46.184 --> 00:07:49.404
-The caller owns the box, and gives it to the function each time.
+00:08:47.000 --> 00:08:51.215
+This also follows a general rule, according to which data should be declared at the
 
-00:07:50.074 --> 00:07:51.351
-Now everything is visible.
+00:08:51.155 --> 00:08:52.575
+smallest possible scope.
 
-00:07:52.024 --> 00:07:55.034
-The same input, and the same box, give the same answer.
+00:08:53.150 --> 00:08:57.210
+If a variable isn't visible, no other part of the program can change it.
 
-00:07:55.720 --> 00:07:56.500
-The last one.
+00:08:57.820 --> 00:09:01.460
+If a wrong value occurs, only a few statements can be the cause.
 
-00:07:57.010 --> 00:07:58.748
-Each function gives back a status.
+00:09:02.153 --> 00:09:05.673
+There is another trap with pointers, called aliasing.
 
-00:07:59.570 --> 00:08:01.370
-Zero means, all good.
+00:09:06.263 --> 00:09:09.083
+The caller may use the same array for input and output.
 
-00:08:02.146 --> 00:08:06.486
-A negative number means, I couldn't do it, so be careful with my result.
+00:09:09.663 --> 00:09:13.163
+Consider the rotation of a vector in the plane by ninety degrees.
 
-00:08:07.000 --> 00:08:08.874
-And the one who calls has to look at it.
+00:09:13.803 --> 00:09:16.623
+If the first output component is written immediately,
 
-00:08:09.504 --> 00:08:12.204
-A warning that nobody reads is worth nothing.
+00:09:17.003 --> 00:09:19.823
+the input for the second component is already lost.
 
-00:08:13.316 --> 00:08:18.716
-No new memory in flight, no function that calls itself, no loop without an end,
+00:09:20.483 --> 00:09:23.563
+The vector one, zero becomes zero, zero.
 
-00:08:19.156 --> 00:08:21.556
-no secrets, and always a status.
+00:09:24.167 --> 00:09:25.317
+The remedy is simple.
 
-00:08:22.376 --> 00:08:24.716
-Boring code is code that you can check.
+00:09:26.012 --> 00:09:30.672
+Calculate all results in local variables first, and copy them to the output
 
-00:08:26.820 --> 00:08:29.940
-In the last lecture, our sensors had noise.
+00:09:30.632 --> 00:09:31.192
+at the end.
 
-00:08:30.660 --> 00:08:32.110
-But they always sent a number.
+00:09:31.792 --> 00:09:34.952
+The contract should state whether the same array is permitted.
 
-00:08:32.985 --> 00:08:35.471
-In real life, a cable gets loose.
+00:09:35.537 --> 00:09:39.117
+If it's permitted, a test must cover this case,
 
-00:08:36.290 --> 00:08:38.390
-A chip restarts in the middle of the flight.
+00:09:39.477 --> 00:09:43.057
+because with separate arrays the error never occurs.
 
-00:08:39.145 --> 00:08:42.510
-And then something arrives that isn't a number at all.
+00:09:44.203 --> 00:09:46.123
+There's no hidden memory in the function.
 
-00:08:43.146 --> 00:08:44.626
-There's even a name for that.
+00:09:46.643 --> 00:09:51.523
+The state is a structure that belongs to the caller, the return value is a status,
 
-00:08:45.316 --> 00:08:47.277
-Not a number, or short, nan.
+00:09:51.763 --> 00:09:53.423
+and the results are written at the end.
 
-00:08:47.925 --> 00:08:50.665
-A computer writes it when a calculation makes no sense.
+00:09:53.943 --> 00:09:57.703
+This makes the function repeatable, usable for several instances,
 
-00:08:51.318 --> 00:08:53.238
-Zero divided by zero, for example.
+00:09:58.083 --> 00:09:59.363
+and simple to test.
 
-00:08:54.061 --> 00:08:56.221
-And nan has a nasty habit.
+00:10:01.387 --> 00:10:03.827
+Sensors and interfaces fail sometimes.
 
-00:08:57.001 --> 00:08:57.841
-It's contagious.
+00:10:04.432 --> 00:10:06.952
+A bus error can supply a number that isn't valid,
 
-00:08:58.580 --> 00:08:59.500
-Watch what happens.
+00:10:07.292 --> 00:10:10.912
+and an error in the time measurement can give an interval of zero.
 
-00:09:00.201 --> 00:09:02.021
-We add up some numbers from a gyro.
+00:10:11.812 --> 00:10:15.572
+A function in the control loop can't stop with an error message.
 
-00:09:02.640 --> 00:09:04.051
-One of them is not a number.
+00:10:16.262 --> 00:10:21.242
+It must supply a usable output in every cycle, even if the inputs are wrong.
 
-00:09:04.680 --> 00:09:07.830
-From this moment on, the sum is nan, too.
+00:10:21.867 --> 00:10:24.562
+Floating-point numbers have special values.
 
-00:09:08.510 --> 00:09:11.578
-The next sample is fine again, but the sum doesn't recover.
+00:10:25.062 --> 00:10:27.902
+After an overflow, the result can be infinite,
 
-00:09:12.140 --> 00:09:15.835
-One bad sample, and the integrator is dead for the rest of the flight.
+00:10:28.162 --> 00:10:31.782
+and an undefined operation gives a value called not a number.
 
-00:09:16.610 --> 00:09:20.830
-All right, you think, but my controller has a limiter at the end.
+00:10:32.332 --> 00:10:34.512
+This value has an unusual property.
 
-00:09:21.360 --> 00:09:24.917
-If the output is larger than the limit, take the limit.
+00:10:34.997 --> 00:10:39.897
+It's neither greater than a limit, nor smaller, nor equal, not even to itself.
 
-00:09:25.530 --> 00:09:28.784
-If it's smaller than the negative limit, take that.
+00:10:40.392 --> 00:10:42.592
+All of these comparisons are false.
 
-00:09:29.441 --> 00:09:31.024
-Does the limiter stop the nan?
+00:10:43.298 --> 00:10:46.118
+A limiter without a check therefore isn't a protection.
 
-00:09:34.113 --> 00:09:34.293
-No.
+00:10:46.708 --> 00:10:49.948
+The two comparisons with the upper and the lower limit are both false,
 
-00:09:35.323 --> 00:09:37.843
-Ask the computer, is nan larger than one?
+00:10:49.908 --> 00:10:51.228
+so the value passes.
 
-00:09:38.883 --> 00:09:39.581
-It says no.
+00:10:52.143 --> 00:10:55.023
+In our example, it's then stored in the state.
 
-00:09:40.385 --> 00:09:42.281
-And is it smaller than minus one?
+00:10:55.528 --> 00:10:59.708
+One invalid command makes this output and all later outputs invalid,
 
-00:09:43.085 --> 00:09:43.722
-It says no.
+00:10:59.968 --> 00:11:02.668
+in our test one thousand five hundred in total.
 
-00:09:44.602 --> 00:09:46.042
-All comparisons say no.
+00:11:03.333 --> 00:11:05.848
+The standard library offers a function for the check.
 
-00:09:46.932 --> 00:09:51.252
-So the limiter thinks, everything is fine, and it lets the nan through
+00:11:06.468 --> 00:11:11.228
+It's called isfinite, and it's true for all ordinary numbers including zero.
 
-00:09:51.292 --> 00:09:51.952
-to the motors.
+00:11:11.898 --> 00:11:14.618
+It's false for infinite values and for not a number.
 
-00:09:52.692 --> 00:09:56.077
-It walks past the guard, because it isn't on any list.
+00:11:15.263 --> 00:11:18.623
+One check at the beginning of the function covers all of these cases,
 
-00:09:56.693 --> 00:10:00.753
-So you have to ask a better question, and you ask it at the door.
+00:11:18.723 --> 00:11:20.563
+before the value can reach the state.
 
-00:10:01.564 --> 00:10:02.973
-Is this a finite number?
+00:11:21.200 --> 00:11:23.595
+Finite values can be invalid too.
 
-00:10:04.114 --> 00:10:06.834
-In C, there's a tool for exactly that.
+00:11:24.560 --> 00:11:28.320
+A permitted change of zero or less has no meaning for our limiter.
 
-00:10:07.821 --> 00:10:10.901
-It says yes to all normal numbers and to zero.
+00:11:28.965 --> 00:11:32.445
+The normalisation of a quaternion fails if its length is zero,
 
-00:10:11.404 --> 00:10:14.404
-It says no to infinity, and to nan.
+00:11:32.885 --> 00:11:36.245
+and a sampling interval of zero leads to a division by zero.
 
-00:10:15.166 --> 00:10:17.186
-And there's more that can go wrong at the door.
+00:11:36.930 --> 00:11:40.970
+The contract lists these cases with their status and their fallback value.
 
-00:10:17.848 --> 00:10:21.286
-The time step can be zero, because a timer had a hiccup.
+00:11:41.715 --> 00:11:44.355
+What's a suitable fallback value?
 
-00:10:21.968 --> 00:10:25.668
-Then you divide by zero, when you calculate the speed of a change.
+00:11:45.145 --> 00:11:46.485
+It depends on the function.
 
-00:10:26.528 --> 00:10:30.208
-Or a quaternion comes in with only zeros.
+00:11:47.065 --> 00:11:50.145
+For the limiter, it's the last valid output,
 
-00:10:30.898 --> 00:10:34.067
-You cannot give that a length of one, however hard you try.
+00:11:50.385 --> 00:11:53.345
+so the torque remains constant for one step.
 
-00:10:34.976 --> 00:10:36.796
-So you've found nonsense at the door.
+00:11:53.940 --> 00:11:56.700
+For a torque controller, it may be zero.
 
-00:10:37.616 --> 00:10:38.743
-What should the function do?
+00:11:57.460 --> 00:12:00.460
+The decision belongs to the design and not to the programming,
 
-00:10:39.763 --> 00:10:40.783
-Stop the program?
+00:12:00.780 --> 00:12:02.700
+so it has to be made in the contract.
 
-00:10:43.686 --> 00:10:45.466
-In the air, you cannot stop.
+00:12:03.300 --> 00:12:05.560
+Not every unusual input is an error.
 
-00:10:46.246 --> 00:10:48.966
-There's no blue screen for a drone, only the ground.
+00:12:06.320 --> 00:12:10.600
+In the attitude filter, an accelerometer sample may fail the gate.
 
-00:10:49.636 --> 00:10:53.086
-So the contract says what to do instead, for each case.
+00:12:11.270 --> 00:12:15.850
+It's then simply not used, and the prediction with the gyro is a regular result.
 
-00:10:53.935 --> 00:10:57.255
-The normalisation gives back the attitude that doesn't turn anything,
+00:12:16.455 --> 00:12:18.155
+The status remains zero.
 
-00:10:57.455 --> 00:10:58.756
-and an error status.
+00:12:18.860 --> 00:12:23.540
+If normal events are reported as errors, the caller soon ignores the real ones.
 
-00:10:59.526 --> 00:11:03.072
-The rate controller gives zero torque and an error status.
+00:12:24.233 --> 00:12:26.643
+How long may a fallback value be used?
 
-00:11:03.726 --> 00:11:04.666
-And the filter?
+00:12:27.713 --> 00:12:30.153
+A single invalid sample has little effect.
 
-00:11:05.720 --> 00:11:09.800
-If the accelerometer sends nonsense, that isn't even an error.
+00:12:30.808 --> 00:12:34.468
+If the sensor fails permanently, the output remains frozen,
 
-00:11:10.402 --> 00:11:11.782
-You remember the doorkeeper.
+00:12:34.708 --> 00:12:36.688
+and the vehicle flies without control.
 
-00:11:12.376 --> 00:11:16.319
-The filter just doesn't use it, and believes the gyro for this one step.
+00:12:37.278 --> 00:12:39.758
+The function can't decide this.
 
-00:11:16.800 --> 00:11:19.640
-There's one line in the contract that I'd like you to think about.
+00:12:40.458 --> 00:12:44.893
+The caller has to count the errors and change to another sensor or to a safe mode.
 
-00:11:20.130 --> 00:11:24.505
-When something bad comes in, the rate controller leaves its state as it was.
+00:12:45.917 --> 00:12:49.047
+Check all inputs before they reach a calculation or the state.
 
-00:11:25.150 --> 00:11:26.362
-It doesn't set it to zero.
+00:12:49.512 --> 00:12:52.792
+Comparisons with limits don't detect the value not a number.
 
-00:11:26.990 --> 00:11:27.764
-Why is that better?
+00:12:53.312 --> 00:12:56.632
+For every invalid input, the contract states a status,
 
-00:11:28.633 --> 00:11:29.313
-I won't tell you.
+00:12:56.632 --> 00:12:59.252
+a fallback value and the treatment of the state.
 
-00:11:30.040 --> 00:11:32.660
-But it's a good question for a walk.
+00:12:59.752 --> 00:13:01.452
+The caller reacts to the status.
 
-00:11:33.240 --> 00:11:37.140
-And one more trap, and it has nothing to do with sensors.
+00:13:03.620 --> 00:13:05.220
+Every actuator has a limit.
 
-00:11:37.700 --> 00:11:39.951
-You want to turn a small arrow by ninety degrees,
+00:13:05.870 --> 00:13:09.090
+If the controller requires more, the output is saturated.
 
-00:11:40.091 --> 00:11:42.191
-and write the result into the same place.
+00:13:09.615 --> 00:13:13.395
+The control loop is then open, because a change of the command no longer
 
-00:11:42.790 --> 00:11:45.528
-The new first number comes from the old second one.
+00:13:13.395 --> 00:13:14.515
+moves the actuator.
 
-00:11:46.030 --> 00:11:46.992
-So you write it down.
+00:13:15.025 --> 00:13:19.665
+The controller doesn't notice this, unless the limit is part of its own calculation.
 
-00:11:47.547 --> 00:11:50.927
-Then you calculate the new second number from the old first one.
+00:13:20.233 --> 00:13:22.848
+The integral part is a problem in this situation.
 
-00:11:51.560 --> 00:11:53.079
-But that one is gone.
+00:13:23.468 --> 00:13:27.008
+The error remains large, so the integral continues to grow.
 
-00:11:53.860 --> 00:11:55.189
-You've just written over it.
+00:13:27.748 --> 00:13:32.908
+When the error finally changes its sign, the integral is so large that the output
 
-00:11:55.753 --> 00:11:57.713
-The arrow should point up.
+00:13:32.968 --> 00:13:33.928
+stays at the limit.
 
-00:11:58.333 --> 00:11:59.933
-Instead, it disappears.
+00:13:34.788 --> 00:13:37.768
+A long time passes before it returns to normal values.
 
-00:12:00.733 --> 00:12:04.893
-That's called aliasing, because one place in the memory has two names.
+00:13:38.628 --> 00:13:41.208
+This effect is called integrator windup.
 
-00:12:05.613 --> 00:12:06.620
-The cure is simple.
+00:13:41.767 --> 00:13:45.712
+The diagram shows a simulation of one axis with our vehicle data.
 
-00:12:07.286 --> 00:12:10.839
-First calculate everything into your own small variables.
+00:13:46.147 --> 00:13:49.727
+The commanded rate changes from zero to three radians per second,
 
-00:12:11.806 --> 00:12:14.125
-And only at the end, copy the result.
+00:13:50.047 --> 00:13:53.047
+and the torque is limited to eighty millinewton metres.
 
-00:12:15.056 --> 00:12:15.796
-Check at the door.
+00:13:53.527 --> 00:13:58.427
+With the simple integral part, the rate exceeds the command by forty-six percent.
 
-00:12:16.706 --> 00:12:21.646
-Is it finite, is the time step positive, has the quaternion a length?
+00:13:58.867 --> 00:14:00.827
+It takes almost two seconds to settle.
 
-00:12:22.748 --> 00:12:26.068
-If not, give a safe answer, and say that something was wrong.
+00:14:01.600 --> 00:14:05.660
+A common remedy is conditional integration, also called integrator clamping.
 
-00:12:28.067 --> 00:12:29.187
-Now the heart of it.
+00:14:06.100 --> 00:14:09.600
+The integration is switched off when a certain condition is fulfilled.
 
-00:12:29.797 --> 00:12:30.917
-The rate controller.
+00:14:10.100 --> 00:14:12.420
+In our controller, there are two conditions.
 
-00:12:31.657 --> 00:12:36.757
-It's a PID, one for each axis, and you know it from Module seven.
+00:14:12.920 --> 00:14:17.340
+The output is saturated, and the error would drive it further into the saturation.
 
-00:12:37.781 --> 00:12:40.461
-But in a drone, two things are different from the paper.
+00:14:18.180 --> 00:14:19.960
+Then the integral keeps its value.
 
-00:12:41.140 --> 00:12:43.841
-The commands jump, and the motors have limits.
+00:14:20.633 --> 00:14:22.453
+The second condition is important.
 
-00:12:44.637 --> 00:12:46.397
-Start with the jump.
+00:14:23.103 --> 00:14:26.943
+If the error has the opposite sign, the integration must continue,
 
-00:12:47.227 --> 00:12:51.647
-The pilot pushes the stick, and the wanted rate jumps from one moment to the next.
+00:14:27.363 --> 00:14:29.403
+because it leads out of the saturation.
 
-00:12:52.247 --> 00:12:54.771
-The D part looks at how fast the error changes.
+00:14:29.983 --> 00:14:34.003
+With this method, the overshoot in our example is less than one percent,
 
-00:12:55.327 --> 00:12:55.900
-What does it do?
+00:14:34.543 --> 00:14:37.203
+and the rate settles after about six tenths of a second.
 
-00:12:59.067 --> 00:12:59.947
-It explodes.
+00:14:37.803 --> 00:14:39.863
+The gains are the same in both cases.
 
-00:13:00.517 --> 00:13:05.298
-The error has jumped, so its rate of change is huge, for one single step.
+00:14:40.587 --> 00:14:41.787
+Other methods exist.
 
-00:13:06.056 --> 00:13:07.396
-The motors get a kick.
+00:14:42.387 --> 00:14:46.607
+In the method called back-calculation, the difference between the unlimited and the
 
-00:13:08.197 --> 00:13:10.297
-The book shows such a peak.
+00:14:46.567 --> 00:14:51.607
+limited output is fed back to the integrator, with an additional parameter.
 
-00:13:11.087 --> 00:13:12.847
-And the cure is lovely.
+00:14:52.207 --> 00:14:55.247
+Conditional integration needs no additional parameter.
 
-00:13:13.747 --> 00:13:16.167
-You don't look at how fast the error changes.
+00:14:55.812 --> 00:15:00.292
+For a comparison of two programs, the method must be the same in the model
 
-00:13:16.927 --> 00:13:20.067
-You look at how fast the measured rate changes.
+00:15:00.532 --> 00:15:01.492
+and in the code.
 
-00:13:20.787 --> 00:13:23.561
-The drone cannot jump, so there's no kick.
+00:15:02.067 --> 00:15:04.727
+The derivative part has a different problem.
 
-00:13:24.087 --> 00:13:25.107
-Do you lose anything?
+00:15:05.507 --> 00:15:10.347
+If it uses the control error, a jump of the command produces a large peak
 
-00:13:25.987 --> 00:13:29.356
-As long as the command stays the same, both ways are equal.
+00:15:10.327 --> 00:15:11.127
+of the output.
 
-00:13:29.957 --> 00:13:31.207
-So the brake still brakes.
+00:15:11.677 --> 00:15:15.917
+The usual solution is to apply the derivative only to the measured value.
 
-00:13:31.747 --> 00:13:34.954
-It just doesn't get excited any more when the pilot moves the stick.
+00:15:16.677 --> 00:15:19.717
+While the command is constant, the result is the same.
 
-00:13:35.533 --> 00:13:36.453
-And now the limits.
+00:15:20.297 --> 00:15:22.897
+In the literature this is called setpoint weighting.
 
-00:13:37.173 --> 00:13:39.133
-A motor cannot push more than full power.
+00:15:23.567 --> 00:15:26.302
+The size of this effect depends on the sampling interval.
 
-00:13:39.788 --> 00:13:41.760
-You ask for more, and nothing more happens.
+00:15:26.727 --> 00:15:31.667
+In our example, a jump of only one tenth of a radian per second takes place within
 
-00:13:42.758 --> 00:13:44.889
-From this moment on, the loop is open.
+00:15:31.607 --> 00:15:33.287
+one step of four milliseconds.
 
-00:13:45.440 --> 00:13:47.569
-The controller talks, and nobody listens.
+00:15:33.927 --> 00:15:38.427
+The derivative part of the error would require one hundred millinewton metres.
 
-00:13:48.450 --> 00:13:49.710
-The P part doesn't care.
+00:15:39.072 --> 00:15:42.492
+That's more than the actuator can supply, for a very small command.
 
-00:13:50.546 --> 00:13:53.130
-But think of the patient accountant, the I part.
+00:15:43.650 --> 00:15:49.070
+A saturated actuator opens the control loop, and a simple integral part winds up.
 
-00:13:53.836 --> 00:13:55.656
-The error is still there.
+00:15:49.665 --> 00:15:53.965
+Conditional integration stops the integral while the error drives the output further
 
-00:13:56.486 --> 00:13:57.937
-What does it do in the meantime?
+00:15:53.985 --> 00:15:54.725
+into the limit.
 
-00:14:01.007 --> 00:14:03.367
-It adds, and adds, and adds.
+00:15:55.330 --> 00:15:57.250
+The derivative acts on the measurement.
 
-00:14:03.937 --> 00:14:06.452
-It doesn't know that the motor is at its limit.
+00:15:57.910 --> 00:15:59.970
+All of these details are part of the contract.
 
-00:14:07.157 --> 00:14:10.457
-It only sees an error that doesn't go away.
+00:16:02.060 --> 00:16:04.520
+C has two common types of real numbers.
 
-00:14:11.237 --> 00:14:14.976
-When the drone finally reaches its rate, the account is overflowing.
+00:16:05.160 --> 00:16:08.900
+The type float has a significand of twenty-four bits,
 
-00:14:15.580 --> 00:14:17.360
-And now it has to be emptied again.
+00:16:09.380 --> 00:16:12.100
+which corresponds to about seven decimal digits.
 
-00:14:18.637 --> 00:14:21.517
-That's only possible with an error in the other direction.
+00:16:12.750 --> 00:16:16.390
+The type double has fifty-three bits, or about sixteen digits.
 
-00:14:22.517 --> 00:14:24.637
-So the drone shoots over its target.
+00:16:17.170 --> 00:16:21.610
+Some flight processors calculate quickly only with the smaller type,
 
-00:14:24.920 --> 00:14:28.880
-It's called integrator windup, like a spring that you wind up more and more.
+00:16:21.950 --> 00:16:24.670
+so the choice has consequences for the software.
 
-00:14:29.590 --> 00:14:31.035
-Here's a small simulation.
+00:16:25.397 --> 00:16:28.557
+Most decimal fractions have no exact binary form.
 
-00:14:31.729 --> 00:14:34.769
-The command jumps, and the motor is at its limit.
+00:16:29.137 --> 00:16:32.817
+One tenth is stored with a small error in both types.
 
-00:14:35.199 --> 00:14:36.749
-The rate reaches the target.
+00:16:33.512 --> 00:16:35.672
+Each operation rounds its result again.
 
-00:14:37.189 --> 00:14:39.433
-But the motor still pushes with full power,
+00:16:36.282 --> 00:16:40.702
+The sum of one tenth, two tenths and three tenths depends on the order of the
 
-00:14:39.713 --> 00:14:42.393
-although the error has long changed its sign.
+00:16:40.682 --> 00:16:42.942
+additions, even with double precision.
 
-00:14:42.909 --> 00:14:45.088
-It shoots over by twenty five percent.
+00:16:43.547 --> 00:16:46.727
+The difference is in the sixteenth digit after the decimal point.
 
-00:14:45.653 --> 00:14:47.473
-There are many cures for that.
+00:16:47.330 --> 00:16:50.010
+In a single calculation this is unimportant.
 
-00:14:48.163 --> 00:14:49.321
-We take the simplest one.
+00:16:50.665 --> 00:16:53.785
+It becomes important if errors accumulate.
 
-00:14:50.093 --> 00:14:53.441
-When the output is at its limit, the accountant stops counting.
+00:16:54.555 --> 00:16:58.675
+A typical example is a clock that adds the sampling interval in every cycle.
 
-00:14:53.981 --> 00:14:55.942
-It's called conditional integration.
+00:16:59.225 --> 00:17:01.925
+With the type float and steps of four milliseconds,
 
-00:14:56.542 --> 00:15:01.921
-The same command, the same motor, and now it shoots over by only two percent.
+00:17:02.185 --> 00:17:04.985
+the clock is twenty-six seconds slow after one hour.
 
-00:15:02.440 --> 00:15:04.280
-Our contract is a bit more careful.
+00:17:05.580 --> 00:17:07.780
+After ten hours, it's thirteen minutes slow.
 
-00:15:05.030 --> 00:15:06.429
-It asks two questions.
+00:17:08.553 --> 00:17:11.513
+After twenty-eight hours the clock stops completely.
 
-00:15:07.193 --> 00:15:08.849
-Would the output be over the limit?
+00:17:12.113 --> 00:17:17.373
+The sum is then so large that the added step is smaller than half of the distance to
 
-00:15:09.603 --> 00:15:12.719
-And does the error push further in the same direction?
+00:17:17.333 --> 00:17:18.093
+the next number.
 
-00:15:13.565 --> 00:15:15.999
-Only if both are true, the accountant stops.
+00:17:18.563 --> 00:17:21.423
+The result of the addition is equal to the old value.
 
-00:15:17.006 --> 00:15:20.038
-If the error already pulls back, counting is welcome,
+00:17:22.023 --> 00:17:24.143
+This effect is called absorption.
 
-00:15:20.478 --> 00:15:22.498
-because it helps to get out of the limit.
+00:17:24.943 --> 00:17:27.903
+The program continues without any error message.
 
-00:15:23.067 --> 00:15:24.983
-And the order matters, too.
+00:17:28.653 --> 00:17:31.953
+Errors of this kind have had serious consequences.
 
-00:15:25.797 --> 00:15:28.727
-First update the integrator, and then use it.
+00:17:32.568 --> 00:17:36.548
+An air defence system counted the time in tenths of a second as an integer.
 
-00:15:29.267 --> 00:15:30.607
-Or the other way round?
+00:17:37.263 --> 00:17:40.963
+For the conversion into seconds, it was multiplied by one tenth,
 
-00:15:31.689 --> 00:15:34.749
-Both are possible, both work, and they're not the same.
+00:17:41.143 --> 00:17:42.783
+stored with twenty-four bits.
 
-00:15:35.257 --> 00:15:37.826
-The contract says which one, line by line.
+00:17:43.473 --> 00:17:47.873
+After one hundred hours of operation, the error was about one third of a second.
 
-00:15:38.448 --> 00:15:39.949
-A twin has the same habits.
+00:17:48.433 --> 00:17:50.328
+At the speed of the approaching missile,
 
-00:15:40.669 --> 00:15:44.528
-What the order does to the mathematics, that's derivation D six.
+00:17:50.608 --> 00:17:53.228
+this corresponds to almost seven hundred metres.
 
-00:15:45.133 --> 00:15:47.233
-You may ask why the contract is so fussy.
+00:17:53.873 --> 00:17:58.673
+In February nineteen ninety-one, the system therefore searched at the wrong place,
 
-00:15:47.963 --> 00:15:50.943
-Why not just write, a good rate controller, please?
+00:17:59.193 --> 00:18:00.893
+and twenty-eight soldiers died.
 
-00:15:52.063 --> 00:15:54.463
-Because then there are a hundred correct answers,
+00:18:01.428 --> 00:18:05.608
+The error had been known, and the corrected software arrived one day later.
 
-00:15:55.083 --> 00:15:57.403
-and you cannot compare any of them with the model.
+00:18:06.193 --> 00:18:09.233
+The users had been warned of very long operating times,
 
-00:15:58.137 --> 00:16:02.277
-So the D part looks at the measurement, the I part stops at the limit,
+00:18:09.653 --> 00:18:11.533
+but the warning contained no number.
 
-00:16:02.657 --> 00:16:04.277
-and the order is written down.
+00:18:12.202 --> 00:18:14.042
+The remedy for a clock is an integer.
 
-00:16:06.287 --> 00:16:07.887
-Back to the clock in the desert.
+00:18:14.562 --> 00:18:18.602
+Count the cycles, and convert the difference of two times into seconds
 
-00:16:08.611 --> 00:16:11.868
-For that, we have to look at how a computer writes a number.
+00:18:18.582 --> 00:18:19.802
+only where it's needed.
 
-00:16:12.451 --> 00:16:14.601
-You have a ruler, but a strange one.
+00:18:20.377 --> 00:18:23.697
+A counter with sixty-four bits doesn't overflow in any mission.
 
-00:16:15.140 --> 00:16:16.980
-It has a fixed number of marks.
+00:18:24.317 --> 00:18:28.617
+A counter with thirty-two bits and steps of one millisecond overflows after fifty
 
-00:16:17.644 --> 00:16:20.224
-Near zero, the marks are close together.
+00:18:28.577 --> 00:18:30.517
+days, so this must be considered.
 
-00:16:20.927 --> 00:16:23.564
-The further you go, the wider the gaps get.
+00:18:31.100 --> 00:18:35.420
+In the contract of this module, all real numbers have the type double.
 
-00:16:24.206 --> 00:16:26.246
-There are two common rulers.
+00:18:36.115 --> 00:18:40.675
+If the target processor requires float, this is a change of the algorithm and not
 
-00:16:27.020 --> 00:16:28.620
-The large one is called double.
+00:18:40.655 --> 00:18:41.975
+only a change of the type.
 
-00:16:29.277 --> 00:16:32.485
-It has fifty three bits, and that's about sixteen digits.
+00:18:42.500 --> 00:18:45.780
+The tolerances, the filter with its small increments,
 
-00:16:33.077 --> 00:16:34.433
-Python always uses it.
+00:18:45.780 --> 00:18:49.000
+and all accumulated quantities must then be examined again.
 
-00:16:34.847 --> 00:16:36.388
-The small one is called float.
+00:18:50.083 --> 00:18:54.823
+Floating-point numbers have a relative accuracy, and each operation rounds.
 
-00:16:36.887 --> 00:16:40.012
-It has twenty four bits, and that's about seven digits.
+00:18:55.513 --> 00:19:00.673
+Accumulated quantities are critical, and a large sum can absorb a small increment.
 
-00:16:40.843 --> 00:16:41.523
-Seven digits.
+00:19:01.233 --> 00:19:03.133
+Use integers for the time.
 
-00:16:42.333 --> 00:16:44.213
-That sounds like a lot.
+00:19:03.753 --> 00:19:08.233
+Test a program for at least as long as it will operate without a restart.
 
-00:16:44.883 --> 00:16:46.656
-No sensor in the drone is that good.
+00:19:10.387 --> 00:19:14.007
+A back-to-back test supplies the same inputs to the model and to the code,
 
-00:16:47.393 --> 00:16:49.153
-So where's the problem?
+00:19:14.287 --> 00:19:16.527
+and compares the outputs step by step.
 
-00:16:52.253 --> 00:16:57.233
-Small chips are often fast only with the small ruler, so people use it,
+00:19:16.987 --> 00:19:20.547
+The C code is compiled into a library, which the test program loads.
 
-00:16:57.273 --> 00:16:59.053
-and most of the time, it's fine.
+00:19:21.092 --> 00:19:23.892
+No expected values have to be calculated by hand.
 
-00:16:59.622 --> 00:17:01.033
-The problem isn't one number.
+00:19:24.367 --> 00:19:27.707
+The method finds every difference that the selected inputs make visible.
 
-00:17:01.672 --> 00:17:05.606
-The problem is when you add something tiny to something large.
+00:19:28.453 --> 00:19:30.533
+An exact agreement can't be expected.
 
-00:17:06.327 --> 00:17:09.087
-A thousand times in a second, for hours.
+00:19:31.193 --> 00:19:35.893
+The order of the operations may be different, compilers can rearrange calculations,
 
-00:17:09.807 --> 00:17:10.747
-Let's build a clock.
+00:19:36.233 --> 00:19:39.113
+and mathematical libraries give different last digits.
 
-00:17:11.257 --> 00:17:15.725
-It starts at zero, and in each step, it adds one millisecond.
+00:19:39.648 --> 00:19:41.428
+The test therefore needs a tolerance.
 
-00:17:16.506 --> 00:17:18.006
-We write the time as a float.
+00:19:41.948 --> 00:19:46.488
+For the same program with the same inputs on the same computer, however,
 
-00:17:18.566 --> 00:17:22.386
-That's a clock that a beginner would write, and it's two lines of code.
+00:19:46.908 --> 00:19:49.068
+the results must agree in every bit.
 
-00:17:22.898 --> 00:17:23.655
-We let it run.
+00:19:49.667 --> 00:19:51.277
+How large should the tolerance be?
 
-00:17:24.187 --> 00:17:26.687
-After one hour, it's more than a minute slow.
+00:19:52.232 --> 00:19:55.032
+It must be larger than the accumulated rounding errors,
 
-00:17:27.396 --> 00:17:28.656
-Nothing is broken.
+00:19:55.272 --> 00:19:57.732
+and smaller than the effect of any real error.
 
-00:17:29.364 --> 00:17:32.596
-In each step, the new time falls between two marks,
+00:19:58.472 --> 00:20:02.472
+Our limiter works with torques of up to fifty millinewton metres.
 
-00:17:32.536 --> 00:17:34.777
-so it's rounded to the next mark.
+00:20:03.162 --> 00:20:06.362
+In two thousand steps, the version with double precision agrees with the
 
-00:17:35.284 --> 00:17:37.558
-And it's always rounded in the same direction.
+00:20:06.342 --> 00:20:07.682
+model in all digits.
 
-00:17:38.351 --> 00:17:42.611
-A small error that always has the same sign is the worst kind of error.
+00:20:08.453 --> 00:20:12.273
+A version in which one variable has the type float differs by up to
 
-00:17:43.273 --> 00:17:45.693
-After five hours, it's suddenly fast.
+00:20:12.293 --> 00:20:13.793
+five nanonewton metres.
 
-00:17:46.203 --> 00:17:49.040
-The gaps have become wider, and now it's rounded up.
+00:20:14.463 --> 00:20:19.703
+With a tolerance of ten to the minus twelve newton metres, this error is found.
 
-00:17:49.463 --> 00:17:52.761
-And after about seven hours, the most beautiful thing happens.
+00:20:20.483 --> 00:20:23.683
+With a tolerance of ten to the minus six, it isn't.
 
-00:17:53.343 --> 00:17:53.934
-It stops.
+00:20:24.203 --> 00:20:27.923
+Never choose the tolerance after the test, so that the test passes.
 
-00:17:54.703 --> 00:17:55.723
-Why does it stop?
+00:20:28.567 --> 00:20:31.547
+The selection of the inputs is more important than their number.
 
-00:17:56.533 --> 00:18:01.605
-The program still runs, and it still adds one millisecond, each time.
+00:20:32.212 --> 00:20:33.912
+Four groups are necessary.
 
-00:18:02.183 --> 00:18:05.948
-How can a clock stand still while you're adding time to it?
+00:20:34.587 --> 00:20:38.727
+Normal signals, signals that reach the limits, invalid values,
 
-00:18:08.933 --> 00:18:11.873
-Because the gap to the next mark is now four milliseconds.
+00:20:39.127 --> 00:20:41.187
+and several instances at the same time.
 
-00:18:12.443 --> 00:18:15.488
-You add one, and the nearest mark is the old one.
+00:20:41.807 --> 00:20:46.267
+For functions with pointers, there's also the case in which input and output share
 
-00:18:15.943 --> 00:18:17.761
-So the result is the same as before.
+00:20:46.307 --> 00:20:46.987
+the same array.
 
-00:18:18.420 --> 00:18:19.321
-And the next time, too.
+00:20:47.800 --> 00:20:52.110
+We've inserted four errors into the limiter to examine the test.
 
-00:18:19.950 --> 00:18:20.378
-For ever.
+00:20:52.610 --> 00:20:57.890
+These are a variable with the type float, a wrong sign at the lower limit,
 
-00:18:20.950 --> 00:18:21.970
-It has a nice name.
+00:20:57.890 --> 00:21:03.110
+a missing check of the inputs, and a static variable instead of the state structure.
 
-00:18:22.510 --> 00:18:23.945
-It's called absorption.
+00:21:03.990 --> 00:21:06.490
+Each version compiles without a warning.
 
-00:18:24.428 --> 00:18:26.665
-The large number swallows the small one.
+00:21:07.100 --> 00:21:08.720
+The table shows the result.
 
-00:18:27.200 --> 00:18:29.480
-Imagine your controller uses this clock.
+00:21:09.200 --> 00:21:12.460
+The normal signals find only the reduced precision.
 
-00:18:30.140 --> 00:18:34.319
-It takes the time now, minus the time before, and gets the time step.
+00:21:13.000 --> 00:21:15.740
+The wrong sign appears only when the limit is reached,
 
-00:18:34.878 --> 00:18:36.660
-For seven hours, everything works.
+00:21:15.900 --> 00:21:19.920
+the missing check only with invalid values, and the static variable only
 
-00:18:37.247 --> 00:18:38.526
-Then the time step is zero.
+00:21:19.940 --> 00:21:21.060
+with two instances.
 
-00:18:39.207 --> 00:18:40.447
-And you divide by it.
+00:21:21.820 --> 00:21:25.660
+A test with a million normal inputs would have accepted three of the
 
-00:18:40.992 --> 00:18:42.827
-You see why we check the time step at the door.
+00:21:25.700 --> 00:21:26.880
+four wrong versions.
 
-00:18:43.587 --> 00:18:45.227
-So how do you build a clock?
+00:21:27.533 --> 00:21:29.368
+Two further checks don't need the model.
 
-00:18:46.037 --> 00:18:46.676
-You count.
+00:21:29.888 --> 00:21:31.348
+The first is repeatability.
 
-00:18:47.117 --> 00:18:49.536
-Use a whole number, and add one in each step.
+00:21:31.948 --> 00:21:35.208
+The same sequence is calculated twice from the same initial state,
 
-00:18:49.947 --> 00:18:51.774
-Whole numbers have no gaps.
+00:21:35.448 --> 00:21:37.328
+and the results must agree in every bit.
 
-00:18:52.311 --> 00:18:54.631
-They're exact, up to the last one that fits.
+00:21:37.888 --> 00:21:40.448
+The second is an inspection of the compiled file.
 
-00:18:55.311 --> 00:18:56.651
-One, two, three.
+00:21:40.898 --> 00:21:43.238
+It must not contain writable global data,
 
-00:18:57.559 --> 00:19:02.099
-After a day, that's eighty six million, and the next step still counts.
+00:21:43.598 --> 00:21:45.838
+or calls of functions that aren't permitted.
 
-00:19:02.903 --> 00:19:03.403
-But wait.
+00:21:46.467 --> 00:21:47.857
+The method has a limit.
 
-00:19:03.973 --> 00:19:06.762
-The system in the desert did count in whole numbers.
+00:21:48.337 --> 00:21:52.497
+The model is the reference, so an error in the model is copied into the code,
 
-00:19:07.374 --> 00:19:09.414
-It counted tenths of a second.
+00:21:52.757 --> 00:21:53.877
+and the test passes.
 
-00:19:09.933 --> 00:19:11.031
-So why did it go wrong?
+00:21:54.742 --> 00:21:57.782
+The back-to-back test shows equivalence and not correctness.
 
-00:19:14.160 --> 00:19:16.320
-Because at the end, somebody needs seconds.
+00:21:58.272 --> 00:22:01.432
+The correctness of the model has to be shown separately,
 
-00:19:16.956 --> 00:19:19.756
-So the count was multiplied by zero point one.
+00:22:02.012 --> 00:22:04.312
+with the methods of the two previous lectures.
 
-00:19:20.476 --> 00:19:24.076
-And one tenth is, for a computer, what one third is for us.
+00:22:05.383 --> 00:22:09.103
+Compare the code and the model step by step with a tolerance that
 
-00:19:24.932 --> 00:19:28.612
-Zero point three, three, three, and it never ends.
+00:22:09.003 --> 00:22:10.063
+was justified before.
 
-00:19:29.362 --> 00:19:31.382
-It was cut off after twenty four bits.
+00:22:10.658 --> 00:22:14.938
+Use normal, saturated and invalid inputs, and several instances.
 
-00:19:31.981 --> 00:19:34.742
-The count was right, and the translation was wrong.
+00:22:15.798 --> 00:22:18.158
+Verify the test with inserted errors.
 
-00:19:35.333 --> 00:19:38.193
-And the larger the count, the larger the error.
+00:22:18.818 --> 00:22:22.258
+The result is a statement about the equivalence of two programs.
 
-00:19:38.979 --> 00:19:40.799
-In a short test, you don't see it.
+00:22:24.367 --> 00:22:26.047
+The compiler is the first test tool.
 
-00:19:41.423 --> 00:19:44.823
-After eight hours, the window in the sky had moved by a fifth.
+00:22:26.547 --> 00:22:28.987
+All warnings should be switched on from the first day,
 
-00:19:45.437 --> 00:19:47.577
-After one hundred hours, it was deadly.
+00:22:29.387 --> 00:22:31.907
+and the code must compile without any warning.
 
-00:19:48.198 --> 00:19:50.438
-It would have helped to switch it off and on again.
+00:22:32.607 --> 00:22:36.027
+If a warning seems to be wrong, the code should be written more clearly.
 
-00:19:50.994 --> 00:19:53.878
-But the warning only said, very long run times.
+00:22:36.702 --> 00:22:40.842
+In addition, a static analysis tool should examine the code every day.
 
-00:19:54.784 --> 00:19:56.704
-It didn't say how long.
+00:22:41.633 --> 00:22:44.753
+The options of the compiler are part of the program.
 
-00:19:57.373 --> 00:19:59.173
-So take two lessons from that.
+00:22:45.513 --> 00:22:50.313
+An optimisation may change the order of floating-point operations and
 
-00:19:59.563 --> 00:20:00.942
-Count in whole numbers.
+00:22:50.273 --> 00:22:51.313
+therefore the result.
 
-00:20:01.648 --> 00:20:04.782
-And when you need a time step, subtract the two counts first,
+00:22:51.933 --> 00:22:54.853
+Some compilers have an option that prevents this.
 
-00:20:05.022 --> 00:20:07.362
-and translate only the small difference.
+00:22:55.393 --> 00:22:59.033
+The tested options must be the same as those of the flight version.
 
-00:20:08.108 --> 00:20:12.107
-Then the error stays small as well, however long you've been flying.
+00:22:59.613 --> 00:23:02.653
+Otherwise, the test examines a different program.
 
-00:20:12.720 --> 00:20:15.080
-Small numbers have another side, too.
+00:23:03.253 --> 00:23:07.893
+One option of the compiler G C C shows how large the effect can be.
 
-00:20:15.930 --> 00:20:20.050
-In a drone, the quaternion is multiplied a thousand times in a second,
+00:23:08.443 --> 00:23:09.703
+It's called fast math.
 
-00:20:20.390 --> 00:20:23.410
-and each time, its length changes by a tiny bit.
+00:23:10.123 --> 00:23:14.463
+It permits the compiler to assume that no value is infinite or not a number.
 
-00:20:24.112 --> 00:20:25.272
-So you normalise it.
+00:23:14.978 --> 00:23:18.018
+The compiler can then remove the checks for these values,
 
-00:20:26.080 --> 00:20:29.420
-That needs a square root, and on some chips, that's slow.
+00:23:18.358 --> 00:23:21.258
+because according to this assumption they're never needed.
 
-00:20:30.627 --> 00:20:32.607
-There's a pretty trick without a root.
+00:23:21.867 --> 00:23:25.502
+We've tested this with a small program that passes the value not a number
 
-00:20:33.150 --> 00:20:35.231
-You'll find it in derivation D five.
+00:23:25.722 --> 00:23:26.982
+to the function isfinite.
 
-00:20:36.221 --> 00:20:38.261
-A float has about seven digits.
+00:23:27.592 --> 00:23:30.832
+With the normal optimisation, the answer is correct.
 
-00:20:39.214 --> 00:20:42.674
-If you add something tiny to something large, it can disappear.
+00:23:31.427 --> 00:23:34.367
+With fast math, the function reports a finite value.
 
-00:20:43.521 --> 00:20:47.721
-So count time in whole numbers, and test as long as you want to fly.
+00:23:34.987 --> 00:23:37.407
+The source code is the same, and there's no warning.
 
-00:20:49.754 --> 00:20:50.954
-Now you've written it.
+00:23:37.987 --> 00:23:40.767
+The complete protection from section four would have no effect.
 
-00:20:51.614 --> 00:20:53.538
-It compiles, and it runs.
+00:23:41.367 --> 00:23:43.522
+Tests are only useful if they're repeated.
 
-00:20:54.304 --> 00:20:57.111
-How do you find out if it does the same as the model?
+00:23:43.962 --> 00:23:47.642
+The LADEE project kept its unit tests permanently as a regression suite.
 
-00:20:57.974 --> 00:20:59.989
-You could read the code very carefully.
+00:23:48.262 --> 00:23:51.542
+After every change, all tests run again, automatically.
 
-00:21:00.724 --> 00:21:03.489
-But the one who wrote the mistake usually reads over it.
+00:23:52.252 --> 00:23:56.272
+An error that has been corrected once receives its own test.
 
-00:21:04.174 --> 00:21:06.054
-So we let them run side by side.
+00:23:56.887 --> 00:23:59.407
+It then can't return without being noticed.
 
-00:21:06.494 --> 00:21:10.203
-We take thousands of inputs, and we give the same ones to both.
+00:24:00.033 --> 00:24:03.408
+The tests on the workstation are followed by tests on the target.
 
-00:21:10.654 --> 00:21:12.428
-To the model, and to the C code.
+00:24:04.013 --> 00:24:08.393
+In processor-in-the-loop tests, the code runs on a processor similar to that
 
-00:21:13.114 --> 00:21:15.694
-And then we compare each number that comes out.
+00:24:08.333 --> 00:24:09.293
+of the spacecraft.
 
-00:21:16.394 --> 00:21:18.001
-That's called back to back testing.
+00:24:09.853 --> 00:24:13.793
+They show the timing, the communication and the influence of delays.
 
-00:21:18.897 --> 00:21:20.357
-Which inputs would you take?
+00:24:14.438 --> 00:24:18.618
+Hardware-in-the-loop tests use engineering models of the real avionics.
 
-00:21:21.647 --> 00:21:24.587
-Beautiful, normal ones, from a calm flight?
+00:24:19.300 --> 00:24:22.740
+The same inputs and reference values can be used on all levels.
 
-00:21:27.620 --> 00:21:28.160
-Those too.
+00:24:23.435 --> 00:24:26.635
+If a function passes on the workstation and fails on the target,
 
-00:21:29.120 --> 00:21:31.460
-But mistakes live at the edges.
+00:24:26.895 --> 00:24:30.375
+the cause must be the compiler, the processor or the libraries.
 
-00:21:32.370 --> 00:21:36.506
-So you take a long flight, in which the motor goes into its limit and out again.
+00:24:31.015 --> 00:24:34.255
+This is a great advantage of a fixed set of test vectors.
 
-00:21:37.040 --> 00:21:40.180
-You take accelerometer readings that the doorkeeper refuses.
+00:24:34.925 --> 00:24:37.045
+It limits the search to a small area.
 
-00:21:40.845 --> 00:21:42.521
-And then the whole box of nonsense.
+00:24:38.183 --> 00:24:42.058
+Compile without warnings, and test with the options of the flight version.
 
-00:21:43.086 --> 00:21:47.606
-Nan, infinity, a time step of zero, a quaternion without a length.
+00:24:42.638 --> 00:24:46.058
+Avoid options that change the rules of floating-point arithmetic.
 
-00:21:48.310 --> 00:21:49.730
-You run it, and you compare.
+00:24:46.648 --> 00:24:50.688
+Keep all tests as a regression suite, and repeat them on the target processor with
 
-00:21:50.590 --> 00:21:52.930
-In the fifteenth digit, they're different.
+00:24:50.648 --> 00:24:51.888
+the same reference values.
 
-00:21:53.660 --> 00:21:54.472
-Is that a mistake?
+00:24:54.040 --> 00:24:58.040
+Flight code needs bounded memory, bounded execution time and a defined
 
-00:21:57.574 --> 00:21:58.514
-Not necessarily.
+00:24:57.980 --> 00:24:59.300
+reaction to every input.
 
-00:21:59.324 --> 00:22:00.944
-You've learned it at school.
+00:25:00.060 --> 00:25:03.840
+Arrays of fixed size, loops with an upper limit and the absence of
 
-00:22:01.664 --> 00:22:04.983
-It doesn't matter in which order you multiply three numbers.
+00:25:03.780 --> 00:25:05.460
+recursion make this verifiable.
 
-00:22:05.754 --> 00:22:09.934
-For a computer, it does matter, because it rounds after each step.
+00:25:06.060 --> 00:25:09.880
+The state belongs to the caller, and each function returns a status,
 
-00:22:10.474 --> 00:22:13.869
-The translator of your program may also change the order.
+00:25:09.960 --> 00:25:11.040
+which must be checked.
 
-00:22:14.614 --> 00:22:18.174
-And two libraries may calculate a sine in different ways.
+00:25:11.682 --> 00:25:14.402
+Invalid numbers have to be stopped before they reach the state,
 
-00:22:18.807 --> 00:22:20.747
-So you need a tolerance.
+00:25:14.922 --> 00:25:17.502
+and the integral part must not grow in saturation.
 
-00:22:21.787 --> 00:22:24.507
-A line, and what's below it, is rounding.
+00:25:17.962 --> 00:25:22.182
+Real numbers have a limited accuracy, so the time is counted with integers.
 
-00:22:25.003 --> 00:22:26.511
-What's above it, is a mistake.
+00:25:22.837 --> 00:25:25.517
+The back-to-back test compares the code with the model,
 
-00:22:27.253 --> 00:22:29.153
-And where do you draw this line?
+00:25:26.077 --> 00:25:28.637
+and its strength depends on the selected inputs.
 
-00:22:30.123 --> 00:22:31.483
-That's not a matter of taste.
+00:25:29.300 --> 00:25:33.000
+In the exercise for this lecture, you implement the functions of the header
 
-00:22:32.003 --> 00:22:35.650
-We've tried it out with a small controller and two thousand inputs.
+00:25:33.020 --> 00:25:33.640
+file in C.
 
-00:22:36.287 --> 00:22:40.067
-First, we changed only the order of one multiplication.
+00:25:34.365 --> 00:25:38.085
+You derive the approximation for the normalisation and the transfer function
 
-00:22:40.607 --> 00:22:44.851
-The difference is a one, at the sixteenth place behind the point.
+00:25:38.065 --> 00:25:39.145
+of the integral part.
 
-00:22:45.581 --> 00:22:46.851
-That's harmless rounding.
+00:25:39.675 --> 00:25:43.635
+Before you run the automatic check, write your own test vectors for all
 
-00:22:47.621 --> 00:22:50.281
-Then we calculated the whole thing in float.
+00:25:43.655 --> 00:25:44.895
+four groups of inputs.
 
-00:22:50.991 --> 00:22:52.964
-The difference is at the seventh place.
+00:25:45.983 --> 00:25:50.323
+The next and last lecture of this module is about verification and validation.
 
-00:22:53.635 --> 00:22:57.504
-Between these two worlds lies a factor of more than a billion.
+00:25:50.883 --> 00:25:55.243
+It connects requirements with tests, and it answers the question of how many
 
-00:22:58.324 --> 00:23:00.144
-Where do you put the line?
-
-00:23:03.207 --> 00:23:05.427
-In the empty space between them.
-
-00:23:06.137 --> 00:23:08.505
-Our grader takes the ninth place.
-
-00:23:09.546 --> 00:23:14.226
-If you put the line too low, you chase ghosts, each time you use another computer.
-
-00:23:14.726 --> 00:23:19.566
-If you put it too high, a real mistake walks through, and all your lights are green.
-
-00:23:20.154 --> 00:23:23.174
-But there's one case in which you accept nothing.
-
-00:23:23.723 --> 00:23:27.774
-The same C code, the same input, on the same computer, twice.
-
-00:23:28.583 --> 00:23:31.783
-That must be equal, to the last bit.
-
-00:23:32.428 --> 00:23:34.163
-If it isn't, there's a secret in there.
-
-00:23:34.964 --> 00:23:39.484
-A static variable, or some memory that nobody has filled.
-
-00:23:40.194 --> 00:23:42.794
-A word about the translator, the compiler.
-
-00:23:43.384 --> 00:23:45.277
-It wants to make your program fast.
-
-00:23:46.044 --> 00:23:48.124
-There's a switch that's called fast math.
-
-00:23:48.724 --> 00:23:49.880
-It sounds tempting.
-
-00:23:50.429 --> 00:23:54.996
-But one of the things that it says is, I may assume that there is no nan.
-
-00:23:55.779 --> 00:23:58.519
-So the compiler may throw away your guard at the door.
-
-00:23:59.379 --> 00:24:00.214
-We've tried it.
-
-00:24:00.909 --> 00:24:06.229
-With this switch, the guard looks at a nan, and says, that's a fine number, come in.
-
-00:24:06.900 --> 00:24:08.840
-And there's a much better switch.
-
-00:24:09.608 --> 00:24:11.208
-Show me all warnings.
-
-00:24:12.009 --> 00:24:17.029
-The tenth rule of Holzmann says, from the first day on, with all warnings,
-
-00:24:17.069 --> 00:24:19.189
-and not a single one may be left.
-
-00:24:19.872 --> 00:24:21.332
-Our grader does the same.
-
-00:24:22.135 --> 00:24:23.955
-A warning counts as a mistake.
-
-00:24:24.574 --> 00:24:27.254
-What do you do with these tests when they're all green?
-
-00:24:28.144 --> 00:24:29.513
-You keep them, for ever.
-
-00:24:30.154 --> 00:24:34.674
-At Ladee, all the small tests stayed, and they ran again after each change.
-
-00:24:35.334 --> 00:24:38.474
-Then the code went onto a processor like the one in the probe,
-
-00:24:38.674 --> 00:24:40.994
-and later onto the real flight electronics.
-
-00:24:41.576 --> 00:24:43.816
-Each time, they found other things.
-
-00:24:44.750 --> 00:24:48.030
-The same inputs for both, also the ugly ones.
-
-00:24:48.683 --> 00:24:50.743
-A tolerance between rounding and mistakes.
-
-00:24:51.280 --> 00:24:53.471
-And no difference at all, if you run it twice.
-
-00:24:55.607 --> 00:24:56.927
-Let's look back.
-
-00:24:57.647 --> 00:25:00.407
-The Python model says what we want.
-
-00:25:01.077 --> 00:25:03.308
-The C code is its twin that can fly.
-
-00:25:03.957 --> 00:25:08.243
-And the contract between them says each detail, also what happens on a bad day.
-
-00:25:08.912 --> 00:25:10.332
-Flight code is boring.
-
-00:25:11.353 --> 00:25:13.313
-All memory is there before the start.
-
-00:25:13.877 --> 00:25:17.217
-Nothing calls itself, each loop ends, nothing is secret,
-
-00:25:17.537 --> 00:25:19.337
-and everybody says if it worked.
-
-00:25:20.033 --> 00:25:23.433
-Nonsense is stopped at the door, because a limiter doesn't stop it.
-
-00:25:24.005 --> 00:25:25.953
-The D part looks at the measurement.
-
-00:25:26.413 --> 00:25:29.313
-The I part stops when the motor is at its limit.
-
-00:25:29.773 --> 00:25:31.933
-Numbers have gaps, and the gaps grow.
-
-00:25:32.573 --> 00:25:34.117
-Count time in whole numbers.
-
-00:25:34.703 --> 00:25:38.034
-And compare the twins, with a line between rounding and mistakes.
-
-00:25:38.747 --> 00:25:39.867
-Now it's your turn.
-
-00:25:40.647 --> 00:25:43.807
-Read the contract first, slowly, like a contract.
-
-00:25:44.499 --> 00:25:47.639
-Then write the functions, one after the other.
-
-00:25:48.427 --> 00:25:52.167
-And on paper, there are the derivations D five and D six.
-
-00:25:52.820 --> 00:25:55.640
-One question is left, and it's the largest one.
-
-00:25:56.295 --> 00:25:58.860
-You've tested the model, and you've tested the twin.
-
-00:25:59.640 --> 00:26:02.520
-A hundred flights in the simulator, and not one crash.
-
-00:26:03.179 --> 00:26:05.220
-Can you now promise that the drone is safe?
-
-00:26:06.209 --> 00:26:09.029
-How sure can you be after a hundred good flights?
-
-00:26:10.119 --> 00:26:13.813
-The answer is a bit of a shock, and it's the last lecture of this course.
+00:25:55.223 --> 00:25:59.483
+simulation runs are needed for a statement about the probability of success.

@@ -227,7 +227,7 @@ class Lecture(ProLecture):
         t.at("One check at", callout("At the beginning, before the state changes", CYAN, 28)(11.4).move_to([0, -2.6, 0]))
 
     def p_guard_5(self, t):
-        self.steps(t, (("", label("Finite, but invalid", ERR, 28, weight="BOLD")), ("A permitted change", bullet("Permitted change of zero or less", size=28)), ("A quaternion with", bullet("Quaternion with zero length", size=28)), ("a sampling interval of", bullet("Sampling interval of zero", size=28)), ("The contract lists", callout("Each case with status and fallback value", OKAY, 28, head="Contract"))), gap=0.5)
+        self.steps(t, (("", label("Finite, but invalid", ERR, 28, weight="BOLD")), ("A permitted change", bullet("Permitted change of zero or less", size=28)), ("The normalisation of", bullet("Quaternion with zero length", size=28)), ("a sampling interval of", bullet("Sampling interval of zero", size=28)), ("The contract lists", callout("Each case with status and fallback value", OKAY, 28, head="Contract"))), gap=0.5)
 
     def p_guard_6(self, t):
         tab = self._table(["Function", "Fallback value"], [["Limiter", "last valid output"], ["Torque controller", "zero, for example"]], align="ll", size=30, dy=1.05, width=11.8, colors={0: CYAN, 1: AMBER}, at=(-5.9, 2.1))
@@ -439,7 +439,7 @@ class Lecture(ProLecture):
 
     # -- summary --------------------------------------------------------------------------------------------------------------
     def p_recap_1(self, t):
-        self.steps(t, (("", callout("Bounded memory and execution time, defined reaction", CYAN, 28, head="Flight code")), ("Fixed arrays, loops", callout("Fixed arrays, bounded loops, no recursion", AMBER, 28, head="Rules")), ("The state belongs", callout("State of the caller, status checked", OKAY, 28, head="Interface"))), gap=0.7)
+        self.steps(t, (("", callout("Bounded memory and execution time, defined reaction", CYAN, 28, head="Flight code")), ("Arrays of fixed size", callout("Fixed arrays, bounded loops, no recursion", AMBER, 28, head="Rules")), ("The state belongs", callout("State of the caller, status checked", OKAY, 28, head="Interface"))), gap=0.7)
 
     def p_recap_2(self, t):
         self.steps(t, (("", callout("Invalid numbers stopped before the state", ERR, 28)), ("the integral part must", callout("No growth of the integral in saturation", AMBER, 28)), ("Real numbers have", callout("Time counted with integers", CYAN, 28)), ("The back-to-back test", callout("Back-to-back test: strength from the inputs", OKAY, 28))), gap=0.42)

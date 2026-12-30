@@ -256,7 +256,7 @@ class Lecture(ProLecture):
         self.steps(t, (("", callout("Same trajectory with both methods", CYAN, 28, head="Without disturbances")), ("The reason is", callout("The rest of an optimal profile is optimal again", AMBER, 28, head="Reason")), ("You verify this", callout("Good test of your program", OKAY, 28, head="Use"))), gap=0.7)
 
     def p_loop_3(self, t):
-        self.steps(t, (("", callout("The normal case", ERR, 28, head="Disturbances")), ("The inertial navigation", callout("Doesn't know the terrain", AMBER, 28, head="Inertial navigation")), ("a radar measures", callout("Measures the altitude close to the surface", CYAN, 28, head="Radar")), ("Then the estimated", label("The estimated altitude changes suddenly", ERR, 28))), gap=0.42)
+        self.steps(t, (("", callout("The normal case", ERR, 28, head="Disturbances")), ("Navigation with inertial sensors", callout("No information about the terrain", AMBER, 28, head="Inertial navigation")), ("a radar measures", callout("Measures the altitude close to the surface", CYAN, 28, head="Radar")), ("Then the estimated", label("The estimated altitude changes suddenly", ERR, 28))), gap=0.42)
 
     def p_loop_4(self, t):
         d, e = case(1), case(7)
