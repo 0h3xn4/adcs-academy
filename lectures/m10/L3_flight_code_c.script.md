@@ -92,7 +92,7 @@ Check all inputs before they reach a calculation or the state. Comparisons with 
 
 ## wind | 5 · Output limits and integrator windup
 [wind.1 | normal | FBS §11.4, p. 11-15]
-Every actuator has a limit. If the controller requires more, the output is saturated. The control loop is then open, because the actuator remains at its limit, regardless of the measured value. The controller doesn't notice this, unless the limit is part of its own calculation.
+Every actuator has a limit. If the controller requires more, the output is saturated. The control loop is then open, because a change of the command no longer moves the actuator. The controller doesn't notice this, unless the limit is part of its own calculation.
 [wind.2 | normal | FBS §11.4, p. 11-15]
 The integral part is a problem in this situation. The error remains large, so the integral continues to grow. When the error finally changes its sign, the integral is so large that the output stays at the limit. A long time passes before it returns to normal values. This effect is called integrator windup.
 [wind.3 | normal | -]

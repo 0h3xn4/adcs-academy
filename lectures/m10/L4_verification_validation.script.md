@@ -66,7 +66,7 @@ The inputs of a real system are never completely deterministic. The mass propert
 [disp.2 | normal | Hanson & Beard 2010, §1.1, p. 4, Fig. 1]
 The Monte Carlo method uses random samples instead. For each run, all uncertain parameters are drawn from their distributions. The complete simulation is executed, and the result is compared with the requirement. After many runs, the statistics of the results are evaluated. The simulation itself doesn't have to be changed for this.
 [disp.3 | normal | Hanson & Beard 2010, §2.4, p. 14]
-The distributions should come from the people who know the subsystem. If only the limits of a parameter are known, but not its distribution, a uniform distribution is typically a conservative choice. It gives the values near the limits the same probability as the values in the middle.
+The distributions should come from the people who know the subsystem. If only the limits of a parameter are known, but not its distribution, a uniform distribution is normally the cautious assumption. It gives the values near the limits the same probability as the values in the middle.
 [disp.4 | normal | -]
 In our example, the moments of inertia vary by up to fifteen percent, and the largest wheel torques by ten percent. The alignment of the star tracker has an error of up to zero point zero five five degrees per axis. A disturbance torque of up to one tenth of a millinewton metre acts on each axis. All distributions are uniform.
 [disp.5 | normal | -]

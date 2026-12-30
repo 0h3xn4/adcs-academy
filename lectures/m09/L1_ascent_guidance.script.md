@@ -70,7 +70,7 @@ In vacuum, the angle of attack doesn't matter. The thrust may point in any direc
 [best.2 | normal | -]
 A simple plan shows what is at stake. The vehicle climbs with a constant pitch angle of thirty-one degrees, and at the right moment it turns the thrust to the horizontal. It arrives exactly at the target after four hundred and twenty-three seconds. The plan is feasible, but it's not optimal.
 [best.3 | normal | -]
-Why should another direction be better? A part of the thrust must always work against gravity, and this effort grows with the burn time. If the vehicle climbs early, the thrust can later be used for the horizontal speed. How much it should climb at each moment can't be guessed. We need a condition for the optimum.
+Why should another direction be better? A part of the thrust must always work against gravity, and this effort grows with the burn time. If the vehicle climbs early, the thrust can later be used for the horizontal speed. How much it should climb at each moment is still unknown. We need a condition for the optimum.
 [best.4 | normal | Mahajan & Condon 2025, Eqs. (5)–(6), p. 4]
 Optimal control theory supplies it. Each component of the state gets a second variable, which is called the costate. It describes how much the cost changes when this component is changed a little at the present time. The costates are combined with the equations of motion in the Hamiltonian function.
 [best.5 | normal | Mahajan & Condon 2025, Eq. (6), p. 4]

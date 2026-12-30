@@ -74,7 +74,7 @@ The simple law of section two therefore has two rest positions, although they ar
 [unwind.3 | normal | M&C §7.2, p. 291; Su and Zhang 2022, §I, p. 1]
 The spacecraft then makes almost a full rotation until it reaches the stable position. This is called unwinding. The stability proof remains correct, the spacecraft reaches the target from every initial state. The proof just doesn't say that it uses the short path.
 [unwind.4 | normal | -]
-We simulate the case for an attitude error of ten degrees. With a negative scalar part, the error quaternion corresponds to three hundred and fifty degrees. The satellite turns by three hundred and fifty degrees and needs three hundred and twenty-seven seconds instead of one hundred and twenty-seven. The total torque impulse is twenty-two times larger.
+We simulate the case for an attitude error of ten degrees. With a negative scalar part, the quaternion of this error corresponds to three hundred and fifty degrees. The satellite turns by three hundred and fifty degrees and needs three hundred and twenty-seven seconds instead of one hundred and twenty-seven. The total impulse of the torque is twenty-two times larger.
 [unwind.5 | normal | -]
 How does the wrong sign occur in practice? A star tracker or an attitude filter can change the sign of its output from one measurement to the next, and both outputs are correct. The reference from a mission planning tool can have the other sign as well. The satellite then starts a full turn without any visible reason.
 [unwind.6 | normal | M&C §7.2, p. 291, Eq. (7.12)]

@@ -266,7 +266,7 @@ class Lecture(ProLecture):
         k = slice(0, 3501, 20)
         self.show([p, led[0], p.line(b[k, 0], error(b)[k], OKAY, 4)])
         t.at("The satellite turns by", p.line(a[k, 0], error(a)[k], ERR, 5), led[1])
-        t.at("The total torque impulse", led[2])
+        t.at("The total impulse of", led[2])
 
     def p_unwind_5(self, t):
         self.steps(t, (("", label("Sources of the other sign", CYAN, 28, weight="BOLD")), ("A star tracker or", bullet("Star tracker or attitude filter", size=28)), ("The reference from a", bullet("Reference from a mission planning tool", size=28)), ("The satellite then starts", callout("Full turn without any visible reason", ERR, 28, head="Result"))), gap=0.6)

@@ -44,7 +44,7 @@ The equations are linear, and their coefficients are constant. So the state at a
 [cw.6 | normal | Vallado §6.8.2, p. 411]
 Remember the assumptions. The satellites are within a few kilometres, the orbit of the chief is circular, and no other forces act between the manoeuvres. In section five we check how large the errors are when these assumptions are violated.
 [cw.7 | key | Vallado §6.8, Eq. (6-61), p. 393]
-The Clohessy-Wiltshire equations are linear with constant coefficients. The radial and the in-track motion are coupled by Coriolis terms, and the cross-track motion is an independent oscillation. The transition matrix gives the state at any time in one step.
+The equations of the relative motion are linear with constant coefficients. The radial and the in-track motion are coupled by Coriolis terms, and the cross-track motion is an independent oscillation. The transition matrix gives the state at any time in one step.
 
 ## sol | 3 · Typical trajectories
 [sol.1 | normal | Vallado §6.8.2, p. 401]

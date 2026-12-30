@@ -604,7 +604,7 @@ class Lecture(ProLecture):
         t.at("With good initial values", tab.r[1], callout("Difference below 1 µrad", OKAY, 28, head="Good initial values")(12.8).move_to([0, -1.8, 0]))
 
     def p_comp_8(self, t):
-        self.steps(t, (("", callout("Only with a large uncertainty", CYAN, 28, head="Advantage of the unscented filter")), ("In normal operation", callout("Same result", CYAN, 28, head="Normal operation")), ("According to this survey", callout("Multiplicative extended filter for the great majority", OKAY, 28, head="Attitude applications"))), gap=0.7)
+        self.steps(t, (("", callout("Only with a large uncertainty", CYAN, 28, head="Advantage of the unscented filter")), ("In normal operation", callout("Same result", CYAN, 28, head="Normal operation")), ("The survey therefore still", callout("Recommended: multiplicative extended filter", OKAY, 28, head="Attitude applications"))), gap=0.7)
 
     def p_comp_9(self, t):
         self.steps(t, (("", callout("Consistent with a large initial uncertainty", OKAY, 29)), ("With small errors", callout("Small errors: no difference", CYAN, 29)), ("Consistency doesn't mean", callout("Compare consistency and accuracy", AMBER, 29))), self.KEY, 0.7)

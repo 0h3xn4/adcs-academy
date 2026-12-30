@@ -187,7 +187,7 @@ class Lecture(ProLecture):
         led = self.ledger(self.TX, callout("From the specialists", CYAN, 28, head="Distributions"), callout("Uniform distribution", AMBER, 28, head="Only limits known"), callout("Typically conservative", OKAY, 28, head="Property"), gap=0.6)
         self.show([P, led[0]])
         t.at("If only the limits", P.line([-1.5, -1, -1, 1, 1, 1.5], [0, 0, .6, .6, 0, 0], AMBER, 6), led[1])
-        t.at("is typically a", led[2])
+        t.at("is normally the", led[2])
 
     def p_disp_4(self, t):
         tab = self._table(["Parameter", "Range (uniform)"], [["Moments of inertia", "±15 %"], ["Largest wheel torque", "±10 %"], ["Alignment of the star tracker", "±0.055° per axis"], ["Disturbance torque", "±0.1 mN m per axis"]], align="ll", size=29, dy=.9, width=12.4, colors={0: CYAN, 1: OKAY, 2: AMBER, 3: DIM}, at=(-6.2, 2.1))

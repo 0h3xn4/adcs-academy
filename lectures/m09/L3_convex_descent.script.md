@@ -152,7 +152,7 @@ An optimal profile is still only a plan. Assume that the real thrust is two perc
 [sol.7 | normal | -]
 The remedy is feedback by repeated optimisation. About every five seconds, the problem is solved again from the measured state. In our simulation, the lander then reaches the gate to within three metres. The plan must use less than the full thrust, here ninety-five percent. A maximum that's already used leaves no reserve for corrections.
 [sol.8 | normal | Malyuta Survey §3.1, p. 34]
-The method has been demonstrated in flight. In a campaign of seven flights, the experimental rocket Xombie flew trajectories that were optimised on board. The algorithm calculated a landing trajectory in one hundred milliseconds on a processor with one point four gigahertz.
+The method has been demonstrated in flight. An experimental rocket with the name Xombie flew trajectories that were optimised on board, in a campaign of seven flights. The algorithm calculated a landing trajectory in one hundred milliseconds on a processor with one point four gigahertz.
 [sol.9 | normal | Malyuta Survey §3.1, pp. 34–35]
 The limits of the method follow from the model. The attitude is represented only by the direction of the thrust, so the rotation has to be verified in a separate simulation. If the attitude dynamics are included, the problem is no longer convex. It's then solved as a sequence of convex approximations.
 [sol.10 | key | Malyuta Survey §3.1, p. 33]

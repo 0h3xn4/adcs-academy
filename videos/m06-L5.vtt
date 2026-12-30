@@ -120,1079 +120,1079 @@ If the estimate is far from the true state,
 00:02:19.020 --> 00:02:22.520
 the tangent is taken at the wrong place and has the wrong slope.
 
-00:02:23.067 --> 00:02:25.447
+00:02:23.067 --> 00:02:25.372
 The unscented filter exchanges the roles.
 
-00:02:26.092 --> 00:02:30.012
-With a fixed number of parameters, it should be easier to approximate a normal
+00:02:25.897 --> 00:02:28.977
+It keeps the function as it is and approximates the distribution,
 
-00:02:30.012 --> 00:02:32.872
-distribution than an arbitrary nonlinear function.
+00:02:29.277 --> 00:02:31.037
+and this is usually the simpler task.
 
-00:02:33.492 --> 00:02:37.472
+00:02:31.747 --> 00:02:35.467
 A normal distribution is completely described by its mean and its covariance.
 
-00:02:38.032 --> 00:02:40.052
+00:02:36.147 --> 00:02:38.227
 For four states these are fourteen numbers,
 
-00:02:40.032 --> 00:02:41.972
+00:02:38.227 --> 00:02:40.367
 no matter how complicated the function is.
 
-00:02:42.633 --> 00:02:46.933
+00:02:41.033 --> 00:02:45.333
 The distribution is therefore represented by a few points that have the same mean
 
-00:02:47.133 --> 00:02:48.493
+00:02:45.533 --> 00:02:46.893
 and the same covariance.
 
-00:02:49.038 --> 00:02:52.298
+00:02:47.438 --> 00:02:50.698
 Each point is transformed with the exact nonlinear function.
 
-00:02:52.768 --> 00:02:55.888
+00:02:51.168 --> 00:02:54.288
 The mean and the covariance of the transformed points are the result.
 
-00:02:56.428 --> 00:02:59.068
+00:02:54.828 --> 00:02:57.468
 The function itself isn't changed or simplified.
 
-00:02:59.667 --> 00:03:01.282
+00:02:58.067 --> 00:02:59.682
 We compare this with random numbers.
 
-00:03:02.117 --> 00:03:04.797
+00:03:00.517 --> 00:03:03.197
 A target is one thousand eight hundred metres away,
 
-00:03:05.397 --> 00:03:08.737
+00:03:03.797 --> 00:03:07.137
 with an uncertainty of one hundred metres on each axis.
 
-00:03:09.522 --> 00:03:13.042
+00:03:07.922 --> 00:03:11.442
 The mean of the distance is two point seven eight metres larger than
 
-00:03:12.962 --> 00:03:14.102
+00:03:11.362 --> 00:03:12.502
 one thousand eight hundred.
 
-00:03:14.722 --> 00:03:18.722
+00:03:13.122 --> 00:03:17.122
 Random samples need one million points to determine it to a tenth of a metre.
 
-00:03:19.367 --> 00:03:22.727
+00:03:17.767 --> 00:03:21.127
 Five selected points give two point seven seven metres.
 
-00:03:23.472 --> 00:03:25.532
+00:03:21.872 --> 00:03:23.932
 No derivatives are necessary.
 
-00:03:26.152 --> 00:03:28.752
+00:03:24.552 --> 00:03:27.152
 The function can be a table of an atmosphere model,
 
-00:03:28.872 --> 00:03:32.372
+00:03:27.272 --> 00:03:30.772
 an existing simulation program or a branch in the software.
 
-00:03:33.052 --> 00:03:35.952
+00:03:31.452 --> 00:03:34.352
 It only has to deliver a value for each point.
 
-00:03:36.577 --> 00:03:38.717
+00:03:34.977 --> 00:03:37.117
 The function doesn't even have to be differentiable.
 
-00:03:39.417 --> 00:03:43.497
+00:03:37.817 --> 00:03:41.897
 This removes the derivation and the test of the Jacobian matrices.
 
-00:03:44.133 --> 00:03:46.433
+00:03:42.533 --> 00:03:44.833
 The assumption of the Kalman filter remains, however.
 
-00:03:46.938 --> 00:03:49.778
+00:03:45.338 --> 00:03:48.178
 The filter still works only with a mean and a covariance,
 
-00:03:50.058 --> 00:03:52.438
+00:03:48.458 --> 00:03:50.838
 and the correction is still linear in the innovation.
 
-00:03:52.938 --> 00:03:56.118
+00:03:51.338 --> 00:03:54.518
 The method improves the calculation of these two quantities.
 
-00:03:56.783 --> 00:04:01.023
+00:03:55.183 --> 00:03:59.423
 It doesn't turn the Kalman filter into an exact solution of the nonlinear problem.
 
-00:04:02.083 --> 00:04:04.478
+00:04:00.483 --> 00:04:02.878
 The extended filter approximates the function,
 
-00:04:04.598 --> 00:04:07.378
+00:04:02.998 --> 00:04:05.778
 the unscented filter approximates the distribution.
 
-00:04:08.098 --> 00:04:10.758
+00:04:06.498 --> 00:04:09.158
 Selected points represent the mean and the covariance,
 
-00:04:11.018 --> 00:04:13.558
+00:04:09.418 --> 00:04:11.958
 and they are transformed with the exact function.
 
-00:04:14.148 --> 00:04:16.308
+00:04:12.548 --> 00:04:14.708
 Derivatives aren't necessary.
 
-00:04:18.400 --> 00:04:20.740
+00:04:16.800 --> 00:04:19.140
 The points are called sigma points.
 
-00:04:21.410 --> 00:04:24.450
+00:04:19.810 --> 00:04:22.850
 For n states, there are two n plus one of them,
 
-00:04:24.550 --> 00:04:26.710
+00:04:22.950 --> 00:04:25.110
 one at the mean and two for every dimension.
 
-00:04:27.320 --> 00:04:29.900
+00:04:25.720 --> 00:04:28.300
 The flyby with four states needs nine points,
 
-00:04:30.120 --> 00:04:33.180
+00:04:28.520 --> 00:04:31.580
 the attitude filter with six states needs thirteen.
 
-00:04:33.840 --> 00:04:37.040
+00:04:32.240 --> 00:04:35.440
 A navigation filter with fifteen states needs thirty-one.
 
-00:04:37.733 --> 00:04:41.913
+00:04:36.133 --> 00:04:40.313
 For a single variable, the two outer points lie symmetrically around the mean.
 
-00:04:42.533 --> 00:04:45.373
+00:04:40.933 --> 00:04:43.773
 Their distance is the standard deviation times a factor.
 
-00:04:46.003 --> 00:04:48.123
+00:04:44.403 --> 00:04:46.523
 The factor is the square root of n plus lambda,
 
-00:04:48.443 --> 00:04:51.323
+00:04:46.843 --> 00:04:49.723
 and lambda is a parameter that we will discuss in the next section.
 
-00:04:52.013 --> 00:04:54.253
+00:04:50.413 --> 00:04:52.653
 A larger factor moves the points outwards.
 
-00:04:54.987 --> 00:04:59.087
+00:04:53.387 --> 00:04:57.487
 For several variables, the standard deviation is replaced by a square root
 
-00:04:59.047 --> 00:05:00.387
+00:04:57.447 --> 00:04:58.787
 of the covariance matrix.
 
-00:05:00.992 --> 00:05:06.372
+00:04:59.392 --> 00:05:04.772
 We need a matrix L whose product with its own transpose gives the scaled covariance.
 
-00:05:06.952 --> 00:05:10.912
+00:05:05.352 --> 00:05:09.312
 Every column of L is added to the mean once and subtracted once.
 
-00:05:11.672 --> 00:05:13.872
+00:05:10.072 --> 00:05:12.272
 This gives two points per column.
 
-00:05:14.533 --> 00:05:16.593
+00:05:12.933 --> 00:05:14.993
 The square root of a matrix isn't unique.
 
-00:05:17.228 --> 00:05:21.888
+00:05:15.628 --> 00:05:20.288
 Usually the Cholesky factor is selected, because it is a triangular matrix
 
-00:05:21.888 --> 00:05:23.048
+00:05:20.288 --> 00:05:21.448
 and quick to calculate.
 
-00:05:23.663 --> 00:05:26.143
+00:05:22.063 --> 00:05:24.543
 Another possibility uses the eigenvectors.
 
-00:05:26.723 --> 00:05:29.303
+00:05:25.123 --> 00:05:27.703
 The figure shows both for the same covariance.
 
-00:05:29.963 --> 00:05:34.143
+00:05:28.363 --> 00:05:32.543
 The points are different, but both sets have the same mean and the same covariance.
 
-00:05:34.800 --> 00:05:39.240
+00:05:33.200 --> 00:05:37.640
 After a nonlinear function, the two sets give slightly different results.
 
-00:05:39.950 --> 00:05:43.910
+00:05:38.350 --> 00:05:42.310
 The order of the states also has an influence on the Cholesky factor.
 
-00:05:44.600 --> 00:05:49.140
+00:05:43.000 --> 00:05:47.540
 If you compare your program with a reference, both must use the same square root.
 
-00:05:49.790 --> 00:05:52.970
+00:05:48.190 --> 00:05:51.370
 In our course, this is the lower Cholesky factor.
 
-00:05:53.700 --> 00:05:57.990
+00:05:52.100 --> 00:05:56.390
 The distance of the points grows with the number of states, if the scaling is one.
 
-00:05:58.650 --> 00:06:02.470
+00:05:57.050 --> 00:06:00.870
 For fifteen states, the points are almost four standard deviations away
 
-00:06:02.490 --> 00:06:03.170
+00:06:00.890 --> 00:06:01.570
 from the mean.
 
-00:06:03.845 --> 00:06:08.525
+00:06:02.245 --> 00:06:06.925
 There, the function may behave quite differently from the vicinity of the estimate.
 
-00:06:09.080 --> 00:06:12.740
+00:06:07.480 --> 00:06:11.140
 This is the reason for a parameter that controls the distance.
 
-00:06:13.467 --> 00:06:17.762
+00:06:11.867 --> 00:06:16.162
 The Cholesky factor exists only if the covariance is positive definite.
 
-00:06:18.417 --> 00:06:22.697
+00:06:16.817 --> 00:06:21.097
 If rounding errors violate this condition, the calculation stops with an error.
 
-00:06:23.362 --> 00:06:26.702
+00:06:21.762 --> 00:06:25.102
 This is a useful warning, but flight software must react to it.
 
-00:06:27.272 --> 00:06:30.332
+00:06:25.672 --> 00:06:28.732
 Typical measures are a symmetric matrix after each step,
 
-00:06:30.772 --> 00:06:33.292
+00:06:29.172 --> 00:06:31.692
 and filters that propagate the square root directly.
 
-00:06:34.383 --> 00:06:37.583
+00:06:32.783 --> 00:06:35.983
 The mean and two points for each state represent the distribution.
 
-00:06:38.083 --> 00:06:41.843
+00:06:36.483 --> 00:06:40.243
 The offsets are the columns of a square root of the scaled covariance,
 
-00:06:42.123 --> 00:06:43.863
+00:06:40.523 --> 00:06:42.263
 usually the lower Cholesky factor.
 
-00:06:44.463 --> 00:06:47.823
+00:06:42.863 --> 00:06:46.223
 The calculation requires a positive definite covariance.
 
-00:06:49.920 --> 00:06:53.820
+00:06:48.320 --> 00:06:52.220
 Each point has a weight for the mean and a weight for the covariance.
 
-00:06:54.550 --> 00:06:58.850
+00:06:52.950 --> 00:06:57.250
 All outer points have the same weight, one divided by two times n plus lambda.
 
-00:06:59.515 --> 00:07:03.735
+00:06:57.915 --> 00:07:02.135
 The centre has the weight lambda divided by n plus lambda for the mean.
 
-00:07:04.355 --> 00:07:09.195
+00:07:02.755 --> 00:07:07.595
 For the covariance, a correction with the parameters alpha and beta is added.
 
-00:07:09.767 --> 00:07:13.522
+00:07:08.167 --> 00:07:11.922
 The weights are chosen such that the points reproduce the distribution.
 
-00:07:14.142 --> 00:07:16.022
+00:07:12.542 --> 00:07:14.422
 The weights for the mean have the sum one.
 
-00:07:16.662 --> 00:07:19.162
+00:07:15.062 --> 00:07:17.562
 The weighted mean of the points is the original mean,
 
-00:07:19.562 --> 00:07:22.622
+00:07:17.962 --> 00:07:21.022
 and their weighted covariance is the original covariance.
 
-00:07:23.267 --> 00:07:25.747
+00:07:21.667 --> 00:07:24.147
 This is valid for every choice of the parameters,
 
-00:07:26.207 --> 00:07:28.367
+00:07:24.607 --> 00:07:26.767
 and it is the first test of a program.
 
-00:07:28.992 --> 00:07:31.872
+00:07:27.392 --> 00:07:30.272
 Lambda is calculated from two parameters.
 
-00:07:32.542 --> 00:07:36.822
+00:07:30.942 --> 00:07:35.222
 It is alpha squared times the sum of n and kappa, minus n.
 
-00:07:37.447 --> 00:07:40.307
+00:07:35.847 --> 00:07:38.707
 Alpha determines the distance of the points from the mean.
 
-00:07:40.927 --> 00:07:43.507
+00:07:39.327 --> 00:07:41.907
 Kappa is a second scaling parameter.
 
-00:07:44.162 --> 00:07:49.402
+00:07:42.562 --> 00:07:47.802
 The common settings in the report of Vedvik and Karlgaard all use a kappa of zero.
 
-00:07:50.100 --> 00:07:53.640
+00:07:48.500 --> 00:07:52.040
 One of these settings uses an alpha of one thousandth.
 
-00:07:54.320 --> 00:07:56.540
+00:07:52.720 --> 00:07:54.940
 The points then lie very close to the mean,
 
-00:07:56.920 --> 00:07:59.840
+00:07:55.320 --> 00:07:58.240
 and the method behaves like a numerical differentiation.
 
-00:08:00.430 --> 00:08:03.490
+00:07:58.830 --> 00:08:01.890
 The centre has a weight of about minus one million,
 
-00:08:03.610 --> 00:08:06.110
+00:08:02.010 --> 00:08:04.510
 and the outer points have large positive weights.
 
-00:08:06.755 --> 00:08:10.815
+00:08:05.155 --> 00:08:09.215
 The sum is still one, but it is a difference between very large numbers.
 
-00:08:11.467 --> 00:08:13.802
+00:08:09.867 --> 00:08:12.202
 This has consequences for the arithmetic.
 
-00:08:14.322 --> 00:08:18.582
+00:08:12.722 --> 00:08:16.982
 We calculate the expected distance of the asteroid with single precision numbers.
 
-00:08:19.222 --> 00:08:22.282
+00:08:17.622 --> 00:08:20.682
 The correct value is one thousand eight hundred and six metres.
 
-00:08:22.927 --> 00:08:25.767
+00:08:21.327 --> 00:08:24.167
 The program gives one thousand eight hundred and twenty-four.
 
-00:08:26.587 --> 00:08:30.327
+00:08:24.987 --> 00:08:28.727
 With double precision, the error is less than a millionth of a metre.
 
-00:08:31.057 --> 00:08:34.857
+00:08:29.457 --> 00:08:33.257
 On a processor with single precision, alpha must be larger.
 
-00:08:35.647 --> 00:08:38.567
+00:08:34.047 --> 00:08:36.967
 A negative weight of the centre has a second disadvantage.
 
-00:08:39.212 --> 00:08:43.652
+00:08:37.612 --> 00:08:42.052
 The covariance is a weighted sum of squares, and with a negative weight,
 
-00:08:43.932 --> 00:08:47.792
+00:08:42.332 --> 00:08:46.192
 rounding errors can give a matrix that isn't positive definite.
 
-00:08:48.337 --> 00:08:51.417
+00:08:46.737 --> 00:08:49.817
 The next Cholesky factor then doesn't exist.
 
-00:08:51.997 --> 00:08:56.377
+00:08:50.397 --> 00:08:54.777
 The report describes a modified form that calculates the covariance
 
-00:08:56.437 --> 00:08:57.597
+00:08:54.837 --> 00:08:55.997
 around the central point.
 
-00:08:58.233 --> 00:09:01.133
+00:08:56.633 --> 00:08:59.533
 Beta appears only in the covariance weight of the centre.
 
-00:09:01.673 --> 00:09:04.833
+00:09:00.073 --> 00:09:03.233
 It allows the use of additional knowledge about the distribution.
 
-00:09:05.443 --> 00:09:08.543
+00:09:03.843 --> 00:09:06.943
 For a normal distribution, a beta of two is suggested.
 
-00:09:09.173 --> 00:09:12.873
+00:09:07.573 --> 00:09:11.273
 In your derivation you calculate the variance of a squared variable,
 
-00:09:13.433 --> 00:09:16.953
+00:09:11.833 --> 00:09:15.353
 and you find out how it depends on alpha, beta and kappa.
 
-00:09:17.600 --> 00:09:20.160
+00:09:16.000 --> 00:09:18.560
 The parameters influence the result of the flyby.
 
-00:09:20.820 --> 00:09:23.140
+00:09:19.220 --> 00:09:21.540
 With a beta of two and a kappa of zero,
 
-00:09:23.620 --> 00:09:27.580
+00:09:22.020 --> 00:09:25.980
 we calculate the average NEES after the first measurement,
 
-00:09:27.980 --> 00:09:29.520
+00:09:26.380 --> 00:09:27.920
 with an expected value of four.
 
-00:09:30.390 --> 00:09:35.470
+00:09:28.790 --> 00:09:33.870
 It is three and a half for an alpha of one, four point nine for one half,
 
-00:09:35.910 --> 00:09:37.890
+00:09:34.310 --> 00:09:36.290
 and seven point eight for one thousandth.
 
-00:09:38.620 --> 00:09:42.680
+00:09:37.020 --> 00:09:41.080
 The choice therefore belongs in the documentation and in the tests.
 
-00:09:43.877 --> 00:09:47.357
+00:09:42.277 --> 00:09:45.757
 Mean and covariance of the points are correct for all parameters.
 
-00:09:48.027 --> 00:09:52.807
+00:09:46.427 --> 00:09:51.207
 Alpha controls the distance, beta contains knowledge about the distribution,
 
-00:09:53.247 --> 00:09:54.767
+00:09:51.647 --> 00:09:53.167
 and kappa is usually zero.
 
-00:09:55.687 --> 00:09:59.167
+00:09:54.087 --> 00:09:57.567
 A very small alpha gives large weights of opposite sign,
 
-00:09:59.587 --> 00:10:01.567
+00:09:57.987 --> 00:09:59.967
 and this requires double precision.
 
-00:10:03.633 --> 00:10:05.793
+00:10:02.033 --> 00:10:04.193
 The complete transform has three steps.
 
-00:10:06.393 --> 00:10:10.373
+00:10:04.793 --> 00:10:08.773
 First, the sigma points are calculated from the mean and the covariance.
 
-00:10:11.113 --> 00:10:14.273
+00:10:09.513 --> 00:10:12.673
 Second, the function is evaluated at each point.
 
-00:10:14.833 --> 00:10:17.293
+00:10:13.233 --> 00:10:15.693
 Third, the results are combined with the weights.
 
-00:10:18.193 --> 00:10:21.913
+00:10:16.593 --> 00:10:20.313
 The function can change the dimension, for example from four states to
 
-00:10:21.893 --> 00:10:23.413
+00:10:20.293 --> 00:10:21.813
 two measured quantities.
 
-00:10:24.100 --> 00:10:26.975
+00:10:22.500 --> 00:10:25.375
 The new mean is the weighted sum of the transformed points.
 
-00:10:27.620 --> 00:10:31.940
+00:10:26.020 --> 00:10:30.340
 For the new covariance, the deviation of each point from this mean is multiplied by
 
-00:10:31.900 --> 00:10:35.600
+00:10:30.300 --> 00:10:34.000
 its own transpose, and the products are added with the covariance weights.
 
-00:10:36.265 --> 00:10:38.245
+00:10:34.665 --> 00:10:36.645
 You write these sums as formulas yourself.
 
-00:10:38.715 --> 00:10:41.955
+00:10:37.115 --> 00:10:40.355
 In the program, both are matrix products without a loop.
 
-00:10:42.673 --> 00:10:46.913
+00:10:41.073 --> 00:10:45.313
 A third quantity is the cross covariance between the input and the output.
 
-00:10:47.573 --> 00:10:50.873
+00:10:45.973 --> 00:10:49.273
 It has one row per state and one column per output.
 
-00:10:51.413 --> 00:10:56.293
+00:10:49.813 --> 00:10:54.693
 In the extended filter, this role is played by the product of the covariance and the
 
-00:10:56.273 --> 00:10:58.153
+00:10:54.673 --> 00:10:56.553
 transposed Jacobian matrix.
 
-00:10:58.818 --> 00:11:03.198
+00:10:57.218 --> 00:11:01.598
 The cross covariance therefore contains the average slope of the function over the
 
-00:11:03.158 --> 00:11:04.118
+00:11:01.558 --> 00:11:02.518
 range of the points.
 
-00:11:04.772 --> 00:11:08.472
+00:11:03.172 --> 00:11:06.872
 We apply the transform to the example of lecture six point one.
 
-00:11:09.117 --> 00:11:13.477
+00:11:07.517 --> 00:11:11.877
 The position is calculated from a distance with an error of two metres and a
 
-00:11:13.477 --> 00:11:15.757
+00:11:11.877 --> 00:11:14.157
 direction with an error of five degrees.
 
-00:11:16.422 --> 00:11:19.442
+00:11:14.822 --> 00:11:17.842
 The distance is one thousand eight hundred metres.
 
-00:11:20.087 --> 00:11:22.527
+00:11:18.487 --> 00:11:20.927
 The figure shows two thousand possible positions.
 
-00:11:23.157 --> 00:11:25.137
+00:11:21.557 --> 00:11:23.537
 They lie on a curved arc.
 
-00:11:25.833 --> 00:11:29.648
+00:11:24.233 --> 00:11:28.048
 The extended filter places the mean at the end of the measured line.
 
-00:11:30.108 --> 00:11:33.708
+00:11:28.508 --> 00:11:32.108
 The true mean lies six point eight metres closer to the sensor,
 
-00:11:34.148 --> 00:11:37.668
+00:11:32.548 --> 00:11:36.068
 because all lateral deviations on the arc go in this direction.
 
-00:11:38.288 --> 00:11:42.888
+00:11:36.688 --> 00:11:41.288
 The unscented transform with five points finds it with an error of less
 
-00:11:42.868 --> 00:11:43.948
+00:11:41.268 --> 00:11:42.348
 than one centimetre.
 
-00:11:44.633 --> 00:11:47.193
+00:11:43.033 --> 00:11:45.593
 The difference is even more distinct for the covariance.
 
-00:11:47.858 --> 00:11:52.378
+00:11:46.258 --> 00:11:50.778
 Along the line of sight, the linear model gives a standard deviation of two metres,
 
-00:11:52.798 --> 00:11:54.638
+00:11:51.198 --> 00:11:53.038
 but the real value is ten metres.
 
-00:11:55.168 --> 00:11:58.928
+00:11:53.568 --> 00:11:57.328
 The unscented transform with an alpha of one gives twelve metres.
 
-00:11:59.393 --> 00:12:02.233
+00:11:57.793 --> 00:12:00.633
 This is a little too large, but it is on the safe side.
 
-00:12:02.867 --> 00:12:08.862
+00:12:01.267 --> 00:12:07.262
 In lecture six point one, the linearisation gave an average NEES of thirty-seven for
 
-00:12:08.862 --> 00:12:11.782
+00:12:07.262 --> 00:12:10.182
 this case, with an expected value of two.
 
-00:12:12.492 --> 00:12:15.512
+00:12:10.892 --> 00:12:13.912
 The unscented transform gives one point seven.
 
-00:12:16.172 --> 00:12:20.572
+00:12:14.572 --> 00:12:18.972
 The ellipse now contains the arc, although it can't describe its curved shape.
 
-00:12:21.550 --> 00:12:25.730
+00:12:19.950 --> 00:12:24.130
 The unscented transform calculates points, evaluates the function and
 
-00:12:25.670 --> 00:12:26.790
+00:12:24.070 --> 00:12:25.190
 forms weighted sums.
 
-00:12:27.425 --> 00:12:30.905
+00:12:25.825 --> 00:12:29.305
 It supplies the mean, the covariance and the cross covariance.
 
-00:12:31.585 --> 00:12:36.045
+00:12:29.985 --> 00:12:34.445
 In the example, it removes the systematic error of the linearisation and
 
-00:12:35.985 --> 00:12:37.585
+00:12:34.385 --> 00:12:35.985
 gives a realistic uncertainty.
 
-00:12:39.700 --> 00:12:42.575
+00:12:38.100 --> 00:12:40.975
 For a linear function, the result is exact.
 
-00:12:43.195 --> 00:12:45.555
+00:12:41.595 --> 00:12:43.955
 The points have the correct mean and covariance,
 
-00:12:45.895 --> 00:12:48.055
+00:12:44.295 --> 00:12:46.455
 and a linear function preserves this property.
 
-00:12:48.795 --> 00:12:53.475
+00:12:47.195 --> 00:12:51.875
 The mean, the covariance and the cross covariance are all correct,
 
-00:12:53.755 --> 00:12:55.875
+00:12:52.155 --> 00:12:54.275
 for every choice of the parameters.
 
-00:12:56.515 --> 00:13:02.155
+00:12:54.915 --> 00:13:00.555
 In this case, the method agrees with the linear Kalman filter up to rounding errors.
 
-00:13:02.867 --> 00:13:06.822
+00:13:01.267 --> 00:13:05.222
 For a nonlinear function, we compare the Taylor series of the mean.
 
-00:13:07.412 --> 00:13:09.312
+00:13:05.812 --> 00:13:07.712
 The first term is the function at the mean.
 
-00:13:09.952 --> 00:13:13.252
+00:13:08.352 --> 00:13:11.652
 The second one contains the second derivatives and the covariance.
 
-00:13:14.032 --> 00:13:16.952
+00:13:12.432 --> 00:13:15.352
 The unscented transform reproduces both terms.
 
-00:13:17.832 --> 00:13:20.492
+00:13:16.232 --> 00:13:18.892
 The extended filter contains only the first one.
 
-00:13:21.100 --> 00:13:25.500
+00:13:19.500 --> 00:13:23.900
 For the distance to a target, the second term can be calculated by hand.
 
-00:13:26.130 --> 00:13:29.790
+00:13:24.530 --> 00:13:28.190
 It is the lateral variance divided by twice the distance,
 
-00:13:30.370 --> 00:13:32.890
+00:13:28.770 --> 00:13:31.290
 here two point seven eight metres.
 
-00:13:33.600 --> 00:13:36.300
+00:13:32.000 --> 00:13:34.700
 This is the systematic error of the extended filter.
 
-00:13:36.880 --> 00:13:40.500
+00:13:35.280 --> 00:13:38.900
 The terms of higher order contribute only two millimetres in this case.
 
-00:13:41.237 --> 00:13:44.077
+00:13:39.637 --> 00:13:42.477
 A quadratic function has no terms above the second order.
 
-00:13:44.737 --> 00:13:49.647
+00:13:43.137 --> 00:13:48.047
 The mean from the unscented transform is therefore exact, for all parameters.
 
-00:13:50.312 --> 00:13:54.152
+00:13:48.712 --> 00:13:52.552
 This gives a second test for the program, with a random matrix,
 
-00:13:54.152 --> 00:13:56.492
+00:13:52.552 --> 00:13:54.892
 a random mean and a random covariance.
 
-00:13:57.272 --> 00:14:01.192
+00:13:55.672 --> 00:13:59.592
 The exact value contains the trace of the matrix times the covariance.
 
-00:14:01.920 --> 00:14:04.740
+00:14:00.320 --> 00:14:03.140
 In general, the terms of higher order are wrong.
 
-00:14:05.370 --> 00:14:09.030
+00:14:03.770 --> 00:14:07.430
 The points are symmetric, so all odd moments are zero.
 
-00:14:09.760 --> 00:14:12.400
+00:14:08.160 --> 00:14:10.800
 For a skewed distribution, this is incorrect.
 
-00:14:12.970 --> 00:14:16.810
+00:14:11.370 --> 00:14:15.210
 The covariance is also accurate only up to the second order.
 
-00:14:17.395 --> 00:14:22.155
+00:14:15.795 --> 00:14:20.555
 Its error depends on the parameters, and your derivation shows this for
 
-00:14:22.135 --> 00:14:23.255
+00:14:20.535 --> 00:14:21.655
 the simplest case.
 
-00:14:24.000 --> 00:14:27.925
+00:14:22.400 --> 00:14:26.325
 The transform describes the mean and the covariance after the function,
 
-00:14:28.305 --> 00:14:29.205
+00:14:26.705 --> 00:14:27.605
 but not the shape.
 
-00:14:29.785 --> 00:14:33.485
+00:14:28.185 --> 00:14:31.885
 The positions on the arc still don't have a normal distribution.
 
-00:14:33.990 --> 00:14:38.510
+00:14:32.390 --> 00:14:36.910
 If the next step of the filter assumes one, this is again an approximation.
 
-00:14:39.110 --> 00:14:44.050
+00:14:37.510 --> 00:14:42.450
 Several strongly nonlinear steps without a measurement therefore remain a problem.
 
-00:14:44.860 --> 00:14:47.440
+00:14:43.260 --> 00:14:45.840
 A program should be tested in three stages.
 
-00:14:48.245 --> 00:14:52.105
+00:14:46.645 --> 00:14:50.505
 A linear function with random numbers tests the points and the weights.
 
-00:14:52.930 --> 00:14:55.550
+00:14:51.330 --> 00:14:53.950
 A quadratic function tests the mean.
 
-00:14:56.140 --> 00:15:00.820
+00:14:54.540 --> 00:14:59.220
 Finally, the real function is compared with a simulation of many random samples.
 
-00:15:01.525 --> 00:15:05.305
+00:14:59.925 --> 00:15:03.705
 Do this with the largest covariance that occurs in the application.
 
-00:15:06.350 --> 00:15:08.685
+00:15:04.750 --> 00:15:07.085
 The transform is exact for linear functions.
 
-00:15:09.265 --> 00:15:13.305
+00:15:07.665 --> 00:15:11.705
 The mean is correct up to the second order, and thus exact for quadratic functions.
 
-00:15:13.985 --> 00:15:18.645
+00:15:12.385 --> 00:15:17.045
 Errors of higher order remain, and the shape of the distribution isn't transferred.
 
-00:15:20.633 --> 00:15:23.448
+00:15:19.033 --> 00:15:21.848
 The filter uses the transform twice per cycle.
 
-00:15:24.098 --> 00:15:28.398
+00:15:22.498 --> 00:15:26.798
 In the prediction, the sigma points of the last estimate are propagated
 
-00:15:28.378 --> 00:15:29.498
+00:15:26.778 --> 00:15:27.898
 with the function f.
 
-00:15:30.138 --> 00:15:35.078
+00:15:28.538 --> 00:15:33.478
 For an orbit, each point is integrated numerically to the next measurement time.
 
-00:15:35.693 --> 00:15:40.333
+00:15:34.093 --> 00:15:38.733
 The weighted mean is the predicted state, and the process noise Q is added
 
-00:15:40.253 --> 00:15:41.153
+00:15:38.653 --> 00:15:39.553
 to the covariance.
 
-00:15:41.833 --> 00:15:45.013
+00:15:40.233 --> 00:15:43.413
 If the motion model is linear, as in the flyby,
 
-00:15:45.513 --> 00:15:49.033
+00:15:43.913 --> 00:15:47.433
 the normal prediction of the Kalman filter is already exact.
 
-00:15:49.648 --> 00:15:52.948
+00:15:48.048 --> 00:15:51.348
 The transform would give the same result with more effort.
 
-00:15:53.388 --> 00:15:57.868
+00:15:51.788 --> 00:15:56.268
 The two steps are independent, so a filter can combine a linear prediction
 
-00:15:58.088 --> 00:15:59.508
+00:15:56.488 --> 00:15:57.908
 with an unscented update.
 
-00:16:00.368 --> 00:16:02.228
+00:15:58.768 --> 00:16:00.628
 This is also the variant in the lesson.
 
-00:16:02.833 --> 00:16:06.453
+00:16:01.233 --> 00:16:04.853
 For the update, new sigma points are calculated from the predicted
 
-00:16:06.433 --> 00:16:07.713
+00:16:04.833 --> 00:16:06.113
 mean and covariance.
 
-00:16:08.348 --> 00:16:11.648
+00:16:06.748 --> 00:16:10.048
 This is necessary because the old points don't contain the process noise.
 
-00:16:12.298 --> 00:16:15.158
+00:16:10.698 --> 00:16:13.558
 The points are transformed with the measurement function h.
 
-00:16:15.738 --> 00:16:19.498
+00:16:14.138 --> 00:16:17.898
 The result is the expected measurement, its covariance and the cross
 
-00:16:19.498 --> 00:16:20.878
+00:16:17.898 --> 00:16:19.278
 covariance with the state.
 
-00:16:21.500 --> 00:16:25.555
+00:16:19.900 --> 00:16:23.955
 The covariance of the innovation is the covariance of the expected measurement plus
 
-00:16:25.495 --> 00:16:26.695
+00:16:23.895 --> 00:16:25.095
 the measurement noise R.
 
-00:16:27.495 --> 00:16:31.915
+00:16:25.895 --> 00:16:30.315
 The gain is the cross covariance times the inverse of the innovation covariance.
 
-00:16:32.580 --> 00:16:36.180
+00:16:30.980 --> 00:16:34.580
 The state is corrected with the gain times the innovation,
 
-00:16:36.480 --> 00:16:37.960
+00:16:34.880 --> 00:16:36.360
 as in every Kalman filter.
 
-00:16:38.633 --> 00:16:43.878
+00:16:37.033 --> 00:16:42.278
 The covariance after the update is the predicted covariance minus K S K transposed.
 
-00:16:44.658 --> 00:16:48.278
+00:16:43.058 --> 00:16:46.678
 The Joseph form isn't used here, because there is no Jacobian matrix.
 
-00:16:48.963 --> 00:16:51.943
+00:16:47.363 --> 00:16:50.343
 The subtraction can lead to rounding errors.
 
-00:16:52.653 --> 00:16:54.793
+00:16:51.053 --> 00:16:53.193
 The result should therefore be made symmetric,
 
-00:16:55.053 --> 00:16:58.293
+00:16:53.453 --> 00:16:56.693
 and its eigenvalues should be monitored during the tests.
 
-00:16:58.967 --> 00:17:01.722
+00:16:57.367 --> 00:17:00.122
 The structure is the same as in the extended filter.
 
-00:17:02.382 --> 00:17:07.202
+00:17:00.782 --> 00:17:05.602
 The products with the Jacobian matrix are replaced by weighted sums over the points.
 
-00:17:07.837 --> 00:17:12.737
+00:17:06.237 --> 00:17:11.137
 For a linear measurement, all equations give the result of the linear Kalman filter.
 
-00:17:13.457 --> 00:17:17.697
+00:17:11.857 --> 00:17:16.097
 Test this first, because it detects most errors in the weights and in the
 
-00:17:17.737 --> 00:17:19.117
+00:17:16.137 --> 00:17:17.517
 order of the dimensions.
 
-00:17:19.820 --> 00:17:24.080
+00:17:18.220 --> 00:17:22.480
 As in the extended filter, the update can be repeated at the improved estimate.
 
-00:17:24.760 --> 00:17:28.720
+00:17:23.160 --> 00:17:27.120
 The report uses this iterated form for the reconstruction of trajectories,
 
-00:17:28.860 --> 00:17:30.120
+00:17:27.260 --> 00:17:28.520
 together with a smoother.
 
-00:17:30.800 --> 00:17:34.600
+00:17:29.200 --> 00:17:33.000
 The gain is recalculated with new points in each iteration,
 
-00:17:35.120 --> 00:17:37.940
+00:17:33.520 --> 00:17:36.340
 until the change of the state falls below a limit.
 
-00:17:38.950 --> 00:17:41.105
+00:17:37.350 --> 00:17:39.505
 Propagate the points and add Q.
 
-00:17:41.920 --> 00:17:45.900
+00:17:40.320 --> 00:17:44.300
 Calculate new points, transform them with h and add R.
 
-00:17:46.730 --> 00:17:49.690
+00:17:45.130 --> 00:17:48.090
 The gain is the cross covariance times the inverse of S.
 
-00:17:50.395 --> 00:17:55.895
+00:17:48.795 --> 00:17:54.295
 Prediction and update can use different methods, and for linear models the result is
 
-00:17:55.835 --> 00:17:58.115
+00:17:54.235 --> 00:17:56.515
 that of the linear Kalman filter.
 
-00:18:00.273 --> 00:18:04.493
+00:17:58.673 --> 00:18:02.893
 We repeat the two hundred flybys of lecture six point one with the
 
-00:18:04.453 --> 00:18:05.833
+00:18:02.853 --> 00:18:04.233
 same random numbers.
 
-00:18:06.518 --> 00:18:09.398
+00:18:04.918 --> 00:18:07.798
 The motion is linear, only the update changes.
 
-00:18:09.938 --> 00:18:15.698
+00:18:08.338 --> 00:18:14.098
 After the first measurement, the average NEES of the extended filter is thirteen,
 
-00:18:16.138 --> 00:18:17.818
+00:18:14.538 --> 00:18:16.218
 with an expected value of four.
 
-00:18:18.678 --> 00:18:21.058
+00:18:17.078 --> 00:18:19.458
 The unscented filter has three and a half.
 
-00:18:21.700 --> 00:18:23.755
+00:18:20.100 --> 00:18:22.155
 The figure shows the complete flyby.
 
-00:18:24.545 --> 00:18:28.705
+00:18:22.945 --> 00:18:27.105
 The extended filter needs almost five minutes until its covariance is correct.
 
-00:18:29.165 --> 00:18:32.885
+00:18:27.565 --> 00:18:31.285
 The unscented filter remains between three and a half and four point two
 
-00:18:33.105 --> 00:18:34.085
+00:18:31.505 --> 00:18:32.485
 during the whole time.
 
-00:18:34.570 --> 00:18:39.050
+00:18:32.970 --> 00:18:37.450
 After six minutes there is no difference, because the uncertainty is then small and
 
-00:18:39.010 --> 00:18:40.590
+00:18:37.410 --> 00:18:38.990
 both approximations are good.
 
-00:18:41.373 --> 00:18:44.493
+00:18:39.773 --> 00:18:42.893
 A more accurate range finder makes the difference larger.
 
-00:18:45.143 --> 00:18:47.523
+00:18:43.543 --> 00:18:45.923
 With a noise of half a metre instead of two,
 
-00:18:48.063 --> 00:18:51.943
+00:18:46.463 --> 00:18:50.343
 the extended filter starts with a NEES of more than ninety.
 
-00:18:52.563 --> 00:18:55.103
+00:18:50.963 --> 00:18:53.503
 The unscented filter stays at three and a half.
 
-00:18:55.543 --> 00:18:59.643
+00:18:53.943 --> 00:18:58.043
 The method therefore tolerates the critical combination of a large initial
 
-00:18:59.663 --> 00:19:01.683
+00:18:58.063 --> 00:19:00.083
 uncertainty and a precise sensor.
 
-00:19:02.333 --> 00:19:04.668
+00:19:00.733 --> 00:19:03.068
 But consistent isn't the same as accurate.
 
-00:19:05.208 --> 00:19:08.928
+00:19:03.608 --> 00:19:07.328
 After the first measurement, both filters have a total position error of
 
-00:19:08.848 --> 00:19:09.848
+00:19:07.248 --> 00:19:08.248
 about eight metres.
 
-00:19:10.368 --> 00:19:14.468
+00:19:08.768 --> 00:19:12.868
 The unscented filter knows this, the extended filter assumes less than four.
 
-00:19:15.053 --> 00:19:20.093
+00:19:13.453 --> 00:19:18.493
 The iterated extended filter of lecture six point one really reaches four metres,
 
-00:19:20.313 --> 00:19:23.493
+00:19:18.713 --> 00:19:21.893
 because it uses the measurement twice more at the improved estimate.
 
-00:19:24.120 --> 00:19:29.240
+00:19:22.520 --> 00:19:27.640
 For the attitude, the state must be the three-component error of the last lecture.
 
-00:19:29.925 --> 00:19:33.845
+00:19:28.325 --> 00:19:32.245
 Crassidis and Markley published such a filter under the name
 
-00:19:33.905 --> 00:19:36.005
+00:19:32.305 --> 00:19:34.405
 unscented quaternion estimator.
 
-00:19:36.675 --> 00:19:39.255
+00:19:35.075 --> 00:19:37.655
 The sigma points are small rotations.
 
-00:19:39.905 --> 00:19:44.485
+00:19:38.305 --> 00:19:42.885
 They are multiplied into the estimated quaternion and propagated with the gyro.
 
-00:19:45.235 --> 00:19:48.175
+00:19:43.635 --> 00:19:46.575
 After the update, the error is reset to zero.
 
-00:19:48.833 --> 00:19:52.483
+00:19:47.233 --> 00:19:50.883
 We test this with the satellite of the last lecture, with Sun sensor,
 
-00:19:52.843 --> 00:19:54.403
+00:19:51.243 --> 00:19:52.803
 magnetometer and gyro.
 
-00:19:55.103 --> 00:19:57.943
+00:19:53.503 --> 00:19:56.343
 The initial error is thirty degrees per axis.
 
-00:19:58.678 --> 00:20:03.278
+00:19:57.078 --> 00:20:01.678
 After ten minutes, twenty-eight percent of the runs with the extended filter had an
 
-00:20:03.278 --> 00:20:04.618
+00:20:01.678 --> 00:20:03.018
 error above one degree.
 
-00:20:05.353 --> 00:20:08.213
+00:20:03.753 --> 00:20:06.613
 With the unscented filter, two percent remain.
 
-00:20:08.800 --> 00:20:10.820
+00:20:07.200 --> 00:20:09.220
 The literature shows the same behaviour.
 
-00:20:11.300 --> 00:20:16.300
+00:20:09.700 --> 00:20:14.700
 The survey of Markley, Crassidis and Cheng describes a case with initial errors of
 
-00:20:16.280 --> 00:20:20.480
+00:20:14.680 --> 00:20:18.880
 up to one hundred and sixty degrees, a magnetometer and a gyro.
 
-00:20:20.985 --> 00:20:25.405
+00:20:19.385 --> 00:20:23.805
 The extended filter needed almost eight hours to fall below a tenth of a degree,
 
-00:20:25.805 --> 00:20:28.265
+00:20:24.205 --> 00:20:26.665
 the unscented one less than thirty minutes.
 
-00:20:28.970 --> 00:20:32.530
+00:20:27.370 --> 00:20:30.930
 With good initial values, both agreed to one microradian.
 
-00:20:33.133 --> 00:20:36.433
+00:20:31.533 --> 00:20:34.668
 The advantage is therefore limited to the phase with large uncertainty.
 
-00:20:37.108 --> 00:20:40.608
+00:20:35.223 --> 00:20:37.863
 In normal operation, the two filters give the same result.
 
-00:20:41.228 --> 00:20:46.348
-According to this survey, the multiplicative extended filter remains the method of
+00:20:38.288 --> 00:20:41.828
+The survey therefore still recommends the multiplicative extended filter
 
-00:20:46.328 --> 00:20:49.228
-choice for the great majority of attitude applications.
+00:20:41.848 --> 00:20:43.588
+for most attitude applications.
 
-00:20:50.283 --> 00:20:54.663
+00:20:44.650 --> 00:20:49.030
 The unscented filter remains consistent with a large initial uncertainty and
 
-00:20:54.643 --> 00:20:55.763
+00:20:49.010 --> 00:20:50.130
 converges more often.
 
-00:20:56.283 --> 00:20:58.223
+00:20:50.650 --> 00:20:52.590
 With small errors, there is no difference.
 
-00:20:58.728 --> 00:21:02.808
+00:20:53.095 --> 00:20:57.175
 Consistency doesn't mean a smaller error, so compare both quantities
 
-00:21:02.828 --> 00:21:03.768
+00:20:57.195 --> 00:20:58.135
 in your simulation.
 
-00:21:05.805 --> 00:21:08.945
+00:21:00.172 --> 00:21:03.312
 The effort is determined by the number of function calls.
 
-00:21:09.450 --> 00:21:13.930
+00:21:03.817 --> 00:21:08.297
 With fifteen states, each prediction needs thirty-one integrations of the orbit,
 
-00:21:14.190 --> 00:21:18.570
+00:21:08.557 --> 00:21:12.937
 and each update needs thirty-one evaluations of the measurement function.
 
-00:21:19.170 --> 00:21:21.750
+00:21:13.537 --> 00:21:16.117
 The Cholesky factor is small in comparison.
 
-00:21:22.340 --> 00:21:26.680
+00:21:16.707 --> 00:21:21.047
 If the function is expensive, for example with a detailed gravity field,
 
-00:21:27.000 --> 00:21:29.560
+00:21:21.367 --> 00:21:23.927
 this decides about the feasibility on board.
 
-00:21:30.197 --> 00:21:32.117
+00:21:24.563 --> 00:21:26.483
 Angles need special attention again.
 
-00:21:32.752 --> 00:21:36.792
+00:21:27.118 --> 00:21:31.158
 Assume that the asteroid crosses the limit of one hundred and eighty degrees.
 
-00:21:37.547 --> 00:21:41.847
+00:21:31.913 --> 00:21:36.213
 Some points then have a direction of almost plus one hundred and eighty degrees,
 
-00:21:42.287 --> 00:21:44.647
+00:21:36.653 --> 00:21:39.013
 others of almost minus one hundred and eighty.
 
-00:21:45.317 --> 00:21:49.737
+00:21:39.683 --> 00:21:44.103
 The weighted sum gives a mean of one hundred and thirty-five degrees and a standard
 
-00:21:49.697 --> 00:21:52.077
+00:21:44.063 --> 00:21:46.443
 deviation of more than one hundred degrees.
 
-00:21:52.733 --> 00:21:57.418
+00:21:47.100 --> 00:21:51.785
 The filter then ignores the measurement, because it expects a huge uncertainty.
 
-00:21:58.098 --> 00:22:01.578
+00:21:52.465 --> 00:21:55.945
 The solution uses the direction of the central point as a reference.
 
-00:22:02.118 --> 00:22:06.858
+00:21:56.485 --> 00:22:01.225
 All other directions are expressed as differences from it, reduced to half a turn,
 
-00:22:07.118 --> 00:22:08.078
+00:22:01.485 --> 00:22:02.445
 and then averaged.
 
-00:22:08.543 --> 00:22:10.763
+00:22:02.910 --> 00:22:05.130
 The innovation must be reduced in the same way.
 
-00:22:11.467 --> 00:22:14.142
+00:22:05.833 --> 00:22:08.508
 Quaternions can't be averaged directly either.
 
-00:22:14.702 --> 00:22:19.542
+00:22:09.068 --> 00:22:13.908
 The mean of two unit quaternions whose attitudes differ by sixty degrees has a
 
-00:22:19.542 --> 00:22:22.162
+00:22:13.908 --> 00:22:16.528
 length of only zero point nine six six.
 
-00:22:22.882 --> 00:22:26.082
+00:22:17.248 --> 00:22:20.448
 The filter should therefore calculate with error vectors,
 
-00:22:26.542 --> 00:22:29.042
+00:22:20.908 --> 00:22:23.408
 and use the quaternion only as the reference.
 
-00:22:29.762 --> 00:22:33.022
+00:22:24.128 --> 00:22:27.388
 The same applies to every state that is subject to a constraint.
 
-00:22:33.692 --> 00:22:37.072
+00:22:28.058 --> 00:22:31.438
 Some points can lie outside the valid range of a model.
 
-00:22:37.862 --> 00:22:41.482
+00:22:32.228 --> 00:22:35.848
 A mass can become negative, an altitude can be below the surface,
 
-00:22:41.822 --> 00:22:44.242
+00:22:36.188 --> 00:22:38.608
 or a friction coefficient can have the wrong sign.
 
-00:22:44.822 --> 00:22:49.442
+00:22:39.188 --> 00:22:43.808
 The function must handle such inputs, or the distance of the points must be reduced.
 
-00:22:50.052 --> 00:22:53.452
+00:22:44.418 --> 00:22:47.818
 An exception in one of the points must not stop the flight software.
 
-00:22:54.133 --> 00:22:57.973
+00:22:48.500 --> 00:22:52.340
 The filter still describes the state with a single mean and a covariance.
 
-00:22:58.523 --> 00:23:00.683
+00:22:52.890 --> 00:22:55.050
 If a distribution has two separate peaks,
 
-00:23:00.943 --> 00:23:04.663
+00:22:55.310 --> 00:22:59.030
 for example two possible attitudes after the measurement of a single direction,
 
-00:23:05.043 --> 00:23:07.443
+00:22:59.410 --> 00:23:01.810
 the mean lies between them and is wrong.
 
-00:23:08.043 --> 00:23:12.163
+00:23:02.410 --> 00:23:06.530
 Particle filters represent such distributions with many weighted random samples.
 
-00:23:12.763 --> 00:23:14.443
+00:23:07.130 --> 00:23:08.810
 They need much more computing time.
 
-00:23:15.067 --> 00:23:18.037
+00:23:09.433 --> 00:23:12.403
 Wrong noise parameters aren't corrected by the method.
 
-00:23:18.597 --> 00:23:23.057
+00:23:12.963 --> 00:23:17.423
 A bias that isn't in the state, a wrong time stamp or a mounting error have the same
 
-00:23:22.977 --> 00:23:24.737
+00:23:17.343 --> 00:23:19.103
 effect as in the extended filter.
 
-00:23:25.337 --> 00:23:28.757
+00:23:19.703 --> 00:23:23.123
 The normalised innovations must therefore be monitored in the same way,
 
-00:23:29.157 --> 00:23:31.817
+00:23:23.523 --> 00:23:26.183
 and the gating of wrong measurements remains necessary.
 
-00:23:32.883 --> 00:23:36.643
+00:23:27.250 --> 00:23:31.010
 Calculate the effort from the number of function calls.
 
-00:23:37.368 --> 00:23:42.448
+00:23:31.735 --> 00:23:36.815
 Average angles relative to a reference and attitudes as error vectors.
 
-00:23:43.143 --> 00:23:45.183
+00:23:37.510 --> 00:23:39.550
 The distribution must have a single peak,
 
-00:23:45.603 --> 00:23:48.543
+00:23:39.970 --> 00:23:42.910
 and wrong models or noise parameters remain wrong.
 
-00:23:50.667 --> 00:23:54.287
+00:23:45.033 --> 00:23:48.653
 The unscented transform replaces the Jacobian matrices.
 
-00:23:54.937 --> 00:23:59.777
+00:23:49.303 --> 00:23:54.143
 Two n plus one sigma points represent the mean and the covariance,
 
-00:24:00.177 --> 00:24:02.257
+00:23:54.543 --> 00:23:56.623
 and they pass through the exact function.
 
-00:24:02.927 --> 00:24:07.007
+00:23:57.293 --> 00:24:01.373
 Alpha controls their distance, and a very small value requires double precision.
 
-00:24:07.633 --> 00:24:12.518
+00:24:02.000 --> 00:24:06.885
 The result is exact for linear functions, and the mean is exact for quadratic ones.
 
-00:24:13.208 --> 00:24:16.208
+00:24:07.575 --> 00:24:10.575
 The filter keeps the structure of prediction and update.
 
-00:24:16.838 --> 00:24:20.978
+00:24:11.205 --> 00:24:15.345
 The cross covariance takes the place of the product with the Jacobian matrix.
 
-00:24:21.700 --> 00:24:25.565
+00:24:16.067 --> 00:24:19.932
 The advantage appears with large uncertainties and precise sensors,
 
-00:24:25.825 --> 00:24:27.125
+00:24:20.192 --> 00:24:21.492
 especially at the start.
 
-00:24:27.765 --> 00:24:32.185
+00:24:22.132 --> 00:24:26.552
 With small errors, the extended filter gives the same result with less effort.
 
-00:24:32.670 --> 00:24:35.670
+00:24:27.037 --> 00:24:30.037
 Angles and quaternions need a reference for the average.
 
-00:24:36.750 --> 00:24:40.245
+00:24:31.117 --> 00:24:34.612
 In the lesson, you program the points, the transform and the update,
 
-00:24:40.445 --> 00:24:42.045
+00:24:34.812 --> 00:24:36.412
 and you compare both filters.
 
-00:24:42.710 --> 00:24:44.270
+00:24:37.077 --> 00:24:38.637
 This completes module six.
 
-00:24:44.800 --> 00:24:48.140
+00:24:39.167 --> 00:24:42.507
 Module seven uses the estimated state to control the vehicle,
 
-00:24:48.260 --> 00:24:52.060
+00:24:42.627 --> 00:24:46.427
 and it begins with linear systems, their stability and their transfer functions.
