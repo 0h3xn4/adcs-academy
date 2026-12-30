@@ -1,1651 +1,1225 @@
 WEBVTT
 
-00:00:00.140 --> 00:00:05.340
-Take a broom, turn it upside down, and put the end of the stick on your open hand.
+00:00:00.000 --> 00:00:01.880
+This lecture is about linear systems.
 
-00:00:05.920 --> 00:00:07.740
-Now let go with the other hand.
+00:00:02.510 --> 00:00:07.030
+The design methods of this module, from the PID controller to state feedback,
 
-00:00:08.353 --> 00:00:10.520
-If you don't move, the broom falls.
+00:00:07.270 --> 00:00:09.250
+require a linear model of the plant.
 
-00:00:11.283 --> 00:00:13.723
-A moment later, it's on the floor.
+00:00:09.895 --> 00:00:13.435
+We derive such a model from the nonlinear equations of motion,
 
-00:00:14.813 --> 00:00:18.320
-If you move your hand a little, all the time, it stays up.
+00:00:13.795 --> 00:00:18.215
+and evaluate it with eigenvalues, transfer functions and step responses.
 
-00:00:18.833 --> 00:00:20.173
-Children do this for fun.
+00:00:18.873 --> 00:00:20.713
+Every real plant is nonlinear.
 
-00:00:20.725 --> 00:00:22.573
-Engineers do it with rockets.
+00:00:21.268 --> 00:00:24.888
+The torque of the gravity gradient depends on the sine of the angle,
 
-00:00:23.433 --> 00:00:27.233
-A rocket has its weight high up, and it's pushed from below.
+00:00:25.288 --> 00:00:27.068
+and every actuator has a limit.
 
-00:00:27.961 --> 00:00:31.673
-So it stands on its engine like the broom stands on your hand.
+00:00:27.833 --> 00:00:31.193
+A linear model describes the behaviour only in the neighbourhood of
 
-00:00:32.504 --> 00:00:35.144
-The engine can swivel a little to the sides.
+00:00:31.113 --> 00:00:32.173
+an operating point.
 
-00:00:36.020 --> 00:00:37.380
-That's the hand that moves.
+00:00:32.768 --> 00:00:37.668
+An engineer must know the model and also the range in which it is valid.
 
-00:00:37.967 --> 00:00:43.047
-In the last two modules, we asked where the spacecraft is, and which way it points.
+00:00:38.340 --> 00:00:41.560
+Linear models are used in the whole development of a control system.
 
-00:00:43.627 --> 00:00:45.289
-We measured, and we estimated.
+00:00:42.160 --> 00:00:47.000
+The gains are calculated with them, the stability margins are verified with them,
 
-00:00:45.807 --> 00:00:47.248
-But we never touched anything.
+00:00:47.580 --> 00:00:51.840
+and the requirements for the speed and the accuracy of the response refer to them.
 
-00:00:47.762 --> 00:00:49.369
-From today on, that changes.
+00:00:52.445 --> 00:00:56.785
+The nonlinear simulation then confirms the result with the complete equations.
 
-00:00:49.902 --> 00:00:50.622
-Now we push.
+00:00:57.477 --> 00:01:01.717
+We assume that you know Taylor series, matrices and eigenvalues,
 
-00:00:51.242 --> 00:00:52.241
-This is called control.
+00:01:02.217 --> 00:01:05.217
+and the gravity gradient torque from lecture two point four.
 
-00:00:53.123 --> 00:00:56.343
-Before you push something, you should know what it does on its own.
+00:01:05.937 --> 00:01:07.537
+Two results are your own work.
 
-00:00:56.913 --> 00:00:59.162
-Does it calm down, or does it fall over?
+00:01:08.072 --> 00:01:11.472
+You linearise the equations of a cart with an inverted pendulum,
 
-00:01:00.023 --> 00:01:00.961
-And how fast?
+00:01:11.912 --> 00:01:16.392
+and you derive the overshoot of a second-order system as a function of
 
-00:01:01.773 --> 00:01:04.042
-Can you answer that without trying it out?
+00:01:16.332 --> 00:01:17.512
+the damping ratio.
 
-00:01:04.873 --> 00:01:06.742
-With a rocket, you'd rather not try.
+00:01:19.700 --> 00:01:21.265
+The lecture has eight sections.
 
-00:01:10.137 --> 00:01:10.937
-Yes, you can.
+00:01:21.730 --> 00:01:25.230
+The first two treat nonlinear models and their linearisation.
 
-00:01:11.640 --> 00:01:13.900
-A few numbers tell you the whole story.
+00:01:25.915 --> 00:01:28.775
+Section three calculates the derivatives numerically.
 
-00:01:14.667 --> 00:01:18.287
-They're hidden in the equations, and today we take them out.
+00:01:29.500 --> 00:01:33.860
+Section four treats stability, and section five discrete-time systems.
 
-00:01:18.967 --> 00:01:23.584
-It's the same trick for a broom, a car, a rocket and a kitchen scale.
+00:01:34.440 --> 00:01:37.040
+Section six introduces the transfer function.
 
-00:01:25.603 --> 00:01:29.983
-After this lecture, you can replace a curved model by a straight one,
+00:01:37.600 --> 00:01:40.340
+The last two sections evaluate the step response,
 
-00:01:30.303 --> 00:01:31.883
-and you know where you may trust it.
+00:01:40.540 --> 00:01:42.820
+in general and for second-order systems.
 
-00:01:32.422 --> 00:01:35.363
-You can tell from a few numbers if a system is stable.
+00:01:44.983 --> 00:01:49.343
+After this lecture you can linearise a nonlinear model about an equilibrium,
 
-00:01:36.092 --> 00:01:38.025
-You know what a transfer function is.
+00:01:49.723 --> 00:01:52.083
+analytically and with finite differences.
 
-00:01:38.792 --> 00:01:40.429
-And you can read a step response.
+00:01:52.783 --> 00:01:56.463
+You can decide on stability in continuous and in discrete time.
 
-00:01:42.433 --> 00:01:44.173
-We need four words first.
+00:01:57.058 --> 00:02:00.458
+You can calculate a transfer function from a state space model,
 
-00:01:44.687 --> 00:01:46.087
-You know some of them already.
+00:02:00.898 --> 00:02:03.898
+and read the characteristic values of a step response.
 
-00:01:46.721 --> 00:01:48.541
-Let's take a car on a flat road.
+00:02:06.033 --> 00:02:09.053
+The starting point is a model in state space form.
 
-00:01:49.099 --> 00:01:51.501
-You sit inside, and your foot is on the pedal.
+00:02:09.688 --> 00:02:13.888
+The derivative of the state x is a function f of the state and of the input u.
 
-00:01:52.133 --> 00:01:53.533
-The first word is input.
+00:02:14.728 --> 00:02:18.308
+The state contains all variables that summarise the past for the prediction
 
-00:01:54.103 --> 00:01:55.092
-That's what you can choose.
+00:02:18.308 --> 00:02:18.928
+of the future.
 
-00:01:55.692 --> 00:01:56.952
-In the car, it's the pedal.
+00:02:19.833 --> 00:02:22.633
+A second function h gives the measured output y.
 
-00:01:57.612 --> 00:01:59.492
-In a rocket, it's the angle of the engine.
+00:02:23.433 --> 00:02:28.093
+As an example we use the satellite of lecture two point four in an orbit at an
 
-00:02:00.263 --> 00:02:02.563
-In a satellite, it's the torque of the wheels.
+00:02:28.093 --> 00:02:30.893
+altitude of five hundred and fifty kilometres.
 
-00:02:03.369 --> 00:02:04.909
-We call the input u.
+00:02:31.538 --> 00:02:36.478
+We consider the pitch angle, which is the rotation about the axis perpendicular to
 
-00:02:05.766 --> 00:02:07.266
-The second word is state.
+00:02:36.418 --> 00:02:37.458
+the orbital plane.
 
-00:02:07.996 --> 00:02:11.376
-That's the list of numbers that you need to predict the future.
+00:02:37.978 --> 00:02:42.198
+The gravity gradient torque is proportional to the sine of twice the pitch angle.
 
-00:02:12.496 --> 00:02:14.856
-For our car, it's the speed.
+00:02:42.867 --> 00:02:47.462
+The moments of inertia are twenty-four, thirty and twelve kilogram metres squared,
 
-00:02:15.556 --> 00:02:19.615
-For the broom, it's the angle, and also how fast the angle is changing.
+00:02:47.822 --> 00:02:50.842
+and the axis with the smallest moment points to the Earth.
 
-00:02:20.326 --> 00:02:23.286
-We call the state x, as in the last two modules.
+00:02:51.307 --> 00:02:55.387
+The largest gravity gradient torque is twenty-two micronewton metres,
 
-00:02:23.900 --> 00:02:25.820
-The third word is output.
+00:02:55.687 --> 00:02:58.087
+at a pitch angle of forty-five degrees.
 
-00:02:26.600 --> 00:02:27.880
-That's what you look at.
+00:02:58.677 --> 00:03:01.637
+A damper produces a torque proportional to the pitch rate.
 
-00:02:28.670 --> 00:02:30.066
-In the car, it's the speedometer.
+00:03:02.297 --> 00:03:05.237
+The input is an additional torque about the same axis.
 
-00:02:30.670 --> 00:02:32.155
-The output is called y.
+00:03:05.933 --> 00:03:09.833
+The state vector has two components, the pitch angle and the pitch rate.
 
-00:02:32.930 --> 00:02:35.337
-Often it's a part of the state, but not always.
+00:03:10.458 --> 00:03:12.718
+The derivative of the angle is the rate.
 
-00:02:35.953 --> 00:02:37.513
-And the fourth word is model.
+00:03:13.343 --> 00:03:17.843
+The derivative of the rate is the sum of the three torques divided by the
 
-00:02:38.233 --> 00:02:39.353
-The model is a rule.
+00:03:17.803 --> 00:03:18.743
+moment of inertia.
 
-00:02:39.939 --> 00:02:43.639
-You tell it the state and the input, and it tells you how the state
+00:03:19.358 --> 00:03:22.078
+The only nonlinear term is the sine function.
 
-00:02:43.579 --> 00:02:44.659
-is changing right now.
+00:03:22.672 --> 00:03:27.892
+An equilibrium is a pair of a state and an input for which the function f is zero.
 
-00:02:45.328 --> 00:02:48.057
-We write x dot equals f of x and u.
+00:03:28.587 --> 00:03:30.967
+The satellite then remains in this state.
 
-00:02:48.877 --> 00:02:51.477
-The dot means, how fast it changes.
+00:03:31.507 --> 00:03:35.147
+The input belongs to the definition, because a constant torque
 
-00:02:52.012 --> 00:02:53.165
-And f is the rule.
+00:03:35.167 --> 00:03:36.387
+changes the equilibrium.
 
-00:02:53.733 --> 00:02:55.053
-Here's the rule for our car.
+00:03:37.000 --> 00:03:42.200
+Without an additional torque, the pitch rate must be zero and the sine of twice the
 
-00:02:56.703 --> 00:02:58.325
-The engine pushes it forward.
+00:03:42.200 --> 00:03:44.080
+angle must be zero as well.
 
-00:02:58.868 --> 00:03:00.268
-The air pushes it back.
+00:03:44.570 --> 00:03:50.770
+This gives four equilibria, at zero, ninety, one hundred and eighty and two hundred
 
-00:03:00.683 --> 00:03:03.289
-If the engine is stronger, the car gets faster.
+00:03:50.750 --> 00:03:51.950
+and seventy degrees.
 
-00:03:03.853 --> 00:03:06.125
-If the air is stronger, it gets slower.
+00:03:52.610 --> 00:03:55.550
+With a constant torque of ten micronewton metres,
 
-00:03:06.673 --> 00:03:09.450
-And divided by the mass, you get the change of the speed.
+00:03:56.070 --> 00:03:59.570
+the first one moves from zero to thirteen point eight degrees.
 
-00:03:10.290 --> 00:03:12.570
-Now you drive at a constant speed.
+00:04:00.810 --> 00:04:05.190
+A state space model calculates the derivative of the state from the state
 
-00:03:13.230 --> 00:03:14.572
-What does the model say then?
+00:04:05.430 --> 00:04:06.190
+and the input.
 
-00:03:17.600 --> 00:03:18.640
-It says zero.
+00:04:06.835 --> 00:04:11.215
+An equilibrium is a combination of both for which this derivative is zero.
 
-00:03:19.237 --> 00:03:23.540
-The push of the engine and the push of the air are the same, so nothing changes.
+00:04:12.030 --> 00:04:14.550
+A nonlinear system can have several equilibria,
 
-00:03:24.432 --> 00:03:27.092
-A point where nothing changes has a name.
+00:04:15.010 --> 00:04:17.610
+and their position depends on the constant input.
 
-00:03:27.887 --> 00:03:29.767
-It's called an equilibrium.
+00:04:19.653 --> 00:04:22.713
+For the linearisation we introduce deviations.
 
-00:03:30.427 --> 00:03:33.986
-It's a pair, a state and an input that belong together.
+00:04:23.388 --> 00:04:27.028
+The deviation of the state is the state minus its equilibrium value,
 
-00:03:35.096 --> 00:03:37.156
-The input is what you choose.
+00:04:27.448 --> 00:04:30.628
+and the deviation of the input is defined in the same way.
 
-00:03:38.026 --> 00:03:40.886
-The state is what you need to predict the future.
+00:04:31.448 --> 00:04:33.648
+Near the equilibrium both are small.
 
-00:03:41.626 --> 00:03:43.549
-The model tells you how the state changes.
+00:04:34.278 --> 00:04:37.918
+All linear models in this module calculate with such deviations,
 
-00:03:44.256 --> 00:03:46.631
-And at an equilibrium, nothing changes.
+00:04:38.438 --> 00:04:39.878
+not with the absolute values.
 
-00:03:48.713 --> 00:03:49.853
-Now let's look at the air.
+00:04:40.533 --> 00:04:44.513
+The function f is expanded in a Taylor series about the equilibrium.
 
-00:03:50.584 --> 00:03:53.113
-The force of the air grows with the square of the speed.
+00:04:45.108 --> 00:04:47.268
+The constant term is zero by definition.
 
-00:03:53.714 --> 00:03:56.753
-For a normal car, it's about one half times the speed squared.
+00:04:47.848 --> 00:04:51.088
+We keep the terms of first order and neglect all others.
 
-00:03:57.264 --> 00:04:01.339
-So at twenty metres per second, that's one half times four hundred.
+00:04:51.733 --> 00:04:55.893
+The result is a linear differential equation with two constant matrices,
 
-00:04:02.154 --> 00:04:03.097
-Two hundred newtons.
+00:04:56.193 --> 00:04:58.333
+A for the state and B for the input.
 
-00:04:03.633 --> 00:04:04.453
-Here's the picture.
+00:04:58.953 --> 00:05:01.593
+A and B are Jacobian matrices.
 
-00:04:05.033 --> 00:04:06.333
-To the right, the speed.
+00:05:02.493 --> 00:05:06.813
+A column of A contains the derivatives of all components of f with respect
 
-00:04:06.963 --> 00:04:09.263
-Upwards, the force of the air.
+00:05:06.773 --> 00:05:07.573
+to one state.
 
-00:04:10.183 --> 00:04:13.263
-It's a curve, and it gets steeper and steeper.
+00:05:08.433 --> 00:05:12.313
+A column of B contains the derivatives with respect to one input.
 
-00:04:14.133 --> 00:04:15.325
-And curves are hard.
+00:05:12.938 --> 00:05:16.138
+The output function gives two more matrices, C and D.
 
-00:04:15.835 --> 00:04:19.885
-For almost every curved model, nobody can write down a formula for
+00:05:16.843 --> 00:05:19.323
+All derivatives are taken at the equilibrium.
 
-00:04:19.865 --> 00:04:20.945
-what happens next.
+00:05:19.935 --> 00:05:23.035
+For the satellite the first row of A is simple,
 
-00:04:21.467 --> 00:04:22.547
-But look at the earth.
+00:05:23.675 --> 00:05:26.475
+because the derivative of the angle is the rate.
 
-00:04:23.007 --> 00:04:24.445
-It's round like a ball.
+00:05:27.375 --> 00:05:31.635
+The second row contains the stiffness of the gravity gradient and the damping,
 
-00:04:25.146 --> 00:04:28.946
-Still, the map of your town is flat, and nobody complains.
+00:05:32.075 --> 00:05:34.395
+both divided by the moment of inertia.
 
-00:04:29.652 --> 00:04:32.392
-The town is so small that you don't see the bend.
+00:05:34.875 --> 00:05:39.655
+The stiffness has the value of forty-three micronewton metres per radian.
 
-00:04:33.143 --> 00:04:35.622
-We can do the same with our curve.
+00:05:40.267 --> 00:05:42.712
+The matrix belongs to one equilibrium.
 
-00:04:36.273 --> 00:04:41.664
-We go very close to one point, and there, it looks like a straight line.
+00:05:43.212 --> 00:05:46.972
+At ninety degrees, the axis with the smallest moment lies in the
 
-00:04:42.307 --> 00:04:43.947
-Which point do we take?
+00:05:46.952 --> 00:05:48.132
+direction of flight.
 
-00:04:44.987 --> 00:04:46.347
-The equilibrium.
+00:05:48.772 --> 00:05:52.912
+The equations are the same, but the slope of the torque has the opposite sign.
 
-00:04:47.147 --> 00:04:49.487
-That's the place where we want to stay anyway.
+00:05:53.452 --> 00:05:58.072
+The first attitude has a restoring torque, while the second one has a torque that
 
-00:04:50.107 --> 00:04:54.224
-So we draw the line that touches the curve at twenty metres per second.
+00:05:57.992 --> 00:05:59.552
+increases the deviation.
 
-00:04:54.647 --> 00:04:56.605
-This is called linearization.
+00:06:00.167 --> 00:06:02.122
+How large may the deviation be?
 
-00:04:57.137 --> 00:04:58.918
-We replace the curve by its line.
+00:06:03.252 --> 00:06:06.032
+With a constant torque of ten micronewton metres,
 
-00:04:59.500 --> 00:05:00.780
-How steep is the line?
+00:06:06.292 --> 00:06:09.832
+the linear model predicts an angle of thirteen point three degrees,
 
-00:05:01.800 --> 00:05:04.360
-The slope of one half v squared is v.
+00:06:10.172 --> 00:06:12.532
+and the correct value is thirteen point eight.
 
-00:05:05.210 --> 00:05:07.075
-So at twenty, the slope is twenty.
+00:06:13.162 --> 00:06:17.662
+With twenty micronewton metres the prediction is twenty-six point six degrees,
 
-00:05:07.667 --> 00:05:10.795
-For each metre per second more, the air pushes with twenty newtons more.
+00:06:18.002 --> 00:06:20.062
+but the correct value is already thirty-four.
 
-00:05:11.817 --> 00:05:14.197
-That's all you have to know near this point.
+00:06:20.867 --> 00:06:25.447
+Above twenty-two micronewton metres, the nonlinear model has no equilibrium
 
-00:05:15.107 --> 00:05:16.087
-One single number.
+00:06:25.707 --> 00:06:26.587
+near the vertical.
 
-00:05:16.753 --> 00:05:17.673
-Let's test it.
+00:06:27.202 --> 00:06:30.062
+The satellite starts to rotate and doesn't return.
 
-00:05:18.272 --> 00:05:21.013
-You drive at twenty one instead of twenty.
+00:06:30.712 --> 00:06:32.712
+The linear model gives no warning.
 
-00:05:21.753 --> 00:05:24.713
-The line says two hundred and twenty newtons.
+00:06:33.362 --> 00:06:36.902
+It predicts an angle of about thirty degrees for this torque,
 
-00:05:25.412 --> 00:05:27.793
-The curve says two hundred and twenty and a half.
+00:06:37.342 --> 00:06:40.522
+because its restoring torque increases without limit.
 
-00:05:28.613 --> 00:05:29.713
-That's really good.
+00:06:41.167 --> 00:06:42.982
+The dynamic limit is even lower.
 
-00:05:30.370 --> 00:05:32.230
-And at forty metres per second?
+00:06:43.707 --> 00:06:48.267
+If the torque is applied suddenly, the satellite moves beyond the new equilibrium.
 
-00:05:33.210 --> 00:05:35.770
-Do you think the line is still good?
+00:06:48.872 --> 00:06:52.992
+In the simulation it starts to rotate at eighteen and a half micronewton metres,
 
-00:05:38.787 --> 00:05:41.687
-The line says six hundred newtons.
+00:06:53.352 --> 00:06:56.112
+which is only eighty-six percent of the static limit.
 
-00:05:42.477 --> 00:05:45.510
-But the real air pushes with eight hundred.
+00:06:56.637 --> 00:07:00.617
+The valid range must therefore be tested with time-dependent inputs.
 
-00:05:46.628 --> 00:05:48.248
-A quarter of the force is missing.
+00:07:01.300 --> 00:07:05.150
+The equations can only be linearised about a solution of the nonlinear model.
 
-00:05:48.790 --> 00:05:52.127
-You left the town, but you're still using the map of the town.
+00:07:05.775 --> 00:07:08.735
+At any other point the constant term isn't zero,
 
-00:05:52.877 --> 00:05:55.537
-So the line isn't wrong, and it isn't right.
+00:07:09.215 --> 00:07:11.515
+and the state moves away from the point.
 
-00:05:56.257 --> 00:05:58.597
-It's right here, and it's wrong over there.
+00:07:12.150 --> 00:07:16.390
+If the solution changes with time, for example during a planned slew,
 
-00:05:59.467 --> 00:06:02.206
-Every linear model has a place where it lives.
+00:07:17.030 --> 00:07:18.990
+the matrices also change with time.
 
-00:06:02.987 --> 00:06:06.167
-When somebody gives you one, always ask for the place.
+00:07:20.083 --> 00:07:23.903
+The linear model contains the first derivatives of f and h at the equilibrium.
 
-00:06:07.477 --> 00:06:10.977
-A linear model is the line that touches the curve at the equilibrium.
+00:07:24.508 --> 00:07:25.968
+It describes deviations.
 
-00:06:11.627 --> 00:06:13.514
-Close to that point, it's very good.
+00:07:26.668 --> 00:07:29.128
+Each equilibrium has its own matrices.
 
-00:06:13.977 --> 00:06:16.137
-Far away, it can be badly wrong.
+00:07:29.798 --> 00:07:33.418
+The model doesn't contain its own limits, so they must be determined
 
-00:06:18.133 --> 00:06:20.453
-Our car had only one number in its state.
+00:07:33.378 --> 00:07:34.978
+with the nonlinear equations.
 
-00:06:20.833 --> 00:06:21.953
-Real systems have more.
+00:07:37.115 --> 00:07:39.615
+Large models aren't linearised by hand.
 
-00:06:22.776 --> 00:06:24.853
-So let's make the car a bit more honest.
+00:07:40.190 --> 00:07:45.390
+The simulation with aerodynamics, flexible parts and tables exists as a program,
 
-00:06:25.473 --> 00:06:28.493
-When you press the pedal, the engine doesn't answer immediately.
+00:07:45.790 --> 00:07:49.090
+and the matrices are calculated from it with finite differences.
 
-00:06:29.064 --> 00:06:30.551
-It takes about half a second.
+00:07:49.720 --> 00:07:54.060
+Finite differences are also an independent test for derivatives that
 
-00:06:31.191 --> 00:06:34.391
-So now the push of the engine is a second number in the state.
+00:07:53.980 --> 00:07:55.560
+were calculated on paper.
 
-00:06:34.853 --> 00:06:39.853
-We stay near our equilibrium, with twenty metres per second and two hundred newtons.
+00:07:56.267 --> 00:08:01.887
+The forward difference calculates the function at the operating point and at a point
 
-00:06:40.613 --> 00:06:43.373
-And now comes a small trick with the names.
+00:08:01.847 --> 00:08:05.387
+shifted by a step h, and divides the difference by h.
 
-00:06:44.143 --> 00:06:46.048
-We don't write down the speed itself.
+00:08:06.072 --> 00:08:08.752
+The central difference uses one point on each side.
 
-00:06:46.555 --> 00:06:48.728
-We only write down how far away we are.
+00:08:09.337 --> 00:08:14.197
+For n states, the forward difference needs n plus one calls of the function,
 
-00:06:49.735 --> 00:06:52.095
-We put a small delta in front.
+00:08:14.577 --> 00:08:16.077
+the central difference two n.
 
-00:06:52.815 --> 00:06:56.242
-Delta v is one, if you're one metre per second too fast.
+00:08:16.700 --> 00:08:21.765
+The first error is the truncation error, because the higher terms of the Taylor
 
-00:06:56.890 --> 00:06:58.310
-That's how people talk anyway.
+00:08:21.745 --> 00:08:23.045
+series are neglected.
 
-00:06:59.070 --> 00:07:03.749
-In a hot shower, you don't think, I need thirty eight degrees.
+00:08:23.595 --> 00:08:26.635
+For the forward difference it is proportional to the step.
 
-00:07:04.180 --> 00:07:06.778
-You think, it's a bit too cold, so a bit more.
+00:08:27.195 --> 00:08:30.415
+For the central difference the terms of second order cancel,
 
-00:07:07.870 --> 00:07:10.533
-Control is almost always about the difference.
+00:08:30.755 --> 00:08:33.415
+and the error is proportional to the square of the step.
 
-00:07:11.307 --> 00:07:14.747
-Now we nudge the numbers, one after the other, and we look at what happens.
+00:08:34.010 --> 00:08:36.510
+The second error comes from the computer.
 
-00:07:15.447 --> 00:07:16.367
-First, the speed.
+00:08:37.215 --> 00:08:41.715
+Two almost equal numbers are subtracted, and their rounding errors are divided
 
-00:07:16.845 --> 00:07:20.407
-You're one metre per second too fast, and everything else is as it was.
+00:08:41.655 --> 00:08:42.475
+by a small step.
 
-00:07:21.385 --> 00:07:23.484
-Then the air pushes with twenty newtons more.
+00:08:43.120 --> 00:08:45.840
+This part is inversely proportional to the step.
 
-00:07:24.235 --> 00:07:26.825
-The car has one thousand kilograms.
+00:08:46.355 --> 00:08:50.215
+A smaller step therefore reduces the first error and increases the second.
 
-00:07:27.605 --> 00:07:31.465
-So it slows down by zero point zero two, in each second.
+00:08:50.833 --> 00:08:55.188
+The figure shows the relative error of the forward difference for the stiffness of
 
-00:07:32.037 --> 00:07:33.337
-And the engine?
+00:08:55.148 --> 00:08:57.708
+our satellite, with double precision numbers.
 
-00:07:34.400 --> 00:07:35.812
-It doesn't care about the speed.
+00:08:58.408 --> 00:09:00.788
+The error first decreases with the step.
 
-00:07:36.300 --> 00:07:37.740
-So the second number is zero.
+00:09:01.448 --> 00:09:06.148
+At a step of ten to the minus eight, it is about one part in one hundred million.
 
-00:07:38.380 --> 00:07:40.539
-We write the two answers below each other.
+00:09:06.888 --> 00:09:09.648
+With much smaller steps the error increases again.
 
-00:07:41.315 --> 00:07:42.315
-That's one column.
+00:09:10.267 --> 00:09:12.647
+The best step balances both errors.
 
-00:07:42.920 --> 00:07:43.960
-Second, the engine.
+00:09:13.342 --> 00:09:17.262
+For the forward difference it is proportional to the square root of the error
 
-00:07:44.660 --> 00:07:46.860
-It pushes with one newton too much.
+00:09:17.282 --> 00:09:18.042
+of the function.
 
-00:07:47.640 --> 00:07:51.120
-Then the car speeds up by zero point zero zero one.
+00:09:18.587 --> 00:09:23.307
+If the function contains an iteration that stops early, or a table with few digits,
 
-00:07:51.860 --> 00:07:55.413
-And the engine itself goes back to what the pedal says, quite quickly,
+00:09:23.647 --> 00:09:27.947
+its error is much larger than the rounding error, and the step must be larger too.
 
-00:07:55.533 --> 00:07:56.353
-with minus two.
+00:09:28.633 --> 00:09:33.533
+In our example we calculate the angular acceleration only to six decimal places,
 
-00:07:57.333 --> 00:07:58.593
-That's the second column.
+00:09:33.913 --> 00:09:35.513
+relative to its largest value.
 
-00:07:59.033 --> 00:08:02.453
-Put the two columns next to each other, and you have a matrix.
+00:09:36.113 --> 00:09:38.573
+The best step is then about ten to the minus three,
 
-00:08:03.163 --> 00:08:03.834
-It's called A.
+00:09:38.973 --> 00:09:42.293
+and the relative error is of the order of one in a thousand.
 
-00:08:04.566 --> 00:08:06.586
-Each column answers one question.
+00:09:43.153 --> 00:09:46.553
+A step of ten to the minus eight gives a useless result.
 
-00:08:07.106 --> 00:08:10.586
-If I nudge this state a little, how do all the rates change?
+00:09:47.167 --> 00:09:49.797
+The states also have different magnitudes.
 
-00:08:11.683 --> 00:08:14.763
-In mathematics, this is called a Jacobian matrix.
+00:09:50.442 --> 00:09:54.062
+An orbit radius in metres is a number of almost seven million.
 
-00:08:15.563 --> 00:08:18.363
-You know it from the extended Kalman filter.
+00:09:54.622 --> 00:09:59.322
+Double precision numbers of this size have a distance of about one nanometre.
 
-00:08:19.007 --> 00:08:20.967
-Then we do the same with the input.
+00:10:00.017 --> 00:10:05.157
+If the step is ten nanometres, the step itself is already wrong by up
 
-00:08:21.487 --> 00:08:23.799
-We nudge the pedal, and we look at the rates.
+00:10:05.097 --> 00:10:06.137
+to five percent.
 
-00:08:24.431 --> 00:08:26.059
-The speed doesn't change at first.
+00:10:06.827 --> 00:10:09.207
+Each state therefore needs its own step.
 
-00:08:26.898 --> 00:08:28.318
-The engine starts to follow.
+00:10:10.368 --> 00:10:15.808
+A large step gives a truncation error, a small step a rounding error.
 
-00:08:29.077 --> 00:08:30.837
-This column is the matrix B.
+00:10:16.518 --> 00:10:19.358
+Select the step for each state, and check it with a second step.
 
-00:08:31.573 --> 00:08:32.693
-And that's the whole model.
+00:10:19.808 --> 00:10:22.708
+If both results agree, the derivative is reliable.
 
-00:08:33.668 --> 00:08:37.728
-Delta x dot equals A times delta x, plus B times delta u.
+00:10:23.383 --> 00:10:26.523
+You determine a good step for the central difference in the notebook.
 
-00:08:38.518 --> 00:08:41.378
-A is what the system does on its own.
+00:10:28.600 --> 00:10:32.995
+Without an input, the derivative of the state is A times the state.
 
-00:08:42.058 --> 00:08:44.218
-B is what your hand can do.
+00:10:33.455 --> 00:10:38.735
+If A has different eigenvalues, a change of coordinates separates the equations.
 
-00:08:45.018 --> 00:08:47.818
-Every linear model in this module has this form.
+00:10:39.265 --> 00:10:43.425
+Each coordinate then follows an exponential function of its eigenvalue
 
-00:08:48.577 --> 00:08:49.597
-One more question.
+00:10:43.485 --> 00:10:45.285
+lambda times the time.
 
-00:08:50.237 --> 00:08:51.917
-The broom has two equilibria.
+00:10:45.905 --> 00:10:48.745
+The motion of the system is a sum of these functions.
 
-00:08:52.754 --> 00:08:54.454
-One is upright on your hand.
+00:10:49.400 --> 00:10:53.760
+The real part of the eigenvalue decides whether the function decays or grows.
 
-00:08:55.023 --> 00:08:56.435
-Can you find the other one?
+00:10:54.455 --> 00:10:57.835
+The imaginary part gives the angular frequency of an oscillation.
 
-00:08:59.433 --> 00:09:00.973
-It's when the broom hangs down.
+00:10:58.395 --> 00:11:02.835
+For a real matrix, complex eigenvalues always occur in conjugate pairs,
 
-00:09:01.753 --> 00:09:03.733
-There, nothing changes either.
+00:11:03.215 --> 00:11:05.415
+so that the sum is a real oscillation.
 
-00:09:04.493 --> 00:09:07.888
-But if you nudge it, it comes back, and the upright broom doesn't.
+00:11:06.000 --> 00:11:09.115
+The eigenvalues decide the stability of a linear system.
 
-00:09:08.593 --> 00:09:11.433
-It's the same broom, with the same equations.
+00:11:09.815 --> 00:11:14.075
+If every real part is negative, all deviations decay to zero,
 
-00:09:12.223 --> 00:09:14.846
-But at two different points, you get two different matrices.
+00:11:14.535 --> 00:11:16.935
+and the system is asymptotically stable.
 
-00:09:15.533 --> 00:09:18.111
-So an A without its point is worth nothing.
+00:11:17.795 --> 00:11:19.215
+The converse is also true.
 
-00:09:19.197 --> 00:09:24.477
-Nudge one state, write down how all the rates change, and you have one column of A.
+00:11:20.085 --> 00:11:24.765
+If one eigenvalue has a positive real part, the system is unstable,
 
-00:09:25.407 --> 00:09:27.987
-Do the same with the input, and you have B.
+00:11:25.345 --> 00:11:28.725
+no matter how strongly the other eigenvalues are damped.
 
-00:09:28.707 --> 00:09:31.958
-A is the system on its own, and B is your hand.
+00:11:29.477 --> 00:11:34.437
+With the smallest moment towards the Earth, our satellite has a complex pair with a
 
-00:09:34.027 --> 00:09:37.467
-In the notebook, you'll find A and B in two ways.
+00:11:34.437 --> 00:11:35.637
+negative real part.
 
-00:09:38.045 --> 00:09:39.947
-The first is with paper and pencil.
+00:11:36.217 --> 00:11:38.677
+It oscillates with a period of eighty-eight minutes,
 
-00:09:40.636 --> 00:09:43.447
-That's exact, and you see where each number comes from.
+00:11:39.017 --> 00:11:42.737
+and the amplitude decreases by a factor of e in one hundred minutes.
 
-00:09:44.395 --> 00:09:47.515
-The second is to let the computer do the nudging.
+00:11:43.432 --> 00:11:47.412
+At the equilibrium at ninety degrees, one eigenvalue is positive,
 
-00:09:47.996 --> 00:09:50.040
-That's perfect for checking the first one.
+00:11:47.712 --> 00:11:50.892
+and a deviation grows by a factor of e in sixteen minutes.
 
-00:09:50.640 --> 00:09:52.460
-The computer does exactly what we did.
+00:11:51.582 --> 00:11:55.202
+Eigenvalues on the imaginary axis need more attention.
 
-00:09:53.130 --> 00:09:55.730
-It calls the rule f at a point.
+00:11:55.802 --> 00:11:59.302
+A single pair gives an oscillation with a constant amplitude.
 
-00:09:56.280 --> 00:09:59.796
-Then it goes one small step to the side, and it calls f again.
+00:11:59.922 --> 00:12:04.162
+A rigid satellite without external torque has two eigenvalues at zero,
 
-00:10:00.320 --> 00:10:03.182
-The difference, divided by the step, is the slope.
+00:12:04.682 --> 00:12:09.022
+and its angle grows linearly with time after the smallest rotation rate.
 
-00:10:03.720 --> 00:10:04.962
-The step is called h.
+00:12:09.702 --> 00:12:13.442
+A real part of zero is therefore not sufficient for bounded motion.
 
-00:10:05.857 --> 00:10:08.017
-So how large should h be?
+00:12:14.043 --> 00:12:16.643
+What does this mean for the nonlinear system?
 
-00:10:09.300 --> 00:10:11.060
-The smaller the better, right?
+00:12:17.673 --> 00:12:20.933
+If all eigenvalues of the linear model have a negative real part,
 
-00:10:13.920 --> 00:10:15.840
-Let's go hiking and find out.
+00:12:21.033 --> 00:12:24.753
+the equilibrium of the nonlinear system is asymptotically stable as well,
 
-00:10:16.365 --> 00:10:20.545
-You're on a mountain path, and you want to know how steep it is, right here.
+00:12:25.153 --> 00:12:26.093
+but only locally.
 
-00:10:21.461 --> 00:10:23.585
-You have a watch that shows the altitude.
+00:12:26.728 --> 00:12:30.408
+If one real part is positive, the equilibrium is unstable.
 
-00:10:24.281 --> 00:10:25.605
-But the watch isn't perfect.
+00:12:31.058 --> 00:12:34.078
+The theorem gives no information about the size of the region.
 
-00:10:26.131 --> 00:10:27.824
-It wiggles by about one metre.
+00:12:34.677 --> 00:12:38.597
+With a real part of exactly zero, the linear model doesn't decide.
 
-00:10:28.553 --> 00:10:29.253
-First try.
+00:12:39.157 --> 00:12:42.437
+The neglected terms can stabilise or destabilise the system.
 
-00:10:30.103 --> 00:10:33.443
-You walk for one kilometre, and you look at the watch again.
+00:12:42.992 --> 00:12:45.812
+Without the damper this is the case for our satellite.
 
-00:10:34.173 --> 00:10:37.733
-But the path went over a hill, and it's already going down again.
+00:12:46.357 --> 00:12:50.937
+In practice, small effects such as the motion of propellant then determine whether
 
-00:10:38.603 --> 00:10:42.450
-So your answer has nothing to do with the place where you started.
+00:12:50.897 --> 00:12:52.657
+the oscillation decays or grows.
 
-00:10:42.989 --> 00:10:44.290
-The step was too large.
+00:12:53.823 --> 00:12:56.423
+All real parts must be negative.
 
-00:10:44.980 --> 00:10:45.640
-Second try.
+00:12:57.073 --> 00:13:01.213
+The largest real part determines how fast the slowest motion decays.
 
-00:10:46.635 --> 00:10:48.415
-You make one single step.
+00:13:01.828 --> 00:13:05.888
+For the nonlinear system, the statement is valid only in a neighbourhood of the
 
-00:10:49.193 --> 00:10:50.993
-You're ten centimetres higher now.
+00:13:05.828 --> 00:13:11.288
+equilibrium, and an eigenvalue on the imaginary axis requires a separate analysis.
 
-00:10:51.800 --> 00:10:54.020
-But the watch wiggles by a metre.
+00:13:13.542 --> 00:13:15.882
+A flight computer calculates in cycles.
 
-00:10:54.790 --> 00:10:57.282
-It may even tell you that you went down.
+00:13:16.517 --> 00:13:19.317
+The state is considered only at the sampling times,
 
-00:10:57.843 --> 00:10:59.183
-The step was too small.
+00:13:19.717 --> 00:13:23.697
+and the next state is a matrix times the present state plus the influence
 
-00:10:59.866 --> 00:11:02.286
-A computer has both problems.
+00:13:23.677 --> 00:13:24.577
+of the input.
 
-00:11:03.047 --> 00:11:06.324
-If the step is large, the curve bends away from the line.
+00:13:25.047 --> 00:13:26.307
+We call this matrix Phi.
 
-00:11:07.037 --> 00:11:09.457
-This error shrinks with h.
+00:13:27.007 --> 00:13:29.987
+The input is usually held constant between two samples.
 
-00:11:10.347 --> 00:11:12.076
-It's called truncation error.
+00:13:30.653 --> 00:13:34.773
+After k steps, the initial state has been multiplied k times by Phi.
 
-00:11:13.047 --> 00:11:17.059
-And the computer's numbers wiggle too, in about the sixteenth digit.
+00:13:35.683 --> 00:13:39.363
+Each part of the motion is multiplied by the power of an eigenvalue.
 
-00:11:17.976 --> 00:11:18.819
-This is round-off.
+00:13:40.103 --> 00:13:44.083
+The system is stable if all eigenvalues lie inside the unit circle,
 
-00:11:19.476 --> 00:11:23.196
-It's divided by h, so it grows when h gets small.
+00:13:44.663 --> 00:13:47.123
+which means that their magnitude is less than one.
 
-00:11:23.773 --> 00:11:25.453
-I tried it with the sine curve.
+00:13:47.833 --> 00:13:52.668
+For a constant system, Phi is the matrix exponential of A times
 
-00:11:26.043 --> 00:11:28.403
-To the right, the step gets smaller.
+00:13:52.628 --> 00:13:53.708
+the sampling interval.
 
-00:11:29.123 --> 00:11:30.133
-Upwards is the error.
+00:13:54.268 --> 00:13:59.548
+An eigenvalue lambda in continuous time becomes the exponential function of lambda
 
-00:11:30.783 --> 00:11:33.569
-At first, it goes down, exactly as we hoped.
+00:13:59.728 --> 00:14:00.688
+times this interval.
 
-00:11:34.209 --> 00:11:37.409
-Then, at about ten to the minus eight, it turns around.
+00:14:01.348 --> 00:14:03.988
+The left half plane is mapped into the unit circle,
 
-00:11:38.158 --> 00:11:42.478
-With the smallest step in the picture, the error is thirty five times larger than
+00:14:04.368 --> 00:14:07.228
+so the exact conversion never changes the stability.
 
-00:11:42.418 --> 00:11:44.838
-with a step of zero point zero zero one.
+00:14:07.920 --> 00:14:09.700
+Approximations can change it.
 
-00:11:45.407 --> 00:11:46.707
-There's a better way to step.
+00:14:10.240 --> 00:14:14.120
+The Euler method uses the identity matrix plus A times the step.
 
-00:11:47.202 --> 00:11:49.587
-You go one step ahead, and one step back,
+00:14:14.595 --> 00:14:18.135
+We apply it to the satellite without the damper, with a step of one minute.
 
-00:11:49.567 --> 00:11:51.287
-and you take the difference between these two.
+00:14:18.655 --> 00:14:22.895
+The eigenvalues then have a magnitude of one point zero zero two six.
 
-00:11:51.882 --> 00:11:53.271
-Then you divide by two h.
+00:14:23.425 --> 00:14:27.265
+The simulated amplitude grows by twenty-eight percent in each orbit,
 
-00:11:54.072 --> 00:11:55.532
-This is the central difference.
+00:14:27.585 --> 00:14:29.365
+although the real one is constant.
 
-00:11:57.436 --> 00:12:00.316
-Its truncation error shrinks with the square of h.
+00:14:29.967 --> 00:14:31.352
+Fast modes are more critical.
 
-00:12:01.162 --> 00:12:05.162
-So a step ten times smaller makes it one hundred times smaller.
+00:14:32.227 --> 00:14:37.187
+A wheel speed loop with an eigenvalue of minus fifteen per second is simulated with
 
-00:12:05.883 --> 00:12:08.863
-It has a best step too, but it isn't the same one.
+00:14:37.267 --> 00:14:38.007
+the Euler method.
 
-00:12:09.510 --> 00:12:10.703
-I won't tell you where it is.
+00:14:38.602 --> 00:14:40.822
+With a step of zero point one seconds,
 
-00:12:11.300 --> 00:12:12.644
-You'll look for it in the notebook.
+00:14:41.122 --> 00:14:43.942
+the discrete eigenvalue is minus zero point five.
 
-00:12:13.263 --> 00:12:15.823
-It only takes a few minutes, and you'll never forget it.
+00:14:44.642 --> 00:14:47.642
+The result alternates its sign, but it decays.
 
-00:12:16.770 --> 00:12:18.990
-Too large, and the curve bends away.
+00:14:48.262 --> 00:14:51.842
+With zero point one five seconds it is minus one point two five,
 
-00:12:19.670 --> 00:12:21.869
-Too small, and the round-off wins.
+00:14:52.222 --> 00:14:54.082
+and the simulation diverges.
 
-00:12:22.650 --> 00:12:26.430
-The best step is in between, where the two errors are in balance.
+00:14:55.120 --> 00:14:58.580
+A divergence in a simulation therefore has two possible causes,
 
-00:12:28.473 --> 00:12:29.473
-Now we have A.
+00:14:59.130 --> 00:15:01.130
+the system or the numerical method.
 
-00:12:30.353 --> 00:12:32.667
-And I promised you that a few numbers tell the whole story.
+00:15:01.745 --> 00:15:04.065
+Repeat the calculation with half the step.
 
-00:12:33.763 --> 00:12:35.123
-Let's take them out.
+00:15:04.580 --> 00:15:07.720
+If the behaviour changes, the method is the cause.
 
-00:12:35.823 --> 00:12:37.822
-We take our hand off, so there's no input.
+00:15:08.340 --> 00:15:12.920
+The eigenvalues of the discrete matrix show the same without a simulation.
 
-00:12:38.450 --> 00:12:41.162
-The car is five metres per second too fast.
+00:15:13.983 --> 00:15:17.468
+In continuous time the real part must be negative.
 
-00:12:41.590 --> 00:12:42.248
-What happens now?
+00:15:18.118 --> 00:15:20.958
+In discrete time the magnitude must be less than one.
 
-00:12:42.986 --> 00:12:44.226
-The air slows it down.
+00:15:21.458 --> 00:15:23.438
+Before you apply one of the two tests,
 
-00:12:44.802 --> 00:12:47.902
-Each second, it loses two percent of what's left.
+00:15:23.718 --> 00:15:27.118
+check whether the matrix gives a derivative or the next state.
 
-00:12:48.331 --> 00:12:51.110
-Not two percent of five, but two percent of the rest.
+00:15:27.563 --> 00:15:31.023
+The same number can be stable in one case and unstable in the other.
 
-00:12:51.551 --> 00:12:54.751
-So it's fast at the beginning, and then it gets slower and slower.
+00:15:33.158 --> 00:15:37.238
+Many tasks need only the relation between one input and one output.
 
-00:12:55.311 --> 00:12:58.727
-After fifty seconds, about thirty seven percent are left.
+00:15:37.918 --> 00:15:42.178
+If the input is an exponential function with the complex parameter s,
 
-00:12:59.306 --> 00:13:01.486
-This curve is an exponential.
+00:15:42.618 --> 00:15:47.158
+the output of a linear system contains the same function, multiplied by a factor.
 
-00:13:02.326 --> 00:13:04.226
-We write e to the lambda t.
+00:15:47.698 --> 00:15:51.318
+This factor depends on s, and it is called the transfer function.
 
-00:13:05.037 --> 00:13:07.657
-Lambda is the number that says how fast.
+00:15:51.867 --> 00:15:56.387
+In the state space model, the transfer function is C times the inverse of s times
 
-00:13:08.336 --> 00:13:11.097
-Here, lambda is minus zero point zero two.
+00:15:56.347 --> 00:16:00.087
+the identity matrix minus A, times B, plus D.
 
-00:13:11.856 --> 00:13:13.206
-And there's a simple way to read it.
+00:16:00.887 --> 00:16:05.367
+It is equal to the ratio of the Laplace transforms of output and input if the
 
-00:13:13.856 --> 00:13:16.736
-One divided by zero point zero two is fifty.
+00:16:05.267 --> 00:16:06.607
+initial state is zero.
 
-00:13:17.518 --> 00:13:18.938
-That's your fifty seconds.
+00:16:07.282 --> 00:16:09.422
+The initial state itself doesn't appear in it.
 
-00:13:19.506 --> 00:13:23.586
-Our car has two numbers in its state, so it also has two lambdas.
+00:16:10.020 --> 00:16:13.400
+The transfer function is a ratio of two polynomials in s.
 
-00:13:24.298 --> 00:13:25.906
-The second one is minus two.
+00:16:14.140 --> 00:16:16.320
+The roots of the denominator are the poles.
 
-00:13:26.528 --> 00:13:27.360
-That's the engine.
+00:16:16.870 --> 00:16:21.350
+They are eigenvalues of A, so they describe the decay and the oscillation.
 
-00:13:28.077 --> 00:13:30.957
-After half a second, most of its error is gone.
+00:16:21.950 --> 00:16:24.630
+The roots of the numerator are the zeros.
 
-00:13:31.547 --> 00:13:34.447
-So the car has a slow part and a fast part.
+00:16:25.285 --> 00:16:29.465
+An exponential input at a zero gives no output of the same form.
 
-00:13:35.067 --> 00:13:36.847
-Each part is called a mode.
+00:16:30.100 --> 00:16:34.280
+For the satellite with the torque as the input and the angle as the output,
 
-00:13:37.366 --> 00:13:39.835
-You know these lambdas already.
+00:16:34.780 --> 00:16:38.580
+the denominator is of second order and the numerator is constant.
 
-00:13:40.536 --> 00:13:42.836
-They're the eigenvalues of A.
+00:16:39.140 --> 00:16:43.000
+If the rate is the output, the denominator remains the same,
 
-00:13:43.806 --> 00:13:49.410
-For our car, you can read them directly, because one corner of the matrix is zero.
+00:16:43.120 --> 00:16:45.560
+but the numerator contains a factor s.
 
-00:13:50.270 --> 00:13:52.090
-Then they stand on the diagonal.
+00:16:46.285 --> 00:16:48.405
+This is a zero at the origin.
 
-00:13:52.939 --> 00:13:56.631
-For all other matrices, the computer finds them for you.
+00:16:49.067 --> 00:16:53.412
+For s equal to zero we get the zero frequency gain, also called DC gain.
 
-00:13:57.266 --> 00:13:58.406
-How good is all this?
+00:16:53.847 --> 00:16:57.247
+It is the ratio of the constant final values of output and input.
 
-00:13:59.546 --> 00:14:02.566
-I let the real car roll too, with the curved air.
+00:16:57.822 --> 00:17:01.242
+For the angle it is one point three degrees per micronewton metre.
 
-00:14:03.376 --> 00:14:07.270
-After fifty seconds, the straight model says twenty one point eight.
+00:17:01.962 --> 00:17:06.662
+For the rate it is zero, because the satellite stops at its new equilibrium.
 
-00:14:07.775 --> 00:14:10.029
-The real one says twenty one point seven.
+00:17:07.300 --> 00:17:11.940
+With s equal to j times omega, the transfer function describes the response
 
-00:14:10.845 --> 00:14:14.165
-For a model with so few numbers, I like that.
+00:17:11.940 --> 00:17:13.060
+to a sine function.
 
-00:14:14.830 --> 00:14:16.270
-Now the important question.
+00:17:13.640 --> 00:17:17.720
+A disturbance torque that changes with the orbital frequency is close to the natural
 
-00:14:16.790 --> 00:14:18.167
-Both lambdas were negative.
+00:17:17.740 --> 00:17:19.200
+frequency of the satellite.
 
-00:14:18.747 --> 00:14:21.387
-What happens if one of them is positive?
+00:17:19.680 --> 00:17:23.820
+Its effect is three point three times larger than that of a constant torque
 
-00:14:24.353 --> 00:14:26.153
-Then the exponential grows.
+00:17:23.860 --> 00:17:24.760
+with the same value.
 
-00:14:26.781 --> 00:14:30.073
-It starts very small, and you don't see it at first.
+00:17:25.420 --> 00:17:27.360
+Sometimes a pole and a zero cancel.
 
-00:14:30.585 --> 00:14:32.393
-Then it doubles, and doubles again.
+00:17:27.885 --> 00:17:32.605
+The transfer function then has fewer poles than the system has states.
 
-00:14:32.935 --> 00:14:34.544
-That's the broom on your hand.
+00:17:33.100 --> 00:17:36.080
+The missing motion still exists inside the system,
 
-00:14:35.077 --> 00:14:37.885
-You put it there perfectly, and it still falls.
+00:17:36.400 --> 00:17:38.400
+but it isn't visible in this relation.
 
-00:14:38.704 --> 00:14:42.564
-A little bit of wind is enough, and the growing mode does the rest.
+00:17:39.100 --> 00:17:42.740
+The reason is a lack of controllability or observability,
 
-00:14:42.986 --> 00:14:45.486
-And sometimes, there's an imaginary part in lambda.
+00:17:43.140 --> 00:17:44.700
+which is a topic of lecture three.
 
-00:14:46.206 --> 00:14:47.553
-Don't be afraid of that word.
+00:17:45.433 --> 00:17:49.448
+An example is a satellite with one reaction wheel and no external torque.
 
-00:14:48.098 --> 00:14:50.138
-It only means that the thing swings.
+00:17:49.998 --> 00:17:53.898
+The model has two states, the rate of the satellite and the speed of the wheel.
 
-00:14:50.866 --> 00:14:53.566
-The imaginary part says how fast it swings.
+00:17:54.418 --> 00:17:58.598
+The transfer function from the motor torque to the satellite rate has only one pole.
 
-00:14:54.286 --> 00:14:57.946
-And the real part still says if the swing gets smaller or larger.
+00:17:59.253 --> 00:18:01.833
+The motor can't change the total angular momentum,
 
-00:14:58.591 --> 00:15:01.346
-Think of a child on a swing, when nobody pushes.
+00:18:02.073 --> 00:18:03.853
+and the missing pole belongs to it.
 
-00:15:01.973 --> 00:15:02.973
-So we can draw a map.
+00:18:04.560 --> 00:18:09.000
+A state space model describes all internal variables and several inputs and outputs.
 
-00:15:03.723 --> 00:15:05.643
-Left and right is the real part.
+00:18:09.795 --> 00:18:13.315
+A transfer function describes one path and is convenient for frequency methods.
 
-00:15:06.333 --> 00:15:08.363
-Up and down is the imaginary part.
+00:18:13.955 --> 00:18:17.655
+In software it is safer to calculate the poles as eigenvalues of A,
 
-00:15:08.867 --> 00:15:11.127
-Each lambda is a cross on this map.
+00:18:18.015 --> 00:18:21.295
+because the roots of a polynomial of high order react sensitively
 
-00:15:11.643 --> 00:15:14.599
-If all crosses are on the left side, everything dies out.
+00:18:21.295 --> 00:18:22.255
+to rounding errors.
 
-00:15:15.165 --> 00:15:17.565
-Then the system is asymptotically stable.
+00:18:23.317 --> 00:18:27.877
+The transfer function relates one input to one output for a zero initial state.
 
-00:15:18.461 --> 00:15:21.801
-A single cross on the right side is enough, and it falls over.
+00:18:28.472 --> 00:18:30.132
+The poles are eigenvalues of A.
 
-00:15:22.550 --> 00:15:24.210
-And exactly on the line in the middle?
+00:18:30.747 --> 00:18:33.867
+The value at zero is the ratio of the final values.
 
-00:15:25.370 --> 00:15:26.990
-The real part is zero.
+00:18:34.507 --> 00:18:38.727
+If fewer poles than states appear, a part of the system is hidden.
 
-00:15:27.770 --> 00:15:29.920
-It doesn't grow, and it doesn't shrink.
+00:18:40.810 --> 00:18:44.570
+Requirements for a control loop are often written for the step response.
 
-00:15:30.410 --> 00:15:31.661
-So is that good enough?
+00:18:45.045 --> 00:18:48.445
+The input changes suddenly from one constant value to another,
 
-00:15:34.606 --> 00:15:35.166
-Not really.
+00:18:48.825 --> 00:18:51.305
+and the output is recorded from the equilibrium.
 
-00:15:35.886 --> 00:15:37.726
-At best, it swings forever.
+00:18:51.845 --> 00:18:56.265
+For a stable system the output approaches a new constant value, the final value.
 
-00:15:38.470 --> 00:15:39.730
-And it can be worse.
+00:18:56.900 --> 00:18:59.210
+Three values describe the response.
 
-00:15:40.530 --> 00:15:44.310
-Think of a satellite that turns very slowly, and nothing stops it.
+00:18:59.880 --> 00:19:03.220
+The rise time is the time from ten to ninety percent of the final value.
 
-00:15:45.025 --> 00:15:46.702
-Both of its lambdas are zero.
+00:19:03.740 --> 00:19:06.680
+The overshoot is the largest value above the final value,
 
-00:15:47.695 --> 00:15:50.907
-But the angle grows and grows, a bit more every minute.
+00:19:06.960 --> 00:19:08.360
+in percent of the final value.
 
-00:15:51.621 --> 00:15:54.761
-After an hour, the antenna points somewhere else.
+00:19:08.860 --> 00:19:13.040
+The settling time is the time after which the output remains within two percent.
 
-00:15:55.856 --> 00:15:58.716
-Each eigenvalue of A gives you one mode of the system.
+00:19:13.687 --> 00:19:18.207
+As an example we use an attitude control loop of the same satellite with a reaction
 
-00:15:59.566 --> 00:16:02.886
-A negative real part dies out, and a positive one grows.
+00:19:18.147 --> 00:19:22.907
+wheel, whose torque follows the command with a delay of one and a half seconds.
 
-00:16:03.666 --> 00:16:07.328
-The system is only asymptotically stable if all of them are on the left side.
+00:19:23.387 --> 00:19:25.247
+The command is a step of one degree.
 
-00:16:09.353 --> 00:16:12.513
-There's a second world, and you'll meet it very soon.
+00:19:25.857 --> 00:19:29.657
+The rise time is sixteen seconds, the overshoot thirteen percent,
 
-00:16:13.240 --> 00:16:15.660
-A computer doesn't know time that flows.
+00:19:29.937 --> 00:19:32.177
+and the settling time fifty-five seconds.
 
-00:16:16.360 --> 00:16:17.480
-It works in steps.
+00:19:32.833 --> 00:19:36.613
+For a linear system, these values don't depend on the size of the step.
 
-00:16:18.160 --> 00:16:21.880
-It reads the sensors, it calculates, it gives a command,
+00:19:37.188 --> 00:19:40.308
+This is also a test for the valid range of the model.
 
-00:16:22.320 --> 00:16:24.140
-and then it waits for the next round.
+00:19:41.088 --> 00:19:45.948
+If a step of ten degrees gives a larger overshoot than a step of one degree,
 
-00:16:24.968 --> 00:16:26.888
-Between two rounds, it's blind.
+00:19:46.448 --> 00:19:51.148
+the system isn't linear, and a saturated actuator is a frequent reason.
 
-00:16:27.093 --> 00:16:28.773
-Take a ball that you drop on the floor.
+00:19:51.733 --> 00:19:53.263
+The settling time can jump.
 
-00:16:29.455 --> 00:16:32.575
-After each bounce, it comes up to only half of the height.
+00:19:53.763 --> 00:19:57.243
+We reduce the damping gain of the loop by six percent.
 
-00:16:33.235 --> 00:16:36.935
-One metre, then fifty centimetres, then twenty five.
+00:19:57.683 --> 00:20:00.683
+The rise time and the overshoot change only slightly,
 
-00:16:37.607 --> 00:16:39.767
-We don't ask what happens in between.
+00:20:01.043 --> 00:20:04.863
+but the settling time increases from fifty-five to seventy-five seconds.
 
-00:16:40.467 --> 00:16:41.784
-We only count the bounces.
+00:20:05.353 --> 00:20:08.473
+One more half period now leaves the band of two percent.
 
-00:16:42.599 --> 00:16:45.199
-And in each round, we multiply by one half.
+00:20:09.008 --> 00:20:12.528
+A small margin to the requirement is therefore of little value.
 
-00:16:45.666 --> 00:16:47.666
-That's a model in steps.
+00:20:13.233 --> 00:20:15.448
+The final value also needs attention.
 
-00:16:48.406 --> 00:16:51.183
-The next state is a matrix times the state now.
+00:20:15.858 --> 00:20:20.858
+If the simulation ends after thirty-six seconds, the program uses the last sample as
 
-00:16:51.956 --> 00:16:55.602
-We call this matrix A with a small d, for discrete.
+00:20:20.818 --> 00:20:21.678
+the final value.
 
-00:16:56.346 --> 00:16:59.986
-After ten rounds, you've multiplied by it ten times.
+00:20:22.398 --> 00:20:26.078
+This sample is the peak itself, and the reported overshoot is zero.
 
-00:17:00.755 --> 00:17:03.095
-So here, it isn't an exponential.
+00:20:26.768 --> 00:20:29.568
+Calculate the final value from the zero frequency gain,
 
-00:17:03.916 --> 00:17:04.527
-It's a power.
+00:20:29.788 --> 00:20:32.248
+or simulate much longer than the settling time.
 
-00:17:05.316 --> 00:17:08.097
-For the ball, lambda is plus one half.
+00:20:32.920 --> 00:20:35.880
+In measured data, noise is added.
 
-00:17:08.596 --> 00:17:09.624
-It's a positive number.
+00:20:36.620 --> 00:20:40.260
+A single noisy sample outside the band changes the settling time,
 
-00:17:10.196 --> 00:17:11.900
-So does the ball jump higher and higher?
+00:20:40.500 --> 00:20:43.280
+and the largest sample is always larger than the true peak.
 
-00:17:14.966 --> 00:17:15.706
-Of course not.
+00:20:43.895 --> 00:20:47.855
+The requirement should therefore define the filter, the sampling rate,
 
-00:17:16.306 --> 00:17:18.026
-You've seen that it calms down.
+00:20:48.115 --> 00:20:50.295
+and the size of the step for the test.
 
-00:17:18.716 --> 00:17:21.456
-One half, a quarter, an eighth.
+00:20:51.283 --> 00:20:54.138
+Rise time, overshoot and settling time describe speed,
 
-00:17:22.026 --> 00:17:22.646
-That's the trap.
+00:20:54.258 --> 00:20:56.558
+damping and the end of the motion.
 
-00:17:23.256 --> 00:17:25.501
-The same number means two different things.
+00:20:57.188 --> 00:20:59.628
+They need a correct final value.
 
-00:17:26.316 --> 00:17:28.836
-In flowing time, plus one half grows.
+00:21:00.333 --> 00:21:03.653
+The settling time isn't a smooth function of the parameters,
 
-00:17:29.909 --> 00:17:31.649
-In steps, one half shrinks.
+00:21:03.593 --> 00:21:05.773
+so a requirement needs a clear margin.
 
-00:17:32.133 --> 00:17:34.693
-So in steps, the question is a different one.
+00:21:07.873 --> 00:21:11.173
+Many loops behave approximately like a system of second order.
 
-00:17:35.258 --> 00:17:36.918
-Is the factor smaller than one?
+00:21:11.753 --> 00:21:13.993
+Its standard form has two parameters.
 
-00:17:37.813 --> 00:17:40.542
-For a complex number, we take its distance from zero.
+00:21:14.753 --> 00:21:18.093
+The natural frequency omega n determines the speed,
 
-00:17:41.166 --> 00:17:44.026
-So on the map, it's no longer the left side that's good.
+00:21:18.353 --> 00:21:21.993
+and the damping ratio zeta determines the shape of the response.
 
-00:17:44.683 --> 00:17:47.962
-It's the inside of a circle, with the radius one.
+00:21:22.708 --> 00:21:25.368
+For a unit step, the final value is one.
 
-00:17:48.566 --> 00:17:50.775
-Can you go from one world to the other?
+00:21:26.063 --> 00:21:31.483
+In the complex plane, the poles of an oscillating system have a distance of omega n
 
-00:17:52.046 --> 00:17:52.326
-Yes.
+00:21:31.743 --> 00:21:32.623
+from the origin.
 
-00:17:53.086 --> 00:17:56.046
-Markley and Crassidis have a nice little example.
+00:21:33.263 --> 00:21:36.623
+The real part is minus zeta times omega n.
 
-00:17:57.231 --> 00:18:00.091
-A system has the two lambdas minus one and zero.
+00:21:37.328 --> 00:21:41.788
+Zeta is therefore the ratio of the distance from the imaginary axis to the distance
 
-00:18:00.682 --> 00:18:03.271
-The computer makes a step every tenth of a second.
+00:21:41.748 --> 00:21:42.668
+from the origin.
 
-00:18:03.831 --> 00:18:08.111
-Then the two factors are zero point nine zero, and exactly one.
+00:21:43.303 --> 00:21:46.483
+It can be read directly from the position of the poles.
 
-00:18:08.733 --> 00:18:09.853
-Look at how that fits.
+00:21:47.133 --> 00:21:50.553
+The figure shows the step response for four damping ratios.
 
-00:18:10.488 --> 00:18:14.353
-The factor is e to the lambda, times the length of the step.
+00:21:51.183 --> 00:21:54.743
+For small values the output oscillates for a long time.
 
-00:18:14.906 --> 00:18:19.006
-Minus one is on the left side, and its factor is inside the circle.
+00:21:55.348 --> 00:21:58.528
+With a damping ratio of one, the overshoot disappears,
 
-00:18:19.766 --> 00:18:24.266
-Zero is exactly on the line, and its factor is exactly on the circle.
+00:21:58.688 --> 00:22:00.768
+and the system is called critically damped.
 
-00:18:25.046 --> 00:18:26.566
-So the edge becomes the edge.
+00:22:01.403 --> 00:22:05.023
+Above one, both poles are real, and the response becomes slower.
 
-00:18:27.356 --> 00:18:32.196
-If you ever see a stable system that your program calls unstable, check this first.
-
-00:18:32.776 --> 00:18:35.056
-Maybe you've taken the test from the wrong world.
-
-00:18:35.896 --> 00:18:37.656
-That's a mistake that is easy to make.
-
-00:18:38.716 --> 00:18:41.776
-In flowing time, all real parts must be negative.
-
-00:18:42.260 --> 00:18:45.816
-In steps, all distances from zero must be less than one.
-
-00:18:46.407 --> 00:18:48.336
-So first ask which world you're in.
-
-00:18:50.353 --> 00:18:52.133
-So far, we took our hand off.
-
-00:18:52.712 --> 00:18:55.072
-Now we push, and we look at the answer.
-
-00:18:55.813 --> 00:18:57.546
-For this, we go to the kitchen.
-
-00:18:58.185 --> 00:19:01.165
-On the table, there's an old scale with a pointer.
-
-00:19:01.893 --> 00:19:03.507
-You put a bag of flour on it.
-
-00:19:04.092 --> 00:19:08.426
-The pointer jumps up, it swings a few times, and then it stops.
-
-00:19:08.927 --> 00:19:11.967
-Inside, there's a spring, and a bit of friction.
-
-00:19:12.777 --> 00:19:15.277
-The push of the flour is the input.
-
-00:19:16.067 --> 00:19:17.579
-The pointer is the output.
-
-00:19:18.271 --> 00:19:19.778
-Let's take simple numbers.
-
-00:19:20.527 --> 00:19:24.939
-The mass is one, the friction is one, and the spring has four.
-
-00:19:26.070 --> 00:19:31.810
-Then the acceleration, plus the speed, plus four times the position, is the push.
-
-00:19:32.507 --> 00:19:34.927
-Now comes one of the best ideas in control.
-
-00:19:35.627 --> 00:19:39.187
-We send in a special signal, an exponential, e to the s t.
-
-00:19:39.977 --> 00:19:40.656
-Why this one?
-
-00:19:41.577 --> 00:19:44.517
-Because a linear system cannot change its shape.
-
-00:19:44.996 --> 00:19:48.876
-After the start has died out, the same exponential comes out again.
-
-00:19:49.436 --> 00:19:51.156
-It's only larger or smaller.
-
-00:19:52.110 --> 00:19:54.970
-It's a bit like a window with coloured glass.
-
-00:19:55.710 --> 00:19:58.297
-You send in red light, and red light comes out.
-
-00:19:58.800 --> 00:20:01.016
-It may be weaker, but it's still red.
-
-00:20:01.536 --> 00:20:04.376
-So for each colour, one number is enough.
-
-00:20:05.190 --> 00:20:06.551
-How much of it comes through.
-
-00:20:07.333 --> 00:20:09.973
-This number is called the transfer function.
-
-00:20:10.723 --> 00:20:12.863
-We write G of s.
-
-00:20:13.663 --> 00:20:16.177
-The s says which exponential you send in.
-
-00:20:17.233 --> 00:20:19.605
-And G says how much of it comes out.
-
-00:20:20.240 --> 00:20:23.420
-For the scale, we can find G on one line.
-
-00:20:24.039 --> 00:20:28.800
-When you take the change of an exponential, you get the same thing, times s.
-
-00:20:29.480 --> 00:20:32.060
-So the speed is s times the position.
-
-00:20:32.789 --> 00:20:35.829
-The acceleration is s times s times the position.
-
-00:20:36.459 --> 00:20:38.715
-And now it's no longer a problem with rates.
-
-00:20:39.287 --> 00:20:40.574
-It's simple school algebra.
-
-00:20:41.213 --> 00:20:46.353
-So s squared, plus s, plus four, all times the position, is the push.
-
-00:20:47.073 --> 00:20:48.296
-Divide, and you have it.
-
-00:20:49.093 --> 00:20:52.473
-G is one, divided by s squared plus s plus four.
-
-00:20:53.283 --> 00:20:55.555
-The whole scale is in this one small fraction.
-
-00:20:56.160 --> 00:21:02.940
-And if you have a model with the matrices A and B, there's a formula for it.
-
-00:21:03.720 --> 00:21:04.540
-It's on the screen.
-
-00:21:05.090 --> 00:21:06.644
-You don't have to learn it by heart.
-
-00:21:07.440 --> 00:21:10.400
-In the notebook, you'll write a function that does it.
-
-00:21:11.037 --> 00:21:12.497
-Now look below the line.
-
-00:21:13.177 --> 00:21:16.857
-What happens if s has a value that makes the bottom zero?
-
-00:21:19.993 --> 00:21:23.313
-Then you divide by zero, and G goes to infinity.
-
-00:21:23.930 --> 00:21:26.070
-Such a value is called a pole.
-
-00:21:26.753 --> 00:21:29.193
-For our scale, there are two of them.
-
-00:21:29.861 --> 00:21:34.761
-The real part is minus one half, and the imaginary parts are plus and minus one
-
-00:21:34.741 --> 00:21:35.481
-point nine four.
-
-00:21:36.415 --> 00:21:38.595
-And now calculate the eigenvalues of A.
-
-00:21:39.258 --> 00:21:40.875
-You get the same two numbers.
-
-00:21:41.540 --> 00:21:42.640
-That's no accident.
-
-00:21:43.171 --> 00:21:46.191
-At a pole, you get an answer without pushing.
-
-00:21:47.010 --> 00:21:49.230
-And that's exactly what a mode is.
-
-00:21:50.260 --> 00:21:52.720
-It's the motion that a system does on its own.
-
-00:21:53.423 --> 00:21:57.563
-So the poles tell you, this scale swings, and it calms down.
-
-00:21:58.173 --> 00:22:01.593
-And there's a second value that you can read directly.
-
-00:22:02.313 --> 00:22:03.672
-Take s equals zero.
-
-00:22:04.323 --> 00:22:06.617
-That's an exponential that never changes.
-
-00:22:07.358 --> 00:22:11.498
-So it's a constant push, like the flour that stays on the scale.
-
-00:22:12.208 --> 00:22:15.565
-Put zero into G, and only the four is left.
-
-00:22:16.088 --> 00:22:16.654
-One quarter.
-
-00:22:17.388 --> 00:22:19.468
-That's where the pointer stops.
-
-00:22:20.637 --> 00:22:24.217
-The transfer function says how much of each exponential comes out.
-
-00:22:24.927 --> 00:22:27.507
-Its poles are eigenvalues of A.
-
-00:22:28.437 --> 00:22:33.597
-And for a stable system, G at zero is the final value for a constant push of one.
-
-00:22:35.600 --> 00:22:37.620
-What we did with the flour has a name.
-
-00:22:38.280 --> 00:22:42.028
-We went from no push to a constant push, in one moment.
-
-00:22:42.807 --> 00:22:44.167
-That's called a step.
-
-00:22:44.781 --> 00:22:47.061
-And the answer is the step response.
-
-00:22:47.641 --> 00:22:50.281
-It's the most common test in all of control.
-
-00:22:51.054 --> 00:22:53.501
-You give a sudden order, and you watch.
-
-00:22:54.220 --> 00:22:55.800
-Think of a satellite with a camera.
-
-00:22:56.360 --> 00:22:58.453
-You tell it to turn to a new target, now.
-
-00:22:59.190 --> 00:23:01.712
-You cannot take the picture while it's still swinging.
-
-00:23:02.240 --> 00:23:04.901
-So the customer doesn't ask for your eigenvalues.
-
-00:23:05.440 --> 00:23:07.991
-The customer asks, how long do I have to wait?
-
-00:23:08.790 --> 00:23:10.564
-For this, we need three words.
-
-00:23:11.260 --> 00:23:12.900
-The first is rise time.
-
-00:23:13.464 --> 00:23:16.700
-How long does it take to get there for the first time?
-
-00:23:17.713 --> 00:23:20.673
-We don't start at zero, and we don't wait for the end.
-
-00:23:21.363 --> 00:23:24.484
-We measure from ten percent to ninety percent of the final value.
-
-00:23:25.263 --> 00:23:28.360
-For our scale, that's about six tenths of a second.
-
-00:23:29.130 --> 00:23:32.210
-So can you read the scale after one second?
-
-00:23:35.233 --> 00:23:35.833
-Better not.
-
-00:23:36.500 --> 00:23:40.133
-After about one second, the pointer goes past the right value.
-
-00:23:41.057 --> 00:23:42.053
-But it doesn't stop there.
-
-00:23:43.107 --> 00:23:45.906
-It goes on, and it shows you too much flour.
-
-00:23:46.805 --> 00:23:49.645
-Then it comes back, and it shows you too little.
-
-00:23:50.266 --> 00:23:53.666
-That gives us the second word, overshoot.
-
-00:23:54.226 --> 00:23:56.362
-How far does it go above the final value?
-
-00:23:57.246 --> 00:23:59.612
-We say it in percent of the final value.
-
-00:24:00.386 --> 00:24:02.526
-On a scale, it doesn't hurt anybody.
-
-00:24:03.246 --> 00:24:07.255
-But when a robot arm stops in front of a window, you really want to know it.
-
-00:24:07.800 --> 00:24:09.560
-The third word is settling time.
-
-00:24:10.050 --> 00:24:14.631
-We draw a narrow band around the final value, two percent up and two percent down.
-
-00:24:15.200 --> 00:24:18.300
-And we ask, from when on does the pointer stay inside?
-
-00:24:19.100 --> 00:24:21.051
-Our scale needs about seven seconds.
-
-00:24:21.855 --> 00:24:24.212
-That's more than ten times longer than the rise.
-
-00:24:25.030 --> 00:24:26.610
-And be careful with one word.
-
-00:24:27.140 --> 00:24:28.572
-It must stay inside.
-
-00:24:29.150 --> 00:24:32.390
-The pointer goes through the band many times before that.
-
-00:24:33.103 --> 00:24:35.943
-If your program stops at the first time, it's wrong.
-
-00:24:36.450 --> 00:24:39.117
-You'll write this program yourself, so remember the pointer.
-
-00:24:40.203 --> 00:24:42.323
-Rise time says how fast it gets there.
-
-00:24:43.053 --> 00:24:45.789
-Overshoot says how far it goes past.
-
-00:24:46.354 --> 00:24:48.710
-And settling time says when it stays.
-
-00:24:49.426 --> 00:24:52.009
-You can read all three from one curve.
-
-00:24:54.100 --> 00:24:57.140
-Our scale has a mass, a spring and some friction.
-
-00:24:57.970 --> 00:25:00.470
-A car on its springs has the same three.
-
-00:25:01.290 --> 00:25:04.130
-So does a heavy door with a door closer.
-
-00:25:04.896 --> 00:25:07.076
-They all have the same kind of equation.
-
-00:25:07.610 --> 00:25:10.536
-So it's a good idea to learn it once, and then you know all of them.
-
-00:25:11.000 --> 00:25:13.480
-Engineers write it with two numbers.
-
-00:25:14.250 --> 00:25:17.767
-The first is omega n, the natural frequency.
-
-00:25:18.350 --> 00:25:20.817
-That's how fast it would swing without any friction.
-
-00:25:21.528 --> 00:25:24.297
-The second is zeta, the damping ratio.
-
-00:25:24.898 --> 00:25:28.134
-That's how much friction there is, compared with the swinging.
-
-00:25:28.720 --> 00:25:30.940
-Let's find them for our scale.
-
-00:25:31.550 --> 00:25:34.704
-In the standard form, the last number is omega n squared.
-
-00:25:35.500 --> 00:25:38.660
-We have four there, so omega n is two.
-
-00:25:39.420 --> 00:25:43.020
-The number in the middle is two times zeta times omega n.
-
-00:25:43.780 --> 00:25:44.478
-We have one there.
-
-00:25:45.189 --> 00:25:46.638
-So zeta is one quarter.
-
-00:25:47.199 --> 00:25:48.402
-That's not much damping.
-
-00:25:49.113 --> 00:25:50.653
-Now take the door.
-
-00:25:51.533 --> 00:25:54.533
-If zeta is zero, there's no friction at all.
-
-00:25:55.203 --> 00:25:57.763
-The door swings back and forth, forever.
-
-00:25:58.483 --> 00:26:01.323
-If zeta is small, it still swings a few times.
-
-00:26:01.927 --> 00:26:04.063
-If zeta is one, it doesn't swing anymore.
-
-00:26:04.737 --> 00:26:05.771
-It simply closes.
-
-00:26:06.411 --> 00:26:10.671
-And if zeta is even larger, it creeps, and you stand there and wait.
-
-00:26:11.223 --> 00:26:14.643
-Now leave zeta alone, and make omega n twice as large.
-
-00:26:15.243 --> 00:26:17.750
-Does the pointer go further past the final value?
-
-00:26:20.947 --> 00:26:21.127
-No.
-
-00:26:22.037 --> 00:26:24.097
-The curve looks exactly the same.
-
-00:26:25.107 --> 00:26:27.907
-It only happens in half the time.
-
-00:26:28.597 --> 00:26:31.497
-It's like a film that you play at double speed.
-
-00:26:32.267 --> 00:26:33.177
-The story doesn't change.
-
-00:26:33.927 --> 00:26:37.587
-So omega n is the speed, and zeta is the shape.
-
-00:26:38.053 --> 00:26:41.093
-That means that the overshoot depends only on zeta.
-
-00:26:41.803 --> 00:26:45.083
-There's a short formula for it, and it's beautiful.
-
-00:26:45.848 --> 00:26:47.028
-But I won't show it to you.
-
-00:26:47.903 --> 00:26:50.068
-It's one of your two derivations in this lesson.
-
-00:26:50.833 --> 00:26:52.893
-You have everything that you need.
-
-00:26:53.453 --> 00:26:55.773
-You can see both dials on our map, too.
-
-00:26:56.603 --> 00:26:59.903
-The distance of the poles from the centre is omega n.
-
-00:27:00.593 --> 00:27:01.991
-And zeta is the angle.
-
-00:27:02.763 --> 00:27:06.274
-If the poles are close to the vertical line, there's little damping.
-
-00:27:06.813 --> 00:27:09.625
-If they come down to the horizontal line, there's more.
-
-00:27:10.671 --> 00:27:14.191
-So with a little practice, you look at the crosses, and you see the curve.
-
-00:27:14.653 --> 00:27:17.433
-There's also a quick rule for the settling time.
-
-00:27:17.913 --> 00:27:22.322
-It's about four, divided by zeta times omega n.
-
-00:27:23.073 --> 00:27:26.173
-For our scale, that's four divided by one half.
-
-00:27:26.724 --> 00:27:27.524
-Eight seconds.
-
-00:27:28.293 --> 00:27:30.473
-And we measured seven.
-
-00:27:31.173 --> 00:27:35.303
-So the rule is good for a first guess, and no more than that.
-
-00:27:35.917 --> 00:27:38.917
-And what about systems with more than two poles?
-
-00:27:40.030 --> 00:27:43.165
-Very often, the ones closest to the vertical line decide.
-
-00:27:43.680 --> 00:27:44.469
-Remember our car.
-
-00:27:45.170 --> 00:27:49.387
-The engine was done after a second, and after that, you only saw the slow part.
-
-00:27:49.950 --> 00:27:53.830
-Still, for a real system, don't trust the rule.
-
-00:27:54.571 --> 00:27:55.891
-Measure the curve.
-
-00:27:56.863 --> 00:28:00.763
-Zeta sets the shape, and omega n sets the speed.
-
-00:28:01.402 --> 00:28:03.503
+00:22:05.700 --> 00:22:08.200
 The overshoot depends only on zeta.
 
-00:28:04.303 --> 00:28:07.183
-Rules help you to guess, but the curve itself decides.
+00:22:08.860 --> 00:22:13.060
+The natural frequency stretches the time axis, but it doesn't change the
 
-00:28:09.247 --> 00:28:11.667
-Let's put the broom away, and look at what we have.
+00:22:13.040 --> 00:22:14.100
+height of the peak.
 
-00:28:12.089 --> 00:28:15.767
-You had a curved model, and you took the line that touches it at the equilibrium.
+00:22:14.640 --> 00:22:19.120
+You derive the formula from the time at which the derivative of the output is zero
 
-00:28:16.309 --> 00:28:17.606
-That gave you A and B.
+00:22:19.560 --> 00:22:21.380
+for the first time after the step.
 
-00:28:18.266 --> 00:28:21.106
-And you know that the line only lives near its point.
+00:22:21.967 --> 00:22:26.242
+The settling time is approximately four divided by zeta times omega n.
 
-00:28:21.747 --> 00:28:24.027
-Then you took the eigenvalues of A.
+00:22:26.882 --> 00:22:29.782
+This estimate uses only the decay of the envelope.
 
-00:28:24.937 --> 00:28:27.957
-In flowing time, they must be on the left side.
+00:22:30.312 --> 00:22:34.672
+We compare it with the exact response for damping ratios between zero point zero
 
-00:28:28.750 --> 00:28:31.270
-In steps, they must be inside the circle.
+00:22:34.712 --> 00:22:36.352
+five and zero point nine.
 
-00:28:31.887 --> 00:28:36.319
-And if you let the computer find A, the step must be small, but not too small.
+00:22:36.797 --> 00:22:40.397
+The exact value lies between seventy and one hundred and eight percent
 
-00:28:36.900 --> 00:28:37.680
-Then you pushed.
+00:22:40.357 --> 00:22:41.157
+of the estimate.
 
-00:28:38.282 --> 00:28:40.300
-The transfer function tells you what comes out.
+00:22:41.767 --> 00:22:46.762
+For our satellite with the damper, the estimate is twenty-four thousand seconds.
 
-00:28:40.822 --> 00:28:42.589
-Its poles are the same numbers again.
+00:22:47.397 --> 00:22:50.757
+This is almost seven hours, or a little more than four orbits.
 
-00:28:43.133 --> 00:28:48.009
-And with a step, you see how fast, how far past, and how long until it stays.
+00:22:51.357 --> 00:22:55.057
+A disturbance that returns in every orbit therefore meets a motion
 
-00:28:48.790 --> 00:28:50.050
-Now it's your turn.
+00:22:55.017 --> 00:22:56.057
+that hasn't decayed.
 
-00:28:50.800 --> 00:28:53.940
-In the notebook, there's a cart with a stick on top.
+00:22:56.887 --> 00:22:58.467
+Passive damping alone is slow.
 
-00:28:54.717 --> 00:28:56.657
-That's your broom, on wheels.
+00:22:59.282 --> 00:23:02.702
+Systems of higher order often behave like their dominant poles,
 
-00:28:57.279 --> 00:29:02.337
-You'll find its A and its B, first on paper, and then with the computer.
+00:23:03.142 --> 00:23:05.742
+which are the poles closest to the imaginary axis.
 
-00:29:03.089 --> 00:29:06.889
-And then you'll see for yourself which number makes it fall.
+00:23:06.417 --> 00:23:10.317
+In our attitude control loop, the dominant pair has a real part of minus
 
-00:29:07.650 --> 00:29:09.230
-But we still haven't saved the broom.
+00:23:10.277 --> 00:23:11.857
+zero point zero six.
 
-00:29:09.970 --> 00:29:12.090
-We only know that it falls.
+00:23:12.512 --> 00:23:15.272
+The third pole lies nine times further to the left,
 
-00:29:12.970 --> 00:29:15.350
-In the next lecture, we close the loop.
+00:23:15.532 --> 00:23:17.352
+and its contribution decays quickly.
 
-00:29:16.030 --> 00:29:18.689
-We look at the error, and we push against it.
+00:23:18.083 --> 00:23:19.863
+Zeros can change the result.
 
-00:29:19.390 --> 00:29:22.150
-It's a very old idea, with only three letters,
+00:23:20.343 --> 00:23:24.423
+We keep the three poles and apply the damping to the control error instead
 
-00:29:22.770 --> 00:29:25.210
-and it runs in almost every machine around you.
+00:23:24.343 --> 00:23:25.423
+of the measured rate.
 
-00:29:25.970 --> 00:29:26.430
-See you there.
+00:23:25.883 --> 00:23:26.923
+This adds a zero.
+
+00:23:27.433 --> 00:23:31.093
+The overshoot increases from thirteen to thirty-three percent,
+
+00:23:31.473 --> 00:23:33.213
+although all poles are the same.
+
+00:23:33.913 --> 00:23:37.833
+The formula for the second-order system isn't valid in this case.
+
+00:23:38.983 --> 00:23:42.923
+The damping ratio determines the overshoot, and the product with the natural
+
+00:23:42.923 --> 00:23:44.663
+frequency determines the decay.
+
+00:23:45.408 --> 00:23:47.628
+Use these relations for the first design.
+
+00:23:48.248 --> 00:23:52.208
+Then measure the characteristic values from the response of the complete system,
+
+00:23:52.548 --> 00:23:55.048
+with all poles, zeros and limits.
+
+00:23:57.247 --> 00:24:00.407
+A nonlinear model is linearised about an equilibrium.
+
+00:24:00.997 --> 00:24:05.217
+The matrices A and B contain the derivatives of the equations of motion.
+
+00:24:05.917 --> 00:24:09.037
+They can be calculated on paper or with finite differences,
+
+00:24:09.377 --> 00:24:12.397
+where the step must balance truncation and rounding errors.
+
+00:24:12.997 --> 00:24:15.937
+The valid range must be tested with the nonlinear model.
+
+00:24:16.633 --> 00:24:19.198
+Stability is decided with the eigenvalues.
+
+00:24:19.873 --> 00:24:22.633
+In continuous time all real parts must be negative,
+
+00:24:23.073 --> 00:24:26.353
+in discrete time all magnitudes must be less than one.
+
+00:24:26.968 --> 00:24:30.108
+For the nonlinear system this gives a local result.
+
+00:24:30.733 --> 00:24:34.543
+The transfer function describes the path from one input to one output.
+
+00:24:35.153 --> 00:24:37.613
+Its poles are eigenvalues of A.
+
+00:24:38.308 --> 00:24:42.708
+The step response is evaluated with rise time, overshoot and settling time.
+
+00:24:43.343 --> 00:24:47.443
+Second-order systems give the first estimate, and zeros and additional
+
+00:24:47.463 --> 00:24:48.863
+poles change the result.
+
+00:24:49.883 --> 00:24:54.163
+In the lesson you program these calculations for a cart with an inverted pendulum,
+
+00:24:54.483 --> 00:24:56.963
+and compare your derivatives with the numerical ones.
+
+00:24:57.633 --> 00:24:59.193
+The next lecture closes the loop.
+
+00:24:59.818 --> 00:25:03.158
+It treats the PID controller, the stability margins,
+
+00:25:03.418 --> 00:25:05.398
+and the implementation in a flight computer.

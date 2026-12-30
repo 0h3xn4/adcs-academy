@@ -1610,50 +1610,57 @@ m06.L5 1494.2 31312951 7620c9949499b073216008e8d335b4bd85917e31 b961cad08ca48647
   source 1331.5 Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18
   source 1430.7 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (7)
 
-m07.L1 1767.167 30366177 b5805e2376ae57a79a2947efcc02a8711c62d841 d2904a4db7616d44f8135e50a810ab7e56f05bbd
-  chapter 0.0 Opening
-  chapter 102.433 Four words
-  chapter 228.6 Curves that look straight
-  chapter 378.1 A and B
-  chapter 574.0 Small, but not too small
-  chapter 748.433 Calm down or fall over
-  chapter 969.333 Time in steps
-  chapter 1130.3 The kitchen scale
-  chapter 1355.633 Reading a step
-  chapter 1494.0 Two dials
-  chapter 1689.167 What stays
-  source 18.8 FBS §3.2, Example 3.2, p. 3-12
-  source 125.733 FBS §3.2, p. 3-14
-  source 155.933 FBS §6.4, p. 6-29, Eq. (6.33)
-  source 173.733 FBS §4.1, p. 4-3
-  source 197.633 FBS §6.4, p. 6-30
-  source 479.0 FBS §6.4, p. 6-30, Eq. (6.35)
-  source 511.5 FBS §6.4, p. 6-30, Eq. (6.34)
-  source 528.4 FBS §5.3, Example 5.7, p. 5-14
-  source 590.6 Shi et al. §1, p. 2, Eq. (1.2)
-  source 659.8 TM-86382 pp. 1–2, Eqs. (2) and (3); Shi et al. §2, p. 4, Eq. (2.1)
-  source 705.4 Shi et al. §3, p. 9, Eq. (3.11)
-  source 736.3 TM-86382 p. 3, Eq. (8)
-  source 779.233 FBS §5.3, p. 5-12
-  source 864.333 FBS §9.2, p. 9-4, Fig. 9.2
-  source 901.933 FBS §5.3, p. 5-13, Theorem 5.1
-  source 934.533 FBS §5.3, p. 5-13; §6.2, p. 6-11, Proposition 6.3
-  source 1005.633 M&C §12.1.3, p. 436, Eq. (12.49a)
-  source 1051.933 M&C §12.1.3, p. 436
-  source 1068.533 M&C §12.1.3, p. 436, Example 12.1
-  source 1088.733 M&C §12.1.3, p. 435, Eq. (12.47a)
-  source 1148.9 FBS §3.2, Example 3.1, pp. 3-11 to 3-12
-  source 1172.5 FBS §9.1, p. 9-2; §9.2, p. 9-3
-  source 1207.3 FBS §9.2, p. 9-4, Eq. (9.4)
-  source 1270.9 FBS §9.5, p. 9-24
-  source 1318.1 FBS §6.3, p. 6-20, Eq. (6.22)
-  source 1340.2 FBS §9.5, pp. 9-23 to 9-24
-  source 1391.233 FBS §6.3, p. 6-21, Fig. 6.9
-  source 1511.0 FBS §7.3, p. 7-17, Eq. (7.22)
-  source 1549.0 FBS §7.3, p. 7-18
-  source 1580.9 FBS §7.3
-  source 1613.4 FBS §7.3, p. 7-18; p. 7-21
-  source 1655.9 FBS §7.3, p. 7-21
+m07.L1 1507.6 31025490 032fcf0a0dc709c69e2f9dcdef389cfe2af01fa4 d100485b8df9f9c2b3b0af14b2a04546da9ae1ac
+  chapter 0.0 Introduction
+  chapter 126.0 1 · Nonlinear models and equilibria
+  chapter 259.6 2 · Linearisation
+  chapter 457.1 3 · Numerical derivatives
+  chapter 628.6 4 · Stability and eigenvalues
+  chapter 793.4 5 · Discrete-time systems
+  chapter 933.1 6 · Transfer functions
+  chapter 1120.8 7 · Step response
+  chapter 1267.8 8 · Second-order systems
+  chapter 1437.2 Summary
+  source 18.8 FBS §6.4, p. 6-30
+  source 126.0 FBS §3.2, p. 3-14; FBS §6.4, p. 6-29, Eq. (6.33)
+  source 143.4 M&C §3.3.6.1, p. 104, Eq. (3.155)
+  source 240.3 FBS §6.4, pp. 6-29 to 6-30, Eq. (6.33)
+  source 280.5 FBS §6.4, p. 6-30, Eqs. (6.34)–(6.35)
+  source 298.9 FBS §6.4, p. 6-30, Eq. (6.35)
+  source 421.3 FBS §6.4, p. 6-31
+  source 476.3 Shi et al. 2021, §1, p. 2, Eq. (1.2); §3, p. 9, Eq. (3.11)
+  source 496.7 Shi et al. 2021, §2, p. 4, Eq. (2.1); §3, p. 9
+  source 514.0 Iott et al. 1985, pp. 1–2, Eq. (3)
+  source 550.3 Iott et al. 1985, p. 3, Eq. (7); Shi et al. 2021, §2, p. 4, Eq. (2.2)
+  source 609.7 Iott et al. 1985, pp. 1–2; Shi et al. 2021, §2, p. 4
+  source 628.6 FBS §5.3, p. 5-12
+  source 649.4 FBS §9.2, p. 9-4, Fig. 9.2
+  source 666.0 FBS §5.3, p. 5-13, Theorem 5.1
+  source 711.6 FBS §5.3, p. 5-13; FBS §6.2, p. 6-11, Proposition 6.3
+  source 734.0 FBS §5.4, p. 5-26, Theorem 5.3
+  source 773.3 FBS §5.3, p. 5-13, Theorem 5.1; FBS §5.4, p. 5-26, Theorem 5.3
+  source 793.4 M&C §12.1.3, pp. 435–436, Eqs. (12.48)–(12.49)
+  source 810.6 M&C §12.1.3, p. 436
+  source 827.8 M&C §12.1.3, p. 435, Eq. (12.47a)
+  source 913.5 M&C §12.1.3, p. 436; FBS §5.3, p. 5-13
+  source 933.1 FBS §9.1, p. 9-2; FBS §9.2, p. 9-3
+  source 951.9 FBS §9.1, p. 9-2; FBS §9.2, p. 9-4, Eq. (9.4)
+  source 970.0 FBS §9.5, pp. 9-23 to 9-24
+  source 1009.1 FBS §6.3, p. 6-20, Eq. (6.22); FBS §9.5, p. 9-23
+  source 1027.3 FBS §9.1, p. 9-2, Eq. (9.1)
+  source 1045.4 FBS §9.2, p. 9-13, Example 9.7; FBS §9.5, p. 9-27
+  source 1102.9 FBS §9.2, p. 9-4, Eq. (9.4); FBS §9.5, pp. 9-23 to 9-24
+  source 1120.8 FBS §6.3, p. 6-20
+  source 1136.9 FBS §6.3, p. 6-21, Fig. 6.9
+  source 1172.8 FBS §6.3, p. 6-21
+  source 1267.8 FBS §7.3, pp. 7-17 to 7-18, Eq. (7.22)
+  source 1286.0 FBS §7.3, p. 7-18; p. 7-21
+  source 1307.1 FBS §7.3, p. 7-18
+  source 1325.7 FBS §7.3
+  source 1379.3 FBS §7.3, p. 7-21
+  source 1418.5 FBS §7.3, pp. 7-17 to 7-21
+  source 1456.6 FBS §5.3, p. 5-13, Theorem 5.1; M&C §12.1.3, p. 436
+  source 1470.7 FBS §9.5, pp. 9-23 to 9-24; FBS §6.3, p. 6-21
 
 m07.L2 1411.6 29622003 8129add85711c9a92ecf87e7b9ccdd381a1a1b45 cceadfc735a0d3a78cd111d456ea9065441054a3
   chapter 0.0 Introduction
