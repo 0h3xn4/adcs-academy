@@ -18,7 +18,7 @@ After this lecture you can construct sigma points, select the parameters, transf
 [idea.1 | normal | M&C §12.3.7.2, p. 467]
 The extended filter keeps the distribution and approximates the function. At the estimate, the function is replaced by its tangent. The quality of this approximation depends on the curvature over the range of the uncertainty. If the estimate is far from the true state, the tangent is taken at the wrong place and has the wrong slope.
 [idea.2 | normal | Markley et al. 2005, §VI, p. 17]
-The unscented filter exchanges the roles. With a fixed number of parameters, it should be easier to approximate a normal distribution than an arbitrary nonlinear function. A normal distribution is completely described by its mean and its covariance. For four states these are fourteen numbers, no matter how complicated the function is.
+The unscented filter exchanges the roles. It keeps the function as it is and approximates the distribution, and this is usually the simpler task. A normal distribution is completely described by its mean and its covariance. For four states these are fourteen numbers, no matter how complicated the function is.
 [idea.3 | normal | Markley et al. 2005, §VI, pp. 17–18]
 The distribution is therefore represented by a few points that have the same mean and the same covariance. Each point is transformed with the exact nonlinear function. The mean and the covariance of the transformed points are the result. The function itself isn't changed or simplified.
 [idea.4 | normal | -]
@@ -138,7 +138,7 @@ We test this with the satellite of the last lecture, with Sun sensor, magnetomet
 [comp.7 | normal | Markley et al. 2005, §VI, p. 19]
 The literature shows the same behaviour. The survey of Markley, Crassidis and Cheng describes a case with initial errors of up to one hundred and sixty degrees, a magnetometer and a gyro. The extended filter needed almost eight hours to fall below a tenth of a degree, the unscented one less than thirty minutes. With good initial values, both agreed to one microradian.
 [comp.8 | normal | Markley et al. 2005, §XII, p. 27]
-The advantage is therefore limited to the phase with large uncertainty. In normal operation, the two filters give the same result. According to this survey, the multiplicative extended filter remains the method of choice for the great majority of attitude applications.
+The advantage is therefore limited to the phase with large uncertainty. In normal operation, the two filters give the same result. The survey therefore still recommends the multiplicative extended filter for most attitude applications.
 [comp.9 | key | Markley et al. 2005, §VI, p. 19]
 The unscented filter remains consistent with a large initial uncertainty and converges more often. With small errors, there is no difference. Consistency doesn't mean a smaller error, so compare both quantities in your simulation.
 

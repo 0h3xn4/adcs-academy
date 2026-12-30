@@ -31,7 +31,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | meth.6 | LADEE: a system of naming conventions; a manifest of all expected test artifacts was generated from it. The name 'wheel' is our example. | Gundy-Burlet 2013, §VI, p. 5 |
 | disp.1 | Inputs and processes are never completely deterministic. The sentence about worst values only is a reason for the use of Monte Carlo simulation. | Hanson & Beard 2010, §1.2, p. 5 |
 | disp.2 | Fig. 1: vary each uncertainty, end-to-end simulation, loop many times, statistics. | Hanson & Beard 2010, §1.1, p. 4, Fig. 1 |
-| disp.3 | Distributions from the experts of the subsystem (§2.3.3 and §2.4); if they are not known, a uniform distribution is typically a conservative choice. | Hanson & Beard 2010, §2.4, p. 14 |
+| disp.3 | Distributions from the experts of the subsystem (§2.3.3 and §2.4); if they are not known, a uniform distribution is the cautious assumption. | Hanson & Beard 2010, §2.4, p. 14 |
 | disp.6 | The entire sequence can be regenerated if the seed is reused. | Hanson & Beard 2010, §4.5, p. 29 |
 | disp.8 | Repeats terms.5 and disp.1. | Hanson & Beard 2010, §1.2, p. 5 |
 | res.6 | Underestimated input variations usually lead to underestimated output variations. | Hanson & Beard 2010, §1.5, p. 8 |

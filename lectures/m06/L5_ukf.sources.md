@@ -16,7 +16,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | open.1 | Sigma points instead of a linearisation, no derivatives. | Vedvik and Karlgaard 2024, §1, p. 3 |
 | open.3 | Fields of application and the period of use. | Vedvik and Karlgaard 2024, §1, pp. 3–4 |
 | idea.1 | The extended filter linearises about the current estimate. | M&C §12.3.7.2, p. 467 |
-| idea.2 | With a fixed number of parameters it should be easier to approximate a Gaussian distribution than an arbitrary nonlinear function. | Markley et al. 2005, §VI, p. 17 |
+| idea.2 | A Gaussian with a given number of parameters is easier to approximate than a general nonlinear function (own words in the script). | Markley et al. 2005, §VI, p. 17 |
 | idea.3 | Points with the same mean and covariance; the nonlinear function is applied to each point. | Markley et al. 2005, §VI, pp. 17–18 |
 | idea.5 | No derivatives of the models are necessary, the functions can have discontinuities. | Markley et al. 2005, §I, p. 2 |
 | idea.7 | Repeats idea.2. | Markley et al. 2005, §VI, p. 17 |
@@ -49,7 +49,7 @@ A passage without a row explains, recommends or computes. Its numbers are listed
 | filter.8 | Repeats filter.1 and filter.4. | Markley et al. 2005, §VI, pp. 17–18, Eq. (88); Luo et al. 2010, §3.2.1, p. 9, Eq. (11) |
 | comp.5 | Unscented quaternion estimator of Crassidis and Markley: three-component error, multiplicative points. | Markley et al. 2005, §VI, pp. 18–19, Eqs. (94)–(96) |
 | comp.7 | Magnetometer and gyro, initial errors up to 160°: almost 8 h against less than 30 min to 0.1°; agreement to a microradian with good initial values. | Markley et al. 2005, §VI, p. 19 |
-| comp.8 | The multiplicative extended filter remains the method of choice for the great majority of applications. | Markley et al. 2005, §XII, p. 27 |
+| comp.8 | The survey recommends the multiplicative extended filter for most applications (own words in the script). | Markley et al. 2005, §XII, p. 27 |
 | comp.9 | Repeats comp.7 and comp.8. | Markley et al. 2005, §VI, p. 19 |
 | impl.4 | The average of unit quaternions isn't a unit quaternion; error vectors avoid this. Length computed. | Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18 |
 | impl.6 | Particle filters represent the distribution with many random samples. | Markley et al. 2005, §I, p. 2 |
