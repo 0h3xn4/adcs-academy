@@ -84,7 +84,7 @@ The profile could be calculated once and stored. Explicit guidance does somethin
 [loop.2 | normal | -]
 Without disturbances, both methods give the same trajectory. The reason is that the rest of an optimal profile is again optimal for the remaining problem. You verify this property in the lesson with your own program. It's also an excellent test, because any mistake in the law destroys the agreement.
 [loop.3 | normal | NASA TN D-6846, pp. 4 and 8]
-Disturbances are the normal case. The altitude above the ground is a typical example. The inertial navigation doesn't know the terrain, and a radar measures the true altitude only when the surface is close enough. Then the estimated altitude changes suddenly.
+Disturbances are the normal case. The altitude above the ground is a typical example. Navigation with inertial sensors has no information about the terrain, and a radar measures the true altitude only when the surface is close enough. Then the estimated altitude changes suddenly.
 [loop.4 | normal | -]
 We simulate this. After twenty seconds, the radar shows that the lander is sixty metres lower than assumed. If it follows the stored profile, it misses the gate by sixty metres and hits the ground. With the feedback law, it reaches the gate exactly, and the additional propellant is negligible.
 [loop.5 | normal | -]
