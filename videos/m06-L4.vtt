@@ -1,1549 +1,1228 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:01.360
-Try this at home.
+00:00:00.000 --> 00:00:03.160
+This lecture covers the multiplicative extended Kalman filter.
 
-00:00:02.250 --> 00:00:06.003
-Stand at one end of a long room, close your eyes,
+00:00:03.840 --> 00:00:06.860
+It combines a gyro with absolute attitude sensors,
 
-00:00:06.243 --> 00:00:08.443
-and walk straight to the other end.
+00:00:07.240 --> 00:00:10.960
+and it estimates the attitude and the bias of the gyro at the same time.
 
-00:00:09.039 --> 00:00:12.863
-You know how long your steps are, and you feel every turn of your body.
+00:00:11.500 --> 00:00:15.820
+The filter was first applied in nineteen sixty-nine, and it has been used in a great
 
-00:00:13.563 --> 00:00:15.923
-So for the first few steps, you're doing well.
+00:00:15.800 --> 00:00:17.640
+number of space missions since then.
 
-00:00:16.644 --> 00:00:18.403
-But then you slowly drift away.
+00:00:18.273 --> 00:00:20.853
+Each of the two sources is insufficient alone.
 
-00:00:19.096 --> 00:00:20.616
-And you don't notice it.
+00:00:21.468 --> 00:00:26.928
+The integral of the gyro is smooth, but its bias makes the error grow without limit.
 
-00:00:21.107 --> 00:00:25.307
-Now do it again, but every ten steps, you open your eyes for a moment.
+00:00:27.548 --> 00:00:31.628
+The static solution of the last lecture doesn't drift, but it is noisy,
 
-00:00:25.817 --> 00:00:28.315
-You see the door, and you correct yourself.
+00:00:31.908 --> 00:00:34.628
+and it needs two directions at every moment.
 
-00:00:28.916 --> 00:00:30.736
-And then you close them again.
+00:00:35.393 --> 00:00:39.533
+A filter uses the gyro for the short term and the other sensors for the long term.
 
-00:00:31.423 --> 00:00:32.723
-Suddenly it's easy.
+00:00:40.153 --> 00:00:43.273
+We continue with the satellite after its restart.
 
-00:00:33.327 --> 00:00:35.687
-And after a few looks, something interesting happens.
+00:00:43.868 --> 00:00:47.308
+The static solution has a total error of two point four degrees.
 
-00:00:36.457 --> 00:00:39.557
-You notice that you're always too far to the left.
+00:00:47.943 --> 00:00:53.823
+The micromechanical gyro has an unknown bias with a standard deviation of one tenth
 
-00:00:40.027 --> 00:00:40.781
-Every time.
+00:00:53.783 --> 00:00:55.143
+of a degree per second.
 
-00:00:41.467 --> 00:00:45.087
-So you think, aha, I have a pull to the left.
+00:00:55.728 --> 00:00:59.708
+For ten minutes only the Sun sensor and the magnetometer are available,
 
-00:00:45.817 --> 00:00:48.997
-And from now on, you walk a little bit more to the right,
+00:01:00.208 --> 00:01:01.768
+then the star tracker starts.
 
-00:00:49.237 --> 00:00:50.617
-even with your eyes closed.
+00:01:02.433 --> 00:01:07.248
+We assume the extended Kalman filter, the gyro model and the quaternion product.
 
-00:00:51.325 --> 00:00:53.185
-You've learned something about yourself.
+00:01:07.818 --> 00:01:12.558
+Two results are your derivations on paper, the process noise of the attitude over
 
-00:00:53.787 --> 00:00:55.007
-That's this lecture.
+00:01:12.518 --> 00:01:16.638
+one step, and the derivative of a measured direction with respect to
 
-00:00:56.257 --> 00:00:59.197
-The steps with closed eyes are the gyro.
+00:01:16.578 --> 00:01:17.478
+the attitude error.
 
-00:00:59.927 --> 00:01:02.802
-The short looks are the arrows to the sun and the stars.
+00:01:18.193 --> 00:01:19.633
+These formulas aren't given here.
 
-00:01:03.830 --> 00:01:06.630
-And the pull to the left is the bias of the gyro.
+00:01:21.867 --> 00:01:23.592
+The lecture has eight sections.
 
-00:01:07.547 --> 00:01:12.007
-We're going to build a filter that does all of this, for a satellite.
+00:01:24.177 --> 00:01:28.297
+The first explains why the quaternion isn't a suitable error state,
 
-00:01:12.287 --> 00:01:13.207
-It has a long name.
+00:01:28.777 --> 00:01:31.377
+and the second introduces the multiplicative error.
 
-00:01:13.867 --> 00:01:16.847
-The multiplicative extended Kalman filter.
+00:01:31.992 --> 00:01:36.592
+Then follow the propagation with the gyro, the propagation of the covariance,
 
-00:01:17.667 --> 00:01:20.407
-Most people just say M E K F.
+00:01:36.912 --> 00:01:38.952
+the measurement update and the reset.
 
-00:01:20.957 --> 00:01:23.167
-The idea was first used in nineteen sixty nine,
+00:01:39.582 --> 00:01:42.902
+The last two sections treat the behaviour in the example and the
 
-00:01:23.427 --> 00:01:25.987
-and it has flown on a great number of space missions.
+00:01:42.862 --> 00:01:44.322
+monitoring in operation.
 
-00:01:26.797 --> 00:01:31.597
-A big survey calls it the method of choice for the great majority of applications.
+00:01:46.403 --> 00:01:49.963
+After this lecture you can define the error state of an attitude filter,
 
-00:01:32.283 --> 00:01:34.863
-And you already have all the parts.
+00:01:50.563 --> 00:01:55.003
+propagate it with gyro data, update it with vector sensors and a star tracker,
 
-00:01:35.603 --> 00:01:37.943
-The quaternion is from module one.
+00:01:55.563 --> 00:01:58.303
+apply the reset correctly, predict the accuracy,
 
-00:01:38.653 --> 00:01:41.513
-The Kalman filter is from module five.
+00:01:58.663 --> 00:02:00.523
+and check whether the filter is consistent.
 
-00:01:42.093 --> 00:01:47.024
-The linearization, the gyro, and the arrows are from the last three lectures.
+00:02:02.533 --> 00:02:06.868
+The obvious state vector contains the four components of the quaternion and the
 
-00:01:47.733 --> 00:01:49.509
-Today, we put them together.
+00:02:06.868 --> 00:02:08.568
+three components of the bias.
 
-00:01:50.433 --> 00:01:52.293
-There's only one new idea.
+00:02:09.233 --> 00:02:12.973
+In the update, a Kalman filter adds a correction to the state.
 
-00:01:52.893 --> 00:01:54.065
-But it's a really good one.
+00:02:13.573 --> 00:02:16.253
+The correction is the gain times the innovation.
 
-00:01:56.050 --> 00:02:01.430
-After this lecture, you know why you can't simply add a correction to a quaternion.
+00:02:16.953 --> 00:02:19.193
+This addition is the origin of the problem,
 
-00:02:02.260 --> 00:02:05.539
-You know how the filter carries the attitude with the gyro,
+00:02:19.753 --> 00:02:21.913
+because attitudes don't form a vector space.
 
-00:02:05.959 --> 00:02:07.479
-and corrects it with arrows.
+00:02:22.727 --> 00:02:25.127
+A quaternion must have the length one,
 
-00:02:08.040 --> 00:02:12.253
-You understand how it finds the bias, although no sensor ever measures it.
+00:02:25.427 --> 00:02:27.947
+and the sum generally violates this condition.
 
-00:02:12.933 --> 00:02:14.953
-And you know how to test if it works.
+00:02:28.682 --> 00:02:32.322
+A correction of length one tenth, perpendicular to the quaternion,
 
-00:02:17.247 --> 00:02:19.407
-Let's put some numbers on our two helpers.
+00:02:32.622 --> 00:02:35.442
+gives a length of one point zero zero five.
 
-00:02:20.148 --> 00:02:21.168
-First the gyro.
+00:02:36.067 --> 00:02:38.327
+The result can be normalised afterwards.
 
-00:02:22.008 --> 00:02:23.849
-In our example, it's a cheap one.
+00:02:38.842 --> 00:02:43.482
+According to Markley and Crassidis, this is consistent with the filter if the
 
-00:02:24.513 --> 00:02:27.353
-Its bias is about zero point four degrees per second.
+00:02:43.442 --> 00:02:48.562
+correction is perpendicular to the quaternion, but otherwise difficult to justify.
 
-00:02:28.033 --> 00:02:30.793
-Every hundred seconds, that's forty degrees.
+00:02:49.267 --> 00:02:51.467
+There is also a contradiction in the statistics.
 
-00:02:31.643 --> 00:02:35.443
-If you only listen to the gyro, you're lost after two minutes.
+00:02:51.967 --> 00:02:55.147
+The Kalman filter is based on an estimate without bias,
 
-00:02:36.200 --> 00:02:37.760
-But look at the short times.
+00:02:55.167 --> 00:02:59.467
+so the mean of the estimated quaternions should be the true one.
 
-00:02:38.450 --> 00:02:42.291
-From one moment to the next, the gyro is wonderful.
+00:02:59.967 --> 00:03:04.087
+The mean squared length is then one plus the trace of the covariance.
 
-00:02:43.016 --> 00:02:47.496
-It's smooth, it's fast, and it feels every little move.
+00:03:04.797 --> 00:03:08.057
+An unbiased estimate therefore can't have the length one,
 
-00:02:48.029 --> 00:02:53.209
-It just has no idea where it started, and it slowly runs away.
+00:03:08.357 --> 00:03:10.077
+except when it has no error.
 
-00:02:54.020 --> 00:02:54.900
-Now the arrows.
+00:03:10.733 --> 00:03:12.593
+The covariance has a problem too.
 
-00:02:55.490 --> 00:02:59.736
-We have two of them, and each one has an error of about half a degree.
+00:03:13.233 --> 00:03:17.073
+The quaternion has four components but only three degrees of freedom,
 
-00:03:00.470 --> 00:03:04.650
-With Wahba's method, one photo gives us the attitude with an error of
+00:03:17.413 --> 00:03:19.973
+so it hardly scatters in the direction of its own length.
 
-00:03:05.050 --> 00:03:06.410
-zero point nine degrees.
+00:03:20.758 --> 00:03:23.618
+For an attitude error of one degree per axis,
 
-00:03:07.135 --> 00:03:08.215
-That's not great.
+00:03:23.938 --> 00:03:27.238
+the largest standard deviation is ninety-four times the smallest.
 
-00:03:08.826 --> 00:03:12.606
-But it's just as good after an hour, or after a year.
+00:03:27.833 --> 00:03:31.633
+For a tenth of a degree, the ratio is more than nine hundred.
 
-00:03:13.330 --> 00:03:14.307
-It never runs away.
+00:03:32.233 --> 00:03:35.968
+The matrix isn't exactly singular, but it becomes ill conditioned as
 
-00:03:15.054 --> 00:03:19.754
-So one helper is good for a short time, and the other one is good for a long time.
+00:03:35.908 --> 00:03:37.048
+the estimate improves.
 
-00:03:20.394 --> 00:03:22.254
-They have exactly opposite weaknesses.
+00:03:37.718 --> 00:03:40.478
+The covariance contains the squares of these values.
 
-00:03:23.004 --> 00:03:26.024
-If you find a pair like this, you're a lucky engineer.
+00:03:41.148 --> 00:03:46.268
+For single precision numbers, the ratio of the variances exceeds the resolution when
 
-00:03:26.797 --> 00:03:29.237
-What do you expect if we put them together?
+00:03:46.188 --> 00:03:49.968
+the attitude error falls below about zero point zero three degrees.
 
-00:03:30.397 --> 00:03:31.131
-Something in the middle?
+00:03:50.708 --> 00:03:53.828
+A filter with a star tracker works far below this value.
 
-00:03:32.257 --> 00:03:35.537
-Better than the gyro, but worse than the arrows?
+00:03:54.533 --> 00:03:57.533
+The textbook lists four methods to rescue the additive form.
 
-00:03:38.694 --> 00:03:40.254
-No, it's better than both.
+00:03:58.158 --> 00:04:03.378
+The quaternion is normalised after each update, or the constraint is included in the
 
-00:03:40.984 --> 00:03:45.384
-In our simulation, with the same sensors, the filter has an error of
+00:04:03.338 --> 00:04:07.638
+update, or the attitude matrix is defined so that the length doesn't matter,
 
-00:03:45.404 --> 00:03:46.764
-zero point three degrees.
+00:04:08.138 --> 00:04:10.158
+or the length is simply not enforced.
 
-00:03:47.504 --> 00:03:49.876
-That's three times better than a single photo.
+00:04:10.758 --> 00:04:12.958
+None of them is completely satisfactory.
 
-00:03:50.749 --> 00:03:53.249
-The gyro connects all the photos over time.
+00:04:14.083 --> 00:04:17.763
+An additive correction violates the unit length of the quaternion,
 
-00:03:53.790 --> 00:03:55.850
-So the filter can average many of them,
+00:04:18.123 --> 00:04:21.903
+and the covariance of the four components is ill conditioned for small errors.
 
-00:03:56.290 --> 00:03:58.750
-although the satellite is turning all the while.
+00:04:22.563 --> 00:04:27.283
+The state of the filter must have as many components as the attitude has degrees of
 
-00:03:59.334 --> 00:04:04.534
-You might ask, why don't we use the equations of motion for the time in between?
+00:04:27.223 --> 00:04:28.543
+freedom, and that is three.
 
-00:04:05.624 --> 00:04:07.564
-You know them from module two.
+00:04:30.700 --> 00:04:33.335
+The solution separates the attitude into two parts.
 
-00:04:08.394 --> 00:04:10.813
-Torques, inertia, Euler's equations.
+00:04:33.855 --> 00:04:38.195
+The estimate is a complete quaternion that can describe every attitude.
 
-00:04:11.374 --> 00:04:12.114
-You can do that.
+00:04:38.615 --> 00:04:42.695
+The deviation from it is a second quaternion for a small rotation.
 
-00:04:12.799 --> 00:04:14.674
-But then you need to know every little torque.
+00:04:43.295 --> 00:04:47.855
+The true quaternion is the product of the error quaternion and the estimate.
 
-00:04:15.182 --> 00:04:17.862
-And a good gyro simply measures what really happens.
+00:04:48.605 --> 00:04:52.825
+A product of two unit quaternions always has the length one.
 
-00:04:18.629 --> 00:04:21.489
-So most attitude filters let the gyro do this job.
+00:04:53.547 --> 00:04:57.547
+A small rotation needs only three numbers, the error vector delta theta.
 
-00:04:22.417 --> 00:04:25.537
-The gyro is good for a short time, and it runs away.
+00:04:58.237 --> 00:05:01.797
+Its components are the rotation angles about the three axes.
 
-00:04:26.587 --> 00:04:28.714
-The arrows are rough, but they never run away.
+00:05:02.407 --> 00:05:07.327
+To first order, the vector part of the error quaternion is half of this vector,
 
-00:04:29.477 --> 00:04:32.497
-Together, they're better than each one alone.
+00:05:07.847 --> 00:05:09.687
+and the scalar part is one.
 
-00:04:34.520 --> 00:04:36.900
-Let's try the obvious thing first.
+00:05:10.357 --> 00:05:14.417
+This vector is estimated by the filter, and it isn't subject to any constraint.
 
-00:04:37.550 --> 00:04:41.490
-We take the extended Kalman filter from the first lecture of this module.
+00:05:15.033 --> 00:05:17.988
+The order of the product defines the axes of the error.
 
-00:04:42.260 --> 00:04:43.095
-What do we want to know?
+00:05:18.668 --> 00:05:23.608
+With the error quaternion on the left side, the components refer to the body axes.
 
-00:04:44.390 --> 00:04:47.830
-The attitude, so that's a quaternion with four numbers.
+00:05:24.188 --> 00:05:25.548
+This is the most common form.
 
-00:04:48.780 --> 00:04:51.640
-And the bias of the gyro, that's three numbers.
+00:05:26.228 --> 00:05:28.748
+Some authors write the error on the right side,
 
-00:04:52.380 --> 00:04:54.960
-So our state has seven numbers.
+00:05:29.008 --> 00:05:31.548
+and then the components refer to the reference system.
 
-00:04:55.554 --> 00:04:56.954
-And you remember the update.
+00:05:32.413 --> 00:05:37.413
+An interface that contains a covariance must state which definition is used.
 
-00:04:57.634 --> 00:05:01.654
-The new estimate is the old estimate, plus the gain times the surprise.
+00:05:38.072 --> 00:05:42.452
+The error state consists of the attitude error and the bias error,
 
-00:05:02.414 --> 00:05:02.854
-Plus.
+00:05:42.912 --> 00:05:44.192
+together six components.
 
-00:05:04.124 --> 00:05:05.980
-And this small plus is our problem.
+00:05:44.797 --> 00:05:47.457
+The covariance is a six by six matrix.
 
-00:05:06.534 --> 00:05:07.814
-Let's do it with numbers.
+00:05:48.237 --> 00:05:52.757
+Its first three diagonal elements are the variances of the rotation angles
 
-00:05:08.594 --> 00:05:12.014
-Our quaternion has the length one, as it should.
+00:05:52.737 --> 00:05:54.037
+about the body axes.
 
-00:05:12.754 --> 00:05:15.514
-Now the filter wants to add a small correction.
+00:05:54.702 --> 00:05:58.302
+They can be compared directly with a requirement for the pointing knowledge,
 
-00:05:16.258 --> 00:05:17.718
-A bit more here, a bit less there.
+00:05:58.562 --> 00:05:59.802
+without any conversion.
 
-00:05:18.654 --> 00:05:21.294
-We add the numbers, and we compute the length again.
+00:06:00.440 --> 00:06:05.040
+Every description of the attitude with three parameters has a singularity somewhere.
 
-00:05:22.164 --> 00:05:23.784
-One point zero five.
+00:06:05.560 --> 00:06:06.840
+Here it does no harm.
 
-00:05:24.424 --> 00:05:26.004
-Five percent too long.
+00:06:07.300 --> 00:06:11.620
+The three parameters describe only the small deviation from the estimate,
 
-00:05:26.840 --> 00:05:29.220
-So this isn't a rotation anymore.
+00:06:11.740 --> 00:06:14.980
+and after each update this deviation is set to zero.
 
-00:05:30.330 --> 00:05:31.530
-It's just four numbers.
+00:06:15.660 --> 00:06:20.460
+The filter therefore always works close to zero, far away from the singularity.
 
-00:05:32.280 --> 00:05:35.334
-If you turn a vector with it, the vector gets longer.
+00:06:21.133 --> 00:06:24.278
+Rotation vector, twice the vector part of the quaternion,
 
-00:05:35.890 --> 00:05:38.842
-Your satellite would grow a little bit with every star that it sees.
+00:06:24.718 --> 00:06:29.358
+or four times the modified Rodrigues parameters are equal to first order.
 
-00:05:39.570 --> 00:05:41.130
-You could say, no problem.
+00:06:30.043 --> 00:06:32.523
+The choice affects only large corrections.
 
-00:05:41.850 --> 00:05:45.670
-After every step, I divide by the length, and it's one again.
+00:06:33.198 --> 00:06:38.038
+If a rotation vector of ten degrees is inserted into the first order formula and
 
-00:05:46.381 --> 00:05:47.441
-Is that good enough?
+00:06:37.978 --> 00:06:42.958
+normalised, the resulting rotation is too small by zero point zero two five degrees.
 
-00:05:50.354 --> 00:05:51.254
-It's not stupid.
+00:06:43.600 --> 00:06:46.735
+The same separation can be written with attitude matrices.
 
-00:05:52.004 --> 00:05:54.984
-Many people have done it, and often it works.
+00:06:47.315 --> 00:06:51.815
+The true matrix is the matrix of the error times the estimated matrix.
 
-00:05:55.764 --> 00:05:57.253
-But it only covers the wound.
+00:06:52.440 --> 00:06:55.760
+The quaternion is preferred in software for two reasons.
 
-00:05:58.234 --> 00:06:01.458
-The real problem is deeper, and it's in the covariance.
+00:06:56.465 --> 00:07:01.145
+It has four numbers instead of nine, and rounding errors are removed by a division
 
-00:06:02.120 --> 00:06:04.460
-Think of a point on the surface of the earth.
+00:07:01.125 --> 00:07:01.845
+by its length.
 
-00:06:04.908 --> 00:06:06.720
-How many numbers do you need for it?
+00:07:02.635 --> 00:07:05.355
+For a matrix, the correction is more complicated.
 
-00:06:07.595 --> 00:06:07.715
-Two.
+00:07:06.403 --> 00:07:11.123
+The quaternion carries the complete attitude, and a vector with three components
 
-00:06:08.401 --> 00:06:09.801
-Latitude and longitude.
+00:07:11.343 --> 00:07:12.423
+describes the error.
 
-00:06:10.298 --> 00:06:13.767
-But you can also use three, measured from the centre of the earth.
+00:07:13.113 --> 00:07:16.993
+The true attitude is the error quaternion times the estimate,
 
-00:06:14.307 --> 00:06:15.347
-X, y, and z.
+00:07:17.253 --> 00:07:19.713
+so the error refers to body axes.
 
-00:06:16.015 --> 00:06:17.432
-Now your point has a small error.
+00:07:20.328 --> 00:07:25.088
+Together with the bias error, the state of the filter has six components.
 
-00:06:18.005 --> 00:06:19.524
-In which directions can it move?
+00:07:27.233 --> 00:07:29.388
+The filter repeats three steps.
 
-00:06:20.296 --> 00:06:22.196
-North and south, east and west.
+00:07:30.073 --> 00:07:33.973
+The measurement update calculates the error state from the difference between
 
-00:06:22.643 --> 00:06:25.656
-But not up and down, because it has to stay on the ground.
+00:07:33.913 --> 00:07:35.193
+measurement and prediction.
 
-00:06:26.220 --> 00:06:29.840
-So in three numbers, your cloud of errors isn't a ball.
+00:07:35.873 --> 00:07:39.993
+The reset transfers the error state into the quaternion and the bias.
 
-00:06:30.454 --> 00:06:31.360
-It's a pancake.
+00:07:40.573 --> 00:07:44.033
+The propagation moves the estimate to the time of the next measurement.
 
-00:06:32.001 --> 00:06:34.360
-It's wide, and there's almost no thickness.
+00:07:44.468 --> 00:07:48.048
+We begin with the propagation, because it takes place most often.
 
-00:06:35.157 --> 00:06:39.020
-And the better you know your place, the thinner this pancake gets.
+00:07:48.733 --> 00:07:50.918
+The propagation needs the angular velocity.
 
-00:06:39.687 --> 00:06:42.167
-It's the same with a quaternion.
+00:07:51.423 --> 00:07:54.303
+It could come from a dynamic model with torques and inertia,
 
-00:06:42.877 --> 00:06:45.437
-It lives on a ball in four dimensions.
+00:07:54.603 --> 00:07:56.903
+but these are often less accurate than the gyro.
 
-00:06:46.197 --> 00:06:50.377
-Three directions are free, and in the fourth one, it can't move.
+00:07:57.503 --> 00:08:00.023
+The gyro therefore replaces the dynamic model.
 
-00:06:51.227 --> 00:06:52.557
-I tried it on the computer.
+00:08:00.643 --> 00:08:05.423
+This also reduces the computing effort, because the angular velocity doesn't have to
 
-00:06:53.587 --> 00:06:58.447
-With an attitude error of ten degrees, the pancake is nine times wider
+00:08:05.383 --> 00:08:06.703
+be a state of the filter.
 
-00:06:58.467 --> 00:06:59.247
-than it's thick.
+00:08:07.387 --> 00:08:12.207
+The estimated angular velocity is the measured one minus the estimated bias.
 
-00:06:59.957 --> 00:07:02.817
-With one degree, it's more than ninety times wider.
+00:08:12.872 --> 00:08:16.432
+The estimated bias itself remains constant during the propagation.
 
-00:07:03.537 --> 00:07:04.885
-And it goes on like this.
+00:08:17.032 --> 00:08:19.292
+In the example, the correction is essential.
 
-00:07:05.694 --> 00:07:08.054
-A Kalman filter doesn't like pancakes.
+00:08:19.817 --> 00:08:23.297
+The satellite points to the Earth and rotates with zero point zero six
 
-00:07:08.604 --> 00:07:11.981
-It has to compute with this matrix, and to invert things.
+00:08:23.257 --> 00:08:24.177
+degrees per second.
 
-00:07:12.547 --> 00:07:16.687
-And the better your filter gets, the more dangerous its own numbers become.
+00:08:24.917 --> 00:08:27.577
+The unknown bias is typically larger than this rate.
 
-00:07:17.356 --> 00:07:18.488
-That's an ugly joke.
+00:08:28.233 --> 00:08:31.448
+The quaternion is propagated with the exact solution for a
 
-00:07:19.076 --> 00:07:20.856
-You're punished for being good.
+00:08:31.448 --> 00:08:32.868
+constant angular velocity.
 
-00:07:21.417 --> 00:07:23.177
-And the reason is simple.
+00:08:33.398 --> 00:08:38.078
+It is evaluated for every gyro sample, for example ten times per second.
 
-00:07:23.910 --> 00:07:27.650
-We're using four numbers for something that only has three freedoms.
+00:08:38.638 --> 00:08:42.398
+The assumption of a constant rate applies only within one sample interval.
 
-00:07:28.370 --> 00:07:31.210
-An attitude error has three directions.
+00:08:43.038 --> 00:08:46.578
+The length of the quaternion is preserved, apart from rounding errors.
 
-00:07:31.980 --> 00:07:32.800
-Not four.
+00:08:47.273 --> 00:08:49.193
+Now we need the behaviour of the error.
 
-00:07:33.680 --> 00:07:36.233
-So we need a way to write the error with three numbers.
+00:08:49.918 --> 00:08:54.178
+We differentiate the product and use the kinematic equation for the true and
 
-00:07:37.384 --> 00:07:40.564
-If you add a correction to a quaternion, its length breaks.
+00:08:54.158 --> 00:08:55.658
+for the estimated quaternion.
 
-00:07:41.252 --> 00:07:45.852
-And four numbers for three freedoms make a covariance that's as thin as a pancake.
+00:08:56.248 --> 00:08:58.688
+Products of two small quantities are neglected.
 
-00:07:47.910 --> 00:07:48.390
-But wait.
+00:08:59.313 --> 00:09:01.493
+The result is a linear equation.
 
-00:07:49.060 --> 00:07:52.480
-In module one, we learned that three numbers are never enough.
+00:09:02.088 --> 00:09:06.328
+The derivative of the attitude error is minus the cross product of the angular
 
-00:07:53.050 --> 00:07:56.230
-Every set of three angles has a place where it breaks.
+00:09:06.328 --> 00:09:10.248
+velocity and the error, plus the error of the angular velocity.
 
-00:07:56.832 --> 00:08:00.372
-So four numbers are too many, and three numbers aren't enough.
+00:09:10.900 --> 00:09:14.245
+The gyro model gives the error of the angular velocity.
 
-00:08:00.833 --> 00:08:01.172
-What now?
+00:09:14.955 --> 00:09:18.735
+It is minus the bias error minus the white noise eta v.
 
-00:08:04.373 --> 00:08:06.273
-Think of a meeting with a friend.
+00:09:19.430 --> 00:09:21.990
+The equation therefore has three terms.
 
-00:08:06.718 --> 00:08:09.733
-You send the address, with the street, and the house number.
+00:09:22.650 --> 00:09:25.830
+The first one describes the rotation of the body axes,
 
-00:08:10.308 --> 00:08:11.264
-That's the big part.
+00:09:26.090 --> 00:09:27.790
+in which the error is expressed.
 
-00:08:11.968 --> 00:08:14.528
-And then you write a small note.
+00:09:28.470 --> 00:09:32.670
+The second is the drift by the wrong bias, and the third is the noise.
 
-00:08:15.250 --> 00:08:17.430
-I'm standing ten metres to the left of the door.
+00:09:33.300 --> 00:09:36.695
+The expected values of noise and bias error are zero.
 
-00:08:18.088 --> 00:08:20.366
-Nobody would write the ten metres into the address.
+00:09:37.395 --> 00:09:40.115
+If the estimated error is zero at the beginning,
 
-00:08:20.993 --> 00:08:25.426
-And nobody would describe the way from the North Pole with, go to the left.
+00:09:40.395 --> 00:09:42.495
+it remains zero during the propagation.
 
-00:08:25.786 --> 00:08:27.466
-And that's the trick of this filter.
+00:09:42.965 --> 00:09:46.625
+The error state therefore needs no propagation in the program.
 
-00:08:28.286 --> 00:08:30.482
-We cut the attitude into two parts.
+00:09:47.075 --> 00:09:52.005
+Only its covariance changes with time, and it is the subject of the next section.
 
-00:08:31.016 --> 00:08:32.807
-The big part is our estimate.
+00:09:53.083 --> 00:09:55.268
+The gyro replaces the dynamic model.
 
-00:08:33.486 --> 00:08:36.906
-It's a full quaternion, with four numbers and length one.
+00:09:55.983 --> 00:10:00.183
+The quaternion is propagated with the measured rate minus the estimated bias,
 
-00:08:37.616 --> 00:08:41.149
-It can describe every attitude, and it never breaks.
+00:10:00.383 --> 00:10:01.983
+and the bias remains constant.
 
-00:08:41.867 --> 00:08:42.628
-That's the address.
+00:10:02.508 --> 00:10:06.588
+The error follows a linear equation with the rotation of the body axes,
 
-00:08:43.386 --> 00:08:44.926
-And the small part is the error.
+00:10:06.888 --> 00:10:09.028
+the bias error and the gyro noise.
 
-00:08:45.676 --> 00:08:49.616
-It's the small turn that's still missing between our estimate and the truth.
+00:10:11.148 --> 00:10:15.128
+The covariance is propagated in the same way as in every Kalman filter.
 
-00:08:50.316 --> 00:08:50.920
-That's the note.
+00:10:15.748 --> 00:10:18.708
+The transition matrix Phi is applied from both sides,
 
-00:08:51.456 --> 00:08:55.858
-And because it's small, it's far away from all the places where three numbers break.
+00:10:19.048 --> 00:10:20.788
+and the process noise Q is added.
 
-00:08:56.466 --> 00:08:58.826
-How do we put the two parts together?
+00:10:21.308 --> 00:10:23.968
+Both matrices follow from the linear equation of the error.
 
-00:08:59.928 --> 00:09:00.788
-Not with a plus.
+00:10:24.693 --> 00:10:30.753
+They depend on the estimated angular velocity, on the time step and on the two noise
 
-00:09:01.412 --> 00:09:01.868
-We turn.
+00:10:30.693 --> 00:10:32.133
+densities of the gyro.
 
-00:09:02.413 --> 00:09:04.868
-First the estimate, and then the small turn.
+00:10:32.833 --> 00:10:37.493
+For a constant angular velocity, the transition matrix is known in closed form.
 
-00:09:05.406 --> 00:09:07.348
-In quaternions, that's a product.
+00:10:38.133 --> 00:10:40.533
+Its attitude part is a rotation matrix.
 
-00:09:08.036 --> 00:09:10.836
-The true q is delta q, times q hat.
+00:10:41.333 --> 00:10:44.773
+Often a first order approximation in the time step is sufficient.
 
-00:09:11.636 --> 00:09:14.676
-And that's why the filter is called multiplicative.
+00:10:45.398 --> 00:10:48.658
+At half a degree per second and a step of one second,
 
-00:09:15.296 --> 00:09:18.016
-It multiplies, where the other one adds.
+00:10:49.118 --> 00:10:52.078
+the neglected part is less than one ten-thousandth.
 
-00:09:18.713 --> 00:09:22.053
-And how do we write the small turn with three numbers?
+00:10:52.623 --> 00:10:56.643
+For faster rotations or longer steps, the closed form should be used.
 
-00:09:23.083 --> 00:09:25.563
-As three small angles.
+00:10:57.233 --> 00:11:01.853
+The process noise is calculated from the two densities of lecture six point two.
 
-00:09:26.573 --> 00:09:28.693
-One around each axis of the body.
+00:11:02.543 --> 00:11:07.863
+The white noise sigma v acts on the attitude, and sigma u acts on the bias.
 
-00:09:29.383 --> 00:09:31.223
-We call them delta theta.
+00:11:08.583 --> 00:11:12.183
+During the step, the random change of the bias also reaches the attitude
 
-00:09:31.943 --> 00:09:36.143
-For small angles, the first three numbers of delta q are just half of these angles,
+00:11:12.103 --> 00:11:13.203
+through the integration.
 
-00:09:36.143 --> 00:09:37.643
-and the last number is one.
+00:11:13.848 --> 00:11:17.328
+The exact expression for one axis is your derivation.
 
-00:09:38.313 --> 00:09:40.127
-You know this from module one.
+00:11:17.900 --> 00:11:20.125
+The most important effect is the correlation.
 
-00:09:40.686 --> 00:09:42.026
-And notice the side.
+00:11:20.925 --> 00:11:24.805
+A bias error causes an attitude error that grows with time,
 
-00:09:42.676 --> 00:09:45.836
-The small turn stands on the left of the estimate.
+00:11:24.905 --> 00:11:28.025
+so the two errors aren't independent after the propagation.
 
-00:09:46.606 --> 00:09:49.646
-So these are angles around the axes of the body.
+00:11:28.645 --> 00:11:30.965
+The picture shows five hundred possible errors,
 
-00:09:50.406 --> 00:09:52.966
-That's nice, because you can picture them.
+00:11:31.285 --> 00:11:33.445
+at the beginning and after thirty seconds.
 
-00:09:54.220 --> 00:09:57.860
-A little bit of roll, a little bit of pitch, a little bit of yaw.
+00:11:33.975 --> 00:11:37.775
+The cloud is sheared, and the attitude error now contains information
 
-00:09:58.366 --> 00:10:01.086
-So what does our Kalman filter estimate?
+00:11:37.735 --> 00:11:38.615
+about the bias.
 
-00:10:02.122 --> 00:10:03.082
-Not the attitude.
+00:11:39.402 --> 00:11:42.682
+This is the reason why the filter can estimate the bias.
 
-00:10:03.636 --> 00:10:04.938
-It estimates the note.
+00:11:43.197 --> 00:11:44.357
+No sensor measures it.
 
-00:10:05.496 --> 00:10:08.452
-Three small angles, and three small errors of the bias.
+00:11:44.932 --> 00:11:49.172
+But if the star tracker repeatedly finds a deviation in the same direction,
 
-00:10:09.157 --> 00:10:09.857
-Six numbers.
+00:11:49.572 --> 00:11:52.032
+the correlation assigns a part of it to the bias.
 
-00:10:10.416 --> 00:10:13.233
-And its covariance has six rows and six columns.
+00:11:52.737 --> 00:11:55.897
+If the program neglects the coupling block of the transition matrix,
 
-00:10:13.796 --> 00:10:16.782
-There's no pancake, because all six directions are free.
+00:11:56.257 --> 00:11:58.357
+the bias estimate never changes.
 
-00:10:17.450 --> 00:10:19.390
-And there's a gift on top.
+00:11:59.033 --> 00:12:02.173
+The quaternion must be propagated with every gyro sample,
 
-00:10:19.933 --> 00:10:22.410
-The numbers in this covariance mean something.
+00:12:02.813 --> 00:12:05.253
+but the covariance can be propagated less often.
 
-00:10:23.103 --> 00:10:27.063
-The root of the first one is your uncertainty in roll, as an angle.
+00:12:05.878 --> 00:12:10.478
+For a constant angular velocity, ten steps of a tenth of a second give the same
 
-00:10:27.978 --> 00:10:30.238
-You can print it, and you can show it to your boss.
+00:12:10.478 --> 00:12:14.758
+matrix as one step of one second, if the process noise is calculated
 
-00:10:30.843 --> 00:10:34.003
-Let me say it once more, because this is the heart of the lecture.
+00:12:14.718 --> 00:12:15.778
+for the complete interval.
 
-00:10:34.743 --> 00:10:36.883
-The quaternion remembers where we are.
+00:12:16.473 --> 00:12:19.173
+This saves computing time on a small processor.
 
-00:10:37.763 --> 00:10:41.347
-The filter only thinks about how wrong we could be.
+00:12:20.283 --> 00:12:24.538
+The covariance is propagated with the transition matrix and the process noise,
 
-00:10:42.153 --> 00:10:45.313
-And how wrong we could be is always something small.
+00:12:24.898 --> 00:12:27.438
+and both follow from the error equation.
 
-00:10:46.563 --> 00:10:48.863
-The estimate is a full quaternion.
+00:12:28.038 --> 00:12:32.398
+The propagation creates a correlation between attitude error and bias error.
 
-00:10:49.575 --> 00:10:52.455
-The error is a small turn with three angles.
+00:12:33.018 --> 00:12:36.458
+Only through this correlation can the filter estimate the bias.
 
-00:10:53.013 --> 00:10:56.579
-We put them together with a product, not with a sum.
+00:12:38.533 --> 00:12:42.428
+Two kinds of attitude sensors are used, those that measure a direction and those
 
-00:10:58.627 --> 00:11:01.267
-The filter lives in a circle of three steps.
+00:12:42.368 --> 00:12:43.988
+that measure the complete attitude.
 
-00:11:01.867 --> 00:11:04.454
-Carry, correct, and clean up.
+00:12:44.563 --> 00:12:48.543
+For a direction, the estimated attitude matrix transforms the reference
 
-00:11:05.127 --> 00:11:08.366
-In the book, they're called propagation, update, and reset.
+00:12:48.503 --> 00:12:50.043
+vector into body axes.
 
-00:11:09.027 --> 00:11:10.607
-The first step is carry.
+00:12:50.733 --> 00:12:53.873
+The innovation is the measured minus the predicted direction.
 
-00:11:11.387 --> 00:11:14.287
-Our eyes are closed, and we only have the gyro.
+00:12:54.563 --> 00:12:58.503
+The sensitivity matrix is the derivative of this difference with respect to the
 
-00:11:15.060 --> 00:11:18.720
-The gyro says, you're turning with two point three degrees per second.
+00:12:58.543 --> 00:13:02.163
+error state, and its attitude part is your second derivation.
 
-00:11:19.370 --> 00:11:20.855
-But we don't believe it blindly.
+00:13:02.880 --> 00:13:05.040
+A direction doesn't depend on the gyro bias,
 
-00:11:21.470 --> 00:11:23.765
-We think that it has a bias of zero point three.
+00:13:05.400 --> 00:13:08.280
+so the bias part of the sensitivity matrix is zero.
 
-00:11:24.340 --> 00:11:26.916
-So we subtract it, and we get two point zero.
+00:13:08.970 --> 00:13:11.510
+This doesn't mean that the bias isn't corrected.
 
-00:11:27.510 --> 00:11:29.257
-That's our best guess of the true rate.
+00:13:12.100 --> 00:13:16.260
+The gain contains the complete covariance, including the correlation.
 
-00:11:29.920 --> 00:11:34.360
-In symbols, omega hat is omega measured, minus beta hat.
+00:13:16.880 --> 00:13:20.640
+A measured attitude deviation therefore corrects both parts of the state.
 
-00:11:34.953 --> 00:11:39.433
-With this rate, we turn our quaternion forward, for one short step.
+00:13:21.238 --> 00:13:24.598
+The error of a unit vector is perpendicular to the vector,
 
-00:11:40.053 --> 00:11:42.853
-You've written this function yourself, in module one.
+00:13:24.858 --> 00:13:29.618
+so its exact covariance is singular, and the matrix in the gain can't be inverted.
 
-00:11:43.582 --> 00:11:46.102
-The exact step for a constant rate.
+00:13:30.098 --> 00:13:31.998
+Shuster showed a simple solution.
 
-00:11:47.053 --> 00:11:48.133
-And here it is again.
+00:13:32.498 --> 00:13:36.518
+If the covariance is replaced by sigma squared times the identity matrix,
 
-00:11:48.715 --> 00:11:52.975
-The bias estimate stays as it is, because we have no reason to change it.
+00:13:36.738 --> 00:13:40.838
+the filter gives the same result as with the two perpendicular components alone,
 
-00:11:53.783 --> 00:11:54.443
-And the note?
+00:13:41.118 --> 00:13:42.738
+to a very good approximation.
 
-00:11:55.533 --> 00:11:59.120
-The three small angles, and the three small errors of the bias.
+00:13:43.492 --> 00:13:45.972
+A star tracker supplies a quaternion.
 
-00:11:59.853 --> 00:12:03.113
-How do they change, while our eyes are closed?
+00:13:46.592 --> 00:13:50.512
+The measured quaternion times the inverse of the estimated one gives
 
-00:12:06.000 --> 00:12:08.600
-The estimate of the note stays zero.
+00:13:50.512 --> 00:13:51.552
+a small rotation.
 
-00:12:09.340 --> 00:12:11.287
-That sounds strange, but think about it.
+00:13:52.162 --> 00:13:55.902
+Twice its vector part divided by its scalar part is the innovation,
 
-00:12:11.990 --> 00:12:15.930
-If we knew that we're wrong by two degrees, we'd have corrected it already.
+00:13:56.322 --> 00:13:59.482
+and it directly contains the three error angles.
 
-00:12:16.690 --> 00:12:20.950
-So our best guess of our own error is always zero.
+00:14:00.162 --> 00:14:02.902
+The division also removes the ambiguity of the sign,
 
-00:12:21.700 --> 00:12:24.380
-What grows is only how unsure we are.
+00:14:03.202 --> 00:14:07.062
+because a quaternion and its negative describe the same attitude.
 
-00:12:25.100 --> 00:12:28.720
-And for this, we need to know how a real error would move.
+00:14:07.667 --> 00:14:11.202
+The covariance of the star tracker belongs to its own axes.
 
-00:12:29.160 --> 00:12:30.125
-There are three effects.
+00:14:11.882 --> 00:14:16.362
+In the example, it has seven tenths of an arcsecond perpendicular to the boresight
 
-00:12:30.995 --> 00:12:32.315
-The first one is harmless.
+00:14:16.582 --> 00:14:18.262
+and eight arcseconds around it.
 
-00:12:32.808 --> 00:12:35.635
-The body turns, and the axes turn with it.
+00:14:18.922 --> 00:14:21.502
+If the boresight isn't parallel to a body axis,
 
-00:12:36.298 --> 00:12:39.458
-So an error that was in roll is now partly in pitch.
+00:14:21.762 --> 00:14:24.462
+the matrix must be rotated with the mounting matrix.
 
-00:12:40.357 --> 00:12:42.697
-It only wanders from one axis to the other.
+00:14:25.182 --> 00:14:27.402
+Otherwise the filter trusts the wrong axis.
 
-00:12:43.287 --> 00:12:45.967
-The second effect is the important one.
+00:14:28.067 --> 00:14:32.327
+The gain is calculated as in every Kalman filter, from the covariance,
 
-00:12:46.627 --> 00:12:48.967
-If our bias is wrong, the attitude runs away.
+00:14:32.347 --> 00:14:34.907
+the sensitivity matrix and the measurement noise.
 
-00:12:49.607 --> 00:12:54.416
-Let's say, the true bias is zero point one degrees per second larger than we think.
+00:14:35.357 --> 00:14:38.317
+Because the error state is zero before the update,
 
-00:12:55.167 --> 00:12:58.267
-Then we subtract too little, and we turn our estimate too fast.
+00:14:38.577 --> 00:14:42.097
+the new error state is simply the gain times the innovation.
 
-00:12:58.867 --> 00:13:02.084
-After ten seconds, it's one whole degree ahead of the truth.
+00:14:42.732 --> 00:14:46.772
+The covariance is updated in the Joseph form of lecture six point one.
 
-00:13:02.763 --> 00:13:04.523
-So the error is minus one degree.
+00:14:47.363 --> 00:14:51.163
+Several directions at the same time can be processed one after the other,
 
-00:13:05.133 --> 00:13:08.130
-And the third effect is the noise of the gyro.
+00:14:51.343 --> 00:14:52.943
+if their errors are independent.
 
-00:13:08.863 --> 00:13:11.674
-It shakes the attitude a bit more with every step.
+00:14:53.463 --> 00:14:58.483
+For ten stars, the common update needs the inverse of a thirty by thirty matrix.
 
-00:13:12.253 --> 00:13:15.333
-And the bias itself wanders slowly.
+00:14:59.323 --> 00:15:03.003
+The sequential update needs ten inverses of three by three matrices.
 
-00:13:16.053 --> 00:13:19.120
-You know both of them from the lecture about sensors.
+00:15:03.533 --> 00:15:05.913
+In flight software this is an important difference.
 
-00:13:19.860 --> 00:13:21.180
-Sigma v and sigma u.
+00:15:07.017 --> 00:15:10.037
+The innovation is the measured minus the predicted direction,
 
-00:13:21.920 --> 00:13:23.820
-In symbols, it's one short line.
+00:15:10.457 --> 00:15:12.697
+or the small rotation between two quaternions.
 
-00:13:24.520 --> 00:13:30.100
-The change of delta theta is minus omega cross delta theta,
+00:15:13.427 --> 00:15:16.047
+The error state is the gain times the innovation.
 
-00:13:30.280 --> 00:13:32.780
-minus the error of the bias, minus the noise.
+00:15:16.662 --> 00:15:19.502
+The bias part of the sensitivity matrix is zero,
 
-00:13:33.510 --> 00:13:35.873
-Three terms, and you know what each of them does.
+00:15:19.922 --> 00:15:23.002
+and the correction of the bias comes from the correlation alone.
 
-00:13:36.453 --> 00:13:38.793
-And the covariance follows the recipe that you know.
+00:15:25.067 --> 00:15:28.847
+After the update, the information is distributed over two places.
 
-00:13:39.673 --> 00:13:42.693
-Phi, P, Phi transposed, plus Q.
+00:15:29.427 --> 00:15:32.987
+The quaternion and the bias still have their old values,
 
-00:13:43.463 --> 00:13:45.302
-You find Phi from this short line.
+00:15:33.527 --> 00:15:35.807
+and the error state contains the correction.
 
-00:13:46.053 --> 00:13:49.953
-And for Q, you do the same trick as in module five, with the integral.
+00:15:36.442 --> 00:15:40.122
+The reset moves the correction into the quaternion and into the bias,
 
-00:13:50.673 --> 00:13:53.411
-For one axis, that's one of your derivations.
+00:15:40.442 --> 00:15:42.662
+and sets the error state to zero.
 
-00:13:54.483 --> 00:13:57.403
-The gyro minus the bias carries the quaternion.
+00:15:43.347 --> 00:15:45.167
+The estimate as a whole doesn't change.
 
-00:13:58.093 --> 00:14:00.824
-The note stays zero, but its covariance grows.
+00:15:45.833 --> 00:15:51.573
+For the attitude, half of the error vector and the number one form a quaternion.
 
-00:14:01.423 --> 00:14:04.636
-And an error of the bias slowly becomes an error of the attitude.
+00:15:52.243 --> 00:15:56.443
+It is multiplied by the old estimate, and the product is normalised.
 
-00:14:06.710 --> 00:14:10.070
-Now I want to show you the most beautiful thing in this filter.
+00:15:56.963 --> 00:15:58.703
+This is not an improvised repair.
 
-00:14:10.847 --> 00:14:12.427
-We never measure the bias.
+00:15:59.343 --> 00:16:04.403
+The result is exactly the rotation described by a vector of Rodrigues parameters,
 
-00:14:12.920 --> 00:14:15.049
-There's no sensor for it.
+00:16:04.703 --> 00:16:07.483
+so the length is correct after every update.
 
-00:14:15.552 --> 00:14:17.272
-So how can the filter find it?
+00:16:08.100 --> 00:16:10.075
+For the bias, the correction is simply added,
 
-00:14:20.267 --> 00:14:22.527
-Let's draw a map with two directions.
+00:16:10.255 --> 00:16:12.495
+because the bias is an ordinary vector.
 
-00:14:23.504 --> 00:14:25.944
-To the right, the error of the attitude.
+00:16:13.175 --> 00:16:16.675
+In many programs this happens together with the update,
 
-00:14:26.347 --> 00:14:29.047
-Upwards, the error of the bias.
+00:16:17.175 --> 00:16:19.635
+and only the quaternion has a separate reset.
 
-00:14:30.268 --> 00:14:31.968
-At the beginning, we know nothing.
+00:16:20.260 --> 00:16:22.660
+After that, the error state is zero again,
 
-00:14:32.519 --> 00:14:34.499
-So we draw a round cloud of points.
+00:16:22.840 --> 00:16:25.680
+and the first order formulas are valid for the next step.
 
-00:14:35.087 --> 00:14:37.798
-Each point is a satellite that could be ours.
+00:16:26.233 --> 00:16:30.093
+The definition of the error appears in four places of the program,
 
-00:14:38.387 --> 00:14:40.107
-Now we close our eyes and wait.
+00:16:30.353 --> 00:16:34.233
+in the propagation of the covariance, in the sensitivity matrix,
 
-00:14:40.797 --> 00:14:42.897
-What happens to the points?
+00:16:34.613 --> 00:16:37.633
+in the innovation of the star tracker and in the reset.
 
-00:14:43.977 --> 00:14:47.350
-The ones on the top have a bias that's larger than we think.
+00:16:38.248 --> 00:16:41.228
+All four must use the same order and the same signs.
 
-00:14:47.849 --> 00:14:51.709
-So their attitude error runs to the left, to the negative side.
+00:16:42.108 --> 00:16:44.508
+If you combine equations from two publications,
 
-00:14:52.437 --> 00:14:54.748
-The ones at the bottom run to the right.
+00:16:45.008 --> 00:16:47.908
+check first whether both define the error in the same way.
 
-00:14:55.517 --> 00:14:58.317
-And the round cloud becomes long, and it leans.
+00:16:48.733 --> 00:16:50.953
+A simple test checks this consistency.
 
-00:14:58.954 --> 00:15:00.494
-Look at this leaning cloud.
+00:16:51.678 --> 00:16:55.578
+Start the filter with a known error of one degree about one body axis,
 
-00:15:01.102 --> 00:15:02.914
-The two errors belong together now.
+00:16:55.798 --> 00:16:57.358
+and give it perfect measurements.
 
-00:15:03.734 --> 00:15:07.594
-If a satellite has a negative attitude error, then it's probably one of those
+00:16:58.033 --> 00:17:01.093
+The error must disappear after a few updates.
 
-00:15:07.654 --> 00:15:08.734
-with a large bias.
+00:17:01.768 --> 00:17:05.808
+Repeat the test for each of the three axes, for a rotated attitude,
 
-00:15:09.391 --> 00:15:11.011
-The waiting has tied them together.
+00:17:05.948 --> 00:17:07.508
+and while the vehicle is turning.
 
-00:15:11.694 --> 00:15:13.454
-And now we open our eyes.
+00:17:08.100 --> 00:17:10.680
+The covariance isn't changed by the reset.
 
-00:15:14.324 --> 00:15:17.494
-An arrow says, your attitude error is negative.
+00:17:11.135 --> 00:17:13.875
+The textbook argues that the mean correction is zero,
 
-00:15:18.298 --> 00:15:20.638
-It doesn't say a word about the bias.
+00:17:14.275 --> 00:17:17.135
+so the mean rotation of the axes is also zero.
 
-00:15:21.214 --> 00:15:24.749
-But in our cloud, all the points on the right side are out.
+00:17:17.855 --> 00:17:20.195
+A footnote adds that not everyone agrees.
 
-00:15:25.536 --> 00:15:28.068
-And the points that stay are mostly on the top.
+00:17:20.695 --> 00:17:23.395
+For small corrections, the difference is negligible.
 
-00:15:28.829 --> 00:15:31.049
-So the bias must be larger than we thought.
+00:17:23.990 --> 00:17:26.930
+After a large correction, for example at the start,
 
-00:15:31.680 --> 00:15:34.220
-That's exactly what you did in the room.
+00:17:27.190 --> 00:17:30.270
+the covariance is only an approximation in any case.
 
-00:15:34.960 --> 00:15:37.620
-Nobody told you about your pull to the left.
+00:17:30.967 --> 00:17:35.587
+The reset can follow each single measurement, or it can wait until all measurements
 
-00:15:38.060 --> 00:15:42.400
-You only saw, again and again, that you ended up on the left side.
+00:17:35.527 --> 00:17:37.147
+of the same time are processed.
 
-00:15:43.080 --> 00:15:45.574
-And you knew that you had walked with closed eyes.
+00:17:37.687 --> 00:17:41.287
+In the second case, the error state isn't zero between the measurements,
 
-00:15:46.190 --> 00:15:47.737
-So you drew the conclusion.
+00:17:41.567 --> 00:17:43.707
+and the predicted innovation must include it.
 
-00:15:48.320 --> 00:15:51.040
-In the matrix, this lean is one block.
+00:17:44.507 --> 00:17:48.407
+In both cases, the reset must be finished before the next propagation.
 
-00:15:51.550 --> 00:15:54.397
-The covariance between the attitude and the bias.
+00:17:49.450 --> 00:17:54.005
+The reset multiplies the correction into the quaternion, adds it to the bias,
 
-00:15:55.057 --> 00:15:56.916
-If you wait, it becomes negative.
+00:17:54.105 --> 00:17:55.925
+and sets the error state to zero.
 
-00:15:57.425 --> 00:15:58.617
-And the gain uses it.
+00:17:56.630 --> 00:18:00.230
+It uses the same definition of the error as the rest of the filter.
 
-00:15:59.145 --> 00:15:59.712
-That's all.
+00:18:00.890 --> 00:18:03.090
+The covariance remains unchanged.
 
-00:16:00.435 --> 00:16:03.095
-There's no special code for the bias.
+00:18:05.100 --> 00:18:07.660
+We simulate the example with one step per second.
 
-00:16:03.965 --> 00:16:06.765
-It comes for free, out of an honest covariance.
+00:18:08.220 --> 00:18:10.960
+The initial attitude is the static solution,
 
-00:16:07.300 --> 00:16:10.180
-And here's a good test for your own code.
+00:18:11.340 --> 00:18:14.520
+and the initial covariance is its calculated covariance.
 
-00:16:10.856 --> 00:16:14.476
-Start with a covariance that has only zeros in this block.
+00:18:15.190 --> 00:18:19.670
+The bias estimate starts at zero, with a standard deviation of a tenth of a degree
 
-00:16:15.280 --> 00:16:17.480
-Make one step with the gyro.
+00:18:19.710 --> 00:18:22.710
+per second, or three hundred and sixty degrees per hour.
 
-00:16:18.225 --> 00:16:21.705
-If the block isn't negative now, you have a wrong sign somewhere.
+00:18:23.405 --> 00:18:28.165
+To simplify, both reference directions are constant and sixty degrees apart.
 
-00:16:22.877 --> 00:16:27.437
-While we wait, an error of the bias turns into an error of the attitude.
+00:18:28.733 --> 00:18:33.528
+With the Sun sensor and the magnetometer, the total error decreases from two point
 
-00:16:27.947 --> 00:16:29.897
-So the two errors get tied together.
+00:18:33.548 --> 00:18:39.008
+four degrees to six tenths after one minute, and to two tenths after ten minutes.
 
-00:16:30.507 --> 00:16:33.451
-And when we see one of them, we learn about the other one.
+00:18:39.683 --> 00:18:42.243
+The static solution would remain at two point four degrees for
 
-00:16:35.507 --> 00:16:36.807
-Now the second step.
+00:18:42.263 --> 00:18:43.243
+every new measurement.
 
-00:16:37.218 --> 00:16:38.427
-We open our eyes.
+00:18:43.748 --> 00:18:46.908
+The filter is more accurate because the gyro connects all measurements.
 
-00:16:38.978 --> 00:16:40.879
-The sun sensor gives us an arrow b.
+00:18:47.600 --> 00:18:49.725
+The bias is determined at the same time.
 
-00:16:41.488 --> 00:16:44.467
-And before we look at it, we ask our own estimate.
+00:18:50.395 --> 00:18:54.275
+Its standard deviation decreases from three hundred and sixty degrees per hour to
 
-00:16:45.011 --> 00:16:46.031
-Where should the sun be?
+00:18:54.255 --> 00:18:58.075
+thirty-six after one minute, and to one point two after ten minutes.
 
-00:16:46.958 --> 00:16:51.242
-We take the arrow of the map, and we turn it with our estimated attitude.
+00:18:58.675 --> 00:19:02.015
+The picture shows the real error of one simulation on one axis.
 
-00:16:51.748 --> 00:16:53.158
-We call that b hat.
+00:19:02.660 --> 00:19:06.780
+It remains inside the limits of three sigma that the filter calculates.
 
-00:16:53.833 --> 00:16:56.773
-The two arrows are almost the same, but not quite.
+00:19:07.472 --> 00:19:12.972
+When the star tracker starts, the attitude error falls by two orders of magnitude.
 
-00:16:57.533 --> 00:17:00.713
-In our example, there's one degree between them.
+00:19:13.532 --> 00:19:18.292
+About the boresight, the filter reduces the noise from eight to six and
 
-00:17:01.463 --> 00:17:03.543
-And this small gap is the surprise.
+00:19:18.292 --> 00:19:19.492
+a half arcseconds.
 
-00:17:04.298 --> 00:17:07.298
-Everything that we can learn from this look is in this gap.
+00:19:20.142 --> 00:19:23.262
+Perpendicular to it, there is practically no improvement.
 
-00:17:07.720 --> 00:17:11.200
-But the gap is a small arrow, and we want three angles.
+00:19:23.927 --> 00:19:27.507
+The gyro noise between two images is nine arcseconds,
 
-00:17:11.793 --> 00:17:12.893
-So we need the slopes.
+00:19:27.867 --> 00:19:29.927
+much more than the noise of an image.
 
-00:17:13.450 --> 00:17:18.667
-If I turn the satellite a little bit around its first axis, how does the arrow move?
+00:19:30.672 --> 00:19:34.492
+With the fibre optic gyro, the values are half an arcsecond and two
 
-00:17:19.430 --> 00:17:22.061
-And around the second one, and around the third one?
+00:19:34.512 --> 00:19:35.552
+point two arcseconds.
 
-00:17:22.910 --> 00:17:26.649
-So we get our matrix H, just like in the first lecture of this module.
+00:19:36.200 --> 00:19:39.575
+The textbook gives a rule for frequent measurements of one axis.
 
-00:17:27.387 --> 00:17:29.227
-For the bias, the slope is zero.
+00:19:40.210 --> 00:19:44.870
+The attitude error is proportional to the square root of the product of sensor noise
 
-00:17:30.027 --> 00:17:33.167
-If you change the bias, the sun doesn't move in this moment.
+00:19:44.910 --> 00:19:49.230
+and gyro noise, but only to the fourth root of the time between two images.
 
-00:17:33.852 --> 00:17:35.467
-So half of H is empty.
+00:19:49.890 --> 00:19:52.570
+For the fibre optic gyro and the boresight axis,
 
-00:17:36.172 --> 00:17:38.592
-And the other half is surprisingly simple.
+00:19:52.890 --> 00:19:57.710
+four images per second instead of one every four seconds only halve the error.
 
-00:17:39.372 --> 00:17:43.313
-You'll find it yourself, in a derivation, with paper and pencil.
+00:19:58.367 --> 00:20:00.767
+The star tracker then fails for ten minutes.
 
-00:17:43.933 --> 00:17:46.393
-And then it's the Kalman filter that you know.
+00:20:01.447 --> 00:20:06.507
+With the micromechanical gyro, the error per axis reaches one tenth of a degree.
 
-00:17:47.253 --> 00:17:49.313
-The gain times the gap.
+00:20:07.217 --> 00:20:11.897
+The limit of zero point zero two degrees is already exceeded after one minute.
 
-00:17:49.996 --> 00:17:51.256
-Out come six numbers.
+00:20:12.477 --> 00:20:17.297
+With the fibre optic gyro, the error remains at zero point zero zero five degrees.
 
-00:17:51.853 --> 00:17:54.776
-Three small angles, and three small corrections of the bias.
+00:20:17.897 --> 00:20:21.997
+The covariance of the filter gives this prediction before the failure takes place.
 
-00:17:55.573 --> 00:18:00.453
-And the old note was zero, so these six numbers are the whole new note.
+00:20:22.720 --> 00:20:27.040
+The initial attitude matters, because the filter is linearised about it.
 
-00:18:01.223 --> 00:18:02.363
-Now a small riddle.
+00:20:27.530 --> 00:20:29.850
+We start two hundred runs with random errors.
 
-00:18:03.083 --> 00:18:06.323
-An arrow has three numbers, and each one has some noise.
+00:20:30.430 --> 00:20:34.590
+With ten degrees per axis, all runs are below one degree after ten minutes.
 
-00:18:07.053 --> 00:18:09.237
-But the length of the arrow is always one.
+00:20:35.210 --> 00:20:39.150
+With thirty degrees per axis, more than a quarter are still above one degree.
 
-00:18:09.860 --> 00:18:12.037
-So how many things does it really tell us?
+00:20:39.930 --> 00:20:43.450
+The covariance doesn't show this, because it is based on the linear model.
 
-00:18:15.207 --> 00:18:15.447
-Two.
+00:20:44.187 --> 00:20:47.847
+A filter for attitude should therefore start with the static solution of the last
 
-00:18:16.097 --> 00:18:17.736
-You know this from the last lecture.
+00:20:47.787 --> 00:20:51.147
+lecture and its covariance, not with an arbitrary value.
 
-00:18:18.307 --> 00:18:22.107
-An arrow can only be wrong sideways, not in its own direction.
+00:20:51.847 --> 00:20:55.527
+If no static solution is available, a different filter is an alternative.
 
-00:18:22.827 --> 00:18:27.907
-So if we're strict, the noise matrix R has a zero in one direction.
+00:20:56.127 --> 00:21:01.267
+According to the textbook, the unscented Kalman filter is more robust against errors
 
-00:18:28.467 --> 00:18:31.556
-And then we have to invert a matrix that can't be inverted.
+00:21:01.287 --> 00:21:02.407
+of the initial state.
 
-00:18:32.227 --> 00:18:34.827
-The filter crashes, because we're too correct.
+00:21:03.483 --> 00:21:07.388
+The filter improves the static solution by a factor of twelve in ten minutes,
 
-00:18:35.460 --> 00:18:38.100
-Malcolm Shuster found a lovely way out.
+00:21:07.788 --> 00:21:10.008
+and it calibrates the gyro at the same time.
 
-00:18:38.810 --> 00:18:40.903
-He showed that you can simply pretend.
+00:21:10.593 --> 00:21:16.413
+The final accuracy depends on both sensors, and a faster star tracker helps little.
 
-00:18:41.410 --> 00:18:44.138
-Say that the noise is the same in all three directions.
+00:21:17.143 --> 00:21:20.503
+During a failure, only the quality of the gyro counts.
 
-00:18:44.710 --> 00:18:45.313
-It isn't true.
+00:21:22.653 --> 00:21:24.893
+In a simulation the true state is known,
 
-00:18:46.070 --> 00:18:49.413
-But the filter that comes out is the same one as if you'd used only the
+00:21:25.353 --> 00:21:29.693
+so the normalised error squared can be calculated for all six components.
 
-00:18:49.433 --> 00:18:50.633
-two honest directions.
+00:21:30.213 --> 00:21:31.873
+Its expected value is six.
 
-00:18:51.331 --> 00:18:54.350
-So you may use the simple R, with a good conscience.
+00:21:32.533 --> 00:21:36.833
+For the average of one hundred runs, ninety-five percent of the values should lie
 
-00:18:55.217 --> 00:18:57.357
-Predict where the arrow should be.
+00:21:36.913 --> 00:21:39.713
+between five point three and six point seven.
 
-00:18:58.147 --> 00:18:59.527
-Compare it with the real one.
+00:21:40.253 --> 00:21:44.653
+In the example, ninety-five percent lie inside, and the average over time
 
-00:19:00.177 --> 00:19:04.843
-The gain turns the gap into three small angles, and three corrections of the bias.
+00:21:44.593 --> 00:21:45.633
+is five point eight.
 
-00:19:06.874 --> 00:19:09.594
-Now we have something on our note.
+00:21:46.240 --> 00:21:51.400
+In operation the true state is unknown, and only the innovations are available.
 
-00:19:10.404 --> 00:19:13.457
-For example, half a degree in roll, and a bit in pitch.
+00:21:52.085 --> 00:21:56.885
+The normalised innovation squared of the star tracker has three degrees of freedom,
 
-00:19:14.394 --> 00:19:15.914
-And the address is still the old one.
+00:21:57.425 --> 00:21:59.165
+so its average must be three.
 
-00:19:16.174 --> 00:19:17.294
-We could leave it like that.
+00:21:59.895 --> 00:22:03.095
+In addition, the mean of the innovations must be zero,
 
-00:19:17.694 --> 00:19:19.456
-But then the note gets longer and longer.
+00:22:03.715 --> 00:22:06.455
+and successive innovations mustn't be correlated.
 
-00:19:20.204 --> 00:19:23.924
-And a note that says, walk three hundred kilometres to the left,
+00:22:07.043 --> 00:22:09.763
+We test this with an error in the units.
 
-00:19:24.464 --> 00:19:25.624
-isn't a note anymore.
+00:22:10.498 --> 00:22:14.498
+The noise density of the gyro is entered too small by a factor of sixty.
 
-00:19:26.320 --> 00:19:27.200
-So we clean up.
+00:22:15.128 --> 00:22:17.748
+The filter now trusts the gyro too much.
 
-00:19:27.820 --> 00:19:31.540
-We put the note into the address, and we start with an empty note.
+00:22:18.438 --> 00:22:22.558
+The attitude error rises from seven tenths to ten arcseconds,
 
-00:19:32.120 --> 00:19:33.800
-That's called the reset.
+00:22:23.018 --> 00:22:25.858
+but the calculated value falls to less than four tenths.
 
-00:19:34.460 --> 00:19:37.600
-The new estimate is the small turn, times the old estimate.
+00:22:26.518 --> 00:22:30.498
+The normalised innovation is about five hundred and fifty instead of three,
 
-00:19:38.350 --> 00:19:41.362
-The new bias is the old bias, plus its correction.
+00:22:30.878 --> 00:22:32.538
+so the error is obvious.
 
-00:19:42.070 --> 00:19:45.270
-And then all six numbers of the note go back to zero.
+00:22:33.220 --> 00:22:34.380
+Other errors are hidden.
 
-00:19:45.940 --> 00:19:47.880
-In the program, that's three lines.
+00:22:34.980 --> 00:22:39.160
+Assume that the time stamp of the star tracker is wrong by one tenth of a second,
 
-00:19:48.480 --> 00:19:50.839
-Take the three angles and divide them by two.
+00:22:39.680 --> 00:22:42.160
+and that the satellite slews at half a degree per second.
 
-00:19:51.690 --> 00:19:55.301
-Put a one behind them, and there's your small quaternion.
+00:22:42.795 --> 00:22:46.315
+The attitude error is one hundred and eighty arcseconds during the whole slew.
 
-00:19:55.999 --> 00:19:59.919
-Multiply it with the old one, and divide the result by its length.
+00:22:47.025 --> 00:22:50.825
+But the normalised innovation increases only while the satellite accelerates,
 
-00:20:00.579 --> 00:20:05.759
-Here, dividing by the length is allowed, because it only cleans up a tiny rest.
+00:22:51.305 --> 00:22:52.725
+from three to about eight.
 
-00:20:06.000 --> 00:20:07.315
-And have you noticed?
+00:22:53.333 --> 00:22:56.373
+At a constant rate, it returns to three.
 
-00:20:08.330 --> 00:20:10.773
-The reset doesn't add any new information.
+00:22:57.068 --> 00:23:01.968
+The gyro only measures changes, and a constant offset between the star tracker and
 
-00:20:11.338 --> 00:20:14.612
-It only moves it, from one pocket to the other.
+00:23:01.888 --> 00:23:04.308
+the true attitude doesn't contradict it.
 
-00:20:15.257 --> 00:20:19.693
-The attitude before the reset, and the attitude after it, are the same.
+00:23:04.838 --> 00:23:08.978
+For the same reason, a mounting error of the star tracker is invisible.
 
-00:20:20.254 --> 00:20:21.974
-But please watch the side.
+00:23:09.668 --> 00:23:12.888
+Such errors require a second sensor, a calibration,
 
-00:20:22.644 --> 00:20:25.624
-We said that the small turn stands on the left,
+00:23:13.268 --> 00:23:15.208
+or a comparison with the payload image.
 
-00:20:26.064 --> 00:20:28.504
-because it lives in the axes of the body.
+00:23:15.935 --> 00:23:19.615
+Single wrong measurements are rejected with a limit for the normalised innovation.
 
-00:20:29.204 --> 00:20:32.180
-So in the reset, it must also stand on the left.
+00:23:20.280 --> 00:23:23.720
+For three components, only one of one thousand correct measurements
 
-00:20:32.884 --> 00:20:36.484
-On the other side, it would be a turn around the axes of the sky.
+00:23:23.720 --> 00:23:25.080
+exceeds sixteen point three.
 
-00:20:37.412 --> 00:20:38.492
-That's a different turn.
+00:23:25.740 --> 00:23:30.300
+We test a wrong star identification with an error of one tenth of a degree.
 
-00:20:39.366 --> 00:20:42.206
-This is the most popular mistake in this filter.
+00:23:31.025 --> 00:23:32.725
+The value is about sixteen hundred.
 
-00:20:42.866 --> 00:20:44.646
-And what about the covariance?
+00:23:33.155 --> 00:23:36.415
+Without the limit, this single image would shift the attitude by three
 
-00:20:45.880 --> 00:20:47.620
-We changed the attitude.
+00:23:36.395 --> 00:23:38.295
+hundred and fifty-eight arcseconds.
 
-00:20:48.290 --> 00:20:50.470
-Do we have to change P too?
+00:23:38.967 --> 00:23:41.147
+The limit creates a new risk.
 
-00:20:53.707 --> 00:20:55.367
-In our course, no.
+00:23:41.802 --> 00:23:45.042
+If the estimate itself is wrong and the covariance is too small,
 
-00:20:56.207 --> 00:20:58.101
-The book argues like this.
+00:23:45.342 --> 00:23:49.042
+the filter rejects all correct measurements, and the error never disappears.
 
-00:20:58.857 --> 00:21:02.642
-The correction is sometimes to the left, and sometimes to the right.
+00:23:49.682 --> 00:23:52.422
+The software must therefore count the rejected measurements.
 
-00:21:03.347 --> 00:21:05.687
-On average, it's zero.
+00:23:53.157 --> 00:23:57.477
+After a defined number, it increases the covariance or starts again from the static
 
-00:21:06.497 --> 00:21:08.253
-So on average, nothing turns.
+00:23:57.397 --> 00:24:00.057
+solution, and it reports this in the telemetry.
 
-00:21:08.807 --> 00:21:10.256
-But there's an honest footnote.
+00:24:01.198 --> 00:24:04.838
+Check the normalised error in the simulation and the normalised
 
-00:21:10.716 --> 00:21:11.836
-Not everyone agrees.
+00:24:04.818 --> 00:24:06.718
+innovation in operation.
 
-00:21:12.483 --> 00:21:13.203
-I like that.
+00:24:07.308 --> 00:24:11.628
+An innovation test detects wrong noise parameters and wrong measurements,
 
-00:21:13.948 --> 00:21:16.628
-Even after fifty years, there are still open discussions.
+00:24:12.008 --> 00:24:14.848
+but no constant offset between sensor and body.
 
-00:21:17.274 --> 00:21:20.274
-And if you have two arrows at the same time?
+00:24:15.608 --> 00:24:18.548
+A limit for the innovation needs a procedure for the case that
 
-00:21:21.375 --> 00:21:23.275
-Then you take them one after the other.
+00:24:18.488 --> 00:24:19.728
+it rejects everything.
 
-00:21:24.124 --> 00:21:26.344
-First the sun, with a reset.
+00:24:21.800 --> 00:24:26.595
+The multiplicative filter separates the attitude into a quaternion as the estimate
 
-00:21:27.100 --> 00:21:29.700
-Then the magnetic field, with a reset.
+00:24:26.815 --> 00:24:28.775
+and a small rotation as the error.
 
-00:21:30.451 --> 00:21:32.171
-That's how we do it in the lesson.
+00:24:29.435 --> 00:24:34.255
+The error state has three components for the attitude and three for the gyro bias.
 
-00:21:32.924 --> 00:21:36.244
-It's allowed, because their errors have nothing to do with each other.
+00:24:34.935 --> 00:24:39.555
+The covariance is well conditioned, and its elements are angles about the body axes.
 
-00:21:37.270 --> 00:21:41.010
-The reset puts the note into the address, and then it empties the note.
+00:24:40.167 --> 00:24:43.107
+The filter repeats propagation, update and reset.
 
-00:21:41.827 --> 00:21:45.127
-The small turn stands on the same side as in the definition.
+00:24:43.727 --> 00:24:46.487
+The gyro replaces the dynamic model.
 
-00:21:47.213 --> 00:21:48.533
-So let's switch it on.
+00:24:47.132 --> 00:24:50.232
+The propagation connects bias error and attitude error,
 
-00:21:49.256 --> 00:21:51.436
-It's a simulation, so we know the truth.
+00:24:50.712 --> 00:24:53.052
+so attitude measurements also correct the bias.
 
-00:21:52.276 --> 00:21:53.976
-A satellite is turning slowly.
+00:24:53.952 --> 00:24:57.752
+The reset moves the correction into the quaternion with the same definition
 
-00:21:54.560 --> 00:21:58.540
-The gyro has a bias of about zero point four degrees per second,
+00:24:57.732 --> 00:24:58.272
+of the error.
 
-00:21:58.900 --> 00:22:00.860
-and the filter knows nothing about it.
+00:24:58.933 --> 00:25:03.378
+The accuracy depends on the noise of the sensor and of the gyro together.
 
-00:22:01.539 --> 00:22:03.399
-It starts with a bias of zero.
+00:25:04.043 --> 00:25:06.223
+The filter should start with a static solution,
 
-00:22:04.100 --> 00:22:06.780
-And its attitude is wrong by seven degrees.
+00:25:06.563 --> 00:25:08.823
+because it is linearised about the estimate.
 
-00:22:07.400 --> 00:22:10.220
-Ten times per second, the gyro carries the estimate.
+00:25:09.408 --> 00:25:14.208
+The innovations must be monitored continuously, but they don't detect every error.
 
-00:22:10.810 --> 00:22:13.930
-And once per second, two arrows correct it.
+00:25:15.288 --> 00:25:19.768
+In the lesson, you program the propagation, the sensitivity matrix,
 
-00:22:14.639 --> 00:22:16.039
-Look at the attitude error.
+00:25:20.048 --> 00:25:23.168
+the update and the reset, and you test the consistency.
 
-00:22:16.582 --> 00:22:19.782
-After the first look, most of the seven degrees are gone.
+00:25:23.788 --> 00:25:26.668
+The next lecture treats the unscented Kalman filter.
 
-00:22:20.442 --> 00:22:23.842
-That's no surprise, because two arrows are enough for that.
-
-00:22:24.267 --> 00:22:25.527
-But now watch the bias.
-
-00:22:26.112 --> 00:22:27.144
-This is the part I love.
-
-00:22:27.843 --> 00:22:28.944
-Nobody measures it.
-
-00:22:29.564 --> 00:22:33.824
-And still, the three lines start to move, and they find their places.
-
-00:22:34.664 --> 00:22:39.404
-After sixteen seconds, all three are right, to a twentieth of a degree per second.
-
-00:22:39.953 --> 00:22:42.033
-And the longer it runs, the better it gets.
-
-00:22:42.703 --> 00:22:46.540
-After two hundred seconds, the bias is right to less than a hundredth of
-
-00:22:46.540 --> 00:22:47.960
-a degree per second.
-
-00:22:48.393 --> 00:22:52.236
-That's forty times better than the gyro was at the beginning.
-
-00:22:52.923 --> 00:22:55.623
-We've repaired a cheap gyro, with mathematics.
-
-00:22:56.353 --> 00:22:58.733
-But a pretty picture isn't a proof.
-
-00:22:59.493 --> 00:23:01.349
-You know this from module five.
-
-00:23:01.953 --> 00:23:04.624
-The filter also says how sure it is.
-
-00:23:05.403 --> 00:23:08.883
-So we draw its three sigma lines around the error.
-
-00:23:09.773 --> 00:23:12.221
-And the error stays inside, all the time.
-
-00:23:12.723 --> 00:23:13.647
-That's a good sign.
-
-00:23:14.213 --> 00:23:17.733
-And now the real test, the one from the end of module five.
-
-00:23:18.353 --> 00:23:22.279
-We compare the error with the covariance, all six numbers at once.
-
-00:23:23.063 --> 00:23:27.423
-If the filter is honest, the average is six, because we have six states.
-
-00:23:28.153 --> 00:23:31.053
-One run isn't enough, so we take fifteen.
-
-00:23:31.783 --> 00:23:34.863
-Every time with new noise, and a new start.
-
-00:23:35.673 --> 00:23:39.057
-The average should stay between four point four and seven point nine,
-
-00:23:39.277 --> 00:23:40.957
-for ninety five percent of the time.
-
-00:23:41.491 --> 00:23:44.011
-And that's what we see, for almost the whole flight.
-
-00:23:44.743 --> 00:23:49.463
-Once it falls out at the bottom, and near the end, it leaves the band at the top,
-
-00:23:49.723 --> 00:23:50.783
-for ten seconds.
-
-00:23:51.523 --> 00:23:52.538
-Is something broken?
-
-00:23:53.424 --> 00:23:57.784
-I flew a hundred and fifty satellites, and the average was five point nine six.
-
-00:23:58.603 --> 00:24:01.363
-So no, that was just bad luck.
-
-00:24:02.062 --> 00:24:03.922
-This filter knows how good it is.
-
-00:24:04.640 --> 00:24:05.920
-And how much can it take?
-
-00:24:06.970 --> 00:24:09.270
-In the lesson, the start is much harder.
-
-00:24:10.069 --> 00:24:12.609
-Thirty degrees of error, in each axis.
-
-00:24:13.193 --> 00:24:17.369
-I tried forty of those starts, and the worst one was wrong by more
-
-00:24:17.409 --> 00:24:18.589
-than eighty degrees.
-
-00:24:19.260 --> 00:24:23.440
-After one minute, all forty were down to about one degree.
-
-00:24:24.073 --> 00:24:25.393
-That's not guaranteed.
-
-00:24:26.053 --> 00:24:30.033
-We still have an extended Kalman filter, with a tangent,
-
-00:24:30.293 --> 00:24:32.693
-and with first order formulas.
-
-00:24:33.433 --> 00:24:35.705
-And eighty degrees isn't a small angle.
-
-00:24:36.293 --> 00:24:37.693
-So don't rely on it.
-
-00:24:38.434 --> 00:24:40.873
-You have a much better start, from the last lecture.
-
-00:24:41.574 --> 00:24:47.274
-Take two arrows, solve Wahba's problem, and give the result to the filter.
-
-00:24:48.144 --> 00:24:49.296
-With its covariance.
-
-00:24:50.423 --> 00:24:53.223
-Look at the error and its three sigma lines.
-
-00:24:53.943 --> 00:24:56.223
-Then do the real test, with many runs.
-
-00:24:56.822 --> 00:25:00.482
-The average N E E S must be close to six.
-
-00:25:01.093 --> 00:25:02.855
-And give the filter a good start.
-
-00:25:04.926 --> 00:25:07.066
-All of this works on your drone too.
-
-00:25:07.826 --> 00:25:09.506
-The gyro is the same.
-
-00:25:10.196 --> 00:25:10.936
-And the arrows?
-
-00:25:11.826 --> 00:25:13.900
-The first one comes from the accelerometer.
-
-00:25:14.786 --> 00:25:18.666
-You know from the lecture about sensors that it feels the floor, and points up.
-
-00:25:19.247 --> 00:25:22.407
-So we take the minus of it, and we get an arrow that points down.
-
-00:25:23.192 --> 00:25:24.872
-And on the map, down is easy.
-
-00:25:25.746 --> 00:25:27.566
-Zero, zero, one.
-
-00:25:28.153 --> 00:25:30.193
-The second arrow comes from the magnetometer.
-
-00:25:30.763 --> 00:25:34.246
-On the map, it's the direction of the magnetic field at your place.
-
-00:25:35.003 --> 00:25:39.250
-And you divide both arrows by their length, because we only want directions.
-
-00:25:40.103 --> 00:25:42.483
-But when does the accelerometer lie to you?
-
-00:25:45.700 --> 00:25:49.000
-When the drone speeds up, or brakes, or flies a turn.
-
-00:25:49.710 --> 00:25:51.316
-Then the arrow isn't straight down anymore.
-
-00:25:51.960 --> 00:25:54.734
-And the filter would believe it, and tilt your horizon.
-
-00:25:55.240 --> 00:25:57.388
-So we use the small check from the sensor lecture.
-
-00:25:58.110 --> 00:26:01.110
-If the length of the measurement isn't nine point eight one,
-
-00:26:01.670 --> 00:26:03.070
-something else is pushing.
-
-00:26:03.950 --> 00:26:07.170
-Then we make sigma larger, or we skip this look.
-
-00:26:07.946 --> 00:26:10.146
-And the magnetometer gets the same check.
-
-00:26:10.816 --> 00:26:14.356
-If the field is much stronger, or much weaker than it should be,
-
-00:26:14.896 --> 00:26:18.836
-then there's probably a motor, or a car, or a steel beam.
-
-00:26:19.648 --> 00:26:20.328
-So skip it.
-
-00:26:20.936 --> 00:26:23.007
-The gyro can carry us through a few seconds.
-
-00:26:23.759 --> 00:26:24.748
-That's what it's good at.
-
-00:26:25.220 --> 00:26:27.100
-And that's the nice thing about this structure.
-
-00:26:27.690 --> 00:26:31.063
-You can add an arrow, or leave one out, at any time.
-
-00:26:31.860 --> 00:26:33.120
-The filter doesn't care.
-
-00:26:33.943 --> 00:26:37.563
-It just gets a bit more unsure, until the next good look.
-
-00:26:38.603 --> 00:26:41.363
-On the drone, down comes from the accelerometer,
-
-00:26:41.503 --> 00:26:43.283
-and north comes from the magnetometer.
-
-00:26:43.983 --> 00:26:46.271
-Before you believe an arrow, check its length.
-
-00:26:48.307 --> 00:26:49.947
-Let's go back to the long room.
-
-00:26:50.657 --> 00:26:53.837
-You carry the address, a full quaternion.
-
-00:26:54.581 --> 00:26:59.061
-And you carry a small note, with three angles and three errors of the bias.
-
-00:26:59.897 --> 00:27:02.697
-The Kalman filter only works on the note.
-
-00:27:03.387 --> 00:27:07.867
-Eyes closed, the gyro carries you, and you get a little less sure.
-
-00:27:08.727 --> 00:27:11.442
-Eyes open, an arrow corrects you.
-
-00:27:12.147 --> 00:27:15.331
-Then you put the note into the address, and you start with an empty note.
-
-00:27:15.866 --> 00:27:18.011
-Carry, correct, clean up.
-
-00:27:18.474 --> 00:27:23.414
-And while you walk with closed eyes, your pull to the left becomes a drift
-
-00:27:23.434 --> 00:27:24.394
-to the left.
-
-00:27:24.874 --> 00:27:27.230
-So every look tells you something about the pull.
-
-00:27:27.810 --> 00:27:31.090
-That's how the filter finds the bias, without a sensor for it.
-
-00:27:31.634 --> 00:27:33.714
-In the lesson, you write three functions.
-
-00:27:34.331 --> 00:27:36.993
-The slopes, the carry step, and the correction.
-
-00:27:37.621 --> 00:27:41.841
-And then you let it run, on fifteen satellites, with a bad gyro.
-
-00:27:42.591 --> 00:27:48.012
-When the bias lines find their places for the first time, that's a very good moment.
-
-00:27:48.892 --> 00:27:49.591
-Enjoy it.
-
-00:27:50.417 --> 00:27:52.117
-But one thing still bothers me.
-
-00:27:53.032 --> 00:27:55.932
-For all of this, we used slopes.
-
-00:27:56.752 --> 00:27:59.372
-We replaced every curve by a tangent.
-
-00:28:00.032 --> 00:28:01.373
-And you remember the banana.
-
-00:28:01.962 --> 00:28:04.511
-What if the curve is too strong for a tangent?
-
-00:28:07.700 --> 00:28:09.180
-There's a completely different way.
-
-00:28:10.060 --> 00:28:12.740
-No slopes, and no derivatives at all.
-
-00:28:13.469 --> 00:28:17.669
-You send a small team of scouts through the curve, and you look where they come out.
-
-00:28:18.180 --> 00:28:19.940
-It sounds too simple to be true.
-
-00:28:20.790 --> 00:28:23.506
-And that's the last lecture of this module.
+00:25:27.313 --> 00:25:32.673
+It replaces the linearisation by a set of selected points and needs no derivatives.

@@ -1506,57 +1506,65 @@ m06.L3 1477.7 30485712 d767bb79e917ce7ac43c060912535ae32f7d70fc b05fffb0327c1262
   source 1410.6 M&C §5.1, pp. 184–185
   source 1426.2 M&C §5.2, p. 186, Eqs. (5.7), (5.11); M&C §5.3.1, p. 188, Eq. (5.23)
 
-m06.L4 1704.067 29398136 4b3fdf35d2c5494278daf4a85ed1f0de8f3cc039 5c535b98038d7c8ead25b9ce027bd9931b114984
-  chapter 0.0 Opening
-  chapter 136.967 Eyes closed, eyes open
-  chapter 274.467 Why you can't just add
-  chapter 467.733 The address and the note
-  chapter 658.6 The gyro carries
-  chapter 846.467 The secret of the bias
-  chapter 995.5 An arrow corrects
-  chapter 1146.867 Clean up the note
-  chapter 1307.1 Let it run
-  chapter 1504.833 From the satellite to your drone
-  chapter 1608.267 What stays
-  source 72.3 M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; Markley et al. 2005, §XII, p. 27
-  source 239.367 M&C §6.2.1.4, pp. 245–246
-  source 274.467 M&C §6.1.2, p. 237
-  source 295.567 M&C §6.1.2, p. 237, Eq. (6.1)
-  source 350.367 M&C §6.1.2, p. 238
-  source 399.667 M&C §6.1.2, p. 238, Eq. (6.8)
-  source 425.567 M&C §6.1.2, p. 238, Eq. (6.8) and footnote 2
-  source 441.367 M&C §6.1.3, p. 240
-  source 456.867 M&C §6.1.2, pp. 237–238
-  source 505.733 M&C §6.1.3, p. 239, Eq. (6.11)
-  source 558.633 M&C §6.2.1.1, p. 241, Eq. (6.16)
-  source 580.633 M&C §6.1.3, p. 239
-  source 598.333 M&C §6.1.3, p. 239, Eq. (6.12); M&C §6.2.4, p. 257
-  source 658.6 M&C §6.2.1, p. 240
-  source 675.0 M&C §6.2.4, p. 257, Table 6.3
-  source 694.9 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
-  source 726.0 M&C §6.2.1.3, p. 245, Eq. (6.36)
-  source 745.1 M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 258, Eq. (6.82)
-  source 785.1 M&C §6.2.4, p. 258, Eq. (6.82)
-  source 816.4 M&C §12.3.7.1, p. 466, Eq. (12.131)
-  source 834.0 M&C §6.2.4, p. 257, Table 6.3; M&C §6.2.1.3, p. 245, Eq. (6.36)
-  source 878.367 M&C §6.2.4, p. 258, Eqs. (6.82) and (6.83)
-  source 995.5 M&C §6.2.2, p. 249, Eq. (6.51)
-  source 1027.7 M&C §6.2.1.1, p. 241, Eq. (6.15); M&C §6.2.4, p. 257, Table 6.3
-  source 1063.9 M&C §6.2.1.2, p. 243, Eq. (6.24)
-  source 1095.2 M&C §6.2.2, p. 249; M&C §6.2.3, p. 254
-  source 1115.3 M&C §6.2.3, pp. 254–256, Eq. (6.81)
-  source 1134.8 M&C §6.2.2, p. 249, Eq. (6.51); M&C §6.2.1.2, p. 243, Eq. (6.24)
-  source 1166.267 M&C §6.2.1, p. 240; M&C §6.2.1.2, p. 242, Eq. (6.23)
-  source 1185.867 M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)
-  source 1205.967 M&C §6.2.1.2, p. 242, Eq. (6.23)
-  source 1253.567 M&C §6.2.1.2, p. 243 and footnote 4
-  source 1296.767 M&C §6.2.1.2, pp. 242–243, Eq. (6.23)
-  source 1394.1 Chen et al. 2023, §III.A, pp. 6–7, Eqs. (7) and (11)
-  source 1408.1 Chen et al. 2023, §III.B, p. 7, Eqs. (12) and (14)
-  source 1464.0 M&C §12.3.7.2, p. 467
-  source 1489.9 Chen et al. 2023, §III.A, pp. 6–7, Eq. (11)
-  source 1504.833 lesson
-  source 1608.267 M&C §6.1.3, p. 239, Eqs. (6.11) and (6.12)
+m06.L4 1534.8 32669127 9e49510471fde125c4afb7d1b75d35f764cf7831 6261cb822fb3faad28545fbd7c2595ec447ea70a
+  chapter 0.0 Introduction
+  chapter 122.5 1 · Choice of the state
+  chapter 270.7 2 · Multiplicative error
+  chapter 447.2 3 · Propagation with the gyro
+  chapter 611.1 4 · Propagation of the covariance
+  chapter 758.5 5 · Measurement update
+  chapter 925.1 6 · Reset of the error state
+  chapter 1085.1 7 · Accuracy in the example
+  chapter 1282.6 8 · Consistency and monitoring
+  chapter 1461.8 Summary
+  source 0.0 M&C §6.1.3, p. 239
+  source 122.5 M&C §6.1.2, p. 237, Eq. (6.1)
+  source 142.6 M&C §6.1.2, pp. 237–238, Eq. (6.9)
+  source 169.3 M&C §6.1.2, p. 237, Eqs. (6.2)–(6.5)
+  source 190.7 M&C §6.1.2, p. 238, Eq. (6.8)
+  source 212.2 M&C §6.1.2, p. 238, footnote 2
+  source 234.5 M&C §6.1.2, pp. 238–239
+  source 253.6 M&C §6.1.2, pp. 237–238, Eqs. (6.5), (6.8)
+  source 270.7 M&C §6.1.3, p. 239, Eq. (6.11)
+  source 293.5 M&C §6.2.1.1, p. 241, Eq. (6.16)
+  source 338.1 M&C §6.1.3, pp. 239–240, Eq. (6.12); M&C §6.2.4, p. 257
+  source 360.4 M&C §6.1.3, pp. 239–240
+  source 381.1 M&C §6.2.1.1, p. 241
+  source 403.6 M&C §6.1.3, p. 240, Eq. (6.13)
+  source 425.9 M&C §6.1.3, p. 239, Eqs. (6.11), (6.12)
+  source 447.2 M&C §6.2.1, p. 240
+  source 468.7 M&C §6.2.1.4, pp. 245–246
+  source 487.4 M&C §6.2.4, p. 257, Table 6.3
+  source 508.2 M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61)
+  source 527.2 M&C §6.2.1.3, pp. 244–245, Eqs. (6.32)–(6.35)
+  source 550.9 M&C §6.2.4, p. 258, Eq. (6.82)
+  source 573.3 M&C §6.2.1.3, p. 245, Eq. (6.36)
+  source 592.6 M&C §6.2.1.3, p. 245, Eq. (6.35); M&C §6.2.4, p. 257, Table 6.3
+  source 611.1 M&C §12.3.7.1, p. 466, Eq. (12.131)
+  source 632.8 M&C §6.2.4, p. 258, Eqs. (6.83); M&C §6.2.2, p. 251, Eq. (6.59)
+  source 657.2 M&C §6.2.4, p. 258, Eqs. (6.82), (6.84)
+  source 677.9 M&C §6.2.4, p. 258, Eq. (6.83c)
+  source 719.0 M&C §6.3, p. 265, Eqs. (6.105)–(6.106)
+  source 739.8 M&C §6.2.4, p. 258, Eqs. (6.82)–(6.84)
+  source 758.5 M&C §6.2.2, p. 249, Eqs. (6.51)–(6.53)
+  source 782.8 M&C §6.2.2, p. 249, Eq. (6.53)
+  source 801.2 M&C §6.2.3, pp. 254–256, Eqs. (6.65), (6.81)
+  source 823.4 M&C §6.2.1.1, p. 242, Eqs. (6.21)–(6.22)
+  source 868.1 M&C §6.2.1.2, p. 243, Eq. (6.24)
+  source 887.3 M&C §6.2.5, p. 260
+  source 906.6 M&C §6.2.1.2, p. 243, Eq. (6.24); M&C §6.2.3, p. 256
+  source 925.1 M&C §6.2.1.2, pp. 242–243, Eq. (6.23)
+  source 945.8 M&C §6.2.1.2, pp. 243–244, Eqs. (6.26)–(6.28)
+  source 968.1 M&C §6.2.1.2, p. 243, Eq. (6.25)
+  source 1028.1 M&C §6.2.1.2, p. 243 and footnote 4
+  source 1051.0 M&C §6.2.1.2, p. 243; M&C §6.2.5, p. 260
+  source 1069.0 M&C §6.2.1.2, pp. 242–243, Eqs. (6.23), (6.27)–(6.28)
+  source 1176.2 M&C §6.3, p. 268, Eq. (6.119)
+  source 1244.1 M&C §6.2.4, p. 263
+  source 1263.0 M&C §6.3, p. 268, Eqs. (6.119)–(6.120)
+  source 1282.6 Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14)
+  source 1306.2 Chen et al. 2018, §II.A–B, Eqs. (13)–(15), (19)
+  source 1480.2 M&C §6.2.1, p. 240; M&C §6.2.4, p. 257, Table 6.3
 
 m06.L5 1494.2 31312951 7620c9949499b073216008e8d335b4bd85917e31 b961cad08ca48647e6a74ab465a314b42fe7829a
   chapter 0.0 Introduction
