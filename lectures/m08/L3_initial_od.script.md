@@ -32,7 +32,7 @@ Initial orbit determination calculates six numbers from a few observations of on
 [gib.1 | normal | Vallado §7.5.1, p. 454]
 Three positions on one orbit are given in the order of time, and the velocity at the middle one is wanted. Josiah Gibbs solved this problem with pure geometry. The three points and the centre of the Earth determine an ellipse completely. The times of the observations aren't needed.
 [gib.2 | normal | Vallado §7.5.1, pp. 455 and 460, Eq. (7-27)]
-The first step is a test. An orbit lies in one plane that contains the centre of the Earth, so the three vectors must be coplanar. We calculate the angle between the first vector and the plane of the other two. Set the tolerance before the calculation. For real sensor data, Vallado reports angles up to three degrees.
+The first step is a test. An orbit lies in one plane that contains the centre of the Earth, so the three vectors must be coplanar. We calculate the angle between the first vector and the plane of the other two. Set the tolerance before the calculation. With measured data, Vallado reports angles up to three degrees.
 [gib.3 | normal | Vallado §7.5.1, p. 460]
 The method uses three auxiliary vectors. N and D are formed from the cross products of the positions, and both are perpendicular to the orbital plane. S lies in the plane. It contains the differences of the three distances, so it is zero for a circular orbit.
 [gib.4 | normal | Vallado §7.5.1, pp. 459–460]
