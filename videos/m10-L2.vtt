@@ -1,1441 +1,1234 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:01.960
-It's May two thousand twenty one.
+00:00:00.000 --> 00:00:03.240
+This lecture is about the closed control loop in a simulation.
 
-00:00:02.501 --> 00:00:06.261
-The small helicopter Ingenuity is on its sixth flight on Mars.
+00:00:03.845 --> 00:00:08.525
+The flight software runs on a workstation, and the vehicle is replaced by the model
 
-00:00:07.070 --> 00:00:10.370
-It's ten metres above the ground, and it takes pictures.
+00:00:08.605 --> 00:00:09.705
+of the previous lecture.
 
-00:00:11.100 --> 00:00:13.375
-For fifty four seconds, everything is fine.
+00:00:10.420 --> 00:00:14.000
+This arrangement is called software-in-the-loop.
 
-00:00:13.936 --> 00:00:17.254
-Then it begins to swing, back and forth, like a drunken bird.
+00:00:14.555 --> 00:00:18.735
+It's the first environment in which the complete algorithms of navigation and
 
-00:00:17.800 --> 00:00:20.080
-It leans by more than twenty degrees.
+00:00:18.675 --> 00:00:19.995
+control work together.
 
-00:00:20.635 --> 00:00:24.200
-The motors work hard, first in one direction, then in the other.
+00:00:20.700 --> 00:00:23.900
+The simulation answers questions that no single part can answer.
 
-00:00:24.851 --> 00:00:25.771
-Nobody can help.
+00:00:24.565 --> 00:00:27.465
+Does the control loop remain stable with noisy measurements?
 
-00:00:26.265 --> 00:00:29.180
-The Earth is far away, and the signal needs minutes.
+00:00:28.240 --> 00:00:30.960
+What happens if the mass differs from the assumed value?
 
-00:00:29.815 --> 00:00:32.141
-The helicopter has to survive this alone.
+00:00:31.800 --> 00:00:33.300
+How much delay is permitted?
 
-00:00:32.943 --> 00:00:34.423
-What do you think was broken?
+00:00:34.060 --> 00:00:36.880
+These questions concern the interaction of the parts,
 
-00:00:35.313 --> 00:00:35.693
-A motor?
+00:00:37.180 --> 00:00:40.460
+and the errors usually occur at the interfaces between them.
 
-00:00:36.757 --> 00:00:37.217
-A blade?
+00:00:41.067 --> 00:00:44.487
+The results are only useful if the simulation is set up correctly.
 
-00:00:38.053 --> 00:00:38.598
-The wind?
+00:00:45.047 --> 00:00:48.247
+The software must not know more than it would know in flight,
 
-00:00:41.640 --> 00:00:42.720
-Nothing was broken.
+00:00:48.427 --> 00:00:51.707
+and its performance must be compared with numerical requirements.
 
-00:00:43.250 --> 00:00:45.584
-One single picture from the camera got lost.
+00:00:52.307 --> 00:00:54.687
+A trajectory that looks good isn't a result.
 
-00:00:46.010 --> 00:00:47.429
-One picture, out of many.
+00:00:55.227 --> 00:00:58.747
+Both topics therefore have the same weight here as the control laws.
 
-00:00:48.000 --> 00:00:50.726
-But all the pictures after that carried the wrong time.
+00:00:59.433 --> 00:01:04.933
+We assume that you know the model from the previous lecture, the error quaternion,
 
-00:00:51.270 --> 00:00:53.883
-So the computer thought, this picture is from now.
+00:01:05.253 --> 00:01:09.193
+and the cascade control and the PID controller from the seventh module.
 
-00:00:54.650 --> 00:00:56.719
-And in reality, it was a bit older.
+00:01:09.813 --> 00:01:11.473
+Two derivations are left to you.
 
-00:00:57.380 --> 00:00:59.660
-So the helicopter looked at an old picture,
+00:01:12.318 --> 00:01:15.358
+These are the altitude error that a wrong mass causes,
 
-00:00:59.720 --> 00:01:02.620
-and it corrected an error that wasn't there any more.
+00:01:15.518 --> 00:01:18.558
+and the attitude error that a gyro bias causes.
 
-00:01:03.437 --> 00:01:05.057
-That made a new error.
+00:01:20.707 --> 00:01:22.387
+The lecture has eight sections.
 
-00:01:05.820 --> 00:01:08.078
-And it corrected that one, too late again.
+00:01:23.082 --> 00:01:27.362
+Section one describes the structure of the simulation, and section two the cascade.
 
-00:01:08.640 --> 00:01:09.706
-The motors were fine.
+00:01:27.982 --> 00:01:30.642
+Sections three and four treat the position controller,
 
-00:01:10.280 --> 00:01:11.430
-The computer was fine.
+00:01:30.922 --> 00:01:32.922
+and the commands for thrust and attitude.
 
-00:01:12.011 --> 00:01:13.690
-Only its idea of the world was wrong.
+00:01:33.542 --> 00:01:38.062
+Section five examines the accelerometer, and section six the attitude filter.
 
-00:01:14.360 --> 00:01:17.440
-It landed safely, about five metres from its place.
+00:01:38.752 --> 00:01:42.932
+Section seven is about time and delay, and section eight about the requirements.
 
-00:01:18.260 --> 00:01:20.600
-We'll come back to why it survived.
+00:01:45.070 --> 00:01:49.630
+After this lecture you can build a software-in-the-loop simulation of a quadrotor.
 
-00:01:21.270 --> 00:01:23.390
-But keep this picture in your head.
+00:01:50.360 --> 00:01:52.880
+You can explain the purpose of each control loop,
 
-00:01:24.153 --> 00:01:25.893
-A controller never sees the world.
+00:01:53.100 --> 00:01:55.400
+and what an accelerometer measures in flight.
 
-00:01:26.535 --> 00:01:28.773
-It only sees what its sensors tell it.
+00:01:56.040 --> 00:01:58.680
+You can also test the system against requirements,
 
-00:01:29.353 --> 00:01:33.513
-In the last lecture, we built a drone that obeys physics, and nothing else.
+00:01:58.820 --> 00:02:01.000
+and state for which cases they're fulfilled.
 
-00:01:34.107 --> 00:01:36.707
-It leaned by one degree, and it slid away.
+00:02:03.000 --> 00:02:05.030
+The simulation has two parts.
 
-00:01:37.565 --> 00:01:39.507
-Today, we give it a pilot.
+00:02:05.760 --> 00:02:06.980
+The first is the plant.
 
-00:01:40.127 --> 00:01:45.087
-A chain of controllers, two bad sensors, and a program that makes something
+00:02:07.540 --> 00:02:11.600
+It contains the true state, the true parameters and the equations of motion.
 
-00:01:45.127 --> 00:01:46.027
-good out of them.
+00:02:12.295 --> 00:02:14.115
+The second is the flight software.
 
-00:01:48.157 --> 00:01:53.117
-By the end of this lecture, you'll be able to build a simulation in which flight
+00:02:14.925 --> 00:02:18.585
+It contains the estimator, the controllers and the control allocation.
 
-00:01:53.077 --> 00:01:58.097
-software flies a drone, and you'll know which mistake makes it worthless.
+00:02:19.195 --> 00:02:23.015
+Two interfaces connect them, the sensor measurements in one direction,
 
-00:01:58.817 --> 00:02:01.893
-You'll know why a drone needs four controllers in a row.
+00:02:23.395 --> 00:02:25.215
+and the rotor thrusts in the other.
 
-00:02:02.698 --> 00:02:06.573
-You'll know why an accelerometer cannot feel which way is down.
+00:02:25.900 --> 00:02:28.930
+Why don't we test on the flight computer from the beginning?
 
-00:02:07.456 --> 00:02:11.156
-And at the end, we'll give our own drone the illness from Mars.
+00:02:30.010 --> 00:02:32.670
+A test bed with the target processor is expensive,
 
-00:02:13.207 --> 00:02:16.947
-Let's begin with a word that you'll hear a lot.
+00:02:33.090 --> 00:02:35.010
+and several developers have to share it.
 
-00:02:17.647 --> 00:02:19.067
-Software in the loop.
+00:02:35.700 --> 00:02:38.880
+Debugging tools are often missing in such an environment.
 
-00:02:19.766 --> 00:02:21.066
-The idea is simple.
+00:02:39.400 --> 00:02:42.320
+Most of the flight software doesn't depend on the processor,
 
-00:02:21.698 --> 00:02:25.768
-You take the flight software, so the program that will fly the drone later.
+00:02:42.820 --> 00:02:45.000
+so it can be tested on any workstation.
 
-00:02:26.548 --> 00:02:29.188
-And you connect it with the simulator from the last lecture,
+00:02:45.633 --> 00:02:47.108
+There's a limitation.
 
-00:02:29.608 --> 00:02:31.028
-instead of a real drone.
+00:02:47.723 --> 00:02:51.723
+The timing on a workstation differs from the timing on the target processor.
 
-00:02:31.620 --> 00:02:35.080
-The software says how strongly each propeller should push.
+00:02:52.483 --> 00:02:56.463
+The simulation doesn't show whether the software finishes its calculations in time.
 
-00:02:35.840 --> 00:02:38.380
-The simulator calculates what the drone does.
+00:02:57.073 --> 00:02:59.813
+It examines the algorithms and their interaction.
 
-00:02:39.187 --> 00:02:41.767
-Then it invents what the sensors would measure now.
+00:03:00.443 --> 00:03:04.823
+Execution time and hardware interfaces need later tests on the real computer.
 
-00:02:42.455 --> 00:02:45.295
-And the software gets these numbers, and says the next push.
+00:03:05.525 --> 00:03:08.065
+The most important rule concerns information.
 
-00:02:45.900 --> 00:02:48.075
-It goes round and round, and that's the loop.
+00:03:08.665 --> 00:03:13.325
+The flight software receives only the outputs of the sensors, with noise and bias.
 
-00:02:48.600 --> 00:02:51.780
-Engineers at NASA do that, too, for a good reason.
+00:03:14.025 --> 00:03:15.625
+It never reads the true state.
 
-00:02:52.400 --> 00:02:56.377
-The real computer of a spacecraft stands on an expensive test bench,
+00:03:16.245 --> 00:03:19.865
+It also uses its own set of parameters, the nominal values.
 
-00:02:56.757 --> 00:02:58.897
-and everybody has to wait for their turn.
+00:03:20.720 --> 00:03:23.300
+The plant has a second set, which may be different.
 
-00:02:59.565 --> 00:03:01.865
-A normal computer stands on each desk.
+00:03:24.100 --> 00:03:26.500
+The two sets are separate objects in the program.
 
-00:03:02.397 --> 00:03:06.725
-The timing isn't the same, but you can hunt for mistakes there all day long.
+00:03:27.120 --> 00:03:31.380
+In our example, the nominal mass is one point six kilograms.
 
-00:03:07.470 --> 00:03:10.050
-Now imagine that you program both sides yourself.
+00:03:32.040 --> 00:03:36.120
+The plant may have a mass that's up to twelve percent higher or lower,
 
-00:03:10.733 --> 00:03:12.270
-The drone, and its pilot.
+00:03:36.560 --> 00:03:38.460
+for example because of a different battery.
 
-00:03:13.053 --> 00:03:14.168
-They're in the same file.
+00:03:39.105 --> 00:03:41.525
+The software doesn't receive this information.
 
-00:03:15.113 --> 00:03:16.411
-What's the great temptation?
+00:03:42.120 --> 00:03:45.680
+The simulation then shows whether the controller can tolerate the difference.
 
-00:03:19.620 --> 00:03:21.960
-To cheat, without noticing.
+00:03:46.333 --> 00:03:47.693
+The sensor models are simple.
 
-00:03:22.700 --> 00:03:24.139
-The simulator knows everything.
+00:03:48.378 --> 00:03:52.378
+The rate gyro and the accelerometer have white noise and a constant bias.
 
-00:03:24.640 --> 00:03:27.212
-The true position, the true attitude, the true mass.
+00:03:52.993 --> 00:03:57.353
+The position and the velocity come from an external system with white noise only.
 
-00:03:27.940 --> 00:03:29.999
-It's one variable away.
+00:03:58.113 --> 00:04:00.993
+All sensors deliver a value every four milliseconds.
 
-00:03:30.778 --> 00:03:33.078
-If the pilot takes it, the flight looks wonderful.
+00:04:01.573 --> 00:04:06.013
+The random numbers have a fixed seed, so every run can be repeated exactly.
 
-00:03:33.880 --> 00:03:38.320
-And it proves nothing, because a real drone will never whisper the truth into the
+00:04:07.170 --> 00:04:11.530
+A software-in-the-loop simulation separates the plant from the flight software.
 
-00:03:38.240 --> 00:03:39.360
-ear of its pilot.
+00:04:12.330 --> 00:04:14.690
+Only measurements and commands cross the boundary.
 
-00:03:39.993 --> 00:03:40.953
-So we build a wall.
+00:04:15.235 --> 00:04:18.235
+The true state and the true parameters remain in the plant.
 
-00:03:41.533 --> 00:03:44.868
-On the left side is the true world, with the true drone.
+00:04:18.830 --> 00:04:22.050
+The simulation examines algorithms, not execution times.
 
-00:03:45.448 --> 00:03:47.528
-On the right side is the flight software.
+00:04:24.233 --> 00:04:27.953
+A quadrotor can accelerate sideways only by an inclination.
 
-00:03:48.368 --> 00:03:51.288
-Through the wall goes only one thing, the measurements.
+00:04:28.513 --> 00:04:31.713
+The controller therefore follows the chain of the previous lecture in
 
-00:03:52.032 --> 00:03:55.572
-They come late, they have noise, and they're a bit wrong.
+00:04:31.633 --> 00:04:32.733
+the reverse direction.
 
-00:03:56.193 --> 00:03:59.153
-And there's a second wall, and it's easy to miss.
+00:04:33.188 --> 00:04:37.188
+It consists of several loops, and each loop calculates the command for
 
-00:03:59.963 --> 00:04:02.963
-The software knows a mass, from the data sheet.
+00:04:37.148 --> 00:04:38.208
+the next inner loop.
 
-00:04:03.633 --> 00:04:05.656
-The true drone has its own mass.
+00:04:38.888 --> 00:04:42.068
+Only the innermost result is sent to the rotors.
 
-00:04:06.396 --> 00:04:08.796
-Maybe the battery is a bit heavier today.
+00:04:42.767 --> 00:04:46.042
+The position controller calculates a desired acceleration.
 
-00:04:09.626 --> 00:04:11.575
-So you need two sets of numbers.
+00:04:46.542 --> 00:04:51.322
+From this, a geometric step derives the total thrust and the desired attitude.
 
-00:04:12.386 --> 00:04:15.246
-What the drone is, and what the software believes.
+00:04:51.892 --> 00:04:55.792
+The attitude controller calculates a desired angular velocity.
 
-00:04:16.097 --> 00:04:17.137
-It's like an exam.
+00:04:56.422 --> 00:04:58.982
+The rate controller calculates the torques.
 
-00:04:17.707 --> 00:04:21.863
-The simulator is the examiner, who has the solutions on the desk.
+00:04:59.622 --> 00:05:04.082
+Finally, the control allocation distributes the thrust and the torques to
 
-00:04:22.420 --> 00:04:24.103
-The software is the student.
+00:05:04.042 --> 00:05:05.002
+the four rotors.
 
-00:04:24.630 --> 00:04:26.500
-You may ask the student anything.
+00:05:05.687 --> 00:05:08.127
+This structure is called cascade control.
 
-00:04:27.183 --> 00:04:31.819
-But if the solutions are on the wrong side of the table, the grade is worth nothing.
+00:05:08.707 --> 00:05:12.427
+It uses one group of actuators and several measured quantities.
 
-00:04:33.836 --> 00:04:34.896
-So now the pilot.
+00:05:13.247 --> 00:05:16.667
+The outer controller doesn't act on the actuator directly.
 
-00:04:35.406 --> 00:04:37.910
-You want the drone to fly one metre to the north.
+00:05:17.367 --> 00:05:20.047
+It changes the reference value of the inner controller.
 
-00:04:38.546 --> 00:04:41.770
-But you only have four propellers, and none of them pushes to the north.
+00:05:20.607 --> 00:05:25.047
+The inner controller ensures that its own quantity follows this reference.
 
-00:04:42.503 --> 00:04:43.390
-Where do you start?
+00:05:25.767 --> 00:05:27.897
+The inner loop has two advantages.
 
-00:04:46.400 --> 00:04:50.660
-You start at the end, with the wish, and you ask yourself backwards.
+00:05:28.537 --> 00:05:32.417
+It reduces the effect of disturbances and uncertain parameters before they
 
-00:04:51.537 --> 00:04:54.900
-To go north, I need an acceleration to the north.
+00:05:32.397 --> 00:05:33.417
+reach the outer loop.
 
-00:04:55.597 --> 00:04:59.577
-For that, the thrust has to lean, so the drone has to lean.
+00:05:34.297 --> 00:05:36.937
+It also simplifies the design of the outer loop.
 
-00:05:00.247 --> 00:05:01.896
-To lean, it has to turn.
+00:05:37.597 --> 00:05:39.737
+The controllers are designed one after the other,
 
-00:05:02.524 --> 00:05:05.356
-And to turn, it needs a turning force.
+00:05:40.157 --> 00:05:42.357
+and the design starts with the innermost loop.
 
-00:05:06.077 --> 00:05:07.896
-And that, the propellers can do.
+00:05:42.933 --> 00:05:47.248
+The outer loop assumes that the inner loop follows its command almost perfectly.
 
-00:05:08.640 --> 00:05:11.580
-Each step of this chain gets its own controller.
+00:05:47.923 --> 00:05:51.283
+This is only valid if the inner loop is clearly faster.
 
-00:05:12.340 --> 00:05:15.740
-The first one looks at the position, and it asks for an acceleration.
+00:05:52.008 --> 00:05:55.208
+An example in the literature, a vectored-thrust aircraft,
 
-00:05:16.550 --> 00:05:18.654
-The next one turns this into an attitude.
+00:05:55.528 --> 00:05:58.868
+uses a bandwidth of one radian per second for the position,
 
-00:05:19.800 --> 00:05:23.100
-The third one looks at the attitude, and it asks for a rate.
+00:05:59.388 --> 00:06:01.688
+and ten radians per second for the inclination.
 
-00:05:23.790 --> 00:05:27.139
-The last one looks at the rate, and it asks for a turning force.
+00:06:02.300 --> 00:06:05.715
+We've measured the influence of this ratio with our own vehicle.
 
-00:05:27.710 --> 00:05:29.179
-That's called a cascade.
+00:06:06.425 --> 00:06:10.245
+The commanded step is two metres to the north, without sensor errors.
 
-00:05:29.700 --> 00:05:30.960
-It works like a company.
+00:06:10.765 --> 00:06:14.325
+With an attitude loop that's four times faster than the position loop,
 
-00:05:31.669 --> 00:05:33.060
-The boss says, I want to be there.
+00:06:14.505 --> 00:06:16.685
+the overshoot is twenty-four centimetres.
 
-00:05:33.709 --> 00:05:36.068
-The next one says, then we have to lean.
+00:06:17.185 --> 00:06:19.285
+With a ratio of two, it's the same.
 
-00:05:36.639 --> 00:05:39.068
-The next one says, then turn faster.
+00:06:19.790 --> 00:06:22.750
+With equal speeds, it increases to forty centimetres.
 
-00:05:39.808 --> 00:05:41.348
-And the last one just works.
+00:06:23.453 --> 00:06:26.653
+If the attitude loop is only half as fast as the position loop,
 
-00:05:41.967 --> 00:05:46.087
-Nobody jumps over a level, and each one only talks to the next one.
+00:06:26.913 --> 00:06:28.373
+the oscillation doesn't decay.
 
-00:05:46.863 --> 00:05:51.303
-Why don't you use one large controller, that goes directly from the position
+00:06:29.133 --> 00:06:32.053
+After twenty seconds, the vehicle swings by several metres.
 
-00:05:51.323 --> 00:05:52.243
-to the propellers?
+00:06:32.673 --> 00:06:34.813
+Each controller would be stable on its own.
 
-00:05:53.393 --> 00:05:55.453
-What do you win with all these levels?
+00:06:35.288 --> 00:06:38.088
+The instability results only from the combination,
 
-00:05:58.713 --> 00:05:59.873
-You win small problems.
+00:06:38.128 --> 00:06:41.448
+and this is exactly what the simulation of the complete loop is for.
 
-00:06:00.573 --> 00:06:02.533
-A gust of wind turns the drone a bit.
+00:06:42.627 --> 00:06:46.867
+In a cascade, each loop supplies the command for the next inner loop.
 
-00:06:03.193 --> 00:06:06.013
-The inner controller sees that in the gyro at once,
+00:06:47.482 --> 00:06:50.422
+The inner loops must be faster than the outer ones.
 
-00:06:06.433 --> 00:06:09.173
-and it's repaired before the position has noticed anything.
+00:06:51.067 --> 00:06:54.567
+Design and test the loops from the inside to the outside,
 
-00:06:09.824 --> 00:06:11.013
-The boss never hears of it.
+00:06:54.867 --> 00:06:58.387
+and verify the assumption about the speed in the complete simulation.
 
-00:06:11.584 --> 00:06:14.364
-And each controller on its own is simple.
+00:07:00.467 --> 00:07:03.562
+The outermost loop compares the desired and the measured position.
 
-00:06:15.104 --> 00:06:16.696
-You had them in Module seven.
+00:07:04.187 --> 00:07:09.907
+For each of the three world axes, a PID controller calculates an acceleration.
 
-00:06:17.253 --> 00:06:18.533
-But there's one condition.
+00:07:10.512 --> 00:07:12.812
+The proportional part reacts to the position error,
 
-00:06:19.243 --> 00:06:21.823
-The inner levels have to be much faster.
+00:07:13.192 --> 00:07:17.552
+the derivative part to the velocity, and the integral part to errors that remain for
 
-00:06:22.555 --> 00:06:26.955
-If the boss changes the plan each second, and the worker needs a minute,
+00:07:17.552 --> 00:07:18.512
+a longer time.
 
-00:06:27.175 --> 00:06:28.355
-you get chaos.
+00:07:19.200 --> 00:07:21.250
+The command must be limited.
 
-00:06:29.172 --> 00:06:31.455
-The book has a flying machine as an example.
+00:07:22.075 --> 00:07:26.315
+A large position error would otherwise require an extreme inclination.
 
-00:06:32.155 --> 00:06:36.155
-There, the inner loop is ten times faster than the outer one.
+00:07:26.880 --> 00:07:29.480
+The horizontal limit keeps the inclination moderate.
 
-00:06:36.686 --> 00:06:38.106
-Then something nice happens.
+00:07:30.115 --> 00:07:32.695
+In our example it's six metres per second squared.
 
-00:06:38.836 --> 00:06:41.856
-The boss may think that the wish is fulfilled at once.
+00:07:33.295 --> 00:07:36.835
+The vertical limit ensures that the thrust remains positive,
 
-00:06:42.671 --> 00:06:45.351
-I say, lean by five degrees, and it leans.
+00:07:37.135 --> 00:07:39.595
+because the rotors can't pull the vehicle down.
 
-00:06:45.886 --> 00:06:48.509
-That isn't quite true, but it's true enough.
+00:07:40.270 --> 00:07:42.370
+Why is the integral part necessary?
 
-00:06:49.176 --> 00:06:53.569
-So you can design the outer controller, as if the inner one was perfect.
+00:07:43.340 --> 00:07:47.420
+The controller converts the desired acceleration into a force with the nominal mass.
 
-00:06:54.283 --> 00:06:57.315
-You have four controllers with a dozen numbers to choose.
+00:07:48.125 --> 00:07:50.765
+If the true mass is different, the force is wrong,
 
-00:06:58.013 --> 00:06:59.510
-Which one do you tune first?
+00:07:51.085 --> 00:07:53.645
+and the vehicle doesn't stay at the desired altitude.
 
-00:07:02.580 --> 00:07:03.400
-The innermost one.
+00:07:54.260 --> 00:07:58.080
+Without an integral part, a constant altitude error remains.
 
-00:07:04.060 --> 00:07:07.480
-First the rate, until the drone follows it quickly and calmly.
+00:07:58.743 --> 00:08:01.643
+The diagram shows the altitude in our simulation.
 
-00:07:08.170 --> 00:07:09.263
-Then the attitude.
+00:08:02.208 --> 00:08:05.148
+The plant is twelve percent heavier than the nominal value.
 
-00:07:09.725 --> 00:07:11.262
-And only then the position.
+00:08:05.828 --> 00:08:09.688
+Without the integral part, the vehicle sinks by twenty-four centimetres
 
-00:07:11.815 --> 00:07:15.487
-If you begin outside, you tune against something that keeps changing.
+00:08:09.688 --> 00:08:10.348
+and remains there.
 
-00:07:16.043 --> 00:07:18.323
-So, from the inside to the outside.
+00:08:11.078 --> 00:08:14.878
+With a plant that's twelve percent lighter, it rises by the same amount.
 
-00:07:19.356 --> 00:07:19.996
-Four levels.
+00:08:15.463 --> 00:08:18.743
+How this error depends on the gain is your derivation.
 
-00:07:20.526 --> 00:07:23.569
-Position, attitude, rate, and the propellers.
+00:08:19.333 --> 00:08:22.753
+With the integral part, the error returns to zero.
 
-00:07:24.280 --> 00:07:26.749
-The inner ones are fast, the outer ones are slow.
+00:08:23.443 --> 00:08:24.703
+The reason is general.
 
-00:07:27.732 --> 00:07:30.172
-And you tune from the inside to the outside.
+00:08:25.658 --> 00:08:28.778
+If the loop reaches a steady state, the integral is constant,
 
-00:07:32.287 --> 00:07:35.027
-Let's look at each level, and we start outside.
+00:08:29.328 --> 00:08:31.828
+and this is only possible with an error of zero.
 
-00:07:35.527 --> 00:07:38.199
-The first one gets the wanted place and the measured place.
+00:08:32.723 --> 00:08:35.183
+The proof doesn't need the exact value of the mass.
 
-00:07:39.087 --> 00:07:40.487
-The difference is the error.
+00:08:35.943 --> 00:08:38.303
+It only assumes that a steady state exists.
 
-00:07:41.237 --> 00:07:44.940
-In Module seven, you had the three parts that make something good out of it.
+00:08:39.000 --> 00:08:41.035
+But the integral part needs time.
 
-00:07:45.457 --> 00:07:46.645
-P, I, and D.
+00:08:41.550 --> 00:08:45.610
+In our example, the vehicle first sinks by twenty-one centimetres.
 
-00:07:47.267 --> 00:07:48.807
-The P part is a spring.
+00:08:46.110 --> 00:08:50.170
+It takes six and a half seconds until the error is smaller than ten centimetres.
 
-00:07:49.347 --> 00:07:52.514
-The further away you are, the harder it pulls you back.
+00:08:50.690 --> 00:08:55.070
+During the step manoeuvre, the integral part also contributes to the overshoot.
 
-00:07:53.187 --> 00:07:54.634
-The D part is a brake.
+00:08:55.545 --> 00:08:59.145
+It removes constant errors, and it slows down the final approach.
 
-00:07:55.137 --> 00:07:59.012
-It pushes against the speed, so that you don't shoot over the target.
+00:09:00.317 --> 00:09:03.937
+The position controller supplies a limited acceleration in the world frame.
 
-00:07:59.506 --> 00:08:00.912
-And we do that three times.
+00:09:04.437 --> 00:09:07.597
+The integral part removes the constant error of a wrong mass,
 
-00:08:01.441 --> 00:08:04.105
-For north, for east, and for down.
+00:09:07.937 --> 00:09:09.577
+provided that the loop is stable.
 
-00:08:04.909 --> 00:08:06.689
-A spring and a brake.
+00:09:10.297 --> 00:09:13.057
+It doesn't prevent the temporary error at the beginning.
 
-00:08:07.437 --> 00:08:08.508
-That sounds complete.
+00:09:13.647 --> 00:09:15.727
+The requirements must take this into account.
 
-00:08:09.187 --> 00:08:11.587
-What do you need the I part for?
+00:09:17.833 --> 00:09:20.868
+The next step converts the acceleration into commands.
 
-00:08:14.753 --> 00:08:16.033
-Think of the second wall.
+00:09:21.543 --> 00:09:26.403
+According to Newton's law, the rotors must supply the desired acceleration minus
 
-00:08:16.743 --> 00:08:20.343
-The software believes that the drone has eight hundred grams.
+00:09:26.383 --> 00:09:28.863
+gravity, multiplied by the mass.
 
-00:08:21.063 --> 00:08:23.098
-But today, it's ten percent heavier.
+00:09:29.563 --> 00:09:32.063
+This gives a force vector in the world frame.
 
-00:08:23.693 --> 00:08:26.383
-So the thrust for hovering is ten percent too small.
+00:09:32.663 --> 00:09:37.023
+Its magnitude is the total thrust, and its direction determines the
 
-00:08:26.893 --> 00:08:31.025
-The drone sinks, until the spring pulls hard enough to make up for it.
+00:09:36.943 --> 00:09:38.563
+inclination of the vehicle.
 
-00:08:31.732 --> 00:08:32.705
-And there it stays.
+00:09:39.233 --> 00:09:42.533
+The rotors push only along the negative third body axis.
 
-00:08:33.407 --> 00:08:37.307
-In our simulation, it hangs twenty five centimetres too low,
+00:09:43.193 --> 00:09:46.153
+The third axis of the desired attitude is therefore known.
 
-00:08:37.787 --> 00:08:39.027
-and it stays there forever.
+00:09:46.853 --> 00:09:51.153
+The rotation about this axis is still free, and it's fixed by the desired heading.
 
-00:08:39.897 --> 00:08:42.309
-The spring is happy, because it's in balance.
+00:09:51.653 --> 00:09:54.253
+The three axes, expressed in the world frame,
 
-00:08:43.157 --> 00:08:44.269
-But nobody else is.
+00:09:54.533 --> 00:09:56.953
+are the rows of the desired attitude matrix.
 
-00:08:44.894 --> 00:08:49.549
-How large this error is in general, that's your derivation D three.
+00:09:57.633 --> 00:10:00.148
+The construction of the other two axes requires care.
 
-00:08:50.313 --> 00:08:52.473
-The I part doesn't accept that.
+00:10:00.908 --> 00:10:04.928
+The heading is defined by the horizontal projection of the first body axis.
 
-00:08:53.293 --> 00:08:56.253
-It adds up the error, second after second.
+00:10:05.573 --> 00:10:08.873
+A simple cross product gives a slightly different heading if the
 
-00:08:56.893 --> 00:08:59.246
-As long as there's a rest, it pushes a bit more.
+00:10:08.873 --> 00:10:10.033
+vehicle is inclined.
 
-00:09:00.123 --> 00:09:04.703
-So it finds the missing thrust by itself, although nobody told it the true mass.
+00:10:10.488 --> 00:10:13.468
+The deviation is small, so it's easy to overlook.
 
-00:09:05.775 --> 00:09:10.475
-After twenty seconds, six centimetres are left, and after forty seconds, only one.
+00:10:14.168 --> 00:10:16.928
+Finding the exact construction is part of the exercise.
 
-00:09:10.700 --> 00:09:12.720
-One more thing belongs to this level.
+00:10:17.600 --> 00:10:21.680
+The attitude controller compares the desired and the estimated attitude
 
-00:09:13.380 --> 00:09:13.760
-Limits.
+00:10:21.920 --> 00:10:23.480
+with the error quaternion.
 
-00:09:14.590 --> 00:09:18.950
-If the target is a kilometre away, the spring wants to pull like crazy.
+00:10:24.100 --> 00:10:29.480
+It's the product of the estimated quaternion and the inverse of the desired one.
 
-00:09:19.660 --> 00:09:21.769
-Then the drone would lay itself on its side.
+00:10:30.090 --> 00:10:34.210
+For small errors, twice the vector part is the rotation angle about the
 
-00:09:22.270 --> 00:09:23.240
-So we cut the wish.
+00:10:34.190 --> 00:10:35.310
+three body axes.
 
-00:09:24.097 --> 00:09:26.737
-Sideways, so that the drone doesn't lean too much.
+00:10:35.925 --> 00:10:38.025
+The controller multiplies it with a gain.
 
-00:09:27.237 --> 00:09:30.017
-And in height, so that the thrust never disappears.
+00:10:38.727 --> 00:10:42.527
+A quaternion and its negative describe the same attitude.
 
-00:09:30.803 --> 00:09:35.703
-So the first level is a spring, a brake, and a patient accountant.
+00:10:43.142 --> 00:10:45.722
+If the scalar part of the error is negative,
 
-00:09:36.403 --> 00:09:39.663
-And a rule that says, don't ask for impossible things.
+00:10:46.062 --> 00:10:49.622
+the simple control law turns the vehicle the long way round.
 
-00:09:41.686 --> 00:09:43.946
-The second level gets a wish.
+00:10:50.212 --> 00:10:52.952
+The sign of the scalar part must therefore be included.
 
-00:09:44.836 --> 00:09:46.256
-This acceleration, please.
+00:10:53.362 --> 00:10:56.962
+This is one factor in the program, and its absence is visible only
 
-00:09:47.003 --> 00:09:49.103
-And it has to answer two questions.
+00:10:56.982 --> 00:10:57.922
+in large manoeuvres.
 
-00:09:50.076 --> 00:09:52.291
-How strong should all the propellers push together?
+00:10:58.567 --> 00:11:01.502
+The rate controller works directly with the gyro measurement.
 
-00:09:53.197 --> 00:09:55.377
-And which way should the drone lean?
+00:11:02.082 --> 00:11:06.962
+It's the innermost and fastest loop, and it's a PID controller for each body axis.
 
-00:09:56.006 --> 00:09:57.686
-Newton answers both of them at once.
+00:11:07.627 --> 00:11:11.287
+The gyro bias acts here like a small error of the measured rate.
 
-00:09:58.246 --> 00:10:01.538
-The force that we need is the mass, times the wanted acceleration.
+00:11:11.872 --> 00:11:16.292
+The next lecture transfers exactly this algorithm to the programming language
 
-00:10:02.196 --> 00:10:03.916
-But gravity also pulls.
+00:11:16.312 --> 00:11:17.272
+of the flight computer.
 
-00:10:04.659 --> 00:10:06.939
-So the propellers have to hold against it, too.
+00:11:17.933 --> 00:11:20.993
+The control allocation uses the inverse mixer matrix.
 
-00:10:07.946 --> 00:10:12.171
-We subtract gravity, and what's left is the work of the propellers.
+00:11:21.658 --> 00:11:26.338
+Afterwards, each thrust is limited to the range between zero and the maximum.
 
-00:10:12.775 --> 00:10:13.335
-One arrow.
+00:11:26.908 --> 00:11:31.088
+If one rotor reaches a limit, the total thrust and all three torques change.
 
-00:10:13.966 --> 00:10:15.406
-And this arrow says it all.
+00:11:31.778 --> 00:11:35.438
+The autopilot P X four offers this simple method,
 
-00:10:15.916 --> 00:10:17.410
-Its length is the thrust.
+00:11:35.638 --> 00:11:39.498
+and a second one that removes the saturation step by step.
 
-00:10:17.889 --> 00:10:20.189
-And its direction is the direction of the roof,
+00:11:40.100 --> 00:11:43.555
+In our step manoeuvre, rotors reach both limits at the beginning,
 
-00:10:20.589 --> 00:10:22.989
-because the thrust always goes out of the roof.
+00:11:43.915 --> 00:11:45.935
+but only for twelve milliseconds.
 
-00:10:23.528 --> 00:10:26.869
-So you put the drone under the arrow, like a hand under a tray.
+00:11:46.580 --> 00:11:47.840
+The loop remains stable.
 
-00:10:27.524 --> 00:10:27.824
-Done.
+00:11:48.375 --> 00:11:50.955
+If the authority isn't sufficient for all commands,
 
-00:10:28.569 --> 00:10:29.389
-Is it really done?
+00:11:51.275 --> 00:11:53.395
+the yaw axis should be reduced first.
 
-00:10:30.530 --> 00:10:32.750
-The roof points in the right direction.
+00:11:53.850 --> 00:11:57.890
+It has the smallest control authority, and it isn't critical for a stable hover.
 
-00:10:33.500 --> 00:10:36.020
-Is there still something that you can choose freely?
+00:11:59.017 --> 00:12:02.037
+The desired force determines the thrust and the inclination,
 
-00:10:39.180 --> 00:10:39.480
-Yes.
+00:12:02.037 --> 00:12:04.277
+and the heading determines the remaining rotation.
 
-00:10:40.230 --> 00:10:43.441
-You can turn the drone around the arrow, like a carousel.
+00:12:04.887 --> 00:12:08.887
+The error quaternion with the correct sign supplies the shortest rotation.
 
-00:10:44.110 --> 00:10:45.361
-The thrust doesn't notice.
+00:12:09.467 --> 00:12:14.247
+The allocation inverts the mixer matrix and has to respect the limits of the rotors.
 
-00:10:45.985 --> 00:10:48.685
-So the heading is free, and somebody has to choose it.
+00:12:16.367 --> 00:12:18.882
+The attitude can't be measured directly.
 
-00:10:49.370 --> 00:10:53.030
-For example the pilot, who wants the camera to look to the north.
+00:12:19.562 --> 00:12:23.562
+An inertial measurement unit contains rate gyros and accelerometers.
 
-00:10:53.653 --> 00:10:55.233
-So now we build three arrows.
+00:12:24.192 --> 00:12:27.472
+An accelerometer doesn't measure the acceleration of the vehicle.
 
-00:10:55.772 --> 00:10:59.293
-The third arrow of the body is known, it points against the thrust.
+00:12:28.132 --> 00:12:30.252
+It measures the specific force.
 
-00:10:59.899 --> 00:11:03.013
-The first one should look towards our heading, as well as it can.
+00:12:31.072 --> 00:12:36.092
+This is the sum of all external forces except gravity, divided by the mass.
 
-00:11:03.680 --> 00:11:05.873
-And the second one stands on both of them.
+00:12:36.767 --> 00:12:41.047
+In vector form, the specific force is the acceleration minus gravity.
 
-00:11:06.540 --> 00:11:10.039
-These three arrows, written as rows, are the attitude matrix.
+00:12:41.667 --> 00:12:45.107
+If the sensor lies on a table, the acceleration is zero.
 
-00:11:10.860 --> 00:11:12.220
-That's from Module one.
+00:12:45.772 --> 00:12:47.752
+The table supports it with an upward force,
 
-00:11:12.926 --> 00:11:14.186
-There's a small trap in there.
+00:12:47.812 --> 00:12:51.692
+so the measurement has the magnitude of gravity and points upward.
 
-00:11:14.855 --> 00:11:18.866
-The simplest way to build these arrows gives you a heading that's nearly right.
+00:12:52.292 --> 00:12:56.032
+In free fall, the measurement is zero, although the vehicle accelerates.
 
-00:11:19.389 --> 00:11:22.906
-As long as the drone is level, you don't see any difference.
+00:12:56.667 --> 00:12:59.807
+The measurement at rest contains information about the inclination.
 
-00:11:23.506 --> 00:11:26.386
-When it leans, the nose looks a bit past the target.
+00:13:00.467 --> 00:13:02.627
+On a surface that's inclined by twenty degrees,
 
-00:11:26.993 --> 00:11:28.253
-Your check looks for that.
+00:13:03.147 --> 00:13:06.527
+the first axis measures three point four metres per second squared,
 
-00:11:28.946 --> 00:11:30.456
-Find the way that's exact.
+00:13:07.027 --> 00:13:09.047
+and the third axis minus nine point two.
 
-00:11:30.886 --> 00:11:32.346
-Now the third level.
+00:13:09.742 --> 00:13:12.562
+The ratio of the two components gives the angle.
 
-00:11:33.066 --> 00:11:35.969
-It knows the wanted attitude and the estimated one.
+00:13:13.312 --> 00:13:15.592
+An inclinometer uses this principle.
 
-00:11:36.616 --> 00:11:38.996
-How do you subtract two attitudes?
+00:13:16.325 --> 00:13:19.945
+Many attitude filters assume that this is also valid in flight,
 
-00:11:40.096 --> 00:11:40.618
-You don't.
+00:13:20.205 --> 00:13:23.885
+so that the accelerometer indicates the direction of gravity in the body frame.
 
-00:11:41.156 --> 00:11:44.190
-You ask which rotation takes you from one to the other.
+00:13:24.465 --> 00:13:29.245
+According to Martin and Sarras, this is a rather poor approximation for a quadrotor.
 
-00:11:45.036 --> 00:11:48.256
-That's the error quaternion from Module one, delta q.
+00:13:29.900 --> 00:13:32.300
+The reason is the force that acts on the vehicle.
 
-00:11:49.056 --> 00:11:52.496
-Its first three numbers say around which axis, and how much.
+00:13:33.000 --> 00:13:36.430
+In our model, the thrust is the only force except gravity.
 
-00:11:53.316 --> 00:11:56.354
-Then you turn with a rate that's proportional to that.
+00:13:37.030 --> 00:13:39.830
+It always points along the negative third body axis.
 
-00:11:57.046 --> 00:11:58.281
-But there's a trick question.
+00:13:40.495 --> 00:13:44.075
+The specific force therefore has the components zero, zero,
 
-00:11:58.956 --> 00:12:02.076
-The error is three hundred and forty degrees to the left.
+00:13:44.375 --> 00:13:46.815
+and minus thrust divided by mass.
 
-00:12:02.626 --> 00:12:03.386
-What do you do?
+00:13:47.510 --> 00:13:50.410
+The first two components are zero for every inclination,
 
-00:12:06.620 --> 00:12:09.280
-You turn twenty degrees to the right, of course.
+00:13:50.450 --> 00:13:51.710
+because the table is missing.
 
-00:12:09.850 --> 00:12:12.501
-But the quaternion doesn't tell you that by itself.
+00:13:52.320 --> 00:13:55.220
+The table compares the two cases for twenty degrees.
 
-00:12:12.966 --> 00:12:16.361
-The two signs of a quaternion mean the same attitude,
+00:13:55.755 --> 00:14:00.495
+In flight at constant altitude, the third component is minus ten point four metres
 
-00:12:16.641 --> 00:12:19.441
-and one of them describes the long way round.
+00:14:00.495 --> 00:14:02.955
+per second squared, and the others are zero.
 
-00:12:19.982 --> 00:12:21.622
-So you look at the fourth number.
+00:14:03.855 --> 00:14:06.735
+The sensor reports the same direction as in level flight.
 
-00:12:22.194 --> 00:12:24.154
-If it's negative, you flip the sign.
+00:14:07.655 --> 00:14:10.995
+A single measurement contains no information about the inclination.
 
-00:12:24.718 --> 00:12:28.218
-One line of code, and the drone never takes the long way.
+00:14:11.682 --> 00:14:15.822
+On a real vehicle, the rotors also produce a drag force that depends
 
-00:12:28.980 --> 00:12:33.260
-And the last level gets the wanted rate, and compares it with the gyro.
+00:14:15.822 --> 00:14:16.562
+on the velocity.
 
-00:12:34.040 --> 00:12:38.520
-It's a PID again, one for each axis, and it runs the fastest.
+00:14:17.307 --> 00:14:21.467
+It's small, but it dominates the first two components of the measurement.
 
-00:12:39.230 --> 00:12:42.370
-In the next lecture, we'll look at each line of it,
+00:14:22.037 --> 00:14:25.057
+Estimators can use this effect to determine the velocity.
 
-00:12:42.910 --> 00:12:45.050
-because then we write it for a real chip.
+00:14:25.722 --> 00:14:29.662
+Our model neglects it, and this belongs to the list of assumptions.
 
-00:12:45.520 --> 00:12:47.300
-It gives us three turning forces.
+00:14:30.300 --> 00:14:32.680
+Is the accelerometer useless then?
 
-00:12:47.850 --> 00:12:49.933
-Together with the thrust, that's four numbers.
-
-00:12:50.738 --> 00:12:53.073
-And from the last lecture, you know the table backwards.
-
-00:12:53.838 --> 00:12:56.458
-Four numbers in, four propellers out.
-
-00:12:57.128 --> 00:12:58.179
-That's the allocation.
-
-00:12:58.793 --> 00:13:03.613
-But a propeller cannot push with less than zero, and not with more than full power.
-
-00:13:04.373 --> 00:13:05.443
-So we cut that off.
-
-00:13:05.903 --> 00:13:08.555
-And then, what comes out isn't what you ordered.
-
-00:13:08.993 --> 00:13:12.241
-If you cut one propeller, all four numbers change.
-
-00:13:13.083 --> 00:13:15.883
-Real autopilots have clever rules for that.
-
-00:13:16.623 --> 00:13:19.343
-They sacrifice the yaw first, for example.
-
-00:13:20.063 --> 00:13:22.935
-We keep it simple, and we stay far away from the limits.
-
-00:13:24.063 --> 00:13:26.263
-One arrow gives the thrust and the lean.
-
-00:13:26.785 --> 00:13:27.965
-Only the heading is free.
-
-00:13:28.573 --> 00:13:31.854
-And the attitude controller always takes the short way.
-
-00:13:33.866 --> 00:13:36.806
-Up to now, we've written, the measured attitude.
-
-00:13:37.636 --> 00:13:39.216
-As if there was a sensor for that.
-
-00:13:40.226 --> 00:13:41.746
-But there isn't.
-
-00:13:42.616 --> 00:13:46.307
-The drone has a gyro, that measures how fast it turns.
-
-00:13:47.029 --> 00:13:48.969
-And it has an accelerometer.
-
-00:13:49.869 --> 00:13:53.749
-Let's look at that one, because almost everybody gets it wrong at first.
-
-00:13:54.563 --> 00:13:55.663
-A drone lies on the table.
-
-00:13:56.274 --> 00:13:57.443
-It doesn't move at all.
-
-00:13:58.154 --> 00:14:00.494
-What does its accelerometer show?
-
-00:14:01.773 --> 00:14:02.153
-Zero?
-
-00:14:05.306 --> 00:14:05.486
+00:14:33.800 --> 00:14:33.960
 No.
 
-00:14:06.186 --> 00:14:08.842
-It shows nine point eight one, upwards.
+00:14:34.755 --> 00:14:39.335
+If the vehicle holds its position for a longer time, its mean acceleration is zero.
 
-00:14:09.416 --> 00:14:12.607
-Imagine a small ball that hangs between springs in a box.
+00:14:40.040 --> 00:14:44.280
+The mean thrust is then vertical, and the vehicle is level on average.
 
-00:14:13.506 --> 00:14:15.126
-That's how you can think of it.
+00:14:44.810 --> 00:14:48.950
+The sensor therefore supplies a weak statement about the long-term mean value,
 
-00:14:16.309 --> 00:14:20.609
-On the table, the ball hangs down, and it stretches the upper spring.
+00:14:49.410 --> 00:14:51.310
+and not about the present attitude.
 
-00:14:21.186 --> 00:14:23.614
-The sensor cannot see that gravity does this.
+00:14:52.370 --> 00:14:55.210
+An accelerometer measures the specific force,
 
-00:14:24.209 --> 00:14:26.949
-It just feels that something pushes it up.
+00:14:55.570 --> 00:14:57.990
+which is the acceleration minus gravity.
 
-00:14:27.475 --> 00:14:28.209
-It's the table.
+00:14:58.645 --> 00:15:01.805
+In an ideal quadrotor, only the thrust is measured,
 
-00:14:29.023 --> 00:14:30.683
-And now you drop the drone.
+00:15:01.905 --> 00:15:04.325
+and it always lies on the third body axis.
 
-00:14:31.323 --> 00:14:33.404
-It falls, faster and faster.
+00:15:04.840 --> 00:15:09.200
+The measurement indicates the vertical direction only on average over a longer time.
 
-00:14:34.009 --> 00:14:35.768
-What does the sensor show now?
+00:15:11.233 --> 00:15:13.688
+Two sensors with different errors are available.
 
-00:14:39.006 --> 00:14:39.346
-Zero.
+00:15:14.328 --> 00:15:17.348
+The integration of the gyro follows every fast movement,
 
-00:14:40.176 --> 00:14:43.356
-The box and the ball fall together, so no spring is stretched.
+00:15:17.748 --> 00:15:22.408
+but the bias is integrated too, so the attitude error increases with time.
 
-00:14:44.168 --> 00:14:48.528
-Of all moments, the one with the largest acceleration shows nothing.
+00:15:23.018 --> 00:15:26.238
+The accelerometer has no such drift, but its statement is noisy,
 
-00:14:49.076 --> 00:14:51.628
-That's the feeling in your stomach on a roller coaster.
+00:15:26.538 --> 00:15:28.158
+and it's only valid on average.
 
-00:14:52.240 --> 00:14:54.420
-So this sensor has the wrong name.
+00:15:28.823 --> 00:15:31.063
+The filter combines the advantages of both.
 
-00:14:55.140 --> 00:14:56.980
-It doesn't measure the acceleration.
+00:15:31.648 --> 00:15:34.488
+Each step consists of a prediction and a correction.
 
-00:14:57.610 --> 00:15:01.525
-It measures all the forces except gravity, for each kilogram.
+00:15:34.968 --> 00:15:39.448
+The prediction rotates the estimated quaternion with the measured angular velocity
 
-00:15:01.990 --> 00:15:03.477
-That's called the specific force.
+00:15:39.548 --> 00:15:41.248
+over one sampling interval.
 
-00:15:04.157 --> 00:15:06.258
-The acceleration, minus g.
+00:15:41.873 --> 00:15:46.653
+For a constant rate, there's an exact formula, which you know from the first module.
 
-00:15:06.960 --> 00:15:09.280
-Many people use this sensor as a plumb line.
+00:15:47.478 --> 00:15:50.778
+This part alone would be a pure integration of the gyro.
 
-00:15:09.820 --> 00:15:11.050
-On the table, that works.
+00:15:51.500 --> 00:15:55.670
+The correction compares two directions, the measured vertical direction from the
 
-00:15:11.687 --> 00:15:14.407
-Lean the table, and the reading leans with it.
+00:15:55.650 --> 00:15:59.430
+accelerometer, and the predicted direction from the attitude matrix.
 
-00:15:15.115 --> 00:15:17.495
-You can calculate the angle from it.
+00:16:00.095 --> 00:16:03.275
+The estimate is rotated by a small fraction of the difference.
 
-00:15:18.205 --> 00:15:19.860
-So why not do the same in the air?
+00:16:03.905 --> 00:16:07.065
+The correction is only made if the magnitude of the specific force is
 
-00:15:20.875 --> 00:15:22.758
-It's written in many programs like that.
+00:16:07.025 --> 00:16:07.885
+close to gravity.
 
-00:15:23.455 --> 00:15:25.275
-But it's a rather poor idea.
+00:16:08.775 --> 00:16:10.415
+This condition is called a gate.
 
-00:15:26.316 --> 00:15:28.416
-Think about it with our rule.
+00:16:11.100 --> 00:16:13.860
+The name of the filter comes from the frequency domain.
 
-00:15:29.406 --> 00:15:31.766
-All the forces, except gravity.
+00:16:14.460 --> 00:16:18.060
+The integrated gyro signal passes through a high-pass filter,
 
-00:15:32.933 --> 00:15:36.273
-A drone hangs in the air, and it leans to the right.
+00:16:18.560 --> 00:16:22.140
+and the accelerometer signal passes through a low-pass filter.
 
-00:15:36.976 --> 00:15:39.889
-Which forces are left, if you take gravity away?
+00:16:22.800 --> 00:16:25.180
+The sum of the two transfer functions is one.
 
-00:15:43.246 --> 00:15:44.386
-Only the thrust.
+00:16:26.000 --> 00:16:28.300
+A correct signal is therefore not changed,
 
-00:15:45.076 --> 00:15:47.765
-And the thrust always goes out of the roof.
+00:16:28.580 --> 00:16:31.800
+and the errors are attenuated in different frequency ranges.
 
-00:15:48.265 --> 00:15:52.785
-Level, or leaning, or on the side, it's always out of the roof.
+00:16:32.400 --> 00:16:34.060
+What happens without this combination?
 
-00:15:53.207 --> 00:15:56.870
-So the sensor sits in the drone, and it always feels the same thing.
+00:16:35.000 --> 00:16:38.300
+In the first experiment, the software uses only the gyro.
 
-00:15:57.503 --> 00:15:58.523
-A push from below.
+00:16:38.940 --> 00:16:42.980
+The error of the vertical direction grows by about seventeen degrees per minute.
 
-00:15:59.347 --> 00:16:01.547
-It always says, we're level.
+00:16:43.585 --> 00:16:48.245
+The position error nevertheless remains below ten centimetres for two minutes,
 
-00:16:02.293 --> 00:16:03.693
-You know this from a plane.
+00:16:48.605 --> 00:16:52.185
+because the integral part of the position controller compensates for it.
 
-00:16:04.371 --> 00:16:07.251
-It flies a wide curve, and it leans.
+00:16:52.805 --> 00:16:54.565
+Then the vehicle becomes unstable.
 
-00:16:07.863 --> 00:16:11.570
-But the coffee in your cup stays calm, and if you close your eyes,
+00:16:55.200 --> 00:17:00.460
+In the second experiment, the software uses only the accelerometer for the attitude.
 
-00:16:11.530 --> 00:16:12.910
-you don't notice anything.
+00:17:01.080 --> 00:17:04.560
+The estimate always shows a level vehicle, apart from noise.
 
-00:16:13.453 --> 00:16:18.251
-Your sense of balance is an accelerometer, too, and it's fooled in the same way.
+00:17:05.355 --> 00:17:09.195
+A real inclination isn't noticed, so the outer loops receive no
 
-00:16:18.966 --> 00:16:20.046
-Is that the whole truth?
+00:17:09.315 --> 00:17:10.555
+information about it.
 
-00:16:20.846 --> 00:16:21.566
-Not quite.
+00:17:11.115 --> 00:17:14.255
+Within six seconds the error grows to more than fifty degrees.
 
-00:16:22.331 --> 00:16:24.931
-A real drone also feels the wind in its propellers.
+00:17:14.975 --> 00:17:17.535
+The vehicle hits the ground after seven and a half seconds.
 
-00:16:25.636 --> 00:16:29.378
-This force is small, but it's there, and there are people who use it cleverly.
+00:17:18.167 --> 00:17:22.402
+With both sensors, the error of the vertical direction remains below one
 
-00:16:30.141 --> 00:16:31.821
-Our model doesn't have it.
+00:17:22.362 --> 00:17:23.202
+degree in hover.
 
-00:16:32.496 --> 00:16:36.167
-So for us, the accelerometer is blind for the lean.
+00:17:23.847 --> 00:17:27.687
+The bias of our gyro is about two tenths of a degree per second.
 
-00:16:36.752 --> 00:16:38.272
-Let's test how bad it is.
+00:17:28.302 --> 00:17:30.282
+The filter thus works as intended.
 
-00:16:38.993 --> 00:16:42.933
-We let our pilot use only the accelerometer to find out which way is down.
+00:17:30.717 --> 00:17:33.017
+How the remaining error depends on the bias,
 
-00:16:43.454 --> 00:16:44.934
-At first, it looks fine.
+00:17:33.137 --> 00:17:36.157
+the gain and the sampling interval is your second derivation.
 
-00:16:45.426 --> 00:16:49.346
-Then the drone begins to rock, a bit more each time, and the sensor says,
+00:17:36.767 --> 00:17:39.177
+The filter has two limitations.
 
-00:16:49.826 --> 00:16:50.506
-all is well.
+00:17:39.817 --> 00:17:44.437
+The heading isn't corrected, because a rotation about the vertical direction doesn't
 
-00:16:51.210 --> 00:16:53.246
-After six seconds, it's on the ground.
+00:17:44.417 --> 00:17:45.997
+change the accelerometer signal.
 
-00:16:54.330 --> 00:16:57.130
-An accelerometer feels everything except gravity.
+00:17:46.517 --> 00:17:50.017
+In our run it drifts by twelve degrees in one minute.
 
-00:16:58.022 --> 00:17:00.002
-In the air, that's only the thrust.
+00:17:50.647 --> 00:17:53.867
+In addition, the filter doesn't estimate the bias.
 
-00:17:00.361 --> 00:17:04.241
-So it always says, level, even when that's wrong.
+00:17:54.717 --> 00:17:59.157
+A Kalman filter can do this, but it requires a model of the complete system.
 
-00:17:06.274 --> 00:17:08.274
-So let's throw it away.
+00:18:00.183 --> 00:18:04.643
+The complementary filter combines a fast sensor that drifts with a noisy
 
-00:17:09.030 --> 00:17:10.126
-We still have the gyro.
+00:18:04.623 --> 00:18:06.083
+sensor that doesn't drift.
 
-00:17:10.907 --> 00:17:13.607
-It says how fast we're turning.
+00:18:06.608 --> 00:18:08.428
+Neither of them is sufficient alone.
 
-00:17:14.320 --> 00:17:15.780
-We know where we started.
+00:18:09.068 --> 00:18:10.928
+The heading needs an additional sensor.
 
-00:17:16.620 --> 00:17:18.740
-So we only have to add it all up.
+00:18:11.808 --> 00:18:15.748
+A small position error doesn't prove that the attitude estimate is correct.
 
-00:17:19.300 --> 00:17:20.074
-What's the catch?
+00:18:17.893 --> 00:18:20.573
+A digital control loop has a fixed order.
 
-00:17:23.200 --> 00:17:25.306
-You know it from Module six.
+00:18:21.163 --> 00:18:24.143
+In each cycle, the sensors are sampled first.
 
-00:17:26.136 --> 00:17:27.296
-A gyro has a bias.
+00:18:24.718 --> 00:18:28.898
+The filter updates the attitude, the controllers calculate the torques,
 
-00:17:27.840 --> 00:17:30.600
-It says a tiny rate, although nothing is turning.
+00:18:29.218 --> 00:18:31.418
+and the allocation determines the thrusts.
 
-00:17:31.305 --> 00:17:35.425
-In our drone, that's about half a degree per second, on two axes.
+00:18:32.138 --> 00:18:36.838
+Then the plant is integrated over one interval with constant thrusts.
 
-00:17:36.438 --> 00:17:41.398
-Add that up, and after ten seconds, your idea of down is wrong by seven degrees.
+00:18:37.423 --> 00:18:39.823
+This order is part of the specification.
 
-00:17:41.838 --> 00:17:44.058
-After half a minute, it's more than twenty.
+00:18:40.415 --> 00:18:42.755
+If the order is changed, the software still runs.
 
-00:17:44.667 --> 00:17:45.847
-We've tested that, too.
+00:18:43.470 --> 00:18:46.850
+If the filter is called after the controllers, for example,
 
-00:17:46.471 --> 00:17:47.707
-And here comes a surprise.
+00:18:46.810 --> 00:18:49.950
+the controllers use the attitude of the previous cycle.
 
-00:17:48.281 --> 00:17:50.777
-For half a minute, you hardly notice anything.
+00:18:50.675 --> 00:18:53.195
+This is an additional delay of four milliseconds.
 
-00:17:51.319 --> 00:17:56.217
-The drone nearly stands still, because the patient accountant on the outside makes
+00:18:53.860 --> 00:18:58.160
+It isn't visible in a normal run, but two implementations no longer agree
 
-00:17:56.176 --> 00:17:57.536
-up for the wrong attitude.
+00:18:58.320 --> 00:18:59.140
+number for number.
 
-00:17:58.040 --> 00:17:59.361
-But you remember the limit.
+00:18:59.820 --> 00:19:01.460
+Larger delays are dangerous.
 
-00:18:00.033 --> 00:18:03.161
-The first level may only ask for so much lean.
+00:19:02.100 --> 00:19:05.320
+During the sixth flight of the Mars helicopter Ingenuity,
 
-00:18:03.713 --> 00:18:06.125
-When that's used up, the drone flies away.
+00:19:05.740 --> 00:19:08.260
+one image of the navigation camera was lost.
 
-00:18:06.832 --> 00:18:09.805
-After one minute, it's four hundred metres away.
+00:19:08.765 --> 00:19:11.545
+All later images received wrong time stamps.
 
-00:18:10.520 --> 00:18:12.680
-So we have two witnesses, and both are bad.
+00:19:12.065 --> 00:19:16.325
+The navigation software then corrected the estimate with old information.
 
-00:18:13.420 --> 00:18:16.620
-The gyro is right for a short time, and then it drifts away.
+00:19:16.795 --> 00:19:20.955
+The vehicle began to oscillate, with inclinations of more than twenty degrees.
 
-00:18:17.460 --> 00:18:20.665
-The accelerometer is nonsense at each single moment.
+00:19:21.633 --> 00:19:25.793
+The helicopter landed safely, about five metres from the planned position.
 
-00:18:21.120 --> 00:18:22.527
-But it has one good property.
+00:19:26.393 --> 00:19:29.713
+The motors, the sensors and the control law had no defect.
 
-00:18:23.100 --> 00:18:28.256
-If the drone stays in the same area for a long time, it has to be level on average.
+00:19:30.243 --> 00:19:34.103
+The error was only in the relation between measurement and time.
 
-00:18:28.850 --> 00:18:31.231
-So over a long time, it's not so wrong.
+00:19:34.578 --> 00:19:38.918
+According to the report, one reason for the safe landing was the stability
 
-00:18:32.030 --> 00:18:34.710
-One is good for a short time.
+00:19:38.938 --> 00:19:40.238
+margin of the controller.
 
-00:18:35.450 --> 00:18:37.730
-The other is good for a long time.
+00:19:40.887 --> 00:19:43.767
+In the simulation, this margin can be measured.
 
-00:18:38.440 --> 00:18:39.606
-How would you combine them?
+00:19:44.357 --> 00:19:49.017
+From the fourth second on, the controllers receive the estimated attitude
 
-00:18:42.647 --> 00:18:47.447
-You believe the gyro, and you let the accelerometer correct it, very gently.
+00:19:48.977 --> 00:19:50.057
+with an additional delay.
 
-00:18:48.187 --> 00:18:50.147
-Each step has two parts.
+00:19:51.057 --> 00:19:53.957
+With eighty milliseconds, the vehicle still hovers.
 
-00:18:50.975 --> 00:18:54.035
-First, you turn your estimate by what the gyro says.
+00:19:54.697 --> 00:19:59.057
+The largest inclination increases from three tenths of a degree to seven tenths.
 
-00:18:54.587 --> 00:18:56.563
-That's the exact step from Module one.
+00:19:59.712 --> 00:20:01.932
+The position error doesn't change visibly.
 
-00:18:57.323 --> 00:18:59.223
-It follows each movement at once.
+00:20:02.600 --> 00:20:06.060
+With one hundred and fifty milliseconds, an oscillation begins and grows
 
-00:18:59.873 --> 00:19:01.833
-Then you ask the accelerometer.
+00:20:06.160 --> 00:20:07.060
+in each period.
 
-00:19:02.447 --> 00:19:04.247
-Where do you think is down?
+00:20:07.630 --> 00:20:11.230
+The vehicle hits the ground four seconds after the start of the delay.
 
-00:19:05.383 --> 00:19:08.623
-And you compare that with your own idea of down.
+00:20:12.090 --> 00:20:15.470
+With one hundred milliseconds, the instability develops slowly,
 
-00:19:09.370 --> 00:19:14.090
-If they don't agree, you turn your estimate a tiny bit towards the sensor.
+00:20:15.950 --> 00:20:18.470
+and the crash occurs after about forty seconds.
 
-00:19:14.732 --> 00:19:18.192
-Only by a small share, and we call this share k.
+00:20:19.210 --> 00:20:21.030
+A short test would have been passed.
 
-00:19:19.013 --> 00:19:24.233
-In our drone, that's zero point zero zero four of the difference in each step.
+00:20:21.633 --> 00:20:22.488
+Two conclusions follow.
 
-00:19:24.727 --> 00:19:26.627
-And there's a doorkeeper.
+00:20:23.013 --> 00:20:25.573
+Every measurement needs the time at which it was taken,
 
-00:19:27.427 --> 00:19:32.407
-If the drone flies a hard manoeuvre, the reading is much larger or smaller than g.
+00:20:25.613 --> 00:20:28.233
+and the estimator has to use this time.
 
-00:19:33.191 --> 00:19:36.131
-Then you know that it cannot be a plumb line now.
+00:20:28.878 --> 00:20:33.118
+In addition, the permitted delay belongs in the documentation of the controller.
 
-00:19:36.947 --> 00:19:40.017
-So you don't let it in, and you only take the gyro.
+00:20:33.748 --> 00:20:37.348
+It isn't sufficient to know that the nominal system is stable.
 
-00:19:40.753 --> 00:19:43.013
-That's called a complementary filter.
+00:20:38.038 --> 00:20:40.478
+You need to know how far it is from instability.
 
-00:19:43.713 --> 00:19:45.078
-The name has a nice reason.
+00:20:41.617 --> 00:20:46.532
+The order of the calculations and the sampling interval belong to the specification
 
-00:19:45.696 --> 00:19:50.158
-The slow and honest signal goes through a filter that only lets slow things through.
+00:20:46.452 --> 00:20:47.252
+of the software.
 
-00:19:50.955 --> 00:19:54.858
-The fast and drifting signal goes through one that only lets fast things through.
+00:20:47.852 --> 00:20:52.872
+Delay reduces the stability margin before it becomes visible in the position.
 
-00:19:55.616 --> 00:19:58.616
-And if you add the two filters, you get exactly one.
+00:20:53.492 --> 00:20:58.372
+Increase the delay in the simulation until the loop fails, and record the limit.
 
-00:19:59.237 --> 00:20:00.496
-They complement each other.
+00:21:00.625 --> 00:21:03.345
+A run becomes a test only through a requirement with a number,
 
-00:20:01.273 --> 00:20:02.933
-How large should k be?
+00:21:03.345 --> 00:21:05.165
+a time interval and conditions.
 
-00:20:04.133 --> 00:20:08.133
-If it's large, you believe the accelerometer more, with all its nonsense.
+00:21:05.885 --> 00:21:08.245
+We use three requirements for our example.
 
-00:20:08.983 --> 00:20:12.757
-If it's small, you believe the gyro more, with its bias.
+00:21:08.875 --> 00:21:12.155
+In hover, the position error in each axis must be at most ten
 
-00:20:13.543 --> 00:20:17.203
-So there's no perfect number, only a good compromise.
+00:21:12.095 --> 00:21:13.735
+centimetres after three seconds.
 
-00:20:17.983 --> 00:20:21.703
-What the bias costs you, you'll calculate in derivation D four.
+00:21:14.375 --> 00:21:17.235
+The estimated vertical direction must be correct to one degree.
 
-00:20:22.433 --> 00:20:23.133
-Does it work?
+00:21:17.967 --> 00:21:20.852
+The third requirement concerns a step of two metres.
 
-00:20:23.943 --> 00:20:27.493
-We let the same drone fly for one minute, with the same bad sensors.
+00:21:21.592 --> 00:21:25.712
+After three seconds, the position must stay within twenty-five centimetres of the
 
-00:20:27.983 --> 00:20:30.718
-The idea of down is wrong by about one degree at most.
+00:21:25.672 --> 00:21:29.052
+target, and the overshoot must not exceed the same value.
 
-00:20:31.169 --> 00:20:33.009
-Two bad witnesses, and one good answer.
+00:21:29.812 --> 00:21:34.072
+All three requirements are evaluated automatically from the recorded true state,
 
-00:20:33.970 --> 00:20:37.150
-But one thing stays wrong, and this filter cannot see it.
+00:21:34.312 --> 00:21:35.592
+and not from the estimate.
 
-00:20:37.820 --> 00:20:41.841
-Which direction can you turn, without changing where down is?
+00:21:36.200 --> 00:21:38.900
+The nominal vehicle fulfils all of them.
 
-00:20:45.950 --> 00:20:46.070
-The yaw.
+00:21:39.570 --> 00:21:43.630
+In hover, the largest position error is one point six centimetres,
 
-00:20:47.183 --> 00:20:50.987
-If you turn around the vertical line, down stays down.
+00:21:43.970 --> 00:21:46.950
+and the largest direction error is eight tenths of a degree.
 
-00:20:51.683 --> 00:20:56.843
-So the accelerometer never complains, and the heading drifts away with the gyro.
+00:21:47.750 --> 00:21:52.170
+After the step, the vehicle stays within the tolerance from one point two seconds
 
-00:20:57.573 --> 00:20:59.453
-In our minute, it's twenty degrees.
+00:21:52.210 --> 00:21:55.410
+on, and the overshoot is nineteen centimetres.
 
-00:21:00.203 --> 00:21:04.383
-One direction is never enough for a whole attitude, you had that in Module five.
+00:21:56.105 --> 00:22:01.045
+One successful run isn't sufficient, because it covers only one set of parameters.
 
-00:21:05.003 --> 00:21:07.083
-For a short hover, that's all right.
+00:22:01.730 --> 00:22:04.810
+We therefore vary the mass by up to twelve percent,
 
-00:21:07.753 --> 00:21:10.305
-For a longer flight, you need a compass or a camera.
+00:22:05.190 --> 00:22:08.430
+the moments of inertia by fifteen percent, and the sensor biases.
 
-00:21:10.983 --> 00:21:15.003
-The gyro tells the story, and the accelerometer reminds it from time to
+00:22:09.055 --> 00:22:12.795
+One hundred hover runs are calculated with random combinations.
 
-00:21:14.983 --> 00:21:16.203
-time where down is.
+00:22:13.445 --> 00:22:17.325
+For each run, the largest error after three seconds is recorded.
 
-00:21:18.220 --> 00:21:19.760
-Now everything is together.
+00:22:17.940 --> 00:22:22.060
+Only forty-five of the one hundred runs fulfil the hover requirement.
 
-00:21:20.470 --> 00:21:23.609
-The drone, the sensors, the filter, and the four levels.
+00:22:22.655 --> 00:22:24.255
+The diagram shows the reason.
 
-00:21:24.400 --> 00:21:26.260
-We press start, and it hovers.
+00:22:24.680 --> 00:22:28.220
+The error is determined almost completely by the deviation of the mass.
 
-00:21:26.830 --> 00:21:27.613
-It looks good.
+00:22:28.970 --> 00:22:32.050
+All runs with a deviation of less than six percent pass,
 
-00:21:28.273 --> 00:21:29.593
-So are we finished?
+00:22:32.310 --> 00:22:34.790
+and all runs with more than six and a half percent fail.
 
-00:21:30.217 --> 00:21:31.753
-What does it mean, it looks good?
+00:22:35.597 --> 00:22:37.197
+What should be done with such a result?
 
-00:21:32.767 --> 00:21:36.107
-How would you explain that to somebody who has to sign for it?
+00:22:37.932 --> 00:22:41.432
+The requirement must not be changed quietly until the test passes.
 
-00:21:39.073 --> 00:21:41.513
-You need a sentence with a number in it.
+00:22:41.917 --> 00:22:43.357
+There are three proper options.
 
-00:21:42.023 --> 00:21:43.984
-Before the test, not after it.
+00:22:43.857 --> 00:22:48.177
+The controller can be improved, the requirement can receive a longer settling time
 
-00:21:44.743 --> 00:21:46.623
-That's called a requirement.
+00:22:48.117 --> 00:22:53.257
+with a justification, or the permitted mass deviation is limited to five percent.
 
-00:21:47.273 --> 00:21:53.184
-Ours says, from the third second on, the drone stays within ten centimetres of its
+00:22:53.848 --> 00:22:56.008
+We examine the third option.
 
-00:21:53.184 --> 00:21:56.044
-place, in each direction, with all the noise.
+00:22:56.643 --> 00:23:00.843
+With a deviation of at most five percent, all one hundred runs pass,
 
-00:21:56.674 --> 00:21:58.314
-Now anybody can check that.
+00:23:01.243 --> 00:23:04.043
+and the largest error is eight centimetres.
 
-00:21:58.823 --> 00:21:59.483
-Yes, or no.
+00:23:04.683 --> 00:23:08.683
+The simulation has thus produced a new requirement for the operation.
 
-00:22:00.267 --> 00:22:01.027
-We have two more.
+00:23:09.278 --> 00:23:13.158
+The mass has to be measured before the flight, and the parameter has to be updated.
 
-00:22:01.867 --> 00:22:06.622
-If we ask for a step of one metre, the drone has to be there after three seconds,
+00:23:13.767 --> 00:23:16.232
+The test environment needs checks as well.
 
-00:22:06.962 --> 00:22:08.722
-up to fifteen centimetres.
+00:23:16.907 --> 00:23:21.147
+The recorded states must satisfy the equations of the plant in every step.
 
-00:22:09.450 --> 00:22:12.470
-And it may shoot over by twenty five centimetres at most.
+00:23:21.747 --> 00:23:24.787
+The software must not have access to the true values.
 
-00:22:13.190 --> 00:22:17.830
-And in hover, the estimated attitude has to be right within two degrees.
+00:23:25.472 --> 00:23:28.072
+And a deliberately wrong controller has to fail.
 
-00:22:18.467 --> 00:22:21.171
-Here's our own drone, with our own numbers.
+00:23:28.677 --> 00:23:32.837
+If the test accepts it, the test is defective and not the controller.
 
-00:22:21.907 --> 00:22:25.075
-In hover, it stays within about three centimetres.
+00:23:34.110 --> 00:23:37.770
+A requirement contains a number, a time interval and the conditions.
 
-00:22:25.807 --> 00:22:28.447
-The step is done after one point one seconds,
+00:23:38.485 --> 00:23:40.465
+One nominal run isn't sufficient.
 
-00:22:28.867 --> 00:22:31.087
-and it shoots over by four centimetres.
+00:23:41.085 --> 00:23:44.325
+Vary the parameters, find the limit, and record it.
 
-00:22:31.817 --> 00:22:34.317
-And the attitude is wrong by one degree at most.
+00:23:44.945 --> 00:23:48.365
+The result is a statement about the range in which the system works,
 
-00:22:34.817 --> 00:22:35.727
-Three times yes.
+00:23:48.805 --> 00:23:50.505
+and not only about one case.
 
-00:22:36.300 --> 00:22:38.760
-Two habits make such a test worth something.
+00:23:52.633 --> 00:23:56.378
+We've closed the control loop around the model with six degrees of freedom.
 
-00:22:39.270 --> 00:22:43.900
-First, the noise comes from a random number generator with a fixed start number.
+00:23:56.953 --> 00:23:59.313
+The plant and the flight software are separated,
 
-00:22:44.490 --> 00:22:47.434
-So the same test gives the same flight, each time.
+00:23:59.593 --> 00:24:01.953
+and only measurements and commands are exchanged.
 
-00:22:47.950 --> 00:22:50.347
-If something goes wrong, you can go back and look.
+00:24:02.393 --> 00:24:06.393
+The controllers form a cascade from the position to the angular velocity,
 
-00:22:50.850 --> 00:22:54.112
-And second, the order in the loop is always the same.
+00:24:06.573 --> 00:24:08.993
+and every inner loop is faster than the outer one.
 
-00:22:54.706 --> 00:22:57.086
-Measure, think, push, move.
+00:24:09.600 --> 00:24:14.080
+The accelerometer of a quadrotor measures the thrust and not the inclination.
 
-00:22:57.957 --> 00:22:59.537
-Now you owe me something.
+00:24:14.670 --> 00:24:18.270
+The complementary filter therefore combines it with the gyro and uses
 
-00:23:00.137 --> 00:23:02.837
-We wanted to know what happened on Mars.
+00:24:18.270 --> 00:24:19.990
+only its long-term statement.
 
-00:23:03.577 --> 00:23:06.237
-How would you give our drone the same illness?
+00:24:20.455 --> 00:24:24.215
+The integral part removes constant errors, but it can also hide a
 
-00:23:09.340 --> 00:23:10.840
-We make the position old.
+00:24:24.215 --> 00:24:25.595
+wrong attitude estimate.
 
-00:23:11.760 --> 00:23:14.743
-The drone flies for four seconds, and everything is normal.
+00:24:26.175 --> 00:24:29.035
+For this reason, the estimate has its own requirement.
 
-00:23:15.690 --> 00:23:20.232
-Then the pilot gets each position a bit too late, and nobody tells the pilot.
+00:24:29.638 --> 00:24:34.518
+In the exercise for this lecture, you implement the controllers, the allocation,
 
-00:23:20.990 --> 00:23:23.370
-We begin with zero point one five seconds.
+00:24:34.558 --> 00:24:37.998
+the filter and the simulation loop, and you select the gains.
 
-00:23:24.130 --> 00:23:25.093
-And nothing happens.
+00:24:38.763 --> 00:24:42.063
+You derive the altitude error with a wrong mass,
 
-00:23:26.053 --> 00:23:28.633
-The drone hovers on, as if nothing was wrong.
+00:24:42.543 --> 00:24:44.983
+and the attitude error with a gyro bias.
 
-00:23:29.007 --> 00:23:31.727
-Now we take three tenths of a second.
+00:24:45.633 --> 00:24:49.313
+The requirements of the lesson are different from those in our example.
 
-00:23:32.557 --> 00:23:33.874
-At first, you see nothing.
+00:24:50.417 --> 00:24:54.652
+The next lecture transfers parts of these algorithms to the programming language C.
 
-00:23:34.424 --> 00:23:35.744
-Then there's a small swing.
+00:24:55.402 --> 00:24:59.942
+It treats the rules for flight code, the behaviour with invalid inputs,
 
-00:23:36.257 --> 00:23:38.063
-It gets larger with each round.
-
-00:23:38.507 --> 00:23:42.207
-After about seven seconds, the drone leans by more than twenty degrees,
-
-00:23:42.467 --> 00:23:44.487
-first to one side, then to the other.
-
-00:23:45.087 --> 00:23:46.912
-That's exactly the picture from Mars.
-
-00:23:47.627 --> 00:23:49.487
-You know the reason from Module seven.
-
-00:23:50.307 --> 00:23:53.787
-A delay turns the phase, and it eats up the phase margin.
-
-00:23:54.465 --> 00:23:57.885
-As long as there's some margin left, the drone stays calm.
-
-00:23:58.387 --> 00:24:01.705
-When it's used up, the correction comes at the wrong moment.
-
-00:24:02.385 --> 00:24:05.165
-Then it doesn't brake the swing, it feeds it.
-
-00:24:05.787 --> 00:24:08.307
-And that's also the reason why Ingenuity survived.
-
-00:24:08.683 --> 00:24:12.967
-Its engineers had given it a lot of margin, exactly for errors in the timing.
-
-00:24:13.693 --> 00:24:16.653
-And for the landing, it doesn't use the camera at all.
-
-00:24:17.343 --> 00:24:20.016
-So on the last metres, the old pictures were gone.
-
-00:24:20.965 --> 00:24:22.895
-It became calm, and it stood.
-
-00:24:23.983 --> 00:24:27.263
-A simulation without a requirement is only a nice film.
-
-00:24:27.803 --> 00:24:29.338
-Write down the number first.
-
-00:24:30.083 --> 00:24:34.063
-Then break your drone on purpose, and find out how much it can take.
-
-00:24:36.207 --> 00:24:37.527
-Let's look back.
-
-00:24:38.449 --> 00:24:41.089
-There are two worlds, with a wall between them.
-
-00:24:41.777 --> 00:24:43.637
-The simulator knows the truth.
-
-00:24:44.347 --> 00:24:49.227
-The flight software knows only its sensors, and the numbers from the data sheet.
-
-00:24:49.927 --> 00:24:54.127
-If something true goes through the wall, the test is worth nothing.
-
-00:24:54.700 --> 00:24:57.280
-The pilot is a chain of four levels.
-
-00:24:58.180 --> 00:25:00.600
-Position, attitude, rate, propellers.
-
-00:25:01.380 --> 00:25:06.320
-Inside fast, outside slow, and you tune from the inside to the outside.
-
-00:25:06.985 --> 00:25:08.985
-One arrow gives the thrust and the lean.
-
-00:25:09.533 --> 00:25:13.813
-The accelerometer feels everything except gravity, so in the air,
-
-00:25:14.433 --> 00:25:15.893
-it feels only the thrust.
-
-00:25:16.442 --> 00:25:17.393
-The gyro drifts.
-
-00:25:18.132 --> 00:25:21.792
-The complementary filter believes the gyro for a short time,
-
-00:25:22.072 --> 00:25:24.292
-and the accelerometer for a long time.
-
-00:25:25.062 --> 00:25:26.973
-Only the heading stays without help.
-
-00:25:27.513 --> 00:25:30.573
-And good enough is a number that you write down before the test.
-
-00:25:31.008 --> 00:25:34.853
-With some margin, because on Mars, one lost picture was enough.
-
-00:25:35.360 --> 00:25:37.160
-Now it's your turn.
-
-00:25:37.870 --> 00:25:41.298
-In the lesson, you write all of these levels, and the filter,
-
-00:25:41.618 --> 00:25:42.778
-and the loop around them.
-
-00:25:43.510 --> 00:25:44.250
-That's a lot.
-
-00:25:44.643 --> 00:25:47.803
-So test each function alone, before you connect them.
-
-00:25:48.500 --> 00:25:51.277
-And there are the derivations D three and D four.
-
-00:25:52.053 --> 00:25:55.273
-Our pilot lives in Python, on a large computer.
-
-00:25:56.123 --> 00:25:59.178
-It has as much time and as many digits as it wants.
-
-00:25:59.933 --> 00:26:04.073
-The real pilot lives on a chip that's smaller than a fingernail.
-
-00:26:04.773 --> 00:26:08.633
-It has one millisecond for each step, and only about seven digits.
-
-00:26:09.333 --> 00:26:11.049
-In the next lecture, we move there.
-
-00:26:11.953 --> 00:26:16.670
-And we'll see how a clock that counts tenths of a second can cost lives.
+00:25:00.322 --> 00:25:03.522
+and the comparison of the program with the design model.

@@ -2239,34 +2239,35 @@ m10.L1 1369.8 27463418 4dfd4c569af960a1c65bd8573e2e88868b4060a3 0e7dbcdd59404773
   source 1087.4 Gundy-Burlet 2013, §III, p. 3
   source 1144.6 M&C §3.3.1–3.3.2, pp. 79–84
 
-m10.L2 1577.3 27720610 4158b7b7703e3e0dd5686aa94f5bbdafca81c0a4 df97ab380459c226bdfcc94221db736a9428ddcc
-  chapter 0.0 Fifty four seconds
-  chapter 133.2 Two worlds and a wall
-  chapter 273.633 Four bosses in a row
-  chapter 452.2 Stay where you are
-  chapter 581.633 One arrow says it all
-  chapter 813.833 What does a drone feel?
-  chapter 1026.1 Two bad witnesses
-  chapter 1278.2 When is it good enough?
-  chapter 1476.1 What stays
-  source 0.0 NASA, H. Grip, 27 May 2021
-  source 168.5 NASA Tech Briefs NPO-30689, 2004
-  source 308.633 FBS §15.4, p. 15-18
-  source 358.633 FBS §15.4, p. 15-19
-  source 377.233 FBS Example 12.9, pp. 12-27, 12-28
-  source 396.633 FBS Example 12.9, p. 12-27
-  source 530.2 FBS §11.1, p. 11-4
-  source 595.933 M&C §3.3.1, p. 79
-  source 653.633 M&C §2.4, p. 27
-  source 690.833 M&C §7.2, Eq. (7.2), p. 289
-  source 726.633 M&C §7.2, Eq. (7.12), p. 291
-  source 778.733 PX4 parameters CA_METHOD, MC_YAW_WEIGHT
-  source 892.233 Martin & Sarras 2016, §II, p. 2
-  source 906.933 Martin & Sarras 2016, §I, p. 1
-  source 978.933 Martin & Sarras 2016, §§I–II, pp. 1–2
-  source 1122.6 M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251
-  source 1180.7 FBS §15.4, pp. 15-23, 15-24
-  source 1244.9 M&C §5.1, p. 184
+m10.L2 1505.7 30701829 f9ae05194771d08280dadafae0a6a7b80b539451 3e026f309aebaab129df7a7f779caa9a18fb66f6
+  chapter 0.0 Introduction
+  chapter 123.0 1 · Software in the loop
+  chapter 264.1 2 · The control cascade
+  chapter 420.5 3 · Position control
+  chapter 557.8 4 · Thrust, attitude and allocation
+  chapter 736.4 5 · What the accelerometer measures
+  chapter 911.2 6 · The complementary filter
+  chapter 1097.7 7 · Loop order and delay
+  chapter 1260.5 8 · Requirements and results
+  chapter 1432.6 Summary
+  source 0.0 NASA Tech Briefs NPO-30689, 2004
+  source 305.7 FBS §15.4, p. 15-18
+  source 325.8 FBS §15.4, p. 15-19
+  source 342.9 FBS Example 12.9, pp. 12-27–12-28
+  source 499.3 FBS §11.1, p. 11-4
+  source 557.8 M&C §3.3.1, p. 79
+  source 579.2 M&C §2.4, p. 27
+  source 617.6 M&C §7.2, Eq. (7.2), p. 289
+  source 638.6 M&C §7.2, Eq. (7.12), p. 291
+  source 677.9 PX4 Parameter Reference, CA_METHOD
+  source 700.1 PX4 Parameter Reference, MC_YAW_WEIGHT
+  source 736.4 Martin & Sarras 2016, §II, p. 2
+  source 796.3 Martin & Sarras 2016, §I, p. 1
+  source 851.7 Martin & Sarras 2016, §§I–II, pp. 1–2
+  source 931.6 M&C §6.2.2, Eqs. (6.60)–(6.61), p. 251
+  source 971.1 FBS §15.4, pp. 15-23–15-24
+  source 1056.8 FBS §15.4, p. 15-24
+  source 1139.8 NASA, H. Grip, 27 May 2021
 
 m10.L3 1574.5 27504362 c6837eac97fd72951a467fd1aa472d1048f322ed 7d7ddd0ddbb889dc4a7abf314d5ec4ea5253f344
   chapter 0.0 A clock in the desert
