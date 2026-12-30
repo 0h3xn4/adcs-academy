@@ -80,7 +80,7 @@ A limiter without a check therefore isn't a protection. The two comparisons with
 [guard.4 | normal | N1256 §7.12.3.2, p. 216]
 The standard library offers a function for the check. It's called isfinite, and it's true for all ordinary numbers including zero. It's false for infinite values and for not a number. One check at the beginning of the function covers all of these cases, before the value can reach the state.
 [guard.5 | normal | -]
-Finite values can be invalid too. A permitted change of zero or less has no meaning for our limiter. A quaternion with zero length can't be normalised, and a sampling interval of zero leads to a division by zero. The contract lists these cases with their status and their fallback value.
+Finite values can be invalid too. A permitted change of zero or less has no meaning for our limiter. The normalisation of a quaternion fails if its length is zero, and a sampling interval of zero leads to a division by zero. The contract lists these cases with their status and their fallback value.
 [guard.6 | normal | -]
 What's a suitable fallback value? It depends on the function. For the limiter, it's the last valid output, so the torque remains constant for one step. For a torque controller, it may be zero. The decision belongs to the design and not to the programming, so it has to be made in the contract.
 [guard.7 | normal | -]
@@ -160,7 +160,7 @@ The options of the compiler are part of the program. An optimisation may change 
 [build.3 | normal | GCC manual, Optimize Options]
 One option of the compiler G C C shows how large the effect can be. It's called fast math. It permits the compiler to assume that no value is infinite or not a number. The compiler can then remove the checks for these values, because according to this assumption they're never needed.
 [build.4 | normal | -]
-We've tested this with a small program that passes the value not a number to the function isfinite. With the normal optimisation, the answer is correct. With fast math, the function reports a finite value. The source code is the same, and there's no warning. All protection of section four would be without effect.
+We've tested this with a small program that passes the value not a number to the function isfinite. With the normal optimisation, the answer is correct. With fast math, the function reports a finite value. The source code is the same, and there's no warning. The complete protection from section four would have no effect.
 [build.5 | normal | Gundy-Burlet 2013, §VI, p. 5]
 Tests are only useful if they're repeated. The LADEE project kept its unit tests permanently as a regression suite. After every change, all tests run again, automatically. An error that has been corrected once receives its own test. It then can't return without being noticed.
 [build.6 | normal | Gundy-Burlet 2013, §V, pp. 4–5]
@@ -172,7 +172,7 @@ Compile without warnings, and test with the options of the flight version. Avoid
 
 ## recap | Summary
 [recap.1 | normal | Holzmann P10, pp. 2–4]
-Flight code needs bounded memory, bounded execution time and a defined reaction to every input. Fixed arrays, loops with an upper limit and the absence of recursion make this verifiable. The state belongs to the caller, and each function returns a status, which must be checked.
+Flight code needs bounded memory, bounded execution time and a defined reaction to every input. Arrays of fixed size, loops with an upper limit and the absence of recursion make this verifiable. The state belongs to the caller, and each function returns a status, which must be checked.
 [recap.2 | normal | -]
 Invalid numbers have to be stopped before they reach the state, and the integral part must not grow in saturation. Real numbers have a limited accuracy, so the time is counted with integers. The back-to-back test compares the code with the model, and its strength depends on the selected inputs.
 [recap.3 | normal | -]
