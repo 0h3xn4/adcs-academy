@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.0] - 2026-12-30
+
+Module 6 of the video lectures is new.
+
+### Changed
+
+- **Lectures 6.1 to 6.5 are new**, with a new script, new slides and a new
+  recording: the extended Kalman filter, sensor models and the Allan
+  variance, static attitude determination, the multiplicative extended
+  Kalman filter for attitude, and the unscented Kalman filter. They have the
+  same style as the lectures of modules 1 to 5.
+
 ## [0.35.0] - 2026-12-29
 
 Module 5 of the video lectures is new.
