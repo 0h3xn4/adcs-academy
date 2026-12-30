@@ -68,7 +68,7 @@ There is another trap with pointers, called aliasing. The caller may use the sam
 [iface.8 | normal | -]
 The remedy is simple. Calculate all results in local variables first, and copy them to the output at the end. The contract should state whether the same array is permitted. If it's permitted, a test must cover this case, because with separate arrays the error never occurs.
 [iface.9 | key | -]
-The function has no hidden memory. The state is a structure that belongs to the caller, the return value is a status, and the results are written at the end. This makes the function repeatable, usable for several instances, and simple to test.
+There's no hidden memory in the function. The state is a structure that belongs to the caller, the return value is a status, and the results are written at the end. This makes the function repeatable, usable for several instances, and simple to test.
 
 ## guard | 4 · Invalid inputs
 [guard.1 | normal | -]
