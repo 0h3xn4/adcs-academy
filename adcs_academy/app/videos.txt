@@ -1834,36 +1834,44 @@ m07.L5 1381.7 25415608 9d125e6ca98fd73bce6fa6b330b6ba1b40439d45 5281848e65bb4aeb
   source 1130.867 PX4 parameter reference, MC_YAW_WEIGHT
   source 1237.0 PX4 Guide, "Airmode & Mixer Saturation"
 
-m08.L1 1453.567 25588200 dd0049be05933a5c7323306c3c997b6030ba5b79 2adb99a663c7822d7a800a2cd8cc0fc160eec961
-  chapter 0.0 The wrong orbit
-  chapter 93.567 A kick in no time
-  chapter 253.933 What a kick costs
-  chapter 405.933 How fast is an orbit?
-  chapter 540.6 Two kicks
-  chapter 726.5 When three are better
-  chapter 857.867 Turning the plane
-  chapter 1021.867 Two jobs, one kick
-  chapter 1122.5 Where to point the engine
-  chapter 1247.3 A budget that holds
-  chapter 1367.267 What stays
-  source 93.567 Vallado §6.1, p. 318
-  source 145.367 Vallado §7.7, p. 499
-  source 174.067 Vallado §6.3, p. 321
-  source 280.333 Vallado Example 6-13, p. 388
-  source 318.333 Vallado §6.7.1, p. 373
-  source 421.233 Vallado §1.3.3, p. 27, Eq. (1-22)
-  source 455.533 Vallado §6.3, p. 320
-  source 575.6 Vallado §6.3.1, p. 322
-  source 593.3 Vallado §6.3.1, p. 323, Eq. (6-3)
-  source 701.7 Vallado §6.3.1, p. 323, Fig. 6-4
-  source 741.5 Vallado §6.3.1, pp. 323 to 324, Fig. 6-5
-  source 822.7 Vallado §6.3.2, p. 330
-  source 884.967 Vallado §6.4.2, p. 343
-  source 995.667 Vallado §6.4.2, p. 342, Fig. 6-10
-  source 1068.667 Vallado §6.3, p. 321, Eq. (6-2)
-  source 1085.667 Vallado §6.5, p. 350
-  source 1096.767 Vallado §6.5.1, p. 354, Table 6-3
-  source 1247.3 Vallado §11.2, p. 851
+m08.L1 1296.3 27044246 e82501d6100efb187be37bc300efc1b9a84dc369 f40a332a0334c3b1e6fb86ba96ebe450ea0aecbd
+  chapter 0.0 Introduction
+  chapter 119.1 1 · Impulsive model
+  chapter 246.4 2 · Rocket equation
+  chapter 378.3 3 · Speed and orbit size
+  chapter 508.6 4 · Hohmann transfer
+  chapter 673.4 5 · Transfers with three burns
+  chapter 782.8 6 · Plane changes
+  chapter 915.9 7 · Combined burns
+  chapter 1068.2 8 · Delta-v budget
+  chapter 1241.7 Summary
+  source 0.0 Vallado §6.1, p. 318
+  source 119.1 Vallado §6.3, p. 321
+  source 136.7 Vallado §6.1, p. 318; Vallado §7.7, p. 499
+  source 229.4 Vallado §7.7, p. 499
+  source 246.4 Vallado §6.7.1, p. 373
+  source 265.7 Vallado Example 6-13, p. 388
+  source 378.3 Vallado §1.3.3, p. 27, Eq. (1-22)
+  source 394.8 Vallado §6.3, p. 320
+  source 508.6 Vallado §6.3.1, p. 322
+  source 527.0 Vallado §6.3.1, p. 323, Eq. (6-3)
+  source 545.5 Vallado §6.3.1, p. 323, Fig. 6-4
+  source 655.8 Vallado §6.3.1, pp. 322–323
+  source 673.4 Vallado §6.3.1, pp. 323–324, Fig. 6-5
+  source 707.7 Vallado §6.3.2, p. 330
+  source 782.8 Vallado §6.4.2, p. 343
+  source 802.7 Vallado §6.4.2, p. 343, Eq. (6-19)
+  source 858.9 Vallado §6.4.2, p. 342, Fig. 6-10
+  source 898.7 Vallado §6.4.2, pp. 342–343
+  source 915.9 Vallado §6.5, p. 350
+  source 933.1 Vallado §6.5.1, p. 352, Eq. (6-31)
+  source 992.9 Vallado §6.5.1, p. 354, Table 6-3
+  source 1012.7 Vallado §6.3, p. 321, Eq. (6-2)
+  source 1050.9 Vallado §6.5, pp. 350–352
+  source 1068.2 Vallado §11.2, p. 851
+  source 1241.7 Vallado §7.7, p. 499; Vallado §6.7.1, p. 373
+  source 1255.9 Vallado §6.3.1, p. 323; Vallado §6.3.2, p. 330
+  source 1268.8 Vallado §6.4.2, p. 343; Vallado §6.5, p. 350
 
 m08.L2 1348.133 24221614 062960d0f869f9fc3d11b490c35b6911659ef845 81e3fa6c4d72e22aa2078b3dd138460056a82ea6
   chapter 0.0 Be there in forty minutes
