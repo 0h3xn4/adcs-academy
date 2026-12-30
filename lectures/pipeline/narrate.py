@@ -57,7 +57,7 @@ SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to an
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
     "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "klɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
-    "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn", "tɹˈækɚz?", "ˈælən", "plˈænts?", "dˈæmpɪŋ", "dˈæmpt",   # cone, hole, tenths, coat, nan, tracker, Allan, plant, damping
+    "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn", "tɹˈækɚz?", "ˈælən", "plˈænts?", "dˈæmpɪŋ", "dˈæmpt", "tˈɔːɹks?",   # cone, hole, tenths, coat, nan, tracker, Allan, plant, damping, torque
     "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
 )) + r")(?![^\s.,?!])")
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
