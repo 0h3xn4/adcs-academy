@@ -57,7 +57,7 @@ SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to an
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
     "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "klɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
-    "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn",                               # cone, hole, tenths, coat, nan
+    "kˈoʊnz?", "hˈoʊlz?", "tˈɛnθs?", "kˈoʊts?", "nˈæn", "tɹˈækɚz?", "ˈælən",            # cone, hole, tenths, coat, nan, tracker, Allan
     "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
 )) + r")(?![^\s.,?!])")
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
@@ -101,13 +101,13 @@ RESPELL = {
     "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Sholesky"),
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
-    "axes": ("axeez", "axes"), "quaternion": ("quaternian", "quaternion"), "quaternions": ("quaternians", "quaternions"),
+    "axes": ("axeez", "axes"), "quaternion": ("quaternyon", "quaternian"), "quaternions": ("quaternyons", "quaternians"),
     "W map": ("Double-u map",), "roll": ("rohl", "roll"), "yaw": ("yaw", "yah"), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-scented", "unscented"),
     "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "periapsis": ("peri apsis", "perry-apsis"),
     "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
     "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Izzo": ("Eetso", "Izzo"),
-    "Cowell": ("Cowwell", "Cow-ell"), "Loan": ("Lone", "Loan"), "Allan": ("Allen", "Allan"), "tracker": ("trackker", "tracker"), "trackers": ("trackkers", "trackers"), "boresight": ("bore-sight", "bore sight", "boresight"), "boresights": ("bore-sights", "bore sights"), "RADARSAT": ("Radar-sat", "Radar sat"),
+    "Cowell": ("Cowwell", "Cow-ell"), "Loan": ("Lone", "Loan"), "Allan": ("Allen", "Allan"), "tracker": ("tracka", "Tracker"), "trackers": ("trackas", "Trackers"), "boresight": ("bore-sight", "bore sight", "boresight"), "boresights": ("bore-sights", "bore sights"), "RADARSAT": ("Radar-sat", "Radar sat"),
     "osculating": ("os-cue-lating", "oss-kew-lating"), "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
