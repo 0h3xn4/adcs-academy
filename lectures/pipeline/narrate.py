@@ -98,7 +98,7 @@ RESPELL = {
     "Xombie": ("Zombie",), "nan": ("Nan", "nann"), "metres": ("meters", "metres"), "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
     "Runge Kutta": ("Runga Kutta", "Roonga Koota", "Runge Kutta"), "Fehlberg": ("Failberg", "Fehlberg"),
     "Lyapunov": ("Lyapunov", "Lya-poonoff"), "chi": ("kai", "chi"), "psi": ("sigh", "sai"), "tau": ("taow", "tau"), "nu": ("new", "nu"), "error": ("errer", "air-er"), "turn": ("tern", "turn"), "Encke": ("Enka", "Enkuh"), "Wahba": ("Wahbah", "Wahba"),
-    "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-less-key", "Shuh-leskie"),
+    "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Shullesky"),
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
     "axes": ("axeez", "axes"), "quaternion": ("quaternyon", "quaternian"), "quaternions": ("quaternyons", "quaternians"),
