@@ -1400,59 +1400,58 @@ m06.L1 1412.4 29106852 7252f6181ec29aff61f7bf769abbe9169c068fbe 07720b31754cbdf4
   source 1323.9 NFBP §4.3.3, p. 39; Chen et al. 2023, §III.B, p. 7
   source 1357.4 Vallado §10.4.1, p. 764, Eq. (10-17); NFBP §4.2.3, pp. 37–38
 
-m06.L2 1554.6 27819777 5d58ef492469bd99142e040e4340d3dfd8444369 3566358d5a1236beb912da295702c49a6a24ee64
-  chapter 0.0 Ten hours in the dark
-  chapter 107.267 A gyro on the table
-  chapter 252.2 Small errors add up
-  chapter 418.6 How to read a datasheet
-  chapter 549.233 From a river to a bucket
-  chapter 685.1 Cut it into blocks
-  chapter 859.933 A curve with a valley
-  chapter 1045.667 The sensor that feels the floor
-  chapter 1223.233 The compass and its own iron
-  chapter 1328.767 A camera for the stars
-  chapter 1464.1 What stays
-  source 0.0 Wheeler et al. 2022, §I, p. 1
-  source 15.8 Wheeler et al. 2022, §I, pp. 1–2
-  source 154.467 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.32)
-  source 168.467 M&C §4.7.1, p. 143, Eq. (4.31a)
-  source 186.767 M&C §4.7.1, p. 143, Eq. (4.31b)
-  source 205.667 M&C §4.7, p. 141
-  source 216.867 M&C §4.7, p. 141; M&C §4.6, p. 139
-  source 304.3 Wheeler et al. 2022, §III.A, p. 4, Eq. (7)
-  source 321.0 Wheeler et al. 2022, §II, p. 4; M&C Example 6.2, p. 261
-  source 355.4 M&C Example 6.2, p. 261
-  source 369.9 Wheeler et al. 2022, §I, p. 2
-  source 418.6 M&C §4.7, p. 143
-  source 439.2 Wheeler et al. 2022, §II, pp. 2–4
-  source 549.233 NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 144, Eqs. (4.32)–(4.33)
-  source 565.133 NFBP §1.1.1, p. 2, Eq. (1.5)
-  source 580.233 M&C §4.7.1, p. 144, Eq. (4.35)
-  source 623.133 M&C §4.7.1, pp. 144–147
-  source 685.1 Wheeler et al. 2022, §II, p. 3
-  source 729.8 Malkin 2016, p. 1; §2, p. 5, Eq. (6)
-  source 747.3 Malkin 2016, §2, p. 5, Eq. (6)
-  source 790.6 Wheeler et al. 2022, §II, p. 3, Eq. (4); Malkin 2016, §2, p. 5, Eq. (6)
-  source 812.3 Wheeler et al. 2022, §II, p. 3, Eq. (4)
-  source 845.7 Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)
-  source 900.833 Wheeler et al. 2022, §II, p. 4
-  source 995.633 Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4
-  source 1011.933 Wheeler et al. 2022, §II, p. 4; M&C §12.3.7.4, p. 469
-  source 1070.767 Solà 2017, §5.3.1, p. 55, Eq. (231)
-  source 1156.967 M&C §5.1, p. 184
-  source 1175.867 De Silva & Mann 2016, §2.1, p. 3
-  source 1211.967 Solà 2017, §5.3.1, p. 55, Eq. (231); M&C §5.1, p. 184
-  source 1223.233 M&C §4.5, pp. 135–136
-  source 1239.833 M&C §4.5, p. 136
-  source 1300.433 M&C §4.5, p. 136; De Silva & Mann 2016, §2.1, p. 3
-  source 1328.767 M&C §4.2.1, p. 125
-  source 1348.967 M&C §4.2.1, p. 125; M&C §6.2.1, p. 242
-  source 1379.667 M&C §4.2.3, p. 128
-  source 1399.367 M&C §4.2.3, p. 128, Eqs. (4.6)–(4.8)
-  source 1415.367 M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239
-  source 1435.167 M&C §6.1.3, p. 239
-  source 1476.7 Wheeler et al. 2022, §II, pp. 3–4
-  source 1490.3 M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128
+m06.L2 1575.7 33772735 8f3e91369f7d6a05ae43b23c2705aec3b3ceb886 fa0ac65867fbb175cca6a2efcf74a202afce7232
+  chapter 0.0 Introduction
+  chapter 120.7 1 · Role of the sensor models
+  chapter 245.8 2 · Model of a rate gyro
+  chapter 410.6 3 · Noise densities and angle error
+  chapter 587.4 4 · Discrete simulation of a gyro
+  chapter 755.0 5 · Allan variance
+  chapter 967.7 6 · Accelerometer and magnetometer
+  chapter 1135.7 7 · Sun sensor and star tracker
+  chapter 1326.2 8 · Error budget and verification
+  chapter 1498.2 Summary
+  source 120.7 NFBP §1.1.2, p. 2, Eq. (1.7)
+  source 185.0 M&C §6.2.1.4, pp. 245–246
+  source 245.8 M&C §4.7, pp. 141–143
+  source 290.3 M&C §4.7.1, p. 143, Eq. (4.31a)
+  source 307.4 M&C §4.7.1, pp. 143–144, Eqs. (4.31b), (4.32)
+  source 330.1 M&C §4.7.1, p. 144, Eq. (4.34)
+  source 352.9 M&C §4.6, p. 139
+  source 374.4 Malkin 2016, §2, p. 5, Eq. (7); Wheeler et al. 2022, §II, pp. 2–3
+  source 393.2 M&C §4.7.1, pp. 143–144, Eqs. (4.31)–(4.34)
+  source 410.6 NFBP §1.1.1, p. 2, Eq. (1.5)
+  source 430.2 Wheeler et al. 2022, §III.A, p. 4, Eq. (7)
+  source 450.6 M&C Example 6.2, p. 261
+  source 473.1 Wheeler et al. 2022, §II, pp. 2–4
+  source 587.4 M&C §4.7.1, p. 144, Eq. (4.35)
+  source 608.5 M&C §4.7.1, pp. 144–147
+  source 675.2 M&C §4.7.1, pp. 145–147, Eq. (4.54)
+  source 755.0 Malkin 2016, abstract and §1, p. 1
+  source 776.8 Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)
+  source 817.6 Wheeler et al. 2022, §II, p. 3, Eq. (4)
+  source 842.2 Wheeler et al. 2022, §II, p. 4
+  source 882.5 Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4; Wheeler et al. 2022, §II, p. 4
+  source 948.3 Wheeler et al. 2022, §II, pp. 3–4
+  source 967.7 M&C §5.1, p. 184
+  source 990.7 Solà 2017, §5.3.1, p. 55, Eq. (231)
+  source 1028.2 De Silva and Mann 2016, §2.1, p. 3
+  source 1049.3 M&C §4.5, pp. 135–136
+  source 1070.6 M&C §4.5, p. 136; M&C §11.1.1, pp. 404–405, Eq. (11.5)
+  source 1095.1 M&C §6.4, pp. 269–270
+  source 1116.9 M&C §5.1, p. 184; M&C §4.5, p. 136
+  source 1135.7 M&C §4.3, pp. 133–134, Eqs. (4.18)–(4.22)
+  source 1155.2 M&C §4.3, pp. 133–134
+  source 1181.2 M&C §4.2.1–§4.2.2, pp. 125–127
+  source 1200.0 M&C §4.2.3, p. 128, Eqs. (4.6), (4.8)
+  source 1223.3 M&C §6.2.1, p. 242, Eq. (6.21); M&C §6.1.3, p. 239
+  source 1265.9 M&C §4.2.5, pp. 130–133
+  source 1307.4 M&C §4.2.3, p. 128; M&C §6.2.1, p. 242, Eq. (6.21)
+  source 1436.1 M&C §12.3.7.4, p. 469
+  source 1457.3 M&C §6.3–§6.4, pp. 262–270
+  source 1498.2 M&C §4.7.1, pp. 143–147, Eqs. (4.31)–(4.54)
+  source 1537.2 M&C §5.1, p. 184; M&C §4.2.3, p. 128
+  source 1556.4 M&C §5.1–§5.2, pp. 184–187
 
 m06.L3 1477.7 30485712 d767bb79e917ce7ac43c060912535ae32f7d70fc b05fffb0327c12621bbf10c470f202c6206dbaff
   chapter 0.0 Introduction
