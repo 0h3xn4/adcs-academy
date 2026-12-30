@@ -2068,38 +2068,52 @@ m08.L5 1317.9 27350016 2355f13e434afa3916f9bd1d530ece131b77ed0b 64c9ebd1a7269ecc
   source 1275.8 Vallado §6.8.2, pp. 408–411
   source 1287.4 Hanson & Beard 2010, §2, p. 9
 
-m09.L1 1433.667 24227900 5dc177814e3d9961cfcbe17f00de04d50d02dced 2003bdb9a50ad8a0fc501e1d0a5d092aca90b98b
-  chapter 0.0 Seven minutes from the Moon
-  chapter 114.167 A very simple Moon
-  chapter 267.867 Let gravity steer
-  chapter 510.3 What is the best way?
-  chapter 754.8 A light on the wall
-  chapter 928.567 Three knobs, three wishes
-  chapter 1145.967 But the Moon is round
-  chapter 1350.067 What stays
-  source 17.6 NASA TN D-6846, p. 25
-  source 169.367 Han et al. 2024, §II.A, p. 4
-  source 222.167 Mahajan & Condon 2025, Eqs. (2)–(3), p. 3
-  source 292.967 Hanson et al. 1995, pp. 309 and 313
-  source 349.167 Han et al. 2024, Eq. (1a), p. 4
-  source 367.467 Han et al. 2024, Eq. (1b), p. 4
-  source 416.767 Hanson et al. 1995, p. 314
-  source 471.967 Chapman 1958, Eq. (6), p. 11
-  source 524.4 Mahajan & Condon 2025, Eq. (4), pp. 4–5
-  source 577.3 NASA TN D-6846, p. 14
-  source 639.1 Mahajan & Condon 2025, Eqs. (5)–(6), p. 4
-  source 660.6 Mahajan & Condon 2025, p. 5
-  source 679.3 Mahajan & Condon 2025, p. 6; NASA TN D-6846, p. 13
-  source 696.8 Mahajan & Condon 2025, Eq. (6), p. 4
-  source 754.8 Mahajan & Condon 2025, p. 6; Hanson et al. 1995, p. 319
-  source 864.0 Mahajan & Condon 2025, Eq. (21), p. 6
-  source 881.9 Mahajan & Condon 2025, pp. 1–2
-  source 898.9 Hanson et al. 1995, pp. 308 and 310; Mahajan & Condon 2025, p. 1
-  source 945.567 Mahajan & Condon 2025, p. 6
-  source 1194.467 Vallado, Table D-3, p. 1041
-  source 1249.167 Mahajan & Condon 2025, p. 2
-  source 1289.967 Hanson et al. 1995, p. 308
-  source 1318.967 NASA TN D-6846, pp. 13–14
+m09.L1 1325.7 27609611 eaad5578b2f1c8ca96644e8dbe6eafb0167b6d8d e9c8335d08b2eaec5af651f930622f1c426a4ce5
+  chapter 0.0 Introduction
+  chapter 116.8 1 · Phases of an ascent
+  chapter 229.3 2 · Model
+  chapter 359.4 3 · Gravity turn
+  chapter 542.3 4 · Optimal steering
+  chapter 691.7 5 · Linear tangent law
+  chapter 821.9 6 · Targeting
+  chapter 958.8 7 · Closed-loop guidance
+  chapter 1119.0 8 · Limits of the flat model
+  chapter 1267.9 Summary
+  source 0.0 Hanson et al. 1995, p. 308
+  source 19.2 Hanson et al. 1995, pp. 307–308
+  source 36.9 Mahajan & Condon 2025, pp. 3–4
+  source 139.7 Hanson et al. 1995, pp. 308–309; Hanson et al. 1995, p. 324
+  source 156.7 Hanson et al. 1995, p. 310
+  source 177.5 Mahajan & Condon 2025, pp. 1–2
+  source 196.3 NASA TN D-6846, pp. 13–14
+  source 213.5 Hanson et al. 1995, p. 308; Hanson et al. 1995, p. 310
+  source 229.3 Han et al. 2024, §II.A, p. 4
+  source 252.4 Mahajan & Condon 2025, Eq. (2), p. 3; Mahajan & Condon 2025, p. 5
+  source 269.6 Mahajan & Condon 2025, Eq. (3), p. 3; Vallado §6.7, p. 373
+  source 307.4 Vallado, Table D-3, p. 1041
+  source 327.4 NASA TN D-6846, p. 13
+  source 343.9 Mahajan & Condon 2025, Eqs. (2)–(3), p. 3
+  source 359.4 Hanson et al. 1995, p. 313
+  source 393.0 Han et al. 2024, Eqs. (1a)–(1b), p. 4
+  source 412.5 Han et al. 2024, Eq. (1b), p. 4
+  source 431.8 Vallado, Table 8-4, p. 567
+  source 477.3 Hanson et al. 1995, pp. 313–314
+  source 525.3 Han et al. 2024, §II.A, p. 4; Hanson et al. 1995, p. 309
+  source 542.3 Mahajan & Condon 2025, Eq. (4), p. 4
+  source 595.7 Mahajan & Condon 2025, Eqs. (5)–(6), p. 4
+  source 615.8 Mahajan & Condon 2025, Eq. (6), p. 4
+  source 634.5 Mahajan & Condon 2025, p. 5
+  source 651.8 Mahajan & Condon 2025, p. 6
+  source 673.1 Mahajan & Condon 2025, Eq. (6), p. 4; Mahajan & Condon 2025, pp. 5–6
+  source 691.7 Mahajan & Condon 2025, Eq. (22), p. 6; Hanson et al. 1995, p. 319
+  source 785.6 Mahajan & Condon 2025, Eq. (21), p. 6; Mahajan & Condon 2025, p. 3
+  source 802.6 Mahajan & Condon 2025, Eqs. (21)–(22), p. 6
+  source 821.9 Mahajan & Condon 2025, pp. 6–7
+  source 997.5 Mahajan & Condon 2025, p. 2
+  source 1100.8 Hanson et al. 1995, p. 308; Mahajan & Condon 2025, p. 2
+  source 1119.0 Chapman 1958, Eq. (6), p. 11
+  source 1251.1 Chapman 1958, Eq. (6), p. 11; Mahajan & Condon 2025, p. 2
+  source 1267.9 Hanson et al. 1995, pp. 308–310; Han et al. 2024, §II.A, p. 4
 
 m09.L2 1591.2 26700463 c9699ec510120a7483f03344ffae37675d054078 574e1233fb376f3de71cfaa774cdd14c8f1c043e
   chapter 0.0 Two kilometres above the Moon
