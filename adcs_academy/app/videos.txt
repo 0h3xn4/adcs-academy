@@ -2211,38 +2211,33 @@ m09.L3 1367.3 28599499 900b563f2ff2e59acbaeebcc47fd52aadd75171d 589bbbd5b43b00cc
   source 1296.2 Malyuta Survey §2.3, pp. 20–21; Malyuta Tutorial, p. 45
   source 1315.2 Malyuta Tutorial, pp. 47, 52
 
-m10.L1 1789.667 30260456 4890eabfba844db000fa08d7c8e355e789acb722 3aae79ede54e16196625c8354507addd52e5f4e7
-  chapter 0.0 A rocket that turned over
-  chapter 140.067 Six arrows
-  chapter 326.633 Thirteen numbers
-  chapter 449.633 Newton stands on the ground
-  chapter 623.6 Euler rides along
-  chapter 760.633 It cannot go sideways
-  chapter 918.333 Four propellers and a spare hand
-  chapter 1125.333 Four in, four out
-  chapter 1311.567 From one moment to the next
-  chapter 1428.533 Can you believe it?
-  chapter 1700.267 What stays
-  source 0.0 RIA Novosti, 18 July 2013; FlightGlobal, July 2013
-  source 16.9 RIA Novosti, 18 July 2013
-  source 198.467 Leake et al. 2024, p. 14, Fig. 9
-  source 239.367 M&C §2.9.6, p. 55
-  source 279.767 Faessler et al. 2018, §II and Eq. (2), p. 2
-  source 384.933 M&C §3.2, p. 71
-  source 519.633 M&C §3.3.1, p. 79
-  source 544.233 M&C §3.1.3, Eq. (3.15), p. 70
-  source 641.7 M&C §3.3.2, pp. 80–81
-  source 662.8 M&C §3.3.2, Eqs. (3.79d)–(3.81), p. 84
-  source 698.3 M&C §3.2.1, Eq. (3.18), p. 71
-  source 773.233 Grip et al. 2018, §II.A, p. 4
-  source 870.033 Faessler et al. 2018, Eqs. (2) and (4), p. 2
-  source 931.533 PX4 airframe 4001_quad_x
-  source 1352.967 Vallado §8.5, Eq. (8-6), p. 529
-  source 1442.633 Grip et al. 2018, §I.A, p. 2
-  source 1529.333 M&C §3.3.1–3.3.2, pp. 79–84
-  source 1599.933 Vallado §8.5, p. 529
-  source 1635.233 Leake et al. 2024, p. 11
-  source 1665.133 Gundy-Burlet 2013, §III, p. 3
+m10.L1 1369.8 27463418 4dfd4c569af960a1c65bd8573e2e88868b4060a3 0e7dbcdd59404773c8dd8e8a604acf99177cb7da
+  chapter 0.0 Introduction
+  chapter 117.5 1 · Reference frames
+  chapter 247.1 2 · State vector
+  chapter 360.5 3 · Translational dynamics
+  chapter 489.9 4 · Rotational dynamics
+  chapter 630.2 5 · Coupling and stability
+  chapter 770.5 6 · Rotors and mixer
+  chapter 951.4 7 · Numerical integration
+  chapter 1087.4 8 · Verification of the simulator
+  chapter 1303.2 Summary
+  source 154.0 M&C §2.9.6, p. 55
+  source 187.8 Faessler et al. 2018, §§II–III, p. 2
+  source 264.3 M&C §3.2, p. 71
+  source 377.3 M&C §3.3.1, p. 79
+  source 394.5 M&C §3.1.3, Eq. (3.15), p. 70
+  source 413.7 Faessler et al. 2018, Eq. (2), p. 2
+  source 489.9 M&C §3.3.2, pp. 80–81
+  source 510.2 M&C §3.3.2, Eq. (3.81), p. 84
+  source 572.0 M&C §3.2.1, Eq. (3.18), p. 71
+  source 592.3 M&C §3.3.2, p. 84
+  source 729.6 Faessler et al. 2018, Eqs. (2) and (4), p. 2
+  source 770.5 PX4 airframe 4001_quad_x
+  source 971.3 Vallado §8.5, Eq. (8-6), p. 529
+  source 1011.7 Vallado §8.5, p. 529
+  source 1087.4 Gundy-Burlet 2013, §III, p. 3
+  source 1144.6 M&C §3.3.1–3.3.2, pp. 79–84
 
 m10.L2 1577.3 27720610 4158b7b7703e3e0dd5686aa94f5bbdafca81c0a4 df97ab380459c226bdfcc94221db736a9428ddcc
   chapter 0.0 Fifty four seconds

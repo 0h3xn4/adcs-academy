@@ -1,1603 +1,1132 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:03.760
-In July two thousand thirteen, a Proton rocket takes off with three
+00:00:00.020 --> 00:00:03.140
+This lecture is about the simulation model of a complete vehicle.
 
-00:00:03.760 --> 00:00:04.840
-satellites on board.
+00:00:03.660 --> 00:00:07.760
+The previous modules treated the rotation, the control loops and the motion of a
 
-00:00:05.573 --> 00:00:07.673
-A few seconds later, it starts to lean.
+00:00:07.760 --> 00:00:08.860
+point mass separately.
 
-00:00:08.278 --> 00:00:10.233
-It tips over, and it rolls.
+00:00:09.495 --> 00:00:12.795
+Flight software has to work with all of them at the same time.
 
-00:00:10.791 --> 00:00:11.633
-It doesn't get far.
+00:00:13.410 --> 00:00:16.730
+It's therefore developed and tested against a model with six degrees of freedom.
 
-00:00:12.361 --> 00:00:16.231
-It falls down close to the launch pad, and it explodes.
+00:00:17.333 --> 00:00:19.363
+The vehicle is a quadrotor.
 
-00:00:16.887 --> 00:00:19.367
-The investigators found something very small.
+00:00:20.048 --> 00:00:22.768
+It has four fixed rotors and no other actuators.
 
-00:00:20.087 --> 00:00:23.787
-The rocket had six sensors that measure how fast it yaws.
+00:00:23.398 --> 00:00:27.078
+The equations are short, but translation and rotation are coupled,
 
-00:00:24.527 --> 00:00:26.416
-Three of them were mounted upside down.
+00:00:27.298 --> 00:00:29.638
+and the vehicle is unstable without control.
 
-00:00:26.957 --> 00:00:30.539
-They even had marks, because somebody had forced them into their place.
+00:00:30.278 --> 00:00:32.618
+The same model structure is used for landers,
 
-00:00:31.390 --> 00:00:32.790
-Think about it for a moment.
+00:00:32.778 --> 00:00:35.158
+launch vehicles and satellites with thrusters.
 
-00:00:33.489 --> 00:00:35.110
-The sensors weren't broken.
+00:00:35.998 --> 00:00:37.678
+Only the forces and torques differ.
 
-00:00:35.879 --> 00:00:38.379
-They measured the right number, every time.
+00:00:38.343 --> 00:00:41.243
+Most errors in such models aren't errors of physics.
 
-00:00:39.069 --> 00:00:41.683
-So why is an upside down sensor so dangerous?
+00:00:41.938 --> 00:00:45.958
+They're errors of convention, for example a wrong sign or a rotation in
 
-00:00:44.767 --> 00:00:47.407
-Because it says left when it means right.
+00:00:45.878 --> 00:00:46.858
+the wrong direction.
 
-00:00:47.944 --> 00:00:49.084
-Only the sign is wrong.
+00:00:47.638 --> 00:00:50.218
+A model with such an error often looks plausible.
 
-00:00:50.138 --> 00:00:53.158
-A normal controller sees a turn, and pushes against it.
+00:00:50.873 --> 00:00:54.813
+The second main topic of this lecture is therefore the systematic verification
 
-00:00:53.827 --> 00:00:57.007
-With a wrong sign, it pushes in the same direction as the turn.
+00:00:54.793 --> 00:00:55.653
+of a simulator.
 
-00:00:57.734 --> 00:00:59.614
-So the more it helps, the worse it gets.
+00:00:56.320 --> 00:01:00.500
+We assume that you know quaternions and attitude matrices from the first module,
 
-00:01:00.253 --> 00:01:02.133
-A plus and a minus.
+00:01:01.100 --> 00:01:04.480
+Euler's equation from the second, and numerical integration.
 
-00:01:02.953 --> 00:01:05.653
-That's the kind of mistake that this lecture is about.
+00:01:05.060 --> 00:01:06.960
+Two derivations are left to you.
 
-00:01:06.373 --> 00:01:09.273
-We're going to build a complete model of a flying machine,
+00:01:07.900 --> 00:01:10.620
+These are one row of the mixer matrix,
 
-00:01:10.033 --> 00:01:12.073
-and the hard part isn't the mathematics.
+00:01:11.170 --> 00:01:14.050
+and the horizontal acceleration of an inclined vehicle.
 
-00:01:12.723 --> 00:01:17.521
-The hard part is to know what each number means, and in which direction it counts.
+00:01:16.233 --> 00:01:17.943
+The lecture has eight sections.
 
-00:01:18.227 --> 00:01:19.647
-You already have the pieces.
+00:01:18.638 --> 00:01:22.438
+Section one defines the reference frames, and section two the state vector.
 
-00:01:20.266 --> 00:01:22.286
-In Module two, you had things that turn.
+00:01:23.088 --> 00:01:26.608
+Sections three and four describe the translation and the rotation.
 
-00:01:22.836 --> 00:01:24.996
-In Module seven, you had controllers.
+00:01:27.103 --> 00:01:28.903
+Section five examines their coupling.
 
-00:01:25.566 --> 00:01:28.566
-In Module nine, you had a lander that was only a point.
+00:01:29.483 --> 00:01:31.643
+Section six covers the rotors and the mixer.
 
-00:01:29.087 --> 00:01:32.842
-Now all the pieces have to live in one vehicle, at the same time.
+00:01:32.243 --> 00:01:34.683
+Section seven is about the numerical integration,
 
-00:01:33.506 --> 00:01:38.246
-Our vehicle is a quadrotor, so a small drone with four propellers.
+00:01:34.723 --> 00:01:36.663
+and section eight about the verification.
 
-00:01:38.937 --> 00:01:42.274
-It's cheap, it's simple, and it cannot hide anything.
+00:01:38.770 --> 00:01:42.230
+After this lecture you can write the equations of motion of a quadrotor
 
-00:01:43.040 --> 00:01:46.320
-If your signs are wrong, it's on the ground in one second.
+00:01:42.270 --> 00:01:44.210
+with a quaternion.
 
-00:01:46.927 --> 00:01:48.667
-This lecture builds the model.
+00:01:44.815 --> 00:01:49.055
+You can describe how four rotor thrusts produce a force and three torques.
 
-00:01:49.327 --> 00:01:52.658
-In the next one, we put a controller around it, and let it fly.
+00:01:49.780 --> 00:01:54.020
+You can name five tests for a simulator, and you can explain which errors
 
-00:01:53.667 --> 00:01:56.767
-Then we write the controller again, for a small chip.
+00:01:54.060 --> 00:01:55.380
+each of them detects.
 
-00:01:57.362 --> 00:01:59.962
-And at the end, we prove that the whole thing works.
+00:01:57.515 --> 00:01:59.315
+Two reference frames are needed.
 
-00:02:02.010 --> 00:02:06.310
-By the end of this lecture, you'll know the thirteen numbers that describe
+00:01:59.995 --> 00:02:01.595
+The first is the world frame.
 
-00:02:06.310 --> 00:02:07.070
-a flying drone.
+00:02:02.295 --> 00:02:05.935
+It's fixed to the ground, and we use the aeronautical convention.
 
-00:02:07.760 --> 00:02:11.776
-You'll know how four propellers become one push and three turning forces.
+00:02:06.515 --> 00:02:11.775
+The first axis points north, the second axis east, and the third axis down.
 
-00:02:12.646 --> 00:02:16.926
-And you'll know five ways to check a simulator that nobody has ever compared
+00:02:12.575 --> 00:02:16.455
+The frame is called N E D, or north, east, down.
 
-00:02:17.066 --> 00:02:18.046
-with a real flight.
+00:02:17.167 --> 00:02:19.832
+The third axis has consequences for the signs.
 
-00:02:20.054 --> 00:02:23.094
-Before we write any equation, we draw arrows.
+00:02:20.502 --> 00:02:22.402
+Gravity acts in the positive direction.
 
-00:02:23.744 --> 00:02:24.959
-We need two sets of three.
+00:02:22.847 --> 00:02:25.387
+The altitude is the negative of the third coordinate.
 
-00:02:26.024 --> 00:02:29.424
-One set belongs to the world, and it stays where it is.
+00:02:26.107 --> 00:02:30.287
+A vehicle at an altitude of ten metres has a vertical coordinate of minus ten
 
-00:02:30.115 --> 00:02:33.345
-The other set belongs to the drone, and it moves with it.
+00:02:30.227 --> 00:02:33.267
+metres, and a climb means a negative vertical velocity.
 
-00:02:33.934 --> 00:02:35.860
-First, the world.
+00:02:33.967 --> 00:02:35.927
+The second frame is fixed to the vehicle.
 
-00:02:36.494 --> 00:02:38.051
-The first arrow points north.
+00:02:36.507 --> 00:02:38.427
+Its origin is the centre of mass.
 
-00:02:38.500 --> 00:02:40.080
-The second one points east.
+00:02:38.937 --> 00:02:43.257
+The first axis points forward, the second to the right, and the third down.
 
-00:02:40.614 --> 00:02:43.231
-And the third one points down, into the ground.
+00:02:43.912 --> 00:02:47.332
+Rotations about these axes are called roll, pitch and yaw.
 
-00:02:43.811 --> 00:02:45.391
-North, east, down.
+00:02:48.122 --> 00:02:51.182
+The positive direction follows from the right-hand rule.
 
-00:02:46.067 --> 00:02:48.726
-That's the usual choice in aviation.
+00:02:52.000 --> 00:02:55.260
+With these axes, positive roll lowers the right side.
 
-00:02:49.510 --> 00:02:49.890
-Down?
+00:02:55.905 --> 00:03:00.425
+Positive pitch raises the nose, and positive yaw turns the nose to the right.
 
-00:02:50.980 --> 00:02:52.660
-That feels strange.
+00:03:01.055 --> 00:03:03.795
+You should derive these statements once and write them down.
 
-00:02:53.390 --> 00:02:55.321
-Everybody else draws the third arrow up.
+00:03:04.390 --> 00:03:07.050
+They're the reference for every sign check in this module.
 
-00:02:56.070 --> 00:02:58.670
-Why would you do that to yourself?
+00:03:07.800 --> 00:03:09.740
+Other sources use other conventions.
 
-00:03:01.694 --> 00:03:02.934
-There are two good reasons.
+00:03:10.480 --> 00:03:14.920
+A frequently cited paper on quadrotors uses a world frame whose third
 
-00:03:03.547 --> 00:03:07.067
-Gravity pulls down, so with this choice it's positive.
+00:03:14.900 --> 00:03:15.960
+axis points up.
 
-00:03:07.534 --> 00:03:09.174
-And look at a compass from above.
+00:03:16.540 --> 00:03:20.560
+Gravity then has a negative sign, and the thrust a positive one.
 
-00:03:09.654 --> 00:03:13.983
-From north to east, you turn clockwise, and a heading grows in the same way.
+00:03:21.110 --> 00:03:25.690
+Many robotics programs also use a body frame with the second axis to the left.
 
-00:03:14.914 --> 00:03:17.914
-With the third arrow down, that's a positive turn.
+00:03:26.290 --> 00:03:28.430
+Every convention is correct in itself.
 
-00:03:18.507 --> 00:03:19.527
-But there's a price.
+00:03:29.033 --> 00:03:32.733
+Problems arise when equations from two conventions are combined.
 
-00:03:20.137 --> 00:03:21.749
-The height gets a minus sign.
+00:03:33.213 --> 00:03:36.693
+Read the definitions of each source before you use an equation from it.
 
-00:03:22.435 --> 00:03:26.555
-A drone that hovers one metre above the ground has a z of minus one.
+00:03:37.268 --> 00:03:41.188
+In software, state the frame and the units of every input and output
 
-00:03:27.438 --> 00:03:29.098
-And that isn't only our habit.
+00:03:41.148 --> 00:03:41.908
+in the interface.
 
-00:03:29.602 --> 00:03:32.278
-The simulator of the Mars helicopter does the same,
+00:03:42.658 --> 00:03:46.118
+A conversion belongs to one place, and not into many functions.
 
-00:03:32.818 --> 00:03:36.298
-and its authors remind you of it, right next to the plot.
+00:03:47.250 --> 00:03:50.265
+The world frame has the axes north, east and down.
 
-00:03:37.017 --> 00:03:38.437
-So here's a quick one.
+00:03:50.880 --> 00:03:54.160
+The body frame has the axes forward, right and down.
 
-00:03:39.247 --> 00:03:43.507
-Your drone hovers at one metre, and now it climbs by two more metres.
+00:03:54.815 --> 00:03:57.875
+Altitude is the negative vertical coordinate.
 
-00:03:44.287 --> 00:03:45.287
-What does z do?
+00:03:58.535 --> 00:04:03.475
+The attitude describes the transformation from the world frame into the body frame,
 
-00:03:48.400 --> 00:03:50.800
-It goes from minus one to minus three.
+00:04:03.695 --> 00:04:04.995
+as in the first module.
 
-00:03:51.453 --> 00:03:54.080
-The drone goes up, and the number goes down.
+00:04:07.133 --> 00:04:10.743
+The state contains all quantities that are needed to predict the future
 
-00:03:54.806 --> 00:03:58.686
-Say it once out loud, because you'll look at such plots for the whole module.
+00:04:10.723 --> 00:04:12.103
+motion from given inputs.
 
-00:03:59.374 --> 00:04:00.474
-Now the drone.
+00:04:12.728 --> 00:04:17.448
+For a rigid body, these are the position and the velocity of the centre of mass,
 
-00:04:01.234 --> 00:04:03.414
-Its first arrow points forward.
+00:04:17.848 --> 00:04:20.548
+the attitude, and the angular velocity.
 
-00:04:04.064 --> 00:04:07.345
-The second one points to the right, and the third one points down,
+00:04:21.198 --> 00:04:23.658
+The inputs are the thrusts of the four rotors.
 
-00:04:07.685 --> 00:04:08.365
-through the belly.
+00:04:24.343 --> 00:04:27.183
+Each quantity is expressed in a particular frame.
 
-00:04:09.201 --> 00:04:10.761
-They meet in the centre of mass.
+00:04:27.643 --> 00:04:30.843
+Position and velocity are expressed in the world frame.
 
-00:04:11.363 --> 00:04:14.023
-A turn around the first arrow is a roll.
+00:04:31.283 --> 00:04:34.963
+The quaternion transforms from the world frame into the body frame.
 
-00:04:14.691 --> 00:04:16.411
-Around the second one, it's a pitch.
+00:04:35.423 --> 00:04:39.823
+The angular velocity describes the rotation of the body relative to the world,
 
-00:04:17.337 --> 00:04:19.712
-And around the third one, it's a yaw.
+00:04:40.023 --> 00:04:42.663
+and its components are given in the body frame.
 
-00:04:20.434 --> 00:04:22.594
-How do you know which way is plus?
+00:04:43.267 --> 00:04:46.147
+The last choice corresponds to the sensors.
 
-00:04:23.734 --> 00:04:27.034
-Take your right hand, and point the thumb along the arrow.
+00:04:46.917 --> 00:04:51.157
+A rate gyro is fixed to the vehicle and measures exactly these components.
 
-00:04:27.814 --> 00:04:29.823
-Your fingers show the positive turn.
+00:04:51.717 --> 00:04:55.777
+The first choice corresponds to navigation, which reports the position
 
-00:04:30.354 --> 00:04:32.584
-So a positive roll means right side down.
+00:04:55.757 --> 00:04:56.917
+relative to the ground.
 
-00:04:33.186 --> 00:04:35.026
-A positive pitch means nose up.
+00:04:57.417 --> 00:05:00.737
+The state vector therefore matches the quantities that the flight
 
-00:04:35.709 --> 00:04:39.209
-And a positive yaw means that the nose goes to the right.
+00:05:00.657 --> 00:05:02.237
+software will receive later.
 
-00:04:39.774 --> 00:04:41.054
-And now the trap.
+00:05:02.900 --> 00:05:05.010
+Together this gives thirteen numbers.
 
-00:04:41.614 --> 00:04:44.714
-You find a good paper about quadrotors, from Zurich.
+00:05:05.630 --> 00:05:08.410
+There are three for the position, three for the velocity,
 
-00:04:45.384 --> 00:04:47.771
-You copy one line of it into your program.
+00:05:08.790 --> 00:05:11.830
+four for the quaternion and three for the angular velocity.
 
-00:04:48.311 --> 00:04:52.111
-But in this paper, the third arrow of the world points up.
+00:05:12.485 --> 00:05:15.185
+But a rigid body has only six degrees of freedom,
 
-00:04:52.549 --> 00:04:56.549
-So its gravity has a minus sign, and yours has a plus sign.
+00:05:15.405 --> 00:05:17.245
+so one would expect twelve numbers.
 
-00:04:57.038 --> 00:04:58.478
-Each of the two is right.
+00:05:17.705 --> 00:05:22.865
+The quaternion contains one redundant component, because its magnitude must be one.
 
-00:04:59.042 --> 00:05:00.397
-Only the mixture is wrong.
+00:05:23.467 --> 00:05:27.222
+The magnitude of one is a constraint that the simulation has to maintain.
 
-00:05:01.180 --> 00:05:03.560
-Our book has the best advice for that.
+00:05:27.852 --> 00:05:32.152
+The equations preserve it exactly, but a numerical integration doesn't.
 
-00:05:04.430 --> 00:05:08.170
-Whoever reads a source has to understand its conventions first.
+00:05:32.592 --> 00:05:36.152
+The quaternion is therefore normalised after each step.
 
-00:05:08.900 --> 00:05:11.768
-So for each function that you write, note down the arrows.
+00:05:36.597 --> 00:05:41.457
+The order of the thirteen numbers and the position of the scalar component must be
 
-00:05:12.643 --> 00:05:16.228
-Which world, which body, and which turn is positive.
+00:05:41.437 --> 00:05:43.297
+the same in the complete program.
 
-00:05:17.250 --> 00:05:19.370
-North, east, down for the world.
+00:05:44.383 --> 00:05:46.303
+The state has thirteen components.
 
-00:05:20.150 --> 00:05:22.410
-Forward, right, down for the drone.
+00:05:46.803 --> 00:05:49.483
+Position and velocity are given in the world frame,
 
-00:05:23.109 --> 00:05:24.789
-And up is minus z.
+00:05:49.763 --> 00:05:52.403
+and the angular velocity is given in the body frame.
 
-00:05:26.823 --> 00:05:29.843
-Now imagine that you take a photo of a flying drone.
+00:05:52.983 --> 00:05:55.363
+The quaternion connects the two frames.
 
-00:05:30.441 --> 00:05:34.643
-You want to give it to a computer, and the computer shall tell you where the drone
+00:05:56.058 --> 00:05:58.518
+It has four components and one constraint.
 
-00:05:34.563 --> 00:05:35.842
-is one second later.
+00:06:00.533 --> 00:06:03.028
+The first equation is purely kinematic.
 
-00:05:36.618 --> 00:05:37.599
-What does it have to know?
+00:06:03.528 --> 00:06:06.188
+The derivative of the position is the velocity.
 
-00:05:40.720 --> 00:05:41.660
-Where the drone is.
+00:06:06.818 --> 00:06:10.798
+Because both are expressed in the world frame, no transformation is necessary.
 
-00:05:42.490 --> 00:05:44.390
-That's three numbers.
+00:06:11.423 --> 00:06:16.583
+The second equation is Newton's law, with the sum of all forces divided by the mass.
 
-00:05:45.190 --> 00:05:47.190
-But a photo isn't enough.
+00:06:17.302 --> 00:06:21.122
+Newton's law has its simple form only in an inertial frame.
 
-00:05:47.879 --> 00:05:51.259
-A drone that stands in the air and a drone that shoots through the picture
+00:06:21.557 --> 00:06:24.097
+In a rotating frame, additional terms appear.
 
-00:05:51.759 --> 00:05:52.519
-look the same.
+00:06:24.697 --> 00:06:28.217
+The body frame rotates with the vehicle, sometimes rapidly.
 
-00:05:53.490 --> 00:05:54.970
-So we also need the speed.
+00:06:28.702 --> 00:06:31.242
+We therefore write the translation in the world frame,
 
-00:05:55.440 --> 00:05:56.124
-That's three more.
+00:06:31.542 --> 00:06:33.862
+although the thrust is known in the body frame.
 
-00:05:56.800 --> 00:05:59.220
-Then, which way the drone points.
+00:06:34.467 --> 00:06:39.247
+Strictly speaking, the world frame rotates too, because it's fixed to the Earth.
 
-00:05:59.990 --> 00:06:03.350
-In Module one, we learned to say that with a quaternion.
+00:06:39.857 --> 00:06:43.877
+The Coriolis acceleration at fifteen metres per second is about two
 
-00:06:04.020 --> 00:06:05.103
-That's four numbers.
-
-00:06:05.724 --> 00:06:09.724
-And how fast it's turning, around each of its three arrows.
-
-00:06:10.335 --> 00:06:11.324
-That's three again.
-
-00:06:11.986 --> 00:06:14.786
-Three, and three, and four, and three.
-
-00:06:15.436 --> 00:06:16.283
-That's thirteen.
-
-00:06:16.846 --> 00:06:18.291
-We call them the state.
-
-00:06:19.171 --> 00:06:22.091
-If you know the state now, and you know what the propellers do,
-
-00:06:22.591 --> 00:06:24.531
-you know everything that comes next.
-
-00:06:25.126 --> 00:06:26.626
-Let's be careful with the names.
-
-00:06:27.275 --> 00:06:31.066
-The place p and the speed v are counted along the arrows of the world.
-
-00:06:31.783 --> 00:06:34.406
-The quaternion takes you from the world to the body.
-
-00:06:35.195 --> 00:06:39.515
-And the turning rate, omega, is the rate of the body with respect to the world,
-
-00:06:39.735 --> 00:06:41.855
-but counted along the arrows of the body.
-
-00:06:42.673 --> 00:06:45.753
-That's also what a gyro on the drone would measure.
-
-00:06:46.623 --> 00:06:49.943
-You often read that such a model has six degrees of freedom.
-
-00:06:50.463 --> 00:06:51.886
-But we have thirteen numbers.
-
-00:06:52.463 --> 00:06:53.684
-How does that fit together?
-
-00:06:56.773 --> 00:06:59.493
-Six is the number of ways in which the drone can move.
-
-00:07:00.020 --> 00:07:02.433
-Three to shift it, and three to turn it.
-
-00:07:02.909 --> 00:07:05.600
-For each of these, you need a position and a speed.
-
-00:07:06.119 --> 00:07:07.103
-That would be twelve.
-
-00:07:07.510 --> 00:07:10.483
-And the quaternion has one number more than it needs,
-
-00:07:10.683 --> 00:07:12.763
-because its length always has to be one.
-
-00:07:13.490 --> 00:07:17.010
-So a state is like a complete note for a colleague who takes over.
-
-00:07:17.870 --> 00:07:23.950
-Where are we, how fast are we, which way do we look, and how are we turning.
-
-00:07:24.490 --> 00:07:27.628
-If one of these is missing, the colleague has to guess.
-
-00:07:29.693 --> 00:07:31.093
-Now we let things move.
-
-00:07:31.773 --> 00:07:35.242
-We begin with the easy half, so with the place and the speed.
-
-00:07:35.902 --> 00:07:37.701
-The place changes because of the speed.
-
-00:07:38.282 --> 00:07:40.642
-And the speed changes because of forces.
-
-00:07:41.335 --> 00:07:44.175
-That's Newton's law, and you know it from school.
-
-00:07:44.733 --> 00:07:46.313
-How many forces do we have?
-
-00:07:47.249 --> 00:07:49.849
-In our model, only two.
-
-00:07:50.443 --> 00:07:52.019
-Gravity pulls the drone down.
-
-00:07:52.525 --> 00:07:53.265
-That's the weight.
-
-00:07:53.815 --> 00:07:55.285
-And the four propellers push.
-
-00:07:56.305 --> 00:08:01.485
-We add up their four pushes, and we call the sum the thrust, capital T.
-
-00:08:02.100 --> 00:08:04.800
-And here comes the most important property of a drone.
-
-00:08:05.300 --> 00:08:07.641
-The propellers are screwed to the frame.
-
-00:08:08.160 --> 00:08:11.329
-So the thrust always points out of the roof of the drone.
-
-00:08:12.021 --> 00:08:12.521
-Not up.
-
-00:08:13.130 --> 00:08:13.982
-Out of the roof.
-
-00:08:14.520 --> 00:08:17.437
-If the drone leans, the thrust leans with it.
-
-00:08:18.000 --> 00:08:20.140
-In the arrows of the body, that's wonderful.
-
-00:08:20.821 --> 00:08:25.540
-The third arrow points down through the belly, so the thrust is always zero, zero,
-
-00:08:25.860 --> 00:08:26.520
-minus T.
-
-00:08:27.150 --> 00:08:30.040
-Whatever the drone does, this line never changes.
-
-00:08:30.936 --> 00:08:34.056
-But Newton's law wants to be written in another set of arrows.
-
-00:08:34.743 --> 00:08:35.243
-Which one?
-
-00:08:36.006 --> 00:08:36.406
-And why?
-
-00:08:39.633 --> 00:08:40.473
-In the world.
-
-00:08:41.150 --> 00:08:44.390
-Newton's law holds in a frame that doesn't turn.
-
-00:08:45.103 --> 00:08:49.183
-If you sit in a car that goes around a corner, you feel pushed to the door,
-
-00:08:49.683 --> 00:08:50.803
-and nobody pushes you.
-
-00:08:51.683 --> 00:08:55.263
-That's what happens to Newton's law when your arrows turn.
-
-00:08:55.963 --> 00:08:58.031
-You get forces that nobody makes.
-
-00:08:58.633 --> 00:09:03.723
-The arrows of the drone turn all the time, so we stay on the ground.
-
-00:09:04.233 --> 00:09:05.453
-Wait, you may say.
-
-00:09:06.253 --> 00:09:08.813
-The ground turns, too, once a day.
-
-00:09:09.593 --> 00:09:12.653
-That's true, and it does give small extra terms.
-
-00:09:13.433 --> 00:09:17.033
-For a drone with ten metres per second, that's about one and a half
-
-00:09:17.013 --> 00:09:18.473
+00:06:43.917 --> 00:06:45.297
 millimetres per second squared.
 
-00:09:19.253 --> 00:09:21.973
-Gravity is almost seven thousand times stronger.
+00:06:46.032 --> 00:06:48.612
+That's more than four thousand times smaller than gravity.
 
-00:09:22.703 --> 00:09:26.739
-So we treat the ground as if it stood still, and we write that down as a choice.
+00:06:49.537 --> 00:06:53.037
+We neglect it and document this decision as an assumption of the model.
 
-00:09:27.393 --> 00:09:30.093
-Now we have the thrust in the arrows of the body,
+00:06:53.700 --> 00:06:55.430
+Two forces act on the vehicle.
 
-00:09:30.653 --> 00:09:32.573
-and we need it in the arrows of the world.
+00:06:56.010 --> 00:07:01.230
+Gravity is constant in the world frame and points along the positive third axis.
 
-00:09:33.253 --> 00:09:36.284
-That's exactly what the attitude matrix is for.
+00:07:01.970 --> 00:07:04.810
+The thrust is the sum of the four rotor thrusts.
 
-00:09:36.943 --> 00:09:40.677
-It turns components from one set of arrows into the other.
+00:07:05.670 --> 00:07:10.630
+The rotors are fixed to the vehicle, so the direction of the thrust is constant in
 
-00:09:41.341 --> 00:09:43.117
-But only in one direction.
+00:07:10.550 --> 00:07:13.590
+the body frame, along the negative third axis.
 
-00:09:43.621 --> 00:09:46.390
-For the way back, you need its transpose.
+00:07:14.267 --> 00:07:17.907
+The thrust has to be transformed into the world frame before the two
 
-00:09:47.170 --> 00:09:48.330
-So which one do you need here?
+00:07:17.907 --> 00:07:18.907
+forces are added.
 
-00:09:49.380 --> 00:09:51.303
-The matrix, or its transpose?
+00:07:19.607 --> 00:07:23.787
+The attitude matrix from the first module transforms from the world into
 
-00:09:54.446 --> 00:09:57.706
-This answer, I'll leave to you, and I mean it.
+00:07:23.747 --> 00:07:24.527
+the body frame.
 
-00:09:58.246 --> 00:10:00.946
-It's a mistake that you can make in two seconds.
+00:07:24.962 --> 00:07:28.562
+You have to decide whether this matrix or its transpose is needed here.
 
-00:10:01.466 --> 00:10:06.326
-The nasty part is that the wrong choice looks fine, as long as the drone is level.
+00:07:29.497 --> 00:07:31.777
+This decision is part of the exercise.
 
-00:10:06.986 --> 00:10:08.595
-So your test has to lean.
+00:07:32.420 --> 00:07:34.960
+An error at this point is hard to see.
 
-00:10:09.281 --> 00:10:10.421
-The grader knows that, too.
+00:07:35.620 --> 00:07:40.600
+If the vehicle is level, both matrices give the same force, for every heading.
 
-00:10:11.663 --> 00:10:13.403
-Newton stands on the ground.
+00:07:41.090 --> 00:07:44.150
+The hover test therefore passes with the wrong matrix.
 
-00:10:13.953 --> 00:10:15.533
+00:07:44.750 --> 00:07:48.890
+Only a test with an inclined vehicle and a known direction of motion
+
+00:07:49.150 --> 00:07:50.110
+shows the difference.
+
+00:07:51.250 --> 00:07:53.210
+Translation is written in the world frame,
+
+00:07:53.450 --> 00:07:56.070
+because Newton's law requires an inertial frame.
+
+00:07:56.575 --> 00:07:57.815
 Gravity is constant there.
 
-00:10:16.673 --> 00:10:21.093
-The thrust comes from the body, and you have to turn it into the world before you
+00:07:58.380 --> 00:08:02.760
+The thrust is constant in direction in the body frame and must be transformed with
 
-00:10:21.073 --> 00:10:21.593
-add the two.
+00:08:02.680 --> 00:08:03.820
+the current attitude.
 
-00:10:23.660 --> 00:10:26.120
-Now the second half, the turning.
+00:08:04.270 --> 00:08:07.850
+This transformation is the coupling between rotation and translation.
 
-00:10:26.860 --> 00:10:30.360
-You had all of it in Module two, so we only bring it back.
+00:08:09.867 --> 00:08:12.947
+For the rotation, the body frame is the better choice.
 
-00:10:31.020 --> 00:10:35.561
-For turning, the role of the mass is played by the inertia, J.
+00:08:13.562 --> 00:08:16.922
+The inertia tensor describes the distribution of the mass.
 
-00:10:36.670 --> 00:10:41.510
-It says how hard it is to turn a thing, and that depends on the direction.
+00:08:17.702 --> 00:08:22.622
+Expressed in the body frame, it's constant, because the vehicle is rigid.
 
-00:10:41.707 --> 00:10:43.927
-And here's the reason why we change the seat.
+00:08:23.247 --> 00:08:26.007
+In the world frame it would change with every rotation,
 
-00:10:44.427 --> 00:10:48.687
-Seen from the drone, the battery is always at the same place, and so are the motors.
+00:08:26.547 --> 00:08:29.627
+and it would have to be calculated again at every step.
 
-00:10:49.416 --> 00:10:52.636
-So in the arrows of the body, J is constant.
+00:08:30.200 --> 00:08:33.540
+The equation of motion is Euler's equation from the second module.
 
-00:10:53.206 --> 00:10:55.555
-Seen from the ground, the battery flies around,
+00:08:34.125 --> 00:08:38.085
+The derivative of the angular momentum in the body frame is the torque
 
-00:10:55.595 --> 00:10:57.915
-and you'd have to calculate J again and again.
+00:08:38.445 --> 00:08:39.985
+minus the gyroscopic term.
 
-00:10:58.644 --> 00:11:02.184
-So Newton stands on the ground, but Euler rides along.
+00:08:40.635 --> 00:08:44.995
+This term is the cross product of the angular velocity and the angular momentum.
 
-00:11:02.787 --> 00:11:04.627
-But the arrows of the body turn.
+00:08:45.445 --> 00:08:48.185
+It exists because the body frame rotates.
 
-00:11:05.352 --> 00:11:08.132
-And we've just heard what happens then.
+00:08:48.833 --> 00:08:51.113
+How important is the gyroscopic term?
 
-00:11:08.838 --> 00:11:10.178
-You get an extra term.
+00:08:51.938 --> 00:08:55.778
+In slow flight it's small, because it contains products of two rates.
 
-00:11:10.957 --> 00:11:13.937
-Here, it's omega cross J omega.
+00:08:56.368 --> 00:08:59.128
+In a fast manoeuvre it couples the three axes.
 
-00:11:14.767 --> 00:11:17.567
-The turning force tau has to do two jobs.
+00:08:59.793 --> 00:09:03.773
+If the rotors are stopped and the vehicle rotates about its intermediate axis of
 
-00:11:18.287 --> 00:11:21.636
-It changes the rate, and it pays for this extra term.
+00:09:03.713 --> 00:09:07.933
+inertia, this term alone turns the axis over again and again.
 
-00:11:22.273 --> 00:11:23.613
-You know what this term can do.
+00:09:08.533 --> 00:09:11.973
+The diagram shows this case for our example vehicle.
 
-00:11:24.413 --> 00:11:28.693
-In Module two, a turning thing began to tumble, and nobody had touched it.
+00:09:12.703 --> 00:09:17.543
+At the start, it rotates with eight radians per second about the pitch axis,
 
-00:11:29.512 --> 00:11:31.792
-That was this term, all alone.
+00:09:18.023 --> 00:09:20.483
+with a small disturbance in the other axes.
 
-00:11:32.489 --> 00:11:34.429
-A slow drone hardly feels it.
+00:09:21.153 --> 00:09:22.073
+There's no torque.
 
-00:11:34.993 --> 00:11:37.693
-But a fast flip does, so it stays in.
+00:09:22.983 --> 00:09:26.143
+The pitch rate changes its sign twice within ten seconds.
 
-00:11:38.400 --> 00:11:39.620
-One piece is missing.
+00:09:26.863 --> 00:09:31.303
+The simulator must reproduce such a motion without an artificial loss of energy.
 
-00:11:40.430 --> 00:11:42.910
-The rate has to change the quaternion.
+00:09:31.967 --> 00:09:35.607
+The attitude follows from the kinematic equation of the quaternion.
 
-00:11:43.610 --> 00:11:45.730
-That's the line from Module one.
+00:09:36.147 --> 00:09:40.067
+Its derivative is one half of the product of the angular velocity
 
-00:11:46.440 --> 00:11:49.700
-The change of q is one half, times omega, times q.
+00:09:40.087 --> 00:09:41.087
+and the quaternion.
 
-00:11:50.490 --> 00:11:53.810
-We write omega as a quaternion with a zero at the end.
+00:09:41.722 --> 00:09:46.022
+The angular velocity is written as a quaternion with a zero scalar component.
 
-00:11:54.400 --> 00:11:54.960
-And that's it.
+00:09:46.547 --> 00:09:49.867
+The order of the two factors depends on the product convention,
 
-00:11:55.485 --> 00:11:56.100
-Four lines.
+00:09:49.927 --> 00:09:51.527
+so take it from the first module.
 
-00:11:56.645 --> 00:11:58.045
-The speed changes the place.
+00:09:52.310 --> 00:09:54.450
+The four equations are now complete.
 
-00:11:58.610 --> 00:12:00.029
-The forces change the speed.
+00:09:55.095 --> 00:09:58.735
+Two of them are kinematic, for the position and the quaternion.
 
-00:12:00.530 --> 00:12:02.126
-The turning forces change the rate.
+00:09:59.335 --> 00:10:02.695
+Two are dynamic, for the velocity and the angular velocity.
 
-00:12:02.630 --> 00:12:04.224
-And the rate changes the attitude.
+00:10:03.290 --> 00:10:07.470
+They need only the mass, the inertia tensor and gravity as parameters,
 
-00:12:04.940 --> 00:12:07.600
-All the thirteen numbers have their rule now.
+00:10:07.870 --> 00:10:09.910
+and the thrust and the torques as inputs.
 
-00:12:08.503 --> 00:12:13.423
-Two of these lines are about moving, and two are about turning.
+00:10:11.083 --> 00:10:15.843
+Rotation is written in the body frame, because the inertia tensor is constant there.
 
-00:12:13.953 --> 00:12:15.124
-Do they know about each other?
+00:10:16.423 --> 00:10:18.263
+The price is the gyroscopic term.
 
-00:12:16.095 --> 00:12:18.215
-Or do we really have two separate problems?
+00:10:18.883 --> 00:10:22.703
+The quaternion is integrated from the angular velocity.
 
-00:12:21.443 --> 00:12:23.803
-They're connected at one single point.
+00:10:23.348 --> 00:10:28.088
+With the two translational equations, this gives a complete model of a rigid body.
 
-00:12:24.507 --> 00:12:26.967
-The attitude decides where the thrust points.
+00:10:30.167 --> 00:10:33.627
+The structure of the equations has an important property.
 
-00:12:27.683 --> 00:12:30.485
-So the turning half steers the moving half.
+00:10:34.237 --> 00:10:36.917
+The attitude determines the direction of the thrust,
 
-00:12:31.063 --> 00:12:33.379
-The other way round, nothing comes back.
+00:10:37.367 --> 00:10:39.587
+so the rotation influences the translation.
 
-00:12:33.909 --> 00:12:38.619
-In our model, a drone turns in the same way, no matter how fast it flies.
+00:10:40.242 --> 00:10:43.762
+The translation has no influence on the rotation in this model.
 
-00:12:41.093 --> 00:12:46.033
-Let's look at this one point, because it explains almost everything about drones.
+00:10:44.262 --> 00:10:45.962
+The system is therefore a chain.
 
-00:12:46.893 --> 00:12:49.033
-A car has wheels, and a boat has a rudder.
+00:10:46.642 --> 00:10:49.702
+Torques change the rates, rates change the attitude,
 
-00:12:49.693 --> 00:12:52.633
-What does a drone have, if it wants to go to the right?
+00:10:50.042 --> 00:10:51.922
+and the attitude changes the velocity.
 
-00:12:53.240 --> 00:12:53.740
-Nothing.
+00:10:52.610 --> 00:10:56.810
+The vehicle has six degrees of freedom, but only four independent inputs.
 
-00:12:54.307 --> 00:12:56.347
-There's no propeller that pushes sideways.
+00:10:57.505 --> 00:11:00.725
+Such a system is called underactuated.
 
-00:12:56.925 --> 00:12:58.445
-So it has to lean first.
+00:11:01.340 --> 00:11:03.900
+There's no actuator for a horizontal force.
 
-00:12:58.870 --> 00:13:03.152
-The thrust leans with it, and a small part of the thrust points to the side now.
+00:11:04.565 --> 00:11:08.065
+For a horizontal acceleration, the vehicle must first rotate.
 
-00:13:03.809 --> 00:13:06.089
-The helicopter on Mars did it in the same way.
+00:11:08.680 --> 00:11:12.520
+The attitude can't be chosen independently of the desired trajectory.
 
-00:13:07.170 --> 00:13:10.870
-Its engineers say that the sideways motion is controlled indirectly,
+00:11:13.232 --> 00:11:15.912
+An example without control shows the consequence.
 
-00:13:11.150 --> 00:13:12.390
-through roll and pitch.
+00:11:16.347 --> 00:11:20.267
+The vehicle hovers, and the thrust is exactly equal to the weight.
 
-00:13:12.990 --> 00:13:16.250
-Now a small experiment, before we build any controller.
+00:11:20.947 --> 00:11:24.907
+The initial roll angle is two degrees, and all torques are zero.
 
-00:13:16.850 --> 00:13:18.081
-The drone hangs in the air.
+00:11:25.567 --> 00:11:29.167
+According to the equations, the angle stays at two degrees.
 
-00:13:18.780 --> 00:13:21.142
-The propellers carry exactly its weight.
+00:11:29.722 --> 00:11:32.842
+Nothing brings the vehicle back to the level attitude.
 
-00:13:21.703 --> 00:13:25.663
-And then we lean it to the right by one single degree, and we let go.
+00:11:33.433 --> 00:11:37.508
+The horizontal component of the thrust now produces a constant acceleration.
 
-00:13:26.401 --> 00:13:28.823
-What do you think happens in the next three seconds?
+00:11:38.113 --> 00:11:41.533
+After one second, the vehicle has moved by seventeen centimetres.
 
-00:13:31.919 --> 00:13:33.079
-Let's calculate it.
+00:11:42.058 --> 00:11:44.318
+After three seconds, it's one and a half metres,
 
-00:13:33.870 --> 00:13:38.530
-After one second, it has moved by not even nine centimetres.
+00:11:44.578 --> 00:11:46.718
+and after five seconds more than four metres.
 
-00:13:39.200 --> 00:13:40.429
-You'd hardly see it.
+00:11:47.233 --> 00:11:50.913
+Meanwhile, the altitude decreases by only seven centimetres.
 
-00:13:41.017 --> 00:13:44.457
-After three seconds, it's seventy seven centimetres.
+00:11:51.533 --> 00:11:54.948
+From the angle to the position, the signal is integrated twice.
 
-00:13:45.058 --> 00:13:47.958
-After five seconds, more than two metres.
+00:11:55.653 --> 00:11:58.553
+From the torque to the position, there are four integrations.
 
-00:13:48.477 --> 00:13:50.657
-And it's getting faster and faster.
+00:11:59.203 --> 00:12:01.523
+Such a chain isn't stable without feedback.
 
-00:13:51.320 --> 00:13:52.040
-And the height?
+00:12:02.133 --> 00:12:06.493
+The altitude alone doesn't show the problem, so an observer may believe for the
 
-00:13:53.090 --> 00:13:56.027
-After three seconds, it has lost seven millimetres.
+00:12:06.513 --> 00:12:08.933
+first second that the vehicle hovers correctly.
 
-00:13:56.740 --> 00:13:58.089
-So that's the sneaky thing.
+00:12:09.567 --> 00:12:11.467
+The model omits several effects.
 
-00:13:58.631 --> 00:14:03.591
-It looks as if it was hovering perfectly, and at the same time it slides
+00:12:12.107 --> 00:12:15.167
+There's no aerodynamic drag, no delay of the motors,
 
-00:14:03.591 --> 00:14:04.311
-into the wall.
+00:12:15.387 --> 00:12:18.927
+no gyroscopic torque of the rotors and no ground effect.
 
-00:14:05.143 --> 00:14:07.363
-A ball in a bowl rolls back to the middle.
+00:12:19.557 --> 00:12:23.177
+More detailed models contain drag and rotor gyroscopic terms.
 
-00:14:08.143 --> 00:14:10.563
-Does anything pull our drone back?
+00:12:23.657 --> 00:12:25.397
+Keep the list of omissions with the model,
 
-00:14:13.706 --> 00:14:13.886
-No.
+00:12:25.677 --> 00:12:28.997
+because it limits the conclusions that you can draw from a simulation.
 
-00:14:14.616 --> 00:14:17.431
-Nothing in our four lines cares about one degree.
+00:12:30.190 --> 00:12:33.330
+A quadrotor has four inputs for six degrees of freedom.
 
-00:14:18.064 --> 00:14:20.924
-No force and no turning force brings it back to level.
+00:12:33.940 --> 00:12:37.600
+Horizontal motion requires an inclination of the vehicle.
 
-00:14:21.598 --> 00:14:23.518
-A marble on a table does the same.
+00:12:38.265 --> 00:12:42.365
+The model is a chain of integrators from the torque to the position,
 
-00:14:24.086 --> 00:14:25.943
-If you push it, it just goes.
+00:12:42.765 --> 00:12:44.745
+and it's unstable without control.
 
-00:14:26.606 --> 00:14:29.403
-That's why the next lecture is about controllers.
+00:12:45.320 --> 00:12:48.380
+The controller of the next lecture follows the same chain.
 
-00:14:30.053 --> 00:14:33.213
-Before we go on, let's be honest about what we left out.
+00:12:50.500 --> 00:12:53.180
+The four rotors are arranged in the form of an X.
 
-00:14:33.953 --> 00:14:36.633
-The air doesn't slow our drone down.
+00:12:53.895 --> 00:12:56.515
+The forward axis lies between two arms.
 
-00:14:37.350 --> 00:14:39.550
-Our motors change their thrust at once.
+00:12:57.180 --> 00:13:00.280
+We use the numbering of the open autopilot P X four.
 
-00:14:40.273 --> 00:14:43.535
-And the spinning propellers don't act like small gyroscopes.
+00:13:01.005 --> 00:13:04.445
+Rotor one is at the front right, rotor two at the rear left,
 
-00:14:44.453 --> 00:14:48.665
-The paper from Zurich, for example, has the drag of the rotors in it,
+00:13:04.685 --> 00:13:08.605
+rotor three at the front left, and rotor four at the rear right.
 
-00:14:48.905 --> 00:14:50.125
-and the gyroscopes, too.
+00:13:09.233 --> 00:13:13.193
+Opposite rotors have the same direction of rotation.
 
-00:14:50.833 --> 00:14:52.366
-Is our model wrong, then?
+00:13:13.653 --> 00:13:17.413
+Rotors one and two turn counter-clockwise, seen from above.
 
-00:14:53.383 --> 00:14:56.540
-It's simple, and it's wrong in places that we know.
+00:13:18.033 --> 00:13:20.773
+Rotors three and four turn clockwise.
 
-00:14:57.262 --> 00:14:58.302
-That's the difference.
+00:13:21.438 --> 00:13:23.938
+This arrangement balances the reaction torques.
 
-00:14:58.903 --> 00:15:02.353
-You write the list down, and later you check what it costs.
+00:13:24.618 --> 00:13:26.978
+If all rotors turned in the same direction,
 
-00:15:03.212 --> 00:15:06.073
-That's what happens in lecture four, and with your own drone.
+00:13:27.318 --> 00:13:31.158
+the vehicle would rotate continuously about its vertical axis.
 
-00:15:07.211 --> 00:15:09.611
-A drone can only push through its roof.
+00:13:31.820 --> 00:13:34.640
+Each rotor contributes to the total thrust.
 
-00:15:10.296 --> 00:15:12.667
-So it leans first, and it moves second.
+00:13:35.135 --> 00:13:38.315
+It also produces a torque about the centre of mass,
 
-00:15:13.323 --> 00:15:16.367
-And without a controller, nothing brings it back.
+00:13:38.655 --> 00:13:40.815
+because it's mounted at a distance from it.
 
-00:15:18.406 --> 00:15:23.946
-Up to now, we've said thrust and turning force, as if we could just order them.
+00:13:41.375 --> 00:13:44.195
+This lever arm generates roll and pitch torques.
 
-00:15:24.527 --> 00:15:27.166
-But a drone only has four motors.
+00:13:44.735 --> 00:13:48.335
+The torque follows from the cross product of the position of the rotor
 
-00:15:27.927 --> 00:15:30.987
-So how do four propellers make all of that?
+00:13:48.675 --> 00:13:50.055
+and its thrust vector.
 
-00:15:31.573 --> 00:15:32.953
-Look at the drone from above.
+00:13:50.733 --> 00:13:52.828
+The second torque is the reaction torque.
 
-00:15:33.613 --> 00:15:37.333
-It has the shape of an X, so the nose points between two arms.
+00:13:53.393 --> 00:13:55.713
+The motor turns the propeller against the drag of the air,
 
-00:15:38.073 --> 00:15:43.515
-We number the propellers in the same way as P X four, a well known open autopilot.
+00:13:55.773 --> 00:13:58.453
+and the opposite torque acts on the vehicle.
 
-00:15:44.263 --> 00:15:46.303
-One is front right.
+00:13:59.148 --> 00:14:02.088
+In this model, it's proportional to the thrust of the rotor.
 
-00:15:47.113 --> 00:15:49.177
-Two is rear left.
+00:14:02.868 --> 00:14:06.128
+The constant of proportionality has the unit of a length.
 
-00:15:49.936 --> 00:15:53.036
-Three is front left, and four is rear right.
+00:14:06.733 --> 00:14:09.263
+Consider rotor one as a check of the signs.
 
-00:15:53.673 --> 00:15:55.453
-That order looks funny.
+00:14:09.903 --> 00:14:12.923
+More thrust at the front right raises this corner.
 
-00:15:56.233 --> 00:15:57.265
-But it has a pattern.
+00:14:13.568 --> 00:14:17.128
+The vehicle rolls to the left, so the roll torque is negative,
 
-00:15:57.867 --> 00:16:02.847
-One and two sit across from each other, and they spin in the same direction.
+00:14:17.668 --> 00:14:19.108
+and the pitch torque is positive.
 
-00:16:03.743 --> 00:16:07.337
-In our course, that's counter-clockwise, seen from above.
+00:14:19.633 --> 00:14:23.973
+The rotor turns counter-clockwise, so the reaction on the vehicle is clockwise.
 
-00:16:07.943 --> 00:16:11.122
-Three and four are the other pair, and they spin clockwise.
+00:14:24.673 --> 00:14:28.053
+With the third axis down, this is a positive yaw torque.
 
-00:16:11.963 --> 00:16:14.003
-Why don't they all spin in the same direction?
+00:14:28.683 --> 00:14:31.623
+All relations are linear in the four thrusts.
 
-00:16:14.813 --> 00:16:15.596
-That would be cheaper.
+00:14:32.433 --> 00:14:35.593
+They can be combined in a matrix with four rows and four columns,
 
-00:16:16.307 --> 00:16:18.096
-You'd need only one kind of propeller.
+00:14:35.813 --> 00:14:37.013
+called the mixer matrix.
 
-00:16:21.333 --> 00:16:26.193
-Imagine that you sit on an office chair, and you hold a heavy fan over your head.
+00:14:37.623 --> 00:14:41.583
+The first row gives the total thrust, and the others give the three torques.
 
-00:16:26.940 --> 00:16:28.933
-You push its blades to the left.
+00:14:42.223 --> 00:14:44.463
+The entries are your derivation.
 
-00:16:29.513 --> 00:16:31.373
-Then the chair turns to the right.
+00:14:45.228 --> 00:14:48.288
+Build the matrix column by column from the cross products.
 
-00:16:31.875 --> 00:16:33.495
-The motor has the same problem.
+00:14:49.033 --> 00:14:52.578
+The matrix is invertible, so the relation can be reversed.
 
-00:16:34.125 --> 00:16:38.105
-It pushes the propeller against the air, and the air pushes back.
+00:14:53.238 --> 00:14:56.818
+The controller calculates a desired thrust and three desired torques,
 
-00:16:38.757 --> 00:16:41.537
-So the motor turns the body in the other direction.
+00:14:56.878 --> 00:15:00.218
+and the inverse matrix supplies the thrusts of the individual rotors.
 
-00:16:42.140 --> 00:16:45.780
-If all four spun in the same direction, the drone would start to turn,
+00:15:00.938 --> 00:15:03.278
+This step is called control allocation.
 
-00:16:45.960 --> 00:16:47.160
-and it would never stop.
+00:15:03.878 --> 00:15:08.458
+It fails if a rotor would need a negative thrust or more than its maximum.
 
-00:16:47.710 --> 00:16:50.650
-With two of each kind, the pairs cancel.
+00:15:09.092 --> 00:15:11.812
+The authority isn't equal for all axes.
 
-00:16:51.410 --> 00:16:54.432
-It's like two people on two chairs who push against each other.
+00:15:12.337 --> 00:15:16.637
+In our example, the lever arm for roll and pitch is fourteen centimetres.
 
-00:16:55.256 --> 00:16:56.776
-And here comes a nice idea.
+00:15:17.112 --> 00:15:21.072
+The constant of the reaction torque is only one point six centimetres.
 
-00:16:57.382 --> 00:17:00.442
-This turning force is a problem, but we can also use it.
+00:15:21.682 --> 00:15:24.102
+For the same change of the rotor thrusts,
 
-00:17:00.946 --> 00:17:04.516
-How could you turn the nose of a drone, without any tail rotor?
+00:15:24.502 --> 00:15:26.962
+the yaw torque is almost nine times smaller.
 
-00:17:07.660 --> 00:17:11.720
-You make one pair a bit stronger, and the other pair a bit weaker.
+00:15:27.687 --> 00:15:30.887
+Yaw is therefore the slowest axis of a quadrotor.
 
-00:17:12.399 --> 00:17:15.760
-The sum stays the same, so the drone stays at its height.
+00:15:31.983 --> 00:15:37.043
+Each rotor produces a thrust, a torque from its lever arm and a reaction torque.
 
-00:17:16.381 --> 00:17:19.820
-But the pairs don't cancel any more, and the drone turns.
+00:15:37.653 --> 00:15:39.973
+The mixer matrix combines these relations.
 
-00:17:20.671 --> 00:17:22.891
-That's the whole secret of the yaw.
+00:15:40.903 --> 00:15:43.483
+Its inverse is the control allocation.
 
-00:17:23.686 --> 00:17:25.526
-Now the signs.
+00:15:44.163 --> 00:15:49.233
+Verify every sign with one rotor alone, before you use the matrix.
 
-00:17:26.036 --> 00:17:29.305
-Propeller one spins counter-clockwise, seen from above.
+00:15:51.367 --> 00:15:54.907
+The equations are solved numerically in steps of fixed length.
 
-00:17:29.946 --> 00:17:33.826
-So the body wants to go clockwise, and the nose goes to the right.
+00:15:55.397 --> 00:15:58.177
+During a step, the rotor thrusts are constant.
 
-00:17:34.519 --> 00:17:37.219
-Our third arrow points down, so that's a positive yaw.
+00:15:58.642 --> 00:16:02.622
+This corresponds to a digital controller, which calculates a new command
 
-00:17:37.946 --> 00:17:42.117
-Propellers one and two have a plus here, and three and four have a minus.
+00:16:02.622 --> 00:16:03.742
+once in every cycle.
 
-00:17:42.820 --> 00:17:47.160
-But a propeller has a second way to turn the body, and it's much stronger.
+00:16:04.342 --> 00:16:07.762
+The simulation and the controller therefore use the same time grid,
 
-00:17:47.900 --> 00:17:49.367
-It sits at the end of an arm.
+00:16:08.122 --> 00:16:10.682
+or the controller uses a multiple of it.
 
-00:17:49.920 --> 00:17:51.824
-If it pushes, that corner goes up.
+00:16:11.333 --> 00:16:14.753
+We use the classical Runge-Kutta method of fourth order.
 
-00:17:52.644 --> 00:17:54.464
-A push, times the length of a lever.
+00:16:15.478 --> 00:16:20.178
+In each step, the derivatives are evaluated four times, at the beginning,
 
-00:17:55.171 --> 00:17:58.551
-That's the turning force from Module two, r cross f.
+00:16:20.418 --> 00:16:22.258
+twice in the middle and at the end.
 
-00:17:59.166 --> 00:18:01.226
-Let's test our signs with that.
+00:16:22.883 --> 00:16:25.603
+The new state results from a weighted mean of the four values.
 
-00:18:02.000 --> 00:18:04.659
-Only propeller one is running, front right.
+00:16:26.243 --> 00:16:29.383
+The two evaluations in the middle have twice the weight of the others.
 
-00:18:05.230 --> 00:18:07.310
-Which way does the drone tip?
+00:16:30.053 --> 00:16:33.133
+Afterwards the quaternion is normalised.
 
-00:18:08.350 --> 00:18:11.450
-Think of the corner first, and of the signs second.
+00:16:33.758 --> 00:16:36.878
+The error of its magnitude is very small with this method.
 
-00:18:14.600 --> 00:18:16.700
-The front right corner goes up.
+00:16:37.498 --> 00:16:40.398
+In our example, with a step of ten milliseconds,
 
-00:18:17.495 --> 00:18:19.515
-So the drone rolls to the left.
+00:16:40.478 --> 00:16:44.118
+it's about two parts in one hundred million after thirty seconds.
 
-00:18:19.922 --> 00:18:23.202
-A roll to the right was positive, so this roll is negative.
+00:16:44.713 --> 00:16:48.233
+The normalisation prevents an accumulation in long simulations,
 
-00:18:23.810 --> 00:18:26.690
-And the nose goes up, so the pitch is positive.
+00:16:48.533 --> 00:16:51.053
+but it doesn't correct an error of the direction.
 
-00:18:27.300 --> 00:18:31.671
-If your program says anything else here, stop, and look for the sign.
+00:16:51.700 --> 00:16:54.855
+The order describes how the error depends on the step.
 
-00:18:32.452 --> 00:18:34.312
-This test costs you one minute.
+00:16:55.395 --> 00:17:00.015
+With a method of fourth order, half of the step reduces the global error by a factor
 
-00:18:35.036 --> 00:18:37.756
-So each propeller does three things at once.
+00:17:00.095 --> 00:17:01.215
+of about sixteen.
 
-00:18:38.346 --> 00:18:41.095
-It lifts, it tips, and it twists.
+00:17:01.735 --> 00:17:04.695
+With a method of first order, the factor is only two.
 
-00:18:41.696 --> 00:18:43.357
-You never get only one of them.
+00:17:05.395 --> 00:17:08.815
+This property can be measured, and it's used for the verification later.
 
-00:18:45.366 --> 00:18:47.786
-Three things at once, for four propellers.
+00:17:09.467 --> 00:17:10.647
+How long may a step be?
 
-00:18:48.376 --> 00:18:49.340
-That sounds like a mess.
+00:17:11.577 --> 00:17:16.797
+In a manoeuvre of two seconds, our example has a position error of fourteen
 
-00:18:50.341 --> 00:18:52.581
-But there's a tidy way to write it.
+00:17:16.757 --> 00:17:19.497
+micrometres with a step of twenty milliseconds.
 
-00:18:53.161 --> 00:18:55.281
-Because everything is proportional.
+00:17:20.197 --> 00:17:23.357
+Accuracy alone would permit an even longer step.
 
-00:18:56.111 --> 00:18:59.831
-If a propeller pushes twice as hard, it also tips twice as hard,
+00:17:23.837 --> 00:17:28.677
+The simple Euler method has an error of fifteen centimetres with the same step.
 
-00:19:00.171 --> 00:19:01.971
-and it twists twice as hard.
+00:17:29.300 --> 00:17:32.475
+The second criterion is the fastest dynamics in the system.
 
-00:19:02.640 --> 00:19:04.800
-So we can put it into a table.
+00:17:33.100 --> 00:17:36.900
+With a controller, the rates react within some tens of milliseconds.
 
-00:19:05.427 --> 00:19:08.847
-Four numbers go in, the thrusts of the four propellers.
+00:17:37.380 --> 00:17:39.880
+The step must be clearly shorter than this time.
 
-00:19:09.520 --> 00:19:11.015
-And four numbers come out.
+00:17:40.560 --> 00:17:43.560
+A step of four milliseconds is a suitable choice for this module.
 
-00:19:11.760 --> 00:19:17.420
-The total thrust, and the three turning forces, for roll, for pitch and for yaw.
+00:17:44.440 --> 00:17:47.520
+A minute of flight then requires fifteen thousand steps.
 
-00:19:18.187 --> 00:19:21.927
-In between sits a matrix with four rows and four columns.
+00:17:48.650 --> 00:17:53.670
+The method is a Runge-Kutta method of fourth order with constant inputs
 
-00:19:22.407 --> 00:19:24.007
-It's called the mixer, B.
+00:17:53.750 --> 00:17:54.690
+in each step.
 
-00:19:24.936 --> 00:19:27.916
-Sixteen numbers, and each of them with a sign.
+00:17:55.225 --> 00:17:58.105
+The quaternion is normalised after each step.
 
-00:19:28.622 --> 00:19:31.636
-How do you fill in such a table, without getting lost?
+00:17:58.690 --> 00:18:02.790
+The step follows from the required accuracy and from the fastest dynamics,
 
-00:19:34.706 --> 00:19:36.006
-One column at a time.
+00:18:03.090 --> 00:18:05.310
+and not from the available computing time.
 
-00:19:36.754 --> 00:19:38.186
-Because a column has a meaning.
+00:18:07.400 --> 00:18:09.195
+Two terms have to be distinguished.
 
-00:19:38.754 --> 00:19:43.175
-The first column says what propeller one does, if it runs all alone,
+00:18:09.835 --> 00:18:13.395
+Verification asks whether the program solves the equations correctly.
 
-00:19:43.295 --> 00:19:44.235
-with one newton.
+00:18:14.035 --> 00:18:18.675
+Validation asks whether the equations describe reality with sufficient accuracy,
 
-00:19:44.944 --> 00:19:47.783
-We've just done exactly that in our heads.
+00:18:19.175 --> 00:18:21.075
+and it needs measurements from the vehicle.
 
-00:19:48.742 --> 00:19:52.042
-Lift, tip left, nose up, and twist to the right.
+00:18:21.835 --> 00:18:24.175
+This section deals with verification only.
 
-00:19:52.653 --> 00:19:55.313
-Then you do the same for propeller two, and so on.
+00:18:24.670 --> 00:18:26.730
+It's possible without any flight data.
 
-00:19:56.033 --> 00:19:58.853
-Each time, it's one cross product, and one twist.
+00:18:27.367 --> 00:18:29.772
+The first test is the equilibrium.
 
-00:19:59.269 --> 00:20:01.918
-You don't have to understand the whole table at once.
+00:18:30.432 --> 00:18:35.712
+The vehicle is level and at rest, and each rotor carries one quarter of the weight.
 
-00:20:02.669 --> 00:20:05.929
-You only have to understand one propeller, four times.
+00:18:36.357 --> 00:18:38.957
+All thirteen derivatives must then be zero.
 
-00:20:06.679 --> 00:20:08.219
-The formulas are yours.
+00:18:39.537 --> 00:18:43.537
+Repeat the test with several headings, because the result mustn't depend
 
-00:20:08.979 --> 00:20:11.579
-One row is your derivation, D one.
+00:18:43.517 --> 00:18:44.197
+on the heading.
 
-00:20:12.303 --> 00:20:13.943
-Then you check the table as a whole.
+00:18:44.800 --> 00:18:46.215
+The second test is free fall.
 
-00:20:14.606 --> 00:20:18.423
-What has to come out, if all four propellers push equally strong?
+00:18:46.980 --> 00:18:49.320
+The rotors produce no thrust.
 
-00:20:21.506 --> 00:20:22.806
-Only thrust.
+00:18:49.940 --> 00:18:52.000
+The acceleration must be equal to gravity,
 
-00:20:23.516 --> 00:20:26.216
-The left side and the right side cancel.
+00:18:52.400 --> 00:18:54.740
+for every attitude and every angular velocity.
 
-00:20:27.006 --> 00:20:28.926
-The front and the back cancel.
+00:18:55.400 --> 00:18:58.720
+This test examines the translational equation without the thrust.
 
-00:20:29.724 --> 00:20:31.944
-And the two pairs of spins cancel.
+00:18:59.770 --> 00:19:03.290
+A dependence on the attitude would mean that gravity is expressed in
 
-00:20:32.636 --> 00:20:37.898
-So you put in one, one, one, one, and you want to see four, zero, zero, zero.
+00:19:03.210 --> 00:19:03.950
+the wrong frame.
 
-00:20:38.743 --> 00:20:42.438
-If there's a number in the wrong place, you know at once in which row.
+00:19:04.633 --> 00:19:06.468
+The third test uses conservation laws.
 
-00:20:43.293 --> 00:20:44.613
-And now the other direction.
+00:19:07.268 --> 00:19:10.068
+With four equal thrusts there's no torque.
 
-00:20:45.245 --> 00:20:47.605
-A controller doesn't think in propellers.
+00:19:10.663 --> 00:19:13.963
+The angular momentum in the world frame and the rotational energy then stay
 
-00:20:48.473 --> 00:20:52.393
-It says, I want this thrust, and this roll, and no yaw.
+00:19:13.983 --> 00:19:16.043
+constant, even if the vehicle tumbles.
 
-00:20:53.203 --> 00:20:55.814
-Then somebody has to say what each propeller has to do.
+00:19:16.573 --> 00:19:20.313
+Without thrust, the sum of kinetic and potential energy is constant too.
 
-00:20:56.714 --> 00:20:59.634
-That's the table backwards, so the inverse of B.
+00:19:20.953 --> 00:19:22.993
+These quantities are simple to calculate.
 
-00:21:00.393 --> 00:21:05.073
-For our drone, this works, because four numbers go in and four come out,
+00:19:23.577 --> 00:19:26.777
+The fourth test measures the order of the integration.
 
-00:21:05.273 --> 00:21:07.013
-and no propeller is superfluous.
+00:19:27.597 --> 00:19:31.817
+A manoeuvre is calculated with several step sizes and compared with a
 
-00:21:07.743 --> 00:21:10.003
-It has a name, allocation.
+00:19:31.817 --> 00:19:33.077
+very small step.
 
-00:21:10.720 --> 00:21:14.180
-In the next lecture, it's the last step before the motors.
+00:19:33.717 --> 00:19:36.097
+The diagram shows our result.
 
-00:21:14.996 --> 00:21:18.116
-But the table backwards doesn't know everything.
+00:19:36.742 --> 00:19:41.882
+With each halving of the step, the error decreases by a factor of about sixteen.
 
-00:21:18.766 --> 00:21:21.996
-It could tell a propeller to push with minus two newtons.
+00:19:42.547 --> 00:19:45.147
+The Euler method is shown for comparison.
 
-00:21:22.936 --> 00:21:23.639
-Can it do that?
+00:19:45.733 --> 00:19:48.378
+The fifth test is an independent model.
 
-00:21:26.806 --> 00:21:26.966
-No.
+00:19:49.078 --> 00:19:52.118
+The same physics is programmed a second time in a different form.
 
-00:21:28.004 --> 00:21:30.464
-A propeller can only push, never pull.
+00:19:52.688 --> 00:19:57.588
+For example, it uses the attitude matrix instead of the quaternion,
 
-00:21:31.114 --> 00:21:33.124
-And at the top, it has a limit, too.
+00:19:58.328 --> 00:20:00.088
+and another integration method.
 
-00:21:33.994 --> 00:21:35.974
-The mathematics doesn't know that.
+00:20:00.798 --> 00:20:04.998
+Both programs must give the same trajectory for a general manoeuvre with all
 
-00:21:36.654 --> 00:21:39.856
-So you have to remember it, and it's going to come back in the next lecture.
+00:20:04.978 --> 00:20:05.998
+axes in motion.
 
-00:21:41.076 --> 00:21:45.156
-The mixer turns four thrusts into one push and three turning forces.
+00:20:06.640 --> 00:20:08.880
+Which test finds which error?
 
-00:21:45.837 --> 00:21:49.556
-You build it column by column, and you use it backwards to fly.
+00:20:10.015 --> 00:20:14.055
+We've inserted five errors into our simulator, one after the other,
 
-00:21:51.587 --> 00:21:52.827
-So now we have the rules.
+00:20:14.335 --> 00:20:15.655
+and applied all tests.
 
-00:21:53.407 --> 00:21:57.170
-They tell us how the thirteen numbers change at this moment.
+00:20:16.295 --> 00:20:19.495
+The errors are a wrong direction of the thrust transformation,
 
-00:21:57.629 --> 00:22:00.210
-But we want to know where the drone is in one second.
+00:20:19.495 --> 00:20:24.335
+a missing gyroscopic term, a wrong order of the quaternion product,
 
-00:22:00.789 --> 00:22:04.030
-So we have to go forward in time, in small steps.
+00:20:24.335 --> 00:20:29.795
+a rate that's integrated with first order, and a wrong sign of the reaction torque.
 
-00:22:04.817 --> 00:22:06.237
-The simplest way is this.
+00:20:30.433 --> 00:20:34.133
+The hover and the free-fall test find none of these errors.
 
-00:22:06.897 --> 00:22:10.697
-You look at the speed now, and you walk with it for one step.
+00:20:34.733 --> 00:20:38.993
+The conservation test finds the three errors in the rotational equations.
 
-00:22:11.257 --> 00:22:12.377
-Then you look again.
+00:20:39.833 --> 00:20:43.153
+The order test finds only the error in the integration.
 
-00:22:12.938 --> 00:22:13.889
-What's wrong with that?
+00:20:43.818 --> 00:20:48.238
+The wrong transformation of the thrust and the wrong sign of the reaction torque
 
-00:22:16.767 --> 00:22:18.497
-You walk with old information.
+00:20:48.478 --> 00:20:50.138
+pass the first four tests.
 
-00:22:19.257 --> 00:22:23.306
-It's like driving with your eyes closed, and opening them once per second.
+00:20:50.800 --> 00:20:53.320
+The independent model finds all five errors.
 
-00:22:23.950 --> 00:22:27.326
-In a curve, you always end up a bit too far outside.
+00:20:53.795 --> 00:20:56.595
+But this is only true because it was derived separately.
 
-00:22:28.106 --> 00:22:30.046
-Smaller steps help, but slowly.
+00:20:57.240 --> 00:20:59.600
+If both programs use the same mixer matrix,
 
-00:22:30.742 --> 00:22:32.386
-Half the step, half the error.
+00:20:59.600 --> 00:21:02.060
+a sign error in this matrix remains hidden.
 
-00:22:32.987 --> 00:22:35.047
-You know the better way from Module two.
+00:21:02.665 --> 00:21:06.365
+The independence must include the derivation of the equations and not
 
-00:22:35.702 --> 00:22:36.322
-Runge Kutta.
+00:21:06.365 --> 00:21:07.385
+only the programming.
 
-00:22:36.967 --> 00:22:39.083
-You look four times within one step.
+00:21:07.982 --> 00:21:12.722
+In our test, the wrong direction of the thrust transformation leads to a difference
 
-00:22:39.649 --> 00:22:42.842
-At the start, twice in the middle, and at the end.
+00:21:12.682 --> 00:21:14.762
+of fifteen metres after two seconds.
 
-00:22:43.443 --> 00:22:44.963
-Then you mix the four answers.
+00:21:15.422 --> 00:21:18.422
+The wrong reaction torque leads to only fourteen centimetres.
 
-00:22:45.683 --> 00:22:47.402
-The two in the middle count double.
+00:21:19.127 --> 00:21:22.607
+The size of the difference therefore isn't a measure of the severity.
 
-00:22:48.067 --> 00:22:51.187
-During the step, we hold the four thrusts constant.
+00:21:23.247 --> 00:21:26.267
+The second error would make the yaw control unstable.
 
-00:22:52.054 --> 00:22:54.334
-A real controller works like that, too.
+00:21:27.457 --> 00:21:31.357
+Verify a simulator with the equilibrium, free fall, conservation laws,
 
-00:22:55.187 --> 00:22:59.166
-It gives a command, and then nothing changes until the next one.
+00:21:31.677 --> 00:21:34.397
+the order of the integration and an independent model.
 
-00:22:59.959 --> 00:23:03.666
-We had this in the last lecture, it's called a zero order hold.
+00:21:35.097 --> 00:21:37.397
+Each test covers only a part of the equations.
 
-00:23:04.167 --> 00:23:07.067
-And after each step, there's one small repair.
+00:21:37.867 --> 00:21:41.087
+Repeat all of them after every change, preferably automatically.
 
-00:23:07.997 --> 00:23:10.957
-The length of the quaternion has to be one.
+00:21:43.233 --> 00:21:45.453
+We've built a model of a complete vehicle.
 
-00:23:11.657 --> 00:23:14.953
-The steps don't know that, so it drifts away a tiny bit.
+00:21:46.153 --> 00:21:48.753
+The state has thirteen components.
 
-00:23:15.531 --> 00:23:18.051
-So we divide it by its length, and it's clean again.
+00:21:49.403 --> 00:21:53.583
+The translation is written in the world frame, and the rotation in the body frame.
 
-00:23:18.667 --> 00:23:21.427
-In this module, one step is four milliseconds.
+00:21:54.198 --> 00:21:57.898
+The attitude determines the direction of the thrust and connects the two parts.
 
-00:23:22.147 --> 00:23:25.767
-So that's two hundred and fifty steps for each second of flight.
+00:21:58.577 --> 00:22:01.357
+The four rotors produce one force and three torques.
 
-00:23:26.618 --> 00:23:28.498
-The grader checks that this is fine enough.
+00:22:02.047 --> 00:22:04.227
+The mixer matrix describes this relation.
 
-00:23:29.161 --> 00:23:30.579
-And it's also a hint for you.
+00:22:04.707 --> 00:22:08.087
+The vehicle is underactuated and unstable without control.
 
-00:23:31.181 --> 00:23:34.238
-Your function runs four times per step, so it shouldn't be slow.
+00:22:08.767 --> 00:22:11.527
+Several physical effects have been omitted on purpose.
 
-00:23:35.110 --> 00:23:37.670
-So a simulator is quite a simple machine.
+00:22:12.242 --> 00:22:16.462
+Most errors concern signs and transformations, and they're found only by a
 
-00:23:38.170 --> 00:23:40.383
-You give it a state and four thrusts.
+00:22:16.462 --> 00:22:17.662
+combination of tests.
 
-00:23:40.980 --> 00:23:44.433
-It thinks for a moment, and it gives you the state four milliseconds later.
+00:22:18.367 --> 00:22:23.267
+In the exercise for this lecture, you implement the mixer matrix, the derivatives,
 
-00:23:45.150 --> 00:23:46.710
-And then you give it that one.
+00:22:23.487 --> 00:22:28.387
+the integration step and the energy, and you derive one row of the matrix and the
 
-00:23:48.756 --> 00:23:50.196
-And now it runs.
+00:22:28.327 --> 00:22:30.927
+horizontal acceleration of an inclined vehicle.
 
-00:23:50.966 --> 00:23:52.426
-It draws nice curves.
+00:22:31.577 --> 00:22:34.637
+The tests of section eight are a good plan for your own checks.
 
-00:23:53.156 --> 00:23:56.367
-And here comes the question that a good engineer asks at this point.
+00:22:35.783 --> 00:22:38.778
+The next lecture closes the control loops around this model.
 
-00:23:56.906 --> 00:23:59.566
-How do you know that the curves are right?
+00:22:39.418 --> 00:22:43.098
+It adds the measurements of the sensors, a filter for the attitude,
 
-00:24:02.620 --> 00:24:05.300
-You'd like to compare them with a real flight.
-
-00:24:05.873 --> 00:24:07.560
-But maybe there isn't one yet.
-
-00:24:08.143 --> 00:24:12.462
-Before the helicopter flew on Mars, nothing with propellers had ever flown there.
-
-00:24:13.123 --> 00:24:16.240
-And you cannot rebuild Mars completely on the Earth.
-
-00:24:17.126 --> 00:24:21.086
-The engineers had to trust their simulation, at least in part.
-
-00:24:21.766 --> 00:24:23.006
-But you're not helpless.
-
-00:24:23.866 --> 00:24:27.486
-There are special cases where you know the answer without any computer.
-
-00:24:28.206 --> 00:24:32.697
-The trick is to put these cases in, and to see if the known answer comes out.
-
-00:24:33.563 --> 00:24:34.823
-We take five of them.
-
-00:24:35.446 --> 00:24:37.446
-The first one is, do nothing.
-
-00:24:37.992 --> 00:24:42.492
-The drone is level, and each propeller carries one quarter of the weight.
-
-00:24:43.155 --> 00:24:46.275
-A drone with eight hundred grams needs about two newtons from each.
-
-00:24:46.913 --> 00:24:48.313
-Then nothing may change.
-
-00:24:48.950 --> 00:24:50.790
-Not one of the thirteen numbers.
-
-00:24:51.420 --> 00:24:54.650
-And it has to work for each heading, not only for north.
-
-00:24:55.140 --> 00:24:57.280
-The second one is, let it fall.
-
-00:24:58.029 --> 00:24:59.540
-You switch off all the propellers.
-
-00:25:00.394 --> 00:25:03.714
-Then the drone has to fall like a stone, with exactly g.
-
-00:25:04.377 --> 00:25:06.854
-After two seconds, it's almost twenty metres lower.
-
-00:25:07.677 --> 00:25:10.005
-And now lean it, or turn it upside down.
-
-00:25:10.517 --> 00:25:11.915
-It has to fall in the same way.
-
-00:25:12.844 --> 00:25:15.144
-Gravity doesn't care how you hold a stone.
-
-00:25:15.890 --> 00:25:19.050
-For the third one, you need a quantity that never changes.
-
-00:25:19.810 --> 00:25:21.399
-You had two of them in Module two.
-
-00:25:22.227 --> 00:25:26.359
-Do you remember what stays constant, when nothing turns a body from outside?
-
-00:25:29.493 --> 00:25:34.373
-The angular momentum, seen from the world, and the energy of the turning.
-
-00:25:35.060 --> 00:25:37.493
-So you give all the propellers the same thrust,
-
-00:25:38.153 --> 00:25:40.673
-and then nothing turns the drone from outside.
-
-00:25:41.520 --> 00:25:44.293
-You throw it into a wild tumble, and you watch.
-
-00:25:45.013 --> 00:25:46.873
-The three rates swing up and down.
-
-00:25:47.592 --> 00:25:49.973
-But these two lines have to stay flat.
-
-00:25:50.440 --> 00:25:51.800
-That's a very strong test.
-
-00:25:52.230 --> 00:25:55.765
-In our example, the rates change by several radians per second,
-
-00:25:56.065 --> 00:25:59.205
-and the two lines stay flat to more than eight digits.
-
-00:26:00.130 --> 00:26:03.170
-A wrong sign in Euler's equation cannot hide there.
-
-00:26:03.793 --> 00:26:06.413
-With the propellers off, there's one more.
-
-00:26:07.253 --> 00:26:09.520
-The whole energy stays constant.
-
-00:26:10.033 --> 00:26:14.174
-The energy of the motion, the energy of the turning, and the energy of the height.
-
-00:26:15.014 --> 00:26:16.035
-Look at the last term.
-
-00:26:16.440 --> 00:26:18.410
-There's a minus in front of m g z.
-
-00:26:19.330 --> 00:26:20.730
-Is that a mistake?
-
-00:26:21.806 --> 00:26:23.224
-Why is there a minus?
-
-00:26:26.446 --> 00:26:27.026
-It's right.
-
-00:26:27.736 --> 00:26:28.996
-Our z counts down.
-
-00:26:29.716 --> 00:26:34.036
-If the drone climbs, z gets smaller, and minus z gets larger.
-
-00:26:34.746 --> 00:26:37.363
-So the energy grows when it climbs, as it has to.
-
-00:26:38.028 --> 00:26:39.322
-The third arrow is back.
-
-00:26:39.933 --> 00:26:42.393
-The fourth test asks about the steps.
-
-00:26:43.152 --> 00:26:47.892
-Runge Kutta makes an error, but we know how this error shrinks.
-
-00:26:48.652 --> 00:26:52.732
-If you make the step half as long, the error gets sixteen times smaller.
-
-00:26:53.404 --> 00:26:55.211
-Two times two times two times two.
-
-00:26:55.980 --> 00:26:58.460
-So you calculate the same tumble three times.
-
-00:26:59.010 --> 00:27:02.020
-With sixteen, with eight and with four milliseconds.
-
-00:27:02.637 --> 00:27:05.117
-Each time, the error gets sixteen times smaller.
-
-00:27:05.690 --> 00:27:08.713
-With the simple method, it only gets two times smaller.
-
-00:27:09.230 --> 00:27:12.244
-If you see something like two here, and you wanted sixteen,
-
-00:27:12.664 --> 00:27:14.484
-there's a mistake in one of the four looks.
-
-00:27:15.220 --> 00:27:17.240
-And the fifth one is a second opinion.
-
-00:27:17.930 --> 00:27:20.150
-You write the model again, in another way.
-
-00:27:20.970 --> 00:27:24.470
-For example with a matrix, where you had a quaternion,
-
-00:27:24.830 --> 00:27:26.690
-and with another method for the steps.
-
-00:27:27.400 --> 00:27:29.607
-Two programs that make the same mistake are rare.
-
-00:27:30.627 --> 00:27:32.807
-The people with the Mars helicopter did that, too.
-
-00:27:33.497 --> 00:27:36.981
-They compared their simulator with a second program for helicopters.
-
-00:27:37.756 --> 00:27:40.636
-So your simulator passes all of the five tests.
-
-00:27:41.389 --> 00:27:41.989
-Is it right now?
-
-00:27:45.173 --> 00:27:47.193
-It solves your equations correctly.
-
-00:27:47.903 --> 00:27:49.152
-That's called verification.
-
-00:27:49.863 --> 00:27:53.183
-But maybe your equations aren't the ones of the real drone.
-
-00:27:53.913 --> 00:27:56.173
-Nobody has asked the air yet.
-
-00:27:56.863 --> 00:27:59.919
-How well the model fits reality, that's called validation.
-
-00:28:00.463 --> 00:28:02.251
-And for this, you need the real vehicle.
-
-00:28:03.470 --> 00:28:06.970
-Verification asks, do I solve my equations correctly?
-
-00:28:08.050 --> 00:28:11.867
-Validation asks, are these the equations of the real world?
-
-00:28:12.680 --> 00:28:14.886
-For the first one, you need known answers.
-
-00:28:15.610 --> 00:28:18.290
-For the second one, you need a flight.
-
-00:28:20.320 --> 00:28:21.560
-Let's put it together.
-
-00:28:22.300 --> 00:28:24.360
-We began with six arrows.
-
-00:28:25.350 --> 00:28:28.930
-North, east, down, and forward, right, down.
-
-00:28:29.464 --> 00:28:33.144
-The rocket at the beginning had three small sensors with the wrong direction,
-
-00:28:33.284 --> 00:28:34.204
-and that was enough.
-
-00:28:34.840 --> 00:28:36.520
-Then thirteen numbers.
-
-00:28:37.100 --> 00:28:39.684
-The place, the speed, the attitude and the rate.
-
-00:28:40.340 --> 00:28:43.540
-Newton stands on the ground, and Euler rides along.
-
-00:28:44.343 --> 00:28:48.483
-And the attitude is the bridge, because the thrust always goes through the roof.
-
-00:28:48.787 --> 00:28:52.167
-Four propellers make one push and three turning forces.
-
-00:28:52.707 --> 00:28:54.953
-Each of them lifts, tips and twists.
-
-00:28:55.578 --> 00:28:59.032
-The mixer writes that down, one column for each propeller.
-
-00:28:59.600 --> 00:29:03.100
-And you don't believe your own simulator, until it has passed.
-
-00:29:03.790 --> 00:29:07.730
-It hovers, it falls, it keeps what has to stay constant,
-
-00:29:07.950 --> 00:29:11.750
-its error shrinks by sixteen, and a second program agrees.
-
-00:29:12.427 --> 00:29:14.227
-Now it's your turn.
-
-00:29:14.937 --> 00:29:18.650
-In the lesson, you write five functions, and the check tries all of this on them.
-
-00:29:19.137 --> 00:29:20.368
-And there are two derivations.
-
-00:29:21.017 --> 00:29:23.777
-In D one, you write one row of the mixer.
-
-00:29:24.547 --> 00:29:29.227
-In D two, you find out how strongly a drone speeds up when it leans.
-
-00:29:29.894 --> 00:29:34.234
-At the end, we have a drone that does exactly what physics wants.
-
-00:29:34.857 --> 00:29:35.757
-That's the problem.
-
-00:29:36.274 --> 00:29:39.981
-It leans by one degree, and it slides into the wall.
-
-00:29:40.414 --> 00:29:44.984
-In the next lecture, we give it eyes, a sense of balance, and a pilot.
-
-00:29:45.506 --> 00:29:49.006
-And none of the three may ever look at the true numbers.
+00:22:43.438 --> 00:22:47.678
+and a cascade of controllers from the position down to the angular velocity.
