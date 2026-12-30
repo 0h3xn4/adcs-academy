@@ -64,7 +64,7 @@ The solution is a structure for the state, which belongs to the caller. The func
 [iface.6 | normal | Holzmann P10, p. 4, Rule 6]
 This also follows a general rule, according to which data should be declared at the smallest possible scope. If a variable isn't visible, no other part of the program can change it. If a wrong value occurs, only a few statements can be the cause.
 [iface.7 | normal | -]
-Pointers have another trap, called aliasing. The caller may use the same array for input and output. Consider the rotation of a vector in the plane by ninety degrees. If the first output component is written immediately, the input for the second component is already lost. The vector one, zero becomes zero, zero.
+There is another trap with pointers, called aliasing. The caller may use the same array for input and output. Consider the rotation of a vector in the plane by ninety degrees. If the first output component is written immediately, the input for the second component is already lost. The vector one, zero becomes zero, zero.
 [iface.8 | normal | -]
 The remedy is simple. Calculate all results in local variables first, and copy them to the output at the end. The contract should state whether the same array is permitted. If it's permitted, a test must cover this case, because with separate arrays the error never occurs.
 [iface.9 | key | -]
