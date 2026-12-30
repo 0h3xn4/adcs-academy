@@ -1811,32 +1811,42 @@ m07.L4 1425.3 25948333 8110417d01fcba35b718b1b5daa2b7c0db1bc355 215ffcfa505b3640
   source 1205.667 M&C §7.1, p. 287
   source 1303.967 M&C §7.1, pp. 287–288
 
-m07.L5 1381.7 25415608 9d125e6ca98fd73bce6fa6b330b6ba1b40439d45 5281848e65bb4aebd28a5191eca10ca69a7ef806
-  chapter 0.0 Four propellers and a window
-  chapter 80.033 A captain and a helmsman
-  chapter 200.6 Four good reasons
-  chapter 353.767 The fast one first
-  chapter 481.033 Keep your distance
-  chapter 662.967 Four that only push
-  chapter 824.367 Four in, four out
-  chapter 953.1 The weak one
-  chapter 1035.367 When a motor is full
-  chapter 1203.2 When a motor should pull
-  chapter 1303.7 What stays
-  source 124.933 FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13
-  source 143.333 PX4 Guide, "Controller Diagrams"
-  source 226.7 M&C §12.2.1.1, p. 440
-  source 260.6 FBS §1.5, p. 1-17
-  source 377.967 FBS §12.1, pp. 12-3 to 12-4
-  source 394.267 FBS §12.1, p. 12-4
-  source 563.733 FBS §12.6, Example 12.9, pp. 12-27 to 12-28
-  source 689.567 Lee et al. (arXiv:1003.2005) §II, p. 2
-  source 747.367 Demirbilek (arXiv:2202.07021) §II, p. 1
-  source 778.067 Lee et al. (arXiv:1003.2005) §I, p. 1
-  source 836.267 Lee et al. (arXiv:1003.2005) §II, p. 2, Eq. (1)
-  source 962.8 Lee et al. (arXiv:1003.2005) §VII, p. 7
-  source 1130.867 PX4 parameter reference, MC_YAW_WEIGHT
-  source 1237.0 PX4 Guide, "Airmode & Mixer Saturation"
+m07.L5 1364.5 28027219 2409331e893b2b7cc55279bdafb36f6d4155f819 dc9f04b72aab14d4debab27a34bb23ec15ec7bf3
+  chapter 0.0 Introduction
+  chapter 119.8 1 · Cascade structure
+  chapter 250.1 2 · Rate loop
+  chapter 397.1 3 · Attitude loop
+  chapter 562.9 4 · Limits in the cascade
+  chapter 693.7 5 · Forces of a quadrotor
+  chapter 848.0 6 · Redundant reaction wheels
+  chapter 1001.1 7 · Allocation with limits
+  chapter 1171.9 8 · Implementation and verification
+  chapter 1300.2 Summary
+  source 0.0 FBS §1.5, pp. 1-16 to 1-17
+  source 119.8 FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13
+  source 157.0 FBS §1.5, pp. 1-16 to 1-17, Fig. 1.13; PX4 Guide, "Controller Diagrams"
+  source 176.6 M&C §12.2.1.1, p. 440
+  source 194.8 FBS §1.5, p. 1-17
+  source 342.1 FBS §12.1, pp. 12-3 to 12-4
+  source 483.9 FBS §12.6, Example 12.9, pp. 12-27 to 12-28
+  source 521.8 M&C §7.2, p. 291, Eq. (7.12)
+  source 544.0 FBS §12.6, pp. 12-27 to 12-28
+  source 562.9 PX4 Guide, "Controller Diagrams"
+  source 693.7 Lee et al. 2010, §II, p. 2, Eq. (1)
+  source 712.1 Lee et al. 2010, §II, p. 2
+  source 730.3 Lee et al. 2010, §I and §II, pp. 1–2
+  source 752.6 Demirbilek 2022, §II, p. 1; Lee et al. 2010, §II, p. 2
+  source 848.0 M&C §4.8.3, p. 153, Eqs. (4.64) and (4.65)
+  source 864.2 M&C §4.8.3, p. 153
+  source 882.7 M&C §4.8.3, pp. 154 and 163
+  source 905.3 M&C §4.8.3, p. 156, Eqs. (4.71) and (4.73)
+  source 921.6 M&C §4.8.3, pp. 157 and 163, Table 4.2
+  source 941.0 M&C §4.8.3, pp. 153 and 162
+  source 960.7 M&C §4.8.3, p. 163, Table 4.2
+  source 981.6 M&C §4.8.3, pp. 153–163
+  source 1001.1 PX4 Guide, "Airmode & Mixer Saturation"
+  source 1083.3 PX4 Parameter Reference, MC_YAW_WEIGHT
+  source 1315.4 Lee et al. 2010, §II, p. 2, Eq. (1); M&C §4.8.3, p. 156, Eq. (4.71)
 
 m08.L1 1296.3 27044246 e82501d6100efb187be37bc300efc1b9a84dc369 f40a332a0334c3b1e6fb86ba96ebe450ea0aecbd
   chapter 0.0 Introduction
