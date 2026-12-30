@@ -1566,49 +1566,49 @@ m06.L4 1534.8 32669127 9e49510471fde125c4afb7d1b75d35f764cf7831 6261cb822fb3faad
   source 1306.2 Chen et al. 2018, §II.A–B, Eqs. (13)–(15), (19)
   source 1480.2 M&C §6.2.1, p. 240; M&C §6.2.4, p. 257, Table 6.3
 
-m06.L5 1494.2 31312951 7620c9949499b073216008e8d335b4bd85917e31 b961cad08ca48647e6a74ab465a314b42fe7829a
+m06.L5 1488.6 31082064 d3106870b568c2521914f0be06674c002dbf5903 1e0543b02b3a0756645e9f4e4682c8ca33ca2c04
   chapter 0.0 Introduction
   chapter 122.5 1 · Approximating the distribution
-  chapter 258.4 2 · Sigma points
-  chapter 409.9 3 · Weights and parameters
-  chapter 603.6 4 · Unscented transform
-  chapter 759.7 5 · Accuracy of the transform
-  chapter 920.6 6 · Equations of the filter
-  chapter 1080.2 7 · Comparison with the extended filter
-  chapter 1265.8 8 · Implementation and limits
-  chapter 1430.7 Summary
+  chapter 256.8 2 · Sigma points
+  chapter 408.3 3 · Weights and parameters
+  chapter 602.0 4 · Unscented transform
+  chapter 758.1 5 · Accuracy of the transform
+  chapter 919.0 6 · Equations of the filter
+  chapter 1078.6 7 · Comparison with the extended filter
+  chapter 1260.2 8 · Implementation and limits
+  chapter 1425.0 Summary
   source 0.0 Vedvik and Karlgaard 2024, §1, p. 3
   source 45.0 Vedvik and Karlgaard 2024, §1, pp. 3–4
   source 122.5 M&C §12.3.7.2, p. 467
   source 143.1 Markley et al. 2005, §VI, p. 17
-  source 162.6 Markley et al. 2005, §VI, pp. 17–18
-  source 203.4 Markley et al. 2005, §I, p. 2
-  source 258.4 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4)
-  source 295.0 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)
-  source 314.5 Vedvik and Karlgaard 2024, §2.1, p. 5
-  source 409.9 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7)
-  source 429.8 Luo et al. 2010, §3.1, p. 6, Eq. (5)
-  source 449.0 Vedvik and Karlgaard 2024, §2.1, pp. 5–6 and Table 1
-  source 470.1 Vedvik and Karlgaard 2024, §2.1, p. 6, Table 1
-  source 515.6 Vedvik and Karlgaard 2024, §2.1, p. 6
-  source 538.2 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7
-  source 583.4 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eq. (7) and Table 1
-  source 603.6 Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (8)–(9)
-  source 624.1 Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (9)
-  source 642.5 Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (9)–(10)
-  source 782.9 Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)
-  source 841.9 Ebeigbe et al. 2021, §II.A–B, pp. 3–4
-  source 905.9 Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)
-  source 920.6 Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
-  source 981.5 Markley et al. 2005, §VI, pp. 17–18, Eq. (88)
-  source 998.6 Markley et al. 2005, §VI, p. 17, Eq. (88)
-  source 1039.8 Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (10)
-  source 1058.5 Markley et al. 2005, §VI, pp. 17–18, Eq. (88); Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
-  source 1164.1 Markley et al. 2005, §VI, pp. 18–19, Eqs. (94)–(96)
-  source 1208.8 Markley et al. 2005, §VI, p. 19
-  source 1233.1 Markley et al. 2005, §XII, p. 27
-  source 1331.5 Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18
-  source 1430.7 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (7)
+  source 161.0 Markley et al. 2005, §VI, pp. 17–18
+  source 201.8 Markley et al. 2005, §I, p. 2
+  source 256.8 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4)
+  source 293.4 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (4); Luo et al. 2010, §3.1, p. 6, Eq. (3)
+  source 312.9 Vedvik and Karlgaard 2024, §2.1, p. 5
+  source 408.3 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7)
+  source 428.2 Luo et al. 2010, §3.1, p. 6, Eq. (5)
+  source 447.4 Vedvik and Karlgaard 2024, §2.1, pp. 5–6 and Table 1
+  source 468.5 Vedvik and Karlgaard 2024, §2.1, p. 6, Table 1
+  source 514.0 Vedvik and Karlgaard 2024, §2.1, p. 6
+  source 536.6 Vedvik and Karlgaard 2024, §2.1, p. 5, Eq. (7); Luo et al. 2010, §3.1, p. 7
+  source 581.8 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eq. (7) and Table 1
+  source 602.0 Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (8)–(9)
+  source 622.5 Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (9)
+  source 640.9 Vedvik and Karlgaard 2024, §2.1, p. 6, Eqs. (9)–(10)
+  source 781.3 Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)
+  source 840.3 Ebeigbe et al. 2021, §II.A–B, pp. 3–4
+  source 904.3 Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eqs. (9)–(10)
+  source 919.0 Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
+  source 979.9 Markley et al. 2005, §VI, pp. 17–18, Eq. (88)
+  source 997.0 Markley et al. 2005, §VI, p. 17, Eq. (88)
+  source 1038.2 Vedvik and Karlgaard 2024, §2.1, p. 6, Eq. (10)
+  source 1056.9 Markley et al. 2005, §VI, pp. 17–18, Eq. (88); Luo et al. 2010, §3.2.1, p. 9, Eq. (11)
+  source 1162.5 Markley et al. 2005, §VI, pp. 18–19, Eqs. (94)–(96)
+  source 1207.2 Markley et al. 2005, §VI, p. 19
+  source 1231.5 Markley et al. 2005, §XII, p. 27
+  source 1325.8 Markley et al. 2005, §I, p. 2; Markley et al. 2005, §VI, p. 18
+  source 1425.0 Vedvik and Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (7)
 
 m07.L1 1507.6 31025490 032fcf0a0dc709c69e2f9dcdef389cfe2af01fa4 d100485b8df9f9c2b3b0af14b2a04546da9ae1ac
   chapter 0.0 Introduction
