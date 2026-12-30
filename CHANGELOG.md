@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0] - 2026-12-30
+
+Modules 7 and 8 of the video lectures are new.
+
+### Changed
+
+- **Lectures 7.1 to 7.5 are new**, with a new script, new slides and a new
+  recording: linear systems, PID and loop shaping, state feedback, attitude
+  control, and cascaded loops with control allocation.
+- **Lectures 8.1 to 8.5 are new** in the same way: impulsive manoeuvres and
+  delta-v budgets, Lambert's problem, initial orbit determination, batch
+  orbit determination, and relative motion with Monte Carlo analysis. They
+  have the same style as the lectures of modules 1 to 6.
+- **Lecture 6.5 has a new recording.** Two sentences are now in the course's
+  own words. The content is the same.
+
 ## [0.36.0] - 2026-12-30
 
 Module 6 of the video lectures is new.
