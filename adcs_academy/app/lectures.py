@@ -2,7 +2,8 @@
 
 The videos and their subtitles are the files ``videos/mNN-LN.mp4`` and
 ``.vtt`` of the repository. ``h01`` is the hardware series: one video for
-each drone lab, after two that prepare them.
+each drone lab, after two that prepare them. ``m00.L1`` is a short video about
+the course as a whole.
 
 - A git clone has the videos: the home screen plays them from there.
 - The desktop app does not carry them (1.5 GB). It streams a video from the
@@ -36,6 +37,8 @@ POSTERS = Path(__file__).with_name("static") / "posters"
 META_MAX_AGE = 7 * 24 * 3600   # re-read subtitles after a week (a new version of the app)
 TIMEOUT = 20.0
 _ID = re.compile(r"^[mh]\d{2}\.L\d{1,2}$")
+INTRO, INTRO_TITLE = "m00", "Introduction"
+INTRO_TITLES = {f"{INTRO}.L1": "Introduction to ADCS Academy"}     # a test compares it with the script in lectures/m00/
 HARDWARE = "h01"
 HARDWARE_TITLE = "Hardware project: the drone"
 HARDWARE_VIDEOS = {         # number -> title; tests compare them with the scripts in lectures/h01/
@@ -43,6 +46,7 @@ HARDWARE_VIDEOS = {         # number -> title; tests compare them with the scrip
     4: "IMU logging and Allan deviation", 5: "Gyro noise model", 6: "MEKF on a microcontroller",
     7: "Attitude control on a test stand", 8: "Altitude control and landing", 9: "Autonomous hover"}
 HARDWARE_TITLES = {f"{HARDWARE}.L{n}": s for n, s in HARDWARE_VIDEOS.items()}
+EXTRA_TITLES = {**INTRO_TITLES, **HARDWARE_TITLES}       # videos that belong to no lesson
 _LABS = {"m02": (1, 2), "m03": (3,), "m04": (4,), "m05": (5,), "m06": (6,), "m07": (7,), "m09": (8,), "m10": (9,)}
 _downloads: dict[str, dict] = {}
 _lock = threading.Lock()
@@ -70,7 +74,7 @@ def stem(lecture_id: str) -> str:
 def check_id(lecture_id: str) -> str:
     if not isinstance(lecture_id, str) or not _ID.match(lecture_id):
         raise UnknownLecture(f"not a lecture id: {lecture_id!r}")
-    if lecture_id in HARDWARE_TITLES:
+    if lecture_id in EXTRA_TITLES:
         return lecture_id
     try:
         return content.lesson(lecture_id).id
@@ -79,7 +83,7 @@ def check_id(lecture_id: str) -> str:
 
 
 def _title(lid: str) -> str:
-    return HARDWARE_TITLES.get(lid) or content.lesson(lid).title
+    return EXTRA_TITLES.get(lid) or content.lesson(lid).title
 
 
 def drone_videos(module_id: str) -> list[dict]:
@@ -183,8 +187,9 @@ def file_folder(name: str) -> Path:
 
 
 def listing() -> list[dict]:
-    """Every lesson's lecture, by module, then the hardware series, with the download states (no network)."""
-    groups = [(mod.id, mod.title, [(les.id, les.title) for les in mod.lessons]) for mod in content.MODULES.values()]
+    """The introduction, every lesson's lecture by module, then the hardware series, with the download states (no network)."""
+    groups = [(INTRO, INTRO_TITLE, list(INTRO_TITLES.items()))]
+    groups += [(mod.id, mod.title, [(les.id, les.title) for les in mod.lessons]) for mod in content.MODULES.values()]
     groups.append((HARDWARE, HARDWARE_TITLE, list(HARDWARE_TITLES.items())))
     return [{"id": gid, "title": title, "lectures": [
         {"id": lid, "title": name, "downloaded": in_clone(lid) or video_file(lid).is_file(), **_download_state(lid)}

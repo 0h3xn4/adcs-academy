@@ -25,7 +25,7 @@ mathematics, but no background in spaceflight: see
 | **A Windows or Linux computer** | [Install the desktop app](docs/getting-started.md#a-desktop-app-windows-or-linux). One installer, no terminal. **Recommended for most people.** |
 | **An Android phone** | [Install ADCS Academy](docs/getting-started.md#b-phone-app-android). The course as an offline app. |
 | **Python and git on your computer** | [Set it up yourself](docs/getting-started.md#c-python-and-git). Best for the drone labs. |
-| **A few minutes, to look at it** | [Read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L1.mp4). |
+| **A few minutes, to look at it** | [Download the introduction video](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m00-L1.mp4) (about four minutes), [read the first lesson](lessons/m01/L1_frames_and_dcms.md) here on GitHub, or [download its lecture](https://github.com/0h3xn4/adcs-academy/raw/main/videos/m01-L1.mp4). |
 
 More about the course: [common questions](docs/faq.md) and the
 [roadmap](docs/roadmap.md) with the reasons for the order of the modules.

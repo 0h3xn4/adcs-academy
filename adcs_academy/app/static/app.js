@@ -731,10 +731,10 @@ function showContinue() {
   const box = document.getElementById("continue");
   const last = prefs.last;
   const hit = last && allLessons().find(({ lesson }) => lesson.id === last.id);
-  const series = last && !hit && last.kind === "lecture";       // a hardware video: it has no lesson
+  const series = last && !hit && last.kind === "lecture";       // the introduction or a hardware video: it has no lesson
   box.hidden = !hit && !series;
   if (box.hidden) return;
-  const { mod, lesson } = hit || { lesson: { id: last.id, title: last.id.startsWith("h01.") ? "(hardware project)" : "" } };
+  const { mod, lesson } = hit || { lesson: { id: last.id, title: { h01: "(hardware project)", m00: "Introduction to ADCS Academy" }[last.id.split(".")[0]] || "" } };
   let label, where, go;
   if (last.kind === "lecture") {
     const at = prefs.lecture_positions[lesson.id];
@@ -893,7 +893,7 @@ async function load() {
 
 let selectedModule = null, moduleChosen = false, selectedSeries = null;
 let lectureMarks = null;   // lecture id -> {downloaded}, from /adcs-academy/api/lectures (null: not known)
-let lectureSeries = [];    // the groups of videos that belong to no module (the hardware project)
+let lectureSeries = [];    // the groups of videos that belong to no module (the introduction, the hardware project)
 
 function pickModule() {
   if (!overview) return null;
@@ -968,7 +968,8 @@ function renderTree() {
   const lectures = currentTab === "lectures";
   const focused = document.activeElement && list.contains(document.activeElement)
     ? document.activeElement.dataset.id : null;
-  list.replaceChildren(...overview.modules.map((m) => {
+  const series = (intro) => (lectures ? lectureSeries.filter((g) => (g.id === "m00") === intro).map((g) => seriesItem(g, here)) : []);
+  list.replaceChildren(...series(true), ...overview.modules.map((m) => {
     const open = m.id === selectedModule || (here && here.startsWith(m.id + "."));
     const head = el("button", {
       type: "button", class: "tree-mod" + (m.id === selectedModule && currentTab === "home" ? " selected" : ""),
@@ -995,14 +996,14 @@ function renderTree() {
          l.title, mark ? el("span", { class: "small mark" }, mark) : null));
     })) : null;
     return el("li", { class: "tree-module" }, head, lessons);
-  }), ...(lectures ? lectureSeries.map((g) => seriesItem(g, here)) : []));
+  }), ...series(false));
   if (focused) {
     const again = list.querySelector('[data-id="' + focused + '"]');
     if (again) again.focus();
   }
 }
 
-// A series of videos without lessons (the hardware project): only in the Lectures tab.
+// A series of videos without lessons (the introduction, the hardware project): only in the Lectures tab.
 function seriesItem(group, here) {
   const open = group.id === selectedSeries || (here && here.startsWith(group.id + "."));
   const watched = group.lectures.filter((l) => prefs.lectures_watched.includes(l.id)).length;

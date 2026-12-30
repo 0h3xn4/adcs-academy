@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **An introduction video for the whole course** (`m00.L1`, about four
+  minutes): what ADCS Academy covers, why and for whom it was made, how it
+  works, and which sources it is based on. It is the first entry of the
+  Lectures tab, and the README and the list of lessons link to it.
+
 ## [0.38.0] - 2026-12-30
 
 Modules 9 and 10 of the video lectures are new. All 42 lectures now have the

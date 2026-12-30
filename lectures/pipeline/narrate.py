@@ -106,7 +106,7 @@ RESPELL = {
     "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "vis-viva": ("viss-veeva", "viz veeva"), "periapsis": ("peri apsis", "perry-apsis"),
     "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
-    "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Ploen": ("Plurn", "Pluhn"), "Açıkmeşe": ("Ah-chick-mesheh", "Ahchik mesheh"), "Izzo": ("Eetso", "Izzo"),
+    "Misra": ("Mizzra", "Misra"), "nadir": ("nay-deer", "naydir", "nadir"), "Ariane": ("Ahri-ann", "Ariane"), "Åström": ("Ohstrum", "Ostrom", "Ohstrem"), "Ploen": ("Plurn", "Pluhn"), "Açıkmeşe": ("Ah-chick-mesheh", "Ahchik mesheh"), "Izzo": ("Eetso", "Izzo"),
     "Cowell": ("Cowwell", "Cow-ell"), "Loan": ("Lone", "Loan"), "Allan": ("Allen", "Allan"), "tracker": ("tracka", "Tracker"), "trackers": ("trackas", "Trackers"), "boresight": ("bore-sight", "bore sight", "boresight"), "boresights": ("bore-sights", "bore sights"), "RADARSAT": ("Radar-sat", "Radar sat"),
     "osculating": ("os-cue-lating", "oss-kew-lating"), "sidereal": ("sigh-dearial", "side-eerial"), "in-track": ("in track", "intrack"), "node": ("knowed", "noad", "node"),
 }
@@ -228,7 +228,7 @@ MORE_WORDS: dict[str, str] = {
     "inclinations": "ˌɪnklɪnˈeɪʃənz", "residual": "ɹᵻzˈɪdʒuːəl", "residuals": "ɹᵻzˈɪdʒuːəlz",
     "nadir": "nˈeɪdɪɹ", "prolate": "pɹˈoʊleɪt", "modulo": "mˈɑːdʒəloʊ", "Laplace": "ləplˈɑːs", "LaSalle": "ləsˈæl", "geodesy": "dʒiːˈɑːdəsi",
     "latus": "lˈeɪɾəs", "collinear": "kəlˈɪniɚ", "Ariane": "ˌæɹiˈæn", "Giuseppe": "dʒuːzˈɛpi", "Piazzi": "piˈɑːtsi", "Heinrich": "hˈaɪnɹɪk",
-    "Ploen": "plˈɜːn", "Açıkmeşe": "ɑːtʃˈɪkmɛʃeɪ", "MISRA": "mˈɪzɹə", "Izzo": "ˈiːtsoʊ", "Solà": "soʊlˈɑː",
+    "Åström": "ˈoʊstɹəm", "Ploen": "plˈɜːn", "Açıkmeşe": "ɑːtʃˈɪkmɛʃeɪ", "MISRA": "mˈɪzɹə", "Izzo": "ˈiːtsoʊ", "Solà": "soʊlˈɑː",
     "Lagrange": "ləɡɹˈɑːnʒ", "Legendre": "ləʒˈɑːndɹə", "Johannes": "joʊhˈɑːnəs", "Leonhard": "lˈeɪənhɑːɹt",
     "Wilhelm": "vˈɪlhɛlm", "Palermo": "pəlˈɛɹmoʊ",
     "use": "jˈuːz", "uses": "jˈuːzᵻz", "usage_": "jˈuːs", "lives": "lˈɪvz",
