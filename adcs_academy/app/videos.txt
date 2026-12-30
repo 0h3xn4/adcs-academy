@@ -2162,43 +2162,54 @@ m09.L2 1266.0 26443586 a2c202ec9a919378bb365c89c408a3b0f3e96a8b 19b386b8e37ae261
   source 1223.3 NASA TN D-6846, p. 6; Everett & Iyer 2020, p. 3
   source 1236.0 Everett & Iyer 2020, p. 4; Malyuta Survey §3.1, p. 32
 
-m09.L3 1440.9 24720697 5fb58456c07de3be893dd69794ad49fbf8f0a61c 213c8c76d05dd9bc3c925c702503cacb3f4d5761
-  chapter 0.0 A rocket that changes its mind
-  chapter 121.4 A stove that goes out
-  chapter 281.767 Why holes are bad
-  chapter 449.2 How to fill a hole
-  chapter 661.5 The division that disturbs
-  chapter 859.167 A flight as a list
-  chapter 1004.033 What comes out
-  chapter 1189.667 One number is still missing
-  chapter 1357.0 What stays
-  source 0.0 Malyuta Tutorial, Fig. 18, p. 44
-  source 17.8 Malyuta Survey §3.1, p. 34
-  source 47.2 Malyuta Survey §3.1, pp. 32–33
-  source 132.7 Malyuta Tutorial, p. 8
-  source 149.6 Malyuta Tutorial, Eq. (108), p. 47
-  source 200.1 Malyuta Tutorial, Eqs. (95d) and (96), p. 45
-  source 216.0 Malyuta Tutorial, p. 10, Eq. (S9)
-  source 245.9 Malyuta Survey §3.1, Eqs. (63a)–(63f), pp. 32–33
-  source 317.167 Malyuta Tutorial, p. 6
-  source 338.567 Malyuta Tutorial, p. 5, Eq. (2)
-  source 383.567 Malyuta Tutorial, p. 8, Fig. S1
-  source 410.267 Malyuta Tutorial, pp. 3, 5–6
-  source 475.1 Malyuta Survey §2.3, p. 20, Eq. (38)
-  source 491.0 Malyuta Tutorial, Eq. (97), p. 45
-  source 610.3 Malyuta Survey §2.3, pp. 20–21
-  source 629.1 Malyuta Tutorial, pp. 46–47
-  source 661.5 Malyuta Tutorial, Eq. (97c), p. 45
-  source 693.0 Malyuta Tutorial, Eq. (98), p. 45
-  source 751.6 Malyuta Tutorial, Eqs. (98)–(99), p. 45
-  source 774.2 Malyuta Tutorial, p. 45
-  source 789.8 Malyuta Tutorial, Eq. (100), p. 45
-  source 808.5 Malyuta Tutorial, pp. 45–46
-  source 912.967 Malyuta Tutorial, p. 30
-  source 932.967 Malyuta Tutorial, p. 52
-  source 1035.033 Malyuta Survey §3.1, p. 33
-  source 1274.767 Malyuta Tutorial, p. 47
-  source 1326.467 Malyuta Survey §3.1, p. 34; Malyuta Tutorial, p. 44
+m09.L3 1367.3 28599499 900b563f2ff2e59acbaeebcc47fd52aadd75171d 589bbbd5b43b00ccbeab9832386e044b6d783ec9
+  chapter 0.0 Introduction
+  chapter 119.1 1 · Problem statement
+  chapter 255.8 2 · Convexity
+  chapter 403.5 3 · Lossless convexification
+  chapter 566.7 4 · Change of variables
+  chapter 709.4 5 · Approximation of the thrust limits
+  chapter 841.1 6 · Discretisation
+  chapter 974.4 7 · Flight time
+  chapter 1100.7 8 · Solution and use in flight
+  chapter 1296.2 Summary
+  source 0.0 Malyuta Survey §3.1, p. 32
+  source 19.4 Malyuta Tutorial, pp. 3, 44
+  source 38.5 Malyuta Tutorial, p. 6
+  source 119.1 Malyuta Survey §3.1, Eq. (63b), p. 33
+  source 137.4 Malyuta Survey §3.1, Eqs. (63a), (63c), pp. 32–33
+  source 154.0 Malyuta Tutorial, p. 8
+  source 169.2 Malyuta Survey §3.1, Eq. (63e), p. 33; Malyuta Tutorial, p. 10
+  source 240.1 Malyuta Survey §3.1, Eq. (63), pp. 32–33
+  source 255.8 Malyuta Tutorial, p. 5, Eq. (2)
+  source 276.3 Malyuta Tutorial, p. 5, Eq. (3)
+  source 292.5 Malyuta Tutorial, pp. 5–6, Eq. (4)
+  source 328.2 Malyuta Tutorial, pp. 3, 6
+  source 346.0 Malyuta Tutorial, p. 8, Fig. S1
+  source 367.3 Malyuta Tutorial, p. 45
+  source 423.1 Malyuta Survey §2.3, p. 20, Eq. (38)
+  source 439.0 Malyuta Tutorial, p. 45, Eq. (97)
+  source 454.9 Malyuta Tutorial, p. 8, Fig. S1; Malyuta Survey, Fig. 4, p. 20
+  source 489.3 Malyuta Survey §2.3, pp. 20–21
+  source 514.4 Malyuta Tutorial, pp. 46–47
+  source 566.7 Malyuta Tutorial, p. 45, Eq. (97c)
+  source 584.0 Malyuta Tutorial, p. 45, Eq. (98)
+  source 615.3 Malyuta Tutorial, p. 45, Eq. (99)
+  source 670.5 Malyuta Tutorial, p. 45, Eq. (100)
+  source 691.6 Malyuta Tutorial, p. 45, Eqs. (98)–(100)
+  source 763.1 Malyuta Tutorial, pp. 45–46
+  source 781.8 Malyuta Tutorial, p. 46, Eq. (103)
+  source 861.9 Malyuta Tutorial, p. 30
+  source 921.0 Malyuta Tutorial, p. 52
+  source 956.5 Malyuta Tutorial, pp. 30, 52
+  source 974.4 Malyuta Tutorial, p. 47
+  source 1100.7 Malyuta Survey §3.1, p. 33, Fig. 11
+  source 1180.8 Malyuta Tutorial, p. 8, Eq. (9d), and p. 45, Eq. (95f)
+  source 1236.2 Malyuta Survey §3.1, p. 34
+  source 1255.3 Malyuta Survey §3.1, pp. 34–35
+  source 1273.7 Malyuta Survey §3.1, p. 33
+  source 1296.2 Malyuta Survey §2.3, pp. 20–21; Malyuta Tutorial, p. 45
+  source 1315.2 Malyuta Tutorial, pp. 47, 52
 
 m10.L1 1789.667 30260456 4890eabfba844db000fa08d7c8e355e789acb722 3aae79ede54e16196625c8354507addd52e5f4e7
   chapter 0.0 A rocket that turned over
