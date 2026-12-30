@@ -1,1393 +1,1150 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.540
-You're in a hotel, and you want to take a shower.
+00:00:00.000 --> 00:00:03.630
+This lecture is about the PID controller and about loop shaping.
 
-00:00:03.160 --> 00:00:05.567
-You turn on the water, and it's cold.
+00:00:04.215 --> 00:00:08.335
+PID control is the most common form of feedback in engineering systems.
 
-00:00:06.070 --> 00:00:08.260
-So you turn the tap towards hot.
+00:00:08.915 --> 00:00:11.595
+Loop shaping is the method that selects its gains,
 
-00:00:08.791 --> 00:00:09.631
-Nothing happens.
+00:00:11.895 --> 00:00:14.595
+using the frequency response of the open loop.
 
-00:00:10.180 --> 00:00:11.269
-You turn it further.
+00:00:15.090 --> 00:00:18.110
+We treat the design and the implementation in a flight computer.
 
-00:00:11.910 --> 00:00:12.868
-Still cold.
+00:00:18.767 --> 00:00:21.547
+The equation of a PID controller has one line.
 
-00:00:13.380 --> 00:00:14.638
-You turn it all the way.
+00:00:22.192 --> 00:00:23.812
+The problems occur around it.
 
-00:00:15.530 --> 00:00:18.748
-And then the hot water arrives, and you jump out of the shower.
+00:00:24.427 --> 00:00:30.067
+The derivative amplifies sensor noise, the integral grows while the actuator is
 
-00:00:20.333 --> 00:00:21.893
-So you turn it back to cold.
+00:00:30.007 --> 00:00:32.587
+saturated, and the sampling adds a delay.
 
-00:00:22.563 --> 00:00:23.186
-Quite a lot.
+00:00:33.422 --> 00:00:38.462
+A controller that ignores these effects can be stable in the analysis and unstable
 
-00:00:23.989 --> 00:00:26.965
-And ten seconds later, you're standing in ice water.
+00:00:38.482 --> 00:00:39.222
+on the spacecraft.
 
-00:00:27.682 --> 00:00:29.866
-Hot, cold, hot, cold.
+00:00:39.953 --> 00:00:43.153
+In a satellite, such loops control the wheel speed,
 
-00:00:30.425 --> 00:00:31.585
-Everybody has done this.
+00:00:43.493 --> 00:00:47.613
+the temperature of an instrument, the angle of a solar array drive,
 
-00:00:32.176 --> 00:00:33.576
-And you've done nothing stupid.
+00:00:47.753 --> 00:00:49.333
+and often also the attitude.
 
-00:00:34.176 --> 00:00:36.396
-You looked at the error, and you corrected it.
+00:00:49.878 --> 00:00:52.378
+The same analysis is required for each of them,
 
-00:00:37.053 --> 00:00:39.796
-But the answer came too late, and you pushed too hard.
+00:00:52.678 --> 00:00:56.598
+because the design documents must show stability margins for the complete loop,
 
-00:00:40.353 --> 00:00:43.353
-In the last lecture, we only watched a system.
+00:00:56.758 --> 00:00:58.998
+including delays and flexible structures.
 
-00:00:44.033 --> 00:00:48.203
-We found out if it calms down on its own, or falls over.
+00:00:59.700 --> 00:01:03.300
+We assume that you know transfer functions, poles and the step response
 
-00:00:49.123 --> 00:00:50.763
-Now we take the tap in our hand.
+00:01:03.260 --> 00:01:04.180
+from the last lecture.
 
-00:00:51.451 --> 00:00:54.971
-We measure, we compare, and we correct, again and again.
+00:01:04.850 --> 00:01:06.550
+Two results are your own work.
 
-00:00:55.654 --> 00:00:57.054
-That's called feedback.
+00:01:07.185 --> 00:01:11.325
+You derive the gain crossover frequency of the standard second-order loop,
 
-00:00:57.639 --> 00:01:00.959
-And there's one recipe for it that runs almost everywhere.
+00:01:11.665 --> 00:01:16.125
+and you map a continuous pole to discrete time with the Tustin method.
 
-00:01:01.793 --> 00:01:05.673
-In refineries and paper mills, somebody counted more than
+00:01:18.207 --> 00:01:19.887
+The lecture has eight sections.
 
-00:01:05.693 --> 00:01:07.613
-eleven thousand controllers.
+00:01:20.582 --> 00:01:24.662
+Section one describes the feedback loop, section two the PID controller,
 
-00:01:08.231 --> 00:01:10.771
-Ninety seven percent of them used this recipe.
+00:01:24.802 --> 00:01:26.622
+and section three its practical form.
 
-00:01:11.370 --> 00:01:12.628
-It has three letters.
+00:01:27.282 --> 00:01:30.722
+Section four treats saturation, and section five the implementation
 
-00:01:13.200 --> 00:01:14.487
-P, I, D.
+00:01:30.702 --> 00:01:31.642
+in discrete time.
 
-00:01:15.337 --> 00:01:17.357
-The recipe fits on one line.
+00:01:32.262 --> 00:01:34.622
+Section six defines the stability margins.
 
-00:01:17.964 --> 00:01:21.065
-But the shower shows that feedback can also make things worse.
+00:01:35.262 --> 00:01:38.462
+The last two sections treat loop shaping and flexible structures.
 
-00:01:21.877 --> 00:01:24.957
-So how do you know that your loop will calm down?
+00:01:40.623 --> 00:01:45.123
+After this lecture you can write a PID controller with a filtered derivative and
 
-00:01:25.987 --> 00:01:28.114
-And how far away are you from the ice water?
+00:01:45.043 --> 00:01:46.723
+with protection against windup.
 
-00:01:31.603 --> 00:01:34.283
-After this lecture, you know what P, I and D do,
+00:01:47.143 --> 00:01:48.963
+You can convert it to discrete time.
 
-00:01:34.843 --> 00:01:38.203
-and you know three traps between the textbook and the real machine.
+00:01:49.433 --> 00:01:53.553
+You can determine the gain margin, the phase margin and the sensitivity peak,
 
-00:01:38.898 --> 00:01:42.903
-You can say how far a loop is from trouble, with a few numbers.
+00:01:53.613 --> 00:01:56.333
+and explain which limits the design must respect.
 
-00:01:43.743 --> 00:01:46.923
-And you know what happens when a computer does the job in steps.
+00:01:58.367 --> 00:02:02.372
+The controller compares the reference with the measurement and calculates a command
 
-00:01:49.053 --> 00:01:50.133
-Let's go back to our car.
+00:02:02.372 --> 00:02:03.132
+from the error.
 
-00:01:51.023 --> 00:01:55.543
-It should drive at twenty metres per second, and a computer holds the pedal.
+00:02:03.812 --> 00:02:06.972
+The plant contains the actuator and the satellite.
 
-00:01:56.263 --> 00:01:57.982
-That's called cruise control.
+00:02:07.637 --> 00:02:09.217
+Two disturbances act on the loop.
 
-00:01:58.743 --> 00:02:01.663
-Let's follow the signal once around.
+00:02:09.987 --> 00:02:14.447
+A load disturbance, for example an external torque, enters before the plant,
 
-00:02:02.380 --> 00:02:04.040
-The driver gives a target.
+00:02:14.707 --> 00:02:17.307
+and the sensor noise is added to the output.
 
-00:02:04.780 --> 00:02:06.640
-We call it r, for reference.
+00:02:17.933 --> 00:02:21.498
+The product of controller and plant is the loop transfer function L.
 
-00:02:07.360 --> 00:02:09.859
-The speedometer tells us the real speed, y.
+00:02:22.153 --> 00:02:26.713
+It describes what happens to a signal that passes once around the opened loop.
 
-00:02:10.580 --> 00:02:12.399
-The computer takes r minus y.
+00:02:27.453 --> 00:02:30.913
+All important properties of the closed loop can be calculated from L,
 
-00:02:13.080 --> 00:02:14.100
-That's the error, e.
+00:02:31.173 --> 00:02:34.453
+and this is the reason why the design concentrates on this one function.
 
-00:02:15.125 --> 00:02:17.385
-If e is positive, we're too slow.
+00:02:35.100 --> 00:02:38.775
+The sensitivity function S is one divided by one plus L.
 
-00:02:17.907 --> 00:02:20.687
-The error goes into the controller, C.
+00:02:39.395 --> 00:02:43.535
+A disturbance at the output is multiplied by S when the loop is closed.
 
-00:02:21.539 --> 00:02:24.319
-It decides what to do, and that's the push, u.
+00:02:43.995 --> 00:02:48.495
+If the magnitude of S is less than one, the feedback attenuates the disturbance.
 
-00:02:25.007 --> 00:02:26.324
-The push goes into the car.
+00:02:49.230 --> 00:02:52.990
+If it is greater than one, the feedback amplifies it.
 
-00:02:27.210 --> 00:02:29.384
-We call the car the plant, G.
+00:02:53.567 --> 00:02:57.767
+The complementary sensitivity function T is L divided by one plus L.
 
-00:02:30.380 --> 00:02:33.626
-That word sounds strange, but it comes from factories.
+00:02:58.392 --> 00:03:01.312
+It describes how the output follows the reference,
 
-00:02:34.341 --> 00:02:36.666
-The plant is the thing that you control.
+00:03:01.892 --> 00:03:04.552
+and also how the sensor noise reaches the output.
 
-00:02:37.313 --> 00:02:39.733
-And out of the car comes the new speed.
+00:03:05.202 --> 00:03:08.302
+The sum of S and T is always one.
 
-00:02:40.403 --> 00:02:43.214
-It goes back to the start, and it's compared again.
+00:03:08.902 --> 00:03:13.662
+At a given frequency, a good attenuation of disturbances and of sensor noise at the
 
-00:02:43.668 --> 00:02:44.478
-So it's a circle.
+00:03:13.622 --> 00:03:15.782
+same time is therefore impossible.
 
-00:02:45.169 --> 00:02:46.519
-That's why we call it a loop.
+00:03:16.433 --> 00:03:18.708
+The solution is to separate them by frequency.
 
-00:02:47.289 --> 00:02:48.518
-And look at the minus sign.
+00:03:19.323 --> 00:03:24.603
+Disturbance torques and references change slowly, so the magnitude of L must be
 
-00:02:49.259 --> 00:02:52.019
-If we're too fast, the push gets smaller.
+00:03:24.623 --> 00:03:26.123
+large at low frequencies.
 
-00:02:52.719 --> 00:02:54.868
-The loop always works against the error.
+00:03:26.813 --> 00:03:30.273
+Sensor noise and unknown dynamics are found at high frequencies,
 
-00:02:55.677 --> 00:02:58.877
-That small minus is the most important sign in this whole module.
+00:03:30.293 --> 00:03:31.493
+where L must be small.
 
-00:02:59.616 --> 00:03:03.857
-Turn it into a plus, and the car gets faster because it's too fast.
+00:03:32.118 --> 00:03:34.698
+In between, L passes the magnitude of one.
 
-00:03:04.386 --> 00:03:07.708
-I promise you, one day you'll have this mistake in your code.
+00:03:35.353 --> 00:03:38.393
+As an example we use the attitude loop of the last lecture,
 
-00:03:08.244 --> 00:03:09.104
-It's easy to see.
+00:03:38.873 --> 00:03:41.553
+now with a PID controller and more damping.
 
-00:03:09.956 --> 00:03:12.075
-The first test runs away at once.
+00:03:42.148 --> 00:03:45.688
+At a frequency of zero point zero one radians per second,
 
-00:03:12.753 --> 00:03:13.473
-One more letter.
+00:03:45.688 --> 00:03:49.608
+a disturbance at the output is reduced to half a percent.
 
-00:03:14.273 --> 00:03:18.793
-If you go once around, you go through the controller and through the plant.
+00:03:50.198 --> 00:03:54.418
+At zero point three it is amplified by a factor of one point three five.
 
-00:03:19.473 --> 00:03:20.493
-So you multiply the two.
+00:03:55.038 --> 00:03:58.478
+At two radians per second, only two percent of the sensor noise
 
-00:03:21.303 --> 00:03:24.363
-C times G is called L, the loop transfer function.
+00:03:58.438 --> 00:03:59.538
+reaches the attitude.
 
-00:03:25.016 --> 00:03:27.696
-Almost everything in this lecture is a question about L.
+00:04:00.550 --> 00:04:04.025
+The loop transfer function determines the behaviour of the closed loop.
 
-00:03:28.750 --> 00:03:31.070
-Measure, compare, push, and again.
+00:04:04.760 --> 00:04:09.600
+S describes the effect of disturbances, and T the effect of the reference and
 
-00:03:31.800 --> 00:03:34.185
-The error is the target minus the measurement.
+00:04:09.520 --> 00:04:10.220
+of the noise.
 
-00:03:34.648 --> 00:03:38.528
-And once around the loop, that's L, the controller times the plant.
+00:04:10.875 --> 00:04:16.295
+Because their sum is one, the design selects the frequency at which one task ends
 
-00:03:40.593 --> 00:03:42.173
-Now the three letters.
+00:04:16.355 --> 00:04:17.395
+and the other begins.
 
-00:03:42.893 --> 00:03:45.272
-P stands for proportional.
+00:04:19.567 --> 00:04:22.107
+The command is the sum of three terms.
 
-00:03:46.043 --> 00:03:47.219
-It looks at the error now.
+00:04:22.767 --> 00:04:27.907
+The proportional term multiplies the error, the integral term its sum over time,
 
-00:03:48.143 --> 00:03:51.583
-If you're one metre per second too slow, it gives some push.
+00:04:28.227 --> 00:04:30.487
+and the derivative term its rate of change.
 
-00:03:52.412 --> 00:03:55.372
-If you're two too slow, it gives twice as much.
+00:04:31.182 --> 00:04:35.102
+In the transfer function, the integral becomes a division by s,
 
-00:03:56.143 --> 00:03:58.143
-The factor is called k p.
+00:04:35.602 --> 00:04:38.142
+and the derivative a multiplication by s.
 
-00:03:59.000 --> 00:04:00.140
-Let's try it.
+00:04:38.833 --> 00:04:43.188
+For the attitude, the proportional term acts like a torsion spring,
 
-00:04:00.950 --> 00:04:02.790
-Our car comes to a hill.
+00:04:43.328 --> 00:04:45.428
+and the derivative term like a damper.
 
-00:04:03.520 --> 00:04:06.020
-It's not steep, three degrees.
+00:04:46.108 --> 00:04:48.428
+The satellite itself has neither.
 
-00:04:06.900 --> 00:04:10.720
-But the hill pulls the car back with more than five hundred newtons.
+00:04:49.078 --> 00:04:53.358
+With the proportional term alone, the attitude oscillates without damping,
 
-00:04:11.697 --> 00:04:15.397
-We take five hundred newtons of push for each metre per second of error.
+00:04:53.638 --> 00:04:57.098
+and with the delay of the wheel the oscillation even grows.
 
-00:04:16.016 --> 00:04:16.856
-What does the car do?
+00:04:57.723 --> 00:05:00.003
+The derivative term is therefore necessary here.
 
-00:04:17.653 --> 00:04:19.513
-It gets slower, and then it holds.
+00:05:00.828 --> 00:05:03.408
+A spring needs a deflection to produce a torque.
 
-00:04:20.333 --> 00:04:22.093
-But it holds at nineteen.
+00:05:04.103 --> 00:05:08.243
+A constant disturbance torque of one hundred micronewton metres acts
 
-00:04:22.883 --> 00:04:24.043
-Not at twenty.
+00:05:08.163 --> 00:05:09.023
+on our satellite.
 
-00:04:24.863 --> 00:04:25.873
-It never comes back.
+00:05:09.628 --> 00:05:13.628
+With a proportional gain of zero point three newton metres per radian,
 
-00:04:26.494 --> 00:04:28.313
-And if you think about it, it cannot.
+00:05:14.168 --> 00:05:18.148
+the controller holds an attitude error of sixty-nine arcseconds.
 
-00:04:28.844 --> 00:04:32.636
-At twenty, the error would be zero, and then P gives nothing.
+00:05:18.918 --> 00:05:21.998
+A higher gain reduces this error but never removes it.
 
-00:04:33.154 --> 00:04:34.431
-But the hill still pulls.
+00:05:22.667 --> 00:05:24.667
+The integral term removes it.
 
-00:04:35.014 --> 00:04:37.923
-So P needs a small error, just to do its work.
+00:05:25.377 --> 00:05:29.377
+As long as an error exists, the integral continues to change.
 
-00:04:38.616 --> 00:04:40.296
-You could make k p larger.
+00:05:30.127 --> 00:05:33.467
+A steady state is only possible with an error of zero.
 
-00:04:40.890 --> 00:04:44.256
-With twice as much, half of the error is left.
+00:05:34.122 --> 00:05:38.102
+This is valid also for a nonlinear plant and for an unknown disturbance,
 
-00:04:44.730 --> 00:04:46.590
-But it never becomes zero.
+00:05:38.642 --> 00:05:42.462
+provided that the loop is stable and the actuator isn't saturated.
 
-00:04:47.350 --> 00:04:48.236
-So what's missing?
+00:05:43.067 --> 00:05:47.562
+In our example, the error rises to fifty-seven arcseconds after the start of the
 
-00:04:51.386 --> 00:04:51.846
-Memory.
+00:05:47.562 --> 00:05:50.362
+torque, and disappears within three hundred seconds.
 
-00:04:52.596 --> 00:04:55.007
-That's the second letter, I, for integral.
+00:05:51.027 --> 00:05:55.547
+The integral then contains exactly the torque that compensates the disturbance.
 
-00:04:55.956 --> 00:04:58.576
-It adds up all the errors of the past.
+00:05:56.262 --> 00:06:00.542
+The accumulated error is inversely proportional to the integral gain,
 
-00:04:59.256 --> 00:05:03.596
-As long as the car is too slow, the sum grows, and so the push grows.
+00:06:01.042 --> 00:06:03.642
+so this gain is a measure of the attenuation.
 
-00:05:04.548 --> 00:05:06.928
-It only stops growing when the error is zero.
+00:06:04.233 --> 00:06:05.693
+The integral has a price.
 
-00:05:07.453 --> 00:05:10.493
-Now the car dips to about nineteen point two.
+00:06:06.353 --> 00:06:11.093
+After a step of the reference, the integral has accumulated a positive error,
 
-00:05:11.253 --> 00:05:13.745
-Then it climbs back, and it stays at exactly twenty.
+00:06:11.433 --> 00:06:13.873
+and only a negative error can remove it.
 
-00:05:14.578 --> 00:05:15.298
-And look at I.
+00:06:14.493 --> 00:06:17.233
+The attitude must therefore exceed the target.
 
-00:05:15.903 --> 00:05:19.583
-It has found out how hard the hill pulls, all by itself.
+00:06:17.893 --> 00:06:21.053
+Without the integral term our loop has no overshoot.
 
-00:05:20.183 --> 00:05:22.823
-About five hundred and thirteen newtons.
+00:06:21.698 --> 00:06:24.478
+With it the overshoot is twenty-four percent.
 
-00:05:23.702 --> 00:05:25.242
-Nobody told it about the hill.
+00:06:25.072 --> 00:06:29.552
+In the frequency response, the integral term adds phase lag at low frequencies,
 
-00:05:25.800 --> 00:05:27.237
-And the third letter?
+00:06:29.852 --> 00:06:32.792
+and the derivative term adds phase lead at high frequencies.
 
-00:05:28.457 --> 00:05:30.057
-D stands for derivative.
+00:06:33.412 --> 00:06:37.812
+The double integration of torque to angle already has a lag of one
 
-00:05:30.521 --> 00:05:32.801
-It looks at how fast the error is changing.
+00:06:37.732 --> 00:06:38.952
+hundred and eighty degrees.
 
-00:05:33.470 --> 00:05:35.970
-So it looks a little bit into the future.
+00:06:39.687 --> 00:06:44.267
+Only the derivative term can supply the lead that a stable loop requires.
 
-00:05:36.830 --> 00:05:40.350
-When you come to a red light, you don't brake at the line.
+00:06:45.403 --> 00:06:49.883
+The proportional term determines the stiffness, the derivative term the damping,
 
-00:05:40.980 --> 00:05:44.511
-You see how fast it comes closer, and you ease off early.
+00:06:50.223 --> 00:06:53.903
+and the integral term removes the effect of constant disturbances.
 
-00:05:45.090 --> 00:05:45.541
-That's D.
+00:06:54.523 --> 00:06:59.563
+Each term also has a disadvantage, namely a remaining error, amplified noise,
 
-00:05:46.273 --> 00:05:48.773
-You really need it for a satellite.
+00:06:59.663 --> 00:07:00.963
+or additional overshoot.
 
-00:05:49.453 --> 00:05:53.173
-It should turn a camera to a target, and nothing slows it down.
+00:07:03.033 --> 00:07:07.458
+An ideal derivative has a gain that increases with frequency without limit.
 
-00:05:53.923 --> 00:05:57.483
-With P alone, it behaves like a mass on a spring.
+00:07:08.038 --> 00:07:11.018
+The noise of the sensor is therefore amplified strongly.
 
-00:05:58.253 --> 00:06:03.533
-It arrives with full speed, it goes past, it comes back, and so on, forever.
+00:07:11.698 --> 00:07:15.218
+In the practical form, the derivative is combined with a low-pass filter.
 
-00:06:04.340 --> 00:06:05.280
-Now add D.
+00:07:15.918 --> 00:07:20.318
+Its time constant is usually five to twenty times smaller than the ratio of
 
-00:06:06.123 --> 00:06:09.524
-As long as it turns, D pushes against the turning.
+00:07:20.278 --> 00:07:22.038
+derivative and proportional gain.
 
-00:06:10.040 --> 00:06:11.351
-It works like friction.
+00:07:22.567 --> 00:07:27.382
+We calculate the effect for a star tracker with a noise of five arcseconds and ten
 
-00:06:11.830 --> 00:06:15.665
-So the satellite comes in, and it slows down, and it stops.
+00:07:27.342 --> 00:07:28.522
+measurements per second.
 
-00:06:16.210 --> 00:06:20.227
-In the words of the last lecture, D moves the poles to the left.
+00:07:29.082 --> 00:07:33.742
+The derivative as a simple difference gives a noise of one point seven millinewton
 
-00:06:20.820 --> 00:06:23.640
-Put the three together, and you have the whole recipe.
+00:07:33.702 --> 00:07:35.482
+metres in the torque command.
 
-00:06:24.540 --> 00:06:29.980
-The push is k p times the error, plus k i times the sum of the errors,
+00:07:36.082 --> 00:07:38.862
+With a filter of half a second it is zero point two two,
 
-00:06:30.380 --> 00:06:32.580
-plus k d times the change of the error.
+00:07:39.342 --> 00:07:41.022
+and the attitude is almost the same.
 
-00:06:33.283 --> 00:06:34.703
-That's PID.
+00:07:41.633 --> 00:07:44.053
+The attitude isn't the only criterion.
 
-00:06:35.856 --> 00:06:36.936
-P looks at now.
+00:07:44.688 --> 00:07:49.128
+Noise in the command produces wear in the actuator, costs electrical power,
 
-00:06:37.757 --> 00:06:40.496
-I remembers the past, and it takes away the last error.
+00:07:49.528 --> 00:07:50.988
+and can excite vibrations.
 
-00:06:41.183 --> 00:06:44.143
-D looks at what comes next, and it calms the motion.
+00:07:51.728 --> 00:07:55.088
+A specification therefore also limits the noise in the command,
 
-00:06:46.134 --> 00:06:47.654
-On paper, we're finished.
+00:07:55.508 --> 00:07:58.248
+usually to a small fraction of the available range.
 
-00:06:48.344 --> 00:06:51.002
-In a real machine, the trouble starts now.
+00:07:58.910 --> 00:08:01.170
+The second change concerns the reference.
 
-00:06:51.904 --> 00:06:55.264
-Let's begin with D, because it has two bad habits.
+00:08:01.815 --> 00:08:07.405
+If the derivative acts on the error, a sudden change of the reference produces a
 
-00:06:55.900 --> 00:06:57.420
-The first one is noise.
+00:08:07.405 --> 00:08:08.985
+large peak in the command.
 
-00:06:58.310 --> 00:07:00.250
-No speedometer is perfect.
+00:08:09.605 --> 00:08:14.705
+For a step of one degree the peak is one hundred and fifty millinewton metres
 
-00:07:01.080 --> 00:07:06.590
-Let's say it shakes by one tenth of a metre per second, ten times in each second.
+00:08:14.745 --> 00:08:15.345
+in our loop.
 
-00:07:07.058 --> 00:07:08.190
-You'd never notice it.
+00:08:16.025 --> 00:08:17.945
+The wheel can only produce twenty.
 
-00:07:08.735 --> 00:07:11.970
-For P, that's a push of fifty newtons, up and down.
+00:08:18.643 --> 00:08:22.883
+In the practical form, the derivative acts only on the measurement.
 
-00:07:12.591 --> 00:07:12.971
-Nothing.
+00:08:23.543 --> 00:08:26.603
+The first command is then only five millinewton metres.
 
-00:07:13.684 --> 00:07:14.344
-And for D?
+00:08:27.508 --> 00:08:31.168
+The response to disturbances and to noise remains the same,
 
-00:07:15.554 --> 00:07:17.641
-It doesn't ask how large the shaking is.
+00:08:31.728 --> 00:08:34.608
+because in both cases the reference is constant.
 
-00:07:18.212 --> 00:07:19.912
-It asks how fast it changes.
+00:08:35.068 --> 00:08:37.448
+Only the response to the reference changes.
 
-00:07:20.534 --> 00:07:23.474
-What do you think, is that more or less than for P?
+00:08:38.100 --> 00:08:40.635
+On a spacecraft there are two more improvements.
 
-00:07:26.600 --> 00:07:27.040
-Much more.
+00:08:41.440 --> 00:08:46.240
+A gyro measures the rate directly, so no attitude signal has to be differentiated.
 
-00:07:27.980 --> 00:07:32.220
-With a k d of five hundred, it's more than three thousand newtons, up and down,
+00:08:46.855 --> 00:08:49.935
+And the reference isn't a step but a smooth manoeuvre profile,
 
-00:07:32.320 --> 00:07:33.580
-ten times in a second.
+00:08:50.135 --> 00:08:54.295
+for which the necessary torque is known and can be added as a feedforward command.
 
-00:07:34.385 --> 00:07:37.205
-That doesn't help the car at all, and it's bad for the engine.
+00:08:55.317 --> 00:08:59.477
+The practical controller filters the derivative and applies it to the measurement.
 
-00:07:37.965 --> 00:07:40.485
-The faster the noise, the louder D shouts.
+00:09:00.102 --> 00:09:04.322
+The filter limits the noise in the command, and it adds a small phase lag.
 
-00:07:41.194 --> 00:07:43.954
-So the D part gets a pair of soft gloves.
+00:09:05.097 --> 00:09:09.777
+A smooth reference and a rate sensor reduce the remaining problems at their origin.
 
-00:07:44.704 --> 00:07:48.464
-Before it looks at the signal, a small filter smooths the fast shaking.
-
-00:07:49.181 --> 00:07:53.381
-Slow changes pass, and fast ones don't get any larger from a certain point on.
-
-00:07:54.034 --> 00:07:57.554
-In our example, only two hundred and fifty newtons are left.
-
-00:07:57.920 --> 00:08:00.540
-The filter has a time constant, tau d.
-
-00:08:01.462 --> 00:08:04.282
-A usual choice is to take k d divided by k p,
-
-00:08:04.602 --> 00:08:07.382
-and to divide that by a number between five and twenty.
-
-00:08:08.330 --> 00:08:12.310
-A small number means more smoothing, but D also answers later.
-
-00:08:13.071 --> 00:08:13.791
-Nothing is free.
-
-00:08:14.400 --> 00:08:16.240
-The second bad habit is the kick.
-
-00:08:16.800 --> 00:08:21.468
-The driver presses a button, and the target jumps from twenty to twenty one.
-
-00:08:22.103 --> 00:08:24.128
-For D, that's a jump in the error.
-
-00:08:24.723 --> 00:08:26.341
-An infinitely fast change.
-
-00:08:26.946 --> 00:08:28.826
-So it hits the pedal like a hammer.
-
-00:08:29.421 --> 00:08:34.661
-Even with the filter, the first push is six times as large as with P alone.
-
-00:08:35.234 --> 00:08:36.134
-The cure is simple.
-
-00:08:36.818 --> 00:08:38.138
-D doesn't look at the error.
-
-00:08:38.954 --> 00:08:42.194
-It looks at the measurement only, with a minus in front.
-
-00:08:42.844 --> 00:08:45.636
-The real speed cannot jump, so there's no kick.
-
-00:08:46.196 --> 00:08:50.436
-And against wind, hills and noise, the loop works exactly as before.
-
-00:08:51.604 --> 00:08:53.844
-D makes noise louder, so give it a filter.
-
-00:08:54.354 --> 00:08:57.586
-And D kicks when the target jumps, so let it look at the measurement,
-
-00:08:57.986 --> 00:08:58.826
-and not at the error.
-
-00:09:00.913 --> 00:09:03.173
-The next trap is the letter I.
-
-00:09:03.943 --> 00:09:07.854
-And this one is nasty, because everything works well in the tests.
-
-00:09:08.449 --> 00:09:10.829
-Then one day, the machine comes to a limit.
-
-00:09:11.248 --> 00:09:12.528
-Every motor has one.
-
-00:09:13.202 --> 00:09:15.922
-A pedal cannot go further down than to the floor.
-
-00:09:16.700 --> 00:09:18.240
-Take our car again.
-
-00:09:18.862 --> 00:09:23.522
-Now the hill is steep, six degrees, and it takes one minute to climb it.
-
-00:09:24.145 --> 00:09:27.742
-The engine gives everything it has, one thousand two hundred newtons.
-
-00:09:28.325 --> 00:09:29.543
-That isn't quite enough.
-
-00:09:29.975 --> 00:09:32.968
-So the car gets slower, and it stays too slow.
-
-00:09:33.817 --> 00:09:34.937
-The pedal is on the floor.
-
-00:09:35.647 --> 00:09:36.942
-There's nothing more to give.
-
-00:09:37.602 --> 00:09:39.402
-But the letter I doesn't know that.
-
-00:09:39.922 --> 00:09:41.297
-What does it do in this minute?
-
-00:09:44.353 --> 00:09:45.473
-It keeps adding.
-
-00:09:46.523 --> 00:09:49.143
-The car is too slow, so more.
-
-00:09:50.196 --> 00:09:51.896
-Still too slow, so even more.
-
-00:09:52.784 --> 00:09:56.356
-It asks for two thousand newtons, three thousand, four thousand.
-
-00:09:56.859 --> 00:09:59.979
-Nobody can deliver that, but the sum keeps growing.
-
-00:10:00.598 --> 00:10:01.899
-This is called windup.
-
-00:10:02.632 --> 00:10:05.272
-It's like a rubber band that gets longer and longer.
-
-00:10:05.633 --> 00:10:08.565
-Then you reach the top, and the road is flat again.
-
-00:10:09.253 --> 00:10:10.779
-The car should ease off now.
-
-00:10:11.423 --> 00:10:13.765
-But I still has this huge sum.
-
-00:10:14.473 --> 00:10:17.733
-So the pedal stays on the floor for seven more seconds.
-
-00:10:18.433 --> 00:10:21.778
-The car shoots up to more than twenty six metres per second.
-
-00:10:22.673 --> 00:10:23.800
-That's a speeding ticket.
-
-00:10:24.267 --> 00:10:25.367
-How do you prevent it?
-
-00:10:26.104 --> 00:10:27.584
-You tell the memory the truth.
-
-00:10:28.337 --> 00:10:31.777
-The controller asks for something, and the pedal gives something.
-
-00:10:32.659 --> 00:10:36.199
-If the two aren't the same, you know that you're at the limit.
-
-00:10:36.762 --> 00:10:39.302
-Then you use this difference to push the sum back.
-
-00:10:39.857 --> 00:10:41.537
-That's called back calculation.
-
-00:10:42.053 --> 00:10:45.693
-With that, the sum stays close to what the engine can really do.
-
-00:10:46.353 --> 00:10:49.533
-As soon as the car is fast enough, the pedal comes up.
-
-00:10:50.090 --> 00:10:53.490
-In our simulation, the speed goes to about twenty point seven.
-
-00:10:54.170 --> 00:10:55.554
-And then it's back at twenty.
-
-00:10:56.227 --> 00:10:59.427
-There's a second way, and it's even simpler.
-
-00:11:00.357 --> 00:11:03.477
-When a certain condition is true, you just stop adding.
-
-00:11:04.137 --> 00:11:06.981
-In your notebook, you'll do that when the pedal is on the floor,
-
-00:11:07.781 --> 00:11:10.061
-and the error wants to push it even further down.
-
-00:11:10.823 --> 00:11:15.323
-Think of a satellite with small wheels, and you ask it to turn very far.
-
-00:11:16.183 --> 00:11:18.783
-The wheels are at their limit for minutes.
-
-00:11:19.572 --> 00:11:23.152
-Without this protection, it would swing past the target again and again.
-
-00:11:23.719 --> 00:11:26.979
-So whenever there's an I, there must be an answer to windup.
-
-00:11:28.130 --> 00:11:29.990
+00:09:11.858 --> 00:09:14.558
 Every actuator has a limit.
 
-00:11:30.700 --> 00:11:34.340
-At the limit, the integral keeps growing, and later you pay for it.
+00:09:15.228 --> 00:09:18.848
+If the command is larger, the actuator remains at the limit,
 
-00:11:35.050 --> 00:11:38.650
-So tell the integral what the actuator really did, or stop adding.
+00:09:19.228 --> 00:09:21.408
+and the command has no influence on the plant.
 
-00:11:40.686 --> 00:11:41.966
-Now we know the parts.
+00:09:22.048 --> 00:09:23.888
+The feedback loop is then open.
 
-00:11:42.545 --> 00:11:44.765
-Let's step back, and look at the whole loop.
+00:09:24.578 --> 00:09:28.038
+The linear analysis from the last lecture isn't valid during this time.
 
-00:11:45.525 --> 00:11:46.985
-We ask two questions.
+00:09:28.667 --> 00:09:30.367
+The integral term doesn't know this.
 
-00:11:47.718 --> 00:11:49.845
-How well does it follow the target?
+00:09:30.977 --> 00:09:34.757
+The error remains large, so the integral continues to grow,
 
-00:11:50.878 --> 00:11:53.078
-And how much of the noise gets through?
+00:09:35.117 --> 00:09:37.537
+far beyond the value that the actuator can produce.
 
-00:11:53.940 --> 00:11:55.200
-We need waves for that.
+00:09:38.227 --> 00:09:39.967
+This is called integrator windup.
 
-00:11:55.780 --> 00:12:00.040
-Send a slow, smooth wave into a linear system, and wait a moment.
+00:09:40.387 --> 00:09:43.767
+When the error changes its sign, the integral must first decrease,
 
-00:12:00.883 --> 00:12:02.243
-The same wave comes out.
+00:09:43.827 --> 00:09:45.967
+and the actuator remains at the wrong limit.
 
-00:12:02.810 --> 00:12:06.599
-It has the same speed, but another height, and it comes a bit late.
+00:09:46.500 --> 00:09:49.920
+We simulate a step of thirty degrees with a wheel limit of
 
-00:12:07.220 --> 00:12:09.420
-That's our coloured glass from the last lecture.
+00:09:49.900 --> 00:09:51.440
+twenty millinewton metres.
 
-00:12:10.155 --> 00:12:13.260
-So we can ask our question for each speed of the wave.
+00:09:52.070 --> 00:09:55.810
+The command is saturated for about one hundred seconds in total.
 
-00:12:13.800 --> 00:12:16.860
-How much of the target's wave is left as an error?
+00:09:56.460 --> 00:10:00.540
+The satellite moves to fifty-three degrees and returns slowly.
 
-00:12:17.710 --> 00:12:20.574
-The answer is called S, the sensitivity.
+00:10:01.195 --> 00:10:05.215
+The overshoot is seventy-six percent, compared with twenty-four percent
 
-00:12:21.060 --> 00:12:23.560
-It's one, divided by one plus L.
+00:10:05.255 --> 00:10:06.115
+in the linear model.
 
-00:12:24.300 --> 00:12:26.980
-If L is large, S is small.
+00:10:06.767 --> 00:10:09.177
+With a step of sixty degrees the result is worse.
 
-00:12:27.640 --> 00:12:29.473
-So a strong loop follows well.
+00:10:09.652 --> 00:10:11.812
+The satellite never reaches a steady state.
 
-00:12:30.133 --> 00:12:31.533
-Let's put in a number.
+00:10:12.302 --> 00:10:15.242
+It rotates several times, changes its direction,
 
-00:12:32.309 --> 00:12:36.249
-If L is one hundred, about one percent of the error is left.
+00:10:15.422 --> 00:10:17.682
+and each oscillation is larger than the one before.
 
-00:12:36.853 --> 00:12:39.843
-So you'd say, make L as large as you can, everywhere.
+00:10:18.502 --> 00:10:23.842
+A controller that is stable in the linear analysis becomes unstable because of the
 
-00:12:40.826 --> 00:12:41.186
-Right?
+00:10:23.822 --> 00:10:25.402
+limited torque and the integral.
 
-00:12:41.826 --> 00:12:43.766
-Now ask the other question.
+00:10:26.192 --> 00:10:28.412
+A common solution is back-calculation.
 
-00:12:44.406 --> 00:12:47.806
-How much of the sensor's noise gets into the real motion?
+00:10:29.127 --> 00:10:33.867
+The software contains a model of the limit and calculates the difference between the
 
-00:12:48.836 --> 00:12:49.323
-That's T.
+00:10:33.847 --> 00:10:35.627
+limited and the original command.
 
-00:12:50.116 --> 00:12:53.076
-It's L, divided by one plus L.
+00:10:36.252 --> 00:10:40.632
+This difference, multiplied by a gain, is added to the input of the integrator.
 
-00:12:53.820 --> 00:12:56.300
-If L is large, T is almost one.
+00:10:41.297 --> 00:10:44.877
+The command then stays close to the limit, and it leaves the limit without
 
-00:12:56.906 --> 00:13:00.298
-So the car follows the target, but it also follows every wrong number
+00:10:44.877 --> 00:10:45.377
+a long delay.
 
-00:13:00.298 --> 00:13:01.198
-of the speedometer.
+00:10:46.033 --> 00:10:50.443
+With this correction, the step of thirty degrees ends without a visible overshoot,
 
-00:13:02.287 --> 00:13:03.907
-And here's the bad news.
+00:10:51.003 --> 00:10:52.943
+and the step of sixty degrees is stable.
 
-00:13:04.685 --> 00:13:07.525
-Add S and T, and you always get one.
+00:10:53.743 --> 00:10:56.103
+The gain has a unit of one divided by time.
 
-00:13:08.040 --> 00:13:10.134
-So you cannot make both small.
+00:10:56.753 --> 00:10:59.473
+We used zero point one per second.
 
-00:13:10.630 --> 00:13:13.228
-If you win on one side, you lose on the other.
+00:11:00.128 --> 00:11:03.268
+Its inverse gives the time in which the integral follows the limit.
 
-00:13:13.800 --> 00:13:14.743
-Is there a way out?
+00:11:03.867 --> 00:11:05.702
+The other common solution is clamping.
 
-00:13:17.766 --> 00:13:20.206
-Yes, because the two come at different speeds.
+00:11:06.382 --> 00:11:10.042
+The integrator is stopped while the command is saturated and the error would
 
-00:13:20.936 --> 00:13:23.364
-The things that you want to follow are slow.
+00:11:10.022 --> 00:11:10.962
+increase it further.
 
-00:13:24.301 --> 00:13:26.221
-A hill, the wind, a new target.
+00:11:11.587 --> 00:11:13.567
+This method needs no additional gain.
 
-00:13:26.996 --> 00:13:28.396
-The noise is fast.
+00:11:14.252 --> 00:11:17.612
+In both cases, the software should use the real limit,
 
-00:13:29.078 --> 00:13:32.658
-So we make L large for slow waves, and small for fast ones.
+00:11:17.792 --> 00:11:22.152
+which can be lower than the data sheet value, for example at a high wheel speed.
 
-00:13:33.508 --> 00:13:36.158
-We pay on each side only where it doesn't hurt.
+00:11:23.248 --> 00:11:27.508
+A saturated actuator opens the loop, and an unprotected integral then
 
-00:13:36.700 --> 00:13:39.178
-Draw it, and you get a slope.
+00:11:27.468 --> 00:11:28.748
+grows without a benefit.
 
-00:13:39.840 --> 00:13:41.772
-High on the left, low on the right.
+00:11:29.303 --> 00:11:33.543
+Every integrator in flight software needs protection against windup.
 
-00:13:42.308 --> 00:13:44.108
-This is called loop shaping.
+00:11:34.123 --> 00:11:36.783
+Test it with commands that saturate the actuator,
 
-00:13:44.855 --> 00:13:47.875
-Somewhere on the way, L goes through one.
+00:11:37.263 --> 00:11:40.043
+because small commands never show the problem.
 
-00:13:48.623 --> 00:13:50.543
-That place is the gain crossover.
+00:11:42.072 --> 00:11:45.532
+A flight computer executes the controller in every cycle.
 
-00:13:51.167 --> 00:13:53.042
-To the left of it, the loop works.
+00:11:46.172 --> 00:11:51.032
+It reads the sensor, calculates the command, sends it to the actuator,
 
-00:13:53.647 --> 00:13:55.734
-To the right of it, the loop has given up.
+00:11:51.472 --> 00:11:53.732
+and then updates the integral and the filter.
 
-00:13:56.257 --> 00:13:59.230
-So this place tells you how fast your system is.
+00:11:54.277 --> 00:11:58.477
+This order keeps the delay between measurement and command as short as possible.
 
-00:14:00.410 --> 00:14:04.790
-S is what's left of the error, and T is what follows the target and the noise.
+00:11:59.200 --> 00:12:02.440
+The continuous controller must be converted to a difference equation.
 
-00:14:05.360 --> 00:14:06.889
-Together, they're always one.
+00:12:02.860 --> 00:12:05.700
+The variable s is replaced by an expression in z,
 
-00:14:07.640 --> 00:14:11.820
-So make L large for slow things, and small for fast things.
+00:12:06.080 --> 00:12:09.520
+where a multiplication by one over z means a delay of one cycle.
 
-00:14:13.854 --> 00:14:14.874
-Now back to the shower.
+00:12:10.065 --> 00:12:14.165
+Three common rules differ only in the point at which the derivative is evaluated.
 
-00:14:15.724 --> 00:14:18.884
-Why did it go hot, cold, hot, cold?
+00:12:14.775 --> 00:12:18.595
+They are forward Euler, backward Euler, and the Tustin rule.
 
-00:14:19.824 --> 00:14:21.423
-Because the answer came late.
+00:12:19.200 --> 00:12:22.560
+The figure shows the image of the left half of the complex plane.
 
-00:14:22.363 --> 00:14:25.463
-So in the middle of the slope, where L goes through one,
+00:12:23.180 --> 00:12:26.020
+With forward Euler it is larger than the unit circle,
 
-00:14:26.143 --> 00:14:28.183
-it's not enough to look at the height.
+00:12:26.480 --> 00:12:29.260
+so that a stable filter can become unstable.
 
-00:14:28.846 --> 00:14:30.304
-We have to look at the delay, too.
+00:12:29.940 --> 00:12:33.200
+With backward Euler it is a smaller circle inside.
 
-00:14:31.174 --> 00:14:33.334
-How do we measure the delay of a wave?
+00:12:33.740 --> 00:12:37.080
+Only the Tustin rule fills the unit circle exactly.
 
-00:14:34.064 --> 00:14:34.731
-As an angle.
+00:12:37.800 --> 00:12:40.900
+Our filter has a time constant of half a second.
 
-00:14:35.544 --> 00:14:38.584
-One full wave is three hundred and sixty degrees.
+00:12:41.340 --> 00:12:45.400
+On a small satellite, the control cycle is often one second.
 
-00:14:39.304 --> 00:14:42.964
-If the answer comes half a wave late, that's one hundred and eighty degrees.
+00:12:45.840 --> 00:12:49.780
+With forward Euler the discrete pole is then minus one.
 
-00:14:43.871 --> 00:14:45.791
-And then, up becomes down.
+00:12:50.320 --> 00:12:54.700
+The output of the filter changes its sign in every cycle and never decays.
 
-00:14:46.337 --> 00:14:49.037
-Now think of our small minus sign.
+00:12:55.245 --> 00:12:58.825
+Backward Euler gives a stable filter for every cycle time.
 
-00:14:49.727 --> 00:14:51.576
-It turns the wave around as well.
+00:12:59.587 --> 00:13:04.407
+A usual combination is forward Euler for the integral and backward Euler
 
-00:14:52.128 --> 00:14:55.688
-So what happens if the loop is half a wave late,
+00:13:04.707 --> 00:13:06.307
+for the filtered derivative.
 
-00:14:56.288 --> 00:14:58.528
-and then the minus turns it around again?
+00:13:06.897 --> 00:13:11.297
+The integral used in a cycle then contains only errors of earlier cycles.
 
-00:15:01.720 --> 00:15:03.240
-Then the two cancel.
+00:13:11.997 --> 00:13:15.697
+You derive the equation of the filter yourself in the lesson and compare it
 
-00:15:03.960 --> 00:15:06.600
-The wave comes back exactly as you sent it.
+00:13:15.737 --> 00:13:16.457
+with a reference.
 
-00:15:07.250 --> 00:15:11.410
-The correction pushes in the wrong moment, and it makes the error larger.
+00:13:17.067 --> 00:13:19.752
+The Tustin rule compresses the frequency axis.
 
-00:15:12.140 --> 00:15:16.714
-And if the wave comes back with the same height, it goes round and round forever.
+00:13:20.507 --> 00:13:24.927
+A property of the filter at a given frequency appears at a lower frequency
 
-00:15:17.300 --> 00:15:19.159
-You have built a machine that shakes.
+00:13:24.927 --> 00:13:25.967
+in the discrete version.
 
-00:15:19.854 --> 00:15:21.914
-In numbers, that's one single point.
+00:13:26.567 --> 00:13:32.167
+For a cycle of one second, a frequency of one radian per second moves to
 
-00:15:22.594 --> 00:15:25.720
-Half a wave late, with the same height.
+00:13:32.147 --> 00:13:33.347
+zero point nine three.
 
-00:15:26.634 --> 00:15:27.590
-That's minus one.
+00:13:34.117 --> 00:13:37.837
+If one frequency is important, the design is corrected in advance,
 
-00:15:28.184 --> 00:15:29.750
-So the danger has an address.
+00:13:38.017 --> 00:13:39.497
+which is called pre-warping.
 
-00:15:30.376 --> 00:15:35.350
-If L is minus one, then one plus L is zero, and you divide by zero.
+00:13:40.133 --> 00:13:43.033
+For the plant, no approximation is necessary.
 
-00:15:35.987 --> 00:15:37.047
-So we make a picture.
+00:13:43.538 --> 00:13:48.178
+The command is constant during a cycle, so the discrete model can be calculated
 
-00:15:37.727 --> 00:15:41.568
-For each speed of the wave, L has a height and an angle.
+00:13:48.138 --> 00:13:50.278
+exactly with the matrix exponential.
 
-00:15:42.187 --> 00:15:43.147
-That's one dot.
+00:13:50.798 --> 00:13:52.998
+This is called the zero-order hold model.
 
-00:15:43.820 --> 00:15:46.920
-Do it for all speeds, and the dots make a curve.
+00:13:53.718 --> 00:13:57.558
+The stability of the sampled loop is analysed with this plant model and
 
-00:15:47.520 --> 00:15:50.040
-This is called the Nyquist plot.
+00:13:57.478 --> 00:13:58.678
+the discrete controller.
 
-00:15:50.700 --> 00:15:54.699
-And our only question is, how close does this curve come to minus one?
+00:13:59.333 --> 00:14:01.228
+The hold also has a disadvantage.
 
-00:15:55.327 --> 00:15:57.227
-There are three ways to measure that.
+00:14:01.893 --> 00:14:06.773
+Between two samples the command is outdated, which acts like an additional delay.
 
-00:15:57.737 --> 00:16:01.372
-First, we look where the curve crosses the axis on the left.
+00:14:07.608 --> 00:14:12.248
+The phase lag becomes larger with a longer cycle and reduces the relative stability.
 
-00:16:02.091 --> 00:16:04.291
-There, the wave is half a wave late.
+00:14:12.768 --> 00:14:17.068
+According to an early NASA study, this effect is more important than the choice of
 
-00:16:04.980 --> 00:16:08.130
-In this example, the height there is about a quarter.
+00:14:16.988 --> 00:14:17.828
+the conversion rule.
 
-00:16:08.856 --> 00:16:11.536
-So you could make the controller four times stronger,
+00:14:18.950 --> 00:14:22.095
+Calculate the command first and update the states afterwards.
 
-00:16:12.196 --> 00:16:14.036
-and only then you hit minus one.
+00:14:22.750 --> 00:14:25.370
+Select a conversion rule that keeps the filter stable.
 
-00:16:14.816 --> 00:16:16.756
-This factor is the gain margin.
+00:14:26.090 --> 00:14:31.010
+Model the plant with the zero-order hold, and verify the loop in the discrete form
 
-00:16:17.407 --> 00:16:20.207
-Second, we look where the height is exactly one.
+00:14:31.030 --> 00:14:32.310
+in which it will run.
 
-00:16:20.879 --> 00:16:22.639
-It's not half a wave late yet.
+00:14:34.433 --> 00:14:37.188
+How far is a stable loop from instability?
 
-00:16:23.251 --> 00:16:26.179
-In our example, there are fifty four degrees left.
+00:14:37.988 --> 00:14:40.168
+The critical value of L is minus one.
 
-00:16:26.681 --> 00:16:29.317
-So the answer could come fifty four degrees later.
+00:14:40.888 --> 00:14:46.008
+A signal with this frequency returns after one pass around the loop with the same
 
-00:16:29.946 --> 00:16:31.227
-This is the phase margin.
+00:14:45.988 --> 00:14:49.228
+amplitude and phase, and the oscillation continues.
 
-00:16:31.970 --> 00:16:35.570
-Now somebody wants a faster system, and doubles the gain.
+00:14:49.908 --> 00:14:53.568
+The curve of L in the complex plane, the Nyquist plot,
 
-00:16:36.223 --> 00:16:37.510
-What happens to the picture?
+00:14:53.948 --> 00:14:56.128
+must keep a distance from this point.
 
-00:16:40.534 --> 00:16:43.534
-Every dot moves away from the centre, twice as far.
+00:14:56.767 --> 00:15:00.367
+At the phase crossover frequency, the phase of L is minus one hundred
 
-00:16:44.274 --> 00:16:46.594
-So the curve comes closer to minus one.
+00:15:00.287 --> 00:15:01.167
+and eighty degrees.
 
-00:16:47.162 --> 00:16:50.527
-The gain margin goes from four point three to two point one.
+00:15:01.792 --> 00:15:04.972
+The gain margin is the inverse of the magnitude at this frequency.
 
-00:16:51.262 --> 00:16:54.302
-And of the fifty four degrees, only twenty five are left.
+00:15:05.507 --> 00:15:09.367
+It is the factor by which the gain may increase before the loop becomes unstable.
 
-00:16:54.942 --> 00:16:55.896
-It's still stable.
+00:15:10.127 --> 00:15:12.567
+In our example the factor is thirteen point seven.
 
-00:16:56.492 --> 00:16:59.785
-But it's the hotel shower, and it will swing for a long time.
+00:15:13.167 --> 00:15:17.177
+At the gain crossover frequency, the magnitude of L is one.
 
-00:17:00.354 --> 00:17:01.354
-How much is enough?
+00:15:17.807 --> 00:15:21.427
+The phase margin is the additional phase lag that would bring the curve
 
-00:17:02.084 --> 00:17:04.248
-The book has a simple recommendation.
+00:15:21.367 --> 00:15:22.247
+to minus one.
 
-00:17:04.898 --> 00:17:07.678
-A phase margin between thirty and sixty degrees.
+00:15:22.817 --> 00:15:27.077
+In our example the gain crossover is at zero point one seven radians per second,
 
-00:17:08.244 --> 00:17:10.712
-And a gain margin between two and five.
+00:15:27.037 --> 00:15:29.117
+and the phase margin is fifty-one degrees.
 
-00:17:11.374 --> 00:17:15.854
-These are reserves, for all the things that you didn't put into your model.
+00:15:29.782 --> 00:15:32.622
+Our loop also has a lower limit.
 
-00:17:17.057 --> 00:17:20.757
-A delay of half a wave, with the same height, that's minus one.
+00:15:33.192 --> 00:15:37.632
+The integral term and the double integration of the plant together have a lag of two
 
-00:17:21.727 --> 00:17:25.086
-The margins tell you how far your loop is away from this point.
+00:15:37.632 --> 00:15:40.112
+hundred and seventy degrees at low frequencies.
 
-00:17:27.100 --> 00:17:28.200
-Two margins, then.
+00:15:40.812 --> 00:15:43.852
+If the gain falls below thirteen percent of its nominal value,
 
-00:17:29.140 --> 00:17:31.540
-If both of them are good, are you safe?
+00:15:44.212 --> 00:15:45.572
+the loop becomes unstable.
 
-00:17:32.277 --> 00:17:33.277
-Usually, yes.
+00:15:46.322 --> 00:15:50.382
+A saturated actuator reduces the effective gain and leads to the same result.
 
-00:17:33.920 --> 00:17:34.868
-But not always.
+00:15:50.967 --> 00:15:55.362
+Gain margin and phase margin measure the distance in only two directions.
 
-00:17:35.400 --> 00:17:39.600
-The book shows an example with a phase margin of seventy degrees.
+00:15:55.832 --> 00:16:00.152
+The shortest distance between the curve and minus one is the stability margin.
 
-00:17:40.300 --> 00:17:43.120
-And its curve never crosses the axis on the left,
+00:16:00.752 --> 00:16:04.852
+It is equal to the inverse of the largest value of the sensitivity function.
 
-00:17:43.340 --> 00:17:45.620
-so the gain margin has no limit at all.
+00:16:05.632 --> 00:16:10.352
+This sensitivity peak contains the information about gain and phase in one number.
 
-00:17:46.383 --> 00:17:47.560
-That sounds perfect.
+00:16:11.033 --> 00:16:14.793
+Common design values are a phase margin of thirty to sixty degrees,
 
-00:17:48.223 --> 00:17:52.324
-But if you give this system a step, it rings for a very long time.
+00:16:14.793 --> 00:16:20.473
+a gain margin of two to five, and a stability margin of zero point five
 
-00:17:52.920 --> 00:17:53.680
-Look at the curve.
+00:16:20.493 --> 00:16:21.653
+to zero point eight.
 
-00:17:54.320 --> 00:17:57.860
-Where we measure the margins, it's far away from minus one.
+00:16:22.353 --> 00:16:27.113
+The last range corresponds to a sensitivity peak of one point two five to two.
 
-00:17:58.490 --> 00:18:02.023
-But in between, it makes a small loop, and it comes quite close.
+00:16:27.833 --> 00:16:30.353
+Our loop has a peak of one point three five.
 
-00:18:02.630 --> 00:18:06.203
-Imagine that you check the distance to a wall at the front and at the back
+00:16:30.995 --> 00:16:34.855
+A delay doesn't change the magnitude of L, but it adds a phase lag that is
 
-00:18:06.123 --> 00:18:06.643
-of your car.
+00:16:34.835 --> 00:16:36.335
+proportional to the frequency.
 
-00:18:07.320 --> 00:18:08.921
-And then you scratch it in the middle.
+00:16:36.965 --> 00:16:41.225
+The delay margin is the smallest additional delay that makes the loop unstable.
 
-00:18:09.607 --> 00:18:11.927
-So the third way is the honest one.
+00:16:41.950 --> 00:16:45.810
+In the lesson you calculate it from the phase margin and the
 
-00:18:12.427 --> 00:18:16.506
-Take the shortest distance between the curve and minus one, wherever it is.
+00:16:45.790 --> 00:16:47.210
+gain crossover frequency.
 
-00:18:17.047 --> 00:18:18.580
-And you already know this number.
+00:16:47.867 --> 00:16:52.767
+The usual interpretation of the margins is valid only if L has no poles in
 
-00:18:19.147 --> 00:18:20.535
-The distance is one plus L.
+00:16:52.687 --> 00:16:53.727
+the right half plane.
 
-00:18:21.117 --> 00:18:22.836
-And S is one divided by it.
+00:16:54.187 --> 00:16:56.127
+Poles at the origin are permitted.
 
-00:18:23.306 --> 00:18:26.715
-So where the curve is closest, S has its peak.
+00:16:56.747 --> 00:17:01.027
+For an unstable plant, for example a rocket with aerodynamic instability,
 
-00:18:27.367 --> 00:18:30.547
-This peak is called M s, the sensitivity peak.
+00:17:01.327 --> 00:17:03.747
+the encirclements of minus one must be counted.
 
-00:18:31.367 --> 00:18:34.047
-Keep it below two, and you get something for free.
+00:17:04.317 --> 00:17:07.377
+The eigenvalues of the closed loop are an independent check.
 
-00:18:34.797 --> 00:18:38.399
-The gain margin is at least two, and the phase margin is at least
+00:17:08.417 --> 00:17:13.057
+The gain margin limits the error of the gain, the phase margin the additional lag,
 
-00:18:38.399 --> 00:18:39.639
-twenty nine degrees.
+00:17:13.337 --> 00:17:16.277
+and the sensitivity peak both at the same time.
 
-00:18:40.359 --> 00:18:42.059
-So one number takes care of both.
+00:17:16.917 --> 00:17:20.017
+State all three values, check for a lower gain limit,
 
-00:18:42.723 --> 00:18:45.963
-You might think, a peak of two, is that bad?
+00:17:20.137 --> 00:17:23.017
+and confirm the result with the poles of the closed loop.
 
-00:18:47.003 --> 00:18:51.194
-It means that at this one speed, the loop makes the error twice as large.
+00:17:25.035 --> 00:17:29.595
+Loop shaping means that the controller is selected such that L has a desired shape.
 
-00:18:51.983 --> 00:18:54.603
-Without control, you'd be better off there.
+00:17:30.235 --> 00:17:34.035
+L is large at low frequencies for the attenuation of disturbances.
 
-00:18:55.517 --> 00:18:57.637
-Almost every loop has a zone like this.
+00:17:34.545 --> 00:17:38.125
+It is small at high frequencies because of noise and unknown dynamics.
 
-00:18:58.513 --> 00:19:00.513
-Your job is to keep it small.
+00:17:38.800 --> 00:17:41.840
+Near the gain crossover it must have enough phase margin.
 
-00:19:01.623 --> 00:19:03.743
-Two margins measure at two places.
+00:17:42.400 --> 00:17:45.460
+The gain crossover frequency is the most important design parameter.
 
-00:19:04.443 --> 00:19:06.703
-The sensitivity peak looks everywhere.
+00:17:46.030 --> 00:17:50.110
+It determines approximately how fast the closed loop responds and up to which
 
-00:19:07.523 --> 00:19:10.336
-It's one divided by the shortest distance to minus one.
+00:17:50.070 --> 00:17:52.230
+frequency disturbances are attenuated.
 
-00:19:12.353 --> 00:19:15.653
-So far, our controller worked all the time, without a break.
+00:17:52.910 --> 00:17:58.510
+A higher value improves both, but it brings the crossover closer to all effects that
 
-00:19:16.334 --> 00:19:17.714
-A computer cannot do that.
+00:17:58.450 --> 00:17:59.770
+were neglected in the model.
 
-00:19:18.152 --> 00:19:21.714
-It wakes up, it reads the sensor, it calculates, and it sends the push.
+00:18:00.400 --> 00:18:04.520
+The lower limit of the crossover follows from the requirement for pointing accuracy.
 
-00:19:22.322 --> 00:19:24.319
-Then it sleeps until the next round.
+00:18:05.190 --> 00:18:07.210
+The upper limit has several causes.
 
-00:19:24.822 --> 00:19:27.300
-And until then, the push stays as it was.
+00:18:07.890 --> 00:18:12.310
+These are the delay of the wheel, the cycle time and the computation,
 
-00:19:27.920 --> 00:19:30.440
-So you have to turn your controller into steps.
+00:18:12.810 --> 00:18:15.670
+the noise in the command, the maximum torque,
 
-00:19:30.990 --> 00:19:32.654
-The sum is easy to imagine.
+00:18:16.050 --> 00:18:18.370
+and the first flexible mode of the structure.
 
-00:19:33.185 --> 00:19:36.994
-You take the area under a curve, and you cut it into stripes.
+00:18:19.000 --> 00:18:22.335
+We calculate the effect of the computer for our loop.
 
-00:19:37.865 --> 00:19:40.505
-But how high is each stripe?
+00:18:22.910 --> 00:18:26.290
+The continuous design has a phase margin of fifty-one degrees.
 
-00:19:41.368 --> 00:19:42.988
-There are three popular answers.
+00:18:26.930 --> 00:18:30.010
+With a cycle of one second forty-two degrees remain,
 
-00:19:43.620 --> 00:19:46.460
-You can take the height at the beginning of each stripe.
+00:18:30.350 --> 00:18:32.650
+including the changed controller equations.
 
-00:19:47.060 --> 00:19:48.689
-That's called forward Euler.
+00:18:33.290 --> 00:18:38.010
+If the command is sent one cycle later, the margin is only thirty-two degrees,
 
-00:19:49.535 --> 00:19:51.395
-You can take the height at the end.
+00:18:38.430 --> 00:18:40.610
+and the sensitivity peak is two point two.
 
-00:19:52.150 --> 00:19:54.210
-That's backward Euler.
+00:18:41.390 --> 00:18:46.030
+A cycle of two seconds with the same additional delay leaves thirteen degrees.
 
-00:19:55.227 --> 00:19:57.487
-Or you take a straight line between the two.
+00:18:46.655 --> 00:18:48.975
+The gain margin decreases to one point four,
 
-00:19:58.280 --> 00:19:59.840
-That's the Tustin method.
+00:18:49.455 --> 00:18:52.035
+and the sensitivity peak is five point seven.
 
-00:20:00.710 --> 00:20:04.090
-In the notebook, you'll find a small formula for each of them.
+00:18:52.565 --> 00:18:55.605
+The loop is still stable in the simulation of the nominal case,
 
-00:20:04.777 --> 00:20:09.117
-They look almost the same, and for small stripes, they are.
+00:18:55.925 --> 00:19:00.225
+but an inertia that is a third lower than assumed makes it unstable.
 
-00:20:09.964 --> 00:20:12.117
-So why should you care which one you take?
+00:19:00.900 --> 00:19:03.035
+The usual design sequence is the following.
 
-00:20:15.100 --> 00:20:16.660
-Because one of them can blow up.
+00:19:03.670 --> 00:19:06.430
+Select the crossover frequency from the requirements.
 
-00:20:17.180 --> 00:20:20.480
-Take something fast that dies out, with a pole at minus thirty.
+00:19:07.130 --> 00:19:10.670
+Set the derivative and the proportional gain for this crossover and
 
-00:20:21.058 --> 00:20:22.150
-It's perfectly stable.
+00:19:10.610 --> 00:19:11.970
+the desired phase margin.
 
-00:20:22.759 --> 00:20:26.839
-Now do it with forward Euler, with a step of one tenth of a second.
+00:19:12.585 --> 00:19:16.085
+Add the integral term with a corner frequency far below the crossover,
 
-00:20:27.348 --> 00:20:31.197
-The factor for each step is one, minus thirty times one tenth.
+00:19:16.505 --> 00:19:17.905
+and the filter far above it.
 
-00:20:31.638 --> 00:20:32.432
-That's minus two.
+00:19:18.545 --> 00:19:21.245
+Then calculate all margins with the complete model.
 
-00:20:33.153 --> 00:20:35.433
-You remember the circle from the last lecture.
+00:19:21.940 --> 00:19:25.280
+Each of these additions costs phase at the crossover.
 
-00:20:36.073 --> 00:20:38.813
-In steps, the factor must be inside.
+00:19:25.950 --> 00:19:30.650
+The integral term takes one degree, the filter four, the wheel fourteen,
 
-00:20:39.353 --> 00:20:41.033
-Minus two is outside.
+00:19:30.750 --> 00:19:32.310
+and the computer nineteen.
 
-00:20:41.793 --> 00:20:47.053
-So in each round, the value gets twice as large, and it changes its sign.
+00:19:33.070 --> 00:19:35.870
+A phase budget lists these contributions in one table.
 
-00:20:47.724 --> 00:20:50.813
-The real thing dies out, and your program explodes.
+00:19:36.565 --> 00:19:40.125
+It shows early whether a requirement for a faster loop is feasible.
 
-00:20:51.394 --> 00:20:53.031
-The step was too long for it.
+00:19:41.255 --> 00:19:45.215
+Loop shaping selects the crossover frequency between the requirement for accuracy
 
-00:20:53.567 --> 00:20:54.447
-What about the other two?
+00:19:45.295 --> 00:19:47.835
+and the limits of delay, noise, torque and structure.
 
-00:20:55.317 --> 00:20:56.201
-Look at our map.
+00:19:48.735 --> 00:19:51.315
+A phase budget contains all contributions.
 
-00:20:56.707 --> 00:20:58.574
-The whole left side is stable.
+00:19:51.930 --> 00:19:55.950
+The controller gains follow from this choice and not from trial and error.
 
-00:20:59.297 --> 00:21:04.817
-Backward Euler puts all of it into a small disc, inside the circle.
+00:19:58.127 --> 00:20:01.247
+A satellite with solar arrays isn't a rigid body.
 
-00:21:05.307 --> 00:21:06.408
-So it's always stable.
+00:20:01.887 --> 00:20:04.247
+The arrays vibrate with very low damping.
 
-00:21:06.957 --> 00:21:08.657
-Tustin fills the circle exactly.
+00:20:04.712 --> 00:20:09.212
+In the frequency response of the plant, each vibration mode gives a narrow peak.
 
-00:21:09.267 --> 00:21:12.183
-Stable stays stable, and unstable stays unstable.
+00:20:09.912 --> 00:20:14.492
+We add one mode with a frequency of one radian per second to our example,
 
-00:21:12.767 --> 00:21:14.707
-The Tustin method is a good friend.
+00:20:14.892 --> 00:20:20.132
+which is six times the crossover frequency, and a damping ratio of half a percent.
 
-00:21:15.267 --> 00:21:17.296
-But it has one habit that you should know.
+00:20:20.738 --> 00:20:23.358
+The peak raises the magnitude of L above one again.
 
-00:21:18.254 --> 00:21:19.674
-It bends the frequencies.
+00:20:23.808 --> 00:20:26.468
+The curve crosses the magnitude of one several times.
 
-00:21:20.237 --> 00:21:21.535
-Slow waves are fine.
+00:20:27.088 --> 00:20:30.528
+The phase margin at the first crossing is still fifty-one degrees,
 
-00:21:22.247 --> 00:21:24.927
-But very fast ones end up in the wrong place.
+00:20:30.888 --> 00:20:32.428
+and the gain margin is five.
 
-00:21:25.717 --> 00:21:29.037
-If one frequency is important to you, you can correct it.
+00:20:33.088 --> 00:20:37.228
+A program that evaluates only these two values reports a good design.
 
-00:21:29.717 --> 00:21:31.534
-That's called pre-warping.
+00:20:37.867 --> 00:20:40.062
+The sensitivity peak shows the problem.
 
-00:21:32.133 --> 00:21:35.212
-And for the plant, there's an exact way.
+00:20:40.662 --> 00:20:45.402
+It is three point six, so the curve passes the critical point at a distance of only
 
-00:21:36.013 --> 00:21:38.813
-Our push stays constant during each step.
+00:20:45.402 --> 00:20:46.622
+zero point two eight.
 
-00:21:39.443 --> 00:21:43.483
-So nothing is unknown, and you can calculate the next state exactly,
+00:20:47.182 --> 00:20:50.822
+At the last crossing, the phase margin is just eighteen degrees.
 
-00:21:43.603 --> 00:21:45.483
-with the exponential of the matrix A.
+00:20:51.562 --> 00:20:55.562
+An attitude step excites the mode, and the vibration remains visible
 
-00:21:46.263 --> 00:21:48.323
-You've met it in module five.
+00:20:55.722 --> 00:20:56.642
+for several minutes.
 
-00:21:49.013 --> 00:21:51.413
-This is called the zero order hold.
+00:20:57.333 --> 00:20:58.473
+There are three measures.
 
-00:21:52.443 --> 00:21:57.403
-Forward Euler is simple, but it can turn a stable thing into an unstable one.
+00:20:58.953 --> 00:21:04.213
+The crossover frequency can be reduced, a low-pass filter can reduce the magnitude
 
-00:21:57.939 --> 00:22:00.119
-Backward Euler and Tustin cannot.
+00:21:04.173 --> 00:21:07.713
+at the mode, or a notch filter can cancel the peak.
 
-00:22:00.913 --> 00:22:04.213
-And for a push that stays constant, there's an exact answer.
+00:21:08.573 --> 00:21:13.353
+A notch at the correct frequency reduces the sensitivity peak from three point six
 
-00:22:06.240 --> 00:22:08.620
-Let's put the last two ideas together.
+00:21:13.613 --> 00:21:15.513
+to one point four in our example.
 
-00:22:09.429 --> 00:22:12.289
-A computer holds its push until the next round.
+00:21:16.305 --> 00:21:18.545
+A narrow notch needs an accurate frequency.
 
-00:22:12.835 --> 00:22:15.029
-So the push is always a bit old.
+00:21:19.080 --> 00:21:22.980
+If the notch is converted with the Tustin rule without a correction,
 
-00:22:15.488 --> 00:22:17.568
-And what does old mean for a loop?
+00:21:23.420 --> 00:21:28.440
+it moves to zero point nine three radians per second for a cycle of one second.
 
-00:22:18.295 --> 00:22:19.771
-It's the hotel shower again.
+00:21:29.100 --> 00:21:32.380
+The peak then remains above one, and L crosses it again.
 
-00:22:20.642 --> 00:22:23.002
-A late answer costs phase margin.
+00:21:33.060 --> 00:21:37.120
+An error in the finite element model of the array has the same effect.
 
-00:22:23.574 --> 00:22:27.414
-In the nineteen seventies, researchers studied this for NASA.
+00:21:37.733 --> 00:21:40.453
+The verification therefore uses variations.
 
-00:22:27.962 --> 00:22:30.794
-They took the autopilot of a jet with four engines.
+00:21:40.973 --> 00:21:44.493
+The inertia, the frequencies and the damping of the modes,
 
-00:22:31.334 --> 00:22:33.834
-It was an analog machine, without any steps.
+00:21:44.813 --> 00:21:47.313
+and the delays are changed within their tolerances,
 
-00:22:34.439 --> 00:22:38.214
-And they asked, what happens if we replace it by a computer?
+00:21:47.633 --> 00:21:50.253
+and the margins are calculated for every combination.
 
-00:22:38.900 --> 00:22:41.520
-With one hundred rounds per second, almost nothing changed.
+00:21:50.803 --> 00:21:54.043
+A good nominal value is of little use if one combination fails.
 
-00:22:42.330 --> 00:22:47.027
-But with ten rounds per second, the phase margin went from twenty seven down to
+00:21:54.687 --> 00:21:59.067
+After the analysis of the linear loop comes the nonlinear simulation with
 
-00:22:47.047 --> 00:22:48.207
-twenty one degrees.
+00:21:59.027 --> 00:22:02.487
+saturation, sampling, quantisation and the original flight code.
 
-00:22:48.760 --> 00:22:52.697
-And the overshoot went from twenty seven up to forty one percent.
+00:22:03.087 --> 00:22:06.127
+Finally the loop is tested with the real computer.
 
-00:22:53.200 --> 00:22:55.905
-The same controller, with the same numbers.
+00:22:06.827 --> 00:22:09.667
+Measured delays often differ from the assumed ones,
 
-00:22:56.439 --> 00:22:58.539
-It only got slower eyes.
+00:22:09.887 --> 00:22:12.927
+so the phase budget is updated with the measured values.
 
-00:22:59.174 --> 00:23:01.234
-Their advice is still good today.
+00:22:14.017 --> 00:22:18.212
+Flexible modes can bring the curve close to the critical point although gain margin
 
-00:23:02.064 --> 00:23:05.104
-First decide how much phase margin you can afford to lose.
+00:22:18.132 --> 00:22:19.452
+and phase margin look good.
 
-00:23:05.814 --> 00:23:07.929
-From that, you get the speed of your computer.
+00:22:19.992 --> 00:22:22.372
+Check all crossings and the sensitivity peak.
 
-00:23:08.884 --> 00:23:10.065
-And not the other way around.
+00:22:22.992 --> 00:22:26.892
+Verify the design with parameter variations and with the discrete controller.
 
-00:23:10.810 --> 00:23:13.670
-So never test only the smooth version of your controller.
+00:22:28.967 --> 00:22:33.052
+The PID controller combines stiffness, damping and the compensation
 
-00:23:14.480 --> 00:23:18.480
-Put in the steps, put in the time that the computer needs to think,
+00:22:32.972 --> 00:22:34.232
+of constant disturbances.
 
-00:23:18.900 --> 00:23:20.540
-and then measure the margins again.
+00:22:34.882 --> 00:22:40.062
+The flight version filters the derivative, applies it to the measurement instead of
 
-00:23:21.232 --> 00:23:22.932
-That's the loop that will really fly.
+00:22:40.002 --> 00:22:43.362
+the error, and protects the integral against windup.
 
-00:23:24.309 --> 00:23:26.969
-A computer always answers a bit late.
+00:22:43.967 --> 00:22:46.722
+The controller is converted to a difference equation.
 
-00:23:27.854 --> 00:23:29.554
-That costs phase margin.
+00:22:47.202 --> 00:22:49.662
+The conversion rule must keep the filter stable.
 
-00:23:30.147 --> 00:23:33.175
-So check the margins with the steps and the delays inside.
+00:22:50.182 --> 00:22:53.902
+The cycle time and the computation delay reduce the phase margin,
 
-00:23:35.287 --> 00:23:37.587
-Let's go once around the loop again.
+00:22:54.222 --> 00:22:56.602
+so they belong in the analysis from the beginning.
 
-00:23:38.327 --> 00:23:40.947
-You measure, you compare, and you push.
+00:22:57.233 --> 00:23:01.033
+Loop shaping selects the frequency at which the magnitude of L is one.
 
-00:23:41.737 --> 00:23:42.674
-P does it for now.
+00:23:01.513 --> 00:23:05.573
+The gain margin, the phase margin and the sensitivity peak measure the
 
-00:23:43.487 --> 00:23:46.147
-The I part does it for the past.
+00:23:05.553 --> 00:23:06.713
+distance to instability.
 
-00:23:46.757 --> 00:23:48.342
-And D does it for the future.
+00:23:07.293 --> 00:23:10.313
+Flexible structures require a check of all crossings.
 
-00:23:48.967 --> 00:23:50.424
-You know three traps.
+00:23:11.450 --> 00:23:15.770
+In the lesson you program the PID controller, the conversion to discrete time,
 
-00:23:51.227 --> 00:23:53.967
-D makes noise louder, so it gets a filter.
+00:23:15.890 --> 00:23:17.470
+and the calculation of the margins.
 
-00:23:54.631 --> 00:23:58.171
-D kicks when the target jumps, so it only looks at the measurement.
+00:23:18.160 --> 00:23:21.640
+The next lecture uses the complete state instead of one output.
 
-00:23:58.786 --> 00:24:02.106
-And I keeps adding at the limit, so somebody must stop it.
+00:23:22.275 --> 00:23:27.115
+It treats controllability, pole placement, the linear quadratic regulator,
 
-00:24:02.560 --> 00:24:04.140
-Then you looked at the whole loop.
-
-00:24:04.685 --> 00:24:08.420
-L is large for slow things, and small for fast things.
-
-00:24:09.284 --> 00:24:11.864
-In between, stay away from minus one.
-
-00:24:12.525 --> 00:24:15.821
-And if you want only one number, take the peak of S.
-
-00:24:16.657 --> 00:24:17.557
-Now it's your turn.
-
-00:24:18.247 --> 00:24:22.587
-In the notebook, you write your own PID, with all of these protections.
-
-00:24:23.437 --> 00:24:26.111
-You turn it into steps, and you measure its margins.
-
-00:24:26.867 --> 00:24:30.647
-And next time you're in a hotel, you know what to do.
-
-00:24:31.457 --> 00:24:33.742
-Turn the tap just a bit, and wait.
-
-00:24:34.517 --> 00:24:36.557
-There's one thing that we've ignored.
-
-00:24:37.079 --> 00:24:40.539
-Our car had one number to control, and one pedal.
-
-00:24:41.187 --> 00:24:45.099
-But the broom has an angle, and a speed, and a hand that shouldn't run away.
-
-00:24:45.977 --> 00:24:48.997
-Do we need a PID for each of them?
-
-00:24:50.003 --> 00:24:53.043
-In the next lecture, we take all states at once.
-
-00:24:53.827 --> 00:24:54.387
-See you there.
+00:23:27.555 --> 00:23:29.415
+and the combination with an estimator.

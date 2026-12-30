@@ -1655,52 +1655,57 @@ m07.L1 1767.167 30366177 b5805e2376ae57a79a2947efcc02a8711c62d841 d2904a4db7616d
   source 1613.4 FBS §7.3, p. 7-18; p. 7-21
   source 1655.9 FBS §7.3, p. 7-21
 
-m07.L2 1495.067 25423718 1733216d2985a12f9b3970d1e750dfb2ae873a97 a648458bc5b05643dada6e2a83aeb73028da5c0d
-  chapter 0.0 Opening
-  chapter 108.9 Around the loop
-  chapter 220.533 Three letters
-  chapter 406.167 Two problems with D
-  chapter 540.8 The memory that never forgets
-  chapter 700.633 Slow things and fast things
-  chapter 853.867 The dangerous point
-  chapter 1047.1 One number for both
-  chapter 1152.3 The computer takes over
-  chapter 1326.167 What the steps cost
-  chapter 1415.167 What stays
-  source 57.6 FBS §11, p. 11-1
-  source 122.2 FBS §11.1, p. 11-2
-  source 192.7 FBS §10.1, p. 10-2
-  source 220.533 FBS §11.1, p. 11-1
-  source 380.833 FBS §11.1, p. 11-2, Eq. (11.1)
-  source 415.867 FBS §11.5, p. 11-19
-  source 494.367 FBS §11.5, p. 11-20
-  source 515.267 FBS §11.5, p. 11-20, Eq. (11.15)
-  source 540.8 FBS §11.4, p. 11-15
-  source 556.7 FBS §11.4, pp. 11-15 to 11-16, Example 11.5
-  source 624.3 FBS §11.4, p. 11-16
-  source 656.2 FBS §11.4, Exercise 11.11, p. 11-26
-  source 713.933 FBS §6.3, p. 6-23
-  source 733.833 FBS §12.1, p. 12-3, Eq. (12.2)
-  source 750.033 FBS §12.3, p. 12-14
-  source 761.733 FBS §12.1, p. 12-3, Eq. (12.2); p. 12-4
-  source 782.133 FBS §12.1, p. 12-4
-  source 901.567 FBS §10.1, p. 10-2, Eq. (10.1)
-  source 935.967 FBS §10.3, pp. 10-14 to 10-15
-  source 955.267 FBS §10.3, p. 10-15, Eq. (10.5)
-  source 977.367 FBS §10.3, p. 10-15, Eq. (10.6)
-  source 991.767 FBS §10.3, p. 10-15
-  source 1020.367 FBS §10.3, p. 10-17
-  source 1055.4 FBS §10.3, Example 10.8, pp. 10-16 to 10-17
-  source 1089.6 FBS §10.3, pp. 10-14 to 10-16
-  source 1107.3 FBS §10.3, pp. 10-16 to 10-17, Eq. (10.7)
-  source 1152.3 FBS §11.5, p. 11-22
-  source 1183.6 Chen et al. §II-A, p. 2, Eq. (7)
-  source 1253.6 Chen et al. §II-B, pp. 3–4, Eqs. (14) and (15)
-  source 1272.8 Chen et al. §II-C, p. 4, Eqs. (16) and (19)
-  source 1292.1 FBS §6.3, p. 6-27, Eqs. (6.27) and (6.28)
-  source 1343.567 NTRS 19760023114, §1.1, pp. 2–3
-  source 1358.767 NTRS 19760023114, Tables 1.1 and 1.2, p. 13
-  source 1379.067 NTRS 19760023114, §1.0, p. 2
+m07.L2 1411.6 29622003 8129add85711c9a92ecf87e7b9ccdd381a1a1b45 cceadfc735a0d3a78cd111d456ea9065441054a3
+  chapter 0.0 Introduction
+  chapter 118.4 1 · Feedback loop
+  chapter 259.6 2 · PID controller
+  chapter 423.0 3 · Practical form
+  chapter 551.8 4 · Saturation and windup
+  chapter 702.1 5 · Discrete implementation
+  chapter 874.4 6 · Stability margins
+  chapter 1045.0 7 · Loop shaping
+  chapter 1198.1 8 · Flexible structures and verification
+  chapter 1349.0 Summary
+  source 0.0 FBS §11, p. 11-1
+  source 118.4 FBS §10.1, p. 10-2; FBS §12.1, p. 12-2
+  source 137.9 FBS §10.1, p. 10-2
+  source 155.1 FBS §12.1, p. 12-3, Eq. (12.2); FBS §12.2, p. 12-9
+  source 173.6 FBS §12.1, p. 12-3, Table 12.1 and Eq. (12.2)
+  source 196.4 FBS §12.3, p. 12-13, Fig. 12.8
+  source 240.1 FBS §12.1, p. 12-3; FBS §12.3, p. 12-13
+  source 259.6 FBS §11.1, p. 11-2, Eq. (11.1)
+  source 322.7 FBS §11.1, p. 11-4
+  source 343.1 FBS §11.1, p. 11-5
+  source 404.9 FBS §11.1, pp. 11-1 to 11-5
+  source 423.0 FBS §11.5, p. 11-19
+  source 461.6 FBS §12.2, pp. 12-10 to 12-11
+  source 478.9 FBS §11.5, p. 11-20, Eq. (11.15)
+  source 498.6 FBS §11.5, p. 11-20
+  source 534.9 FBS §11.5, pp. 11-19 to 11-20
+  source 551.8 FBS §11.4, p. 11-15
+  source 626.1 FBS §11.4, pp. 11-16 to 11-17, Fig. 11.11
+  source 682.7 FBS §11.4, pp. 11-15 to 11-16
+  source 702.1 FBS §11.5, p. 11-22
+  source 719.2 Chen et al. 2026, §II-A, p. 2, Eq. (7); Table I, p. 4
+  source 739.2 Chen et al. 2026, §II-B, pp. 3–4, Eqs. (14)–(15)
+  source 779.5 FBS §11.5, pp. 11-22 to 11-23, Eqs. (11.17)–(11.18)
+  source 797.1 Chen et al. 2026, §II-C, p. 4
+  source 820.1 FBS §6.3, p. 6-27, Eq. (6.28)
+  source 839.3 Parrish et al. 1976, §1.0, p. 2
+  source 858.5 FBS §11.5, pp. 11-22 to 11-23; Chen et al. 2026, §II-B, pp. 3–4
+  source 874.4 FBS §10.1, p. 10-2, Eq. (10.1); FBS §10.3, p. 10-15, Fig. 10.11
+  source 896.8 FBS §10.3, p. 10-15, Eq. (10.5)
+  source 913.2 FBS §10.3, p. 10-15, Eq. (10.6)
+  source 951.0 FBS §10.3, p. 10-16; FBS §12.2, p. 12-10
+  source 971.0 FBS §10.3, p. 10-17
+  source 990.9 FBS §9.6, p. 9-35; FBS §10.3, p. 10-17
+  source 1007.9 FBS §10.2, pp. 10-6 and 10-12, Theorems 10.1 and 10.3
+  source 1028.0 FBS §10.3, pp. 10-15 to 10-17
+  source 1180.8 FBS §12.3, p. 12-13
+  source 1220.7 FBS §10.3, p. 10-16
+  source 1349.0 FBS §11.1, p. 11-2; FBS §11.5, pp. 11-19 to 11-20; FBS §11.4, p. 11-16
+  source 1364.0 Chen et al. 2026, §II-B, pp. 3–4; Parrish et al. 1976, §1.0, p. 2
+  source 1377.2 FBS §10.3, pp. 10-15 to 10-17; FBS §12.3, p. 12-13
 
 m07.L3 1406.333 24851773 d16fd2fa2c4c094ebaa6c9ec492b8ee810323d47 7e3c8b376484618b1eeac3654cde3eb234673c99
   chapter 0.0 One hand, four numbers
