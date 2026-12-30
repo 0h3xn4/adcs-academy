@@ -1972,43 +1972,48 @@ m08.L3 1363.7 23959256 c327a445d5ab4c4afef754a07a4448e8056d6730 de272d7d4854d162
   source 958.867 Vallado §7.3, p. 435, Eq. (7-6)
   source 1021.467 Vallado §7.3.2, p. 441, Eq. (7-16)
 
-m08.L4 1596.433 29479322 66a61434722e69ad19b451ae2b9e684741a9de7f 997fbd792c89f826d98bf5fca61f74a4ce537227
-  chapter 0.0 Ten measurements, or fifty
-  chapter 91.767 A car on a long road
-  chapter 249.233 What a station sees
-  chapter 467.7 A small error at the start
-  chapter 750.133 Every measurement gets a vote
-  chapter 975.767 And then again
-  chapter 1164.633 How good is the answer?
-  chapter 1377.167 When is it enough?
-  chapter 1520.933 What stays
-  source 0.0 Vallado §10.4, Example 10-4, pp. 769–771
-  source 19.6 Vallado §10.4, Example 10-4, p. 772
-  source 158.767 Vallado §10.2, p. 734
-  source 286.433 Vallado §4.4, Algorithm 26, p. 260
-  source 369.433 Vallado §6.4, Eq. (6-14), p. 339
-  source 434.333 Vallado §4.2.1, p. 246; §10.8.5–10.8.6, pp. 827–828
-  source 534.3 Vallado §10.6, Eqs. (10-23) and (10-26), p. 779
-  source 553.1 Vallado §10.6, Eq. (10-26), p. 779
-  source 602.9 Vallado §10.6, pp. 779–780
-  source 610.3 Vallado §10.6, Eqs. (10-25) and (10-27), pp. 779–780
-  source 627.5 Vallado §10.7, p. 805
-  source 663.8 Vallado §10.6, p. 780
-  source 693.3 Vallado §10.4.1, p. 763
-  source 715.5 Cunningham, Margolis and Woffinden, AAS 26-795, Eqs. (9)–(11), p. 4
-  source 767.833 Vallado §10.4.1, p. 762
-  source 783.233 Vallado §10.4.1, Eq. (10-16), p. 763
-  source 836.733 Vallado §10.4, p. 771
-  source 853.633 Vallado §10.3, Eq. (10-14), p. 757
-  source 874.133 Vallado §10.3, p. 756
-  source 1032.367 Vallado §10.3, Eq. (10-13), p. 757; §10.4, Eq. (10-18), p. 768
-  source 1105.167 Vallado §10.3, p. 757
-  source 1276.133 Vallado §10.4, Eq. (10-18), p. 768
-  source 1314.333 Chen et al., arXiv 1807.08855, Eq. (18), p. 2; Chen et al., arXiv 2306.07225, Eqs. (7), (10), (11), p. 6
-  source 1333.633 Chen et al., arXiv 2306.07225, Eq. (11), p. 6
-  source 1346.633 Vallado §10.8.4, p. 825; §10.8.5, p. 827
-  source 1402.867 Vallado §10.3, p. 757; §10.8, p. 816
-  source 1485.267 Vallado §10.8, p. 816
+m08.L4 1421.2 29548741 3ad6082793df7fd8dd285ac9a513d09b5357775b f8188a98dbbe4c05376199c144218a24b4506a79
+  chapter 0.0 Introduction
+  chapter 125.1 1 · Task and example
+  chapter 258.4 2 · Measurement model
+  chapter 404.8 3 · Linearisation
+  chapter 534.7 4 · Calculating the transition matrix
+  chapter 696.4 5 · Normal equations
+  chapter 833.1 6 · Differential correction
+  chapter 1010.1 7 · Covariance
+  chapter 1173.2 8 · Consistency and model errors
+  chapter 1357.2 Summary
+  source 0.0 Vallado §10.3, p. 756; Vallado §10.4, p. 766
+  source 20.6 Vallado §10.3, p. 757
+  source 125.1 Vallado §10.4, p. 766
+  source 146.7 Vallado §10.2, p. 734
+  source 164.0 Vallado §10.1, p. 734
+  source 242.5 Vallado §10.3, p. 756
+  source 258.4 Vallado §4.4, Algorithm 26, p. 260
+  source 293.2 Vallado §6.4, Eq. (6-14), p. 339
+  source 346.8 Vallado §10.4, p. 771
+  source 366.2 Vallado §4.2.1, p. 246; Vallado §10.8.5–10.8.6, pp. 827–828
+  source 404.8 Vallado §10.6, p. 779, Eqs. (10-22)–(10-23)
+  source 423.3 Vallado §10.6, p. 779, Eq. (10-26)
+  source 482.5 Vallado §10.4.1, pp. 762–763, Eq. (10-16)
+  source 498.9 Vallado §10.4.1, p. 763, Eq. (10-16)
+  source 517.4 Vallado §10.4.1, p. 763, Eq. (10-16); Vallado §10.6, p. 779
+  source 534.7 Vallado §10.6, pp. 779–780, Eqs. (10-25)–(10-27)
+  source 554.4 Vallado §10.7, p. 805
+  source 576.4 Vallado §10.6, p. 780
+  source 596.1 Vallado §10.4.1, p. 763
+  source 640.6 Cunningham et al. 2026, p. 4, Eqs. (9)–(11)
+  source 677.4 Vallado §10.4.1, p. 763; Vallado §10.6, p. 780
+  source 696.4 Vallado §10.3, p. 757, Eq. (10-14)
+  source 850.2 Vallado §10.3, p. 757, Eq. (10-13); Vallado §10.4, p. 768, Eq. (10-18)
+  source 911.9 Vallado §10.3, pp. 756–757
+  source 1111.4 Vallado §10.3, p. 757; Vallado §10.4, p. 772
+  source 1135.7 Vallado §10.8.4, p. 825
+  source 1173.2 Vallado §10.4, p. 768, Eq. (10-18)
+  source 1214.7 Chen et al. 2018, §II.A, p. 2; Chen et al. 2023, §III, pp. 6–7
+  source 1300.4 Vallado §10.8.5–10.8.6, pp. 827–828
+  source 1320.8 Vallado §10.8.6, p. 828
+  source 1357.2 Vallado §10.4.1, p. 763; Vallado §10.6, pp. 779–780
 
 m08.L5 1418.4 25380075 5a2ddff50dbd3b832605bf150885d31a93762161 811c9ab673a132848bf1045a9a1354bfc35736c7
   chapter 0.0 The chase that failed
