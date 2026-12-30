@@ -1714,59 +1714,63 @@ m07.L2 1411.6 29622003 8129add85711c9a92ecf87e7b9ccdd381a1a1b45 cceadfc735a0d3a7
   source 1364.0 Chen et al. 2026, §II-B, pp. 3–4; Parrish et al. 1976, §1.0, p. 2
   source 1377.2 FBS §10.3, pp. 10-15 to 10-17; FBS §12.3, p. 12-13
 
-m07.L3 1406.333 24851773 d16fd2fa2c4c094ebaa6c9ec492b8ee810323d47 7e3c8b376484618b1eeac3654cde3eb234673c99
-  chapter 0.0 One hand, four numbers
-  chapter 86.0 Feed back everything
-  chapter 226.333 Can you reach everything
-  chapter 391.633 Choose the places
-  chapter 525.267 Write a bill
-  chapter 726.567 One step to the right
-  chapter 816.033 A present from the bill
-  chapter 919.7 The hill comes back
-  chapter 1028.967 The numbers you cannot see
-  chapter 1216.1 Put them together
-  chapter 1330.633 What stays
-  source 51.1 FBS §3.2, Example 3.2, p. 3-12
-  source 103.0 FBS §7.2, p. 7-10, Eq. (7.10)
-  source 135.4 FBS §7.2, p. 7-10
-  source 151.1 FBS §7.2, p. 7-10, Eq. (7.11)
-  source 165.6 FBS §7.2, p. 7-11
-  source 235.033 FBS §7.1, p. 7-6, Fig. 7.3
-  source 250.733 FBS §7.1, p. 7-6
-  source 264.733 FBS §7.1, p. 7-4
-  source 294.033 FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1
-  source 365.033 FBS §14.1, pp. 14-2 to 14-3
-  source 397.633 FBS §7.2, p. 7-15, Theorem 7.3
-  source 413.833 Müllhaupt §1, p. 4; §3, p. 15, Theorem 2
-  source 423.533 Müllhaupt §3, p. 15, Theorem 2, Eq. (2)
-  source 443.133 FBS §7.2, p. 7-15
-  source 468.033 FBS §7.3, p. 7-22
-  source 482.633 FBS §7.3, Example 7.7, pp. 7-23 to 7-24
-  source 502.033 FBS §7.3, p. 7-24
-  source 548.567 FBS §7.5, p. 7-28, Eq. (7.29)
-  source 562.167 FBS §7.5, pp. 7-28 to 7-29
-  source 592.367 FBS §7.5, p. 7-28, Eqs. (7.30) and (7.33)
-  source 608.367 FBS Exercise 7.17, p. 7-36; Kashyap §2, p. 2, Proposition 1
-  source 624.267 FBS §7.5, p. 7-28
-  source 648.467 FBS §7.5, p. 7-30, Fig. 7.13
-  source 665.867 FBS Exercise 7.16, p. 7-36
-  source 745.067 FBS §7.3, p. 7-24, Fig. 7.11
-  source 844.733 Kashyap §2, p. 2, Eq. (2)
-  source 857.633 Kashyap §2, p. 2; FBS §13.4, p. 13-23
-  source 869.433 FBS §14.5, pp. 14-20 to 14-21
-  source 931.6 FBS §7.4, p. 7-24
-  source 947.2 FBS §7.4, p. 7-25, Eq. (7.26)
-  source 963.9 FBS §7.4, p. 7-25, Eq. (7.27)
-  source 979.4 FBS §7.4, pp. 7-25 to 7-26
-  source 1000.9 FBS §7.4, p. 7-25
-  source 1054.267 FBS §8.2, p. 8-7, Eq. (8.8)
-  source 1100.267 FBS §8.2, p. 8-7
-  source 1117.667 FBS §8.2, pp. 8-7 to 8-8, Eq. (8.9)
-  source 1154.567 FBS §8.2, p. 8-8, Theorem 8.2
-  source 1185.467 FBS §13.4, p. 13-23
-  source 1231.6 FBS §8.3, p. 8-12, Eq. (8.18)
-  source 1247.0 FBS §8.3, pp. 8-12 to 8-13, Theorem 8.3
-  source 1295.7 Kashyap §2, p. 3; FBS §13.4, p. 13-23
+m07.L3 1414.9 29193735 94441f1a6843156d1217ea76c9407c1ef04ef736 1a04c2f0cf5f6fe0e7d97604be5303dcc142d8a2
+  chapter 0.0 Introduction
+  chapter 117.6 1 · State feedback
+  chapter 241.4 2 · Controllability
+  chapter 416.8 3 · Pole placement
+  chapter 567.7 4 · Linear quadratic regulator
+  chapter 755.4 5 · Robustness
+  chapter 890.3 6 · Integral action
+  chapter 1015.4 7 · Observer
+  chapter 1192.6 8 · Separation principle
+  chapter 1357.7 Summary
+  source 117.6 FBS §7.2, p. 7-10, Eq. (7.10)
+  source 136.6 FBS §7.2, pp. 7-10 to 7-11, Eq. (7.11)
+  source 209.3 FBS §7.2, pp. 7-10 to 7-11
+  source 241.4 FBS §7.1, p. 7-2, Definition 7.1
+  source 258.0 FBS §7.1, p. 7-4, Eq. (7.3) and Theorem 7.1
+  source 295.5 FBS §7.1, p. 7-6
+  source 333.4 FBS §14.1, pp. 14-2 to 14-3
+  source 379.2 FBS §7.1, p. 7-4
+  source 398.9 FBS §7.1, p. 7-4, Theorem 7.1; FBS §14.1, p. 14-3
+  source 416.8 FBS §7.2, p. 7-15, Theorem 7.3
+  source 434.1 Müllhaupt 2023, §3, p. 15, Theorem 2; Müllhaupt 2023, §1, p. 4
+  source 452.8 FBS §7.2, p. 7-15
+  source 493.8 FBS §7.3, p. 7-22
+  source 514.9 FBS §7.3, p. 7-24
+  source 551.9 FBS §7.2, p. 7-15; FBS §7.3, p. 7-22
+  source 567.7 FBS §7.5, p. 7-28, Eq. (7.29)
+  source 587.1 FBS §7.5, pp. 7-28 to 7-29, Eqs. (7.30) and (7.33)
+  source 605.9 Kashyap and Lessard 2023, §2, p. 2, Proposition 1
+  source 623.4 FBS Exercise 7.17, p. 7-36
+  source 643.5 FBS Exercise 7.16, p. 7-36
+  source 682.6 FBS §7.5, p. 7-30, Fig. 7.13
+  source 721.3 FBS §7.5, p. 7-29
+  source 738.8 FBS §7.5, pp. 7-28 to 7-29; FBS Exercise 7.16, p. 7-36
+  source 772.9 Kashyap and Lessard 2023, §2, p. 2, Eq. (2)
+  source 792.3 Kashyap and Lessard 2023, §2, p. 2; FBS §13.4, p. 13-23
+  source 811.5 FBS §14.5, pp. 14-20 to 14-21
+  source 832.2 FBS §14.5, p. 14-21
+  source 870.7 Kashyap and Lessard 2023, §2, p. 2; FBS §14.5, pp. 14-20 to 14-21
+  source 890.3 FBS §7.4, p. 7-24
+  source 911.2 FBS §7.4, p. 7-25, Eq. (7.26)
+  source 929.5 FBS §7.4, p. 7-25, Eq. (7.27)
+  source 945.9 FBS §7.4, p. 7-25
+  source 998.3 FBS §7.4, pp. 7-24 to 7-25
+  source 1015.4 FBS §8.2, p. 8-7
+  source 1032.7 FBS §8.2, p. 8-7, Eq. (8.8)
+  source 1068.2 FBS §8.2, pp. 8-7 to 8-8, Eq. (8.9) and Theorem 8.2
+  source 1085.6 FBS §8.1, pp. 8-2 to 8-3, Theorem 8.1
+  source 1140.8 FBS §13.4, p. 13-23
+  source 1177.8 FBS §8.2, pp. 8-7 to 8-8
+  source 1192.6 FBS §8.3, p. 8-12, Eqs. (8.15) and (8.16)
+  source 1209.3 FBS §8.3, pp. 8-12 to 8-13, Eq. (8.18) and Theorem 8.3
+  source 1226.8 FBS §8.3, p. 8-13
+  source 1265.5 Kashyap and Lessard 2023, §2, p. 3; FBS §13.4, p. 13-23
+  source 1342.5 FBS §8.3, p. 8-13; Kashyap and Lessard 2023, §2, p. 3
+  source 1357.7 FBS §7.1, p. 7-4, Theorem 7.1; FBS §7.2, p. 7-15
+  source 1371.3 FBS §7.5, p. 7-28; Kashyap and Lessard 2023, §2, p. 2; FBS §7.4, p. 7-25
 
 m07.L4 1425.3 25948333 8110417d01fcba35b718b1b5daa2b7c0db1bc355 215ffcfa505b3640615b00d872bee975d665799b
   chapter 0.0 Point it there
