@@ -1454,51 +1454,58 @@ m06.L2 1554.6 27819777 5d58ef492469bd99142e040e4340d3dfd8444369 3566358d5a1236be
   source 1476.7 Wheeler et al. 2022, §II, pp. 3–4
   source 1490.3 M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128
 
-m06.L3 1738.467 29631097 a957644343306e53722aaac3069a5433819fe796 da4b6df0aef8e7c8f81a2558a629c8bf19b418ed
-  chapter 0.0 Opening
-  chapter 102.1 Two lists of arrows
-  chapter 282.167 Build a corner
-  chapter 453.267 Who goes first?
-  chapter 614.767 The best fit
-  chapter 815.267 One box for all arrows
-  chapter 1000.667 The top of the hill
-  chapter 1227.6 A race against the computer
-  chapter 1361.2 How good is the answer?
-  chapter 1539.867 Two answers that are both right
-  chapter 1651.367 What stays
-  source 38.6 M&C Ch. 5, p. 184
-  source 71.8 M&C Ch. 5, p. 183; M&C Ch. 1, p. 2
-  source 102.1 M&C §5.1, p. 184
-  source 137.8 M&C §5.1, p. 185, Eq. (5.1)
-  source 241.6 M&C Ch. 5, p. 183
-  source 282.167 M&C Ch. 1, p. 2; M&C §5.1, p. 184
-  source 316.367 M&C §5.1, p. 185, Eq. (5.5)
-  source 391.467 M&C §5.1, p. 185, Eqs. (5.4)–(5.5)
-  source 406.967 M&C §5.1, p. 185, Eq. (5.4)
-  source 470.267 M&C §5.1, p. 185
-  source 576.067 M&C §5.1, p. 184; M&C §5.2, p. 186
-  source 589.567 M&C §5.2, p. 186
-  source 700.067 M&C §5.2, p. 186, Eq. (5.7)
-  source 740.367 M&C §5.5.2, pp. 206–207, Eq. (5.112)
-  source 838.167 M&C §5.2, p. 186, Eq. (5.8)
-  source 875.067 M&C §5.2, p. 186, Eqs. (5.9) and (5.11)
-  source 933.767 M&C §5.2, pp. 186–187, Eqs. (5.12)–(5.13)
-  source 1028.867 M&C §5.3.1, p. 187
-  source 1044.867 M&C §2.9.3, p. 46; M&C §5.3.1, p. 187, Eqs. (5.16)–(5.17)
-  source 1064.767 M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18)
-  source 1159.867 M&C §5.3.1, p. 188, Eqs. (5.19)–(5.23)
-  source 1177.067 M&C §5.3.1, pp. 187–189
-  source 1197.767 M&C §5.3.1, p. 189
-  source 1217.967 M&C §5.3.1, p. 188, Eq. (5.23)
-  source 1227.6 M&C Ch. 1, p. 2; M&C §5.3.2, p. 189
-  source 1259.7 M&C §5.3.2, pp. 190–191
-  source 1370.8 M&C §5.5.2, pp. 206–207, Eq. (5.114)
-  source 1408.6 M&C §5.5.2, pp. 206–207, Eqs. (5.113)–(5.114)
-  source 1423.7 M&C §5.5.2, p. 207, Eq. (5.114)
-  source 1467.8 M&C §5.5.3, pp. 207–208, Eq. (5.120)
-  source 1524.4 M&C §5.5.2, p. 207, Eq. (5.114); M&C §5.5.3, pp. 207–208, Eq. (5.120)
-  source 1570.767 SciPy documentation, Rotation.align_vectors; lesson
-  source 1671.767 M&C §5.2, p. 186, Eqs. (5.7) and (5.11); M&C §5.3.1, p. 188, Eq. (5.23)
+m06.L3 1477.7 30485712 d767bb79e917ce7ac43c060912535ae32f7d70fc b05fffb0327c12621bbf10c470f202c6206dbaff
+  chapter 0.0 Introduction
+  chapter 120.0 1 · Vector pairs and degrees of freedom
+  chapter 259.1 2 · The TRIAD method
+  chapter 389.2 3 · Accuracy of TRIAD
+  chapter 527.2 4 · Wahba's problem
+  chapter 708.2 5 · Davenport's q method
+  chapter 875.3 6 · QUEST and implementation
+  chapter 1046.6 7 · Covariance and geometry
+  chapter 1238.5 8 · Data check and operation
+  chapter 1410.6 Summary
+  source 0.0 M&C Ch. 5, pp. 183–184
+  source 120.0 M&C §5.1, p. 184
+  source 158.1 M&C §5.1, pp. 184–185, Eq. (5.1)
+  source 199.6 M&C §5.1, pp. 184–185, Eq. (5.2)
+  source 276.3 M&C §5.1, p. 185, Eq. (5.5)
+  source 296.7 M&C §5.1, p. 185, Eqs. (5.3)–(5.5)
+  source 315.1 M&C §5.1, p. 185, Eq. (5.4)
+  source 353.6 M&C Ch. 5, p. 184
+  source 372.5 M&C §5.1, p. 185, Eqs. (5.4)–(5.5)
+  source 389.2 M&C §5.1, p. 185
+  source 466.6 M&C §5.1–§5.2, pp. 185–186
+  source 527.2 M&C §5.2, p. 186
+  source 548.5 M&C §5.2, p. 186, Eq. (5.7)
+  source 567.5 M&C §5.5.2, pp. 206–207, Eq. (5.112)
+  source 587.1 M&C §5.6, pp. 209–210
+  source 609.9 M&C §5.2, p. 186, Eqs. (5.8)–(5.9)
+  source 628.6 M&C §5.2, p. 186, Eqs. (5.9), (5.11)
+  source 648.3 M&C §5.2, pp. 186–187, Eqs. (5.12)–(5.13)
+  source 691.7 M&C §5.2, p. 186, Eqs. (5.7), (5.11)
+  source 708.2 M&C §5.3.1, p. 187
+  source 728.5 M&C §5.3.1, p. 187, Eqs. (5.16)–(5.17)
+  source 749.5 M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18)
+  source 791.2 M&C §5.3.1, p. 188, Eqs. (5.19)–(5.23)
+  source 813.5 M&C §5.3.1, pp. 188–189
+  source 833.1 M&C §5.3.1, p. 189
+  source 857.4 M&C §5.3.1, p. 188, Eq. (5.23)
+  source 875.3 M&C §5.3.2, p. 189
+  source 896.9 M&C §5.3.2, pp. 190–191
+  source 918.7 M&C §5.3.2–§5.3.4, pp. 191–192
+  source 940.4 M&C §5.2, p. 187; M&C §5.3.1, p. 189; M&C §5.4.1, pp. 196–197
+  source 964.4 SciPy documentation, Rotation.align_vectors
+  source 1030.8 M&C §5.3.1–§5.3.2, pp. 189–191
+  source 1046.6 M&C §5.5.2, pp. 205–206, Eq. (5.107)
+  source 1064.8 M&C §5.5.2, pp. 206–207, Eqs. (5.113)–(5.114)
+  source 1088.6 M&C §5.5.2, pp. 206–207, Eq. (5.114)
+  source 1149.9 M&C §5.5.3, pp. 207–208, Eq. (5.120)
+  source 1171.1 M&C §5.5.2, p. 207, Eq. (5.114)
+  source 1197.7 M&C §5.5.2, p. 206, Eq. (5.109)
+  source 1323.9 M&C Ch. 5, p. 183
+  source 1410.6 M&C §5.1, pp. 184–185
+  source 1426.2 M&C §5.2, p. 186, Eqs. (5.7), (5.11); M&C §5.3.1, p. 188, Eq. (5.23)
 
 m06.L4 1704.067 29398136 4b3fdf35d2c5494278daf4a85ed1f0de8f3cc039 5c535b98038d7c8ead25b9ce027bd9931b114984
   chapter 0.0 Opening
