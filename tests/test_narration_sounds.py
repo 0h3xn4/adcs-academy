@@ -42,8 +42,8 @@ def test_every_round_writes_symbols_in_its_own_way():
 
 def test_difficult_words_get_a_spelling_that_the_voice_reads_well():
     assert narrate.written("Molniya's axes") == "Mohl-nee-ya's axeez"
-    assert narrate.written("the quaternion") == "the quaternyon"
-    assert narrate.written("the quaternion", "plain") == "the quaternian"         # another round, another way
+    assert narrate.written("the quaternion") == "The quaternyon"
+    assert narrate.written("the quaternion", "plain") == "The quaternian"         # another round, another way
     assert "quaternion" in narrate.reference("The quaternion")                     # the listener's text stays
     assert narrate.reference("Earth centred, the centre") == "Earth centered, the center"
 
