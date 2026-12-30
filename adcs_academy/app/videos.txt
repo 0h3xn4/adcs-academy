@@ -1935,42 +1935,51 @@ m08.L2 1519.4 31416509 268392e9f16983c26f3e88f2170c4b6e1d7a9ad8 b36345aac0f92f3e
   source 1461.8 Vallado §7.6, pp. 467–468
   source 1474.5 Vallado §2.2.4, pp. 58–63; Vallado §7.6.4, pp. 490–493
 
-m08.L3 1363.7 23959256 c327a445d5ab4c4afef754a07a4448e8056d6730 de272d7d4854d16241de2aca76892072d05ce94d
-  chapter 0.0 A dot that got lost
-  chapter 95.4 Why we need a first orbit
-  chapter 214.7 Three places
-  chapter 397.0 When the places are close
-  chapter 589.8 Only a direction
-  chapter 752.167 The trick with the plane
-  chapter 920.367 The first rough answer
-  chapter 1078.0 Again, and again
-  chapter 1215.433 Which one do you take?
-  chapter 1285.3 What stays
-  source 0.0 Vallado §7.1, p. 425
-  source 137.0 Vallado §10.3, p. 756
-  source 155.7 Vallado §10.4, p. 766
-  source 172.7 Vallado §7.3, p. 433
-  source 214.7 Vallado §7.5, p. 454
-  source 304.0 Vallado §7.5.1, pp. 455 and 460
-  source 321.0 Vallado §7.5.1, p. 460
-  source 350.5 Vallado §7.5.1, p. 454
-  source 397.0 Vallado §7.5.2, p. 461
-  source 415.1 Vallado §7.5.1, p. 459
-  source 485.0 Vallado §7.5.2, p. 465
-  source 503.6 Vallado §7.5.2, p. 466
-  source 552.5 Vallado §7.5.2, p. 462
-  source 570.0 Vallado §7.5.2, p. 467
-  source 610.7 Vallado §7.3, p. 434
-  source 640.4 Vallado §7.3, p. 434, Eq. (7-4)
-  source 673.9 Vallado §7.3, p. 434, Eq. (7-5)
-  source 694.4 Vallado §7.3.2, p. 442
-  source 723.9 Vallado §7.3.1, p. 435
-  source 769.867 Vallado §7.3.2, p. 439
-  source 781.267 Vallado §7.3.2, p. 439, Eq. (7-14)
-  source 892.367 Vallado §7.3.2, p. 440
-  source 940.367 Vallado §7.3.2, p. 441
-  source 958.867 Vallado §7.3, p. 435, Eq. (7-6)
-  source 1021.467 Vallado §7.3.2, p. 441, Eq. (7-16)
+m08.L3 1350.3 27732426 f279cc8f86a096369c4b3c13236cbabd4c7619f8 e726f19cd5911a9268fcaa041c2bd9d402d77387
+  chapter 0.0 Introduction
+  chapter 126.8 1 · Task and data
+  chapter 247.0 2 · Gibbs method
+  chapter 399.2 3 · Herrick-Gibbs method
+  chapter 546.1 4 · Errors and selection
+  chapter 691.7 5 · Directions from a telescope
+  chapter 824.8 6 · Geometry of Gauss's method
+  chapter 957.6 7 · First estimate and iteration
+  chapter 1133.8 8 · Quality of the result
+  chapter 1291.9 Summary
+  source 0.0 Vallado §7.1, p. 426
+  source 21.4 Vallado §10.3, p. 756; Vallado §10.4, p. 766
+  source 126.8 Vallado §7.3, p. 433
+  source 145.3 Vallado §7.2, p. 426; Vallado §7.5, p. 454
+  source 227.6 Vallado §7.3, p. 433; Vallado §7.5, p. 454
+  source 247.0 Vallado §7.5.1, p. 454
+  source 265.7 Vallado §7.5.1, pp. 455 and 460, Eq. (7-27)
+  source 286.0 Vallado §7.5.1, p. 460
+  source 304.1 Vallado §7.5.1, pp. 459–460
+  source 383.4 Vallado §7.5.1, pp. 454–460
+  source 399.2 Vallado §7.5.1, p. 459; Vallado §7.5.2, p. 461
+  source 454.8 Vallado §7.5.2, pp. 461–465
+  source 473.1 Vallado §7.5.2, p. 466
+  source 510.5 Vallado §7.5.2, p. 462
+  source 529.0 Vallado §7.5.2, pp. 461–466
+  source 546.1 Vallado §7.5.2, p. 467
+  source 691.7 Vallado §7.3, p. 434
+  source 711.9 Vallado §7.3, p. 434, Eq. (7-4)
+  source 728.4 Vallado §7.3, p. 434, Eq. (7-5)
+  source 744.8 Vallado §7.3, p. 434; Vallado §7.3.2, p. 442
+  source 783.2 Vallado §7.3.1, p. 435
+  source 824.8 Vallado §7.1, p. 425
+  source 842.1 Vallado §7.3.2, p. 439, Eq. (7-14)
+  source 858.9 Vallado §7.3.2, p. 439
+  source 879.7 Vallado §7.3.2, pp. 439–441
+  source 901.9 Vallado §7.3.2, p. 440
+  source 973.9 Vallado §7.3.2, p. 441
+  source 994.1 Vallado §7.3.2, p. 441, Eq. (7-16)
+  source 1052.8 Vallado §7.3.2, pp. 441–442
+  source 1115.0 Vallado §7.3.2, pp. 440–442
+  source 1232.0 Vallado §10.4, p. 766; Vallado §7.3.2, p. 442
+  source 1272.7 Vallado §7.3.2, p. 442
+  source 1291.9 Vallado §7.5.1, pp. 454–460; Vallado §7.5.2, pp. 461–467
+  source 1306.4 Vallado §7.3.2, pp. 439–442
 
 m08.L4 1421.2 29548741 3ad6082793df7fd8dd285ac9a513d09b5357775b f8188a98dbbe4c05376199c144218a24b4506a79
   chapter 0.0 Introduction
