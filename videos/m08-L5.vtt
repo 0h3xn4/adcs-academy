@@ -1,1255 +1,1099 @@
 WEBVTT
 
-00:00:00.040 --> 00:00:04.160
-In June nineteen sixty five, two astronauts fly around the Earth in
+00:00:00.015 --> 00:00:03.755
+This lecture is about the motion of one satellite relative to another.
 
-00:00:04.080 --> 00:00:05.760
-the spacecraft Gemini Four.
+00:00:04.275 --> 00:00:08.855
+It is needed for docking, for inspection and servicing, for formation flying,
 
-00:00:06.453 --> 00:00:09.913
-Behind them flies the empty upper stage of their own rocket.
+00:00:09.115 --> 00:00:10.315
+and for the removal of debris.
 
-00:00:10.420 --> 00:00:12.251
-It's only about a hundred metres away.
+00:00:10.880 --> 00:00:14.660
+In all these cases, two satellites are only a few kilometres apart,
 
-00:00:13.143 --> 00:00:15.343
-They want to fly next to it, for practice.
+00:00:14.960 --> 00:00:18.560
+and the small distance between them is the quantity of interest.
 
-00:00:15.847 --> 00:00:19.687
-So the commander turns the spacecraft, aims at the rocket stage,
+00:00:19.167 --> 00:00:23.077
+We could propagate both orbits separately and subtract the positions.
 
-00:00:19.807 --> 00:00:21.307
-and thrusts towards it.
+00:00:23.617 --> 00:00:26.657
+This is correct, but it doesn't show what a manoeuvre will do.
 
-00:00:21.947 --> 00:00:23.227
-What would you expect?
+00:00:27.297 --> 00:00:31.437
+The better way is a coordinate system that moves with one of the satellites.
 
-00:00:24.117 --> 00:00:27.070
-But the rocket stage seems to move away, and down.
+00:00:32.257 --> 00:00:36.597
+In this system, the motion follows from a set of linear equations with
 
-00:00:27.627 --> 00:00:28.411
-He tries again.
+00:00:36.597 --> 00:00:37.537
+a simple solution.
 
-00:00:29.089 --> 00:00:29.769
-No success.
+00:00:38.138 --> 00:00:39.998
+The second topic is uncertainty.
 
-00:00:30.357 --> 00:00:34.139
-He repeats it several times, and in the end, it's some kilometres away.
+00:00:40.903 --> 00:00:44.483
+A thruster never delivers exactly the commanded velocity change,
 
-00:00:34.907 --> 00:00:37.907
-They gave up, with nearly half of their propellant gone.
+00:00:45.043 --> 00:00:48.923
+and near another satellite a small error can lead to a collision.
 
-00:00:38.587 --> 00:00:42.200
-Later, an engineer said that nobody there had really understood the orbital
+00:00:49.508 --> 00:00:52.648
+We therefore need the probability of the possible results,
 
-00:00:42.200 --> 00:00:43.280
-mechanics behind it.
+00:00:53.028 --> 00:00:54.708
+not only the planned trajectory.
 
-00:00:43.827 --> 00:00:44.760
-But they learned from it.
+00:00:55.303 --> 00:00:57.883
+The standard tool is the Monte Carlo simulation.
 
-00:00:45.360 --> 00:00:49.760
-And a few years later, Apollo needed exactly this, on the way home from the Moon.
+00:00:58.520 --> 00:01:01.940
+We assume that you know rotating coordinate systems,
 
-00:00:50.637 --> 00:00:51.857
-What went wrong?
+00:01:02.360 --> 00:01:06.280
+linear systems with their transition matrix, and the propagation of
 
-00:00:52.715 --> 00:00:54.735
-Everybody knows how to catch something.
+00:01:06.280 --> 00:01:07.440
+a covariance matrix.
 
-00:00:55.437 --> 00:00:57.757
-You point at it, and you go there.
+00:01:07.895 --> 00:01:09.655
+Two results are your own work.
 
-00:00:58.527 --> 00:01:01.840
-Why does this simple rule fail in an orbit?
+00:01:10.115 --> 00:01:13.295
+You derive the radial solution of the linear equations,
 
-00:01:05.457 --> 00:01:09.877
-By the end of this lecture, you'll know how to describe the way of one satellite,
+00:01:13.955 --> 00:01:16.975
+and you find the initial velocity that prevents a drift.
 
-00:01:10.117 --> 00:01:11.337
-seen from another one.
+00:01:19.033 --> 00:01:20.673
+The lecture has eight sections.
 
-00:01:11.877 --> 00:01:15.524
-You'll know which forces you feel there, and why the chase failed.
+00:01:21.298 --> 00:01:23.638
+Section one defines the coordinate system.
 
-00:01:16.250 --> 00:01:18.365
-You'll know how to aim with two burns.
+00:01:24.328 --> 00:01:26.808
+Section two contains the equations of motion,
 
-00:01:19.113 --> 00:01:21.304
-You'll know what small errors of the engine do.
+00:01:26.908 --> 00:01:29.308
+and section three their typical solutions.
 
-00:01:22.144 --> 00:01:25.644
-And you'll know how to test that with thousands of simulated flights.
+00:01:29.848 --> 00:01:32.728
+Section four calculates a transfer with two manoeuvres.
 
-00:01:27.653 --> 00:01:30.953
-We have two satellites now, so we need two names.
+00:01:33.448 --> 00:01:36.328
+Section five is about safety and the limits of the model.
 
-00:01:31.701 --> 00:01:34.021
-The one that we want to visit is the chief.
+00:01:37.148 --> 00:01:41.868
+Section six treats execution errors, section seven the Monte Carlo simulation,
 
-00:01:34.802 --> 00:01:37.201
-The one that comes to visit is the deputy.
+00:01:42.268 --> 00:01:43.988
+and section eight the number of runs.
 
-00:01:38.087 --> 00:01:42.341
-The chief just flies on its circle, and the deputy does all the work.
+00:01:46.117 --> 00:01:50.837
+After this lecture you can describe a relative trajectory in the correct coordinate
 
-00:01:42.887 --> 00:01:45.627
-You could describe both of them from the centre of the Earth.
+00:01:50.777 --> 00:01:53.557
+system and plan a transfer to a hold point.
 
-00:01:46.257 --> 00:01:50.117
-The chief is six thousand seven hundred and seventy eight kilometres away from it,
+00:01:54.017 --> 00:01:57.617
+You can judge whether the transfer is safe if a manoeuvre fails.
 
-00:01:50.437 --> 00:01:54.517
-and the deputy is six thousand seven hundred and seventy nine kilometres away.
+00:01:58.282 --> 00:02:02.162
+You can calculate the scatter of the result in two independent ways and state how
 
-00:01:55.317 --> 00:01:58.066
-But what the pilot wants to know is the small difference.
+00:02:02.222 --> 00:02:03.522
+certain your statistics are.
 
-00:01:58.847 --> 00:02:01.867
-One kilometre, and in which direction.
+00:02:05.777 --> 00:02:07.597
+One satellite is the reference.
 
-00:02:02.533 --> 00:02:06.373
-So we sit down on the chief, and we ride along.
+00:02:08.357 --> 00:02:10.917
+It is called the chief, or the target.
 
-00:02:07.042 --> 00:02:08.833
-We need three directions.
+00:02:11.437 --> 00:02:14.037
+The other one is the deputy, or the chaser.
 
-00:02:09.567 --> 00:02:12.767
-The first one points away from the Earth, that's radial.
+00:02:14.737 --> 00:02:17.557
+The origin of the coordinate system is the chief.
 
-00:02:13.467 --> 00:02:17.640
-The third one is perpendicular to the plane of the orbit, that's cross track.
+00:02:18.247 --> 00:02:22.007
+The relative position is the vector from the chief to the deputy,
 
-00:02:18.557 --> 00:02:20.189
-And the second one completes the set.
+00:02:22.367 --> 00:02:26.247
+and it is written in axes that turn with the orbit of the chief.
 
-00:02:20.897 --> 00:02:24.517
-On a circle, it points exactly in the direction of flight.
+00:02:26.900 --> 00:02:30.170
+The first axis is radial and points away from the Earth.
 
-00:02:25.227 --> 00:02:26.274
-It's called in track.
+00:02:30.790 --> 00:02:34.130
+The third axis is perpendicular to the orbital plane,
 
-00:02:27.337 --> 00:02:29.997
-Radial, in track, cross track.
+00:02:34.390 --> 00:02:36.410
+in the direction of the angular momentum.
 
-00:02:30.647 --> 00:02:33.050
-In short, R, I, C.
+00:02:37.010 --> 00:02:39.650
+The second axis completes the right-handed system.
 
-00:02:33.790 --> 00:02:38.510
-We measure x in the radial direction, y in track, and z cross track.
+00:02:40.255 --> 00:02:44.175
+For a circular orbit, it points in the direction of flight.
 
-00:02:39.229 --> 00:02:43.789
-In my pictures, up is away from the Earth, and right is the direction of flight.
+00:02:44.830 --> 00:02:49.050
+We call the axes radial, in-track and cross-track.
 
-00:02:44.433 --> 00:02:45.213
-Now be careful.
+00:02:49.633 --> 00:02:51.073
+Other definitions are common.
 
-00:02:45.958 --> 00:02:48.258
-Other people use other axes.
+00:02:51.573 --> 00:02:56.753
+The local vertical, local horizontal frame of the Space Shuttle has its third axis
 
-00:02:48.993 --> 00:02:52.856
-For the Space Shuttle, one axis pointed down to the Earth, and not up.
+00:02:56.773 --> 00:03:01.093
+towards the centre of the Earth and its first axis in the direction of flight.
 
-00:02:53.253 --> 00:02:57.893
-And the two people who gave today's equations their name used other axes, too.
+00:03:01.733 --> 00:03:04.833
+Clohessy and Wiltshire used again another order.
 
-00:02:58.733 --> 00:03:00.835
-So always write down your axes.
+00:03:05.578 --> 00:03:09.938
+A sign error between two teams can turn a safe approach into a collision,
 
-00:03:01.612 --> 00:03:04.632
-One wrong sign, and a safe approach becomes a collision.
+00:03:10.298 --> 00:03:13.098
+so write the definition into every interface document.
 
-00:03:05.350 --> 00:03:06.370
-Now a small riddle.
+00:03:13.667 --> 00:03:16.352
+The axes rotate, and this affects the velocity.
 
-00:03:06.940 --> 00:03:11.079
-Two satellites fly on the same circle, one kilometre behind each other,
+00:03:17.027 --> 00:03:21.647
+The relative velocity in the rotating system is the difference of the inertial
 
-00:03:11.359 --> 00:03:12.339
-with the same speed.
+00:03:21.667 --> 00:03:26.067
+velocities minus the cross product of the angular velocity and
 
-00:03:13.046 --> 00:03:15.579
-You sit in the first one and look at the second one.
+00:03:26.007 --> 00:03:27.127
+the relative position.
 
-00:03:16.096 --> 00:03:16.757
-Does it move?
+00:03:27.777 --> 00:03:32.437
+This correction is the transport theorem, which you know from the attitude dynamics.
 
-00:03:19.820 --> 00:03:19.980
-No.
+00:03:33.087 --> 00:03:34.707
+An example shows its size.
 
-00:03:20.750 --> 00:03:24.406
-It just stands there, one kilometre away, all the time.
+00:03:35.362 --> 00:03:39.282
+Two satellites fly on the same circular orbit at an altitude of five hundred and
 
-00:03:24.970 --> 00:03:28.974
-But now subtract the two velocities, as you would do it from the centre
+00:03:39.242 --> 00:03:41.902
+twenty kilometres, one kilometre apart.
 
-00:03:28.994 --> 00:03:29.694
-of the Earth.
+00:03:42.502 --> 00:03:47.172
+Their distance is constant, so the relative velocity in the rotating system is zero.
 
-00:03:30.280 --> 00:03:34.120
-They have the same length, but not the same direction, because the circle bends.
+00:03:47.822 --> 00:03:52.262
+The difference of the inertial velocities is one point one metres per second,
 
-00:03:34.850 --> 00:03:38.228
-The difference is one point one three metres per second.
+00:03:52.562 --> 00:03:55.222
+because their directions of flight differ slightly.
 
-00:03:38.907 --> 00:03:44.167
-So one number says that it moves, and the other one says that it stands still.
+00:03:55.867 --> 00:03:59.782
+One point one metres per second is more than many approach manoeuvres.
 
-00:03:44.775 --> 00:03:45.675
-Both are right.
+00:04:00.307 --> 00:04:03.887
+If a program uses the inertial difference as relative velocity,
 
-00:03:46.182 --> 00:03:49.022
-The reason is that we're sitting on something that turns.
+00:04:04.467 --> 00:04:06.447
+every manoeuvre is wrong by this amount.
 
-00:03:49.737 --> 00:03:51.817
-You know the carousel from Module two.
+00:04:07.077 --> 00:04:11.057
+The error grows with the distance, so a test at a distance of a few
 
-00:03:52.847 --> 00:03:55.999
-The wooden horse in front of you stands still for you.
+00:04:11.077 --> 00:04:12.437
+metres doesn't detect it.
 
-00:03:56.660 --> 00:03:59.199
-But for somebody on the grass, it moves.
+00:04:13.032 --> 00:04:15.972
+Test the conversion with two satellites on the same orbit.
 
-00:03:59.860 --> 00:04:01.220
-And you know the repair, too.
+00:04:17.050 --> 00:04:20.750
+We describe the deputy relative to the chief in the axes radial,
 
-00:04:02.100 --> 00:04:06.800
-The velocity that you see in the turning frame is the velocity seen from outside,
+00:04:21.110 --> 00:04:22.550
+in-track and cross-track.
 
-00:04:07.260 --> 00:04:09.120
-minus omega cross rho.
+00:04:23.230 --> 00:04:28.130
+The axes rotate with the orbit, so the relative velocity contains the term
 
-00:04:09.950 --> 00:04:15.423
-Here, omega is how fast the frame turns, and rho is the arrow from the chief
+00:04:28.090 --> 00:04:29.530
+from the transport theorem.
 
-00:04:15.663 --> 00:04:16.383
-to the deputy.
+00:04:30.170 --> 00:04:32.650
+Always document the definition of the axes.
 
-00:04:16.987 --> 00:04:22.327
-In our riddle, omega cross rho is also one point one three metres per second,
+00:04:34.800 --> 00:04:38.315
+The equations start from the two-body motion of both satellites.
 
-00:04:22.727 --> 00:04:24.027
-and it cancels exactly.
+00:04:38.945 --> 00:04:42.425
+The difference of the two gravitational accelerations is linearised,
 
-00:04:24.681 --> 00:04:28.947
-If you forget it, you get about one metre per second of nonsense for each kilometre.
+00:04:42.685 --> 00:04:46.005
+because the distance is much smaller than the radius of the orbit.
 
-00:04:29.707 --> 00:04:30.707
-That sounds small.
+00:04:46.545 --> 00:04:48.245
+The orbit of the chief is circular.
 
-00:04:31.602 --> 00:04:34.167
-But a good approach is flown with much less than that.
+00:04:48.985 --> 00:04:54.225
+The result is known as the Clohessy-Wiltshire equations or as Hill's equations.
 
-00:04:34.923 --> 00:04:36.463
-It's the most common mistake here.
+00:04:54.900 --> 00:04:57.575
+The slide shows the three equations without thrust.
 
-00:04:37.437 --> 00:04:38.877
-We ride along with the chief.
+00:04:58.190 --> 00:05:01.250
+The only parameter is the mean motion n of the chief.
 
-00:04:39.542 --> 00:04:42.802
-Up is radial, right is in track.
+00:05:01.870 --> 00:05:03.190
+Two types of terms appear.
 
-00:04:43.495 --> 00:04:47.375
-And because this frame turns, we have to subtract omega cross rho
+00:05:03.955 --> 00:05:06.795
+The terms with two n are Coriolis accelerations,
 
-00:04:47.495 --> 00:04:48.555
-from every velocity.
+00:05:07.135 --> 00:05:09.975
+and they couple the radial and the in-track direction.
 
-00:04:50.647 --> 00:04:53.847
-Now we sit on the chief, and we let the deputy go.
+00:05:10.540 --> 00:05:13.180
+The other terms are proportional to the position.
 
-00:04:54.747 --> 00:04:56.527
-Nobody fires an engine.
+00:05:13.800 --> 00:05:17.600
+In the radial equation, the acceleration is directed away from the chief.
 
-00:04:57.137 --> 00:04:58.060
-How does it move?
+00:05:18.335 --> 00:05:22.195
+A satellite above the chief feels less gravity and a larger centrifugal
 
-00:04:58.842 --> 00:05:02.402
-In this turning frame, it looks as if somebody pushes it.
+00:05:22.275 --> 00:05:24.795
+acceleration, so it is pushed further up.
 
-00:05:03.209 --> 00:05:05.749
-And this somebody has three hands.
+00:05:25.350 --> 00:05:30.050
+For one kilometre in our orbit, this is three point six millimetres
 
-00:05:06.400 --> 00:05:08.700
-The first hand works up and down.
+00:05:30.070 --> 00:05:31.050
+per second squared.
 
-00:05:09.260 --> 00:05:12.280
-If you're higher than the chief, gravity is a bit weaker,
+00:05:31.700 --> 00:05:33.800
+In-track, there is no such term.
 
-00:05:12.820 --> 00:05:14.960
-and the swing of the turn is a bit stronger.
+00:05:34.467 --> 00:05:37.062
+The third equation is independent of the other two.
 
-00:05:15.561 --> 00:05:17.812
-So you get pushed up, even further away.
+00:05:37.822 --> 00:05:42.282
+It describes a harmonic oscillation through the orbital plane of the chief with the
 
-00:05:18.651 --> 00:05:20.731
-If you're lower, you get pulled down.
+00:05:42.282 --> 00:05:43.542
+period of the orbit.
 
-00:05:21.648 --> 00:05:24.848
-In the equation, that's three n squared times x.
+00:05:44.222 --> 00:05:47.202
+The two satellites have slightly different orbital planes,
 
-00:05:25.540 --> 00:05:30.500
-The letter n is how fast the chief goes around, in radians per second.
+00:05:47.682 --> 00:05:50.442
+and the planes intersect twice in each revolution.
 
-00:05:31.126 --> 00:05:35.800
-For an orbit four hundred kilometres high, one round takes ninety three minutes.
+00:05:51.142 --> 00:05:52.702
+This part can be planned separately.
 
-00:05:36.489 --> 00:05:37.600
-And the push is tiny.
+00:05:53.367 --> 00:05:56.667
+The equations are linear, and their coefficients are constant.
 
-00:05:38.270 --> 00:05:42.940
-One kilometre above the chief, it's about four millimetres per second squared.
+00:05:57.257 --> 00:06:01.917
+So the state at any later time is the initial state multiplied by a transition
 
-00:05:43.467 --> 00:05:45.987
-The second hand only pushes you when you move.
+00:06:01.857 --> 00:06:05.477
+matrix, and this matrix depends only on the elapsed time.
 
-00:05:46.488 --> 00:05:47.867
-It's the same on a carousel.
+00:06:05.932 --> 00:06:11.632
+It is known in closed form with sines and cosines, so no integration is necessary.
 
-00:05:48.428 --> 00:05:51.261
-If you walk there, something pushes you to the side.
+00:06:12.312 --> 00:06:14.432
+You derive its first row in the lesson.
 
-00:05:52.028 --> 00:05:54.748
-That's called the Coriolis term.
+00:06:15.043 --> 00:06:16.283
+Remember the assumptions.
 
-00:05:55.493 --> 00:05:57.293
-In our frame, it works like this.
+00:06:16.828 --> 00:06:20.988
+The satellites are within a few kilometres, the orbit of the chief is circular,
 
-00:05:58.058 --> 00:06:01.058
-If you fly forward, it pushes you up.
+00:06:21.308 --> 00:06:23.468
+and no other forces act between the manoeuvres.
 
-00:06:01.728 --> 00:06:03.934
-And if you fly up, it pushes you backwards.
+00:06:23.968 --> 00:06:27.528
+In section five we check how large the errors are when these
 
-00:06:04.622 --> 00:06:07.394
-It always pushes across your way, never along it.
+00:06:27.448 --> 00:06:28.768
+assumptions are violated.
 
-00:06:07.934 --> 00:06:11.694
-The third hand works sideways, out of the plane of the orbit.
+00:06:29.750 --> 00:06:33.615
+The equations of the relative motion are linear with constant coefficients.
 
-00:06:12.324 --> 00:06:15.724
-It pulls you back to the plane, always, like a spring.
+00:06:34.265 --> 00:06:38.005
+The radial and the in-track motion are coupled by Coriolis terms,
 
-00:06:16.384 --> 00:06:19.393
-So sideways, you just swing left and right.
+00:06:38.325 --> 00:06:41.085
+and the cross-track motion is an independent oscillation.
 
-00:06:20.093 --> 00:06:23.833
-This swing has nothing to do with the rest, and we leave it alone.
+00:06:41.665 --> 00:06:44.945
+The transition matrix gives the state at any time in one step.
 
-00:06:24.367 --> 00:06:27.407
-Together, these are the equations of Clohessy and Wiltshire.
+00:06:46.933 --> 00:06:51.108
+We look at the plane of the orbit, with the direction of flight to the right and the
 
-00:06:28.317 --> 00:06:30.597
-Sometimes, they also have the name of Hill.
+00:06:51.108 --> 00:06:52.548
+radial direction up.
 
-00:06:31.210 --> 00:06:32.330
-Three short lines.
+00:06:53.193 --> 00:06:58.713
+A satellite on a circular orbit slightly below the chief has a shorter period.
 
-00:06:33.107 --> 00:06:34.507
-You can read them now.
+00:06:59.158 --> 00:07:01.038
+It moves ahead on a straight line.
 
-00:06:35.407 --> 00:06:36.988
-Here's the push up and down.
+00:07:01.778 --> 00:07:05.098
+A satellite above the chief falls behind in the same way.
 
-00:06:37.767 --> 00:06:40.607
-Here are the two sideways pushes, with two n.
+00:07:05.833 --> 00:07:10.193
+If the deputy is released two hundred metres above the chief with zero relative
 
-00:06:41.327 --> 00:06:42.455
-And here's the spring.
+00:07:10.133 --> 00:07:12.153
+velocity, it doesn't stay there.
 
-00:06:43.224 --> 00:06:45.244
-Now you can solve the riddle of Gemini.
+00:07:12.888 --> 00:07:16.848
+The radial term accelerates it upwards, and the Coriolis term turns
 
-00:06:45.914 --> 00:06:49.339
-You're three kilometres behind the chief, on the same circle.
+00:07:16.808 --> 00:07:17.748
+the motion backwards.
 
-00:06:49.914 --> 00:06:53.255
-You fire forward, towards it, one metre per second.
+00:07:18.433 --> 00:07:20.713
+After one revolution it is at the same height,
 
-00:06:53.799 --> 00:06:55.335
-What will the three hands do with you?
+00:07:20.833 --> 00:07:23.373
+but seven and a half kilometres behind the chief.
 
-00:06:56.279 --> 00:06:58.100
-Take your time, and think.
+00:07:24.080 --> 00:07:27.580
+A manoeuvre in the direction of flight has a surprising result.
 
-00:07:01.240 --> 00:07:03.260
-First, you really come closer.
+00:07:28.190 --> 00:07:32.730
+The deputy is four kilometres behind the chief and accelerates forward by half a
 
-00:07:03.860 --> 00:07:06.747
-But you fly forward, so you get pushed up.
+00:07:32.730 --> 00:07:33.750
+metre per second.
 
-00:07:07.178 --> 00:07:09.998
-Now you're moving up, so you get pushed backwards.
+00:07:34.315 --> 00:07:38.595
+At first it approaches, but only by two hundred and seventeen metres.
 
-00:07:10.710 --> 00:07:14.690
-After ten and a half minutes, you've gained four hundred and twenty metres.
+00:07:39.175 --> 00:07:43.955
+After one revolution, it is eight and a half kilometres further away than before.
 
-00:07:15.420 --> 00:07:16.193
-And that was all.
+00:07:44.733 --> 00:07:47.053
+The reason is orbital mechanics.
 
-00:07:16.738 --> 00:07:18.833
-From then on, you fall behind.
+00:07:47.708 --> 00:07:51.488
+The manoeuvre raises the orbit, and a higher orbit has a longer period.
 
-00:07:19.440 --> 00:07:22.420
-After one full round, you're back at the old height.
+00:07:51.923 --> 00:07:55.123
+The crew of Gemini four experienced this in nineteen sixty-five,
 
-00:07:22.790 --> 00:07:27.035
-But now you're nearly twenty kilometres behind the chief, and not three.
+00:07:55.363 --> 00:07:59.703
+when it tried to reach the upper stage of its launcher by accelerating towards it.
 
-00:07:27.690 --> 00:07:30.035
-You've aimed at it, you've burned your fuel,
+00:08:00.223 --> 00:08:02.683
+To catch up, a satellite must first go lower.
 
-00:07:30.255 --> 00:07:33.055
-and you've lost almost seventeen kilometres.
+00:08:03.333 --> 00:08:05.828
+There are also closed trajectories.
 
-00:07:33.967 --> 00:07:36.047
-You can also see it from outside.
+00:08:06.463 --> 00:08:11.003
+For one particular initial velocity, both satellites have the same period,
 
-00:07:36.937 --> 00:07:38.654
-With more speed, your orbit gets bigger.
+00:08:11.223 --> 00:08:13.603
+and the deputy returns to its starting point.
 
-00:07:39.434 --> 00:07:41.554
-A bigger orbit needs more time for one round.
+00:08:14.238 --> 00:08:18.838
+In the orbital plane, the trajectory is an ellipse that is twice as long in-track as
 
-00:07:42.272 --> 00:07:45.732
-So the chief is back at the starting point before you are.
+00:08:18.838 --> 00:08:21.238
+radially, and it can surround the chief.
 
-00:07:46.632 --> 00:07:50.052
-In an orbit, the one who steps on the gas comes too late.
+00:08:21.868 --> 00:08:24.188
+You find the condition for this velocity in the lesson.
 
-00:07:50.770 --> 00:07:53.230
-So how do you catch somebody in front of you?
+00:08:24.800 --> 00:08:28.720
+The points directly in front of and behind the chief are special.
 
-00:07:56.300 --> 00:07:56.940
-You brake.
+00:08:29.420 --> 00:08:34.340
+A deputy at rest there stays at rest, because it is on the same orbit with
 
-00:07:57.450 --> 00:08:00.264
-You brake, and you drop into a lower and shorter orbit,
+00:08:34.300 --> 00:08:35.380
+the same period.
 
-00:08:00.264 --> 00:08:01.784
-and there you're faster around.
+00:08:35.880 --> 00:08:38.160
+These points are natural hold points.
 
-00:08:02.300 --> 00:08:06.435
-In our example, eighteen centimetres per second against the direction of
+00:08:38.980 --> 00:08:42.080
+A hold point above or below the chief needs continuous thrust.
 
-00:08:06.395 --> 00:08:07.515
-flight are enough.
+00:08:43.265 --> 00:08:47.825
+A lower orbit moves ahead, a higher orbit falls behind.
 
-00:08:08.310 --> 00:08:12.544
-You dive a bit below, and after one round, you come up exactly at the chief.
+00:08:48.585 --> 00:08:53.435
+Most initial states lead to a drift, one condition gives a closed ellipse.
 
-00:08:13.127 --> 00:08:14.647
-Remember the general rule.
+00:08:54.110 --> 00:08:57.510
+Points on the orbit of the chief are hold points without thrust.
 
-00:08:15.459 --> 00:08:21.339
-A satellite on a lower circle moves ahead, because it needs less time for one round.
+00:08:59.605 --> 00:09:01.985
+Our example is an inspection satellite.
 
-00:08:22.189 --> 00:08:25.209
-A satellite on a higher circle falls behind.
+00:09:02.425 --> 00:09:05.825
+The chief flies at an altitude of five hundred and twenty kilometres,
 
-00:08:25.848 --> 00:08:26.648
-That's a tool.
+00:09:06.125 --> 00:09:08.465
+and one revolution takes ninety-five minutes.
 
-00:08:27.345 --> 00:08:29.685
-If you want to catch up, wait a little below.
+00:09:09.085 --> 00:09:11.665
+The deputy waits four kilometres behind it.
 
-00:08:30.650 --> 00:08:33.670
-If you want to let somebody pass, wait above.
+00:09:12.100 --> 00:09:15.640
+It shall move to a new hold point three hundred metres behind the chief
 
-00:08:34.537 --> 00:08:38.357
-Forward makes you rise, and rising makes you fall behind.
+00:09:15.860 --> 00:09:16.460
+and stop there.
 
-00:08:38.817 --> 00:08:40.303
-So don't aim at the target.
+00:09:17.238 --> 00:09:20.478
+The calculation uses four blocks of the transition matrix,
 
-00:08:40.842 --> 00:08:41.937
-Aim with the equations.
+00:09:20.958 --> 00:09:22.678
+each with three rows and columns.
 
-00:08:43.973 --> 00:08:46.713
-The equations are linear, and they don't change with time.
+00:09:23.258 --> 00:09:27.638
+The final position is the first block times the initial position plus the second
 
-00:08:47.383 --> 00:08:51.830
-So there's a solution on paper, made of sine, cosine, and time.
+00:09:27.598 --> 00:09:29.478
+block times the initial velocity.
 
-00:08:52.603 --> 00:08:56.603
-It's again a matrix Phi that carries the start to any later time.
+00:09:30.058 --> 00:09:33.438
+The initial position, the final position and the time are given.
 
-00:08:57.273 --> 00:08:59.107
-You know it from the last lecture.
+00:09:34.073 --> 00:09:36.973
+So the required velocity follows from a linear system.
 
-00:08:59.903 --> 00:09:04.203
-You'll derive one row of it yourself, that's derivation D seven.
+00:09:37.533 --> 00:09:41.193
+The first manoeuvre is the difference between this velocity and the current one.
 
-00:09:04.820 --> 00:09:06.780
-What does such a motion look like?
+00:09:41.668 --> 00:09:44.548
+At the end, the arrival velocity must be cancelled,
 
-00:09:07.620 --> 00:09:09.940
-Most of the time, it's a loop that wanders.
+00:09:44.768 --> 00:09:46.108
+and this is the second manoeuvre.
 
-00:09:10.521 --> 00:09:12.740
-There's a part that goes round and comes back.
+00:09:46.753 --> 00:09:49.613
+Compared with the Lambert problem, no iteration is necessary,
 
-00:09:13.471 --> 00:09:15.651
-And there's one part that grows with time,
+00:09:49.893 --> 00:09:51.393
+because the equations are linear.
 
-00:09:16.091 --> 00:09:18.691
-always in the direction of flight or against it.
+00:09:52.067 --> 00:09:54.607
+We choose a transfer time of forty-two minutes.
 
-00:09:19.292 --> 00:09:20.132
-That's the drift.
+00:09:55.287 --> 00:09:58.507
+The first manoeuvre has one point two seven metres per second,
 
-00:09:20.740 --> 00:09:21.600
-Here's an example.
+00:09:58.607 --> 00:10:00.027
+almost entirely downwards.
 
-00:09:22.220 --> 00:09:27.533
-We let the deputy go, two hundred and fifty metres above the chief, and at rest.
+00:10:00.677 --> 00:10:02.677
+The second one has the same magnitude.
 
-00:09:27.971 --> 00:09:28.831
-It doesn't stay there.
+00:10:03.202 --> 00:10:08.422
+The trajectory passes below the chief's orbit, with a largest distance of about nine
 
-00:09:29.548 --> 00:09:35.008
-It makes an arc, falls behind, makes the next arc, and falls behind further.
+00:10:08.362 --> 00:10:11.842
+hundred and fifty metres, and ends at the hold point.
 
-00:09:35.564 --> 00:09:37.384
-After a few rounds, you've lost it.
+00:10:12.467 --> 00:10:15.017
+The transfer time is a design parameter.
 
-00:09:38.103 --> 00:09:41.843
-But sometimes you want to stay close for a long time, without any fuel.
+00:10:15.792 --> 00:10:19.052
+Nineteen minutes require seven metres per second in total,
 
-00:09:42.633 --> 00:09:45.893
-Perhaps you want to look at a satellite and take pictures of it.
+00:10:19.452 --> 00:10:24.752
+forty-two minutes two point five, and seventy-six minutes only zero point seven.
 
-00:09:46.596 --> 00:09:48.476
-Is there a motion that doesn't wander away?
+00:10:25.452 --> 00:10:29.552
+A longer transfer needs less propellant, but it isn't automatically better,
 
-00:09:51.753 --> 00:09:52.113
-Yes.
+00:10:29.732 --> 00:10:31.292
+as we'll see in the next section.
 
-00:09:52.933 --> 00:09:56.413
-There's one condition for the speed at the start, and if you fulfil it,
+00:10:31.900 --> 00:10:35.455
+For some transfer times, the linear system has no solution.
 
-00:09:56.933 --> 00:09:58.013
-the drift is gone.
+00:10:36.030 --> 00:10:38.810
+The block that connects the initial velocity with the final
 
-00:09:58.803 --> 00:10:01.943
-Which one it is, that's your derivation, D eight.
+00:10:38.810 --> 00:10:40.110
+position becomes singular.
 
-00:10:02.684 --> 00:10:06.804
-In words, both satellites must need the same time for one round.
+00:10:40.610 --> 00:10:44.550
+One such time is a complete revolution, because then the radial velocity has no
 
-00:10:07.333 --> 00:10:11.513
-Then your way is a closed loop, an ellipse around the chief.
+00:10:44.570 --> 00:10:46.170
+effect on the final position.
 
-00:10:12.140 --> 00:10:13.860
-And it's always twice as long as it's high.
+00:10:46.720 --> 00:10:49.620
+Near these times, the required manoeuvres become very large.
 
-00:10:14.773 --> 00:10:17.993
-In this example, one kilometre to the front and to the back,
+00:10:50.290 --> 00:10:52.070
+The lesson asks you to examine this.
 
-00:10:18.553 --> 00:10:20.793
-but only five hundred metres up and down.
+00:10:53.217 --> 00:10:57.752
+Two manoeuvres bring the deputy from one point to another in a given time.
 
-00:10:21.523 --> 00:10:23.895
-It takes exactly one round of the orbit.
+00:10:58.412 --> 00:11:02.912
+The first one follows from a linear system with a block of the transition matrix,
 
-00:10:24.527 --> 00:10:26.027
-Isn't that beautiful?
+00:11:03.272 --> 00:11:05.932
+the second one cancels the arrival velocity.
 
-00:10:27.227 --> 00:10:30.727
-You circle around the other satellite, and nobody fires an engine.
+00:11:06.572 --> 00:11:09.292
+Avoid the times at which this block is singular.
 
-00:10:31.387 --> 00:10:33.947
-But nothing pulls you towards it.
+00:11:11.367 --> 00:11:13.522
+What happens if the second manoeuvre fails,
 
-00:10:34.627 --> 00:10:37.647
-The two satellites don't feel each other at all.
+00:11:13.682 --> 00:11:17.222
+for example because the computer has switched to safe mode?
 
-00:10:38.377 --> 00:10:41.357
-Each one just flies its own orbit around the Earth.
+00:11:17.967 --> 00:11:21.947
+The deputy then continues on its trajectory without control.
 
-00:10:41.833 --> 00:10:44.533
-There's a second way to stay, and it's even simpler.
+00:11:22.597 --> 00:11:27.697
+A transfer is called passively safe if this free trajectory doesn't come too close
 
-00:10:45.193 --> 00:10:46.953
-You know it already from our riddle.
+00:11:27.657 --> 00:11:29.757
+to the chief for a specified time.
 
-00:10:47.660 --> 00:10:51.473
-On the same circle, in front of the chief or behind it, and at rest.
+00:11:30.462 --> 00:11:33.662
+A transfer time of half a revolution has an interesting property.
 
-00:10:51.952 --> 00:10:54.213
-There, none of the three hands touches you.
+00:11:34.237 --> 00:11:38.777
+Both manoeuvres are purely radial, so the period of the deputy doesn't change.
 
-00:10:54.799 --> 00:10:58.200
-So that's a good place to wait, and to check everything before you go on.
+00:11:39.422 --> 00:11:43.782
+Without the second manoeuvre, it moves on a closed curve and is back at its starting
 
-00:10:58.957 --> 00:11:01.177
-And what about below the chief?
+00:11:43.762 --> 00:11:45.122
+point after one revolution.
 
-00:11:02.277 --> 00:11:05.777
-The Space Shuttle once had to catch a satellite and bring it home.
+00:11:45.782 --> 00:11:47.162
+It never passes the chief.
 
-00:11:06.637 --> 00:11:09.137
-A NASA study looked at a way from below.
+00:11:47.833 --> 00:11:50.813
+The economical transfer of seventy-six minutes is different.
 
-00:11:10.037 --> 00:11:11.697
-Why would you want to come from there?
+00:11:51.438 --> 00:11:56.138
+Its first manoeuvre lowers the orbit, and the deputy drifts forward by more than
 
-00:11:14.800 --> 00:11:15.900
-Because of the brakes.
+00:11:56.118 --> 00:11:58.378
+three kilometres in each revolution.
 
-00:11:16.780 --> 00:11:20.080
-If you come from behind, you have to brake at the end.
+00:11:58.968 --> 00:12:03.068
+Without the second manoeuvre, it passes about six hundred metres below the chief
 
-00:11:20.840 --> 00:11:24.980
-Your engines then blow directly at the satellite, and it can start to turn.
+00:12:03.068 --> 00:12:04.768
+after one and a quarter revolutions.
 
-00:11:25.830 --> 00:11:28.450
-But from below, nature brakes for you.
+00:12:05.348 --> 00:12:07.488
+With errors, this distance is not guaranteed.
 
-00:11:29.260 --> 00:11:31.947
-The first hand pulls you down, away from the target.
+00:12:08.087 --> 00:12:10.407
+The direction of the final approach also matters.
 
-00:11:32.520 --> 00:11:36.600
-If you climb slowly from below, you get slower by yourself.
+00:12:11.257 --> 00:12:14.957
+An approach from below along the radius uses the natural acceleration away
 
-00:11:37.360 --> 00:11:42.120
-And if your engine fails, you fall away from the target, and not onto it.
+00:12:14.977 --> 00:12:15.757
+from the chief.
 
-00:11:42.700 --> 00:11:43.780
-But you cannot rest there.
+00:12:16.447 --> 00:12:19.527
+It brakes the deputy without thrust towards the chief.
 
-00:11:44.643 --> 00:11:47.639
-To hang below the chief, you have to push all the time.
+00:12:20.267 --> 00:12:23.147
+This reduces the exhaust that hits the other satellite,
 
-00:11:48.423 --> 00:11:52.023
-All of that is only true as long as our simple equations are true.
+00:12:23.267 --> 00:12:25.727
+and a failure of the thrusters leads away from it.
 
-00:11:52.813 --> 00:11:56.713
-The two satellites have to be close, a few kilometres apart.
+00:12:26.327 --> 00:12:28.387
+Now the accuracy of the model.
 
-00:11:57.263 --> 00:11:59.047
-The chief has to fly on a circle.
+00:12:29.142 --> 00:12:33.242
+We compare our transfer with a nonlinear calculation of both orbits.
 
-00:11:59.813 --> 00:12:02.633
-And there's no air and no other force.
+00:12:33.917 --> 00:12:37.057
+The linear model is wrong by fourteen metres at the end.
 
-00:12:03.473 --> 00:12:06.573
-If that doesn't fit, you need better equations,
+00:12:37.692 --> 00:12:42.672
+If the transfer starts at twenty kilometres, the error is three hundred
 
-00:12:06.913 --> 00:12:08.693
-or you just simulate the real motion.
+00:12:42.632 --> 00:12:43.512
+and forty metres.
 
-00:12:09.983 --> 00:12:12.143
-Usually, the deputy drifts away.
+00:12:44.032 --> 00:12:46.152
+It grows with the square of the distance.
 
-00:12:12.813 --> 00:12:17.978
-With the right speed at the start, it flies a closed loop, twice as long as high.
+00:12:46.800 --> 00:12:49.950
+The shape of the chief's orbit is even more important.
 
-00:12:18.849 --> 00:12:21.038
-On the same circle, it stands still.
+00:12:50.605 --> 00:12:54.545
+With an eccentricity of only one thousandth, the error of our transfer
 
-00:12:21.965 --> 00:12:24.797
-And from below, nature helps you to brake.
+00:12:54.745 --> 00:12:56.065
+reaches forty metres.
 
-00:12:26.840 --> 00:12:27.960
-Now we want to go somewhere.
+00:12:56.700 --> 00:12:59.840
+With one hundredth it is up to two hundred and seventy metres.
 
-00:12:28.760 --> 00:12:31.500
-We're three kilometres behind the chief, at rest.
+00:13:00.520 --> 00:13:04.500
+In comparison, the flattening of the Earth contributes only eight metres.
 
-00:12:32.170 --> 00:12:35.490
-And we want to be two hundred metres behind it, in thirty two minutes.
+00:13:05.133 --> 00:13:09.368
+For eccentric orbits, there is a corresponding linear model,
 
-00:12:36.290 --> 00:12:38.490
-That's about a third of an orbit.
+00:13:09.588 --> 00:13:11.288
+the Tschauner-Hempel equations.
 
-00:12:39.180 --> 00:12:40.300
-What do we have to do?
+00:13:11.738 --> 00:13:14.438
+Their transition matrix is also known explicitly.
 
-00:12:41.040 --> 00:12:43.540
-The plan is the same as with Lambert.
+00:13:15.018 --> 00:13:20.318
+For large distances or long times, a nonlinear propagation with all forces
 
-00:12:44.190 --> 00:12:47.350
-One burn at the start, then we fly without engine,
+00:13:20.358 --> 00:13:21.318
+is the reference.
 
-00:12:47.630 --> 00:12:49.689
-and a second burn at the end that stops us.
+00:13:21.968 --> 00:13:26.188
+The linear model remains useful for the design and for the onboard software.
 
-00:12:50.679 --> 00:12:53.179
-We only have to find the right velocity at the start.
+00:13:27.350 --> 00:13:30.745
+Check every transfer for the case that the next manoeuvre fails.
 
-00:12:53.620 --> 00:12:57.400
-We take the big matrix Phi, and cut it into four blocks.
+00:13:31.385 --> 00:13:34.805
+Compare the linear model with a nonlinear one for your distance
 
-00:12:58.190 --> 00:13:00.790
-The upper line tells us where we'll be.
+00:13:35.085 --> 00:13:36.225
+and your eccentricity.
 
-00:13:01.620 --> 00:13:05.100
-It has one part that comes from the place at the start,
+00:13:36.740 --> 00:13:39.260
+The propellant is only one of several criteria.
 
-00:13:05.620 --> 00:13:08.440
-and one part that comes from the velocity at the start.
+00:13:41.353 --> 00:13:43.873
+Until now, the manoeuvres were perfect.
 
-00:13:09.120 --> 00:13:12.220
-We know where we start, and we know where we want to be.
+00:13:44.648 --> 00:13:47.148
+A real thruster has two types of errors.
 
-00:13:13.110 --> 00:13:15.080
-So only the velocity is missing.
+00:13:47.838 --> 00:13:51.018
+The magnitude is wrong because the thrust and the burn time vary.
 
-00:13:15.634 --> 00:13:18.314
-And that's one small system with three equations.
+00:13:51.708 --> 00:13:56.108
+The direction is wrong because the thruster isn't aligned perfectly and the attitude
 
-00:13:19.164 --> 00:13:22.324
-Solve it, and you have the velocity that you need.
+00:13:56.068 --> 00:13:57.348
+control has an error.
 
-00:13:22.994 --> 00:13:26.554
-Take away the velocity that you already have, and that's the first burn.
+00:13:57.908 --> 00:14:00.328
+We describe both with normal distributions.
 
-00:13:27.214 --> 00:13:31.754
-At the end, you look at your arrival velocity, and the second burn cancels it.
+00:14:00.982 --> 00:14:04.542
+In our example, the standard deviation of the magnitude is one percent.
 
-00:13:32.384 --> 00:13:34.780
-Before I show you the result, take a guess.
+00:14:05.122 --> 00:14:08.982
+For the direction, it is half a degree about each of the two axes
 
-00:13:35.834 --> 00:13:37.422
-The target is in front of you.
+00:14:08.942 --> 00:14:10.422
+perpendicular to the thrust.
 
-00:13:38.428 --> 00:13:40.428
-In which direction do you have to burn?
+00:14:11.082 --> 00:14:15.762
+One percent of one point two seven metres per second is thirteen millimetres per
 
-00:13:43.420 --> 00:13:43.920
-Down.
+00:14:15.742 --> 00:14:18.902
+second, and half a degree corresponds to eleven.
 
-00:13:44.690 --> 00:13:47.150
-Nearly straight down, towards the Earth.
+00:14:19.543 --> 00:14:21.763
+Such small errors act for forty-two minutes.
 
-00:13:47.800 --> 00:13:51.824
-One point three seven metres per second down, and only a third of a metre
+00:14:22.268 --> 00:14:26.508
+The relative motion is linear, so the velocity error becomes a position error
 
-00:13:51.844 --> 00:13:52.924
-per second forward.
+00:14:26.868 --> 00:14:29.528
+through the same block of the transition matrix as before.
 
-00:13:53.430 --> 00:13:56.924
-You dive more than seven hundred metres below, there you get ahead,
+00:14:30.228 --> 00:14:34.028
+In the same way, the covariance of the velocity becomes the covariance of
 
-00:13:57.184 --> 00:13:59.064
-and then you rise to the target from below.
+00:14:33.948 --> 00:14:34.908
+the final position.
 
-00:13:59.867 --> 00:14:03.567
-Each burn is one point four one metres per second.
+00:14:35.608 --> 00:14:38.148
+This method is called linear covariance analysis.
 
-00:14:04.192 --> 00:14:06.487
-Together, that's two point eight two.
+00:14:38.833 --> 00:14:42.108
+The result is an ellipse around the hold point.
 
-00:14:07.187 --> 00:14:08.267
-And if you have more time?
+00:14:42.753 --> 00:14:46.453
+Its standard deviations are thirty-nine metres radially and
 
-00:14:09.156 --> 00:14:13.553
-With two thirds of an orbit, the sum is less than one metre per second
+00:14:46.473 --> 00:14:48.093
+eighty-one metres in-track.
 
-00:14:13.653 --> 00:14:14.453
-in this example.
+00:14:49.013 --> 00:14:53.573
+An error of one centimetre per second has grown to tens of metres.
 
-00:14:15.081 --> 00:14:16.373
-Patience saves fuel.
+00:14:54.173 --> 00:14:59.333
+The two directions are strongly correlated, so the ellipse is inclined to the axes.
 
-00:14:17.050 --> 00:14:19.770
-So let's take exactly one full round.
+00:14:59.967 --> 00:15:01.027
+Is this acceptable?
 
-00:14:20.541 --> 00:14:21.621
-That's even more time.
+00:15:02.137 --> 00:15:05.237
+The hold point is only three hundred metres away from the chief.
 
-00:14:22.170 --> 00:14:25.972
-Your program stops, and says that the matrix cannot be inverted.
+00:15:05.987 --> 00:15:09.547
+A deviation of three standard deviations in-track is already two
 
-00:14:26.588 --> 00:14:27.192
-What happened?
+00:15:09.527 --> 00:15:10.847
+hundred and forty-four metres.
 
-00:14:30.220 --> 00:14:32.120
-Think of a push straight up.
+00:15:11.617 --> 00:15:15.137
+A rule could demand that the deputy never enters a sphere with a radius of two
 
-00:14:32.666 --> 00:14:36.000
-After one full round, it brings you back to exactly the same point.
+00:15:15.097 --> 00:15:16.597
+hundred metres without permission.
 
-00:14:36.696 --> 00:14:38.580
-The same is true for a push to the side.
+00:15:17.037 --> 00:15:19.037
+We need the probability of a violation.
 
-00:14:39.127 --> 00:14:43.360
-So after one round, these two pushes have no effect at all on where you are.
+00:15:20.170 --> 00:15:23.430
+Execution errors are errors of magnitude and direction.
 
-00:14:44.207 --> 00:14:47.105
-If you need to be higher then, no push can do it.
+00:15:23.950 --> 00:15:27.550
+The transition matrix converts their covariance into the covariance of
 
-00:14:47.727 --> 00:14:51.147
-So there are some flight times where the problem has no answer,
+00:15:27.490 --> 00:15:28.510
+the final position.
 
-00:14:51.647 --> 00:14:53.547
-or where the burns get huge.
+00:15:29.010 --> 00:15:32.890
+This takes a fraction of a second and is suitable for comparing many designs.
 
-00:14:54.282 --> 00:14:55.742
-The full round is one of them.
+00:15:35.095 --> 00:15:39.535
+A Monte Carlo simulation calculates the process many times with random inputs.
 
-00:14:56.257 --> 00:15:00.966
-The lesson asks you to look at the determinant, and to find these times.
+00:15:40.250 --> 00:15:44.010
+It is useful when the process is too complicated for a direct solution.
 
-00:15:01.646 --> 00:15:02.646
-Stay away from them.
+00:15:44.635 --> 00:15:47.235
+Each run draws the errors from their distributions,
 
-00:15:03.710 --> 00:15:08.050
-Aiming means solving three equations for the velocity at the start.
+00:15:47.675 --> 00:15:50.775
+simulates the complete trajectory, and stores the result.
 
-00:15:08.608 --> 00:15:10.230
-The second burn stops you.
+00:15:51.355 --> 00:15:54.295
+Afterwards, the results are evaluated statistically.
 
-00:15:10.848 --> 00:15:15.405
-More time often saves fuel, but some flight times are forbidden.
+00:15:54.900 --> 00:15:57.675
+We do this for our transfer with one thousand runs.
 
-00:15:17.420 --> 00:15:20.720
-On paper, we arrive exactly at two hundred metres.
+00:15:58.345 --> 00:16:02.345
+Each run applies the manoeuvre with a random error of magnitude and direction.
 
-00:15:21.363 --> 00:15:24.500
-But a real engine never gives you exactly what you've asked for.
+00:16:03.010 --> 00:16:07.410
+Then it propagates both satellites with the nonlinear equations of motion.
 
-00:15:25.280 --> 00:15:29.020
-Sometimes it pushes a bit too long, sometimes a bit too short.
+00:16:07.890 --> 00:16:12.290
+The points on the slide show the final positions of all one thousand runs,
 
-00:15:29.537 --> 00:15:31.537
-And it's never mounted perfectly straight.
+00:16:12.610 --> 00:16:14.910
+and the ellipse comes from the linear method.
 
-00:15:32.120 --> 00:15:34.060
-In this course, we take a simple model.
+00:16:15.553 --> 00:16:19.413
+The standard deviations of the simulation are thirty-eight and seventy-nine metres.
 
-00:15:34.695 --> 00:15:37.340
-The first error is the strength of the burn.
+00:16:19.923 --> 00:16:22.443
+The linear method predicted thirty-nine and eighty-one.
 
-00:15:38.059 --> 00:15:39.940
-It has a sigma of two percent.
+00:16:23.003 --> 00:16:26.383
+The difference is within the statistical scatter of one thousand runs.
 
-00:15:40.749 --> 00:15:42.438
-The second one is the direction.
+00:16:27.003 --> 00:16:30.843
+The centre of the cloud is displaced by about sixteen metres in-track,
 
-00:15:43.171 --> 00:15:45.858
-It's tilted by half a degree, in any direction.
+00:16:31.143 --> 00:16:34.543
+and this is mostly the error of the linear model from section five.
 
-00:15:46.818 --> 00:15:48.418
-The two have nothing to do with each other.
+00:16:35.267 --> 00:16:38.942
+Two independent methods agree, which is a strong test for both.
 
-00:15:49.316 --> 00:15:51.796
-Two percent of one point four metres per second,
+00:16:39.622 --> 00:16:43.962
+An error in the transition matrix or in the random number generation would
 
-00:15:52.376 --> 00:15:54.376
-that's about three centimetres per second.
+00:16:43.882 --> 00:16:45.182
+appear as a difference.
 
-00:15:54.916 --> 00:15:58.715
-The second hand of a big clock on the wall moves like that.
+00:16:45.812 --> 00:16:48.172
+Do this comparison first with a simple case,
 
-00:15:59.248 --> 00:16:01.575
-Do we have to care about such a small thing?
+00:16:48.532 --> 00:16:50.652
+and add further effects only afterwards.
 
-00:16:04.620 --> 00:16:05.360
-Let's try it.
+00:16:51.330 --> 00:16:55.210
+Seventy of the one thousand runs end within two hundred metres of the chief.
 
-00:16:06.000 --> 00:16:09.840
-We take the same flight, but this time we roll the dice for the engine.
+00:16:55.815 --> 00:16:58.875
+A violation in seven percent of the cases isn't acceptable.
 
-00:16:10.607 --> 00:16:12.327
-A bit too strong, a bit tilted.
+00:16:59.345 --> 00:17:03.425
+The first design has failed, although the planned trajectory looked perfect.
 
-00:16:12.990 --> 00:16:17.390
-We fly for thirty two minutes, and we write down where we arrive.
+00:17:03.995 --> 00:17:06.775
+This is a typical result of a Monte Carlo analysis.
 
-00:16:18.070 --> 00:16:20.770
-Then we do it again, with new dice.
+00:17:07.433 --> 00:17:09.393
+The usual solution is a correction on the way.
 
-00:16:21.560 --> 00:16:22.066
-And again.
+00:17:10.158 --> 00:17:14.238
+After half of the time, the relative position and velocity are measured,
 
-00:16:22.610 --> 00:16:23.661
-Two thousand times.
+00:17:14.598 --> 00:17:17.598
+and a small manoeuvre removes the predicted error.
 
-00:16:24.326 --> 00:16:28.486
-That's called a Monte Carlo simulation, after the casino in Monaco.
+00:17:18.308 --> 00:17:21.028
+Its mean size is only five centimetres per second.
 
-00:16:29.276 --> 00:16:32.096
-You don't calculate the chance with a formula.
+00:17:21.528 --> 00:17:25.328
+The terminal phase of the Shuttle rendezvous also contained two such corrections.
 
-00:16:32.786 --> 00:16:35.326
-You play the game very often, and you count.
+00:17:26.020 --> 00:17:31.080
+With perfect measurements, the correction reduces the scatter to about one metre.
 
-00:16:35.886 --> 00:16:38.326
-And here are the two thousand arrivals.
+00:17:31.765 --> 00:17:36.925
+With a navigation error of five metres and five millimetres per second in each axis,
 
-00:16:39.056 --> 00:16:41.535
-They're a long, thin cloud.
+00:17:37.545 --> 00:17:40.525
+nineteen metres radially and fifteen in-track remain.
 
-00:16:42.206 --> 00:16:44.635
-Up and down, the sigma is thirty six metres.
+00:17:41.170 --> 00:17:45.550
+The accuracy is now determined by the navigation and not by the thruster.
 
-00:16:45.226 --> 00:16:47.595
-But in the direction of flight, it's seventy metres.
+00:17:46.130 --> 00:17:48.930
+It makes no sense to buy a better thruster in this case.
 
-00:16:48.186 --> 00:16:52.684
-So three centimetres per second at the start have become seventy metres at the end.
+00:17:49.567 --> 00:17:51.982
+This shows the most important rule.
 
-00:16:53.390 --> 00:16:56.530
-We've aimed at a point two hundred metres behind the chief.
+00:17:52.582 --> 00:17:55.822
+The simulation must contain all effects that influence the result,
 
-00:16:57.070 --> 00:16:58.165
-Does that make you nervous?
+00:17:56.102 --> 00:17:57.842
+with realistic uncertainties.
 
-00:17:01.320 --> 00:17:01.880
-It should.
+00:17:58.477 --> 00:18:03.577
+If the navigation error is missing, the simulation gives a precise but wrong answer.
 
-00:17:02.430 --> 00:17:04.746
-Three sigma are two hundred and ten metres.
+00:18:04.272 --> 00:18:05.972
+More runs don't repair this.
 
-00:17:05.360 --> 00:17:09.514
-So in rare cases, the error is as long as our whole safety distance.
+00:18:07.202 --> 00:18:10.582
+A Monte Carlo simulation repeats the process with random inputs and
 
-00:17:10.120 --> 00:17:12.918
-In my two thousand flights, it happened six times.
+00:18:10.482 --> 00:18:12.102
+evaluates the results statistically.
 
-00:17:13.633 --> 00:17:18.213
-In about one flight out of three hundred, the deputy comes as far as the chief,
+00:18:12.727 --> 00:18:15.267
+Check it with the linear covariance analysis.
 
-00:17:18.493 --> 00:17:19.313
-or even further.
+00:18:15.942 --> 00:18:19.442
+Its quality depends first on the model and the input uncertainties,
 
-00:17:19.733 --> 00:17:22.673
-That's why nobody flies such a way with one burn alone.
+00:18:19.762 --> 00:18:21.622
+and only then on the number of runs.
 
-00:17:23.297 --> 00:17:25.513
-You measure on the way, and you correct.
+00:18:23.733 --> 00:18:26.593
+The result of a Monte Carlo simulation is itself random.
 
-00:17:26.342 --> 00:17:30.433
-In the NASA study about the Space Shuttle, there were usually two small corrections,
+00:18:27.263 --> 00:18:31.583
+A second campaign with other random numbers gives slightly different values.
 
-00:17:30.793 --> 00:17:34.013
-twelve and twenty four minutes after the start of the last approach.
+00:18:32.423 --> 00:18:36.663
+The error of a mean value decreases with the square root of the number of runs.
 
-00:17:34.693 --> 00:17:38.653
-Now, there's a second way to get this cloud, without any dice.
+00:18:37.313 --> 00:18:40.653
+For half the error, four times as many runs are necessary.
 
-00:17:39.433 --> 00:17:41.573
-The equations are linear.
+00:18:41.300 --> 00:18:45.265
+Requirements often refer to rare events, for example the deviation that isn't
 
-00:17:42.713 --> 00:17:46.633
-So an error of the velocity at the start goes through the matrix,
+00:18:45.185 --> 00:18:47.425
+exceeded in ninety-nine percent of the cases.
 
-00:17:46.893 --> 00:17:49.573
-and comes out as an error of the place at the end.
+00:18:48.085 --> 00:18:51.925
+Such a value is determined by only a few runs at the edge of the distribution,
 
-00:17:50.253 --> 00:17:52.822
-You can send the whole covariance through it at once.
+00:18:52.225 --> 00:18:54.365
+so it's much less certain than the mean value.
 
-00:17:53.433 --> 00:17:54.753
-This gives an ellipse.
+00:18:54.855 --> 00:18:57.055
+It should be reported with its uncertainty.
 
-00:17:55.513 --> 00:17:58.913
-Its sigma in the direction of flight is seventy one metres,
+00:18:57.758 --> 00:19:00.278
+The table shows this for our example.
 
-00:17:59.373 --> 00:18:01.093
-and the dice gave us seventy.
+00:19:00.988 --> 00:19:03.688
+The true value is about two hundred and thirty metres.
 
-00:18:01.898 --> 00:18:03.613
-Two different ways, one answer.
+00:19:04.393 --> 00:19:07.253
+We repeated campaigns of each size one thousand times.
 
-00:18:04.221 --> 00:18:05.201
-That's how you want it.
+00:19:07.923 --> 00:19:12.543
+With one hundred runs, nine of ten campaigns give a value between about one hundred
 
-00:18:05.856 --> 00:18:08.436
-If the short way gives the same result in one line,
+00:19:12.503 --> 00:19:14.543
+and eighty and two hundred and sixty metres.
 
-00:18:08.976 --> 00:18:10.776
-why do we need two thousand flights at all?
+00:19:15.188 --> 00:19:18.828
+With ten thousand runs, the interval is only ten metres wide.
 
-00:18:13.866 --> 00:18:17.446
-Because the short way is only right in a world of straight lines.
+00:19:19.443 --> 00:19:22.503
+Another situation is a campaign without any failure.
 
-00:18:18.196 --> 00:18:20.076
-The simulation can take everything.
+00:19:23.153 --> 00:19:27.213
+In our example, no run came closer than one hundred metres to the chief.
 
-00:18:20.776 --> 00:18:25.836
-The real gravity, an engine that fails, a computer that switches to another mode.
+00:19:27.858 --> 00:19:29.978
+This doesn't prove that the event is impossible.
 
-00:18:26.508 --> 00:18:27.308
-So use both.
+00:19:30.528 --> 00:19:34.788
+With two million simplified runs, we find a probability of about two
 
-00:18:27.936 --> 00:18:31.896
-The ellipse tests your simulation, and the simulation tests if straight
+00:19:34.928 --> 00:19:35.888
+in ten thousand.
 
-00:18:31.856 --> 00:18:32.916
-lines were good enough.
+00:19:36.448 --> 00:19:39.648
+In one thousand runs, such an event usually doesn't appear.
 
-00:18:33.406 --> 00:18:36.106
-But the dice only know what you've told them.
+00:19:40.367 --> 00:19:42.862
+From zero failures, only an upper limit follows.
 
-00:18:36.816 --> 00:18:39.776
-If you forget an effect, it isn't in the cloud.
+00:19:43.492 --> 00:19:44.732
+The idea is simple.
 
-00:18:40.456 --> 00:18:44.529
-For example, in our game, the pilot always knows exactly where they are.
+00:19:45.427 --> 00:19:50.347
+For an assumed failure probability, we calculate how likely it is that
 
-00:18:45.338 --> 00:18:48.458
-In real life, no trajectory is free of errors,
+00:19:50.347 --> 00:19:51.707
+all runs succeed.
 
-00:18:48.818 --> 00:18:52.698
-because every burn is calculated from a place that you only know roughly.
+00:19:52.187 --> 00:19:55.987
+If this is very unlikely, the assumed probability was too high.
 
-00:18:53.790 --> 00:18:56.150
-Small errors of the engine grow on the way.
+00:19:56.677 --> 00:20:00.937
+The result depends on the number of runs and on the desired confidence.
 
-00:18:56.930 --> 00:19:01.230
-Monte Carlo shows you the cloud, and the covariance gives you the ellipse.
+00:20:01.647 --> 00:20:04.087
+You derive the number of runs in the lesson.
 
-00:19:02.050 --> 00:19:04.410
-If both fit, you can start to believe it.
+00:20:04.715 --> 00:20:09.695
+In practice, campaigns with about two thousand runs were usual for the launch
 
-00:19:06.480 --> 00:19:08.060
-There's one question left.
+00:20:09.675 --> 00:20:10.735
+vehicles at NASA.
 
-00:19:08.510 --> 00:19:10.213
-We've played two thousand times.
+00:20:11.375 --> 00:20:13.155
+This number wasn't chosen arbitrarily.
 
-00:19:10.932 --> 00:19:11.572
-Is that enough?
+00:20:13.930 --> 00:20:17.910
+It belongs to a required success rate and an accepted risk of a wrong conclusion.
 
-00:19:12.190 --> 00:19:14.370
-Let's look at a game that you can play at home.
+00:20:18.480 --> 00:20:23.260
+Decide on both before the campaign, and not after you have seen the result.
 
-00:19:14.940 --> 00:19:16.383
-There are thirty people in a room.
+00:20:23.982 --> 00:20:25.522
+A campaign must be reproducible.
 
-00:19:16.950 --> 00:19:20.026
-How big is the chance that two of them have their birthday on the same day?
+00:20:26.242 --> 00:20:28.622
+Store the start value of the random number generator,
 
-00:19:20.903 --> 00:19:22.583
-Don't calculate.
+00:20:29.002 --> 00:20:31.622
+the version of the software and all input data.
 
-00:19:23.283 --> 00:19:24.172
-Just say a number.
+00:20:32.162 --> 00:20:35.622
+With the same start value, the generator produces the same sequence.
 
-00:19:24.753 --> 00:19:25.431
-Ten percent?
+00:20:36.262 --> 00:20:39.982
+Then a single suspicious run can be repeated and examined in detail.
 
-00:19:26.243 --> 00:19:27.184
-Thirty percent?
+00:20:41.057 --> 00:20:44.657
+Every Monte Carlo result needs a statement about its uncertainty.
 
-00:19:28.228 --> 00:19:29.368
-What do you feel?
+00:20:45.337 --> 00:20:49.277
+The error decreases with the square root of the number of runs,
 
-00:19:32.400 --> 00:19:33.720
-It's seventy one percent.
+00:20:49.677 --> 00:20:51.737
+and rare events need many of them.
 
-00:19:34.250 --> 00:19:35.745
-Most people guess much less.
+00:20:52.487 --> 00:20:55.107
+Zero failures give only an upper limit.
 
-00:19:36.425 --> 00:19:38.605
-And you can find it with dice.
+00:20:55.792 --> 00:20:58.112
+Store the start value of the random numbers.
 
-00:19:39.370 --> 00:19:44.185
-Take thirty random birthdays, look for a double one, and write down yes or no.
+00:21:00.238 --> 00:21:04.778
+The relative motion near a circular orbit is described by the Clohessy-Wiltshire
 
-00:19:44.893 --> 00:19:46.045
-Then do it again.
+00:21:04.778 --> 00:21:07.298
+equations in rotating axes.
 
-00:19:46.620 --> 00:19:50.800
-I've done that with ten thousand rooms, and I got seventy point four percent.
+00:21:08.033 --> 00:21:11.273
+Lower orbits move ahead, higher orbits fall behind,
 
-00:19:51.450 --> 00:19:52.173
-That's close.
+00:21:11.573 --> 00:21:15.133
+and hold points without thrust lie on the orbit of the chief.
 
-00:19:53.130 --> 00:19:58.091
-But with only one hundred rooms, I got seventy, then sixty six, then seventy two.
+00:21:15.905 --> 00:21:18.825
+A transfer with two manoeuvres follows from a linear system.
 
-00:19:58.760 --> 00:20:00.642
-And one time, it was fifty eight.
+00:21:19.425 --> 00:21:23.685
+Choose the transfer time with regard to propellant and to safety after a failure,
 
-00:20:01.284 --> 00:20:03.942
-So the result of the dice has an error, too.
+00:21:24.065 --> 00:21:26.825
+and check the linear model against a nonlinear one.
 
-00:20:04.706 --> 00:20:06.686
-How does this error get smaller?
+00:21:27.400 --> 00:21:31.220
+The scatter of the result follows from the linear covariance analysis and from a
 
-00:20:07.516 --> 00:20:10.073
-With one over the square root of the number of games.
+00:21:31.220 --> 00:21:32.560
+Monte Carlo simulation.
 
-00:20:10.786 --> 00:20:14.566
-To make it half as large, you have to play four times as often.
+00:21:33.000 --> 00:21:33.720
+Both should agree.
 
-00:20:15.256 --> 00:20:18.696
-To get one more digit, you have to play a hundred times as often.
+00:21:34.355 --> 00:21:38.395
+The input uncertainties must be complete, and the number of runs limits
 
-00:20:19.356 --> 00:20:20.315
-That's expensive.
+00:21:38.395 --> 00:21:39.615
+the possible statements.
 
-00:20:20.766 --> 00:20:22.426
-Here's our approach again.
+00:21:40.338 --> 00:21:44.538
+In the lesson you program the conversion of the frame, the transition matrix,
 
-00:20:23.096 --> 00:20:26.146
-I've estimated the seventy metres from one hundred flights,
+00:21:44.498 --> 00:21:46.658
+the transfer and the error analysis.
 
-00:20:26.686 --> 00:20:28.686
-and I've done that forty times.
+00:21:47.373 --> 00:21:50.853
+In the project of this module, you plan a rendezvous and determine the
 
-00:20:29.426 --> 00:20:31.846
-The answers scatter by four point four metres.
+00:21:50.853 --> 00:21:52.173
+orbit from tracking data.
 
-00:20:32.636 --> 00:20:35.416
-With four hundred flights, by two point two.
-
-00:20:36.275 --> 00:20:39.015
-And with sixteen hundred, by one point one.
-
-00:20:39.726 --> 00:20:41.016
-Just like the rule says.
-
-00:20:41.863 --> 00:20:43.543
-Now to the dangerous one.
-
-00:20:44.303 --> 00:20:48.383
-You simulate a hundred and fifty approaches, and every single one is fine.
-
-00:20:49.073 --> 00:20:50.173
-Not one collision.
-
-00:20:50.823 --> 00:20:53.940
-Your boss is happy, and says, it never fails.
-
-00:20:54.718 --> 00:20:55.281
-Do you agree?
-
-00:20:58.473 --> 00:20:59.393
-Let's test this.
-
-00:21:00.203 --> 00:21:03.543
-Suppose that the approach really fails in two percent of all cases.
-
-00:21:04.183 --> 00:21:05.055
-That would be terrible.
-
-00:21:05.633 --> 00:21:09.206
-How big is the chance that you don't see any failure in a hundred and fifty flights?
-
-00:21:10.053 --> 00:21:12.148
-Each flight goes well with ninety eight percent.
-
-00:21:12.657 --> 00:21:15.817
-A hundred and fifty times in a row, that's still five percent.
-
-00:21:16.406 --> 00:21:20.366
-So even such a bad approach can look perfect, if you're a little lucky.
-
-00:21:20.972 --> 00:21:23.512
-Zero failures never means that it cannot fail.
-
-00:21:24.211 --> 00:21:25.612
-It only gives you a limit.
-
-00:21:26.201 --> 00:21:29.113
-The chance of a failure is probably not larger than this.
-
-00:21:29.872 --> 00:21:32.932
-And the more often you play, the lower is this limit.
-
-00:21:33.487 --> 00:21:36.767
-The lesson shows you the rule, and in the drill, you use it.
-
-00:21:37.373 --> 00:21:38.673
-One last piece of advice.
-
-00:21:39.423 --> 00:21:42.363
-The dice in a computer aren't real dice.
-
-00:21:43.283 --> 00:21:45.163
-They start from a number, the seed.
-
-00:21:45.783 --> 00:21:48.633
-With the same seed, you get exactly the same numbers again.
-
-00:21:49.173 --> 00:21:50.003
-So write it down.
-
-00:21:50.703 --> 00:21:54.903
-If flight number eight hundred goes wrong, you want to fly exactly this one again,
-
-00:21:55.263 --> 00:21:56.183
-and look what happened.
-
-00:21:57.183 --> 00:22:02.503
-The error of a Monte Carlo gets smaller with the square root of the number of runs.
-
-00:22:03.263 --> 00:22:05.763
-Zero failures only give you a limit.
-
-00:22:06.463 --> 00:22:08.204
-And always write down the seed.
-
-00:22:10.320 --> 00:22:11.160
-What stays?
-
-00:22:12.487 --> 00:22:16.487
-We ride along with the chief, and we say clearly where our axes point.
-
-00:22:17.000 --> 00:22:20.199
-The frame turns, so we have to subtract omega cross rho.
-
-00:22:20.867 --> 00:22:25.827
-In this frame, forward makes you rise, and rising makes you fall behind.
-
-00:22:26.307 --> 00:22:27.967
-So you catch up from below.
-
-00:22:28.920 --> 00:22:30.947
-That's what the crew of Gemini Four had to learn.
-
-00:22:31.970 --> 00:22:34.650
-Without the right speed, the deputy drifts away.
-
-00:22:35.340 --> 00:22:38.253
-With it, you get a loop, twice as long as high.
-
-00:22:39.001 --> 00:22:43.393
-Two burns bring you to any place, if you avoid the forbidden flight times.
-
-00:22:44.373 --> 00:22:48.753
-And because no engine is perfect, you play the flight a few thousand times,
-
-00:22:49.073 --> 00:22:52.453
-you compare the cloud with the ellipse, and you say how sure you are.
-
-00:22:53.213 --> 00:22:55.453
-In the notebook, you'll build all of that.
-
-00:22:55.963 --> 00:23:01.521
-The turning frame, the matrix, the two burns, the dice, and the number of runs.
-
-00:23:02.390 --> 00:23:05.261
-On paper, there are D seven and D eight.
-
-00:23:06.013 --> 00:23:07.233
-That was Module eight.
-
-00:23:07.813 --> 00:23:12.052
-You can change an orbit, you can find the way from here to there in a given time,
-
-00:23:12.572 --> 00:23:16.332
-you can find an orbit from measurements, and now you can visit somebody.
-
-00:23:17.033 --> 00:23:19.950
-In the project, you'll put all of this together.
-
-00:23:20.593 --> 00:23:22.753
-But we've always started in space.
-
-00:23:23.363 --> 00:23:28.574
-How does a rocket get up there, through the air, with as little fuel as possible?
-
-00:23:29.643 --> 00:23:34.043
-And how does it land again, on a small spot, standing on its own fire?
-
-00:23:35.123 --> 00:23:36.523
-That's Module nine.
-
-00:23:37.253 --> 00:23:37.813
-See you there.
+00:21:52.773 --> 00:21:55.773
+The next module is about guidance for ascent and landing.

@@ -2024,42 +2024,49 @@ m08.L4 1421.2 29548741 3ad6082793df7fd8dd285ac9a513d09b5357775b f8188a98dbbe4c05
   source 1320.8 Vallado §10.8.6, p. 828
   source 1357.2 Vallado §10.4.1, p. 763; Vallado §10.6, pp. 779–780
 
-m08.L5 1418.4 25380075 5a2ddff50dbd3b832605bf150885d31a93762161 811c9ab673a132848bf1045a9a1354bfc35736c7
-  chapter 0.0 The chase that failed
-  chapter 87.6 Riding along
-  chapter 290.567 Who pushes you there?
-  chapter 523.9 Three ways to be close
-  chapter 746.767 Two burns to the target
-  chapter 917.433 The engine is never perfect
-  chapter 1146.433 How often do you have to play?
-  chapter 1330.2 What stays
-  source 0.0 NASA SP-4203, p. 246
-  source 34.9 NASA SP-4203, p. 248
-  source 87.6 Vallado §6.8, pp. 388–389
-  source 122.5 Vallado §6.8, Fig. 6-25, p. 389
-  source 164.4 NASA TM-78668, p. 12; Vallado §6.8, footnote, p. 389
-  source 218.8 Vallado §3.4.2, Eq. (3-25), p. 167; §1.3.2, Eq. (1-18), p. 24
-  source 239.8 Vallado §3.4.2, Eq. (3-25), p. 167
-  source 306.367 Vallado §6.8, Eq. (6-61), p. 393
-  source 367.967 Vallado §6.8.1
-  source 453.767 Vallado §6.8.2, p. 401; NASA SP-4203, p. 248
-  source 493.067 NASA TM-78668, p. 41; Vallado §6.8.2
-  source 591.7 Vallado §6.8.2
-  source 607.3 Vallado §6.8.2, Eq. (6-64), p. 400
-  source 674.8 NASA TM-78668, pp. 1, 3–4
-  source 692.5 NASA TM-78668, pp. 5 and 41
-  source 708.2 Vallado §6.8.2, p. 411
-  source 760.967 Vallado §6.8.2, pp. 408–410
-  source 917.433 Vallado §8.6.5, p. 591
-  source 984.233 NASA/TP-2010-216447, §1, p. 1
-  source 1039.733 NASA TM-78668, p. 10
-  source 1054.633 Vallado §10.6, Eq. (10-29), p. 781; §10.8.4, p. 825
-  source 1113.333 NASA/TP-2010-216447, §2, p. 9; NASA TM-78668, p. 9
-  source 1146.433 NASA/TP-2010-216447, §1, pp. 1–2
-  source 1172.433 NASA/TP-2010-216447, §1, p. 2
-  source 1258.433 NASA/TP-2010-216447, App. A.4.1, Eq. (26), p. 54
-  source 1276.333 NASA/TP-2010-216447, App. A.4.1, p. 54
-  source 1297.333 NASA/TP-2010-216447, §4.5, p. 29
+m08.L5 1317.9 27350016 2355f13e434afa3916f9bd1d530ece131b77ed0b 64c9ebd1a7269ecc960440785090c75bb4604f8b
+  chapter 0.0 Introduction
+  chapter 125.8 1 · Coordinate system
+  chapter 274.8 2 · Equations of motion
+  chapter 406.9 3 · Typical trajectories
+  chapter 539.6 4 · Transfer with two manoeuvres
+  chapter 671.4 5 · Safety and model limits
+  chapter 821.3 6 · Execution errors
+  chapter 935.0 7 · Monte Carlo simulation
+  chapter 1103.7 8 · Number of runs
+  chapter 1260.2 Summary
+  source 19.2 Vallado §6.8, pp. 388–389
+  source 38.1 Vallado §8.6.5, p. 591
+  source 146.9 Vallado §6.8, Fig. 6-25, p. 389
+  source 169.6 Vallado §6.8, footnote, p. 389; NASA TM-78668, p. 12
+  source 193.7 Vallado §3.4.2, Eq. (3-25), p. 167
+  source 256.6 Vallado §3.4.2, p. 167; Vallado §6.8, p. 389
+  source 274.8 Vallado §6.8, pp. 389–393
+  source 294.9 Vallado §6.8, Eq. (6-61), p. 393
+  source 334.5 Vallado §6.8.1, p. 393
+  source 375.0 Vallado §6.8.2, p. 411
+  source 406.9 Vallado §6.8.2, p. 401
+  source 464.7 Vallado §6.8.2, p. 401; NASA SP-4203, p. 248
+  source 483.3 Vallado §6.8.2, Eq. (6-64), p. 400
+  source 504.8 NASA TM-78668, pp. 37 and 41
+  source 522.7 Vallado §6.8.2, pp. 400–401
+  source 557.2 Vallado §6.8.2, pp. 408–410
+  source 728.1 NASA TM-78668, pp. 3–5
+  source 785.1 Vazquez et al. 2015, pp. 1–3; Vallado §6.8.3, p. 411
+  source 859.5 Vallado §10.6, p. 781, Eq. (10-29); Vallado §10.8.4, p. 825
+  source 919.7 Vallado §10.8.4, p. 825
+  source 935.0 Hanson & Beard 2010, §1, p. 1
+  source 1027.4 NASA TM-78668, p. 10
+  source 1069.6 Hanson & Beard 2010, §2, p. 9; NASA TM-78668, p. 9
+  source 1086.7 Hanson & Beard 2010, §1, p. 1; Hanson & Beard 2010, §2, p. 9
+  source 1103.7 Hanson & Beard 2010, §1, p. 2; Hanson & Beard 2010, §4.1, p. 21
+  source 1121.3 Hanson & Beard 2010, App. B.3, pp. 66–68
+  source 1159.4 Hanson & Beard 2010, App. A.4.1, p. 54, Eq. (26)
+  source 1204.7 Hanson & Beard 2010, §4.1, p. 24
+  source 1223.9 Hanson & Beard 2010, §4.5, pp. 29–30
+  source 1240.6 Hanson & Beard 2010, §4.1, p. 21
+  source 1275.8 Vallado §6.8.2, pp. 408–411
+  source 1287.4 Hanson & Beard 2010, §2, p. 9
 
 m09.L1 1433.667 24227900 5dc177814e3d9961cfcbe17f00de04d50d02dced 2003bdb9a50ad8a0fc501e1d0a5d092aca90b98b
   chapter 0.0 Seven minutes from the Moon
