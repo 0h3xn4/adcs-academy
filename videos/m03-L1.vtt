@@ -18,7 +18,7 @@ and it is accurate enough for the first design of a mission.
 00:00:17.933 --> 00:00:20.973
 The attitude control system depends on the orbit.
 
-00:00:21.713 --> 00:00:26.293
+00:00:21.713 --> 00:00:26.273
 The gravity-gradient torque, the magnetic field, the direction of the nadir and the
 
 00:00:26.273 --> 00:00:28.513
@@ -39,7 +39,7 @@ Small errors have large effects in such a prediction.
 00:00:42.137 --> 00:00:46.517
 If the semi-major axis of a satellite at an altitude of five hundred and fifty
 
-00:00:46.517 --> 00:00:51.517
+00:00:46.517 --> 00:00:51.497
 kilometres is wrong by only ten metres, the predicted position is wrong by one point
 
 00:00:51.497 --> 00:00:53.037
@@ -132,7 +132,7 @@ The mass of the satellite is smaller than the mass of the Earth by about twenty
 00:02:42.122 --> 00:02:44.782
 orders of magnitude, so it is neglected.
 
-00:02:45.357 --> 00:02:48.857
+00:02:45.357 --> 00:02:48.837
 The product of the gravitational constant and the mass of the Earth is the
 
 00:02:48.837 --> 00:02:50.437
@@ -153,7 +153,7 @@ The magnitude of the acceleration is mu over r squared.
 00:03:04.957 --> 00:03:08.717
 One power of r in the denominator normalises the vector.
 
-00:03:09.400 --> 00:03:13.135
+00:03:09.400 --> 00:03:13.075
 For a simulator, we write the three equations of second order as six
 
 00:03:13.075 --> 00:03:14.455
@@ -183,7 +183,7 @@ about eighty-five percent of the value on the ground.
 00:03:40.033 --> 00:03:42.873
 A satellite is therefore not outside the gravity field.
 
-00:03:43.448 --> 00:03:47.768
+00:03:43.448 --> 00:03:47.748
 Its speed is high enough that the curvature of its path follows the curvature
 
 00:03:47.748 --> 00:03:48.428
@@ -201,7 +201,7 @@ Its acceleration is about eleven millimetres per second squared,
 00:03:58.407 --> 00:04:01.147
 or zero point one four percent of the main term.
 
-00:04:01.822 --> 00:04:06.282
+00:04:01.822 --> 00:04:06.202
 In a precise propagator all additional accelerations are added to the right side of
 
 00:04:06.202 --> 00:04:07.262
@@ -216,7 +216,7 @@ It is valid in an inertial frame, for a satellite of negligible mass and a
 00:04:18.788 --> 00:04:20.268
 spherically symmetric Earth.
 
-00:04:22.300 --> 00:04:26.675
+00:04:22.300 --> 00:04:26.635
 The equation of motion is nonlinear, but it has constants that can be derived
 
 00:04:26.635 --> 00:04:27.575
@@ -282,7 +282,7 @@ It begins at an altitude of three hundred kilometres with a speed of ten point o
 00:05:42.633 --> 00:05:44.193
 five kilometres per second.
 
-00:05:44.833 --> 00:05:47.353
+00:05:44.833 --> 00:05:47.253
 The highest point is at thirty-five thousand seven hundred
 
 00:05:47.253 --> 00:05:48.573
@@ -312,7 +312,7 @@ The satellite is therefore fast near the Earth and slow far away,
 00:06:10.973 --> 00:06:13.513
 which determines the visibility from a ground station.
 
-00:06:14.167 --> 00:06:18.087
+00:06:14.167 --> 00:06:18.067
 In our transfer orbit the satellite spends sixty-nine percent of the time above
 
 00:06:18.067 --> 00:06:19.427
@@ -330,7 +330,7 @@ this distribution of time is as important as the geometry.
 00:06:31.917 --> 00:06:36.592
 The specific angular momentum r cross v is constant for every central force.
 
-00:06:37.302 --> 00:06:41.962
+00:06:37.302 --> 00:06:41.902
 Its direction defines the orbital plane, and its magnitude is twice the area that is
 
 00:06:41.902 --> 00:06:43.362
@@ -417,7 +417,7 @@ One position and one velocity give the energy,
 00:08:23.545 --> 00:08:25.625
 and the energy gives the semi-major axis.
 
-00:08:26.405 --> 00:08:31.185
+00:08:26.405 --> 00:08:31.145
 A navigation receiver delivers both vectors, so a single measurement is sufficient
 
 00:08:31.145 --> 00:08:32.985
@@ -441,7 +441,7 @@ You derive it as the first exercise of the lesson.
 00:08:53.233 --> 00:08:55.853
 The same relation gives the sensitivity of a launch.
 
-00:08:56.473 --> 00:09:00.573
+00:08:56.473 --> 00:09:00.553
 If the speed at the injection into our transfer orbit is too high by one metre per
 
 00:09:00.553 --> 00:09:04.333
@@ -450,7 +450,7 @@ second, the semi-major axis increases by thirty kilometres,
 00:09:04.653 --> 00:09:07.013
 and the highest point by sixty-one kilometres.
 
-00:09:07.653 --> 00:09:11.813
+00:09:07.653 --> 00:09:11.753
 An error of less than ten kilometres at the highest point requires an injection
 
 00:09:11.753 --> 00:09:15.173
@@ -465,7 +465,7 @@ It is constant and equal to minus mu over two a,
 00:09:24.508 --> 00:09:26.888
 so it determines the semi-major axis alone.
 
-00:09:28.967 --> 00:09:33.027
+00:09:28.967 --> 00:09:32.967
 The third constant determines the shape of the orbit and its orientation
 
 00:09:32.967 --> 00:09:33.567
@@ -552,10 +552,10 @@ The altitude is smaller by the radius of the Earth,
 00:11:13.775 --> 00:11:15.995
 and the confusion of both is a frequent error.
 
-00:11:16.667 --> 00:11:21.722
+00:11:16.667 --> 00:11:21.682
 For the transfer orbit, one position and one velocity give a semi-major axis of
 
-00:11:21.682 --> 00:11:26.862
+00:11:21.682 --> 00:11:26.822
 twenty-four thousand four hundred and twenty-one kilometres and an eccentricity of
 
 00:11:26.822 --> 00:11:28.422
@@ -573,13 +573,13 @@ The constant direction of e means that the ellipse doesn't rotate in its plane.
 00:11:42.940 --> 00:11:45.340
 This is true only for the ideal model.
 
-00:11:46.050 --> 00:11:49.290
+00:11:46.050 --> 00:11:49.210
 The flattening of the Earth rotates the line between the lowest and
 
 00:11:49.210 --> 00:11:50.150
 the highest point.
 
-00:11:50.605 --> 00:11:54.185
+00:11:50.605 --> 00:11:54.165
 In a simulation the direction of e is therefore a sensitive
 
 00:11:54.165 --> 00:11:55.745
@@ -597,7 +597,7 @@ The orbit is a conic section, and its distance is p over one plus e cosine nu.
 00:12:10.492 --> 00:12:14.812
 The eccentricity and the sign of the energy classify all solutions.
 
-00:12:15.487 --> 00:12:20.947
+00:12:15.487 --> 00:12:20.927
 For e equal to zero the orbit is a circle, and for e between zero and one it
 
 00:12:20.927 --> 00:12:21.707
@@ -639,7 +639,7 @@ In a circular orbit the distance is equal to the semi-major axis,
 00:13:03.855 --> 00:13:06.255
 and the speed is the square root of mu over r.
 
-00:13:07.095 --> 00:13:11.395
+00:13:07.095 --> 00:13:11.375
 At an altitude of five hundred and fifty kilometres it is seven point five nine
 
 00:13:11.375 --> 00:13:12.655
@@ -681,7 +681,7 @@ the speed there lies between the two curves.
 00:13:53.833 --> 00:13:56.188
 Real orbits are never exactly circular.
 
-00:13:56.823 --> 00:14:03.263
+00:13:56.823 --> 00:14:03.243
 The catalogue values in Vallado give an eccentricity of zero point zero zero one for
 
 00:14:03.243 --> 00:14:08.303
@@ -765,7 +765,7 @@ which gives fifteen revolutions per day.
 00:15:43.653 --> 00:15:46.233
 The transfer orbit needs ten point six hours.
 
-00:15:46.853 --> 00:15:52.833
+00:15:46.853 --> 00:15:52.773
 For a period of one sidereal day, the semi-major axis is forty-two thousand one
 
 00:15:52.773 --> 00:15:56.353
@@ -774,7 +774,7 @@ hundred and sixty-four kilometres, the geosynchronous orbit.
 00:15:56.933 --> 00:15:59.483
 The third law explains the example from the introduction.
 
-00:16:00.093 --> 00:16:05.253
+00:16:00.093 --> 00:16:05.173
 A relative error of the semi-major axis produces a relative error of the period that
 
 00:16:05.173 --> 00:16:06.653
@@ -804,7 +804,7 @@ This has consequences for operations.
 00:16:34.922 --> 00:16:38.322
 The prediction of a ground contact is mainly a problem of time,
 
-00:16:38.522 --> 00:16:42.382
+00:16:38.522 --> 00:16:42.342
 and the quality of the semi-major axis decides how often the orbit has
 
 00:16:42.342 --> 00:16:43.482
@@ -822,7 +822,7 @@ a large manoeuvre.
 00:16:53.150 --> 00:16:55.790
 The period depends only on the semi-major axis.
 
-00:16:56.590 --> 00:17:01.590
+00:16:56.590 --> 00:17:01.510
 A constant error of the semi-major axis produces a position error along the orbit
 
 00:17:01.510 --> 00:17:03.610
@@ -915,7 +915,7 @@ A wrong value of mu is an error that none of the constants detects,
 00:18:50.473 --> 00:18:52.553
 if the test uses the same wrong value.
 
-00:18:53.308 --> 00:18:58.028
+00:18:53.308 --> 00:18:58.008
 A difference of only one part per million produces a position error of about three
 
 00:18:58.008 --> 00:18:59.408
@@ -957,7 +957,7 @@ The integrator is verified with pure two-body motion first.
 00:19:40.093 --> 00:19:45.033
 Then the perturbations are added one after another, and each receives its own test.
 
-00:19:46.113 --> 00:19:50.773
+00:19:46.113 --> 00:19:50.673
 The drift of energy, angular momentum and eccentricity vector measures
 
 00:19:50.673 --> 00:19:51.713
@@ -999,7 +999,7 @@ and an error of the semi-major axis becomes a growing error along the orbit.
 00:20:34.900 --> 00:20:39.020
 In the lesson you implement the equation of motion, the three constants,
 
-00:20:39.360 --> 00:20:43.680
+00:20:39.360 --> 00:20:43.600
 the semi-major axis, the period, the speed at a given distance and
 
 00:20:43.600 --> 00:20:44.540

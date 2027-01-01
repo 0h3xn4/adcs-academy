@@ -12,7 +12,7 @@ The goal of the track is to bring your own guidance,
 00:00:10.845 --> 00:00:14.245
 navigation and control software onto a real vehicle,
 
-00:00:14.245 --> 00:00:20.625
+00:00:14.245 --> 00:00:20.565
 a quadrotor with a mass of about fifty grams, and to test it step by step up to an
 
 00:00:20.565 --> 00:00:22.485
@@ -93,7 +93,7 @@ and check an order for variants that don't work together.
 00:02:01.233 --> 00:02:05.603
 The course is about spacecraft, and the test vehicle is a quadrotor,
 
-00:02:06.273 --> 00:02:10.133
+00:02:06.273 --> 00:02:10.113
 because it's the cheapest vehicle with six degrees of freedom that has the control
 
 00:02:10.113 --> 00:02:11.373
@@ -114,7 +114,7 @@ and a guidance law commands altitude and descent.
 00:02:28.192 --> 00:02:30.772
 A quadrotor is also unstable without control.
 
-00:02:31.447 --> 00:02:36.547
+00:02:31.447 --> 00:02:36.507
 A sign error, a wrong time stamp or an unmodelled delay doesn't appear as a small
 
 00:02:36.507 --> 00:02:37.747
@@ -132,13 +132,13 @@ can't remain hidden.
 00:02:48.033 --> 00:02:50.273
 There's also a flight precedent.
 
-00:02:50.953 --> 00:02:55.773
+00:02:50.953 --> 00:02:55.753
 Ingenuity, the Mars helicopter, combined an inertial measurement unit with a laser
 
 00:02:55.753 --> 00:03:00.193
 altimeter and a downward camera, and flew without a pilot in the loop.
 
-00:03:00.673 --> 00:03:04.933
+00:03:00.673 --> 00:03:04.893
 We use the same combination of sensors, and the published papers on its guidance and
 
 00:03:04.893 --> 00:03:07.773
@@ -174,7 +174,7 @@ The payload is limited to a few grams, and the endurance is three to
 00:03:38.113 --> 00:03:39.353
 four minutes per battery.
 
-00:03:39.893 --> 00:03:44.433
+00:03:39.893 --> 00:03:44.393
 The third one concerns the magnetometer, which sits within centimetres of conductors
 
 00:03:44.393 --> 00:03:45.873
@@ -249,7 +249,7 @@ It therefore costs phase margin, and it limits the bandwidth that the rate
 00:05:09.245 --> 00:05:10.025
 loop can reach.
 
-00:05:10.710 --> 00:05:15.310
+00:05:10.710 --> 00:05:15.290
 As a numerical example, take a rate loop with a crossover at one hundred radians per
 
 00:05:15.290 --> 00:05:18.110
@@ -291,7 +291,7 @@ We ask what information it adds to the loop,
 00:05:59.828 --> 00:06:02.828
 and how much delay and uncertainty it adds with it.
 
-00:06:04.900 --> 00:06:08.620
+00:06:04.900 --> 00:06:08.520
 The central component is an all in one flight controller with a mass of
 
 00:06:08.520 --> 00:06:09.660
@@ -312,7 +312,7 @@ The microcontroller is an S T M thirty two F four oh five,
 00:06:28.968 --> 00:06:30.908
 with an Arm Cortex M four core.
 
-00:06:31.653 --> 00:06:36.753
+00:06:31.653 --> 00:06:36.713
 It has up to one megabyte of flash and one hundred and ninety two kilobytes
 
 00:06:36.713 --> 00:06:37.513
@@ -345,7 +345,7 @@ The inertial measurement unit is the I C M four two six eight eight P, from T D 
 00:07:12.825 --> 00:07:17.765
 It combines a three axis gyroscope and a three axis accelerometer in one package.
 
-00:07:18.295 --> 00:07:22.495
+00:07:18.295 --> 00:07:22.475
 The gyroscope range can be set from about fifteen up to two thousand degrees per
 
 00:07:22.475 --> 00:07:26.195
@@ -357,7 +357,7 @@ Two numbers in its data sheet matter for the estimator.
 00:07:30.118 --> 00:07:34.718
 The rate noise density is two point eight millidegrees per second per root hertz.
 
-00:07:35.423 --> 00:07:39.903
+00:07:35.423 --> 00:07:39.883
 And the zero rate output changes by up to five millidegrees per second for each
 
 00:07:39.883 --> 00:07:40.843
@@ -471,7 +471,7 @@ Eleven bits carry the throttle value, one bit requests telemetry,
 00:09:54.868 --> 00:09:56.268
 and four bits are a checksum.
 
-00:09:56.888 --> 00:10:00.668
+00:09:56.888 --> 00:10:00.648
 If the checksum is wrong, the speed controller can discard the frame instead of
 
 00:10:00.648 --> 00:10:01.348
@@ -498,7 +498,7 @@ An older interface encodes the throttle as the width of an analogue pulse.
 00:10:23.847 --> 00:10:28.207
 That needs a calibration for each speed controller, and it has no error detection.
 
-00:10:28.942 --> 00:10:32.862
+00:10:28.942 --> 00:10:32.802
 A digital protocol removes both problems, and it makes the command reproducible from
 
 00:10:32.802 --> 00:10:34.142
@@ -543,7 +543,7 @@ The relation is therefore measured, and the lab asks you to record the battery
 00:11:18.087 --> 00:11:19.387
 voltage with every run.
 
-00:11:20.483 --> 00:11:24.348
+00:11:20.483 --> 00:11:24.328
 The interface between your software and the propulsion is a sixteen bit frame
 
 00:11:24.328 --> 00:11:25.108
@@ -552,7 +552,7 @@ with a checksum.
 00:11:25.638 --> 00:11:27.078
 Zero means disarmed.
 
-00:11:27.493 --> 00:11:30.973
+00:11:27.493 --> 00:11:30.913
 The command is not a thrust, so the mapping from command to thrust needs
 
 00:11:30.913 --> 00:11:31.873
@@ -561,7 +561,7 @@ its own measurement.
 00:11:33.933 --> 00:11:36.128
 The motor designation encodes the stator.
 
-00:11:36.888 --> 00:11:40.768
+00:11:36.888 --> 00:11:40.688
 One one oh two means a stator diameter of eleven millimetres and a height
 
 00:11:40.688 --> 00:11:41.588
@@ -636,7 +636,7 @@ A swapped propeller pushes air upwards, and a test without propellers
 00:13:09.975 --> 00:13:11.115
 does not detect this.
 
-00:13:11.800 --> 00:13:15.585
+00:13:11.800 --> 00:13:15.525
 The battery is one lithium polymer cell with a capacity of five hundred
 
 00:13:15.525 --> 00:13:16.825
@@ -714,7 +714,7 @@ Three additional sensors close these gaps.
 00:14:47.755 --> 00:14:50.995
 A magnetometer provides the heading from Module six on.
 
-00:14:51.740 --> 00:14:56.220
+00:14:51.740 --> 00:14:56.180
 A laser range sensor provides the height, and an optical flow sensor provides the
 
 00:14:56.180 --> 00:14:59.420
@@ -753,13 +753,13 @@ The supply and the return wire partly cancel if they run close together,
 00:15:41.347 --> 00:15:45.407
 so the routing of the battery cable has a direct effect on the heading.
 
-00:15:46.033 --> 00:15:50.613
+00:15:46.033 --> 00:15:50.573
 The field of a magnetic dipole decreases with the third power of the distance,
 
 00:15:50.573 --> 00:15:54.213
 so twice the distance reduces it by a factor of eight.
 
-00:15:54.953 --> 00:15:59.593
+00:15:54.953 --> 00:15:59.573
 Mount the magnetometer on top of the canopy, as far from the battery cable as the
 
 00:15:59.573 --> 00:16:04.193
@@ -801,7 +801,7 @@ The velocity inherits the relative error of the height.
 00:16:50.722 --> 00:16:55.062
 If the height is wrong by five percent, the velocity is wrong by five percent.
 
-00:16:55.492 --> 00:16:58.752
+00:16:55.492 --> 00:16:58.692
 The errors aren't independent, because the same height also drives
 
 00:16:58.692 --> 00:16:59.652
@@ -822,7 +822,7 @@ The manufacturer states two operating conditions.
 00:17:12.850 --> 00:17:15.770
 The scene needs an illumination of more than sixty lux,
 
-00:17:16.070 --> 00:17:20.190
+00:17:16.070 --> 00:17:20.130
 and the lens needs a distance of more than two centimetres to the ground at take
 
 00:17:20.130 --> 00:17:21.950
@@ -879,7 +879,7 @@ The link uses the ExpressLRS protocol.
 00:18:21.632 --> 00:18:24.692
 The transmitter and the receiver have to be bound to each other.
 
-00:18:25.272 --> 00:18:29.772
+00:18:25.272 --> 00:18:29.732
 That works only if both run the same major firmware version and the
 
 00:18:29.732 --> 00:18:31.092
@@ -918,13 +918,13 @@ The complete kit, including tools and test stands,
 00:19:12.982 --> 00:19:15.862
 costs about three hundred and seventy five euros plus shipping.
 
-00:19:16.507 --> 00:19:21.047
+00:19:16.507 --> 00:19:21.027
 The buying guide in the course lists sources and prices as of December
 
 00:19:21.027 --> 00:19:22.047
 twenty twenty six.
 
-00:19:22.887 --> 00:19:27.927
+00:19:22.887 --> 00:19:27.887
 Prices, stock and product variants change, so verify each item on the page
 
 00:19:27.887 --> 00:19:28.547
@@ -951,7 +951,7 @@ and you need the version with the receiver.
 00:19:51.400 --> 00:19:53.495
 The second check concerns the propulsion.
 
-00:19:53.975 --> 00:19:58.355
+00:19:53.975 --> 00:19:58.335
 The K V has to match a single cell, and the bore of the propeller has to match the
 
 00:19:58.335 --> 00:20:00.715
@@ -1062,7 +1062,7 @@ Stage four is a tethered hover indoors, with all six degrees of freedom
 00:22:10.460 --> 00:22:11.500
 but a limited range.
 
-00:22:12.180 --> 00:22:17.400
+00:22:12.180 --> 00:22:17.360
 Stage five is free flight, and it's permitted only when the previous stages have met
 
 00:22:17.360 --> 00:22:18.760
@@ -1077,7 +1077,7 @@ Before free flight, the vehicle was mounted on a force and torque sensor,
 00:22:26.975 --> 00:22:29.355
 then on a gimbal, and then on a swing arm.
 
-00:22:30.035 --> 00:22:32.975
+00:22:30.035 --> 00:22:32.915
 Each configuration isolated one part of the dynamics,
 
 00:22:32.915 --> 00:22:36.275
@@ -1104,7 +1104,7 @@ and the log is long enough for an analysis.
 00:22:56.917 --> 00:23:01.932
 The sequence is bench, hinge, ball joint, tether and free flight.
 
-00:23:02.592 --> 00:23:08.292
+00:23:02.592 --> 00:23:08.192
 Each stage has acceptance criteria, and each one validates a part of the model that
 
 00:23:08.192 --> 00:23:09.592

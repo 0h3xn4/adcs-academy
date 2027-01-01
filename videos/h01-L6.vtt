@@ -75,7 +75,7 @@ The common names are model, software, processor and hardware in the loop.
 00:01:35.823 --> 00:01:39.343
 Each stage changes one element, so a fault can be assigned to it.
 
-00:01:40.437 --> 00:01:44.717
+00:01:40.437 --> 00:01:44.677
 After this video, you can select the numeric type and the schedule of an embedded
 
 00:01:44.677 --> 00:01:48.197
@@ -90,7 +90,7 @@ and state which test proves which property.
 00:01:56.038 --> 00:01:59.238
 The lab uses two sensors that are already in operation.
 
-00:01:59.798 --> 00:02:03.958
+00:01:59.798 --> 00:02:03.878
 The gyroscope propagates the attitude, and the accelerometer provides
 
 00:02:03.878 --> 00:02:05.138
@@ -189,7 +189,7 @@ Satellites solve the same problem with a boom,
 00:03:49.625 --> 00:03:52.765
 or by switching the magnetic torque rods off during the measurement.
 
-00:03:53.367 --> 00:03:58.022
+00:03:53.367 --> 00:03:57.962
 The constant part of the disturbance is removed by a calibration for hard iron and
 
 00:03:57.962 --> 00:04:01.202
@@ -225,7 +225,7 @@ A driver for the wrong chip delivers plausible numbers without any physical mean
 00:04:32.917 --> 00:04:37.342
 Without a magnetometer, yaw is unobservable, and the variance has to show it.
 
-00:04:37.982 --> 00:04:41.862
+00:04:37.982 --> 00:04:41.842
 With a magnetometer, the position on the vehicle and the calibration in the final
 
 00:04:41.842 --> 00:04:43.842
@@ -318,13 +318,13 @@ A single precision number stores twenty four significant bits.
 00:06:28.770 --> 00:06:32.550
 Between two to the power of k, and two to the power of k plus one,
 
-00:06:32.930 --> 00:06:36.530
+00:06:32.930 --> 00:06:36.510
 the numbers are equally spaced, and the spacing is two to the power of
 
 00:06:36.510 --> 00:06:37.630
 k minus twenty three.
 
-00:06:38.315 --> 00:06:43.015
+00:06:38.315 --> 00:06:42.975
 The relative resolution is constant, and the absolute resolution becomes worse as
 
 00:06:42.975 --> 00:06:43.855
@@ -357,7 +357,7 @@ All matrices have a fixed size that is known at compile time.
 00:07:11.553 --> 00:07:14.433
 The covariance matrix has six rows and six columns.
 
-00:07:15.098 --> 00:07:19.538
+00:07:15.098 --> 00:07:19.498
 There's no dynamic memory allocation, so the memory can't run out or become
 
 00:07:19.498 --> 00:07:20.898
@@ -423,13 +423,13 @@ The lab therefore requires an intermediate step.
 00:08:38.673 --> 00:08:42.933
 The C code of the filter is in separate files, without any access to the hardware.
 
-00:08:43.498 --> 00:08:48.178
+00:08:43.498 --> 00:08:48.138
 It receives numbers and returns numbers, so the same source code can be compiled for
 
 00:08:48.138 --> 00:08:50.518
 the computer and for the flight controller.
 
-00:08:51.167 --> 00:08:54.982
+00:08:51.167 --> 00:08:54.942
 This separation is an architecture decision, and not only a convenience
 
 00:08:54.942 --> 00:08:55.682
@@ -459,7 +459,7 @@ and then with one update.
 00:09:23.100 --> 00:09:24.215
 The inputs are random.
 
-00:09:24.810 --> 00:09:29.150
+00:09:24.810 --> 00:09:29.110
 A few thousand random states cover far more cases than a small number of examples
 
 00:09:29.110 --> 00:09:29.950
@@ -597,7 +597,7 @@ That's the reason for the third one.
 00:12:09.633 --> 00:12:11.673
 The lab specifies the tolerances.
 
-00:12:12.383 --> 00:12:17.063
+00:12:12.383 --> 00:12:16.943
 Between Python and C, the limit for the attitude is five times ten to the minus four
 
 00:12:16.943 --> 00:12:19.363
@@ -609,7 +609,7 @@ Between the two versions in C, the limit is five times smaller,
 00:12:23.888 --> 00:12:26.768
 because the source code and the numeric type are the same.
 
-00:12:27.420 --> 00:12:31.180
+00:12:27.420 --> 00:12:31.120
 In our test of the propagation, single precision used less than a third of
 
 00:12:31.120 --> 00:12:32.140
@@ -756,7 +756,7 @@ A drift of one of them precedes an invalid estimate,
 00:15:25.450 --> 00:15:27.650
 so these indicators give an early warning.
 
-00:15:28.717 --> 00:15:33.222
+00:15:28.717 --> 00:15:33.122
 The estimate is transmitted at a low rate, and the raw data are recorded at
 
 00:15:33.122 --> 00:15:33.842
@@ -774,7 +774,7 @@ The filter on the target has a requirement that the Python program never had.
 00:15:48.560 --> 00:15:51.820
 In every cycle, it must finish before the next sample arrives.
 
-00:15:52.600 --> 00:15:56.960
+00:15:52.600 --> 00:15:56.940
 A sample that is missed isn't integrated, and at a rate of two hundred degrees per
 
 00:15:56.940 --> 00:16:01.660
@@ -822,7 +822,7 @@ The other functions share the remaining part.
 00:16:48.633 --> 00:16:51.828
 An estimate before the measurement shows whether the budget is realistic.
 
-00:16:52.353 --> 00:16:56.813
+00:16:52.353 --> 00:16:56.793
 The propagation of a covariance matrix with six rows and columns needs two matrix
 
 00:16:56.793 --> 00:17:00.553
@@ -972,7 +972,7 @@ There, the true state is known, and the consistency can be evaluated.
 00:19:55.842 --> 00:19:59.302
 However, the simulation contains only the errors that were modelled.
 
-00:19:59.900 --> 00:20:02.815
+00:19:59.900 --> 00:20:02.755
 The missing element is a test of the complete chain against an
 
 00:20:02.755 --> 00:20:04.355
@@ -996,7 +996,7 @@ Examples are an exchanged axis, a sensor that is mounted differently than assume
 00:20:28.077 --> 00:20:29.357
 or a scale factor error.
 
-00:20:30.037 --> 00:20:34.937
+00:20:30.037 --> 00:20:34.877
 For a satellite, the corresponding steps are the alignment measurement and the end
 
 00:20:34.877 --> 00:20:36.917
@@ -1005,13 +1005,13 @@ to end polarity test before the launch.
 00:20:37.567 --> 00:20:40.262
 In the next lab, the estimate controls the motors.
 
-00:20:41.127 --> 00:20:46.287
+00:20:41.127 --> 00:20:46.267
 A constant attitude error of the filter becomes a constant attitude error of the
 
 00:20:46.267 --> 00:20:49.387
 vehicle, and the controller can't detect it.
 
-00:20:50.007 --> 00:20:53.247
+00:20:50.007 --> 00:20:53.207
 The physical reference is therefore a precondition for the first
 
 00:20:53.207 --> 00:20:54.407

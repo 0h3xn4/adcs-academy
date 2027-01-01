@@ -721,6 +721,21 @@ def test_layout_text_contrast(browser, app_server, scheme):
 
 
 @ui
+def test_layout_panel_edges_say_their_size(browser, app_server):
+    """VAL-05 (found with axe-core, WCAG 4.1.2): an edge that takes the focus has a value."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#help-toggle")
+    for edge, lo, hi in (("#tree-resize", 160, 480), ("#help-resize", 240, 640)):
+        page.wait_for_selector(f"{edge}[aria-valuenow]", state="attached", timeout=5000)
+        now = float(page.get_attribute(edge, "aria-valuenow"))
+        assert lo <= now <= hi, (edge, now)
+        page.focus(edge)
+        page.keyboard.press("Home")
+        assert float(page.get_attribute(edge, "aria-valuenow")) == lo
+    page.close()
+
+
+@ui
 def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
     """VIS-04: the JupyterLab frame does not slide under the top bar."""
     page = _home(browser, app_server, width=1280, height=860)

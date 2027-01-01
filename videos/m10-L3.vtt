@@ -27,7 +27,7 @@ There are many mature compilers and analysis tools,
 00:00:28.382 --> 00:00:30.682
 and most coding guidelines were written for it.
 
-00:00:31.322 --> 00:00:34.662
+00:00:31.322 --> 00:00:34.602
 The price is that the language permits many errors that a modern
 
 00:00:34.602 --> 00:00:35.782
@@ -72,7 +72,7 @@ The lecture has eight sections.
 00:01:17.452 --> 00:01:20.352
 Section one compares the design model with the flight code.
 
-00:01:20.992 --> 00:01:24.692
+00:01:20.992 --> 00:01:24.672
 Section two presents rules for flight code, and section three the interface
 
 00:01:24.672 --> 00:01:25.392
@@ -276,13 +276,13 @@ For these reasons, all arrays in our code have a fixed size.
 00:05:31.900 --> 00:05:36.580
 The second rule is that functions mustn't call themselves, directly or indirectly.
 
-00:05:37.215 --> 00:05:40.395
+00:05:37.215 --> 00:05:40.375
 Without recursion, the largest possible size of the stack can be
 
 00:05:40.375 --> 00:05:42.115
 calculated before the flight.
 
-00:05:42.975 --> 00:05:47.215
+00:05:42.975 --> 00:05:47.195
 Together with the first rule, this proves that the program always remains within the
 
 00:05:47.195 --> 00:05:48.695
@@ -402,7 +402,7 @@ A vehicle with several actuators calls the limiter once for each of them.
 00:08:10.863 --> 00:08:14.483
 With a static variable, all of them share a single memory.
 
-00:08:15.163 --> 00:08:18.863
+00:08:15.163 --> 00:08:18.843
 In our test with two channels, the outputs are wrong by up to
 
 00:08:18.843 --> 00:08:20.303
@@ -432,7 +432,7 @@ The same state and the same inputs always give the same output,
 00:08:44.792 --> 00:08:46.432
 so every test can be repeated.
 
-00:08:47.000 --> 00:08:51.215
+00:08:47.000 --> 00:08:51.155
 This also follows a general rule, according to which data should be declared at the
 
 00:08:51.155 --> 00:08:52.575
@@ -465,7 +465,7 @@ The vector one, zero becomes zero, zero.
 00:09:24.167 --> 00:09:25.317
 The remedy is simple.
 
-00:09:26.012 --> 00:09:30.672
+00:09:26.012 --> 00:09:30.632
 Calculate all results in local variables first, and copy them to the output
 
 00:09:30.632 --> 00:09:31.192
@@ -531,7 +531,7 @@ All of these comparisons are false.
 00:10:43.298 --> 00:10:46.118
 A limiter without a check therefore isn't a protection.
 
-00:10:46.708 --> 00:10:49.948
+00:10:46.708 --> 00:10:49.908
 The two comparisons with the upper and the lower limit are both false,
 
 00:10:49.908 --> 00:10:51.228
@@ -729,7 +729,7 @@ The gains are the same in both cases.
 00:14:40.587 --> 00:14:41.787
 Other methods exist.
 
-00:14:42.387 --> 00:14:46.607
+00:14:42.387 --> 00:14:46.567
 In the method called back-calculation, the difference between the unlimited and the
 
 00:14:46.567 --> 00:14:51.607
@@ -747,7 +747,7 @@ and in the code.
 00:15:02.067 --> 00:15:04.727
 The derivative part has a different problem.
 
-00:15:05.507 --> 00:15:10.347
+00:15:05.507 --> 00:15:10.327
 If it uses the control error, a jump of the command produces a large peak
 
 00:15:10.327 --> 00:15:11.127
@@ -765,7 +765,7 @@ In the literature this is called setpoint weighting.
 00:15:23.567 --> 00:15:26.302
 The size of this effect depends on the sampling interval.
 
-00:15:26.727 --> 00:15:31.667
+00:15:26.727 --> 00:15:31.607
 In our example, a jump of only one tenth of a radian per second takes place within
 
 00:15:31.607 --> 00:15:33.287
@@ -819,7 +819,7 @@ One tenth is stored with a small error in both types.
 00:16:33.512 --> 00:16:35.672
 Each operation rounds its result again.
 
-00:16:36.282 --> 00:16:40.702
+00:16:36.282 --> 00:16:40.682
 The sum of one tenth, two tenths and three tenths depends on the order of the
 
 00:16:40.682 --> 00:16:42.942
@@ -849,7 +849,7 @@ After ten hours, it's thirteen minutes slow.
 00:17:08.553 --> 00:17:11.513
 After twenty-eight hours the clock stops completely.
 
-00:17:12.113 --> 00:17:17.373
+00:17:12.113 --> 00:17:17.333
 The sum is then so large that the added step is smaller than half of the distance to
 
 00:17:17.333 --> 00:17:18.093
@@ -903,7 +903,7 @@ but the warning contained no number.
 00:18:12.202 --> 00:18:14.042
 The remedy for a clock is an integer.
 
-00:18:14.562 --> 00:18:18.602
+00:18:14.562 --> 00:18:18.582
 Count the cycles, and convert the difference of two times into seconds
 
 00:18:18.582 --> 00:18:19.802
@@ -912,7 +912,7 @@ only where it's needed.
 00:18:20.377 --> 00:18:23.697
 A counter with sixty-four bits doesn't overflow in any mission.
 
-00:18:24.317 --> 00:18:28.617
+00:18:24.317 --> 00:18:28.577
 A counter with thirty-two bits and steps of one millisecond overflows after fifty
 
 00:18:28.577 --> 00:18:30.517
@@ -921,7 +921,7 @@ days, so this must be considered.
 00:18:31.100 --> 00:18:35.420
 In the contract of this module, all real numbers have the type double.
 
-00:18:36.115 --> 00:18:40.675
+00:18:36.115 --> 00:18:40.655
 If the target processor requires float, this is a change of the algorithm and not
 
 00:18:40.655 --> 00:18:41.975
@@ -990,7 +990,7 @@ and smaller than the effect of any real error.
 00:19:58.472 --> 00:20:02.472
 Our limiter works with torques of up to fifty millinewton metres.
 
-00:20:03.162 --> 00:20:06.362
+00:20:03.162 --> 00:20:06.342
 In two thousand steps, the version with double precision agrees with the
 
 00:20:06.342 --> 00:20:07.682
@@ -1101,7 +1101,7 @@ The correctness of the model has to be shown separately,
 00:22:02.012 --> 00:22:04.312
 with the methods of the two previous lectures.
 
-00:22:05.383 --> 00:22:09.103
+00:22:05.383 --> 00:22:09.003
 Compare the code and the model step by step with a tolerance that
 
 00:22:09.003 --> 00:22:10.063
@@ -1134,7 +1134,7 @@ In addition, a static analysis tool should examine the code every day.
 00:22:41.633 --> 00:22:44.753
 The options of the compiler are part of the program.
 
-00:22:45.513 --> 00:22:50.313
+00:22:45.513 --> 00:22:50.273
 An optimisation may change the order of floating-point operations and
 
 00:22:50.273 --> 00:22:51.313
@@ -1200,7 +1200,7 @@ It then can't return without being noticed.
 00:24:00.033 --> 00:24:03.408
 The tests on the workstation are followed by tests on the target.
 
-00:24:04.013 --> 00:24:08.393
+00:24:04.013 --> 00:24:08.333
 In processor-in-the-loop tests, the code runs on a processor similar to that
 
 00:24:08.333 --> 00:24:09.293
@@ -1233,19 +1233,19 @@ Compile without warnings, and test with the options of the flight version.
 00:24:42.638 --> 00:24:46.058
 Avoid options that change the rules of floating-point arithmetic.
 
-00:24:46.648 --> 00:24:50.688
+00:24:46.648 --> 00:24:50.648
 Keep all tests as a regression suite, and repeat them on the target processor with
 
 00:24:50.648 --> 00:24:51.888
 the same reference values.
 
-00:24:54.040 --> 00:24:58.040
+00:24:54.040 --> 00:24:57.980
 Flight code needs bounded memory, bounded execution time and a defined
 
 00:24:57.980 --> 00:24:59.300
 reaction to every input.
 
-00:25:00.060 --> 00:25:03.840
+00:25:00.060 --> 00:25:03.780
 Arrays of fixed size, loops with an upper limit and the absence of
 
 00:25:03.780 --> 00:25:05.460
@@ -1278,7 +1278,7 @@ In the exercise for this lecture, you implement the functions of the header
 00:25:33.020 --> 00:25:33.640
 file in C.
 
-00:25:34.365 --> 00:25:38.085
+00:25:34.365 --> 00:25:38.065
 You derive the approximation for the normalisation and the transfer function
 
 00:25:38.065 --> 00:25:39.145
@@ -1293,7 +1293,7 @@ four groups of inputs.
 00:25:45.983 --> 00:25:50.323
 The next and last lecture of this module is about verification and validation.
 
-00:25:50.883 --> 00:25:55.243
+00:25:50.883 --> 00:25:55.223
 It connects requirements with tests, and it answers the question of how many
 
 00:25:55.223 --> 00:25:59.483

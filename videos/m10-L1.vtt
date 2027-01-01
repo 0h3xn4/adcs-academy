@@ -39,7 +39,7 @@ Only the forces and torques differ.
 00:00:38.343 --> 00:00:41.243
 Most errors in such models aren't errors of physics.
 
-00:00:41.938 --> 00:00:45.958
+00:00:41.938 --> 00:00:45.878
 They're errors of convention, for example a wrong sign or a rotation in
 
 00:00:45.878 --> 00:00:46.858
@@ -48,7 +48,7 @@ the wrong direction.
 00:00:47.638 --> 00:00:50.218
 A model with such an error often looks plausible.
 
-00:00:50.873 --> 00:00:54.813
+00:00:50.873 --> 00:00:54.793
 The second main topic of this lecture is therefore the systematic verification
 
 00:00:54.793 --> 00:00:55.653
@@ -129,7 +129,7 @@ Gravity acts in the positive direction.
 00:02:22.847 --> 00:02:25.387
 The altitude is the negative of the third coordinate.
 
-00:02:26.107 --> 00:02:30.287
+00:02:26.107 --> 00:02:30.227
 A vehicle at an altitude of ten metres has a vertical coordinate of minus ten
 
 00:02:30.227 --> 00:02:33.267
@@ -165,7 +165,7 @@ They're the reference for every sign check in this module.
 00:03:07.800 --> 00:03:09.740
 Other sources use other conventions.
 
-00:03:10.480 --> 00:03:14.920
+00:03:10.480 --> 00:03:14.900
 A frequently cited paper on quadrotors uses a world frame whose third
 
 00:03:14.900 --> 00:03:15.960
@@ -186,7 +186,7 @@ Problems arise when equations from two conventions are combined.
 00:03:33.213 --> 00:03:36.693
 Read the definitions of each source before you use an equation from it.
 
-00:03:37.268 --> 00:03:41.188
+00:03:37.268 --> 00:03:41.148
 In software, state the frame and the units of every input and output
 
 00:03:41.148 --> 00:03:41.908
@@ -210,7 +210,7 @@ The attitude describes the transformation from the world frame into the body fra
 00:04:03.695 --> 00:04:04.995
 as in the first module.
 
-00:04:07.133 --> 00:04:10.743
+00:04:07.133 --> 00:04:10.723
 The state contains all quantities that are needed to predict the future
 
 00:04:10.723 --> 00:04:12.103
@@ -246,13 +246,13 @@ The last choice corresponds to the sensors.
 00:04:46.917 --> 00:04:51.157
 A rate gyro is fixed to the vehicle and measures exactly these components.
 
-00:04:51.717 --> 00:04:55.777
+00:04:51.717 --> 00:04:55.757
 The first choice corresponds to navigation, which reports the position
 
 00:04:55.757 --> 00:04:56.917
 relative to the ground.
 
-00:04:57.417 --> 00:05:00.737
+00:04:57.417 --> 00:05:00.657
 The state vector therefore matches the quantities that the flight
 
 00:05:00.657 --> 00:05:02.237
@@ -285,7 +285,7 @@ The equations preserve it exactly, but a numerical integration doesn't.
 00:05:32.592 --> 00:05:36.152
 The quaternion is therefore normalised after each step.
 
-00:05:36.597 --> 00:05:41.457
+00:05:36.597 --> 00:05:41.437
 The order of the thirteen numbers and the position of the scalar component must be
 
 00:05:41.437 --> 00:05:43.297
@@ -357,7 +357,7 @@ Gravity is constant in the world frame and points along the positive third axis.
 00:07:01.970 --> 00:07:04.810
 The thrust is the sum of the four rotor thrusts.
 
-00:07:05.670 --> 00:07:10.630
+00:07:05.670 --> 00:07:10.550
 The rotors are fixed to the vehicle, so the direction of the thrust is constant in
 
 00:07:10.550 --> 00:07:13.590
@@ -369,7 +369,7 @@ The thrust has to be transformed into the world frame before the two
 00:07:17.907 --> 00:07:18.907
 forces are added.
 
-00:07:19.607 --> 00:07:23.787
+00:07:19.607 --> 00:07:23.747
 The attitude matrix from the first module transforms from the world into
 
 00:07:23.747 --> 00:07:24.527
@@ -405,7 +405,7 @@ because Newton's law requires an inertial frame.
 00:07:56.575 --> 00:07:57.815
 Gravity is constant there.
 
-00:07:58.380 --> 00:08:02.760
+00:07:58.380 --> 00:08:02.680
 The thrust is constant in direction in the body frame and must be transformed with
 
 00:08:02.680 --> 00:08:03.820
@@ -453,7 +453,7 @@ In slow flight it's small, because it contains products of two rates.
 00:08:56.368 --> 00:08:59.128
 In a fast manoeuvre it couples the three axes.
 
-00:08:59.793 --> 00:09:03.773
+00:08:59.793 --> 00:09:03.713
 If the rotors are stopped and the vehicle rotates about its intermediate axis of
 
 00:09:03.713 --> 00:09:07.933
@@ -852,7 +852,7 @@ This property can be measured, and it's used for the verification later.
 00:17:09.467 --> 00:17:10.647
 How long may a step be?
 
-00:17:11.577 --> 00:17:16.797
+00:17:11.577 --> 00:17:16.757
 In a manoeuvre of two seconds, our example has a position error of fourteen
 
 00:17:16.757 --> 00:17:19.497
@@ -921,7 +921,7 @@ The vehicle is level and at rest, and each rotor carries one quarter of the weig
 00:18:36.357 --> 00:18:38.957
 All thirteen derivatives must then be zero.
 
-00:18:39.537 --> 00:18:43.537
+00:18:39.537 --> 00:18:43.517
 Repeat the test with several headings, because the result mustn't depend
 
 00:18:43.517 --> 00:18:44.197
@@ -942,7 +942,7 @@ for every attitude and every angular velocity.
 00:18:55.400 --> 00:18:58.720
 This test examines the translational equation without the thrust.
 
-00:18:59.770 --> 00:19:03.290
+00:18:59.770 --> 00:19:03.210
 A dependence on the attitude would mean that gravity is expressed in
 
 00:19:03.210 --> 00:19:03.950
@@ -996,7 +996,7 @@ For example, it uses the attitude matrix instead of the quaternion,
 00:19:58.328 --> 00:20:00.088
 and another integration method.
 
-00:20:00.798 --> 00:20:04.998
+00:20:00.798 --> 00:20:04.978
 Both programs must give the same trajectory for a general manoeuvre with all
 
 00:20:04.978 --> 00:20:05.998
@@ -1053,7 +1053,7 @@ The independence must include the derivation of the equations and not
 00:21:06.365 --> 00:21:07.385
 only the programming.
 
-00:21:07.982 --> 00:21:12.722
+00:21:07.982 --> 00:21:12.682
 In our test, the wrong direction of the thrust transformation leads to a difference
 
 00:21:12.682 --> 00:21:14.762
@@ -1113,7 +1113,7 @@ combination of tests.
 00:22:18.367 --> 00:22:23.267
 In the exercise for this lecture, you implement the mixer matrix, the derivatives,
 
-00:22:23.487 --> 00:22:28.387
+00:22:23.487 --> 00:22:28.327
 the integration step and the energy, and you derive one row of the matrix and the
 
 00:22:28.327 --> 00:22:30.927

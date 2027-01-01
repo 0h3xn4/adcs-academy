@@ -24,7 +24,7 @@ and then on a ball joint with three.
 00:00:20.933 --> 00:00:23.698
 Tests on a restrained vehicle are standard practice.
 
-00:00:24.313 --> 00:00:29.833
+00:00:24.313 --> 00:00:29.793
 The engineers of the Mars helicopter Ingenuity mounted their vehicle on a force and
 
 00:00:29.793 --> 00:00:34.353
@@ -39,7 +39,7 @@ and the vehicle was excited with defined commands.
 00:00:42.687 --> 00:00:44.547
 The result justified the effort.
 
-00:00:45.217 --> 00:00:49.897
+00:00:45.217 --> 00:00:49.837
 One of the measured rotor coefficients was about two and a half times larger than
 
 00:00:49.837 --> 00:00:50.957
@@ -63,7 +63,7 @@ We assume that the controller was verified in the simulation,
 00:01:09.425 --> 00:01:12.785
 and that the estimator of the previous video runs on the flight controller.
 
-00:01:13.470 --> 00:01:17.030
+00:01:13.470 --> 00:01:16.950
 From this lab on, the propellers are mounted during some of the tests,
 
 00:01:16.950 --> 00:01:20.550
@@ -189,7 +189,7 @@ The kill switch, the link loss and the tilt limit are verified in every session.
 00:04:03.733 --> 00:04:06.233
 The next step is the verification of the signs.
 
-00:04:06.848 --> 00:04:11.068
+00:04:06.848 --> 00:04:11.028
 The control allocation computes four motor commands from the thrust and
 
 00:04:11.028 --> 00:04:12.208
@@ -210,7 +210,7 @@ the wiring and the assembly.
 00:04:24.730 --> 00:04:28.050
 Each motor is therefore started individually, at a low command.
 
-00:04:28.605 --> 00:04:32.785
+00:04:28.605 --> 00:04:32.745
 The test verifies that the correct motor turns, and that its direction is the
 
 00:04:32.745 --> 00:04:33.645
@@ -240,7 +240,7 @@ The expected reaction is written down before each test, as in the third video.
 00:05:01.862 --> 00:05:06.482
 In a satellite project, this is the polarity test of the attitude control system.
 
-00:05:07.102 --> 00:05:11.122
+00:05:07.102 --> 00:05:11.042
 It's performed end to end, because an even number of sign errors in
 
 00:05:11.042 --> 00:05:12.142
@@ -252,13 +252,13 @@ A test of single components doesn't show whether the remaining number is
 00:05:16.502 --> 00:05:17.302
 even or odd.
 
-00:05:17.947 --> 00:05:21.487
+00:05:17.947 --> 00:05:21.447
 A single wrong sign that remains undetected turns the negative feedback
 
 00:05:21.447 --> 00:05:22.467
 into a positive one.
 
-00:05:23.072 --> 00:05:27.532
+00:05:23.072 --> 00:05:27.452
 The diagram shows the simulated rate of our example vehicle with the correct and
 
 00:05:27.452 --> 00:05:30.052
@@ -351,7 +351,7 @@ Both follow from the same experiment.
 00:07:13.160 --> 00:07:15.860
 A known torque is applied, and the rate is recorded.
 
-00:07:16.480 --> 00:07:20.320
+00:07:16.480 --> 00:07:20.300
 After the motor has reached its new speed, the slope of the rate is the torque
 
 00:07:20.300 --> 00:07:21.460
@@ -393,13 +393,13 @@ multiplied by the pulse duration.
 00:08:03.367 --> 00:08:07.247
 As an example, the inertia is three times ten to the minus five kilogram square
 
-00:08:07.287 --> 00:08:11.847
+00:08:07.287 --> 00:08:11.827
 metres, the torque is one millinewton metre, and each pulse lasts one tenth
 
 00:08:11.827 --> 00:08:12.587
 of a second.
 
-00:08:13.192 --> 00:08:17.032
+00:08:13.192 --> 00:08:17.012
 Without the motor lag, the maximum rate is one hundred and ninety degrees per
 
 00:08:17.012 --> 00:08:19.872
@@ -444,7 +444,7 @@ After the correction of these effects, the measured value has priority,
 00:09:03.785 --> 00:09:06.305
 because it contains the real mass distribution.
 
-00:09:07.483 --> 00:09:11.843
+00:09:07.483 --> 00:09:11.803
 A doublet with a known torque identifies the inertia and the motor lag
 
 00:09:11.803 --> 00:09:12.863
@@ -459,7 +459,7 @@ and the effects of the stand are corrected.
 00:09:20.433 --> 00:09:21.993
 The controller is a cascade.
 
-00:09:22.623 --> 00:09:27.383
+00:09:22.623 --> 00:09:27.323
 The inner loop controls the angular rate, and the outer loop gives it a rate command
 
 00:09:27.323 --> 00:09:29.643
@@ -474,7 +474,7 @@ The tuning begins with half of the designed gain,
 00:09:37.553 --> 00:09:39.773
 and the gain is increased in small steps.
 
-00:09:40.458 --> 00:09:45.658
+00:09:40.458 --> 00:09:45.638
 The guide of the P X four autopilot recommends steps between twenty and thirty
 
 00:09:45.638 --> 00:09:49.538
@@ -483,7 +483,7 @@ percent, and between five and ten percent for the final adjustment.
 00:09:50.100 --> 00:09:54.265
 The gains come from an analysis with margins, so the full value seems justified.
 
-00:09:54.845 --> 00:09:59.465
+00:09:54.845 --> 00:09:59.425
 However, the analysis is valid for the model, and the purpose of this test is to
 
 00:09:59.425 --> 00:10:01.205
@@ -507,19 +507,19 @@ The approach from below reaches the limit with a warning.
 00:10:18.367 --> 00:10:19.802
 The limit comes from the phase.
 
-00:10:20.382 --> 00:10:24.902
+00:10:20.382 --> 00:10:24.882
 The motor lag costs a phase equal to the arc tangent of the frequency multiplied by
 
 00:10:24.882 --> 00:10:25.922
 the time constant.
 
-00:10:26.522 --> 00:10:31.162
+00:10:26.522 --> 00:10:31.142
 With a lag of thirty milliseconds and a crossover frequency of twenty radians per
 
 00:10:31.142 --> 00:10:34.482
 second, that's thirty one degrees of phase margin.
 
-00:10:35.107 --> 00:10:39.507
+00:10:35.107 --> 00:10:39.487
 An additional delay of five milliseconds in the filter and the software costs almost
 
 00:10:39.487 --> 00:10:40.347
@@ -591,7 +591,7 @@ The outer loop is closed next.
 00:11:56.457 --> 00:12:01.677
 The command is an attitude, with steps of ten and twenty degrees in both directions.
 
-00:12:02.277 --> 00:12:06.337
+00:12:02.277 --> 00:12:06.277
 The rise time, the overshoot and the settling time are again compared
 
 00:12:06.277 --> 00:12:07.337
@@ -660,7 +660,7 @@ or a reset at the wrong moment.
 00:13:18.833 --> 00:13:22.933
 In flight, the same situation occurs with a battery that isn't centred.
 
-00:13:23.493 --> 00:13:28.153
+00:13:23.493 --> 00:13:28.093
 On a satellite, the solar pressure and an offset of the centre of mass have this
 
 00:13:28.093 --> 00:13:32.293
@@ -723,13 +723,13 @@ For a mass of fifty grams and a distance of five millimetres,
 00:14:45.158 --> 00:14:50.238
 the torque at a tilt of twenty degrees is zero point eight millinewton metres.
 
-00:14:50.913 --> 00:14:55.353
+00:14:50.913 --> 00:14:55.333
 For small angles, the inertia multiplied by the angular acceleration equals the
 
 00:14:55.333 --> 00:14:57.853
 weight multiplied by the distance and the angle.
 
-00:14:58.513 --> 00:15:02.633
+00:14:58.513 --> 00:15:02.573
 The solution is an exponential function with a time constant of about one tenth
 
 00:15:02.573 --> 00:15:03.293
@@ -768,13 +768,13 @@ because roll and pitch determine the direction of the thrust.
 00:15:41.522 --> 00:15:45.542
 The log must show this priority, and no motor command may exceed its limits.
 
-00:15:46.233 --> 00:15:51.853
+00:15:46.233 --> 00:15:51.833
 If the stand allows a complete rotation, an attitude command with a yaw angle close
 
 00:15:51.833 --> 00:15:53.853
 to one hundred and eighty degrees is tested.
 
-00:15:54.473 --> 00:15:58.233
+00:15:54.473 --> 00:15:58.153
 The vehicle must take the shorter path, and it must not switch between
 
 00:15:58.153 --> 00:15:59.093
@@ -804,7 +804,7 @@ with the same command and the same gains.
 00:16:30.233 --> 00:16:32.428
 The criterion is quantitative.
 
-00:16:33.008 --> 00:16:37.388
+00:16:33.008 --> 00:16:37.368
 The rise time, the overshoot and the settling time are computed with the same
 
 00:16:37.368 --> 00:16:38.708
@@ -831,7 +831,7 @@ A lower thrust per command acts like a lower gain.
 00:17:01.833 --> 00:17:05.488
 The battery voltage is a frequent cause that is easily overlooked.
 
-00:17:06.058 --> 00:17:09.758
+00:17:06.058 --> 00:17:09.718
 At a constant command, the thrust increases approximately with the square
 
 00:17:09.718 --> 00:17:10.438
@@ -840,7 +840,7 @@ of the voltage.
 00:17:10.973 --> 00:17:14.533
 If a cell drops from four point two to three point five volts,
 
-00:17:14.773 --> 00:17:18.893
+00:17:14.773 --> 00:17:18.873
 about thirty percent of the thrust is lost, and the loop gain decreases by
 
 00:17:18.873 --> 00:17:19.693
@@ -876,7 +876,7 @@ and it's validated with an independent manoeuvre.
 00:17:59.068 --> 00:18:02.768
 After this step, the simulation can support decisions for the flight.
 
-00:18:04.833 --> 00:18:08.748
+00:18:04.833 --> 00:18:08.708
 Between this lab and the next one, there's a short test that the lab in
 
 00:18:08.708 --> 00:18:10.008
@@ -900,7 +900,7 @@ The new element is the influence of the ground.
 00:18:26.090 --> 00:18:30.430
 Close to the floor, the airflow of the rotors is deflected, and the lift changes.
 
-00:18:31.010 --> 00:18:35.190
+00:18:31.010 --> 00:18:35.150
 A publication on learned landing controllers describes this effect as difficult to
 
 00:18:35.150 --> 00:18:40.010
@@ -933,7 +933,7 @@ In this hover, a slow lateral motion isn't an error of the attitude controller,
 00:19:09.140 --> 00:19:11.520
 because the controller doesn't know the position.
 
-00:19:12.290 --> 00:19:16.950
+00:19:12.290 --> 00:19:16.910
 A tilt error of one degree gives a lateral acceleration of zero point one seven
 
 00:19:16.910 --> 00:19:18.690
@@ -987,7 +987,7 @@ The rate loop is tuned from low to high gain, then the attitude loop is closed,
 00:20:13.662 --> 00:20:16.542
 and the offset mass verifies the integral part.
 
-00:20:17.202 --> 00:20:21.302
+00:20:17.202 --> 00:20:21.282
 The ball joint adds the coupling, the allocation and the gravity torque
 
 00:20:21.282 --> 00:20:22.122

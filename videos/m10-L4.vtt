@@ -6,7 +6,7 @@ This lecture is about the evidence that a system fulfils its purpose.
 00:00:03.745 --> 00:00:07.985
 The control system of this module has been modelled, simulated and programmed.
 
-00:00:08.685 --> 00:00:12.525
+00:00:08.685 --> 00:00:12.505
 Before a flight, a review board has to decide whether all requirements are
 
 00:00:12.505 --> 00:00:15.005
@@ -48,7 +48,7 @@ The new trajectory had a much higher horizontal velocity, a conversion failed,
 00:00:57.002 --> 00:00:59.782
 and the launcher was lost after about forty seconds.
 
-00:01:00.433 --> 00:01:04.288
+00:01:00.433 --> 00:01:04.228
 We assume that you know the closed-loop simulation and the comparison of code and
 
 00:01:04.228 --> 00:01:07.988
@@ -81,7 +81,7 @@ Section six introduces confidence intervals, and section seven the number of run
 00:01:41.045 --> 00:01:44.245
 Section eight follows the way from the simulation to the flight.
 
-00:01:46.283 --> 00:01:50.003
+00:01:46.283 --> 00:01:49.963
 After this lecture you can write verifiable requirements and connect
 
 00:01:49.963 --> 00:01:51.043
@@ -105,7 +105,7 @@ but they answer different questions.
 00:02:09.068 --> 00:02:12.188
 Verification asks whether the product was done right.
 
-00:02:12.838 --> 00:02:17.078
+00:02:12.838 --> 00:02:17.038
 It supplies objective evidence that every statement with the word shall in the
 
 00:02:17.038 --> 00:02:18.278
@@ -135,7 +135,7 @@ For a simulation model, the terms have a related meaning.
 00:02:44.272 --> 00:02:48.192
 Verification examines how well the program solves the equations.
 
-00:02:48.862 --> 00:02:52.362
+00:02:48.862 --> 00:02:52.322
 Validation examines how well the results agree with reality in the
 
 00:02:52.322 --> 00:02:53.342
@@ -168,7 +168,7 @@ A dispersion analysis also has a limited meaning.
 00:03:22.335 --> 00:03:24.875
 It shows how the design behaves in the model.
 
-00:03:25.540 --> 00:03:30.240
+00:03:25.540 --> 00:03:30.200
 The result depends strongly on correct uncertainties of the inputs and on a correct
 
 00:03:30.200 --> 00:03:31.260
@@ -177,7 +177,7 @@ model of the system.
 00:03:31.920 --> 00:03:34.040
 A report must keep these statements apart.
 
-00:03:34.805 --> 00:03:38.465
+00:03:34.805 --> 00:03:38.345
 A verified program, a validated model and a sufficient design are
 
 00:03:38.345 --> 00:03:39.905
@@ -186,7 +186,7 @@ three different claims.
 00:03:41.017 --> 00:03:44.672
 Verification supplies evidence for the fulfilment of the requirements.
 
-00:03:45.332 --> 00:03:49.232
+00:03:45.332 --> 00:03:49.192
 Validation supplies evidence that the system is suitable for its task
 
 00:03:49.192 --> 00:03:50.132
@@ -234,7 +234,7 @@ The example of this lecture is a small satellite with reaction wheels.
 00:04:46.532 --> 00:04:48.312
 The requirement is as follows.
 
-00:04:49.002 --> 00:04:54.662
+00:04:49.002 --> 00:04:54.642
 During a rotation of fifty degrees, the pointing error shall be at most zero point
 
 00:04:54.642 --> 00:04:58.382
@@ -327,7 +327,7 @@ even if it runs the real flight software.
 00:06:50.297 --> 00:06:52.617
 A common approach is the combination of both.
 
-00:06:53.187 --> 00:06:57.667
+00:06:53.187 --> 00:06:57.587
 The analysis covers a large number of cases, and a few key cases are repeated
 
 00:06:57.587 --> 00:06:58.507
@@ -342,7 +342,7 @@ The table shows examples.
 00:07:05.255 --> 00:07:09.215
 The pointing error with dispersed parameters is verified by analysis.
 
-00:07:09.755 --> 00:07:13.635
+00:07:09.755 --> 00:07:13.555
 The absence of dynamic memory allocation is verified by an inspection of
 
 00:07:13.555 --> 00:07:14.455
@@ -441,7 +441,7 @@ The Monte Carlo method uses random samples instead.
 00:09:07.807 --> 00:09:11.267
 For each run, all uncertain parameters are drawn from their distributions.
 
-00:09:11.892 --> 00:09:15.692
+00:09:11.892 --> 00:09:15.632
 The complete simulation is executed, and the result is compared
 
 00:09:15.632 --> 00:09:16.652
@@ -462,7 +462,7 @@ If only the limits of a parameter are known, but not its distribution,
 00:09:32.135 --> 00:09:35.235
 a uniform distribution is normally the cautious assumption.
 
-00:09:35.895 --> 00:09:39.575
+00:09:35.895 --> 00:09:39.555
 It gives the values near the limits the same probability as the values
 
 00:09:39.555 --> 00:09:40.075
@@ -474,7 +474,7 @@ In our example, the moments of inertia vary by up to fifteen percent,
 00:09:45.568 --> 00:09:47.988
 and the largest wheel torques by ten percent.
 
-00:09:48.578 --> 00:09:54.458
+00:09:48.578 --> 00:09:54.398
 The alignment of the star tracker has an error of up to zero point zero five five
 
 00:09:54.398 --> 00:09:55.518
@@ -537,7 +537,7 @@ In these four campaigns, all runs fulfil the requirement.
 00:10:59.765 --> 00:11:01.245
 An engineer might stop here.
 
-00:11:02.553 --> 00:11:06.713
+00:11:02.553 --> 00:11:06.673
 A dispersion analysis draws all uncertain parameters at random and repeats the
 
 00:11:06.673 --> 00:11:08.373
@@ -564,7 +564,7 @@ The diagram shows the pointing error over time.
 00:11:29.742 --> 00:11:32.462
 The grey area contains all runs.
 
-00:11:33.197 --> 00:11:36.057
+00:11:33.197 --> 00:11:36.037
 Three hundred and eighty-nine runs fulfil the requirement,
 
 00:11:36.037 --> 00:11:37.937
@@ -615,7 +615,7 @@ The alignment error is positive in all of them,
 00:12:22.557 --> 00:12:26.617
 and in nine of eleven the inertia is higher than nominal.
 
-00:12:27.392 --> 00:12:31.752
+00:12:27.392 --> 00:12:31.712
 A higher inertia delays the motion, and the alignment error adds to
 
 00:12:31.712 --> 00:12:32.672
@@ -693,7 +693,7 @@ Examine every failed run, and look for the mechanism.
 00:13:59.860 --> 00:14:02.680
 After a change, repeat the complete campaign.
 
-00:14:03.320 --> 00:14:06.420
+00:14:03.320 --> 00:14:06.340
 A fraction of successful runs without a statement about its
 
 00:14:06.340 --> 00:14:08.060
@@ -708,7 +708,7 @@ The quantity of interest is the true probability of success,
 00:14:16.688 --> 00:14:19.428
 which would result from an infinite number of runs.
 
-00:14:19.943 --> 00:14:24.443
+00:14:19.943 --> 00:14:24.423
 In our case, a very large campaign of sixty thousand runs gives ninety-seven
 
 00:14:24.423 --> 00:14:25.463
@@ -759,7 +759,7 @@ the interval reaches from ninety-five point one to ninety-eight point six percen
 00:15:19.857 --> 00:15:22.397
 The statement for the review is therefore as follows.
 
-00:15:22.957 --> 00:15:27.477
+00:15:22.957 --> 00:15:27.457
 Under the assumed ranges, the probability of success is at least ninety-five
 
 00:15:27.457 --> 00:15:29.877
@@ -768,7 +768,7 @@ percent, with the stated confidence.
 00:15:30.567 --> 00:15:32.167
 What does the confidence mean?
 
-00:15:32.952 --> 00:15:38.492
+00:15:32.952 --> 00:15:38.452
 If the campaign is repeated many times, the interval contains the true value in at
 
 00:15:38.452 --> 00:15:40.612
@@ -816,7 +816,7 @@ For high probabilities of success, the simple formula is misleading.
 00:16:35.400 --> 00:16:37.840
 A good approximation is the interval of Wilson.
 
-00:16:38.325 --> 00:16:42.325
+00:16:38.325 --> 00:16:42.265
 It uses the standard deviation that belongs to the assumed probability and
 
 00:16:42.265 --> 00:16:43.345
@@ -870,7 +870,7 @@ The simplest plan permits no failure.
 00:17:40.322 --> 00:17:44.862
 The probability that all runs succeed decreases with their number.
 
-00:17:45.562 --> 00:17:48.942
+00:17:45.562 --> 00:17:48.922
 The plan needs so many runs that a design with an insufficient
 
 00:17:48.922 --> 00:17:50.942
@@ -903,7 +903,7 @@ the effort increases by a factor of ten.
 00:18:17.487 --> 00:18:19.627
 A plan can also permit failures.
 
-00:18:20.292 --> 00:18:23.812
+00:18:20.292 --> 00:18:23.792
 With one permitted failure, ninety-nine percent requires three hundred and
 
 00:18:23.792 --> 00:18:25.772
@@ -990,7 +990,7 @@ A changed design needs a new campaign.
 00:19:57.033 --> 00:19:59.408
 The simulation is the first of several levels.
 
-00:20:00.028 --> 00:20:04.288
+00:20:00.028 --> 00:20:04.208
 In processor-in-the-loop tests, the code runs on a processor similar to that
 
 00:20:04.208 --> 00:20:05.228
@@ -999,7 +999,7 @@ of the spacecraft.
 00:20:05.818 --> 00:20:08.518
 The LADEE project used them for the integration of the software,
 
-00:20:08.958 --> 00:20:12.118
+00:20:08.958 --> 00:20:12.058
 for timing and communication, and for the effect of delays on
 
 00:20:12.058 --> 00:20:13.398
@@ -1137,13 +1137,13 @@ The number of runs is determined before the campaign,
 00:23:04.405 --> 00:23:08.045
 and the result is valid only for the assumed ranges.
 
-00:23:08.672 --> 00:23:12.892
+00:23:08.672 --> 00:23:12.872
 In the exercise for this lecture, you program the intervals, the samples,
 
 00:23:12.872 --> 00:23:16.412
 the campaign and the traceability matrix for your own quadrotor.
 
-00:23:17.087 --> 00:23:20.327
+00:23:17.087 --> 00:23:20.267
 You derive the number of runs without a failure and the centre of
 
 00:23:20.267 --> 00:23:21.207

@@ -33,7 +33,7 @@ The data reached the Earth more than three hours later,
 00:00:35.673 --> 00:00:38.233
 so an intervention during the flight wasn't possible.
 
-00:00:38.900 --> 00:00:43.420
+00:00:38.900 --> 00:00:43.400
 In our lab, a safety pilot is present, but the time is also too short
 
 00:00:43.400 --> 00:00:44.200
@@ -81,7 +81,7 @@ the modes and fault reactions, the flight sequence,
 00:01:31.750 --> 00:01:33.550
 and the comparison with the simulation.
 
-00:01:35.603 --> 00:01:40.183
+00:01:35.603 --> 00:01:40.143
 After this video, you can state the evidence that is necessary before an autonomous
 
 00:01:40.143 --> 00:01:44.363
@@ -105,7 +105,7 @@ The flight code has passed its tests on the computer.
 00:02:04.155 --> 00:02:06.135
 It's now compiled for the flight controller,
 
-00:02:06.555 --> 00:02:11.095
+00:02:06.555 --> 00:02:11.035
 with the same compiler warnings enabled, and it runs in the control loop at the rate
 
 00:02:11.035 --> 00:02:12.555
@@ -132,13 +132,13 @@ The remaining half is the reserve for interrupts, telemetry and later changes.
 00:02:33.167 --> 00:02:35.522
 The second question is the numerical result.
 
-00:02:36.112 --> 00:02:40.352
+00:02:36.112 --> 00:02:40.332
 Recorded samples of the inertial sensor are sent to the flight controller over
 
 00:02:40.332 --> 00:02:40.912
 U S B.
 
-00:02:41.697 --> 00:02:45.597
+00:02:41.697 --> 00:02:45.557
 It computes the outputs and returns them, and they're compared with the outputs of
 
 00:02:45.557 --> 00:02:46.617
@@ -192,7 +192,7 @@ The reaction is to skip the sample and to count the event.
 00:03:47.150 --> 00:03:50.350
 The worst case of the execution time is below half of the period.
 
-00:03:50.785 --> 00:03:53.925
+00:03:50.785 --> 00:03:53.885
 The outputs agree with the reference within a tolerance that was
 
 00:03:53.885 --> 00:03:55.005
@@ -306,7 +306,7 @@ The lab permits no loss without an explanation.
 00:06:03.667 --> 00:06:06.822
 The measured latency is then added to the simulation on the computer.
 
-00:06:07.527 --> 00:06:11.427
+00:06:07.527 --> 00:06:11.387
 The hover and the step response are repeated in both environments with
 
 00:06:11.387 --> 00:06:12.687
@@ -339,7 +339,7 @@ The method also has a limit.
 00:06:43.588 --> 00:06:47.268
 The dynamics, the noise and the aerodynamics are still models.
 
-00:06:47.828 --> 00:06:52.228
+00:06:47.828 --> 00:06:52.188
 If the simulated thrust is wrong, the test with hardware in the loop agrees with the
 
 00:06:52.188 --> 00:06:54.268
@@ -432,7 +432,7 @@ If the voltage decreases by one seventh, about a quarter of the thrust is lost.
 00:08:39.243 --> 00:08:41.823
 The effect on the hover command follows directly.
 
-00:08:42.323 --> 00:08:46.983
+00:08:42.323 --> 00:08:46.903
 The rotor speed for the hover is constant, so the command has to increase by the
 
 00:08:46.903 --> 00:08:51.723
@@ -585,7 +585,7 @@ A bright surface with dark tape satisfies both.
 00:11:57.400 --> 00:12:02.725
 The position is the integral of the speed, so an error of the speed accumulates.
 
-00:12:03.535 --> 00:12:08.195
+00:12:03.535 --> 00:12:08.155
 A constant error of one centimetre per second gives thirty centimetres after thirty
 
 00:12:08.155 --> 00:12:10.615
@@ -600,7 +600,7 @@ the absolute position.
 00:12:17.320 --> 00:12:20.000
 The evidence therefore needs an external reference.
 
-00:12:20.815 --> 00:12:25.535
+00:12:20.815 --> 00:12:25.455
 A mark on the floor and a video of the flight are sufficient for the accuracy that
 
 00:12:25.455 --> 00:12:26.195
@@ -765,7 +765,7 @@ and the kill switch is tested.
 00:15:45.505 --> 00:15:48.245
 The expected result is written down before each flight.
 
-00:15:48.920 --> 00:15:51.680
+00:15:48.920 --> 00:15:51.600
 Only one parameter is changed between two flights,
 
 00:15:51.600 --> 00:15:54.540
@@ -774,7 +774,7 @@ so each change of the behaviour can be assigned.
 00:15:55.067 --> 00:15:57.707
 The take off is the phase with the least information.
 
-00:15:58.347 --> 00:16:03.107
+00:15:58.347 --> 00:16:03.067
 The range isn't valid below eight centimetres, and the camera is too close to the
 
 00:16:03.067 --> 00:16:04.667
@@ -840,7 +840,7 @@ The altitude error is below five centimetres,
 00:17:12.722 --> 00:17:16.782
 and the horizontal error below fifteen, both as a root mean square.
 
-00:17:17.507 --> 00:17:19.827
+00:17:17.507 --> 00:17:19.787
 The autonomous landing is added after this result,
 
 00:17:19.787 --> 00:17:22.787
@@ -972,7 +972,7 @@ and the differences are listed with numbers.
 00:19:52.963 --> 00:19:57.763
 Each explanation is supported by a measurement, and open points are documented.
 
-00:19:59.800 --> 00:20:04.530
+00:19:59.800 --> 00:20:04.490
 The flight code was verified on the target, then in a closed loop with a simulated
 
 00:20:04.490 --> 00:20:06.510
@@ -1017,7 +1017,7 @@ from the selection of the hardware and the safety concept to the sensor
 00:20:51.033 --> 00:20:56.033
 characterisation, the estimation, the control, and the autonomous flight.
 
-00:20:56.658 --> 00:21:01.498
+00:20:56.658 --> 00:21:01.418
 The same sequence of verification steps is used for the attitude control system
 
 00:21:01.418 --> 00:21:02.258

@@ -119,3 +119,18 @@ def test_a_record_of_another_version_is_refused(target):
     with pytest.raises(SystemExit, match="another version"):
         av.main([str(out), "m01.L1"])
     assert not (target / "videos").exists()
+
+
+def test_subtitles_follow_each_other():
+    """Two subtitles are never on the screen at the same time (they would jump)."""
+    def seconds(text):
+        return sum(float(x) * k for x, k in zip(text.split(":"), (3600, 60, 1)))
+    files = sorted((ROOT / "videos").glob("*.vtt"))
+    assert files
+    for f in files:
+        end = 0.0
+        for line in f.read_text(encoding="utf-8").split("\n"):
+            if " --> " in line:
+                a, b = (seconds(t) for t in line.split(" --> "))
+                assert end <= a + 1e-9 and a < b, (f.name, line)
+                end = b

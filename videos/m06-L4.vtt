@@ -9,7 +9,7 @@ It combines a gyro with absolute attitude sensors,
 00:00:07.240 --> 00:00:10.960
 and it estimates the attitude and the bias of the gyro at the same time.
 
-00:00:11.500 --> 00:00:15.820
+00:00:11.500 --> 00:00:15.800
 The filter was first applied in nineteen sixty-nine, and it has been used in a great
 
 00:00:15.800 --> 00:00:17.640
@@ -36,7 +36,7 @@ We continue with the satellite after its restart.
 00:00:43.868 --> 00:00:47.308
 The static solution has a total error of two point four degrees.
 
-00:00:47.943 --> 00:00:53.823
+00:00:47.943 --> 00:00:53.783
 The micromechanical gyro has an unknown bias with a standard deviation of one tenth
 
 00:00:53.783 --> 00:00:55.143
@@ -51,10 +51,10 @@ then the star tracker starts.
 00:01:02.433 --> 00:01:07.248
 We assume the extended Kalman filter, the gyro model and the quaternion product.
 
-00:01:07.818 --> 00:01:12.558
+00:01:07.818 --> 00:01:12.518
 Two results are your derivations on paper, the process noise of the attitude over
 
-00:01:12.518 --> 00:01:16.638
+00:01:12.518 --> 00:01:16.578
 one step, and the derivative of a measured direction with respect to
 
 00:01:16.578 --> 00:01:17.478
@@ -78,7 +78,7 @@ Then follow the propagation with the gyro, the propagation of the covariance,
 00:01:36.912 --> 00:01:38.952
 the measurement update and the reset.
 
-00:01:39.582 --> 00:01:42.902
+00:01:39.582 --> 00:01:42.862
 The last two sections treat the behaviour in the example and the
 
 00:01:42.862 --> 00:01:44.322
@@ -129,7 +129,7 @@ gives a length of one point zero zero five.
 00:02:36.067 --> 00:02:38.327
 The result can be normalised afterwards.
 
-00:02:38.842 --> 00:02:43.482
+00:02:38.842 --> 00:02:43.442
 According to Markley and Crassidis, this is consistent with the filter if the
 
 00:02:43.442 --> 00:02:48.562
@@ -171,7 +171,7 @@ the largest standard deviation is ninety-four times the smallest.
 00:03:27.833 --> 00:03:31.633
 For a tenth of a degree, the ratio is more than nine hundred.
 
-00:03:32.233 --> 00:03:35.968
+00:03:32.233 --> 00:03:35.908
 The matrix isn't exactly singular, but it becomes ill conditioned as
 
 00:03:35.908 --> 00:03:37.048
@@ -180,7 +180,7 @@ the estimate improves.
 00:03:37.718 --> 00:03:40.478
 The covariance contains the squares of these values.
 
-00:03:41.148 --> 00:03:46.268
+00:03:41.148 --> 00:03:46.188
 For single precision numbers, the ratio of the variances exceeds the resolution when
 
 00:03:46.188 --> 00:03:49.968
@@ -192,7 +192,7 @@ A filter with a star tracker works far below this value.
 00:03:54.533 --> 00:03:57.533
 The textbook lists four methods to rescue the additive form.
 
-00:03:58.158 --> 00:04:03.378
+00:03:58.158 --> 00:04:03.338
 The quaternion is normalised after each update, or the constraint is included in the
 
 00:04:03.338 --> 00:04:07.638
@@ -210,7 +210,7 @@ An additive correction violates the unit length of the quaternion,
 00:04:18.123 --> 00:04:21.903
 and the covariance of the four components is ill conditioned for small errors.
 
-00:04:22.563 --> 00:04:27.283
+00:04:22.563 --> 00:04:27.223
 The state of the filter must have as many components as the attitude has degrees of
 
 00:04:27.223 --> 00:04:28.543
@@ -273,7 +273,7 @@ together six components.
 00:05:44.797 --> 00:05:47.457
 The covariance is a six by six matrix.
 
-00:05:48.237 --> 00:05:52.757
+00:05:48.237 --> 00:05:52.737
 Its first three diagonal elements are the variances of the rotation angles
 
 00:05:52.737 --> 00:05:54.037
@@ -309,7 +309,7 @@ or four times the modified Rodrigues parameters are equal to first order.
 00:06:30.043 --> 00:06:32.523
 The choice affects only large corrections.
 
-00:06:33.198 --> 00:06:38.038
+00:06:33.198 --> 00:06:37.978
 If a rotation vector of ten degrees is inserted into the first order formula and
 
 00:06:37.978 --> 00:06:42.958
@@ -324,7 +324,7 @@ The true matrix is the matrix of the error times the estimated matrix.
 00:06:52.440 --> 00:06:55.760
 The quaternion is preferred in software for two reasons.
 
-00:06:56.465 --> 00:07:01.145
+00:06:56.465 --> 00:07:01.125
 It has four numbers instead of nine, and rounding errors are removed by a division
 
 00:07:01.125 --> 00:07:01.845
@@ -351,7 +351,7 @@ Together with the bias error, the state of the filter has six components.
 00:07:27.233 --> 00:07:29.388
 The filter repeats three steps.
 
-00:07:30.073 --> 00:07:33.973
+00:07:30.073 --> 00:07:33.913
 The measurement update calculates the error state from the difference between
 
 00:07:33.913 --> 00:07:35.193
@@ -378,7 +378,7 @@ but these are often less accurate than the gyro.
 00:07:57.503 --> 00:08:00.023
 The gyro therefore replaces the dynamic model.
 
-00:08:00.643 --> 00:08:05.423
+00:08:00.643 --> 00:08:05.383
 This also reduces the computing effort, because the angular velocity doesn't have to
 
 00:08:05.383 --> 00:08:06.703
@@ -393,7 +393,7 @@ The estimated bias itself remains constant during the propagation.
 00:08:17.032 --> 00:08:19.292
 In the example, the correction is essential.
 
-00:08:19.817 --> 00:08:23.297
+00:08:19.817 --> 00:08:23.257
 The satellite points to the Earth and rotates with zero point zero six
 
 00:08:23.257 --> 00:08:24.177
@@ -420,7 +420,7 @@ The length of the quaternion is preserved, apart from rounding errors.
 00:08:47.273 --> 00:08:49.193
 Now we need the behaviour of the error.
 
-00:08:49.918 --> 00:08:54.178
+00:08:49.918 --> 00:08:54.158
 We differentiate the product and use the kinematic equation for the true and
 
 00:08:54.158 --> 00:08:55.658
@@ -498,7 +498,7 @@ and the process noise Q is added.
 00:10:21.308 --> 00:10:23.968
 Both matrices follow from the linear equation of the error.
 
-00:10:24.693 --> 00:10:30.753
+00:10:24.693 --> 00:10:30.693
 They depend on the estimated angular velocity, on the time step and on the two noise
 
 00:10:30.693 --> 00:10:32.133
@@ -528,7 +528,7 @@ The process noise is calculated from the two densities of lecture six point two.
 00:11:02.543 --> 00:11:07.863
 The white noise sigma v acts on the attitude, and sigma u acts on the bias.
 
-00:11:08.583 --> 00:11:12.183
+00:11:08.583 --> 00:11:12.103
 During the step, the random change of the bias also reaches the attitude
 
 00:11:12.103 --> 00:11:13.203
@@ -552,7 +552,7 @@ The picture shows five hundred possible errors,
 00:11:31.285 --> 00:11:33.445
 at the beginning and after thirty seconds.
 
-00:11:33.975 --> 00:11:37.775
+00:11:33.975 --> 00:11:37.735
 The cloud is sheared, and the attitude error now contains information
 
 00:11:37.735 --> 00:11:38.615
@@ -585,7 +585,7 @@ but the covariance can be propagated less often.
 00:12:05.878 --> 00:12:10.478
 For a constant angular velocity, ten steps of a tenth of a second give the same
 
-00:12:10.478 --> 00:12:14.758
+00:12:10.478 --> 00:12:14.718
 matrix as one step of one second, if the process noise is calculated
 
 00:12:14.718 --> 00:12:15.778
@@ -606,13 +606,13 @@ The propagation creates a correlation between attitude error and bias error.
 00:12:33.018 --> 00:12:36.458
 Only through this correlation can the filter estimate the bias.
 
-00:12:38.533 --> 00:12:42.428
+00:12:38.533 --> 00:12:42.368
 Two kinds of attitude sensors are used, those that measure a direction and those
 
 00:12:42.368 --> 00:12:43.988
 that measure the complete attitude.
 
-00:12:44.563 --> 00:12:48.543
+00:12:44.563 --> 00:12:48.503
 For a direction, the estimated attitude matrix transforms the reference
 
 00:12:48.503 --> 00:12:50.043
@@ -852,7 +852,7 @@ After a large correction, for example at the start,
 00:17:27.190 --> 00:17:30.270
 the covariance is only an approximation in any case.
 
-00:17:30.967 --> 00:17:35.587
+00:17:30.967 --> 00:17:35.527
 The reset can follow each single measurement, or it can wait until all measurements
 
 00:17:35.527 --> 00:17:37.147
@@ -915,7 +915,7 @@ The filter is more accurate because the gyro connects all measurements.
 00:18:47.600 --> 00:18:49.725
 The bias is determined at the same time.
 
-00:18:50.395 --> 00:18:54.275
+00:18:50.395 --> 00:18:54.255
 Its standard deviation decreases from three hundred and sixty degrees per hour to
 
 00:18:54.255 --> 00:18:58.075
@@ -996,7 +996,7 @@ With thirty degrees per axis, more than a quarter are still above one degree.
 00:20:39.930 --> 00:20:43.450
 The covariance doesn't show this, because it is based on the linear model.
 
-00:20:44.187 --> 00:20:47.847
+00:20:44.187 --> 00:20:47.787
 A filter for attitude should therefore start with the static solution of the last
 
 00:20:47.787 --> 00:20:51.147
@@ -1038,7 +1038,7 @@ For the average of one hundred runs, ninety-five percent of the values should li
 00:21:36.913 --> 00:21:39.713
 between five point three and six point seven.
 
-00:21:40.253 --> 00:21:44.653
+00:21:40.253 --> 00:21:44.593
 In the example, ninety-five percent lie inside, and the average over time
 
 00:21:44.593 --> 00:21:45.633
@@ -1101,7 +1101,7 @@ from three to about eight.
 00:22:53.333 --> 00:22:56.373
 At a constant rate, it returns to three.
 
-00:22:57.068 --> 00:23:01.968
+00:22:57.068 --> 00:23:01.888
 The gyro only measures changes, and a constant offset between the star tracker and
 
 00:23:01.888 --> 00:23:04.308
@@ -1131,7 +1131,7 @@ We test a wrong star identification with an error of one tenth of a degree.
 00:23:31.025 --> 00:23:32.725
 The value is about sixteen hundred.
 
-00:23:33.155 --> 00:23:36.415
+00:23:33.155 --> 00:23:36.395
 Without the limit, this single image would shift the attitude by three
 
 00:23:36.395 --> 00:23:38.295
@@ -1149,13 +1149,13 @@ the filter rejects all correct measurements, and the error never disappears.
 00:23:49.682 --> 00:23:52.422
 The software must therefore count the rejected measurements.
 
-00:23:53.157 --> 00:23:57.477
+00:23:53.157 --> 00:23:57.397
 After a defined number, it increases the covariance or starts again from the static
 
 00:23:57.397 --> 00:24:00.057
 solution, and it reports this in the telemetry.
 
-00:24:01.198 --> 00:24:04.838
+00:24:01.198 --> 00:24:04.818
 Check the normalised error in the simulation and the normalised
 
 00:24:04.818 --> 00:24:06.718
@@ -1167,7 +1167,7 @@ An innovation test detects wrong noise parameters and wrong measurements,
 00:24:12.008 --> 00:24:14.848
 but no constant offset between sensor and body.
 
-00:24:15.608 --> 00:24:18.548
+00:24:15.608 --> 00:24:18.488
 A limit for the innovation needs a procedure for the case that
 
 00:24:18.488 --> 00:24:19.728
@@ -1197,7 +1197,7 @@ The propagation connects bias error and attitude error,
 00:24:50.712 --> 00:24:53.052
 so attitude measurements also correct the bias.
 
-00:24:53.952 --> 00:24:57.752
+00:24:53.952 --> 00:24:57.732
 The reset moves the correction into the quaternion with the same definition
 
 00:24:57.732 --> 00:24:58.272

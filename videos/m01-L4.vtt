@@ -21,13 +21,13 @@ On board, the attitude filter propagates the attitude with gyro rates between tw
 00:00:22.973 --> 00:00:24.193
 star tracker measurements.
 
-00:00:24.858 --> 00:00:28.598
+00:00:24.858 --> 00:00:28.578
 On the ground, every attitude simulation integrates the same equation
 
 00:00:28.578 --> 00:00:29.698
 together with the dynamics.
 
-00:00:30.383 --> 00:00:35.323
+00:00:30.383 --> 00:00:35.283
 An error in its implementation affects both the flight software and the tool that is
 
 00:00:35.283 --> 00:00:36.283
@@ -45,7 +45,7 @@ and the gyro has an uncorrected bias of one degree per hour.
 00:00:49.105 --> 00:00:51.845
 The attitude error then grows to ten arc minutes.
 
-00:00:52.505 --> 00:00:56.845
+00:00:52.505 --> 00:00:56.805
 From an altitude of five hundred and fifty kilometres this displaces an image by one
 
 00:00:56.805 --> 00:00:58.065
@@ -90,7 +90,7 @@ and the verification of a propagation function.
 00:01:42.603 --> 00:01:45.943
 After this lecture you can derive the quaternion kinematic equation,
 
-00:01:46.383 --> 00:01:50.803
+00:01:46.383 --> 00:01:50.783
 propagate an attitude with gyro data, choose an integration method and a step size
 
 00:01:50.783 --> 00:01:54.343
@@ -141,7 +141,7 @@ Two types of output exist.
 00:02:44.977 --> 00:02:47.977
 A rate gyro reports the angular rate at an instant.
 
-00:02:48.682 --> 00:02:52.722
+00:02:48.682 --> 00:02:52.702
 A rate integrating gyro reports the angle that has accumulated since
 
 00:02:52.702 --> 00:02:53.562
@@ -195,7 +195,7 @@ because finite rotations don't commute.
 00:03:51.613 --> 00:03:55.933
 The integral of the angular velocity vector has no geometric meaning in this case.
 
-00:03:57.050 --> 00:04:00.905
+00:03:57.050 --> 00:04:00.845
 The angular velocity relates two frames and is given in the components of
 
 00:04:00.845 --> 00:04:01.385
@@ -225,7 +225,7 @@ multiplied from the left on the attitude at its beginning.
 00:04:27.433 --> 00:04:30.493
 The small rotation stands on the left for two reasons.
 
-00:04:31.293 --> 00:04:35.713
+00:04:31.293 --> 00:04:35.653
 It is the latest rotation in the sequence, and its components are given in
 
 00:04:35.653 --> 00:04:36.433
@@ -324,7 +324,7 @@ the derivative of the first element is zero point zero zero eight seven per seco
 00:06:37.583 --> 00:06:39.823
 and the other three derivatives are zero.
 
-00:06:40.473 --> 00:06:44.873
+00:06:40.473 --> 00:06:44.813
 After one second the first element is approximately zero point zero zero eight
 
 00:06:44.813 --> 00:06:47.713
@@ -339,7 +339,7 @@ and linear in the rate for a given quaternion.
 00:06:54.682 --> 00:06:59.782
 The second form is a matrix with four rows and three columns, multiplied by omega.
 
-00:07:00.452 --> 00:07:04.892
+00:07:00.452 --> 00:07:04.872
 You write this matrix in the exercise, and its last row is the paper
 
 00:07:04.872 --> 00:07:06.472
@@ -378,7 +378,7 @@ The factor one half has a direct interpretation.
 00:07:49.142 --> 00:07:51.882
 The quaternion contains half of the rotation angle,
 
-00:07:52.222 --> 00:07:56.462
+00:07:52.222 --> 00:07:56.402
 so for a rotation about a fixed axis it moves along a circle at half of
 
 00:07:56.402 --> 00:07:57.142
@@ -429,7 +429,7 @@ The step quaternion has a first element of zero point zero zero zero eight seven
 00:08:56.273 --> 00:09:00.493
 and a scalar part that differs from one by less than one millionth.
 
-00:09:01.100 --> 00:09:05.375
+00:09:01.100 --> 00:09:05.355
 The new attitude is the product of the step quaternion on the left and the old
 
 00:09:05.355 --> 00:09:06.535
@@ -456,7 +456,7 @@ If the rate is zero, the axis is undefined, and the division by its magnitude fa
 00:09:30.090 --> 00:09:33.890
 The function has to return the identity quaternion in this case.
 
-00:09:34.570 --> 00:09:38.270
+00:09:34.570 --> 00:09:38.230
 For very small angles a series for the sine divided by the angle avoids the
 
 00:09:38.230 --> 00:09:39.070
@@ -468,7 +468,7 @@ The attitude filter in Markley and Crassidis uses exactly this step.
 00:09:44.665 --> 00:09:48.825
 It treats the estimated rate as constant between two gyro samples.
 
-00:09:49.515 --> 00:09:52.995
+00:09:49.515 --> 00:09:52.975
 Whether this assumption is acceptable depends on the change of the rate vector
 
 00:09:52.975 --> 00:09:56.715
@@ -501,7 +501,7 @@ and the pitch rate oscillates with zero point three degrees per second.
 00:10:31.837 --> 00:10:34.597
 The total rotation is about sixty-one degrees.
 
-00:10:35.267 --> 00:10:38.952
+00:10:35.267 --> 00:10:38.852
 The simplest method evaluates the derivative at the beginning of the step and
 
 00:10:38.852 --> 00:10:40.492
@@ -510,7 +510,7 @@ extrapolates along the tangent.
 00:10:41.032 --> 00:10:43.752
 It is called the Euler method and has first order.
 
-00:10:44.332 --> 00:10:48.672
+00:10:44.332 --> 00:10:48.652
 With a step of one second, the attitude error at the end of the manoeuvre is three
 
 00:10:48.652 --> 00:10:53.032
@@ -528,7 +528,7 @@ With the rate from the beginning of each step it preserves the norm,
 00:11:01.843 --> 00:11:04.583
 but the attitude error is practically unchanged.
 
-00:11:05.043 --> 00:11:08.883
+00:11:05.043 --> 00:11:08.803
 The error now comes from the input, because the rate at the beginning isn't
 
 00:11:08.803 --> 00:11:10.503
@@ -540,7 +540,7 @@ During an acceleration it is always too small,
 00:11:13.898 --> 00:11:16.478
 and during a deceleration it is always too large.
 
-00:11:17.133 --> 00:11:20.533
+00:11:17.133 --> 00:11:20.453
 With the rate from the middle of the step the error drops to one point
 
 00:11:20.453 --> 00:11:21.553
@@ -564,7 +564,7 @@ The new value uses a weighted mean of these four slopes,
 00:11:38.438 --> 00:11:40.658
 in which the two middle slopes count twice.
 
-00:11:41.367 --> 00:11:46.022
+00:11:41.367 --> 00:11:45.962
 Fourth order means that the global error decreases with the fourth power of
 
 00:11:45.962 --> 00:11:46.802
@@ -573,7 +573,7 @@ the step size.
 00:11:47.442 --> 00:11:51.302
 Half the step reduces the error to about one sixteenth.
 
-00:11:52.002 --> 00:11:57.222
+00:11:52.002 --> 00:11:57.202
 In our manoeuvre a step of one second leaves an error of about one thousandth of an
 
 00:11:57.202 --> 00:12:00.822
@@ -672,7 +672,7 @@ Consider an amplitude of zero point zero one degrees and a frequency of ten hert
 00:13:57.325 --> 00:14:01.285
 The spacecraft returns to its initial attitude after each period.
 
-00:14:01.910 --> 00:14:07.030
+00:14:01.910 --> 00:14:06.930
 Nevertheless the gyro about the third axis measures a constant rate of zero point
 
 00:14:06.930 --> 00:14:08.190
@@ -681,7 +681,7 @@ two degrees per hour.
 00:14:08.885 --> 00:14:12.885
 This is a correct measurement of the body rate, and not a sensor error.
 
-00:14:13.600 --> 00:14:17.865
+00:14:13.600 --> 00:14:17.785
 An algorithm that resolves the vibration compensates this rate with the products of
 
 00:14:17.785 --> 00:14:18.885
@@ -699,7 +699,7 @@ degrees per hour.
 00:14:29.260 --> 00:14:34.820
 The effect looks exactly like a gyro bias, but no calibration at rest will find it.
 
-00:14:35.433 --> 00:14:39.313
+00:14:35.433 --> 00:14:39.253
 The remaining error depends on the ratio of the update interval to
 
 00:14:39.253 --> 00:14:40.413
@@ -714,7 +714,7 @@ the drift in our example falls to zero point zero one three degrees per hour.
 00:14:49.633 --> 00:14:54.073
 Tests of a strapdown system at the Draper Laboratory in the nineteen seventies
 
-00:14:54.333 --> 00:14:59.553
+00:14:54.333 --> 00:14:59.453
 reported that the remaining error grows with the product of the coning frequency and
 
 00:14:59.453 --> 00:15:00.273
@@ -738,7 +738,7 @@ increments and restores the lost information about the order to leading order.
 00:15:21.617 --> 00:15:26.452
 Coning is a real motion with a zero mean rotation and a constant measured rate.
 
-00:15:26.982 --> 00:15:31.562
+00:15:26.982 --> 00:15:31.522
 The update rate of the attitude algorithm has to be chosen from the vibration
 
 00:15:31.522 --> 00:15:34.982
@@ -753,7 +753,7 @@ For the ten minutes without star tracker data, the gyro bias of one degree per h
 00:15:44.743 --> 00:15:46.643
 contributes six hundred arc seconds.
 
-00:15:47.448 --> 00:15:50.928
+00:15:47.448 --> 00:15:50.868
 A random walk of zero point zero one degrees per square root of an
 
 00:15:50.868 --> 00:15:52.508
@@ -762,7 +762,7 @@ hour contributes fifteen.
 00:15:53.153 --> 00:15:55.633
 The integration should stay below one arc second,
 
-00:15:55.753 --> 00:15:59.593
+00:15:55.753 --> 00:15:59.533
 and in our manoeuvre all methods except the two that use the rate at the beginning
 
 00:15:59.533 --> 00:16:02.133
@@ -783,7 +783,7 @@ During a slew with one degree per second,
 00:16:14.618 --> 00:16:18.818
 an error of ten milliseconds corresponds to thirty-six arc seconds.
 
-00:16:19.508 --> 00:16:23.428
+00:16:19.508 --> 00:16:23.408
 No integration formula can remove it, so the time tags belong to
 
 00:16:23.408 --> 00:16:24.848
@@ -867,7 +867,7 @@ For a constant rate the step is exact.
 00:18:07.792 --> 00:18:13.012
 For a variable rate a method of higher order needs the rate at intermediate points.
 
-00:18:13.707 --> 00:18:18.767
+00:18:13.707 --> 00:18:18.727
 Vibrations about two axes cause a drift, if the update rate of the attitude
 
 00:18:18.727 --> 00:18:19.347

@@ -1,6 +1,6 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.795
+00:00:00.000 --> 00:00:02.755
 This lecture covers the mathematical models of the sensors
 
 00:00:02.755 --> 00:00:04.095
@@ -45,7 +45,7 @@ When the Sun or the Earth enters the field of view,
 00:00:47.117 --> 00:00:49.517
 the star tracker fails for up to ten minutes.
 
-00:00:50.182 --> 00:00:56.322
+00:00:50.182 --> 00:00:56.302
 During this time, the attitude error must stay below zero point zero two degrees per
 
 00:00:56.302 --> 00:00:58.702
@@ -57,7 +57,7 @@ Two gyros are available, a micromechanical one and a fibre optic one.
 00:01:04.653 --> 00:01:09.213
 We assume white noise, its spectral density and the random walk from module five.
 
-00:01:09.773 --> 00:01:14.053
+00:01:09.773 --> 00:01:14.033
 The scatter of a single gyro sample and the Allan variance of the two noise
 
 00:01:14.033 --> 00:01:18.393
@@ -96,7 +96,7 @@ of a star tracker.
 00:02:00.833 --> 00:02:02.593
 A sensor model has two parts.
 
-00:02:03.313 --> 00:02:07.753
+00:02:03.313 --> 00:02:07.733
 The first is a deterministic function that calculates the ideal measurement
 
 00:02:07.733 --> 00:02:08.513
@@ -174,13 +174,13 @@ The model in the simulation contains all known effects,
 00:03:30.655 --> 00:03:33.215
 including those that the filter can't estimate.
 
-00:03:33.805 --> 00:03:37.665
+00:03:33.805 --> 00:03:37.625
 The model in the filter is simpler and contains only what is
 
 00:03:37.625 --> 00:03:39.085
 observable and relevant.
 
-00:03:39.740 --> 00:03:44.120
+00:03:39.740 --> 00:03:44.100
 If both were identical, the simulation couldn't show how the filter reacts to
 
 00:03:44.100 --> 00:03:45.640
@@ -243,7 +243,7 @@ The standard model for each axis is short.
 00:04:53.610 --> 00:04:56.930
 The measured rate is the true rate plus the bias plus white noise.
 
-00:04:57.625 --> 00:05:01.365
+00:04:57.625 --> 00:05:01.305
 The bias is the output that remains on average when the sensor is at
 
 00:05:01.305 --> 00:05:02.725
@@ -258,7 +258,7 @@ The bias isn't constant.
 00:05:09.372 --> 00:05:15.692
 Its derivative is a second white noise, eta u, so the bias performs a random walk.
 
-00:05:16.287 --> 00:05:21.127
+00:05:16.287 --> 00:05:21.027
 The model therefore has two parameters, the density sigma v of the rate noise and
 
 00:05:21.027 --> 00:05:23.387
@@ -279,7 +279,7 @@ multiplied by the true rate.
 00:05:36.463 --> 00:05:38.743
 Consider a slew of thirty degrees.
 
-00:05:39.558 --> 00:05:44.918
+00:05:39.558 --> 00:05:44.838
 A scale factor error of one part in a thousand gives an attitude error of zero point
 
 00:05:44.838 --> 00:05:45.958
@@ -369,7 +369,7 @@ and its standard deviation grows with the square root of time.
 00:07:21.680 --> 00:07:24.880
 The first parameter is therefore called the angle random walk.
 
-00:07:25.530 --> 00:07:29.090
+00:07:25.530 --> 00:07:29.010
 The picture shows simulated angle errors of the micromechanical gyro
 
 00:07:29.010 --> 00:07:30.030
@@ -387,7 +387,7 @@ or in the unit system of the filter, radians per root second.
 00:07:41.673 --> 00:07:46.093
 The micromechanical gyro has zero point one five degrees per root hour.
 
-00:07:46.828 --> 00:07:51.588
+00:07:46.828 --> 00:07:51.548
 After one hour, the standard deviation of the angle from this noise is zero point
 
 00:07:51.548 --> 00:07:52.428
@@ -546,7 +546,7 @@ With the correct scaling, all three rates give zero point zero six degrees.
 00:11:07.283 --> 00:11:08.903
 The test needs many runs.
 
-00:11:09.458 --> 00:11:13.478
+00:11:09.458 --> 00:11:13.458
 From two thousand runs, the standard deviation is known to about one
 
 00:11:13.458 --> 00:11:14.598
@@ -576,7 +576,7 @@ A complete simulation contains further effects.
 00:11:37.995 --> 00:11:40.755
 Quantisation rounds the output to steps.
 
-00:11:41.535 --> 00:11:45.175
+00:11:41.535 --> 00:11:45.135
 A sensor with sixteen bits and a range of plus and minus two hundred and fifty
 
 00:11:45.135 --> 00:11:48.795
@@ -654,7 +654,7 @@ from one sample to a considerable part of the recording.
 00:13:18.467 --> 00:13:21.172
 The use of differences has a practical advantage.
 
-00:13:21.702 --> 00:13:26.482
+00:13:21.702 --> 00:13:26.442
 Every constant part of the signal cancels, for example the constant bias and the
 
 00:13:26.442 --> 00:13:27.502
@@ -705,7 +705,7 @@ The minimum lies between them, here about four tenths of a degree per hour at an
 00:14:21.592 --> 00:14:23.692
 averaging time of a quarter of an hour.
 
-00:14:24.402 --> 00:14:28.142
+00:14:24.402 --> 00:14:28.062
 The angle random walk is read from the falling line at an averaging time
 
 00:14:28.062 --> 00:14:28.922
@@ -732,7 +732,7 @@ Flicker noise gives a horizontal section between the two lines.
 00:14:49.072 --> 00:14:53.232
 If the drift is bounded, the curve falls again at very long times.
 
-00:14:53.812 --> 00:14:58.692
+00:14:53.812 --> 00:14:58.632
 The minimum alone is a popular number, but Wheeler and colleagues show that it isn't
 
 00:14:58.632 --> 00:15:00.492
@@ -753,7 +753,7 @@ At one thousand seconds the scatter is ten percent,
 00:15:16.387 --> 00:15:18.847
 and at one hour it is almost a quarter.
 
-00:15:19.757 --> 00:15:24.097
+00:15:19.757 --> 00:15:24.077
 The recording must therefore be many times longer than the longest averaging time
 
 00:15:24.077 --> 00:15:25.157
@@ -888,7 +888,7 @@ In a field of forty microtesla, an offset of one microtesla changes the directio
 00:17:59.367 --> 00:18:01.047
 up to one point four degrees.
 
-00:18:01.807 --> 00:18:07.587
+00:18:01.807 --> 00:18:07.527
 A magnetic torquer with ten ampere square metres produces sixteen microtesla along
 
 00:18:07.527 --> 00:18:10.687
@@ -909,7 +909,7 @@ The difference between the measured magnitude and the magnitude of the model dep
 00:18:27.205 --> 00:18:28.745
 only on the errors of the sensor.
 
-00:18:29.680 --> 00:18:34.720
+00:18:29.680 --> 00:18:34.700
 The offsets, the scale factors and the non-orthogonality can be estimated from many
 
 00:18:34.700 --> 00:18:36.260
@@ -948,7 +948,7 @@ of the direction.
 00:19:15.357 --> 00:19:17.737
 A cosine is flat near zero.
 
-00:19:18.492 --> 00:19:23.632
+00:19:18.492 --> 00:19:23.592
 An error of one percent of the maximum current causes an angle error of three point
 
 00:19:23.592 --> 00:19:26.652
@@ -1005,7 +1005,7 @@ The measured quaternion is the error quaternion times the true quaternion.
 00:20:32.802 --> 00:20:36.242
 The three standard deviations are different, and the order of the product matters.
 
-00:20:36.997 --> 00:20:41.457
+00:20:36.997 --> 00:20:41.397
 In the opposite order, the large error would lie about an axis of the reference
 
 00:20:41.397 --> 00:20:43.317
@@ -1032,7 +1032,7 @@ if their directions are selected properly.
 00:21:05.945 --> 00:21:07.685
 Some errors are deterministic.
 
-00:21:08.185 --> 00:21:12.305
+00:21:08.185 --> 00:21:12.245
 Because of the finite speed of light, the motion of the observer shifts the apparent
 
 00:21:12.245 --> 00:21:13.445
@@ -1071,7 +1071,7 @@ The error of a star tracker is a small rotation in sensor axes,
 00:21:53.237 --> 00:21:55.617
 with a much larger part about the boresight.
 
-00:21:56.332 --> 00:22:00.672
+00:21:56.332 --> 00:22:00.652
 Aberration and time delay are systematic effects, and they can be larger
 
 00:22:00.652 --> 00:22:01.292
@@ -1125,7 +1125,7 @@ The fibre optic gyro would stay below it for three quarters of an hour.
 00:23:04.497 --> 00:23:07.377
 The requirement therefore demands the more accurate gyro,
 
-00:23:07.797 --> 00:23:11.477
+00:23:07.797 --> 00:23:11.417
 or a second star tracker with another viewing direction that continues
 
 00:23:11.417 --> 00:23:12.317
@@ -1134,7 +1134,7 @@ to supply data.
 00:23:12.967 --> 00:23:15.372
 The budget is verified with a simulation.
 
-00:23:15.977 --> 00:23:20.477
+00:23:15.977 --> 00:23:20.437
 Twenty thousand random failures with the discrete gyro model give the same standard
 
 00:23:20.437 --> 00:23:22.357
@@ -1221,7 +1221,7 @@ A gyro is described by the true rate, a bias and white noise.
 00:25:03.920 --> 00:25:05.560
 The bias is a random walk.
 
-00:25:06.220 --> 00:25:10.580
+00:25:06.220 --> 00:25:10.500
 The parameters are densities, so the scatter of one sample depends on
 
 00:25:10.500 --> 00:25:11.500
@@ -1266,7 +1266,7 @@ The error budget connects the sensor parameters with the requirement of the miss
 00:26:01.832 --> 00:26:04.672
 In our example, it decided between two gyros.
 
-00:26:05.347 --> 00:26:09.807
+00:26:05.347 --> 00:26:09.747
 The next lecture calculates a complete attitude from several measured directions at
 
 00:26:09.747 --> 00:26:13.607

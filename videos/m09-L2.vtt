@@ -45,7 +45,7 @@ It calculates the commanded acceleration from the present state,
 00:00:44.570 --> 00:00:47.570
 the target and the remaining time with a few multiplications.
 
-00:00:48.265 --> 00:00:50.645
+00:00:48.265 --> 00:00:50.625
 Laws of this kind guided the Apollo landings,
 
 00:00:50.625 --> 00:00:53.985
@@ -93,7 +93,7 @@ Section six prescribes the final attitude.
 00:01:33.740 --> 00:01:38.420
 Section seven selects the time-to-go, and section eight examines the constraints.
 
-00:01:40.560 --> 00:01:44.840
+00:01:40.560 --> 00:01:44.740
 After this lecture you can describe the landing problem with two error vectors and
 
 00:01:44.740 --> 00:01:46.660
@@ -102,7 +102,7 @@ explain the structure of the guidance law.
 00:01:47.340 --> 00:01:51.640
 You can explain why it works as feedback, and what happens shortly before the end.
 
-00:01:52.140 --> 00:01:55.520
+00:01:52.140 --> 00:01:55.500
 You can select the time-to-go, and you can name the constraints that the
 
 00:01:55.500 --> 00:01:56.460
@@ -159,7 +159,7 @@ Braking and approach used the same guidance law.
 00:02:54.123 --> 00:02:55.983
 Only the targets were different.
 
-00:02:56.623 --> 00:03:00.783
+00:02:56.623 --> 00:03:00.763
 When the remaining time to the target of the braking phase had decreased to sixty
 
 00:03:00.763 --> 00:03:05.003
@@ -186,7 +186,7 @@ A simpler law then controls the vertical descent to the surface.
 00:03:28.003 --> 00:03:31.023
 A landing consists of phases with their own objectives.
 
-00:03:31.563 --> 00:03:34.903
+00:03:31.563 --> 00:03:34.843
 The same guidance law can be used for several phases if every phase
 
 00:03:34.843 --> 00:03:36.023
@@ -207,7 +207,7 @@ The first two axes are horizontal, and the third axis points upwards.
 00:03:51.653 --> 00:03:55.673
 At this scale the ground is flat, and gravity is a constant vector.
 
-00:03:56.373 --> 00:04:00.053
+00:03:56.373 --> 00:03:59.973
 We neglect the atmosphere, which is exact for the Moon and an
 
 00:03:59.973 --> 00:04:01.513
@@ -219,7 +219,7 @@ The vehicle is a point mass.
 00:04:05.107 --> 00:04:08.687
 Its acceleration is the sum of the thrust acceleration and gravity.
 
-00:04:09.307 --> 00:04:12.167
+00:04:09.307 --> 00:04:12.147
 The guidance commands the thrust acceleration, that is,
 
 00:04:12.147 --> 00:04:13.707
@@ -237,7 +237,7 @@ The attitude isn't part of the model, but it isn't independent either.
 00:04:25.937 --> 00:04:29.317
 The engine is fixed to the vehicle apart from a small gimbal angle.
 
-00:04:29.817 --> 00:04:33.737
+00:04:29.817 --> 00:04:33.717
 The direction of the commanded acceleration therefore determines the attitude
 
 00:04:33.717 --> 00:04:34.377
@@ -312,7 +312,7 @@ The natural answer is the difference between the present state and the target.
 00:05:58.538 --> 00:06:01.458
 But the vehicle moves, and gravity acts on it.
 
-00:06:02.258 --> 00:06:06.758
+00:06:02.258 --> 00:06:06.698
 A more useful question is where the vehicle would be at the final time if the engine
 
 00:06:06.698 --> 00:06:08.658
@@ -321,13 +321,13 @@ delivered no thrust from now on.
 00:06:09.267 --> 00:06:11.902
 This prediction is a simple ballistic trajectory.
 
-00:06:12.587 --> 00:06:15.967
+00:06:12.587 --> 00:06:15.947
 The difference between the target position and the predicted position is
 
 00:06:15.947 --> 00:06:17.327
 called the zero-effort miss.
 
-00:06:17.987 --> 00:06:22.227
+00:06:17.987 --> 00:06:22.207
 It's a vector that tells how far and in which direction the vehicle would miss the
 
 00:06:22.207 --> 00:06:24.207
@@ -492,13 +492,13 @@ Minimum energy isn't minimum propellant.
 00:09:49.350 --> 00:09:53.750
 The propellant depends on the magnitude of the acceleration, not on its square.
 
-00:09:54.450 --> 00:09:58.230
+00:09:54.450 --> 00:09:58.170
 In our example, the law needs a velocity change of one hundred and
 
 00:09:58.170 --> 00:09:59.710
 seventy metres per second.
 
-00:10:00.325 --> 00:10:03.885
+00:10:00.325 --> 00:10:03.805
 A numerical optimisation with the same thrust limit finds one
 
 00:10:03.805 --> 00:10:05.045
@@ -510,7 +510,7 @@ The simple law costs about three percent more.
 00:10:09.393 --> 00:10:12.993
 Minimum energy with a fixed time gives a linear acceleration profile.
 
-00:10:13.568 --> 00:10:18.208
+00:10:13.568 --> 00:10:18.168
 The present command is a combination of the zero-effort miss and the zero-effort
 
 00:10:18.168 --> 00:10:21.928
@@ -537,7 +537,7 @@ The law becomes a feedback law without additional design.
 00:10:43.733 --> 00:10:47.148
 Without disturbances, both methods give the same trajectory.
 
-00:10:47.728 --> 00:10:51.088
+00:10:47.728 --> 00:10:51.028
 The reason is that the rest of an optimal profile is again optimal for
 
 00:10:51.028 --> 00:10:52.028
@@ -567,13 +567,13 @@ Then the estimated altitude changes suddenly.
 00:11:18.933 --> 00:11:19.818
 We simulate this.
 
-00:11:20.338 --> 00:11:23.938
+00:11:20.338 --> 00:11:23.918
 After twenty seconds, the radar shows that the lander is sixty metres
 
 00:11:23.918 --> 00:11:25.298
 lower than assumed.
 
-00:11:25.838 --> 00:11:30.138
+00:11:25.838 --> 00:11:30.058
 If it follows the stored profile, it misses the gate by sixty metres and
 
 00:11:30.058 --> 00:11:30.818
@@ -603,7 +603,7 @@ This is twice the capability of the engine.
 00:11:53.810 --> 00:11:56.530
 The law is correct, but it can't be executed.
 
-00:11:57.067 --> 00:12:01.482
+00:11:57.067 --> 00:12:01.442
 For a position error, the command is proportional to one divided by the
 
 00:12:01.442 --> 00:12:02.702
@@ -633,7 +633,7 @@ It controlled only the velocity, for a vertical descent at constant speed.
 00:12:34.060 --> 00:12:37.000
 This mode has no position target and no singularity.
 
-00:12:38.137 --> 00:12:42.477
+00:12:38.137 --> 00:12:42.417
 Explicit guidance repeats the calculation from the present state in every cycle and
 
 00:12:42.417 --> 00:12:43.977
@@ -642,7 +642,7 @@ thereby corrects disturbances.
 00:12:44.497 --> 00:12:46.357
 The gains grow as the end approaches.
 
-00:12:46.947 --> 00:12:50.687
+00:12:46.947 --> 00:12:50.667
 Corrections must come early, and the law must be replaced before
 
 00:12:50.667 --> 00:12:52.387
@@ -690,7 +690,7 @@ the desired final acceleration.
 00:13:39.808 --> 00:13:41.448
 The coefficients are different.
 
-00:13:41.923 --> 00:13:46.003
+00:13:41.923 --> 00:13:45.963
 If the final acceleration points exactly upwards and is slightly larger than
 
 00:13:45.963 --> 00:13:49.263
@@ -699,7 +699,7 @@ gravity, the lander arrives in an upright attitude.
 00:13:49.833 --> 00:13:52.028
 For Apollo, this freedom had a second purpose.
 
-00:13:52.608 --> 00:13:56.868
+00:13:52.608 --> 00:13:56.828
 The targets of the approach phase were chosen so that the crew could see the landing
 
 00:13:56.828 --> 00:13:59.448
@@ -717,7 +717,7 @@ The additional condition isn't free.
 00:14:09.350 --> 00:14:10.890
 With the best flight time for this law,
 
-00:14:11.450 --> 00:14:15.090
+00:14:11.450 --> 00:14:15.030
 our lander needs one hundred and eighty-eight metres per second instead of one
 
 00:14:15.030 --> 00:14:15.830
@@ -765,7 +765,7 @@ So far, the flight time was given.
 00:15:00.803 --> 00:15:05.443
 In reality, it's a free parameter of the design, and its influence is large.
 
-00:15:06.123 --> 00:15:10.783
+00:15:06.123 --> 00:15:10.743
 We calculate the profile for many flight times and record two numbers for each of
 
 00:15:10.743 --> 00:15:14.323
@@ -774,13 +774,13 @@ them, the velocity change and the largest acceleration.
 00:15:15.037 --> 00:15:16.577
 A short flight needs a strong engine.
 
-00:15:17.037 --> 00:15:20.457
+00:15:17.037 --> 00:15:20.417
 For thirty-five seconds, the largest acceleration is almost fifteen metres per
 
 00:15:20.417 --> 00:15:22.937
 second squared, three times the available value.
 
-00:15:23.597 --> 00:15:27.677
+00:15:23.597 --> 00:15:27.637
 The velocity change is also high, because the lander is first accelerated towards
 
 00:15:27.637 --> 00:15:29.697
@@ -804,7 +804,7 @@ Every additional second costs about one and a half metres per second.
 00:15:49.867 --> 00:15:51.562
 Between them lies a minimum.
 
-00:15:52.197 --> 00:15:56.317
+00:15:52.197 --> 00:15:56.297
 In our example, it's at fifty-two seconds and one hundred and sixty-seven
 
 00:15:56.297 --> 00:15:57.397
@@ -837,7 +837,7 @@ A real design uses them as a margin for disturbances.
 00:16:25.133 --> 00:16:27.133
 How is the largest acceleration found?
 
-00:16:27.878 --> 00:16:32.438
+00:16:27.878 --> 00:16:32.378
 The profile is a linear function of time, but the engine sees the magnitude
 
 00:16:32.378 --> 00:16:32.978
@@ -861,7 +861,7 @@ The time can be calculated once from an optimality condition and then counted do
 00:16:53.405 --> 00:16:57.465
 It can be determined before the flight with simulations and loaded as a parameter.
 
-00:16:58.000 --> 00:17:02.140
+00:16:58.000 --> 00:17:02.060
 In both cases, the guidance must also work for other initial states than
 
 00:17:02.060 --> 00:17:02.720
@@ -870,7 +870,7 @@ the planned one.
 00:17:03.840 --> 00:17:08.480
 A short flight time exceeds the thrust limit, and a long one wastes propellant.
 
-00:17:09.120 --> 00:17:12.940
+00:17:09.120 --> 00:17:12.900
 Select the time with the least velocity change that respects the limit
 
 00:17:12.900 --> 00:17:14.440
@@ -915,7 +915,7 @@ This is two metres per second squared.
 00:17:57.553 --> 00:18:00.273
 Our profile violates this limit.
 
-00:18:00.918 --> 00:18:05.058
+00:18:00.918 --> 00:18:04.978
 At the beginning, the commanded acceleration is only one point two metres per second
 
 00:18:04.978 --> 00:18:08.378
@@ -924,7 +924,7 @@ squared, and it remains below the limit for fifteen seconds.
 00:18:08.988 --> 00:18:10.748
 The real engine would brake too much.
 
-00:18:11.253 --> 00:18:14.713
+00:18:11.253 --> 00:18:14.613
 The feedback would correct the consequences, but the propellant and
 
 00:18:14.613 --> 00:18:16.053
@@ -939,7 +939,7 @@ A camera may detect a rock at the planned position, and the target is moved.
 00:18:25.755 --> 00:18:29.675
 If it's moved three hundred metres further away with twenty-five seconds left,
 
-00:18:30.135 --> 00:18:34.255
+00:18:30.135 --> 00:18:34.235
 and the flight time is selected again, the additional velocity change is
 
 00:18:34.235 --> 00:18:35.455
@@ -966,7 +966,7 @@ During Apollo, too, it was easier to land further away than closer.
 00:18:59.600 --> 00:19:00.670
 There is another problem.
 
-00:19:01.075 --> 00:19:05.195
+00:19:01.075 --> 00:19:05.155
 The calculated trajectory for this short target passes seventeen metres below the
 
 00:19:05.155 --> 00:19:06.955
@@ -999,7 +999,7 @@ For precise landings with little propellant, this procedure isn't sufficient.
 00:19:39.033 --> 00:19:41.973
 The constraints should be part of the optimisation itself.
 
-00:19:42.613 --> 00:19:46.453
+00:19:42.613 --> 00:19:46.373
 The next lecture formulates the landing as a convex problem that contains the thrust
 
 00:19:46.373 --> 00:19:50.133
@@ -1017,7 +1017,7 @@ Check them for every new target.
 00:20:01.502 --> 00:20:05.582
 If the constraints determine the trajectory, use numerical optimisation.
 
-00:20:07.633 --> 00:20:13.773
+00:20:07.633 --> 00:20:13.733
 The zero-effort miss and the zero-effort velocity error describe what remains
 
 00:20:13.733 --> 00:20:14.693

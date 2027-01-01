@@ -21,7 +21,7 @@ largest perturbation, the flattening of the Earth.
 00:00:22.533 --> 00:00:25.728
 The previous lecture on propagation ended with a result.
 
-00:00:26.363 --> 00:00:30.063
+00:00:26.363 --> 00:00:30.043
 A satellite at five hundred and fifty kilometres is more than six hundred kilometres
 
 00:00:30.043 --> 00:00:32.203
@@ -42,7 +42,7 @@ Analytical models of the later lectures are compared with it,
 00:00:46.307 --> 00:00:50.467
 and the simulation of the attitude control receives its environment from it.
 
-00:00:51.067 --> 00:00:55.147
+00:00:51.067 --> 00:00:55.107
 Its own errors must therefore be known and smaller than the effects
 
 00:00:55.107 --> 00:00:55.867
@@ -81,7 +81,7 @@ Two sections treat its numerical integration and the control of the error.
 00:01:29.475 --> 00:01:32.635
 Then we develop the gravitational potential and the J two term.
 
-00:01:33.275 --> 00:01:36.615
+00:01:33.275 --> 00:01:36.575
 The last two sections treat the reference frame and the quantities
 
 00:01:36.575 --> 00:01:37.535
@@ -93,7 +93,7 @@ After this lecture you can name the dominant perturbations for a given orbit,
 00:01:43.868 --> 00:01:46.068
 write the equation of motion with perturbations,
 
-00:01:46.488 --> 00:01:51.268
+00:01:46.488 --> 00:01:51.228
 select and control a numerical integrator, derive the J two acceleration from its
 
 00:01:51.228 --> 00:01:55.048
@@ -129,7 +129,7 @@ The flattening reaches almost three parts in a thousand.
 00:02:27.378 --> 00:02:31.618
 The next terms of the gravity field are about one part in one hundred thousand.
 
-00:02:32.193 --> 00:02:37.813
+00:02:32.193 --> 00:02:37.753
 For the atmosphere we use a mean density and a ratio of area to mass of one
 
 00:02:37.753 --> 00:02:40.033
@@ -165,7 +165,7 @@ and shortly before re-entry it can be larger than the flattening.
 00:03:13.807 --> 00:03:16.147
 In high orbits the atmosphere is negligible.
 
-00:03:16.947 --> 00:03:21.127
+00:03:16.947 --> 00:03:21.067
 In the geostationary orbit the attraction of the Moon is already about as large as
 
 00:03:21.067 --> 00:03:24.367
@@ -174,7 +174,7 @@ the flattening, and still farther out the Moon and the Sun dominate.
 00:03:25.000 --> 00:03:26.940
 The size alone doesn't decide.
 
-00:03:27.380 --> 00:03:31.660
+00:03:27.380 --> 00:03:31.640
 The effect of a small acceleration depends on its direction and on its variation
 
 00:03:31.640 --> 00:03:32.600
@@ -255,7 +255,7 @@ One function computes the derivative of the state.
 00:05:11.923 --> 00:05:14.503
 It calls one function for each force.
 
-00:05:15.218 --> 00:05:20.158
+00:05:15.218 --> 00:05:20.078
 Every force model has the same interface, position and velocity as input and an
 
 00:05:20.078 --> 00:05:23.518
@@ -324,7 +324,7 @@ Perturbations are added as separate accelerations.
 00:06:35.433 --> 00:06:39.793
 An integrator advances the state from one time to the next with a step h.
 
-00:06:40.478 --> 00:06:45.658
+00:06:40.478 --> 00:06:45.598
 The classical Runge-Kutta method evaluates the derivative four times per step and
 
 00:06:45.598 --> 00:06:47.718
@@ -399,7 +399,7 @@ and the difference in time accumulates along the track.
 00:08:04.745 --> 00:08:07.525
 The radial and the cross-track errors remain small.
 
-00:08:08.055 --> 00:08:11.455
+00:08:08.055 --> 00:08:11.395
 This is the same behaviour that module three showed for an error in
 
 00:08:11.395 --> 00:08:12.295
@@ -429,7 +429,7 @@ A fixed step is suitable for almost circular orbits only.
 00:08:45.010 --> 00:08:48.090
 Modern integrators select the step themselves.
 
-00:08:48.945 --> 00:08:52.085
+00:08:48.945 --> 00:08:52.025
 They compute each step with two formulas of different order that use
 
 00:08:52.025 --> 00:08:53.265
@@ -459,10 +459,10 @@ The complete revolution of twelve hours needs only forty-five steps.
 00:09:22.553 --> 00:09:25.613
 No setting is made for this orbit, the control does it.
 
-00:09:26.233 --> 00:09:31.288
+00:09:26.233 --> 00:09:31.248
 In the function solve I V P of the SciPy library the limit for each component of the
 
-00:09:31.248 --> 00:09:34.748
+00:09:31.248 --> 00:09:34.728
 state is the absolute tolerance plus the relative tolerance times the
 
 00:09:34.728 --> 00:09:36.408
@@ -489,7 +489,7 @@ The default values are made for general problems, not for orbits.
 00:09:59.867 --> 00:10:01.342
 The consequence is drastic.
 
-00:10:01.987 --> 00:10:05.987
+00:10:01.987 --> 00:10:05.947
 With the default settings the propagated altitude of our satellite falls below the
 
 00:10:05.947 --> 00:10:09.067
@@ -522,7 +522,7 @@ The reason is the constant execution time,
 00:10:40.935 --> 00:10:44.075
 which simplifies the verification of the real-time behaviour.
 
-00:10:44.725 --> 00:10:49.265
+00:10:44.725 --> 00:10:49.205
 The orbits are usually almost circular, and new orbit data limit the length
 
 00:10:49.205 --> 00:10:50.225
@@ -534,7 +534,7 @@ On the ground a variable step is the better choice.
 00:10:54.837 --> 00:10:58.117
 A variable step is controlled by an estimate of the local error.
 
-00:10:58.857 --> 00:11:03.497
+00:10:58.857 --> 00:11:03.457
 Default tolerances aren't suitable for orbits, and the final error needs
 
 00:11:03.457 --> 00:11:04.497
@@ -615,7 +615,7 @@ there is no acceleration in this direction.
 00:12:27.267 --> 00:12:29.582
 The potential also gives a test for software.
 
-00:12:30.082 --> 00:12:33.982
+00:12:30.082 --> 00:12:33.922
 The gradient can be computed numerically with small differences and compared with
 
 00:12:33.922 --> 00:12:35.102
@@ -636,7 +636,7 @@ The acceleration is the gradient of the potential.
 00:12:50.270 --> 00:12:53.210
 For the point mass the potential is mu over r.
 
-00:12:55.433 --> 00:12:59.543
+00:12:55.433 --> 00:12:59.483
 The equatorial radius of the Earth is twenty-one kilometres larger than
 
 00:12:59.483 --> 00:13:00.543
@@ -657,7 +657,7 @@ The term consists of four factors.
 00:13:13.700 --> 00:13:16.080
 The first is the potential of the point mass.
 
-00:13:16.760 --> 00:13:21.240
+00:13:16.760 --> 00:13:21.200
 The second is the coefficient J two, a number that describes the size
 
 00:13:21.200 --> 00:13:21.900
@@ -699,7 +699,7 @@ At the equator its value is minus one half, and at the poles it is one.
 00:14:04.883 --> 00:14:07.943
 It vanishes at a latitude of thirty-five degrees.
 
-00:14:08.633 --> 00:14:12.888
+00:14:08.633 --> 00:14:12.828
 The arrows show the gradient of this term at an altitude of five hundred
 
 00:14:12.828 --> 00:14:13.928
@@ -720,7 +720,7 @@ This component is important for the orbit.
 00:14:31.183 --> 00:14:34.043
 The attraction no longer points to the centre of the Earth.
 
-00:14:34.523 --> 00:14:38.743
+00:14:34.523 --> 00:14:38.683
 The force has a torque about the centre, and the angular momentum of the orbit isn't
 
 00:14:38.683 --> 00:14:39.563
@@ -768,7 +768,7 @@ and in general not to the centre of the Earth.
 00:15:32.600 --> 00:15:36.560
 The J two term depends on the distance and on the latitude.
 
-00:15:37.030 --> 00:15:40.730
+00:15:37.030 --> 00:15:40.710
 It doesn't depend on the longitude, because the field is symmetric
 
 00:15:40.710 --> 00:15:42.070
@@ -789,7 +789,7 @@ The acceleration can be computed directly from the inertial position.
 00:15:58.007 --> 00:16:01.147
 Neither the sidereal time nor a rotation matrix is needed.
 
-00:16:01.717 --> 00:16:05.917
+00:16:01.717 --> 00:16:05.897
 The only condition is that the z axis of the frame agrees with the rotation
 
 00:16:05.897 --> 00:16:07.057
@@ -858,13 +858,13 @@ The two-body problem has several constants of the motion.
 00:17:17.723 --> 00:17:19.503
 With J two most of them are lost.
 
-00:17:20.123 --> 00:17:24.383
+00:17:20.123 --> 00:17:24.363
 The two-body energy, the direction of the angular momentum and the eccentricity
 
 00:17:24.363 --> 00:17:26.483
 vector all vary with time.
 
-00:17:27.128 --> 00:17:30.808
+00:17:27.128 --> 00:17:30.728
 For the test of a propagator we need quantities that remain constant
 
 00:17:30.728 --> 00:17:31.908
@@ -960,7 +960,7 @@ A comparison with an independent program detects wrong constants and wrong units
 00:19:19.657 --> 00:19:24.377
 And a test without J two must reproduce the analytical solution of module three.
 
-00:19:25.508 --> 00:19:29.168
+00:19:25.508 --> 00:19:29.128
 With J two the total energy and the z component of the angular
 
 00:19:29.128 --> 00:19:30.368
@@ -984,7 +984,7 @@ The step is controlled by an estimate of the local error,
 00:19:51.705 --> 00:19:54.985
 and the tolerances have to be selected for the problem.
 
-00:19:55.600 --> 00:19:59.800
+00:19:55.600 --> 00:19:59.780
 The J two acceleration is the gradient of a potential that depends on the distance
 
 00:19:59.780 --> 00:20:00.580
@@ -1008,7 +1008,7 @@ the derivative function and the propagator.
 00:20:16.967 --> 00:20:19.267
 You investigate the effect of the tolerances.
 
-00:20:19.837 --> 00:20:24.077
+00:20:19.837 --> 00:20:23.997
 On paper you derive the z component of the acceleration and the J two part
 
 00:20:23.997 --> 00:20:24.717

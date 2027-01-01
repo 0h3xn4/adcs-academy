@@ -3,7 +3,7 @@ WEBVTT
 00:00:00.000 --> 00:00:04.190
 This lecture turns the equations of module two into an attitude simulator.
 
-00:00:04.810 --> 00:00:08.990
+00:00:04.810 --> 00:00:08.950
 The first part covers the numerical integration of the coupled attitude
 
 00:00:08.950 --> 00:00:10.030
@@ -75,7 +75,7 @@ The next sections cover the step size, numerical stability,
 00:01:32.538 --> 00:01:35.018
 error estimation and conservation tests.
 
-00:01:35.618 --> 00:01:39.138
+00:01:35.618 --> 00:01:39.098
 The last two sections treat the gravity-gradient torque and the motion
 
 00:01:39.098 --> 00:01:39.958
@@ -165,7 +165,7 @@ As an example we use a small Earth observation satellite.
 00:03:19.547 --> 00:03:24.407
 Its principal moments are twenty-four, thirty and twelve kilogram metres squared.
 
-00:03:25.127 --> 00:03:30.187
+00:03:25.127 --> 00:03:30.167
 After separation it rotates with seven point five degrees per second about an axis
 
 00:03:30.167 --> 00:03:31.727
@@ -180,7 +180,7 @@ The state vector contains the quaternion and the angular velocity.
 00:03:41.005 --> 00:03:45.305
 One function returns its derivative, and both equations are integrated together.
 
-00:03:47.400 --> 00:03:51.760
+00:03:47.400 --> 00:03:51.660
 The simplest integrator uses the derivative at the beginning of the step and
 
 00:03:51.660 --> 00:03:53.720
@@ -228,7 +228,7 @@ It has to be evaluated for the time and the state of each stage,
 00:04:45.927 --> 00:04:47.327
 four times in every step.
 
-00:04:48.127 --> 00:04:52.247
+00:04:48.127 --> 00:04:52.207
 A common shortcut computes the torque once at the beginning of the step and
 
 00:04:52.207 --> 00:04:53.247
@@ -237,7 +237,7 @@ keeps it constant.
 00:04:53.842 --> 00:04:56.682
 This looks harmless if the torque changes slowly.
 
-00:04:57.367 --> 00:05:03.097
+00:04:57.367 --> 00:05:03.017
 We simulate our satellite for one orbit with the gravity-gradient torque and a step
 
 00:05:03.017 --> 00:05:03.997
@@ -267,7 +267,7 @@ because this would change the method.
 00:05:30.043 --> 00:05:32.663
 A torque from a digital controller is a different case.
 
-00:05:33.378 --> 00:05:38.018
+00:05:33.378 --> 00:05:37.998
 It is constant between two samples in reality, so the step must end at
 
 00:05:37.998 --> 00:05:39.118
@@ -282,7 +282,7 @@ and has fourth-order accuracy.
 00:05:47.108 --> 00:05:50.408
 The torque is evaluated for the time and the state of each stage.
 
-00:05:52.533 --> 00:05:56.873
+00:05:52.533 --> 00:05:56.853
 The step size depends on the most rapidly varying component of the motion and
 
 00:05:56.853 --> 00:05:58.053
@@ -363,7 +363,7 @@ A smaller step is therefore not always better.
 00:07:32.347 --> 00:07:36.547
 In single precision it increases the computing time without any gain.
 
-00:07:37.017 --> 00:07:41.817
+00:07:37.017 --> 00:07:41.717
 The useful range lies between the step that is limited by accuracy and the step that
 
 00:07:41.717 --> 00:07:45.217
@@ -381,7 +381,7 @@ until rounding errors dominate.
 00:07:59.167 --> 00:08:01.087
 Accuracy isn't the only condition.
 
-00:08:01.562 --> 00:08:05.982
+00:08:01.562 --> 00:08:05.922
 For an oscillation, each step multiplies the amplitude by a factor that depends on
 
 00:08:05.922 --> 00:08:07.982
@@ -522,7 +522,7 @@ a given tolerance.
 00:10:43.100 --> 00:10:46.115
 The assumption behind this estimate must be verified.
 
-00:10:46.755 --> 00:10:51.135
+00:10:46.755 --> 00:10:51.095
 A third run with a quarter of the step shows whether the differences decrease with
 
 00:10:51.095 --> 00:10:52.315
@@ -531,7 +531,7 @@ the expected ratio.
 00:10:52.895 --> 00:10:56.095
 If they don't, the step is outside the asymptotic range,
 
-00:10:56.375 --> 00:11:01.255
+00:10:56.375 --> 00:11:01.235
 or the model contains a discontinuity, for example a thruster that switches
 
 00:11:01.235 --> 00:11:01.975
@@ -564,7 +564,7 @@ The results are then available at regular times, and a run can be repeated exact
 00:11:30.933 --> 00:11:34.653
 The price is that the step must be verified for each type of manoeuvre.
 
-00:11:35.378 --> 00:11:39.338
+00:11:35.378 --> 00:11:39.278
 A step that is sufficient for Earth pointing isn't automatically sufficient
 
 00:11:39.278 --> 00:11:40.618
@@ -582,7 +582,7 @@ and the difference is compared with the tolerance.
 00:11:53.767 --> 00:11:55.952
 Physics provides an additional test.
 
-00:11:56.587 --> 00:12:01.127
+00:11:56.587 --> 00:12:01.107
 Without external torque, the angular momentum vector in the inertial frame and the
 
 00:12:01.107 --> 00:12:02.787
@@ -642,7 +642,7 @@ or a disturbance torque that is still active.
 00:13:09.733 --> 00:13:12.573
 The two quantities detect different errors.
 
-00:13:13.238 --> 00:13:18.258
+00:13:13.238 --> 00:13:18.238
 The energy contains only the angular velocity, so an error in the attitude has no
 
 00:13:18.238 --> 00:13:19.078
@@ -681,13 +681,13 @@ A drift that doesn't decrease with the step size indicates an error in the model
 00:14:00.267 --> 00:14:02.507
 We now add the first external torque.
 
-00:14:03.112 --> 00:14:06.892
+00:14:03.112 --> 00:14:06.872
 The gravitational acceleration decreases with the square of the distance from the
 
 00:14:06.872 --> 00:14:07.852
 centre of the Earth.
 
-00:14:08.437 --> 00:14:12.417
+00:14:08.437 --> 00:14:12.337
 The part of a satellite that is closer to the Earth is attracted more strongly than
 
 00:14:12.337 --> 00:14:13.677
@@ -696,7 +696,7 @@ the part that is farther away.
 00:14:14.433 --> 00:14:15.733
 The differences are small.
 
-00:14:16.178 --> 00:14:20.958
+00:14:16.178 --> 00:14:20.938
 Two masses of two kilograms are placed three metres above and three metres below the
 
 00:14:20.938 --> 00:14:21.758
@@ -714,7 +714,7 @@ The force acts permanently, however, and always in the same direction
 00:14:33.383 --> 00:14:34.503
 relative to the Earth.
 
-00:14:35.133 --> 00:14:40.148
+00:14:35.133 --> 00:14:40.088
 For the derivation, the acceleration is expanded to first order in the distance from
 
 00:14:40.088 --> 00:14:41.048
@@ -765,13 +765,13 @@ And it is zero if the nadir vector is parallel to a principal axis,
 00:15:30.980 --> 00:15:33.180
 because I n is then parallel to n.
 
-00:15:33.800 --> 00:15:39.380
+00:15:33.800 --> 00:15:39.320
 In a circular orbit the factor three mu divided by R cubed is equal to three times
 
 00:15:39.320 --> 00:15:41.060
 the square of the mean motion.
 
-00:15:41.750 --> 00:15:46.630
+00:15:41.750 --> 00:15:46.590
 At an altitude of five hundred and fifty kilometres it has the value three point six
 
 00:15:46.590 --> 00:15:49.250
@@ -816,7 +816,7 @@ The desaturation with magnetic torquers has to remove this amount continuously.
 00:16:35.650 --> 00:16:40.755
 The gravity-gradient torque is three mu over R cubed, times n cross I n.
 
-00:16:41.410 --> 00:16:46.190
+00:16:41.410 --> 00:16:46.170
 It is perpendicular to the nadir vector and zero if a principal axis points
 
 00:16:46.170 --> 00:16:46.910
@@ -825,7 +825,7 @@ to the nadir.
 00:16:49.067 --> 00:16:52.562
 The attitude with zero torque can be stable or unstable.
 
-00:16:53.122 --> 00:16:57.102
+00:16:53.122 --> 00:16:57.062
 The torque tends to align the axis of the minimum moment of inertia with
 
 00:16:57.062 --> 00:16:58.042
@@ -840,7 +840,7 @@ a small deviation produces a restoring torque.
 00:17:04.062 --> 00:17:08.382
 If the major axis points to the nadir, the torque increases the deviation.
 
-00:17:09.033 --> 00:17:12.448
+00:17:09.033 --> 00:17:12.368
 We simulate the pitch motion for three orbits with an initial deviation
 
 00:17:12.368 --> 00:17:13.148
@@ -888,7 +888,7 @@ The amplitude becomes large if the libration frequency is close to the mean moti
 00:18:07.700 --> 00:18:11.060
 With an eccentricity of only zero point zero zero one,
 
-00:18:11.580 --> 00:18:15.220
+00:18:11.580 --> 00:18:15.200
 the forced oscillation of our satellite has an amplitude of zero point
 
 00:18:15.200 --> 00:18:16.260
@@ -954,7 +954,7 @@ We summarise the results.
 00:19:25.013 --> 00:19:28.593
 The quaternion and the angular velocity form one state vector.
 
-00:19:29.223 --> 00:19:33.903
+00:19:29.223 --> 00:19:33.843
 The Runge-Kutta method evaluates the derivative and the torque four times in each
 
 00:19:33.843 --> 00:19:36.883
@@ -972,7 +972,7 @@ from model errors.
 00:19:46.818 --> 00:19:51.998
 A step that is too large can cause divergence or an artificial damping.
 
-00:19:52.600 --> 00:19:56.215
+00:19:52.600 --> 00:19:56.195
 The gravity-gradient torque depends on the inertia tensor and on the
 
 00:19:56.195 --> 00:19:57.435
@@ -999,7 +999,7 @@ of one Runge-Kutta step.
 00:20:23.060 --> 00:20:25.340
 This completes the lectures of module two.
 
-00:20:26.065 --> 00:20:29.745
+00:20:26.065 --> 00:20:29.705
 In the project you combine the functions in a simulator for a tumbling
 
 00:20:29.705 --> 00:20:31.325
@@ -1008,7 +1008,7 @@ satellite and verify it.
 00:20:31.965 --> 00:20:34.225
 Module three treats the orbit.
 
-00:20:34.930 --> 00:20:39.210
+00:20:34.930 --> 00:20:39.170
 It begins with the two-body problem, which gives the position vector that the
 
 00:20:39.170 --> 00:20:41.090

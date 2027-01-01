@@ -58,3 +58,11 @@ def test_printed_orbits_do_not_hit_the_earth(problems):
                 seen += 1
                 assert float(a[1]) * (1 - float(e[1])) > R_EARTH / 1e3 + 100, p.prompt
     assert seen >= len(SEEDS)
+
+
+def test_filter_bias_problem_stays_at_small_angles():
+    """VAL-01: the reference answer is a small-angle formula. The real filter follows it within
+    the tolerance of the problem only up to about 6 deg."""
+    for s in range(400):
+        p = content.m10.g_cf_bias(np.random.default_rng(s))
+        assert p.answer <= 5.0 + 1e-9, p.prompt

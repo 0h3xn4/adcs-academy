@@ -72,7 +72,7 @@ Section one states the problem, and section two explains convexity.
 00:01:20.373 --> 00:01:22.873
 Section three relaxes the thrust limits.
 
-00:01:23.493 --> 00:01:27.013
+00:01:23.493 --> 00:01:26.993
 Section four changes the variables, and section five approximates
 
 00:01:26.993 --> 00:01:27.933
@@ -81,7 +81,7 @@ the remaining limits.
 00:01:28.633 --> 00:01:31.413
 Section six discretises the problem.
 
-00:01:32.068 --> 00:01:36.968
+00:01:32.068 --> 00:01:36.868
 Section seven searches the flight time, and section eight examines the solution and
 
 00:01:36.868 --> 00:01:37.828
@@ -96,7 +96,7 @@ and you can explain why each step is necessary.
 00:01:49.017 --> 00:01:52.417
 You can explain what lossless means and how to check it.
 
-00:01:53.062 --> 00:01:56.022
+00:01:53.062 --> 00:01:55.982
 You can interpret the optimal thrust profile, and you know what the
 
 00:01:55.982 --> 00:01:56.902
@@ -180,7 +180,7 @@ It approaches with thirty-five metres per second and descends with forty-five.
 00:03:23.217 --> 00:03:24.617
 The gate is unchanged.
 
-00:03:25.233 --> 00:03:28.788
+00:03:25.233 --> 00:03:28.768
 The mass is four tonnes, and the thrust can be varied between eight
 
 00:03:28.768 --> 00:03:29.988
@@ -213,7 +213,7 @@ The flight time is free.
 00:04:00.550 --> 00:04:01.850
 The problem is now complete.
 
-00:04:02.330 --> 00:04:06.670
+00:04:02.330 --> 00:04:06.630
 Find the thrust as a function of time and the flight time so that the propellant
 
 00:04:06.630 --> 00:04:08.490
@@ -357,7 +357,7 @@ The simplest approach is to omit the lower thrust limit.
 00:06:47.292 --> 00:06:50.652
 The ring becomes a disc, and the disc is convex.
 
-00:06:51.312 --> 00:06:54.912
+00:06:51.312 --> 00:06:54.872
 For our lander, the solution then needs two hundred and fifteen
 
 00:06:54.872 --> 00:06:56.432
@@ -561,13 +561,13 @@ The thrust acceleration and sigma are the controls.
 00:10:51.300 --> 00:10:53.275
 The objective changes as well.
 
-00:10:53.985 --> 00:10:58.265
+00:10:53.985 --> 00:10:58.225
 Minimum propellant means maximum final mass, and the logarithm increases
 
 00:10:58.225 --> 00:10:58.825
 with the mass.
 
-00:10:59.395 --> 00:11:03.995
+00:10:59.395 --> 00:11:03.975
 The final value of z is its initial value minus a constant times the
 
 00:11:03.975 --> 00:11:05.335
@@ -579,13 +579,13 @@ Minimising the integral of sigma therefore gives the same solution.
 00:11:10.467 --> 00:11:13.247
 The change of variables has a price.
 
-00:11:13.922 --> 00:11:18.402
+00:11:13.922 --> 00:11:18.322
 The limits of the thrust are constant numbers, but sigma is the slack divided
 
 00:11:18.322 --> 00:11:18.962
 by the mass.
 
-00:11:19.522 --> 00:11:23.402
+00:11:19.522 --> 00:11:23.382
 Its limits therefore depend on the mass, and in terms of z they
 
 00:11:23.382 --> 00:11:25.362
@@ -645,7 +645,7 @@ There's a second consideration.
 00:12:26.167 --> 00:12:30.327
 We want a standard problem class for which fast and reliable solvers exist.
 
-00:12:30.872 --> 00:12:35.412
+00:12:30.872 --> 00:12:35.332
 In a second-order cone program, all constraints are linear or have the form
 
 00:12:35.332 --> 00:12:36.392
@@ -732,7 +732,7 @@ The unknowns are the values in the intervals and the states at the nodes.
 00:14:21.933 --> 00:14:25.553
 The system is linear, and the control is constant in each interval.
 
-00:14:26.263 --> 00:14:30.683
+00:14:26.263 --> 00:14:30.643
 The state at the next node therefore follows exactly from the state at the present
 
 00:14:30.643 --> 00:14:33.043
@@ -771,7 +771,7 @@ With only twelve intervals, the propellant increases by three tenths of a percen
 00:15:09.068 --> 00:15:11.468
 because the thrust can change only at the nodes.
 
-00:15:12.098 --> 00:15:15.418
+00:15:12.098 --> 00:15:15.398
 With forty intervals, the difference from a very fine division
 
 00:15:15.398 --> 00:15:16.578
@@ -804,7 +804,7 @@ With eighty intervals, the violation is only four centimetres.
 00:15:45.492 --> 00:15:48.532
 Alternatively, the constraint is formulated with a margin.
 
-00:15:48.992 --> 00:15:54.132
+00:15:48.992 --> 00:15:54.112
 In both cases, integrate the result independently with small steps and check all
 
 00:15:54.112 --> 00:15:55.772
@@ -873,7 +873,7 @@ because the engine can't run below its minimum thrust.
 00:17:18.525 --> 00:17:21.125
 Every additional second then consumes propellant.
 
-00:17:21.605 --> 00:17:25.265
+00:17:21.605 --> 00:17:25.205
 At one hundred seconds the lander needs forty-five kilograms more than in
 
 00:17:25.205 --> 00:17:25.985
@@ -915,7 +915,7 @@ An infeasible candidate also needs time, and the search has to handle it.
 00:18:05.617 --> 00:18:08.487
 The flight time is searched outside the convex problem.
 
-00:18:08.912 --> 00:18:13.632
+00:18:08.912 --> 00:18:13.592
 The consumption has one minimum, a lower limit of feasibility and a slow increase
 
 00:18:13.592 --> 00:18:14.552
@@ -936,7 +936,7 @@ then at minimum thrust until fifty-one and a half seconds,
 00:18:30.815 --> 00:18:33.095
 and at maximum thrust until the end.
 
-00:18:33.535 --> 00:18:37.375
+00:18:33.535 --> 00:18:37.315
 This sequence of maximum, minimum and maximum is the known form of
 
 00:18:37.315 --> 00:18:38.535
@@ -975,7 +975,7 @@ and the lander would save only seven tenths of a kilogram.
 00:19:17.933 --> 00:19:20.073
 Safety is inexpensive here.
 
-00:19:20.700 --> 00:19:24.280
+00:19:20.700 --> 00:19:24.240
 Compare this with the minimum-energy law, with its best flight time for
 
 00:19:24.240 --> 00:19:25.020
@@ -1002,7 +1002,7 @@ An example is the inclination of the thrust,
 00:19:47.377 --> 00:19:51.077
 which is unlimited so far and reaches forty-seven degrees.
 
-00:19:51.737 --> 00:19:56.117
+00:19:51.737 --> 00:19:56.097
 With a limit of thirty-five degrees, the lander needs four and a half kilograms
 
 00:19:56.097 --> 00:19:59.217
@@ -1119,7 +1119,7 @@ the cone program and the search of the flight time,
 00:22:19.285 --> 00:22:21.165
 and it asks for the two derivations.
 
-00:22:21.845 --> 00:22:25.545
+00:22:21.845 --> 00:22:25.525
 In the project of this module you then compare the convex guidance with the
 
 00:22:25.525 --> 00:22:29.085

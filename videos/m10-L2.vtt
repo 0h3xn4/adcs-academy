@@ -12,7 +12,7 @@ of the previous lecture.
 00:00:10.420 --> 00:00:14.000
 This arrangement is called software-in-the-loop.
 
-00:00:14.555 --> 00:00:18.735
+00:00:14.555 --> 00:00:18.675
 It's the first environment in which the complete algorithms of navigation and
 
 00:00:18.675 --> 00:00:19.995
@@ -216,13 +216,13 @@ The simulation examines algorithms, not execution times.
 00:04:24.233 --> 00:04:27.953
 A quadrotor can accelerate sideways only by an inclination.
 
-00:04:28.513 --> 00:04:31.713
+00:04:28.513 --> 00:04:31.633
 The controller therefore follows the chain of the previous lecture in
 
 00:04:31.633 --> 00:04:32.733
 the reverse direction.
 
-00:04:33.188 --> 00:04:37.188
+00:04:33.188 --> 00:04:37.148
 It consists of several loops, and each loop calculates the command for
 
 00:04:37.148 --> 00:04:38.208
@@ -243,7 +243,7 @@ The attitude controller calculates a desired angular velocity.
 00:04:56.422 --> 00:04:58.982
 The rate controller calculates the torques.
 
-00:04:59.622 --> 00:05:04.082
+00:04:59.622 --> 00:05:04.042
 Finally, the control allocation distributes the thrust and the torques to
 
 00:05:04.042 --> 00:05:05.002
@@ -267,7 +267,7 @@ The inner controller ensures that its own quantity follows this reference.
 00:05:25.767 --> 00:05:27.897
 The inner loop has two advantages.
 
-00:05:28.537 --> 00:05:32.417
+00:05:28.537 --> 00:05:32.397
 It reduces the effect of disturbances and uncertain parameters before they
 
 00:05:32.397 --> 00:05:33.417
@@ -462,7 +462,7 @@ The requirements must take this into account.
 00:09:17.833 --> 00:09:20.868
 The next step converts the acceleration into commands.
 
-00:09:21.543 --> 00:09:26.403
+00:09:21.543 --> 00:09:26.383
 According to Newton's law, the rotors must supply the desired acceleration minus
 
 00:09:26.383 --> 00:09:28.863
@@ -471,7 +471,7 @@ gravity, multiplied by the mass.
 00:09:29.563 --> 00:09:32.063
 This gives a force vector in the world frame.
 
-00:09:32.663 --> 00:09:37.023
+00:09:32.663 --> 00:09:36.943
 Its magnitude is the total thrust, and its direction determines the
 
 00:09:36.943 --> 00:09:38.563
@@ -519,7 +519,7 @@ with the error quaternion.
 00:10:24.100 --> 00:10:29.480
 It's the product of the estimated quaternion and the inverse of the desired one.
 
-00:10:30.090 --> 00:10:34.210
+00:10:30.090 --> 00:10:34.190
 For small errors, twice the vector part is the rotation angle about the
 
 00:10:34.190 --> 00:10:35.310
@@ -780,7 +780,7 @@ For a constant rate, there's an exact formula, which you know from the first mod
 00:15:47.478 --> 00:15:50.778
 This part alone would be a pure integration of the gyro.
 
-00:15:51.500 --> 00:15:55.670
+00:15:51.500 --> 00:15:55.650
 The correction compares two directions, the measured vertical direction from the
 
 00:15:55.650 --> 00:15:59.430
@@ -789,7 +789,7 @@ accelerometer, and the predicted direction from the attitude matrix.
 00:16:00.095 --> 00:16:03.275
 The estimate is rotated by a small fraction of the difference.
 
-00:16:03.905 --> 00:16:07.065
+00:16:03.905 --> 00:16:07.025
 The correction is only made if the magnitude of the specific force is
 
 00:16:07.025 --> 00:16:07.885
@@ -852,7 +852,7 @@ Within six seconds the error grows to more than fifty degrees.
 00:17:14.975 --> 00:17:17.535
 The vehicle hits the ground after seven and a half seconds.
 
-00:17:18.167 --> 00:17:22.402
+00:17:18.167 --> 00:17:22.362
 With both sensors, the error of the vertical direction remains below one
 
 00:17:22.362 --> 00:17:23.202
@@ -873,7 +873,7 @@ the gain and the sampling interval is your second derivation.
 00:17:36.767 --> 00:17:39.177
 The filter has two limitations.
 
-00:17:39.817 --> 00:17:44.437
+00:17:39.817 --> 00:17:44.417
 The heading isn't corrected, because a rotation about the vertical direction doesn't
 
 00:17:44.417 --> 00:17:45.997
@@ -888,7 +888,7 @@ In addition, the filter doesn't estimate the bias.
 00:17:54.717 --> 00:17:59.157
 A Kalman filter can do this, but it requires a model of the complete system.
 
-00:18:00.183 --> 00:18:04.643
+00:18:00.183 --> 00:18:04.623
 The complementary filter combines a fast sensor that drifts with a noisy
 
 00:18:04.623 --> 00:18:06.083
@@ -924,7 +924,7 @@ This order is part of the specification.
 00:18:40.415 --> 00:18:42.755
 If the order is changed, the software still runs.
 
-00:18:43.470 --> 00:18:46.850
+00:18:43.470 --> 00:18:46.810
 If the filter is called after the controllers, for example,
 
 00:18:46.810 --> 00:18:49.950
@@ -975,7 +975,7 @@ margin of the controller.
 00:19:40.887 --> 00:19:43.767
 In the simulation, this margin can be measured.
 
-00:19:44.357 --> 00:19:49.017
+00:19:44.357 --> 00:19:48.977
 From the fourth second on, the controllers receive the estimated attitude
 
 00:19:48.977 --> 00:19:50.057
@@ -1026,7 +1026,7 @@ It isn't sufficient to know that the nominal system is stable.
 00:20:38.038 --> 00:20:40.478
 You need to know how far it is from instability.
 
-00:20:41.617 --> 00:20:46.532
+00:20:41.617 --> 00:20:46.452
 The order of the calculations and the sampling interval belong to the specification
 
 00:20:46.452 --> 00:20:47.252
@@ -1047,7 +1047,7 @@ a time interval and conditions.
 00:21:05.885 --> 00:21:08.245
 We use three requirements for our example.
 
-00:21:08.875 --> 00:21:12.155
+00:21:08.875 --> 00:21:12.095
 In hover, the position error in each axis must be at most ten
 
 00:21:12.095 --> 00:21:13.735
@@ -1059,7 +1059,7 @@ The estimated vertical direction must be correct to one degree.
 00:21:17.967 --> 00:21:20.852
 The third requirement concerns a step of two metres.
 
-00:21:21.592 --> 00:21:25.712
+00:21:21.592 --> 00:21:25.672
 After three seconds, the position must stay within twenty-five centimetres of the
 
 00:21:25.672 --> 00:21:29.052
@@ -1125,7 +1125,7 @@ The requirement must not be changed quietly until the test passes.
 00:22:41.917 --> 00:22:43.357
 There are three proper options.
 
-00:22:43.857 --> 00:22:48.177
+00:22:43.857 --> 00:22:48.117
 The controller can be improved, the requirement can receive a longer settling time
 
 00:22:48.117 --> 00:22:53.257

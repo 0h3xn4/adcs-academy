@@ -93,7 +93,7 @@ Markley and Crassidis and select its gains.
 00:01:54.712 --> 00:01:57.852
 You can explain unwinding and prevent it in a robust way.
 
-00:01:58.532 --> 00:02:02.792
+00:01:58.532 --> 00:02:02.752
 You can judge the influence of the gyroscopic torque and of limited actuators
 
 00:02:02.752 --> 00:02:03.732
@@ -123,7 +123,7 @@ because a difference isn't a rotation.
 00:02:32.673 --> 00:02:37.233
 The correct error is the rotation from the desired attitude to the actual attitude.
 
-00:02:37.818 --> 00:02:42.418
+00:02:37.818 --> 00:02:42.358
 For a rotation, the operation that corresponds to a difference is the multiplication
 
 00:02:42.358 --> 00:02:43.158
@@ -180,7 +180,7 @@ For small errors, the vector part is one half of the error angle.
 00:03:48.602 --> 00:03:51.442
 The factor one half is a common source of design errors.
 
-00:03:52.102 --> 00:03:56.502
+00:03:52.102 --> 00:03:56.462
 A controller that was designed for the angle and uses the vector part has only half
 
 00:03:56.462 --> 00:04:02.042
@@ -204,7 +204,7 @@ because both differ between publications and software libraries.
 00:04:23.167 --> 00:04:25.102
 The control torque has two terms.
 
-00:04:25.777 --> 00:04:29.937
+00:04:25.777 --> 00:04:29.877
 The first is proportional to the vector part of the error quaternion and
 
 00:04:29.877 --> 00:04:31.257
@@ -270,7 +270,7 @@ damping ratio of zero point eight for all three axes.
 00:05:38.498 --> 00:05:41.378
 The gains of an axis are then proportional to its inertia.
 
-00:05:42.173 --> 00:05:47.713
+00:05:42.173 --> 00:05:47.653
 A turn of ten degrees about the diagonal of the body axes ends below zero point one
 
 00:05:47.653 --> 00:05:50.653
@@ -294,7 +294,7 @@ These are the delay of the computer and the wheels, flexible structures,
 00:06:10.555 --> 00:06:12.495
 sensor noise, and the maximum torque.
 
-00:06:13.105 --> 00:06:16.485
+00:06:13.105 --> 00:06:16.465
 The lower limit is given by the required settling time and by
 
 00:06:16.465 --> 00:06:17.765
@@ -309,7 +309,7 @@ A constant disturbance torque therefore produces a constant pointing error,
 00:06:25.440 --> 00:06:26.560
 as in the last two lectures.
 
-00:06:27.340 --> 00:06:30.960
+00:06:27.340 --> 00:06:30.940
 Common remedies are an estimate of the disturbance torque that is added to the
 
 00:06:30.940 --> 00:06:35.720
@@ -360,7 +360,7 @@ For our controller, the function has two parts.
 00:07:35.105 --> 00:07:37.965
 The first contains the kinetic energy of the rotation.
 
-00:07:38.455 --> 00:07:43.035
+00:07:38.455 --> 00:07:42.975
 The second contains the attitude error and corresponds to the energy that is stored
 
 00:07:42.975 --> 00:07:43.555
@@ -405,10 +405,10 @@ so the spacecraft starts to rotate again.
 00:08:27.752 --> 00:08:29.852
 It can stay at rest only at the target.
 
-00:08:30.467 --> 00:08:34.552
+00:08:30.467 --> 00:08:34.532
 The figure shows a simulation with an initial error of one hundred and fifty
 
-00:08:34.532 --> 00:08:39.172
+00:08:34.532 --> 00:08:39.132
 degrees, without a torque limit and with the compensation of the gyroscopic torque
 
 00:08:39.132 --> 00:08:40.072
@@ -417,7 +417,7 @@ from section six.
 00:08:40.732 --> 00:08:44.972
 The function decreases in every moment, although the rate increases at first.
 
-00:08:45.492 --> 00:08:48.812
+00:08:45.492 --> 00:08:48.712
 The turn ends below zero point one degrees after one hundred
 
 00:08:48.712 --> 00:08:49.992
@@ -459,7 +459,7 @@ It doesn't cover torque limits, delays, noise or flexible structures,
 00:09:29.163 --> 00:09:31.343
 so these effects need a separate analysis.
 
-00:09:33.467 --> 00:09:38.007
+00:09:33.467 --> 00:09:37.947
 A quaternion and the same quaternion with the opposite sign describe
 
 00:09:37.947 --> 00:09:39.127
@@ -492,7 +492,7 @@ If the error quaternion is close to the unstable one,
 00:10:07.333 --> 00:10:10.733
 the controller turns the spacecraft away from the correct attitude.
 
-00:10:11.300 --> 00:10:14.875
+00:10:11.300 --> 00:10:14.835
 The spacecraft then makes almost a full rotation until it reaches
 
 00:10:14.835 --> 00:10:15.895
@@ -501,7 +501,7 @@ the stable position.
 00:10:16.495 --> 00:10:17.755
 This is called unwinding.
 
-00:10:18.335 --> 00:10:22.275
+00:10:18.335 --> 00:10:22.215
 The stability proof remains correct, the spacecraft reaches the target
 
 00:10:22.215 --> 00:10:23.675
@@ -513,13 +513,13 @@ The proof just doesn't say that it uses the short path.
 00:10:27.733 --> 00:10:30.893
 We simulate the case for an attitude error of ten degrees.
 
-00:10:31.533 --> 00:10:36.553
+00:10:31.533 --> 00:10:36.533
 With a negative scalar part, the quaternion of this error corresponds to three
 
 00:10:36.533 --> 00:10:37.733
 hundred and fifty degrees.
 
-00:10:38.383 --> 00:10:42.723
+00:10:38.383 --> 00:10:42.683
 The satellite turns by three hundred and fifty degrees and needs three hundred and
 
 00:10:42.683 --> 00:10:45.943
@@ -531,7 +531,7 @@ The total impulse of the torque is twenty-two times larger.
 00:10:50.567 --> 00:10:52.682
 How does the wrong sign occur in practice?
 
-00:10:53.802 --> 00:10:58.682
+00:10:53.802 --> 00:10:58.642
 A star tracker or an attitude filter can change the sign of its output from one
 
 00:10:58.642 --> 00:11:02.222
@@ -558,7 +558,7 @@ and the satellite uses the shorter path.
 00:11:25.723 --> 00:11:29.343
 Both quaternions of the same attitude then give the same torque.
 
-00:11:29.933 --> 00:11:34.093
+00:11:29.933 --> 00:11:34.073
 The multiplication by the sign can also be done in the software module that
 
 00:11:34.073 --> 00:11:35.173
@@ -570,7 +570,7 @@ A common rule is to always change the error quaternion such that its scalar
 00:11:40.423 --> 00:11:41.463
 part is positive.
 
-00:11:42.048 --> 00:11:45.808
+00:11:42.048 --> 00:11:45.728
 Both implementations are equivalent, but one of them should be defined in the
 
 00:11:45.728 --> 00:11:47.688
@@ -579,13 +579,13 @@ interface document and tested.
 00:11:48.783 --> 00:11:50.838
 Two quaternions belong to each attitude.
 
-00:11:51.528 --> 00:11:55.208
+00:11:51.528 --> 00:11:55.148
 A controller that ignores this can turn by almost three hundred and sixty degrees
 
 00:11:55.148 --> 00:11:55.868
 instead of a few.
 
-00:11:56.568 --> 00:12:00.088
+00:11:56.568 --> 00:12:00.008
 The sign of the scalar part selects the shorter path and must be part
 
 00:12:00.008 --> 00:12:01.628
@@ -594,13 +594,13 @@ of every quaternion controller.
 00:12:03.667 --> 00:12:05.932
 The sign function has a disadvantage.
 
-00:12:06.667 --> 00:12:11.307
+00:12:06.667 --> 00:12:11.287
 At an error of exactly one hundred and eighty degrees both directions are equally
 
 00:12:11.287 --> 00:12:14.547
 long, and the torque changes its direction abruptly.
 
-00:12:15.192 --> 00:12:18.672
+00:12:15.192 --> 00:12:18.652
 Close to this point, small measurement noise is sufficient to change the
 
 00:12:18.652 --> 00:12:20.292
@@ -627,7 +627,7 @@ This heats the wheels, excites flexible structures and delays the turn.
 00:12:42.700 --> 00:12:47.300
 For a very small noise this effect is rare, but the theory is strict.
 
-00:12:47.885 --> 00:12:53.125
+00:12:47.885 --> 00:12:53.065
 For any noise level, however small, a sequence of measurement errors exists that
 
 00:12:53.065 --> 00:12:55.625
@@ -642,7 +642,7 @@ A better continuous law can't solve the problem.
 00:13:03.660 --> 00:13:06.800
 The set of all attitudes is closed, like the surface of a sphere.
 
-00:13:07.520 --> 00:13:11.920
+00:13:07.520 --> 00:13:11.900
 It is proven that no continuous feedback of the attitude can stabilise one attitude
 
 00:13:11.900 --> 00:13:13.440
@@ -672,7 +672,7 @@ The controller decides once for a direction and keeps it.
 00:13:38.005 --> 00:13:39.265
 The figure shows the rule.
 
-00:13:39.805 --> 00:13:44.285
+00:13:39.805 --> 00:13:44.265
 The memory keeps its value as long as the product of h and the scalar part is
 
 00:13:44.265 --> 00:13:45.665
@@ -690,7 +690,7 @@ The width is a compromise.
 00:13:55.363 --> 00:13:58.923
 The controller accepts a path that is a little longer than necessary.
 
-00:13:59.613 --> 00:14:04.573
+00:13:59.613 --> 00:14:04.513
 With a width of zero point one, it can turn up to one hundred and ninety-one degrees
 
 00:14:04.513 --> 00:14:06.173
@@ -747,13 +747,13 @@ although no external torque acts.
 00:15:10.733 --> 00:15:13.338
 The term increases with the square of the rate.
 
-00:15:13.928 --> 00:15:19.028
+00:15:13.928 --> 00:15:18.988
 For our satellite and a rotation about the diagonal it is only nine micronewton
 
 00:15:18.988 --> 00:15:20.548
 metres at the orbital rate.
 
-00:15:21.183 --> 00:15:24.743
+00:15:21.183 --> 00:15:24.683
 At one degree per second it is two point three millinewton metres,
 
 00:15:24.683 --> 00:15:28.963
@@ -777,7 +777,7 @@ the rate reaches two point seven degrees per second,
 00:15:43.545 --> 00:15:47.905
 and the satellite deviates by up to eleven degrees from the shortest path.
 
-00:15:48.593 --> 00:15:52.793
+00:15:48.593 --> 00:15:52.773
 A deviation can violate a constraint, for example if a camera must not
 
 00:15:52.773 --> 00:15:53.813
@@ -798,7 +798,7 @@ This also completes the stability proof for gains that are proportional
 00:16:07.263 --> 00:16:08.043
 to the inertia.
 
-00:16:08.667 --> 00:16:13.507
+00:16:08.667 --> 00:16:13.427
 With an exact inertia, the deviation in our example falls below one tenth
 
 00:16:13.427 --> 00:16:14.027
@@ -813,13 +813,13 @@ The compensation is therefore only as good as the model.
 00:16:24.172 --> 00:16:28.032
 It improves the path, and the stability shouldn't depend on it.
 
-00:16:28.633 --> 00:16:32.018
+00:16:28.633 --> 00:16:31.938
 With reaction wheels, the angular momentum of the wheels is part of
 
 00:16:31.938 --> 00:16:32.918
 the cross product.
 
-00:16:33.463 --> 00:16:37.683
+00:16:33.463 --> 00:16:37.603
 For a fast wheel, this contribution can be much larger than that of the body,
 
 00:16:37.603 --> 00:16:39.303
@@ -1014,7 +1014,7 @@ The simulation must reproduce this sequence.
 00:20:24.593 --> 00:20:27.073
 The controller is called with the cycle of the software,
 
-00:20:27.513 --> 00:20:31.753
+00:20:27.513 --> 00:20:31.713
 the torque is held constant, and the equations of motion are integrated
 
 00:20:31.713 --> 00:20:32.833
@@ -1116,7 +1116,7 @@ The quaternion has two signs for each attitude.
 00:22:30.227 --> 00:22:32.787
 The sign of the scalar part prevents unwinding,
 
-00:22:32.987 --> 00:22:36.827
+00:22:32.987 --> 00:22:36.747
 and a memory with hysteresis prevents chattering close to one hundred
 
 00:22:36.747 --> 00:22:37.667

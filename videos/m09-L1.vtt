@@ -27,7 +27,7 @@ The orbit of a satellite begins with the position and velocity at engine cutoff.
 00:00:27.447 --> 00:00:31.327
 An error at this moment must be corrected with the propellant of the satellite.
 
-00:00:31.927 --> 00:00:35.507
+00:00:31.927 --> 00:00:35.487
 The ascent also determines the mass that can be launched and the loads
 
 00:00:35.487 --> 00:00:36.247
@@ -75,7 +75,7 @@ Section two defines the model.
 00:01:18.945 --> 00:01:21.645
 Section three treats the gravity turn in the atmosphere,
 
-00:01:22.085 --> 00:01:25.645
+00:01:22.085 --> 00:01:25.605
 section four optimal steering in vacuum, and section five the
 
 00:01:25.605 --> 00:01:27.105
@@ -87,7 +87,7 @@ Section six determines its parameters.
 00:01:30.295 --> 00:01:34.295
 Section seven closes the loop, and section eight shows the limits of the model.
 
-00:01:36.403 --> 00:01:40.743
+00:01:36.403 --> 00:01:40.723
 After this lecture you can explain why a launcher flies a gravity turn first and an
 
 00:01:40.723 --> 00:01:42.103
@@ -111,13 +111,13 @@ In the first phase, the vehicle flies through the atmosphere and follows a
 00:02:03.610 --> 00:02:05.290
 table of attitude commands.
 
-00:02:05.850 --> 00:02:09.830
+00:02:05.850 --> 00:02:09.790
 This is called open-loop guidance, because the table was calculated
 
 00:02:09.790 --> 00:02:10.610
 before the launch.
 
-00:02:11.250 --> 00:02:15.550
+00:02:11.250 --> 00:02:15.530
 In the second phase, an algorithm in the flight computer calculates the commands
 
 00:02:15.530 --> 00:02:16.670
@@ -150,7 +150,7 @@ Now the deviations of the first phase are corrected,
 00:02:44.625 --> 00:02:48.625
 for example those caused by the wind or by the thrust of the boosters.
 
-00:02:49.295 --> 00:02:54.275
+00:02:49.295 --> 00:02:54.195
 The best known algorithms are the Iterative Guidance Mode of the Saturn rockets and
 
 00:02:54.195 --> 00:02:56.895
@@ -159,7 +159,7 @@ the Powered Explicit Guidance of the Space Shuttle.
 00:02:57.533 --> 00:02:59.593
 These algorithms are not historical.
 
-00:03:00.323 --> 00:03:05.223
+00:03:00.323 --> 00:03:05.203
 The Space Launch System uses a further development of the Shuttle guidance for its
 
 00:03:05.203 --> 00:03:07.023
@@ -219,7 +219,7 @@ Both are measured from the local horizontal.
 00:04:12.453 --> 00:04:17.133
 The basic model has a flat planet, constant gravity and no atmosphere.
 
-00:04:18.013 --> 00:04:23.033
+00:04:18.013 --> 00:04:22.973
 The horizontal acceleration is the thrust acceleration times the cosine of
 
 00:04:22.973 --> 00:04:23.753
@@ -249,7 +249,7 @@ Our example is a cargo vehicle that returns from the surface of the Moon.
 00:04:51.840 --> 00:04:54.280
 It has a mass of six tonnes at lift-off,
 
-00:04:54.280 --> 00:04:59.260
+00:04:54.280 --> 00:04:59.220
 a thrust of twenty kilonewtons and a specific impulse of three hundred
 
 00:04:59.220 --> 00:05:00.200
@@ -267,7 +267,7 @@ The target is an elliptical orbit between twenty-five and one hundred kilometres
 00:05:12.628 --> 00:05:16.108
 altitude, and the vehicle enters it at the lowest point.
 
-00:05:16.768 --> 00:05:21.628
+00:05:16.768 --> 00:05:21.568
 There, the velocity must be horizontal and have a magnitude of one thousand six
 
 00:05:21.568 --> 00:05:23.668
@@ -309,7 +309,7 @@ The distance along the ground is free.
 00:05:59.377 --> 00:06:00.737
 We begin with the atmosphere.
 
-00:06:01.537 --> 00:06:05.717
+00:06:01.537 --> 00:06:05.697
 The load on a long and thin structure is determined by the product of the dynamic
 
 00:06:05.697 --> 00:06:07.657
@@ -435,7 +435,7 @@ The trajectory is therefore adapted to the wind forecast.
 00:08:21.440 --> 00:08:24.840
 A gravity turn isn't suitable as a method for reaching a target.
 
-00:08:25.480 --> 00:08:29.940
+00:08:25.480 --> 00:08:29.900
 It has only a few free parameters, the time and the size of the
 
 00:08:29.900 --> 00:08:30.880
@@ -516,7 +516,7 @@ Optimal control theory supplies it.
 00:09:59.010 --> 00:10:03.770
 Each component of the state gets a second variable, which is called the costate.
 
-00:10:04.295 --> 00:10:09.355
+00:10:04.295 --> 00:10:09.275
 It describes how much the cost changes when this component is changed a little at
 
 00:10:09.275 --> 00:10:10.195
@@ -525,7 +525,7 @@ the present time.
 00:10:10.655 --> 00:10:15.135
 The costates are combined with the equations of motion in the Hamiltonian function.
 
-00:10:15.833 --> 00:10:19.553
+00:10:15.833 --> 00:10:19.493
 Pontryagin's principle then says that the control must minimise the
 
 00:10:19.493 --> 00:10:21.053
@@ -537,7 +537,7 @@ For the thrust direction, the answer is clear.
 00:10:24.553 --> 00:10:28.393
 The unit vector of the thrust is opposite to the costate of the velocity.
 
-00:10:29.028 --> 00:10:33.068
+00:10:29.028 --> 00:10:32.988
 This turns the search for an unknown function into the question of how this costate
 
 00:10:32.988 --> 00:10:33.908
@@ -612,7 +612,7 @@ at three degrees.
 00:11:55.088 --> 00:11:59.048
 The tangent is a straight line, but the angle itself isn't.
 
-00:11:59.523 --> 00:12:04.223
+00:11:59.523 --> 00:12:04.203
 It decreases by seven degrees in the first hundred seconds and by ten and a half
 
 00:12:04.203 --> 00:12:07.583
@@ -627,7 +627,7 @@ thousand six hundred and seventy-three kilograms of propellant.
 00:12:17.218 --> 00:12:21.798
 This is twenty-five kilograms less than the simple plan with two directions.
 
-00:12:22.358 --> 00:12:26.578
+00:12:22.358 --> 00:12:26.538
 The saving is one percent of the propellant, but for a payload of a few hundred
 
 00:12:26.538 --> 00:12:28.258
@@ -843,7 +843,7 @@ The remedy is to repeat the calculation during the flight.
 00:16:41.598 --> 00:16:45.038
 In every cycle, the navigation supplies the present state.
 
-00:16:45.493 --> 00:16:50.273
+00:16:45.493 --> 00:16:50.233
 From there, the guidance solves the same targeting problem again and gets new values
 
 00:16:50.233 --> 00:16:53.233
@@ -861,7 +861,7 @@ although the guidance still assumes the wrong thrust.
 00:17:03.450 --> 00:17:05.530
 The burn becomes nine seconds longer.
 
-00:17:06.175 --> 00:17:11.555
+00:17:06.175 --> 00:17:11.515
 The altitude error is less than one metre, and about one metre per second is missing
 
 00:17:11.515 --> 00:17:12.235
@@ -873,13 +873,13 @@ The deviation costs only three kilograms of additional propellant.
 00:17:17.153 --> 00:17:19.953
 The remaining speed error arises at the end.
 
-00:17:20.588 --> 00:17:24.868
+00:17:20.588 --> 00:17:24.848
 Shortly before cutoff, the remaining time is so short that small position errors
 
 00:17:24.848 --> 00:17:26.548
 would require very large angles.
 
-00:17:27.193 --> 00:17:30.513
+00:17:27.193 --> 00:17:30.473
 The parameters are therefore kept constant during the last seconds,
 
 00:17:30.473 --> 00:17:31.993
@@ -945,7 +945,7 @@ If a vehicle moves horizontally over a round planet,
 00:18:43.863 --> 00:18:47.443
 a part of gravity is needed to bend its path around the planet.
 
-00:18:48.023 --> 00:18:52.003
+00:18:48.023 --> 00:18:51.983
 This part is the square of the horizontal speed divided by the distance
 
 00:18:51.983 --> 00:18:52.703
@@ -975,7 +975,7 @@ The flat solution therefore pushes upwards too much.
 00:19:16.888 --> 00:19:19.388
 If we fly it unchanged over a round Moon,
 
-00:19:19.688 --> 00:19:23.988
+00:19:19.688 --> 00:19:23.948
 the vehicle ends seventeen kilometres too high and climbs with almost one hundred
 
 00:19:23.948 --> 00:19:25.508
@@ -1011,7 +1011,7 @@ In every cycle, the guidance reduces gravity by the effect of the present speed.
 00:20:02.515 --> 00:20:03.935
 Everything else stays the same.
 
-00:20:04.565 --> 00:20:09.565
+00:20:04.565 --> 00:20:09.545
 The altitude error is then about one metre, the vertical speed is below half a metre
 
 00:20:09.545 --> 00:20:13.205
@@ -1047,7 +1047,7 @@ Vary the thrust, the mass and the initial state.
 00:20:51.570 --> 00:20:55.450
 Near orbital speed, the flat model overestimates the effective gravity.
 
-00:20:56.065 --> 00:21:00.805
+00:20:56.065 --> 00:21:00.765
 The steering law remains useful if the prediction contains the round planet and the
 
 00:21:00.765 --> 00:21:02.165
@@ -1056,7 +1056,7 @@ calculation is repeated.
 00:21:02.705 --> 00:21:05.765
 Judge guidance by its final errors and by its propellant.
 
-00:21:08.083 --> 00:21:12.723
+00:21:08.083 --> 00:21:12.703
 A launcher first flies through the atmosphere with a small angle of attack and
 
 00:21:12.703 --> 00:21:14.283
@@ -1077,7 +1077,7 @@ Its two parameters and the burn time follow from three final conditions,
 00:21:31.738 --> 00:21:33.578
 which are solved with Newton's method.
 
-00:21:34.172 --> 00:21:38.372
+00:21:34.172 --> 00:21:38.332
 Repeating the solution in every cycle corrects errors of the thrust and
 
 00:21:38.332 --> 00:21:38.892
