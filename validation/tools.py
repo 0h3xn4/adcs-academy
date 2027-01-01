@@ -72,7 +72,6 @@ def bsk_spin(I, omega0, t_end, dt=0.01, *, q0=(0, 0, 0, 1), torque=None, wheels=
         eff = reactionWheelStateEffector.ReactionWheelStateEffector()
         Js = 1e-7
         for k in range(3):
-            rw = messaging.RWConfigMsgPayload() if hasattr(messaging, "RWConfigMsgPayload") else None
             from Basilisk.simulation import RWConfigPayload
             rw = RWConfigPayload.RWConfigPayload()
             rw.rWB_B = [[0.0], [0.0], [0.0]]
@@ -235,6 +234,35 @@ def ok_mean_rates(a, e, i, mu, ae, zonals, argp=1.0, scale=1e-4, span=None):
     wrap = lambda x: (x + np.pi) % (2 * np.pi) - np.pi  # noqa: E731
     return (wrap(s.getRightAscensionOfAscendingNode() - 0.3) / T / scale,
             wrap(s.getPerigeeArgument() - argp) / T / scale, s.getE(), s.getA(), s.getI())
+
+
+@functools.cache
+def ok_utc():
+    """Give Orekit the leap seconds since 1999 (IERS Bulletin C); it then needs no data files."""
+    o = orekit()
+    J = o.jpype
+    model, date = J.JClass("org.orekit.time.OffsetModel"), J.JClass("org.orekit.time.DateComponents")
+    steps = J.JClass("java.util.ArrayList")()
+    for y, m, s in ((1999, 1, 32), (2006, 1, 33), (2009, 1, 34), (2012, 7, 35), (2015, 7, 36), (2017, 1, 37)):
+        steps.add(model(date(y, m, 1), s))
+    o.TimeScalesFactory.addUTCTAIOffsetsLoader(
+        J.JProxy("org.orekit.time.UTCTAIOffsetsLoader", dict={"loadOffsets": lambda: steps}))
+    return o.TimeScalesFactory.getUTC()
+
+
+def ok_tle(line1, line2):
+    """Orekit's own SGP4/SDP4: a function t -> (r km, v km/s) in TEME, and the epoch as a Julian date."""
+    o = orekit()
+    tle = o.TLE(line1, line2, ok_utc())
+    p = o.TLEPropagator.selectExtrapolator(tle, o.inertial)
+
+    def at(t):
+        pv = p.getPVCoordinates(tle.getDate().shiftedBy(float(t)))
+        return arr(pv.getPosition()) / 1e3, arr(pv.getVelocity()) / 1e3
+    yy, day = int(line1[18:20]), float(line1[20:32])
+    import erfa
+    a, b = erfa.cal2jd(yy + (1900 if yy >= 57 else 2000), 1, 1)
+    return at, (a + b + int(day) - 1, day - int(day))
 
 
 # --------------------------------------------------------------------------- MuJoCo

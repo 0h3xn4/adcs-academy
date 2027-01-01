@@ -31,9 +31,9 @@ def main(argv=None):
             importlib.import_module(f"validation.{f.stem}")
 
     def only(mod, item):
-        return (mod in mods or not a.module or mod == a.module) and a.name in item
+        return a.module in ("", "x", mod) and a.name in item
     start, results = time.time(), []
-    for runner in (core.run_drills, core.run_derivs, core.run_checks):
+    for runner in (core.run_drills, core.run_derivs, core.run_checks)[2 if a.module == "x" else 0:]:
         for r in runner(only):
             results.append(r)
             if a.v or not r.ok:
