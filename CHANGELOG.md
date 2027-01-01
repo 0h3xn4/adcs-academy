@@ -4,6 +4,53 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.0] - 2027-01-01
+
+A full end-to-end test of the course, its tools and the desktop app. The app
+looks clearer, commands start faster, and the faults that the test found are
+fixed.
+
+### Added
+
+- **A weekly goal on Home.** "Set a weekly goal" is in the Next card. The
+  command `adcs-academy goal` does the same.
+- **An overview of all lectures** in the Lectures tab, with a picture, the
+  length and what you watched.
+- `adcs-academy lessons --changed` gives the newer lesson text also to the
+  notebooks that you edited. Home has an "Update" button for it. Your old
+  notebooks are kept in `notebooks/backup/`.
+
+### Changed
+
+- **The Next card is a list of steps with one blue button**: the step to do
+  now. What is due for review comes first.
+- **Commands start in about 0.1 s** (before: 0.7 s).
+- **All plots in the lessons have one look**, and they are sharp on screens
+  with a high resolution.
+- **A notebook that you did not edit gets a newer lesson text by itself**, with
+  a copy of the old one. Before, it kept the old text.
+- The report of a check shows passed and failed tests in colour.
+- The desktop app opens in a size that fits your screen, and keeps the size of
+  the last time.
+- The pictures in the README show the new version.
+
+### Fixed
+
+- Desktop app: two windows on the same course folder could overwrite each
+  other's notebooks. The second window now says that the app is already open.
+- Drills and exams in the app: the line where you type the answer was half
+  below the edge of the window, and long lines were cut at the right.
+- The answer `1j` stopped a drill with an error, and very large nested powers
+  made it hang. Both now ask for the answer again.
+- Lectures: an old offline copy can be updated, a failed load can be tried
+  again, and the player keeps the right position when you change the lecture
+  quickly.
+- The list of reasons for reviews showed `[object HTMLLIElement]`.
+- The terminal showed raw LaTeX in some texts and cut lines inside words.
+- The explorer of a second-order system showed too short a time for a system
+  with a slow pole.
+- An exam question for four numbers showed an example with three.
+
 ## [0.39.0] - 2026-12-30
 
 A short introduction video presents the whole course before lecture 1.1.
