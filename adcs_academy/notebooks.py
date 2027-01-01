@@ -8,10 +8,13 @@ which git ignores, so ``git pull`` of a lesson correction never collides with
 a notebook that you ran or edited.
 
 Each built notebook records a hash of the source it came from
-(``metadata.adcs_academy.source_sha256``). When a source changes, ``adcs-academy
-lessons`` and ``adcs-academy next`` say that the notebook is stale.
-``adcs-academy lessons --force`` rebuilds and first copies the old notebook to
-``notebooks/backup/<time>/``, so your cells and notes are never lost.
+(``metadata.adcs_academy.source_sha256``) and a hash of its own cells
+(``cells_sha256``). When a source changes, a notebook whose cells you did not
+edit gets the new text at the next build. An edited one stays as it is:
+``adcs-academy lessons``, ``adcs-academy next`` and the home screen say that it
+is stale, and ``adcs-academy lessons --changed`` rebuilds it. Every rebuild
+first copies the old notebook to ``notebooks/backup/<time>/``, so your cells
+and notes are never lost.
 """
 
 from __future__ import annotations
@@ -50,6 +53,15 @@ def source_hash(text: str) -> str:
     return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
+def cells_hash(cells: list[dict]) -> str:
+    """SHA-256 of the kind and text of every cell. Outputs and run numbers do not count."""
+    parts = []
+    for cell in cells:
+        text = cell.get("source", "")      # a .ipynb file keeps a list of lines
+        parts.append([cell.get("cell_type"), (text if isinstance(text, str) else "".join(text))])
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 def md_to_notebook(text: str, source: str | None = None) -> nbformat.NotebookNode:
     """Convert a lesson source to a notebook. ``source`` is the source path
     relative to the repository root; it goes into the metadata."""
@@ -73,6 +85,7 @@ def md_to_notebook(text: str, source: str | None = None) -> nbformat.NotebookNod
         nb.cells.append(nbformat.v4.new_markdown_cell(tail))
     for i, cell in enumerate(nb.cells):   # stable ids
         cell.id = f"cell-{i:03d}"
+    nb.metadata["adcs_academy"]["cells_sha256"] = cells_hash(nb.cells)
     return nb
 
 
@@ -110,6 +123,33 @@ def notebook_state(src: Path) -> str:
     return "current" if stored == source_hash(src.read_text(encoding="utf-8")) else "stale"
 
 
+def edited(path: Path) -> bool:
+    """Did the learner change a cell since the build? True if it cannot tell (built by
+    version 0.39 or older, which stored no hash of the cells)."""
+    try:
+        nb = json.loads(path.read_text(encoding="utf-8"))
+        return nb["metadata"]["adcs_academy"]["cells_sha256"] != cells_hash(nb["cells"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return True
+
+
+_outdated: dict[Path, tuple[tuple, bool]] = {}
+
+
+def outdated(src: Path) -> bool:
+    """Is the notebook older than its lesson text? For the home screen, which asks for every
+    lesson at each load: an unchanged pair of files is read only once (outputs make notebooks long)."""
+    dst = notebook_for(src)
+    try:
+        a, b = src.stat(), dst.stat()
+    except OSError:
+        return False
+    key = (a.st_mtime_ns, a.st_size, b.st_mtime_ns, b.st_size)
+    if src not in _outdated or _outdated[src][0] != key:
+        _outdated[src] = (key, notebook_state(src) in ("stale", "unknown"))
+    return _outdated[src][1]
+
+
 @dataclass
 class BuildReport:
     written: list[str] = field(default_factory=list)      # new notebooks
@@ -135,17 +175,17 @@ class BuildReport:
         if self.backup:
             out.append(f"Your old notebooks are saved in {self.backup}/")
         mod = f" --module {module}" if module else ""
-        if self.stale:
+        if self.stale or self.unknown:
             out.append("")
+        if self.stale:
             out.append("The lesson text changed after these notebooks were built:")
             out += [f"  {p}" for p in self.stale]
         if self.unknown:
-            out.append("")
             out.append("These notebooks have no lesson version (built by version 0.10 or "
                        "older), so the program cannot tell if the lesson text changed:")
             out += [f"  {p}" for p in self.unknown]
         if self.stale or self.unknown:
-            out.append(f"To get the current text, run `adcs-academy lessons --force{mod}`. "
+            out.append(f"To get the current text, run `adcs-academy lessons --changed{mod}`. "
                        "It saves each old notebook first, so you can copy your own "
                        "cells and notes across.")
         if not out:
@@ -167,15 +207,14 @@ def _new_backup_dir() -> Path:
     return path
 
 
-def build(force: bool = False, module: str | None = None) -> BuildReport:
+def build(force: bool = False, module: str | None = None, changed: bool = False) -> BuildReport:
     """Build notebooks/**/X.ipynb from lessons/**/X.md.
 
-    Without ``force``, an existing notebook is never touched; a stale one is
-    reported. With ``force``, every existing notebook is first copied to
-    ``notebooks/backup/<local time>/`` and then rebuilt.
+    An existing notebook is rebuilt only if its lesson text changed and the learner did not
+    edit its cells; a stale one with edits is kept and reported. With ``changed``, every
+    notebook whose text is not (or may not be) current is rebuilt, with ``force`` every
+    notebook. The old one is first copied to ``notebooks/backup/<local time>/``.
     """
-    import nbformat
-
     report = BuildReport()
     backup_root = _new_backup_dir()
     for src in sources(module):
@@ -190,9 +229,11 @@ def build(force: bool = False, module: str | None = None) -> BuildReport:
         dst = notebook_for(src)
         kind = notebook_state(src)
         if kind != "missing" and not force:
-            if kind in ("stale", "unknown"):
+            if kind == "current":
+                continue
+            if not changed and (kind == "unknown" or edited(dst)):
                 getattr(report, kind).append(_rel(dst))
-            continue
+                continue
         if kind != "missing":
             saved = backup_root / dst.relative_to(notebooks_dir())
             saved.parent.mkdir(parents=True, exist_ok=True)
@@ -200,6 +241,7 @@ def build(force: bool = False, module: str | None = None) -> BuildReport:
             report.backup = _rel(backup_root)
         dst.parent.mkdir(parents=True, exist_ok=True)
         text = src.read_text(encoding="utf-8")
+        import nbformat   # lazy: it takes a second to load, and mostly there is nothing to build
         nbformat.write(md_to_notebook(text, _rel(src)), dst)
         (report.rebuilt if kind != "missing" else report.written).append(_rel(dst))
     return report
@@ -221,6 +263,6 @@ def lesson_note(notebook: str) -> str:
         return " It is not built yet: run `adcs-academy lessons` first."
     if kind == "stale":
         return (f" The lesson text changed after you built it: run "
-                f"`adcs-academy lessons --force --module {module}` (it saves your old "
+                f"`adcs-academy lessons --changed --module {module}` (it saves your old "
                 "notebook first).")
     return ""

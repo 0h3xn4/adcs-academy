@@ -80,13 +80,47 @@ button.primary:focus-visible, .tree button:focus-visible { outline-offset: 2px; 
         padding: var(--sp-4) var(--sp-5) var(--sp-4); }
 .card > h2:first-of-type { margin-top: 0; }
 #next-h { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: var(--sp-3); }
-#next-steps { padding-left: 1.25rem; margin: 0; }
-#next-steps li { margin: var(--sp-2) 0; white-space: pre-wrap; }
-#next-steps li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
-#next-steps .cmd { margin: 0 .15rem; }
-#due p { margin: 0 0 var(--sp-3); }
-.continue { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-3);
-            padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.next-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap;
+             margin-bottom: var(--sp-3); }
+.next-head #next-h { margin: 0; }
+.continue { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; margin: 0; }
+/* What is due for review: a tinted band above the step of the course. */
+.due { display: flex; align-items: center; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap; justify-content: space-between;
+       padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-4); border-radius: var(--radius); background: var(--accent-soft); }
+.why { flex: 1 1 100%; }
+.why summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.why ul { margin: var(--sp-2) 0 0; padding-left: 1.1rem; max-width: 70ch; }
+.why li { margin: var(--sp-1) 0; }
+/* The step of the course: its heading, then numbered tasks with their buttons on the right. */
+.plan-title { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--fs-l); font-weight: var(--fw-semibold); }
+.plan-text { margin: var(--sp-1) 0 0; }
+.tasks { list-style: none; counter-reset: task; margin: var(--sp-2) 0 0; padding: 0; }
+.task { counter-increment: task; display: grid; grid-template-columns: 1.6rem minmax(13rem, 1fr) fit-content(27rem); align-items: center;
+        gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) 0; }
+.task + .task { border-top: 1px solid var(--line); }
+.task::before { content: counter(task); align-self: start; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+                background: var(--neutral-soft); color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.task-title { display: block; font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+.task-note { display: block; margin-top: .15rem; }
+.task-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
+@container main (max-width: 699px) {
+  .task.many { grid-template-columns: 1.6rem 1fr; }
+  .task.many .task-actions { grid-column: 2; justify-content: flex-start; margin-top: var(--sp-1); }
+}
+.old-lessons { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-4);
+               padding: var(--sp-2) var(--sp-3); border-radius: var(--radius); background: var(--warn-soft); font-size: var(--fs-s); }
+/* Weekly goal: the last line of the card. */
+.goal { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; margin: var(--sp-2) 0 calc(-1 * var(--sp-2));
+        padding-top: var(--sp-2); border-top: 1px solid var(--line); font-size: var(--fs-s); color: var(--muted); min-height: 2.75rem; }
+.goal:empty { display: none; }
+.goal-bar { flex: 1 1 5rem; max-width: 12rem; height: 6px; border-radius: 3px; background: var(--neutral-soft); overflow: hidden; }
+.goal-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.goal-bar.full > span { background: var(--ok); }
+.goal > button { margin-left: auto; font-size: var(--fs-s); }
+.goal-form label { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.goal-form { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+input[type=number] { font: inherit; font-size: var(--fs); width: 6rem; min-height: var(--control-h); padding: .25rem .5rem; color: var(--fg);
+                     background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius-s); }
 .update { margin: 0 0 var(--sp-4); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius);
           background: var(--accent-soft); color: var(--fg); }
 main > p.muted.small { margin: var(--sp-4) var(--sp-1) 0; font-size: var(--fs-xs); line-height: 1.6; }
@@ -115,6 +149,8 @@ table.lessons td:last-child { padding-right: var(--sp-4); }
 table.lessons tr { transition: background-color var(--fade); }
 table.lessons tr:hover { background: var(--hover); }
 table.lessons td.title { font-size: var(--fs-body); }
+table.lessons td.title { padding-left: calc(var(--sp-4) + 1.5rem) !important; text-indent: -1.5rem; }   /* a second line starts under the id */
+table.lessons td.title > * { text-indent: 0; }
 table.lessons td.title strong { font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 table.lessons td.title .status { margin-right: .3rem; }
 table.lessons td.chips { white-space: nowrap; }
@@ -128,6 +164,8 @@ main { container: main / inline-size; }
   table.lessons, table.lessons tbody, table.lessons tr, table.lessons td { display: block; }
   table.lessons tr { border-top: 1px solid var(--line); padding: .6rem var(--sp-4) .7rem; }
   table.lessons td, table.lessons td:first-child, table.lessons td:last-child { border-top: 0; padding: .15rem 0; }
+  table.lessons td.title { padding-left: 1.5rem !important; }
+  table.lessons td.chips, table.lessons td.actions { padding-left: 1.5rem; }
   table.lessons td.chips { white-space: normal; }
   table.lessons td.actions { text-align: left; white-space: normal; padding-top: .35rem; }
   table.lessons td.actions > * { margin: .15rem .3rem .15rem 0; }
@@ -176,6 +214,9 @@ details.more[open] > summary::after { transform: translateY(.08em) rotate(225deg
 #panel-title { margin-right: auto; font-family: var(--font-mono); font-size: var(--fs-s); font-weight: var(--fw-semibold); }
 .output { margin: 0; padding: var(--sp-3) var(--sp-4); overflow: auto; flex: 1; white-space: pre-wrap;
           font-size: var(--fs-s); line-height: 1.6; }
+.output .ok { color: var(--ok); }
+.output .bad { color: var(--bad); }
+.report-sum { font-size: var(--fs-m); line-height: 1.6; }
 .term { flex: 1; padding: var(--sp-2) var(--sp-3); min-height: 0; background: var(--term-bg); }
 .error { color: var(--bad); }
 
@@ -200,6 +241,27 @@ body.help-open .lab-loading { right: var(--help-w); }
 
 /* ---- Lectures tab ---------------------------------------------------------------------------- */
 .lectures { max-width: 1000px; margin: 0 auto; padding: var(--sp-5) var(--sp-5) 3rem; }
+.all-lectures { margin: calc(-1 * var(--sp-2)) 0 var(--sp-2) -.6rem; }
+/* All lectures: posters by module. */
+.gallery h2 { font-size: var(--fs-l); margin: 0; }
+.gallery > p { margin: var(--sp-1) 0 0; }
+.gallery h3 { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-5) 0 var(--sp-3); font-size: var(--fs-m); font-weight: var(--fw-semibold); }
+.group-meta { font-weight: 400; margin-left: auto; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--sp-4); }
+.cards > li { display: flex; }
+button.lecture-card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--sp-1); width: 100%;
+       padding: 0 0 var(--sp-3); text-align: left; overflow: hidden; border-color: var(--line); border-radius: var(--radius-l);
+       font-weight: 400; line-height: var(--lh-tight); box-shadow: var(--shadow-s); }
+.lecture-card:hover { border-color: var(--accent); }
+.lecture-card .poster { position: relative; display: block; margin-bottom: var(--sp-1); background: var(--video-bg); }
+.lecture-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.lecture-card.watched img { opacity: .6; }
+.lecture-card .length { position: absolute; right: .4rem; bottom: .5rem; padding: .1rem .35rem; border-radius: 4px; font-size: var(--fs-xs);
+       background: var(--term-bg); color: var(--term-fg); font-variant-numeric: tabular-nums; }
+.lecture-card .seen { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--term-select); }
+.lecture-card .seen > span { display: block; height: 100%; background: var(--term-cursor); }
+.lecture-card > .card-title, .lecture-card > .small { padding: 0 var(--sp-3); }
+.lecture-card b { font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .player h2 { font-size: var(--fs-l); margin: 0 0 var(--sp-3); }
 .player video { width: 100%; max-height: 62vh; background: var(--video-bg); border-radius: var(--radius-l); box-shadow: var(--shadow-s); display: block; }
 /* Before a lecture is chosen: a quiet empty area that points to the course list. */

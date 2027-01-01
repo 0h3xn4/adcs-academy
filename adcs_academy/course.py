@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from adcs_academy import carry_over
+from adcs_academy.words import count
 
 # Course-owned folders and files, relative to the repository root.
 COURSE_DIRS = ("graders", "lessons", "docs", "labs", "hardware", "sources", ".claude",
@@ -161,7 +162,7 @@ class SyncReport:
         if self.stubs_added:
             out.append("New workspace files: " + ", ".join(f"workspace/{s}" for s in self.stubs_added))
         if self.backed_up:
-            out.append(f"You had changed {len(self.backed_up)} course file(s). The old copies are in "
+            out.append(f"You had changed {count(len(self.backed_up), 'course file')}. The old copies are in "
                        f"{self.backup_dir}: " + ", ".join(self.backed_up))
         return out
 

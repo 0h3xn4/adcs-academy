@@ -26,6 +26,7 @@ from pathlib import Path
 
 from adcs_academy import content, state
 from adcs_academy.paths import repo_root
+from adcs_academy.words import count
 
 DEFAULT_TIMEOUT = 300.0
 TIMEOUT_ENV = "ADCS_ACADEMY_CHECK_TIMEOUT"
@@ -247,8 +248,10 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
         if results:
             print(f"\nChecks that finished before the stop ({passed}/{len(results)} passed):")
             _print_results(results)
-        print(f"\nIf your code is only slow, allow more time: "
-              f"{TIMEOUT_ENV}={limit * 2:g} adcs-academy check {lesson_id}\n"
+        # cmd.exe and PowerShell have their own ways to set a variable; the notebook line works everywhere.
+        command = (f"set {TIMEOUT_ENV}={limit * 2:g}&& adcs-academy check {lesson_id}  (Command Prompt)"
+                   if os.name == "nt" else f"{TIMEOUT_ENV}={limit * 2:g} adcs-academy check {lesson_id}")
+        print(f"\nIf your code is only slow, allow more time: {command}\n"
               f"(in a notebook: check(\"{lesson_id}\", timeout={limit * 2:g})).")
         return False
 
@@ -272,10 +275,10 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
     print(f"\n{lesson_id}: {passed}/{total} checks passed{extra}\n")
     _print_results(results)
     if skipped:
-        print(f"\n{skipped} check(s) could not run (reason after 'skipped'). The grader "
+        print(f"\n{count(skipped, 'check')} could not run (reason after 'skipped'). The grader "
               "could not check them, so they are not counted.")
     if result.crashes:
-        print(f"\nThe grader process crashed {len(result.crashes)} time(s) "
+        print(f"\nThe grader process crashed {count(len(result.crashes), 'time')} "
               f"({', '.join(sorted(set(result.crashes)))}). Each crash is one "
               "failed check above.\nThe other checks ran again in a new process.")
     if result.load_error:

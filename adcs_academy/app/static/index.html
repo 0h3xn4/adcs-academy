@@ -50,7 +50,9 @@
 
 <section id="lectures" class="lectures" hidden aria-label="Lectures">
   <h1 class="sr-only">Lectures</h1>
-  <div class="player">
+  <div id="gallery" class="gallery" hidden></div>
+  <div id="player" class="player">
+    <button type="button" id="all-lectures" class="ghost all-lectures" data-icon="back" hidden>All lectures</button>
     <h2 id="lecture-title">Choose a lecture</h2>
     <video id="video" controls preload="metadata" hidden></video>
     <div id="video-error" class="error" hidden></div>
@@ -77,10 +79,14 @@
   <h1 class="sr-only">Home</h1>
   <section id="next" class="card" aria-labelledby="next-h">
     <p id="update" class="update" hidden></p>
-    <h2 id="next-h">Next</h2>
-    <p id="continue" class="continue" hidden></p>
+    <div class="next-head">
+      <h2 id="next-h">Next</h2>
+      <p id="continue" class="continue" hidden></p>
+    </div>
+    <p id="old-lessons" class="old-lessons" hidden></p>
     <div id="due"></div>
-    <ol id="next-steps"><li class="muted">Loading…</li></ol>
+    <div id="next-steps"><p class="muted">Loading…</p></div>
+    <div id="goal" class="goal"></div>
   </section>
 
   <div id="modules"></div>

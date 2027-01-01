@@ -20,6 +20,7 @@ from sympy.parsing.sympy_parser import auto_number, auto_symbol, convert_xor, pa
 
 MAX_LENGTH = 500          # characters
 MAX_EXPONENT = 1000       # |exponent| of a power of two numbers
+MAX_BITS = 20_000         # length of a number that the expression builds, e.g. (9^1000)^5
 
 _CHARS = re.compile(r"[A-Za-z0-9_+\-*/^()., \t]*")
 _TRANSFORMS = (auto_symbol, auto_number, convert_xor)
@@ -38,7 +39,7 @@ def _check_text(text: str) -> None:
         raise ParseError(f"the expression is longer than {MAX_LENGTH} characters")
     if not _CHARS.fullmatch(text):
         bad = sorted({c for c in text if not _CHARS.fullmatch(c)})
-        raise ParseError(f"character(s) {' '.join(bad)} not allowed; use + - * / ^ ( ) and numbers")
+        raise ParseError(f"{' '.join(bad)} not allowed here; use + - * / ^ ( ) and numbers")
     if "__" in text:
         raise ParseError("'__' is not allowed")
     try:
@@ -64,6 +65,15 @@ def _check_powers(expr: sp.Basic) -> None:
                 raise ParseError(f"a power with an exponent above {MAX_EXPONENT} is not allowed")
 
 
+def _bits(node: sp.Basic) -> float:
+    """About how many bits the exact value of ``node`` has: an upper bound, without the value."""
+    if isinstance(node, sp.Rational):
+        return max(node.p.bit_length(), node.q.bit_length())
+    if isinstance(node, sp.Pow) and not node.exp.free_symbols:
+        return _bits(node.base) * max(1.0, float(abs(sp.N(node.exp, 5))))
+    return sum(_bits(a) for a in node.args) + 1.0
+
+
 def _hint(text: str) -> str:
     if re.search(r"[0-9)]\s*[A-Za-z(]", text) or re.search(r"[A-Za-z0-9_)]\s+[A-Za-z(]", text):
         return "; write products with *, e.g. 2*phi"
@@ -85,15 +95,17 @@ def parse(text: str, names: dict[str, sp.Basic]) -> sp.Expr:
     try:
         raw = parse_expr(text, local_dict=dict(names), global_dict=glb,
                          transformations=_TRANSFORMS, evaluate=False)
-    except (SyntaxError, TypeError, ValueError, AttributeError, sp.SympifyError):
+    except (SyntaxError, TypeError, ValueError, AttributeError, NameError, sp.SympifyError):
         raise ParseError(f"could not read {text!r}{_hint(text)}") from None
     if not isinstance(raw, sp.Basic):
         raise ParseError(f"{text!r} is not a mathematical expression")
     _check_powers(raw)
+    if _bits(raw) > MAX_BITS:
+        raise ParseError("the powers give a number that is too long")
     try:
         expr = parse_expr(text, local_dict=dict(names), global_dict=dict(_BASE),
                           transformations=_TRANSFORMS)
-    except (SyntaxError, TypeError, ValueError, AttributeError, ZeroDivisionError,
+    except (SyntaxError, TypeError, ValueError, AttributeError, NameError, ZeroDivisionError,
             OverflowError, sp.SympifyError):
         raise ParseError(f"could not read {text!r}{_hint(text)}") from None
     if not isinstance(expr, sp.Expr):
@@ -101,5 +113,5 @@ def parse(text: str, names: dict[str, sp.Basic]) -> sp.Expr:
     calls = sorted({str(f.func) for f in expr.atoms(AppliedUndef)})
     if calls:
         known = sorted(k for k, v in names.items() if callable(v) and not isinstance(v, sp.Basic))
-        raise ParseError(f"unknown function(s) {', '.join(calls)}; known: {', '.join(known)}")
+        raise ParseError(f"unknown function: {', '.join(calls)}; known: {', '.join(known)}")
     return expr

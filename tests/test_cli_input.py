@@ -67,8 +67,8 @@ def test_review_skips_ids_that_this_version_does_not_have(monkeypatch, capsys):
     drills.review()
     out = capsys.readouterr().out
     assert "m01.renamed-in-a-later-version" in out and "Skipped 1 concept id" in out
-    assert "1 concept(s) due" in out
-    assert "(1 concept(s) due" in progress.next_steps()[0]
+    assert "1 concept due" in out
+    assert "(1 concept due" in progress.next_steps()[0]
 
 
 # ---- AUD-39: skip does not score ---------------------------------------------
@@ -95,7 +95,7 @@ def test_drill_stops_and_keeps_saved_answers(stop, capsys):
     right, total = drills.run_concepts(["m01.euler321", "m01.composition", "m01.gimbal-lock"],
                                        input_fn=reply)
     assert total == 1
-    assert "Stopped. 1 answer(s) saved." in capsys.readouterr().out
+    assert "Stopped. 1 answer saved." in capsys.readouterr().out
     assert set(state.load()["concepts"]) == {"m01.euler321"}
 
 
@@ -113,7 +113,7 @@ def test_interview_q_stops_and_wrong_score_says_what_to_type(monkeypatch, capsys
     interview.run(["m02"], n=2, seconds=60, seed=0)
     out = capsys.readouterr().out
     assert "(type 0, 1 or 2; q stops)" in out
-    assert "Stopped. 1 score(s) saved." in out
+    assert "Stopped. 1 score saved." in out
     assert "/mock-interview m02" in out           # AUD-44: names the drilled module
 
 
@@ -527,3 +527,53 @@ def test_pretest_shows_the_answer_and_records_nothing(capsys, monkeypatch, tmp_p
     out = capsys.readouterr().out
     assert "not scored and not recorded" in out and "why:" in out and "Now read m01.L3" in out
     assert state.load()["concepts"] == {} and not state._log_path().exists()
+
+
+# ---- text for the terminal: no raw formulas, no words cut in two (e2e test 2027-01) ------------
+
+def test_check_yourself_questions_show_no_latex():
+    from adcs_academy import content, selfcheck
+    from adcs_academy.words import plain
+    n = 0
+    for lesson in content.all_lessons():
+        for q in selfcheck.questions(lesson.id):
+            shown = plain(q.text)
+            assert not set("$\\") & set(shown) and "**" not in shown, (q.key, shown)
+            n += 1
+    assert n > 100
+
+
+def test_plain_text_of_a_formula():
+    from adcs_academy.words import plain
+    assert plain(r"Is $\|\mathbf H\| \le 2\times10^{-4}$ for $\Delta t$ and $A^T$?") == "Is ‖H‖ ≤ 2×10⁻⁴ for Δt and Aᵀ?"
+    assert plain("**not** row *i* of `a*b*c`, 2*x*3") == "not row i of `a*b*c`, 2*x*3"
+
+
+def test_long_lines_break_between_words_in_a_terminal(monkeypatch, capsys):
+    from adcs_academy import words
+    monkeypatch.setenv("COLUMNS", "40")
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    asked = []
+    monkeypatch.setattr("builtins.input", lambda p="": asked.append(p) or "1")
+    line = "  2. a prompt with more words than one line of this narrow terminal can show"
+    with words.wrapped_terminal():
+        print(line)
+        print("short", 1, sep="-", end="!\n")
+        assert input(line) == "1"
+    out = capsys.readouterr().out.splitlines()
+    assert out[-1] == "short-1!" and all(len(s) < 40 for s in out)
+    assert " ".join(" ".join(out[:-1]).split()) == line.strip() and out[1].startswith("     ")
+    assert max(map(len, asked[0].split("\n"))) < 40
+    print(line)                                  # as before after the command
+    assert capsys.readouterr().out == line + "\n"
+
+
+@pytest.mark.parametrize("text", ["1j", "((9^1000)^1000)^1000", "((1e300)^1000)^1000"])
+def test_odd_numbers_are_refused_at_once(text):
+    """`1j` stopped a drill with a traceback; nested powers computed for minutes."""
+    import time
+    from adcs_academy import answers
+    t0 = time.perf_counter()
+    with pytest.raises(answers.AnswerError):
+        answers.parse(text)
+    assert time.perf_counter() - t0 < 2

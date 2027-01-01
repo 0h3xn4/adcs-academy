@@ -217,3 +217,14 @@ def test_retired_lecture_pipeline_is_gone():
     assert '"markdown' not in text and '"piper-tts' not in text
     assert not (ROOT / "adcs_academy" / "lectures.py").exists()
     assert not (ROOT / "lectures" / "build" / "render.mjs").exists()
+
+
+def test_short_commands_do_not_load_scipy():
+    """`adcs-academy next` and the home screen read only the course tables: scipy (0.5 s) loads
+    when a problem or a grader needs it."""
+    import subprocess
+    import sys
+    code = ("import sys, adcs_academy.cli, adcs_academy.content, adcs_academy.progress; "
+            "print([m for m in sys.modules if m.split('.')[0] in ('scipy', 'nbformat', 'matplotlib')])")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "[]"

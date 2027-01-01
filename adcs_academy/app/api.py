@@ -11,11 +11,11 @@ import os
 import re
 import sys
 
-from adcs_academy import __version__, content, goal, state, why
+from adcs_academy import __version__, content, goal, notebooks, state, why
 from adcs_academy.app import lectures
 from adcs_academy.content import UnknownId
 from adcs_academy.paths import repo_root
-from adcs_academy.progress import lesson_done, lesson_mark, lesson_status, next_steps
+from adcs_academy.progress import lesson_done, lesson_mark, lesson_status, next_plan, next_steps
 
 
 def _exists(rel: str) -> bool:
@@ -38,6 +38,7 @@ def overview() -> dict:
                 "minutes": lesson.minutes_read,
                 "notebook": lesson.notebook,
                 "notebook_exists": _exists(lesson.notebook),
+                "notebook_old": notebooks.outdated(repo_root() / lesson.source),
                 "grader": {"passed": g["passed"], "total": g["total"]} if g else None,
                 "grader_done": s["grader_done"],
                 "regressed": s["regressed"],
@@ -72,13 +73,29 @@ def overview() -> dict:
         "root": str(repo_root()),
         "platform": sys.platform,
         "desktop": os.environ.get("ADCS_ACADEMY_DESKTOP") == "1",
-        "next": next_steps(),
+        "next": next_steps(),       # as text (the phone app)
+        "plan": next_plan(),        # as data (the home screen)
         "due": len(due),
         "due_derivations": len([d for d in state.due_derivations() if content.has_derivation(d)]),
         "goal": {"minutes": goal.get(), "done": goal.minutes_this_week()},
         "spacing_note": {"title": why.TITLE, "points": why.POINTS},
         "modules": modules,
     }
+
+
+MAX_GOAL = 7 * 24 * 60   # minutes in a week
+
+
+class BadGoal(ValueError):
+    """The page sent something else than a number of minutes."""
+
+
+def set_goal(minutes) -> dict:
+    """Store the weekly goal (0 removes it); returns it with this week's minutes."""
+    if isinstance(minutes, bool) or not isinstance(minutes, int) or not 0 <= minutes <= MAX_GOAL:
+        raise BadGoal(f"a whole number of minutes from 0 to {MAX_GOAL}")
+    goal.set_goal(minutes)
+    return {"minutes": goal.get(), "done": goal.minutes_this_week()}
 
 
 # ---- commands that the home screen may run ---------------------------------

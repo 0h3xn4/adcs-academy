@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import re
 import threading
-import time
 import urllib.request
 from dataclasses import dataclass
 from functools import lru_cache
@@ -34,7 +33,6 @@ from adcs_academy.paths import repo_root
 MEDIA = f"https://github.com/{REPO}/raw/v{__version__}/videos"
 TABLE = Path(__file__).with_name("videos.txt")
 POSTERS = Path(__file__).with_name("static") / "posters"
-META_MAX_AGE = 7 * 24 * 3600   # re-read subtitles after a week (a new version of the app)
 TIMEOUT = 20.0
 _ID = re.compile(r"^[mh]\d{2}\.L\d{1,2}$")
 INTRO, INTRO_TITLE = "m00", "Introduction"
@@ -151,11 +149,19 @@ def _get(url: str) -> bytes:
 
 
 def _fresh(path: Path) -> bool:
-    return path.is_file() and time.time() - path.stat().st_mtime < META_MAX_AGE
+    """Is the file from the videos of this version of the program? A note next to it says so."""
+    try:
+        return path.is_file() and _note(path).read_text(encoding="utf-8") == __version__
+    except OSError:
+        return False
+
+
+def _note(path: Path) -> Path:
+    return path.with_suffix(path.suffix + ".version")
 
 
 def _cached(name: str, fetch=_get) -> Path:
-    """The file ``name`` of videos/, from the cache or GitHub."""
+    """The file ``name`` of videos/, from the cache or GitHub (at the tag of this version)."""
     path = folder() / name
     if not _fresh(path):
         try:
@@ -168,12 +174,22 @@ def _cached(name: str, fetch=_get) -> Path:
         tmp = path.with_suffix(path.suffix + ".tmp")
         tmp.write_bytes(data)
         tmp.replace(path)
+        _note(path).write_text(__version__, encoding="utf-8")
     return path
 
 
 def video_file(lecture_id: str) -> Path:
     """Where the offline copy of a video goes (desktop app)."""
     return folder() / f"{stem(lecture_id)}.mp4"
+
+
+def outdated(lecture_id: str) -> bool:
+    """Is the offline copy an older version of the video (another length than the one that the
+    chapter times of this program belong to)?"""
+    try:
+        return video_file(lecture_id).stat().st_size != video_table()[lecture_id].size_bytes
+    except OSError:
+        return False       # no copy
 
 
 def in_clone(lecture_id: str) -> bool:
@@ -192,7 +208,8 @@ def listing() -> list[dict]:
     groups += [(mod.id, mod.title, [(les.id, les.title) for les in mod.lessons]) for mod in content.MODULES.values()]
     groups.append((HARDWARE, HARDWARE_TITLE, list(HARDWARE_TITLES.items())))
     return [{"id": gid, "title": title, "lectures": [
-        {"id": lid, "title": name, "downloaded": in_clone(lid) or video_file(lid).is_file(), **_download_state(lid)}
+        {"id": lid, "title": name, "downloaded": in_clone(lid) or video_file(lid).is_file(),
+         "duration": video_table()[lid].duration, **_download_state(lid)}
         for lid, name in group]} for gid, title, group in groups]
 
 
@@ -216,15 +233,19 @@ def details(lecture_id: str, base: str, static: str = "/adcs-academy/static/", f
         "size_bytes": info.size_bytes,
         "downloaded": here or video_file(lid).is_file(),
         "in_clone": here,
+        "outdated": not here and outdated(lid),
         **_download_state(lid),
     }
+    online = False
     try:
         if not (videos() / f"{s}.vtt").is_file():
-            _cached(f"{s}.vtt", fetch)
+            online = _fresh(_cached(f"{s}.vtt", fetch))
         out["subtitles"] = f"{base}{s}.vtt"
     except Exception:
         pass
-    out["video"] = f"{base}{s}.mp4" if out["downloaded"] else out["remote_video"]
+    # An old copy plays only without a connection: the chapters belong to the new video.
+    use_copy = out["downloaded"] and not (out["outdated"] and online)
+    out["video"] = f"{base}{s}.mp4" if use_copy else out["remote_video"]
     return out
 
 
