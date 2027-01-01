@@ -3,7 +3,7 @@
 <!-- Made by `python -m validation.report` from validation/results.json. Do not edit by hand. -->
 
 This is the full list behind the [validation report](validation.md). It was
-made on 2027-01-01 with version 0.40.0 of the course or a later state of its code.
+made on 2027-01-01 with version 0.41.0 of the course.
 **376 of 376 checks agree**, with 11,507 single comparisons.
 
 - **How**: *computed* means that an established program computes the same
