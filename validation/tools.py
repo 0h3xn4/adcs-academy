@@ -12,6 +12,7 @@ import subprocess
 
 import numpy as np
 
+SECONDS_PER_DAY = 86400.0
 ASEC = np.pi / 180 / 3600
 
 

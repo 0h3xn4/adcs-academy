@@ -207,11 +207,15 @@ check("m10.L4")
 A small campaign (20 runs, about a minute). Which runs fail, and which
 parameters do they share?
 
+The inertia range is small on purpose. The three moments change independently,
+and a wide range would also give bodies that cannot exist: no moment of inertia
+can be larger than the sum of the other two (Module 2, Lesson 1).
+
 ```python
 import numpy as np
 from workspace import m10_sixdof as sim
 
-spec = {"mass_pct": 10, "inertia_pct": 10, "motor_pct": 5,
+spec = {"mass_pct": 10, "inertia_pct": 5, "motor_pct": 5,
         "gyro_bias_sigma": 0.01, "accel_bias_sigma": 0.1}
 res = sim.monte_carlo(20, seed=100, spec=spec, t_end=6.0)
 print(f"{res['k']}/{res['n']} pass, 95% CI {np.round(res['ci'], 3)}")

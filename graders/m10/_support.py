@@ -38,7 +38,8 @@ def params():
 
 def odd_params(rng):
     """A random, deliberately asymmetric vehicle (catches hard-coded numbers)."""
-    J = np.diag(rng.uniform(1e-3, 6e-3, 3))
+    spread = rng.uniform(0.5e-3, 3e-3, 3)            # mass spread along x, y, z: a possible body,
+    J = np.diag(spread.sum() - spread)               # no moment exceeds the sum of the other two
     return {"m": rng.uniform(0.4, 1.5), "J": J, "g": G, "arm": rng.uniform(0.08, 0.25),
             "c_tau": rng.uniform(0.008, 0.02), "f_max": rng.uniform(6, 15),
             "motor_scale": np.ones(4)}

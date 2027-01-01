@@ -130,10 +130,20 @@ def _num_k(I, axis, Om):
     return float(np.real(lam[0] * lam[1]))
 
 
+def _moments(gap):
+    """Distinct principal moments of a possible body, in any order, at least `gap` apart.
+
+    A body whose mass spreads by p1, p2, p3 along its axes has the moments p2 + p3, p1 + p3 and
+    p1 + p2. So the sum of two moments is never below the third one.
+    """
+    p = np.sort(RNG.uniform(0.5, 10, 3)) + [0, gap, 2 * gap]
+    return RNG.permutation(p.sum() - p)
+
+
 def test_spin_k():
     """spin_k equals -lambda^2 from the eigenvalues of the linearised equations"""
     for _ in range(100):
-        mom = RNG.uniform(1, 20, 3)
+        mom = _moments(0.0)
         axis, Om = int(RNG.integers(0, 3)), RNG.uniform(-2, 2)
         # eigenvalues +-i sqrt(k) (product k) or +-sqrt(-k) (product k as well)
         expected = _num_k(np.diag(mom), axis, Om)
@@ -147,7 +157,7 @@ def test_spin_k():
 def test_spin_stable_rigid():
     """spin_stable (rigid body): major and minor axis stable, intermediate unstable"""
     for _ in range(60):
-        mom = RNG.permutation(np.sort(RNG.uniform(1, 20, 3)) + [0, 0.5, 1.0])
+        mom = _moments(0.5)
         for axis in range(3):
             expected = mom[axis] != np.median(mom)
             if bool(ws.spin_stable(mom, axis)) != expected:
@@ -158,7 +168,7 @@ def test_spin_stable_rigid():
 def test_spin_stable_dissipation():
     """spin_stable with energy dissipation: only the major axis is stable"""
     for _ in range(60):
-        mom = RNG.permutation(np.sort(RNG.uniform(1, 20, 3)) + [0, 0.5, 1.0])
+        mom = _moments(0.5)
         for axis in range(3):
             expected = mom[axis] == mom.max()
             if bool(ws.spin_stable(mom, axis, dissipation=True)) != expected:
@@ -170,7 +180,7 @@ def test_polhode_axis():
     """polhode_axis agrees with a simulated torque-free motion"""
     tested = set()
     for _ in range(30):
-        mom = RNG.permutation(np.sort(RNG.uniform(1, 20, 3)) + [0, 1.0, 2.0])
+        mom = _moments(1.0)
         w0 = RNG.uniform(-1, 1, 3)
         H2, T2 = np.sum((mom * w0) ** 2), np.sum(mom * w0 ** 2)
         if abs(H2 / T2 - np.median(mom)) < 0.1 * np.median(mom):

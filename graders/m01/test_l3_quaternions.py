@@ -87,6 +87,8 @@ def test_quat_error():
         dq = arr(ws.quat_error(q, qr), (4,), "quat_error")
         if not np.allclose(ref_A_q(dq), ref_A_q(q) @ ref_A_q(qr).T, atol=1e-12):
             pytest.fail(f"q = {fmt(q)}, q_ref = {fmt(qr)}: wrong error quaternion", pytrace=False)
+        if abs(np.linalg.norm(dq) - 1) > 1e-12:
+            pytest.fail(f"|dq| = {np.linalg.norm(dq):.15f}, expected 1", pytrace=False)
 
 
 def test_error_angle():
