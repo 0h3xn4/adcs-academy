@@ -12,7 +12,9 @@ XSRF header, as every Jupyter API call does):
 - ``GET  /adcs-academy/static/<file>``     its script, style sheet and vendored xterm.js
 - ``GET  /adcs-academy/api/overview``      progress, next steps (``adcs_academy.app.api.overview``)
 - ``POST /adcs-academy/api/check``         ``{"lesson": "m01.L1"}``: run ``adcs-academy check``, return its output
-- ``POST /adcs-academy/api/lessons``       build missing notebooks (``adcs-academy lessons``)
+- ``POST /adcs-academy/api/lessons``       build missing notebooks (``adcs-academy lessons``);
+  ``{"changed": true}`` also rebuilds those whose lesson text changed (``--changed``)
+- ``POST /adcs-academy/api/goal``          ``{"minutes": 120}``: the weekly goal; 0 removes it
 - ``POST /adcs-academy/api/cancel``        ``{"job": "check"|"lessons"}``: stop that running command
 - ``GET  /adcs-academy/api/update``        is a newer desktop app out? (``adcs_academy.app.updates``)
 - ``GET  /adcs-academy/api/lectures[/<id>]`` lecture list, or one lecture's player data;
@@ -224,10 +226,22 @@ def _handlers(base_url: str):
     class LessonsHandler(APIHandler):
         @tornado.web.authenticated
         async def post(self):
+            args = ["lessons"] + ["--changed"] * ((self.get_json_body() or {}).get("changed") is True)
             proc, cancelled = await tornado.ioloop.IOLoop.current().run_in_executor(
-                None, lambda: _command("lessons", job="lessons"))
+                None, lambda: _command(*args, job="lessons"))
             self.finish(json.dumps({"ok": proc.returncode == 0 and not cancelled, "cancelled": cancelled,
                                     "output": proc.stdout + proc.stderr}))
+
+    class GoalHandler(APIHandler):
+        @tornado.web.authenticated
+        def post(self):
+            from adcs_academy.state import StateFileError
+            try:
+                self.finish(json.dumps(api.set_goal((self.get_json_body() or {}).get("minutes"))))
+            except api.BadGoal as exc:
+                raise tornado.web.HTTPError(400, str(exc)) from None
+            except StateFileError as exc:
+                raise tornado.web.HTTPError(409, str(exc)) from None
 
     class CancelHandler(APIHandler):
         @tornado.web.authenticated
@@ -273,6 +287,7 @@ def _handlers(base_url: str):
         (url_path_join(root, "api", "overview"), OverviewHandler),
         (url_path_join(root, "api", "check"), CheckHandler),
         (url_path_join(root, "api", "lessons"), LessonsHandler),
+        (url_path_join(root, "api", "goal"), GoalHandler),
         (url_path_join(root, "api", "cancel"), CancelHandler),
         (url_path_join(root, "api", "update"), UpdateHandler),
         (url_path_join(root, "api", "lectures"), LecturesHandler),

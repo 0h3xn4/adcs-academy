@@ -6,6 +6,7 @@ from adcs_academy import content, state
 from adcs_academy.model import Lesson
 from adcs_academy.notebooks import lesson_note
 from adcs_academy.paths import repo_root
+from adcs_academy.words import count
 
 # A concept is "learned" when it was answered correctly again on a review date, at least a day
 # after the first correct answer: Leitner box 2 or higher (see state.record_concept). One
@@ -68,16 +69,18 @@ def lesson_mark(s: dict) -> str:
     return "new"
 
 
-def next_steps() -> list[str]:
+def next_plan() -> dict:
+    """What to do next, as data: `next_steps` writes it as text, the home screen draws it.
+
+    ``review``: what is due now (None: nothing). ``kind`` is the step in the course:
+    ``lesson`` (read, write the code, check), ``practise`` (derive, drill), ``exam_again``,
+    ``module_end`` (project, exam) or ``finished``; the other keys belong to that kind.
+    """
     st = state.load()
     due = [c for c in state.due_concepts() if content.has_concept(c)]
     derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
-    steps = []
-    if due or derivs:
-        what = ", ".join(x for x in (f"{len(due)} concept(s)" if due else "",
-                                     f"{len(derivs)} derivation(s)" if derivs else "") if x)
-        steps.append(f"Review first: `adcs-academy review`  ({what} due, about "
-                     f"{max(2, len(due) + 5 * len(derivs))} min)")
+    review = ({"concepts": len(due), "derivations": len(derivs),
+               "minutes": max(2, len(due) + 5 * len(derivs))} if due or derivs else None)
     for mod in content.MODULES.values():
         for lesson in mod.lessons:
             s = lesson_status(lesson, st)
@@ -85,56 +88,79 @@ def next_steps() -> list[str]:
                 continue
             if s["grader_done"] and state.exam_passed(st, mod.id):
                 continue   # the module exam is passed: derivations and drills are not required
-            if not s["grader_done"]:
-                g = s["grader"]
-                where = f" — grader at {g['passed']}/{g['total']}" if g else ""
-                if s["regressed"]:
-                    where += (f". It passed on {s['first_passed']}: a later change broke "
-                              "it, and later modules use this code.")
-                known = all(ok for _, ok in s["drilled"]) and bool(s["drilled"])
-                read = (f"    1. Open {lesson.notebook}: you passed its drill questions "
-                        f"(entry test), so skim the parts that you need."
-                        if known else
-                        f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read). "
-                        f"Know it already? `adcs-academy entry {lesson.id}` (about 5 min). "
-                        f"Or try one problem first: `adcs-academy pretest {lesson.id}`.")
-                steps.append(
-                    f"{lesson.id} {lesson.title}{where}\n"
-                    f"{read}"
-                    f"{lesson_note(lesson.notebook)}\n"
-                    f"    2. Implement the {lesson.id} functions in {mod.extra.get('workspace', 'workspace/')}.\n"
-                    f"    3. Run `adcs-academy check {lesson.id}` until all checks pass.")
-            else:
+            base = {"review": review, "module": mod.id, "lesson": lesson.id, "title": lesson.title}
+            drilled = bool(s["drilled"]) and all(ok for _, ok in s["drilled"])
+            if s["grader_done"]:
                 open_d = [d for d, ok in s["derivations"] if not ok]
-                if open_d:
-                    steps.append(f"Derive on paper, then check: `adcs-academy derive {open_d[0]}`"
-                                 f" ({len(open_d)} open in {lesson.id})")
-                if not all(ok for _, ok in s["drilled"]):
-                    steps.append(f"Drill: `adcs-academy drill {lesson.id}`  (about 10 min)")
-            return steps
+                return {**base, "kind": "practise", "derive": open_d[0] if open_d else None,
+                        "derive_open": len(open_d), "drill": not drilled}
+            g = s["grader"]
+            return {**base, "kind": "lesson", "check": [g["passed"], g["total"]] if g else None,
+                    "passed_before": s["first_passed"] if s["regressed"] else None,
+                    "known": drilled, "minutes": lesson.minutes_read, "notebook": lesson.notebook,
+                    "workspace": mod.extra.get("workspace", "workspace/")}
         if not state.exam_passed(st, mod.id):
+            base = {"review": review, "module": mod.id, "title": mod.title, "pass_mark": state.PASS_MARK}
             exams = state.gate_exams(st, mod.id)
             if exams:
                 last = exams[-1]
-                notes = f"\n      Weak points: {last['notes']}" if last.get("notes") else ""
-                steps.append(
-                    f"Module {mod.id} exam: {last['score']}/10 on {last['date']}. "
-                    f"The pass mark is {state.PASS_MARK}/10, so the next module "
-                    f"stays closed.{notes}\n"
-                    f"    • Re-read the lesson sections for the weak points.\n"
-                    f"    • Drill: `adcs-academy drill {mod.id}`\n"
-                    f"    • Exam again: `adcs-academy exam {mod.id}` (offline, about 40 min)")
-                return steps
-            lab = f"    • Drone lab: {mod.hardware}\n" if mod.hardware else ""
-            steps.append(
-                f"Module {mod.id} lessons are practised. Now:\n"
-                f"    • Portfolio project: {mod.project}\n{lab}"
-                f"    • Interview drill: `adcs-academy interview {mod.id}`\n"
-                f"    • Exam: `adcs-academy exam {mod.id}` (offline, about 40 min; "
-                f"pass mark {state.PASS_MARK}/10 opens the next module)")
-            return steps
-    steps.append("All available modules are done. The next module is on the roadmap "
-                 "(docs/roadmap.md).")
+                return {**base, "kind": "exam_again", "score": last["score"], "date": last["date"],
+                        "notes": last.get("notes") or ""}
+            return {**base, "kind": "module_end", "project": mod.project, "hardware": mod.hardware}
+    return {"review": review, "kind": "finished"}
+
+
+def next_steps() -> list[str]:
+    """`next_plan` as text for the terminal (and the phone app)."""
+    p = next_plan()
+    steps = []
+    if p["review"]:
+        n, m = p["review"]["concepts"], p["review"]["derivations"]
+        what = ", ".join(x for x in (count(n, "concept") if n else "", count(m, "derivation") if m else "") if x)
+        steps.append(f"Review first: `adcs-academy review`  ({what} due, about {p['review']['minutes']} min)")
+    if p["kind"] == "lesson":
+        where = f" — grader at {p['check'][0]}/{p['check'][1]}" if p["check"] else ""
+        if p["passed_before"]:
+            where += (f". It passed on {p['passed_before']}: a later change broke "
+                      "it, and later modules use this code.")
+        read = (f"    1. Open {p['notebook']}: you passed its drill questions "
+                f"(entry test), so skim the parts that you need."
+                if p["known"] else
+                f"    1. Open {p['notebook']} ({p['minutes']} min read). "
+                f"Know it already? `adcs-academy entry {p['lesson']}` (about 5 min). "
+                f"Or try one problem first: `adcs-academy pretest {p['lesson']}`.")
+        steps.append(
+            f"{p['lesson']} {p['title']}{where}\n"
+            f"{read}"
+            f"{lesson_note(p['notebook'])}\n"
+            f"    2. Implement the {p['lesson']} functions in {p['workspace']}.\n"
+            f"    3. Run `adcs-academy check {p['lesson']}` until all checks pass.")
+    elif p["kind"] == "practise":
+        if p["derive"]:
+            steps.append(f"Derive on paper, then check: `adcs-academy derive {p['derive']}`"
+                         f" ({p['derive_open']} open in {p['lesson']})")
+        if p["drill"]:
+            steps.append(f"Drill: `adcs-academy drill {p['lesson']}`  (about 10 min)")
+    elif p["kind"] == "exam_again":
+        notes = f"\n      Weak points: {p['notes']}" if p["notes"] else ""
+        steps.append(
+            f"Module {p['module']} exam: {p['score']}/10 on {p['date']}. "
+            f"The pass mark is {p['pass_mark']}/10, so the next module "
+            f"stays closed.{notes}\n"
+            f"    • Re-read the lesson sections for the weak points.\n"
+            f"    • Drill: `adcs-academy drill {p['module']}`\n"
+            f"    • Exam again: `adcs-academy exam {p['module']}` (offline, about 40 min)")
+    elif p["kind"] == "module_end":
+        lab = f"    • Drone lab: {p['hardware']}\n" if p["hardware"] else ""
+        steps.append(
+            f"Module {p['module']} lessons are practised. Now:\n"
+            f"    • Portfolio project: {p['project']}\n{lab}"
+            f"    • Interview drill: `adcs-academy interview {p['module']}`\n"
+            f"    • Exam: `adcs-academy exam {p['module']}` (offline, about 40 min; "
+            f"pass mark {p['pass_mark']}/10 opens the next module)")
+    else:
+        steps.append("All available modules are done. The next module is on the roadmap "
+                     "(docs/roadmap.md).")
     return steps
 
 
@@ -222,8 +248,8 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
     derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
     from adcs_academy import goal
     lines.append(goal.text().replace("`", "") if not markdown else goal.text())
-    lines.append(f"Due for review today: {len(due)} concept(s)"
-                 + (f", {len(derivs)} derivation(s)" if derivs else ""))
+    lines.append(f"Due for review today: {count(len(due), 'concept')}"
+                 + (f", {count(len(derivs), 'derivation')}" if derivs else ""))
     return "\n".join(lines)
 
 

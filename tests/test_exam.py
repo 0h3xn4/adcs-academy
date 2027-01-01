@@ -321,3 +321,15 @@ def test_next_steps_need_no_claude():
     _finish_lessons("m01")
     text = "\n".join(progress.next_steps())
     assert "/examine" not in text and "Claude" not in text
+
+
+def test_the_example_has_as_many_numbers_as_the_question_asks_for():
+    """"Give 4 numbers, e.g. 0.1, 0.2, 0.3." showed three."""
+    seen = 0
+    for seed in range(20):
+        for q in exam.build("m01", None, seed):
+            m = re.search(r"Give (\d+) numbers, e\.g\. ([\d., ]+\d)", str(q))
+            if m:
+                seen += 1
+                assert len(m[2].split(",")) == int(m[1]), q
+    assert seen

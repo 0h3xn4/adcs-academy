@@ -467,4 +467,4 @@ def test_review_lists_due_derivations(monkeypatch, tmp_path, capsys):
     drills.review()
     out = capsys.readouterr().out
     assert "Derive again on paper (1 due)" in out and "adcs-academy derive m01.D4   (m01.L3)" in out
-    assert "1 derivation(s) due" in progress.next_steps()[0]
+    assert "1 derivation due" in progress.next_steps()[0]

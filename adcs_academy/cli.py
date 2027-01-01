@@ -24,26 +24,15 @@ def _utf8_console() -> None:
 
 
 
-def _wrap(text: str, columns: int) -> str:
-    """Wrap each line of `text` to `columns`. A continued line keeps the line's indent plus
-    the width of a list marker ("1. ", "• "), so that it starts under the text."""
-    import re
-    import textwrap
-    out = []
-    for line in text.splitlines():
-        m = re.match(r"(\s*)((?:\d+\.|•)\s+)?", line)
-        indent = " " * (len(m.group(1)) + len(m.group(2) or ""))
-        out.append(textwrap.fill(line, width=max(30, columns - 1), subsequent_indent=indent,
-                                 break_long_words=False, break_on_hyphens=False) if line.strip() else line)
-    return "\n".join(out)
-
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
     from adcs_academy.content import UnknownId
     from adcs_academy.paths import CourseFilesNotFound
     from adcs_academy.state import StateFileError
     try:
-        return _main(argv)
+        from adcs_academy.words import wrapped_terminal
+        with wrapped_terminal():
+            return _main(argv)
     except (CourseFilesNotFound, StateFileError, UnknownId) as exc:
         print(f"adcs-academy: {exc}", file=sys.stderr)
         return 2
@@ -181,6 +170,8 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("--force", action="store_true",
                    help="rebuild existing notebooks (each old one is saved to "
                         "notebooks/backup/ first)")
+    s.add_argument("--changed", action="store_true",
+                   help="rebuild the notebooks whose lesson text changed (each old one is saved first)")
     s.add_argument("--module", type=_module_id, help="only this module, e.g. m02")
 
     args = sys.argv[1:] if argv is None else list(argv)
@@ -192,10 +183,11 @@ def _main(argv: list[str] | None) -> int:
 
     if a.cmd == "next":
         from adcs_academy.progress import next_steps, terminal_width
+        from adcs_academy.words import wrap
         steps = next_steps()
         print("Next:\n")
         for i, step in enumerate(steps, 1):
-            print(_wrap(f"{i}. {step}", terminal_width()) + "\n")
+            print(wrap(f"{i}. {step}", terminal_width()) + "\n")
     elif a.cmd == "status":
         from adcs_academy.progress import status_text, write_progress_md
         print(f"adcs-academy {__version__}\n")
@@ -296,10 +288,11 @@ def _main(argv: list[str] | None) -> int:
             return 1
         for p in files:
             p.unlink(missing_ok=True)
-        print(f"Deleted {len(files)} progress file(s) in {folder}. Start with `adcs-academy next`.")
+        from adcs_academy.words import count
+        print(f"Deleted {count(len(files), 'progress file')} in {folder}. Start with `adcs-academy next`.")
     elif a.cmd == "lessons":
         from adcs_academy.notebooks import build
-        print("\n".join(build(a.force, a.module).lines(a.module)))
+        print("\n".join(build(a.force, a.module, a.changed).lines(a.module)))
     return 0
 
 

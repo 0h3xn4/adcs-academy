@@ -25,7 +25,7 @@ def _parse(expr: str, names: list[str]) -> sp.Expr:
     unknown = {str(s) for s in parsed.free_symbols} - set(names)
     if unknown:
         raise safeparse.ParseError(
-            f"unknown symbol(s) {', '.join(sorted(unknown))}; use only {', '.join(names)}")
+            f"unknown symbols: {', '.join(sorted(unknown))}; use only {', '.join(names)}")
     return parsed
 
 

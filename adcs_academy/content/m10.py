@@ -15,8 +15,9 @@ Conventions (same as workspace/m10_sixdof.py):
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
-from scipy import stats
 
 from adcs_academy.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
@@ -339,7 +340,7 @@ def g_three_sigma(rng) -> Problem:
     return Problem(
         prompt=(f"A scalar dispersion is normal. In a {n}-run Monte Carlo, how many samples do "
                 f"you expect outside +/- {k:g} sigma?"),
-        answer=n * 2 * stats.norm.sf(k), atol=0.05, rtol=1e-3,
+        answer=n * math.erfc(k / math.sqrt(2)), atol=0.05, rtol=1e-3,
         why="P(|x| > k sigma) = 2 (1 - Phi(k)): 31.7 % (1 sigma), 4.55 % (2), 0.27 % (3).")
 
 

@@ -27,7 +27,7 @@ def _to_float(token: str) -> float:
         raise AnswerError(str(exc)) from None
     if value.free_symbols:
         names = ", ".join(sorted(str(s) for s in value.free_symbols))
-        raise AnswerError(f"unknown name(s) {names}; allowed: {', '.join(_ALLOWED)}")
+        raise AnswerError(f"unknown name: {names}; allowed: {', '.join(_ALLOWED)}")
     try:
         number = complex(sp.N(value))
     except (TypeError, ValueError, OverflowError) as exc:

@@ -13,6 +13,7 @@ import time
 import numpy as np
 
 from adcs_academy import content, state
+from adcs_academy.words import count
 
 
 def _pick(module_ids: list[str], n: int, rng) -> list:
@@ -77,6 +78,6 @@ def run(module_ids: list[str], n: int = 3, seconds: int = 120, seed: int | None 
             state.record_interview(q.id, int(raw), used)
             done += 1
     except _Stop:
-        print(f"\nStopped. {done} score(s) saved.")
+        print(f"\nStopped. {count(done, 'score')} saved.")
     print(f"\nOptional, if you have Claude Code: a full mock interview with "
           f"/mock-interview {' '.join(module_ids)}")

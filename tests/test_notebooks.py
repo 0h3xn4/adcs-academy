@@ -67,7 +67,8 @@ def test_build_writes_notebooks_dir_with_source_hash(root):
     assert report.written == ["notebooks/m99/L1_x.ipynb"]
     meta = json.loads(_nb(root).read_text(encoding="utf-8"))["metadata"]["adcs_academy"]
     assert meta == {"source": "lessons/m99/L1_x.md",
-                    "source_sha256": notebooks.source_hash(SRC)}
+                    "source_sha256": notebooks.source_hash(SRC),
+                    "cells_sha256": notebooks.cells_hash(json.loads(_nb(root).read_text(encoding="utf-8"))["cells"])}
     assert not (root / "lessons" / "m99" / "L1_x.ipynb").exists()
     assert notebooks.notebook_state(root / "lessons" / "m99" / "L1_x.md") == "current"
 
@@ -85,7 +86,28 @@ def test_changed_source_is_reported_and_notebook_kept(root):
     assert not report and report.stale == ["notebooks/m99/L1_x.ipynb"]
     assert "my notes" in _nb(root).read_text(encoding="utf-8")
     text = "\n".join(report.lines("m99"))
-    assert "lesson text changed" in text and "adcs-academy lessons --force --module m99" in text
+    assert "lesson text changed" in text and "adcs-academy lessons --changed --module m99" in text
+    # --changed rebuilds it, and the edited one is in the backup
+    report = notebooks.build(changed=True)
+    assert report.rebuilt == ["notebooks/m99/L1_x.ipynb"] and not report.stale
+    assert "A corrected line" in _nb(root).read_text(encoding="utf-8")
+    assert "my notes" in (root / report.backup / "m99" / "L1_x.ipynb").read_text(encoding="utf-8")
+    assert not notebooks.build(changed=True)                  # a current notebook is never rebuilt
+
+
+def test_a_notebook_without_edits_gets_the_new_text_by_itself(root):
+    """After a course update the learner saw the old lesson text until they ran a command in a
+    terminal. A notebook that was only run (outputs, run numbers) is updated, with a backup."""
+    notebooks.build()
+    nb = json.loads(_nb(root).read_text(encoding="utf-8"))
+    code = next(c for c in nb["cells"] if c["cell_type"] == "code")
+    code["execution_count"], code["outputs"] = 3, [{"output_type": "stream", "name": "stdout", "text": "ran\n"}]
+    _nb(root).write_text(json.dumps(nb), encoding="utf-8")
+    (root / "lessons" / "m99" / "L1_x.md").write_text(SRC + "\nA corrected line.\n", encoding="utf-8")
+    report = notebooks.build()
+    assert report.rebuilt == ["notebooks/m99/L1_x.ipynb"] and not report.stale
+    assert "A corrected line" in _nb(root).read_text(encoding="utf-8")
+    assert '"ran' in (root / report.backup / "m99" / "L1_x.ipynb").read_text(encoding="utf-8")
 
 
 def test_force_backs_up_before_rebuilding(root):
@@ -114,7 +136,7 @@ def test_old_notebook_in_lessons_is_moved_not_lost(root):
     assert not old.exists()
     assert "my notes" in _nb(root).read_text(encoding="utf-8")
     assert report.moved and report.unknown == ["notebooks/m99/L1_x.ipynb"]
-    assert "--force" in "\n".join(report.lines())
+    assert "--changed" in "\n".join(report.lines())
 
 
 def test_cli_lessons_prints_report(root, capsys):
@@ -131,7 +153,7 @@ def test_next_says_when_notebook_is_missing_or_stale(root, monkeypatch):
     notebooks.build()
     assert notebooks.lesson_note("notebooks/m99/L1_x.ipynb") == ""
     src.write_text(SRC + "\nfix\n", encoding="utf-8")
-    assert "--force --module m99" in notebooks.lesson_note("notebooks/m99/L1_x.ipynb")
+    assert "--changed --module m99" in notebooks.lesson_note("notebooks/m99/L1_x.ipynb")
 
 
 # ---- AUD-12: edited workspace code is reloaded --------------------------------

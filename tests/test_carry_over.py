@@ -84,6 +84,7 @@ def test_a_notebook_keeps_its_cells_and_counts_as_current(old_course, monkeypatc
     assert mine["source"] == "import adcs_academy\nadcs_academy.check('m01.L1')  # my cell"
     assert mine["outputs"][0]["text"] == f"{OLD} said 7/10\n"      # what the old program printed
     fresh = json.loads(json.dumps(notebooks.md_to_notebook(lesson, LESSON)))
+    del fresh["metadata"]["adcs_academy"]["cells_sha256"], nb["metadata"]["adcs_academy"]["cells_sha256"]  # new in 0.40
     assert nb["cells"] == fresh["cells"] and nb["metadata"] == fresh["metadata"]
     monkeypatch.setenv("ADCS_ACADEMY_ROOT", str(old_course))
     assert notebooks.notebook_state(old_course / LESSON) == "current"

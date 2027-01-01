@@ -14,7 +14,6 @@ Conventions (Markley & Crassidis):
 from __future__ import annotations
 
 import numpy as np
-from scipy.spatial.transform import Rotation as Rot
 
 from adcs_academy.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
@@ -26,16 +25,22 @@ D2R = np.pi / 180.0
 # Answer helpers (built on scipy so no formula appears in plain sight)
 # --------------------------------------------------------------------------
 
+def _rot():
+    """scipy's Rotation. Loaded at its first use: the import takes longer than most commands."""
+    from scipy.spatial.transform import Rotation
+    return Rotation
+
+
 def _A_elem(axis: int, angle: float) -> np.ndarray:
-    return Rot.from_rotvec(angle * np.eye(3)[axis]).as_matrix().T
+    return _rot().from_rotvec(angle * np.eye(3)[axis]).as_matrix().T
 
 
 def _A_q(q) -> np.ndarray:
-    return Rot.from_quat(q).as_matrix().T
+    return _rot().from_quat(q).as_matrix().T
 
 
 def _q_A(A) -> np.ndarray:
-    q = Rot.from_matrix(np.asarray(A).T).as_quat()
+    q = _rot().from_matrix(np.asarray(A).T).as_quat()
     return q if q[3] >= 0 else -q
 
 
@@ -119,7 +124,7 @@ def g_compose(rng) -> Problem:
 def g_principal_angle(rng) -> Problem:
     e = _rand_unit(rng)
     phi = float(rng.uniform(20, 170))
-    A = Rot.from_rotvec(e * phi * D2R).as_matrix().T
+    A = _rot().from_rotvec(e * phi * D2R).as_matrix().T
     return Problem(
         prompt=("Give the principal rotation angle (deg, 0..180) of this DCM. Use your "
                 f"result of m01.D1 (the trace of A as a function of phi):\n{_mat(A)}"),
@@ -132,7 +137,7 @@ def g_principal_angle(rng) -> Problem:
 def g_principal_axis(rng) -> Problem:
     e = _rand_unit(rng)
     phi = float(rng.uniform(30, 150))
-    A = Rot.from_rotvec(e * phi * D2R).as_matrix().T
+    A = _rot().from_rotvec(e * phi * D2R).as_matrix().T
     return Problem(
         prompt=("Give the principal axis e (unit vector, 3 numbers) of this DCM.\n"
                 f"The angle is between 0 and 180 deg.\n{_mat(A)}"),
@@ -145,7 +150,7 @@ def g_principal_axis(rng) -> Problem:
 
 def g_euler_pitch(rng) -> Problem:
     psi, th, ph = rng.uniform(-170, 170), rng.uniform(-80, 80), rng.uniform(-170, 170)
-    A = Rot.from_euler("ZYX", [psi, th, ph], degrees=True).as_matrix().T
+    A = _rot().from_euler("ZYX", [psi, th, ph], degrees=True).as_matrix().T
     return Problem(
         prompt=f"This DCM comes from a 3-2-1 Euler sequence. Give the pitch theta (deg):\n{_mat(A)}",
         answer=th, atol=0.05, unit="deg",
@@ -155,7 +160,7 @@ def g_euler_pitch(rng) -> Problem:
 
 def g_euler_yaw(rng) -> Problem:
     psi, th, ph = rng.uniform(-170, 170), rng.uniform(-80, 80), rng.uniform(-170, 170)
-    A = Rot.from_euler("ZYX", [psi, th, ph], degrees=True).as_matrix().T
+    A = _rot().from_euler("ZYX", [psi, th, ph], degrees=True).as_matrix().T
     return Problem(
         prompt=f"This DCM comes from a 3-2-1 Euler sequence. Give the yaw psi (deg, -180..180):\n{_mat(A)}",
         answer=psi, atol=0.05, unit="deg", period=360,
@@ -217,7 +222,7 @@ def g_error_angle(rng) -> Problem:
     # six digits, and the answer from the printed numbers: four digits lose a small angle
     q, q_ref = _round(q, 6), _round(q_ref, 6)
     dA = _A_q(q) @ _A_q(q_ref).T
-    ang = float(np.degrees(np.linalg.norm(Rot.from_matrix(dA).as_rotvec())))
+    ang = float(np.degrees(np.linalg.norm(_rot().from_matrix(dA).as_rotvec())))
     return Problem(
         prompt=(f"q     = {_vec(q, 6)}\nq_ref = {_vec(q_ref, 6)}\n"
                 "Give the attitude error angle between them (deg, 0..180)."),

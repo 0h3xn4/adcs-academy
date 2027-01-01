@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 
 from adcs_academy import content, state
+from adcs_academy.words import plain
 
 _SECTION = re.compile(r"## Check yourself[^\n]*\n(.*?)(?=\n## |\Z)", re.S)
 _ITEM = re.compile(r"^\d+\.\s+(.*?)(?=^\d+\.|\n\n(?=\S)|\Z)", re.S | re.M)
@@ -73,12 +74,12 @@ def run(lesson_id: str, input_fn=None) -> int:
     done = 0
     try:
         for k, q in enumerate(qs, 1):
-            print(f"\n{k}. {q.text}")
+            print(f"\n{k}. {plain(q.text)}")
             answer = _read_answer(input_fn)
             if q.points:
                 print("Key points:")
                 for i, p in enumerate(q.points, 1):
-                    print(f"  {i}. {p}")
+                    print(f"  {i}. {plain(p)}")
                 try:
                     had = input_fn("Which points did you have? (numbers, e.g. 1 3; Enter: none) ")
                 except (EOFError, KeyboardInterrupt, NotImplementedError):

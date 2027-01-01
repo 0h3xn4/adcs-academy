@@ -3,6 +3,7 @@
 "use strict";
 
 const BASE = window.ADCS_ACADEMY_BASE_URL || "/";
+const STATIC = BASE + "adcs-academy/static/";
 const api = (path) => BASE + "adcs-academy/api/" + path;
 const labUrl = (rel) => BASE + "lab/tree/" + rel.split("/").map(encodeURIComponent).join("/");
 
@@ -59,6 +60,7 @@ const ICONS = {
   play: [["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M10 8.6v6.8l5.6-3.4z", fill: "currentColor" }]],
   help: [["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4" }],
          ["path", { d: "M12 16.8h.01" }]],
+  back: [["path", { d: "M14.5 6 8.5 12l6 6" }]],
   close: [["path", { d: "M6.5 6.5l11 11M17.5 6.5l-11 11" }]],
   list: [["path", { d: "M9 6.5h11M9 12h11M9 17.5h11" }], ["path", { d: "M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" }]],
   check: [["path", { d: "M4.5 12.5 9.5 17.5 19.5 6.5" }]],
@@ -159,6 +161,15 @@ async function saveAllInLab() {
   if (!app || !app.commands.hasCommand("docmanager:save-all")) return;
   const limit = new Promise((resolve) => setTimeout(resolve, TIMING.labSaveLimitMs));
   await Promise.race([app.commands.execute("docmanager:save-all").catch(() => {}), limit]);
+}
+
+// Reads the open notebooks again from the disk (the course replaced their files).
+function reloadNotebooks() {
+  const app = labApp();
+  if (!app || !app.shell.widgets) return;
+  for (const w of app.shell.widgets("main")) {
+    if (w.context && /^notebooks\/.*\.ipynb$/.test(w.context.path)) w.context.revert().catch(() => {});
+  }
 }
 
 // Opens a course file in the running JupyterLab. A new frame address would load all of
@@ -282,7 +293,7 @@ const STOP_LOSES_WORK = {
 };
 
 function closeTerminal() {
-  if (socket) { socket.onmessage = null; socket.close(); socket = null; }
+  if (socket) { socket.onmessage = socket.onclose = null; socket.close(); socket = null; }
   if (term) { term.dispose(); term = null; }
   if (termName) {
     fetch(BASE + "api/terminals/" + encodeURIComponent(termName), {
@@ -373,7 +384,10 @@ async function hidePanel() {
 // Timing rule: feedback at once; above 1 s a busy sign; above 10 s the elapsed time and Cancel
 // (TIMING.busySignMs, TIMING.busyCancelMs). A check cannot show a percent: the grader does not report how far it is.
 
+let busyOwner = null;     // the newest wait: an older one that ends must not take its sign away
+
 function startBusy(text, job) {
+  const mine = busyOwner = {};
   const box = document.getElementById("panel-busy");
   const label = document.getElementById("panel-busy-text");
   const cancel = document.getElementById("panel-cancel");
@@ -386,7 +400,9 @@ function startBusy(text, job) {
     cancel.textContent = "Cancelling…";
     try { await call("cancel", { job }); } catch (e) { cancel.disabled = false; cancel.textContent = "Cancel"; }
   };
+  cancel.hidden = true;
   const tick = () => {
+    if (busyOwner !== mine) { clearInterval(timer); return; }
     const ms = Date.now() - t0;
     box.hidden = ms < TIMING.busySignMs;
     if (ms >= TIMING.busyCancelMs) {
@@ -395,13 +411,37 @@ function startBusy(text, job) {
     }
   };
   const timer = setInterval(tick, TIMING.busyTickMs);
-  tick();
+  box.hidden = true;
   return () => {
     clearInterval(timer);
+    if (busyOwner !== mine) return;
     box.hidden = true;
     cancel.hidden = true;
     cancel.onclick = null;
   };
+}
+
+// A check that runs is stopped before the next one starts: two graders at the same time would
+// make both slower, and only one report can show.
+let checkRuns = null;
+
+async function stopCheck() {
+  if (!checkRuns) return;
+  const running = checkRuns;
+  await call("cancel", { job: "check" }).catch(() => {});
+  await running.catch(() => {});
+}
+
+// The report of a check: the count as a heading, marks in the colour of the result. The text
+// of the report does not change (a copy of it reads like the terminal's).
+function reportNodes(text) {
+  return text.split(/(?<=\n)/).map((line) => {
+    const sum = /: (\d+)\/(\d+) checks passed/.exec(line);
+    if (sum) return el("strong", { class: "report-sum " + (sum[1] === sum[2] ? "ok" : "bad") }, line);
+    const mark = /^( )([✓✗–])( .*\n?)$/.exec(line);
+    if (mark) return el("span", { class: "report-line" }, mark[1], el("b", { class: { "✓": "ok", "✗": "bad", "–": "muted" }[mark[2]] }, mark[2]), mark[3]);
+    return el("span", { class: /^ {5}/.test(line) ? "muted" : "" }, line);
+  });
 }
 
 async function runCheck(lesson) {
@@ -413,13 +453,16 @@ async function runCheck(lesson) {
   out.textContent = "Saving open files…";
   await saveAllInLab();
   if (session !== mine) return;
+  await stopCheck();
+  if (session !== mine) return;
   out.textContent = "Running the " + lesson + " grader…";
   const stopBusy = startBusy("Checking " + lesson + "…", "check");
   try {
-    const r = await call("check", { lesson });
+    const run = checkRuns = call("check", { lesson });
+    const r = await run.finally(() => { if (checkRuns === run) checkRuns = null; });
     if (session === mine) {
-      out.textContent = r.cancelled
-        ? "You cancelled the check of " + lesson + ". Click Check to run it again." : r.output;
+      if (r.cancelled) out.textContent = "You cancelled the check of " + lesson + ". Click Check to run it again.";
+      else out.replaceChildren(...reportNodes(r.output));
       const sum = /(\d+)\/(\d+) checks passed/.exec(r.output || "");
       announce(r.cancelled ? "Check of " + lesson + " cancelled."
         : "Check of " + lesson + " ended" + (sum ? ": " + sum[0] : "") + ". The report is in the panel.");
@@ -441,6 +484,7 @@ async function runInTerminal(cmd, arg) {
   const mine = session;
   const box = document.getElementById("panel-term");
   box.hidden = false;
+  box.classList.remove("error");
   box.textContent = "";
   let r;
   try {
@@ -496,6 +540,11 @@ async function runInTerminal(cmd, arg) {
       if (session === mine) endSession();
     }
   };
+  socket.onclose = () => {      // the server ended (after "disconnect" the session has ended already)
+    if (session !== mine || !session.running) return;
+    term.write("\r\n[the connection to the course server is lost]\r\n");
+    endSession();
+  };
   term.onData((data) => { if (socket && socket.readyState === 1) socket.send(JSON.stringify(["stdin", data])); });
   term.onResize(({ rows, cols }) => {
     if (socket && socket.readyState === 1) socket.send(JSON.stringify(["set_size", rows, cols, box.clientHeight, box.clientWidth]));
@@ -514,53 +563,158 @@ document.addEventListener("keydown", (ev) => {
 });
 
 // ---- next steps ------------------------------------------------------------
+// The Next card (from overview.plan, adcs_academy/progress.py next_plan): what is due for
+// review, then the step of the course as a short list of tasks. One button is the main one.
+// One set of terms (UX-11): the words of the buttons (Check, Drill, Derive, Review, Take the
+// exam), lessons and files by name; the terminal command and the path are in the tooltip.
 
-const PATH_RE = /((?:notebooks|workspace|projects|labs|docs)\/[\w./-]+\.(?:ipynb|py|md|c|h))/g;
+const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
-// One set of terms (UX-11): the Next steps use the words of the buttons (Check, Drill, Derive,
-// Review, Take the exam) and name lessons and files, not paths; the command for a terminal and
-// the path are in the tooltip.
-const COMMAND_TERMS = { check: "Check", drill: "Drill", derive: "Derive", review: "Review now",
-                        entry: "Entry test", recall: "Recall first", worked: "Worked example", selfcheck: "Check yourself", pretest: "Try before you read",
-                        exam: "Take the exam", interview: "Interview questions" };
-
-function pathName(path) {
-  const hit = allLessons().find(({ lesson }) => lesson.notebook === path);
-  if (hit) return { text: "lesson " + hit.lesson.id, lesson: hit.lesson.id };
-  const file = path.split("/").pop();
-  if (path.startsWith("workspace/")) return { text: "your code " + file };
-  if (path.startsWith("projects/")) return { text: "project brief " + file };
-  if (path.startsWith("labs/")) return { text: "drone lab " + file };
-  return { text: file };
+function commandButton(label, cmd, arg, primary) {
+  return el("button", { type: "button", class: "cmd" + (primary ? " primary" : ""),
+    title: "Terminal: adcs-academy " + cmd + (arg ? " " + arg : ""),
+    onclick: () => (cmd === "check" ? runCheck(arg) : runInTerminal(cmd, arg)) }, label);
 }
 
-function richStep(text) {
-  const li = el("li");
-  // "grader at 3/10" is the Check count of the lesson rows.
-  const parts = text.replace(/\bgrader at (\d+\/\d+)/g, "Check $1").split(/(`[^`]+`)/);
-  for (const part of parts) {
-    const m = part.match(/^`adcs-academy (\w+)(?: ([\w.\-]+))?`$/);
-    if (m) {
-      const [, cmd, arg] = m;
-      const label = (COMMAND_TERMS[cmd] || cmd) + (arg ? " " + arg : "");
-      const btn = el("button", { type: "button", class: "cmd primary", title: "Terminal: adcs-academy " + cmd + (arg ? " " + arg : "") }, label);
-      btn.addEventListener("click", () => (cmd === "check" ? runCheck(arg) : runInTerminal(cmd, arg)));
-      li.append(btn);
-      continue;
-    }
-    if (part.startsWith("`")) { li.append(el("code", {}, part.slice(1, -1))); continue; }
-    let last = 0;
-    for (const pm of part.matchAll(PATH_RE)) {
-      li.append(part.slice(last, pm.index));
-      const name = pathName(pm[1]);
-      const link = labLink(pm[1], name.text, "", name.lesson || null);
-      link.title = pm[1];
-      li.append(link);
-      last = pm.index + pm[1].length;
-    }
-    li.append(part.slice(last));
+function fileLink(path, label, lesson, primary) {
+  const a = labLink(path, label, "button" + (primary ? " primary" : ""), lesson);
+  a.title = path;
+  return a;
+}
+
+// A text that can name files of the course (hardware/drone.md): each one is a link.
+const PATH_RE = /((?:labs|docs|hardware|projects)\/[\w./-]+\.md)/;
+function withLinks(text) {
+  return text.split(PATH_RE).map((part, i) => (i % 2 ? labLink(part, part.split("/").pop(), "") : part));
+}
+
+// {title, note, actions}: one task of the list.
+function taskItem(t) {
+  const actions = t.actions.filter(Boolean);
+  return el("li", { class: "task" + (actions.length > 1 ? " many" : "") },
+    el("div", { class: "task-text" }, el("span", { class: "task-title" }, t.title),
+      t.note ? el("span", { class: "task-note muted small" }, ...[].concat(t.note)) : null),
+    el("div", { class: "task-actions" }, ...actions));
+}
+
+function lessonTasks(p, main) {
+  const row = allLessons().find(({ lesson }) => lesson.id === p.lesson).lesson;
+  const file = p.workspace.split("/").pop();
+  const check = p.check && p.passed_before ? "It passed on " + p.passed_before + ". A later change broke it, and later modules use this code."
+    : p.check ? p.check[0] + " of " + p.check[1] + " checks pass now." : "Until all checks pass.";
+  const now = main ? (nextAction(row) === "lesson" ? "lesson" : "check") : null;
+  return [
+    { title: "Read the lesson", note: p.known ? "You passed its drill questions: skim the parts that you need." : p.minutes + " min read. Do you know it already? The entry test takes about 5 min.",
+      actions: [
+        p.known ? null : commandButton("Entry test", "entry", p.lesson),
+        p.known ? null : commandButton("Try a problem first", "pretest", p.lesson),
+        row.notebook_exists ? fileLink(p.notebook, "Open lesson " + p.lesson, p.lesson, now === "lesson")
+          : el("button", { type: "button", class: now === "lesson" ? "primary" : "", onclick: () => buildNotebooks() }, "Build lesson " + p.lesson)] },
+    { title: "Write the code", note: "The functions of " + p.lesson + " in your file " + file + ".",
+      actions: [fileLink(p.workspace, "Open your code", p.lesson)] },
+    { title: "Check your code", note: check, actions: [commandButton("Check " + p.lesson, "check", p.lesson, now === "check")] },
+  ];
+}
+
+// The heading and the tasks of each kind of plan. main: may a task have the main button?
+function planParts(p, main) {
+  const mod = p.module;
+  switch (p.kind) {
+    case "lesson":
+      return { id: p.lesson, title: p.title, tasks: lessonTasks(p, main) };
+    case "practise":
+      return { id: p.lesson, title: p.title, tasks: [
+        p.derive && { title: "Derive on paper", note: count(p.derive_open, "derivation") + " open. Then type your result.",
+                      actions: [commandButton("Derive " + p.derive, "derive", p.derive, main)] },
+        p.drill && { title: "Drill", note: "One problem for each concept, about 10 min.",
+                     actions: [commandButton("Drill " + p.lesson, "drill", p.lesson, main && !p.derive)] }].filter(Boolean) };
+    case "exam_again":
+      return { id: mod, title: "Exam: " + p.score + "/10 on " + p.date, text: "The pass mark is " + p.pass_mark + "/10. Until then the next module stays closed.", tasks: [
+        { title: "Read the weak points again", note: p.notes || "The sections that the exam named.", actions: [] },
+        { title: "Drill the module", note: "Mixed problems of all its lessons.", actions: [commandButton("Drill " + mod, "drill", mod, main)] },
+        { title: "Take the exam again", note: "Offline, about 40 min, new questions.", actions: [commandButton("Take the exam " + mod, "exam", mod)] }] };
+    case "module_end":
+      return { id: mod, title: p.title, text: "All lessons of this module are practised.", tasks: [
+        p.project && { title: "Portfolio project", note: "Your own work, for your portfolio.", actions: [fileLink(p.project, "Project brief")] },
+        p.hardware && (p.hardware.endsWith(".md")
+          ? { title: "Drone lab", note: "Optional: with the hardware.", actions: [fileLink(p.hardware, "Drone lab")] }
+          : { title: "Drone", note: withLinks(p.hardware), actions: [] }),
+        { title: "Interview questions", note: "You answer and score yourself.", actions: [commandButton("Interview " + mod, "interview", mod)] },
+        { title: "Exam", note: "Offline, about 40 min. " + p.pass_mark + "/10 opens the next module.",
+          actions: [commandButton("Take the exam " + mod, "exam", mod, main)] }].filter(Boolean) };
+    default:
+      return { title: "All modules are done", text: withLinks("The next module is on the roadmap: docs/roadmap.md"), tasks: [] };
   }
-  return li;
+}
+
+function showPlan(data) {
+  const p = data.plan, due = document.getElementById("due");
+  due.replaceChildren();
+  if (p.review) {
+    const what = [p.review.concepts && count(p.review.concepts, "concept"), p.review.derivations && count(p.review.derivations, "derivation")].filter(Boolean);
+    const why = data.spacing_note;       // DID-18: one tap away
+    due.append(el("div", { class: "due" },
+      el("div", { class: "task-text" }, el("span", { class: "task-title" }, what.join(" and ") + " due for review"),
+        el("span", { class: "task-note muted small" }, "About " + p.review.minutes + " min. Review first, then go on with the course.")),
+      commandButton("Review now", "review", "", true),
+      why ? el("details", { class: "why small" }, el("summary", {}, why.title), el("ul", {}, ...why.points.map((t) => el("li", {}, t)))) : null));
+  }
+  const parts = planParts(p, !p.review);
+  document.getElementById("next-steps").replaceChildren(
+    el("h3", { class: "plan-title" }, parts.id ? el("span", { class: "module-id" }, parts.id) : null, el("span", {}, parts.title)),
+    parts.text ? el("p", { class: "plan-text muted" }, ...[].concat(parts.text)) : "",
+    el("ol", { class: "tasks" }, ...parts.tasks.map(taskItem)));
+}
+
+// Weekly goal (DID-19): recorded practice time, and the goal that the learner sets here.
+let goalOpen = false;
+
+function showGoal(g) {
+  if (goalOpen) return;                         // the learner types: a reload does not close the form
+  const box = document.getElementById("goal");
+  const part = g.minutes ? Math.min(1, g.done / g.minutes) : 0;
+  box.replaceChildren(
+    el("span", { class: "goal-text" }, g.minutes ? "This week: " + g.done + " of " + g.minutes + " min practised"
+      + (g.done >= g.minutes ? ". Goal reached." : "") : "This week: " + g.done + " min practised"),
+    g.minutes ? el("span", { class: "goal-bar" + (part === 1 ? " full" : ""), "aria-hidden": "true" }, goalFill(part)) : "",
+    el("button", { type: "button", class: "ghost", onclick: () => editGoal(g) }, g.minutes ? "Change goal" : "Set a weekly goal"));
+}
+
+function goalFill(part) {
+  const fill = el("span");
+  fill.style.width = Math.round(100 * part) + "%";
+  return fill;
+}
+
+function editGoal(g) {
+  goalOpen = true;
+  const box = document.getElementById("goal");
+  const input = el("input", { type: "number", min: 0, max: 10080, step: 1, inputmode: "numeric", value: g.minutes || 120, "aria-describedby": "goal-note" });
+  const note = el("span", { id: "goal-note", class: "muted small" }, "Drills, reviews and exams count. 0 removes the goal.");
+  const close = (now) => { goalOpen = false; showGoal(now); box.querySelector("button").focus(); };
+  const form = el("form", { class: "goal-form", onsubmit: async (ev) => {
+    ev.preventDefault();
+    try { close(await call("goal", { minutes: Number(input.value) })); }
+    catch (e) { note.textContent = problemText(explain("The goal was not saved.", e)); note.className = "error small"; }
+  } }, el("label", {}, "Minutes each week ", input),
+    el("button", { type: "submit", class: "primary" }, "Save"),
+    el("button", { type: "button", onclick: () => close(g) }, "Cancel"), note);
+  form.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(g); } });
+  box.replaceChildren(form);
+  input.select();
+}
+
+// After an update of the course: notebooks that the learner edited keep the old lesson text
+// until the learner asks for the new one (the others are updated at the start of the app).
+function showOldLessons() {
+  const old = allLessons().map(({ lesson }) => lesson).filter((l) => l.notebook_old).map((l) => l.id);
+  const box = document.getElementById("old-lessons");
+  box.hidden = !old.length;
+  if (!old.length) return;
+  box.replaceChildren(
+    el("span", {}, "There is a newer text for " + count(old.length, "lesson") + " that you edited (" + old.slice(0, 6).join(", ")
+      + (old.length > 6 ? ", …" : "") + "). The update saves your notebooks with your cells in notebooks/backup first."),
+    el("button", { type: "button", onclick: () => buildNotebooks(true) }, "Update"));
 }
 
 // ---- modules ---------------------------------------------------------------
@@ -630,7 +784,7 @@ function lessonRow(mod, l) {
   const button = (label, onclick) => named(el("button", { type: "button", onclick }, label), label);
   const actions = {
     lesson: l.notebook_exists ? named(labLink(l.notebook, "Open lesson", "button", l.id), "Open lesson")
-      : named(el("button", { type: "button", onclick: buildNotebooks, title: "Build the missing lesson notebooks" }, "Build lesson"), "Build lesson"),
+      : named(el("button", { type: "button", onclick: () => buildNotebooks(), title: "Build the missing lesson notebooks" }, "Build lesson"), "Build lesson"),
     code: mod.workspace ? named(labLink(mod.workspace, "Code", "button", l.id), "Code") : null,
     check: button("Check", () => runCheck(l.id)),
     derive: l.derivations.next ? button("Derive", () => runInTerminal("derive", l.derivations.next)) : null,
@@ -638,7 +792,8 @@ function lessonRow(mod, l) {
     lecture: button("Watch the lecture", () => watchLecture(l.id)),
   };
   const next = nextAction(l);
-  if (!l.done || l.due) actions[next].classList.add("primary");
+  // A lesson that is not started stays quiet: the Next card names the one to open now.
+  if (next !== "lesson" && (!l.done || l.due)) actions[next].classList.add("primary");
   const rest = Object.entries(actions).filter(([k]) => k !== next).map(([, a]) => a);
   const cell = el("td", { class: "actions" }, actions[next], moreList("More actions for " + l.id, rest));
   return el("tr", {},
@@ -686,16 +841,20 @@ function moduleBlock(mod) {
       mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null));
 }
 
-async function buildNotebooks() {
-  if (!(await showPanel("lessons", "adcs-academy lessons"))) return;
+async function buildNotebooks(changed = false) {
+  if (!(await showPanel("lessons", "adcs-academy lessons" + (changed ? " --changed" : "")))) return;
   const mine = session;
   const out = document.getElementById("panel-output");
   out.hidden = false;
+  out.classList.remove("error");
   out.textContent = "Building notebooks…";
+  if (changed) await saveAllInLab();                 // the backup has the last edits too
+  if (session !== mine) return;
   const stopBusy = startBusy("Building notebooks…", "lessons");
   let text;
   try {
-    const r = await call("lessons", {});
+    const r = await call("lessons", { changed });
+    if (changed) reloadNotebooks();
     text = r.cancelled ? "You cancelled the build. Click Build lesson to run it again." : r.output;
   } catch (e) { text = problemText(explain("The notebooks were not built.", e)); }
   stopBusy();
@@ -726,6 +885,11 @@ function setLast(place) {
   renderTree();
 }
 
+// Was the lecture watched to its end? Then Continue is its lesson, not the last second of the video.
+function lectureEnded(id) {
+  return prefs.lectures_watched.includes(id) && !prefs.lecture_positions[id];
+}
+
 // The Continue button opens the last lesson (notebook or code) or lecture (at its position).
 function showContinue() {
   const box = document.getElementById("continue");
@@ -736,7 +900,7 @@ function showContinue() {
   if (box.hidden) return;
   const { mod, lesson } = hit || { lesson: { id: last.id, title: { h01: "(hardware project)", m00: "Introduction to ADCS Academy" }[last.id.split(".")[0]] || "" } };
   let label, where, go;
-  if (last.kind === "lecture") {
+  if (last.kind === "lecture" && !(hit && lesson.notebook_exists && lectureEnded(lesson.id))) {
     const at = prefs.lecture_positions[lesson.id];
     label = "Continue the lecture";
     where = lesson.id + " " + lesson.title + (at ? " at " + fmtTime(at) : "");
@@ -750,8 +914,7 @@ function showContinue() {
       openInLab(code ? mod.workspace : lesson.notebook);
     };
   }
-  box.replaceChildren(el("button", { type: "button", class: "primary", onclick: go }, label),
-    " ", el("span", {}, where));
+  box.replaceChildren(el("span", { class: "muted small" }, where), " ", el("button", { type: "button", onclick: go }, label));
 }
 
 // ---- lesson bar (JupyterLab tab) ---------------------------------------------------
@@ -809,6 +972,8 @@ function followLab(app) {
   let restored = false;
   const done = () => {
     restored = true;
+    // At the first start JupyterLab keeps 250 px for its right side bar although it is empty.
+    try { if (app.shell.rightCollapsed || app.shell.isEmpty("right")) app.shell.collapseRight(); } catch (e) { /* another layout */ }
     const w = app.shell.currentWidget;
     if (labWanted && w && w.context && w.context.path === labWanted) labWanted = null;
   };
@@ -842,11 +1007,16 @@ document.getElementById("lessonbar-lesson").addEventListener("change", (ev) => s
 document.getElementById("lessonbar-check").addEventListener("click", () => barLesson && runCheck(barLesson));
 document.getElementById("lessonbar-drill").addEventListener("click", () => barLesson && runInTerminal("drill", barLesson));
 
+let loads = 0;
+
 async function load() {
+  const mine = ++loads;       // only the newest answer is shown: an older one can come later
   let data;
   try {
     data = await call("overview");
+    if (mine !== loads) return;
   } catch (e) {
+    if (mine !== loads) return;
     document.getElementById("due").replaceChildren(problemBox(explain("Your progress cannot be shown.", e), load));
     document.getElementById("next-steps").replaceChildren();
     return;
@@ -862,27 +1032,10 @@ async function load() {
   document.getElementById("root").textContent = data.root;
   document.getElementById("help-root").textContent = data.root;
   document.getElementById("root-line").hidden = false;
-  const due = document.getElementById("due");
-  due.replaceChildren();
-  const dueD = data.due_derivations || 0;
-  if (data.due > 0 || dueD > 0) {
-    const parts = [data.due > 0 ? data.due + " concept(s)" : "", dueD > 0 ? dueD + " derivation(s)" : ""].filter(Boolean);
-    if (data.spacing_note) {   // DID-18: one tap away
-      const w = el("details", { class: "why" }, el("summary", {}, data.spacing_note.title),
-        el("ul", {}, data.spacing_note.points.map((p) => el("li", {}, p))));
-      due.append(w);
-    }
-    due.prepend(el("p", {}, parts.join(" and ") + " due for review. ",
-      el("button", { type: "button", class: "primary", onclick: () => runInTerminal("review") }, "Review now")));
-  }
-  // weekly goal (DID-19): progress toward it, from recorded practice time
-  if (data.goal) {
-    const g = data.goal;
-    due.append(el("p", { class: "goal-line" }, g.minutes
-      ? `This week: ${g.done} of ${g.minutes} min practised. ${g.done >= g.minutes ? "Goal reached." : `${g.minutes - g.done} min to go.`}`
-      : `This week: ${g.done} min practised. Set a weekly goal in a terminal: adcs-academy goal 120.`));
-  }
-  document.getElementById("next-steps").replaceChildren(...data.next.map(richStep));
+  if (!lectureMarks) loadLectures();        // ready before the Lectures tab opens
+  showPlan(data);
+  showGoal(data.goal);
+  showOldLessons();
   showModule();
 }
 
@@ -1084,26 +1237,105 @@ function fmtTime(t) {
   return m + ":" + String(s % 60).padStart(2, "0");
 }
 
+// ---- all lectures: posters by module, shown until a lecture is chosen ----
+
+let lectureGroups = [];
+
+function fmtLong(seconds) {
+  const m = Math.round(seconds / 60);
+  return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min";
+}
+
+function lectureCard(l) {
+  const at = prefs.lecture_positions[l.id], watched = prefs.lectures_watched.includes(l.id);
+  const state = [watched ? "✓ watched" : at > 5 ? "stopped at " + fmtTime(at) : "", l.downloaded ? "offline" : ""].filter(Boolean).join(" · ");
+  const bar = watched ? 1 : Math.min(1, (at || 0) / l.duration);
+  const fill = el("span");
+  fill.style.width = Math.round(100 * bar) + "%";
+  return el("li", {}, el("button", { type: "button", class: "lecture-card" + (watched ? " watched" : ""), "data-id": l.id, onclick: () => openLecture(l.id) },
+    el("span", { class: "poster" }, el("img", { src: STATIC + "posters/" + l.id.replace(".", "-") + ".jpg", alt: "", loading: "lazy", width: 640, height: 360 }),
+      el("span", { class: "length" }, fmtTime(l.duration)), bar ? el("span", { class: "seen", "aria-hidden": "true" }, fill) : null),
+    el("span", { class: "card-title" }, el("b", {}, l.id), " ", l.title),
+    state ? el("span", { class: "muted small" }, state) : null));
+}
+
+function showGallery() {
+  const box = document.getElementById("gallery");
+  const all = lectureGroups.flatMap((g) => g.lectures);
+  box.hidden = Boolean(currentLecture) || !all.length;
+  document.getElementById("player").hidden = Boolean(all.length) && !currentLecture;
+  document.getElementById("all-lectures").hidden = !currentLecture || !all.length;
+  if (box.hidden) return;
+  const watched = all.filter((l) => prefs.lectures_watched.includes(l.id)).length;
+  const focus = box.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  box.replaceChildren(
+    el("h2", {}, "All lectures"),
+    el("p", { class: "muted small" }, all.length + " videos, " + fmtLong(all.reduce((t, l) => t + l.duration, 0)) + " in total · " + watched + " watched"),
+    ...lectureGroups.map((g) => el("section", { "aria-label": g.title },
+      el("h3", {}, el("span", { class: "module-id" }, g.id), el("span", {}, g.title),
+        el("span", { class: "muted small group-meta" }, fmtLong(g.lectures.reduce((t, l) => t + l.duration, 0)))),
+      el("ul", { class: "cards" }, ...g.lectures.map(lectureCard)))));
+  const again = focus && box.querySelector('[data-id="' + focus + '"]');
+  if (again) again.focus();
+}
+
+function closeLecture() {
+  finishDelete();
+  const id = currentLecture;
+  currentLecture = null;
+  clearLecture();
+  document.getElementById("lecture-title").textContent = "Choose a lecture";
+  loadLectures().then(() => {
+    const card = document.querySelector('#gallery [data-id="' + id + '"]');
+    if (card) { card.scrollIntoView({ block: "center" }); card.focus({ preventScroll: true }); }
+  });
+}
+
+// Takes the video of the last lecture away: its position is saved first.
+function clearLecture() {
+  const video = document.getElementById("video");
+  video.pause();
+  video.onloadedmetadata = video.ontimeupdate = video.onpause = video.onended = video.onerror = null;
+  clearTimeout(lecturePoll);
+  video.removeAttribute("src");
+  video.removeAttribute("poster");
+  video.replaceChildren();
+  video.load();
+  video.hidden = true;
+  document.getElementById("lecture-tools").hidden = true;
+  document.getElementById("lecture-quiz").hidden = true;
+  document.getElementById("video-error").hidden = true;
+  document.getElementById("chapters").replaceChildren();
+}
+
 async function loadLectures() {
   let mods;
   try { mods = await call("lectures"); } catch (e) { lectureMarks = null; renderTree(); return; }
+  lectureGroups = mods;
   lectureMarks = Object.fromEntries(mods.flatMap((m) => m.lectures.map((l) => [l.id, { downloaded: l.downloaded }])));
   lectureSeries = overview ? mods.filter((g) => !overview.modules.some((m) => m.id === g.id)) : [];
   renderTree();
+  showGallery();
 }
 
 async function openLecture(id) {
   finishDelete();                 // a pending "Delete offline copy" happens now
+  const again = currentLecture === id && !document.getElementById("video").hidden;   // after a download or delete
+  if (!again) clearLecture();      // nothing of the last lecture stays under the new title
   currentLecture = id;
   setLast({ kind: "lecture", id });
+  showGallery();
   const video = document.getElementById("video");
   const err = document.getElementById("video-error");
-  document.getElementById("lecture-title").textContent = id + " …";
+  if (!again) document.getElementById("lecture-title").textContent = id + " …";
   err.hidden = true;
   let d;
   try {
     d = await call("lectures/" + id);
+    if (currentLecture !== id) return;       // the learner chose another lecture while this one loaded
   } catch (e) {
+    if (currentLecture !== id) return;
+    clearLecture();
     document.getElementById("lecture-title").textContent = id;
     err.replaceChildren(problemBox(explain("The lecture " + id + " cannot be loaded.", e, {
       502: { cause: "There is no connection to GitHub, where the videos are, and this lecture is not kept offline.",
@@ -1114,6 +1346,7 @@ async function openLecture(id) {
     return;
   }
   document.getElementById("lecture-title").textContent = d.id + " " + d.title;
+  video.onpause = video.ontimeupdate = null;     // a new source ends the old one: no position from that
   video.replaceChildren();
   video.poster = d.poster;
   video.src = d.video;
@@ -1132,13 +1365,15 @@ async function openLecture(id) {
   const saved = prefs.lecture_positions[d.id] || 0;
   let lastSave = 0;
   video.onloadedmetadata = () => { if (saved > 5 && saved < video.duration - 10) video.currentTime = saved; };
+  const place = () => (video.readyState > 0 && !video.ended ? video.currentTime : null);    // null: not known yet, or the end
   video.ontimeupdate = () => {
+    if (place() === null) return;
     if (video.duration && video.currentTime >= WATCHED_PART * video.duration) markWatched(d.id);
     if (Date.now() - lastSave < TIMING.positionSaveMs) return;
     lastSave = Date.now();
     saveLecturePosition(d.id, video.currentTime);
   };
-  video.onpause = () => saveLecturePosition(d.id, video.currentTime);
+  video.onpause = () => { if (place() !== null) saveLecturePosition(d.id, video.currentTime); };
   // Quick check after the lecture (DID-04): one drill problem per concept of its lesson.
   const quiz = document.getElementById("lecture-quiz");
   const quizBtn = document.getElementById("lecture-quiz-start");
@@ -1150,6 +1385,7 @@ async function openLecture(id) {
   quizBtn.setAttribute("aria-label", "Quick check " + d.id);
   quizBtn.onclick = () => runInTerminal("drill", d.id);
   video.onended = () => {
+    saveLecturePosition(d.id, 0);                 // the next time it starts again
     markWatched(d.id);
     if (quiz.hidden) return;
     quizBtn.classList.add("primary");             // the next step now
@@ -1229,14 +1465,16 @@ function showDownloadState(d) {
     }, TIMING.downloadPollMs);
     return;
   }
+  const renew = d.downloaded && d.outdated;     // the offline copy is from an older version of the app
   btn.disabled = false;
   btn.hidden = Boolean(d.in_clone);      // the video is a file of the course: nothing to download or delete
   state.textContent = d.in_clone ? "Plays offline: the video is in the folder videos/ of the course." : dl && dl.error
     ? "The download stopped (" + dl.error + "). The video still plays online; \"Keep offline\" tries again."
+    : renew ? "Your offline copy is an older version of this video." + (d.video === d.remote_video ? " You see the new one." : " The chapter times can be wrong.")
     : d.downloaded ? "Saved for offline use." : "";
-  btn.textContent = d.downloaded ? "Delete offline copy" : "Keep offline" + (d.size_bytes ? " (" + Math.round(d.size_bytes / 1e6) + " MB)" : "");
+  btn.textContent = renew ? "Update offline copy" : d.downloaded ? "Delete offline copy" : "Keep offline" + (d.size_bytes ? " (" + Math.round(d.size_bytes / 1e6) + " MB)" : "");
   btn.onclick = async () => {
-    if (d.downloaded) {
+    if (d.downloaded && !renew) {
       finishDelete();
       btn.hidden = true;
       const undo = el("button", { type: "button", onclick: () => {
@@ -1251,12 +1489,19 @@ function showDownloadState(d) {
       pendingDelete = { id: d.id, timer: setTimeout(() => { btn.hidden = false; finishDelete(); }, TIMING.undoMs) };
       return;
     }
-    await call("lectures/" + d.id, { action: "download" });
-    openLecture(d.id);
+    btn.disabled = true;
+    try {
+      await call("lectures/" + d.id, { action: "download" });
+      if (currentLecture === d.id) showDownloadState(await call("lectures/" + d.id));
+    } catch (e) {
+      btn.disabled = false;
+      state.textContent = problemText(explain("The download did not start.", e));
+    }
   };
   if (d.downloaded !== undefined && !dl && currentLecture === d.id) loadLectures();
 }
 
+document.getElementById("all-lectures").addEventListener("click", closeLecture);
 document.getElementById("speed").addEventListener("change", (ev) => {
   document.getElementById("video").playbackRate = Number(ev.target.value);
 });

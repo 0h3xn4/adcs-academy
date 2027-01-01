@@ -40,7 +40,7 @@ desktop app. This page is for people who like the terminal.
 | Command | What it does |
 | --- | --- |
 | `adcs-academy status` | Your progress per lesson. `--write` also writes it to `PROGRESS.md`. |
-| `adcs-academy goal 120` | Sets a weekly goal in minutes. `0` removes it. |
+| `adcs-academy goal 120` | Sets a weekly goal in minutes. `0` removes it. In the app: "Set a weekly goal" on Home. |
 | `adcs-academy report retention` | How well you remember each lesson after some days. |
 | `adcs-academy report alignment` | The goals of each lesson, and the exercises that test them. |
 | `adcs-academy why` | Why the reviews come back later and feel hard. |
@@ -49,7 +49,8 @@ desktop app. This page is for people who like the terminal.
 
 | Command | What it does |
 | --- | --- |
-| `adcs-academy lessons` | Makes your lesson notebooks in `notebooks/`. It never changes a notebook that you already have; it lists the ones whose lesson text changed. |
+| `adcs-academy lessons` | Makes your lesson notebooks in `notebooks/`. A notebook that you did not edit gets a changed lesson text by itself; one with your edits is only listed. |
+| `adcs-academy lessons --changed` | Also updates the notebooks with your edits. Your old ones are saved in `notebooks/backup/` first. |
 | `adcs-academy lessons --force --module m01` | Makes the notebooks of a module again. Your old ones are saved in `notebooks/backup/` first. |
 | `adcs-academy reset` | Shows what a reset would delete. `adcs-academy reset --yes` deletes your progress. |
 | `adcs-academy exam-log` | Used by the [Claude Code extras](how-it-works.md#optional-extras-with-claude-code). You do not need it. |

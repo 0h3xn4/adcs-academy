@@ -388,7 +388,8 @@ def test_lecture_ids_are_checked(bad):
 def test_lecture_listing(lecture_root):
     mods = lectures.listing()
     assert [l["id"] for m in mods[1:-1] for l in m["lectures"]] == [l.id for l in content.all_lessons()]
-    assert mods[0]["lectures"] == [{"id": "m00.L1", "title": "Introduction to ADCS Academy", "downloaded": False}]
+    assert mods[0]["lectures"] == [{"id": "m00.L1", "title": "Introduction to ADCS Academy", "downloaded": False,
+                                    "duration": lectures.video_table()["m00.L1"].duration}]
     assert not any(l["downloaded"] for m in mods for l in m["lectures"])
 
 
@@ -425,10 +426,28 @@ def test_lecture_details(lecture_root):
     # cached: no second fetch; offline later: the cached copy still works
     lectures.details("m01.L1", "/x/", fetch=gh)
     assert len(gh.calls) == 1
-    old = time.time() - lectures.META_MAX_AGE - 10
-    for f in (lecture_root / ".adcs-academy" / "lectures").iterdir():
-        os.utime(f, (old, old))
     assert lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))["subtitles"]
+
+
+def test_a_new_version_gets_its_own_subtitles_and_video(lecture_root, monkeypatch):
+    """After an update of the app, the old subtitles (up to a week) and the old offline copy
+    (for ever) played with the chapter times of the new video."""
+    size = lectures.video_table()["m01.L1"].size_bytes
+    folder = lecture_root / ".adcs-academy" / "lectures"
+    folder.mkdir(parents=True)
+    (folder / "m01-L1.vtt").write_bytes(b"WEBVTT old\n")          # an older version: no note
+    with open(folder / "m01-L1.mp4", "wb") as f:
+        f.truncate(size - 1)
+    d = lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))       # offline: better than nothing
+    assert d["outdated"] and d["downloaded"] and d["video"] == "/x/m01-L1.mp4" and d["subtitles"]
+    gh = FakeGitHub()
+    d = lectures.details("m01.L1", "/x/", fetch=gh)
+    assert d["outdated"] and d["video"] == d["remote_video"] and len(gh.calls) == 1
+    assert (folder / "m01-L1.vtt").read_bytes() == b"WEBVTT\n"
+    with open(folder / "m01-L1.mp4", "wb") as f:
+        f.truncate(size)
+    d = lectures.details("m01.L1", "/x/", fetch=gh)
+    assert not d["outdated"] and d["video"] == "/x/m01-L1.mp4" and len(gh.calls) == 1
 
 
 def test_lecture_details_offline_without_cache(lecture_root):
@@ -478,7 +497,8 @@ class FakeResponse:
         return False
 
 
-def test_keep_a_lecture_offline(lecture_root):
+def test_keep_a_lecture_offline(lecture_root, monkeypatch):
+    monkeypatch.setattr(lectures, "outdated", lambda lid: False)      # the fake video is short
     state = lectures.start_download("m01.L1", opener=lambda req, timeout: FakeResponse(b"video" * 1000),
                                     wait=True)
     assert lectures.video_file("m01.L1").read_bytes() == b"video" * 1000
@@ -594,12 +614,16 @@ def test_lecture_routes(app_server):
     folder = app_server["course"] / ".adcs-academy" / "lectures"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "m01-L1.vtt").write_bytes(b"WEBVTT\n")
+    (folder / "m01-L1.vtt.version").write_text(lectures.__version__)
     (folder / "m01-L1.mp4").write_bytes(bytes(range(256)) * 40)
+    with open(folder / "m01-L1.mp4", "r+b") as f:
+        f.truncate(lectures.video_table()["m01.L1"].size_bytes)
     opener, xsrf, _ = _session(app_server)
     base = app_server["base"]
     mods = json.loads(opener.open(f"{base}/adcs-academy/api/lectures", timeout=10).read())
     assert mods[1]["lectures"][0] == {"id": "m01.L1", "title": mods[1]["lectures"][0]["title"],
-                                      "downloaded": True}
+                                      "downloaded": True,
+                                      "duration": lectures.video_table()["m01.L1"].duration}
     d = json.loads(opener.open(f"{base}/adcs-academy/api/lectures/m01.L1", timeout=30).read())
     assert d["video"] == "/adcs-academy/lectures/files/m01-L1.mp4"
     assert opener.open(f"{base}{d['poster']}", timeout=10).read()[:2] == b"\xff\xd8"
@@ -1189,6 +1213,7 @@ def test_the_hardware_videos_have_their_own_group(browser, app_server):
     page.route("**/adcs-academy/api/lectures/h01.*", lambda r: r.fulfill(status=502, body="{}"))  # offline here
     assert not page.locator("#tree [data-id=h01]").count()                  # Home shows modules only
     page.click("#tab-lectures")
+    page.wait_for_selector("#tree .tree-mod[data-id=h01]")
     groups = page.locator("#tree .tree-mod").evaluate_all("x => x.map((e) => e.dataset.id)")
     assert (groups[0], groups[1], groups[-1]) == ("m00", "m01", "h01")      # the introduction comes first
     page.click("#tree .tree-mod[data-id=h01]")
@@ -1296,6 +1321,8 @@ def test_course_tree_on_the_left_of_every_tab(browser, app_server):
     page.click("#tree-toggle")
     page.click("#tree .tree-mod[data-id=m02]")          # opens a second module, the list stays
     assert page.get_attribute("#tree .tree-mod[data-id=m02]", "aria-expanded") == "true"
+    if page.get_attribute("#tree .tree-mod[data-id=m01]", "aria-expanded") != "true":    # no last place yet
+        page.click("#tree .tree-mod[data-id=m01]")
     page.click("#tree .tree-lesson[data-id='m01.L2']")
     assert tree.is_hidden()
     assert page.input_value("#lessonbar-lesson") == "m01.L2"
@@ -1784,4 +1811,235 @@ def test_lecture_offers_a_quick_check_after_the_video(browser, app_server):
     page.route("**/adcs-academy/api/run", lambda r: r.fulfill(json={"error": "test"}, status=503))
     page.click("#lecture-quiz-start")
     page.wait_for_function("document.getElementById('panel-title').textContent === 'adcs-academy drill m01.L1'")
+    page.close()
+
+
+# ---- full test of the app 2027-01: each test failed before its fix -------------------------
+
+def _with_overview(browser, srv, change, **view):
+    """Home with a changed overview answer: a state of the course that takes weeks to reach."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860, **view})
+
+    def answer(route):
+        data = route.fetch().json()
+        change(data)
+        route.fulfill(json=data)
+    page.route("**/adcs-academy/api/overview", answer)
+    page.goto(f"{srv['base']}/adcs-academy?token={srv['token']}")
+    page.wait_for_selector("section.module")
+    return page
+
+
+_PLANS = [
+    {"kind": "practise", "module": "m01", "lesson": "m01.L2", "title": "T", "derive": "m01.D2", "derive_open": 2, "drill": True},
+    {"kind": "exam_again", "module": "m01", "title": "T", "pass_mark": 7, "score": 6.0, "date": "2026-12-01", "notes": "Quaternions"},
+    {"kind": "module_end", "module": "m02", "title": "T", "pass_mark": 7, "project": "projects/m01_attitude_sim.md",
+     "hardware": "Order the parts (hardware/drone.md)."},
+    {"kind": "finished"},
+]
+
+
+@ui
+@pytest.mark.parametrize("size", [(800, 500), (1366, 700), (1280, 800)], ids=lambda s: f"{s[0]}x{s[1]}")
+def test_the_last_line_of_the_terminal_is_in_view(browser, app_server, size):
+    """The line with the answer was half below the edge of the window, and long lines were cut."""
+    page = _home(browser, app_server, width=size[0], height=size[1])
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
+    page.wait_for_function(_PROMPT, timeout=60000)
+    box = page.evaluate("""() => { const r = document.querySelector('.xterm-screen').getBoundingClientRect();
+                                   return [r.bottom, r.right]; }""")
+    assert box[0] <= size[1] and box[1] <= size[0]
+    page.click("#panel-close")
+    page.close()
+
+
+@ui
+def test_the_link_to_the_next_lesson_looks_like_the_main_button(browser, app_server):
+    """On a new computer "Open lesson m01.L1" is a link, and the main colour was for buttons only:
+    a new learner saw five equal buttons. The quiet rows of the module have no second main button."""
+    def fresh(d):
+        for lesson in d["modules"][0]["lessons"]:
+            lesson.update(notebook_exists=True, started=False, grader=None, grader_done=False, done=False, due=0)
+        d["plan"] = {"kind": "lesson", "module": "m01", "lesson": "m01.L1", "title": "T", "minutes": 10, "known": False,
+                     "notebook": "notebooks/m01/L1_frames_and_dcms.ipynb", "workspace": "workspace/m01_attitude.py",
+                     "check": None, "passed_before": None, "review": None}
+    page = _with_overview(browser, app_server, fresh)
+    main = page.locator("#next .primary")
+    assert main.all_inner_texts() == ["Open lesson m01.L1"]
+    colour = "el => getComputedStyle(el).backgroundColor"
+    assert main.evaluate(colour) != page.locator("#next .task button").first.evaluate(colour)
+    assert page.locator("td.actions > .primary").count() == 0
+
+
+@ui
+@pytest.mark.parametrize("plan", _PLANS, ids=lambda p: p["kind"])
+@pytest.mark.parametrize("due", [False, True])
+def test_next_card_has_one_main_button(browser, app_server, plan, due):
+    """The Next card had up to five main buttons in running text. Now: one, for the next action;
+    what is due for review comes first. The reasons for reviews are a readable list."""
+    review = {"concepts": 1, "derivations": 2, "minutes": 11} if due else None
+    page = _with_overview(browser, app_server, lambda d: d.update(plan={**plan, "review": review}), width=800)
+    main = page.locator("#next button.primary, #next a.primary").all_inner_texts()
+    assert main == (["Review now"] if due else {"practise": ["Derive m01.D2"], "exam_again": ["Drill m01"],
+                                                "module_end": ["Take the exam m02"], "finished": []}[plan["kind"]])
+    text = page.inner_text("#next")
+    assert "(s)" not in text and "undefined" not in text and "[object" not in text
+    if due:
+        assert "1 concept and 2 derivations due for review" in text
+        page.click("#due summary")
+        points = page.locator("#due li").all_inner_texts()
+        assert len(points) >= 3 and "[object" not in page.inner_text("#due")
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    page.close()
+
+
+def test_plan_and_text_steps_agree():
+    """`adcs-academy next` and the Next card come from the same data."""
+    data = api.overview()
+    assert data["plan"]["kind"] == "lesson" and data["plan"]["lesson"] == "m01.L1" and data["plan"]["review"] is None
+    assert data["next"][0].startswith("m01.L1 " + data["plan"]["title"])
+    state.record_concept("m01.quat-def", False)
+    st = state.load()
+    st["concepts"]["m01.quat-def"]["due"] = "2000-01-01"
+    state.save(st)
+    data = api.overview()
+    assert data["plan"]["review"] == {"concepts": 1, "derivations": 0, "minutes": 2}
+    assert "1 concept due" in data["next"][0] and len(data["next"]) == 2
+
+
+def test_goal_is_checked():
+    assert api.set_goal(90) == {"minutes": 90, "done": 0}
+    for bad in (-1, 1.5, "90", None, True, 10 ** 6):
+        with pytest.raises(api.BadGoal):
+            api.set_goal(bad)
+    assert api.set_goal(0)["minutes"] == 0
+
+
+@ui
+def test_weekly_goal_is_set_on_home(browser, app_server):
+    """The goal could be set only with a command in a terminal."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#goal button")
+    page.fill("#goal input", "150")
+    page.evaluate("load()")                          # a reload (the window gets the focus) keeps the form
+    page.wait_for_timeout(300)
+    assert page.input_value("#goal input") == "150"
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.getElementById('goal').textContent.includes('of 150 min')")
+    page.click("#goal button")
+    page.fill("#goal input", "0")
+    page.click("#goal button[type=submit]")
+    page.wait_for_function("!document.getElementById('goal').textContent.includes('of 150')")
+    page.close()
+
+
+@ui
+def test_edited_notebooks_get_the_new_lesson_text_from_home(browser, app_server):
+    """After an update of the course, only a terminal command gave the new lesson text."""
+    course = app_server["course"]
+    src = next((course / "lessons" / "m02").glob("L2*.md"))
+    nb = course / "notebooks" / "m02" / (src.stem + ".ipynb")
+    data = json.loads(nb.read_text(encoding="utf-8"))
+    data["cells"][1]["source"] = "my own note"
+    nb.write_text(json.dumps(data), encoding="utf-8")
+    old = src.read_bytes()
+    try:
+        src.write_bytes(old + b"\nA corrected line.\n")
+        page = _home(browser, app_server, width=1280, height=860)
+        page.wait_for_selector("#old-lessons:not([hidden])")
+        assert "1 lesson " in page.inner_text("#old-lessons") and "m02.L2" in page.inner_text("#old-lessons")
+        page.click("#old-lessons button")
+        page.wait_for_function("document.getElementById('panel-output').textContent.includes('rebuilt')", timeout=30000)
+        page.wait_for_function("document.getElementById('old-lessons').hidden")
+        assert "A corrected line" in nb.read_text(encoding="utf-8")
+        assert any("my own note" in p.read_text(encoding="utf-8") for p in (course / "notebooks" / "backup").rglob(nb.name))
+        page.close()
+    finally:
+        src.write_bytes(old)
+
+
+@ui
+def test_jupyterlab_uses_the_whole_width_at_its_first_start(browser, app_server):
+    """JupyterLab kept an empty strip of 250 px on the right at the first start in a course folder."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-lab")
+    page.wait_for_function("document.getElementById('lab-loading').hidden", timeout=60000)
+    page.wait_for_timeout(500)
+    lab = page.frame_locator("#lab")
+    right = lab.locator("#jp-main-dock-panel").evaluate("e => e.getBoundingClientRect().right")
+    assert right > 1280 - 60, right              # only the icons of the right bar, if it shows at all
+    page.close()
+
+
+@ui
+def test_the_last_chosen_lecture_shows(browser, app_server):
+    """A slow answer for the first lecture replaced the one chosen after it; a lecture that did
+    not load showed the video and chapters of the last one under its title."""
+    page = _home(browser, app_server, width=1280, height=860)
+    held = []
+    page.route("**/adcs-academy/api/lectures/m01.L1", lambda r: held.append(r))
+    page.route("**/adcs-academy/api/lectures/m01.L2", lambda r: r.fulfill(json={
+        **_LECTURE, "id": "m01.L2", "title": "Second", "chapters": [{"title": "Only chapter", "start": 0}]}))
+    page.route("**/adcs-academy/api/lectures/m01.L3", lambda r: r.fulfill(status=502, body="{}"))
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L1']")
+    page.click("#tree .tree-lesson[data-id='m01.L2']")
+    page.wait_for_function("document.getElementById('lecture-title').textContent === 'm01.L2 Second'")
+    held[0].fulfill(json=_LECTURE)
+    page.wait_for_timeout(300)
+    assert page.inner_text("#lecture-title") == "m01.L2 Second"
+    page.click("#tree .tree-lesson[data-id='m01.L3']")
+    page.wait_for_selector("#video-error:not([hidden])")
+    assert page.is_hidden("#video") and page.is_hidden("#lecture-tools") and not page.inner_text("#chapters")
+    page.close()
+
+
+@ui
+def test_all_lectures_are_shown_with_their_pictures(browser, app_server):
+    """The Lectures tab was an empty box until a lecture was chosen in the list."""
+    page = _home(browser, app_server, width=800)
+    page.route("**/adcs-academy/api/lectures/m01.L2", lambda r: r.fulfill(json={**_LECTURE, "id": "m01.L2", "title": "Second"}))
+    page.click("#tab-lectures")
+    page.wait_for_selector("#gallery .lecture-card")
+    assert page.locator("#gallery .lecture-card").count() == len(lectures.video_table())
+    page.wait_for_function("[...document.querySelectorAll('#gallery img')].slice(0, 3).every((i) => i.naturalWidth > 0)")
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    page.click(".lecture-card[data-id='m01.L2']")
+    page.wait_for_function("document.getElementById('lecture-title').textContent === 'm01.L2 Second'")
+    assert page.is_hidden("#gallery")
+    page.click("#all-lectures")
+    page.wait_for_selector("#gallery:not([hidden])")
+    assert page.is_hidden("#player")
+    page.wait_for_function("document.activeElement.dataset.id === 'm01.L2'")
+    page.close()
+
+
+@ui
+def test_a_second_check_stops_the_first(browser, app_server):
+    """Two checks ran at the same time, and the end of the first one took the busy sign and the
+    Cancel button of the second away."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.clock.install()
+    page.goto(f"{app_server['base']}/adcs-academy?token={app_server['token']}")
+    page.wait_for_selector("section.module")
+    page.click("#tree .tree-mod[data-id=m01]")
+    held = []
+    page.route("**/adcs-academy/api/check", lambda route: held.append(route))
+    page.route("**/adcs-academy/api/cancel", lambda route: (
+        route.fulfill(json={"cancelled": True}),
+        held[0].fulfill(json={"ok": False, "code": -15, "cancelled": True, "output": ""})))
+    rows = page.locator("section.module[data-id=m01] tr")
+    _act(rows.nth(0), "Check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.startsWith('Running the m01.L1')")
+    _act(rows.nth(1), "Check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.startsWith('Running the m01.L2')")
+    page.wait_for_timeout(200)
+    page.clock.run_for(11000)
+    assert page.is_visible("#panel-busy") and page.is_visible("#panel-cancel")
+    assert page.inner_text("#panel-busy-text").startswith("Checking m01.L2")
+    report = "m01.L2: 1/2 checks passed\n\n \u2713 first\n \u2717 second\n     a reason\n"
+    held[1].fulfill(json={"ok": False, "code": 1, "cancelled": False, "output": report})
+    page.wait_for_selector("#panel-output .report-sum")
+    assert page.evaluate("document.getElementById('panel-output').textContent") == report
+    assert page.locator("#panel-output .report-line").count() == 2 and page.is_hidden("#panel-busy")
     page.close()

@@ -227,3 +227,34 @@ def test_wahba_spread_keeps_its_numbers():
                                rtol=1e-7)
     np.testing.assert_allclose(viz_m06._wahba_spread(30, 1.0), [2.63567925, 0.99006454, 0.69507556],
                                rtol=1e-7)
+
+
+def test_live_pictures_are_sharp_at_the_same_size(monkeypatch):
+    """Two picture pixels for each pixel of the page: at one, plot text is blurred on a scaled
+    laptop screen. The size on the page does not change."""
+    from PIL import Image
+    made = []
+    init = viz._LivePanel.__init__
+    monkeypatch.setattr(viz._LivePanel, "__init__", lambda self, *a: (init(self, *a), made.append(self))[0])
+    for sharp in (1, 2):
+        monkeypatch.setattr(viz._LivePanel, "SHARP", sharp)
+        with contextlib.redirect_stdout(io.StringIO()):
+            viz.euler_explorer()
+    widths = [float(p.images[0].layout.width.removesuffix("px")) for p in made]
+    pixels = [Image.open(io.BytesIO(p.images[0].value)).width for p in made]
+    assert abs(widths[0] - widths[1]) <= 2 and pixels[1] == 2 * widths[1] and made[1].images[0].layout.max_width == "100%"
+
+
+def test_overdamped_step_settles_in_the_picture(monkeypatch):
+    """zeta > 1: the time axis ended before the slow pole had settled, and the fast pole was
+    outside of the pole plot."""
+    from adcs_academy.viz_m07 import second_order_step
+    monkeypatch.setattr(plt, "show", lambda: None)
+    for zeta in (0.05, 0.4, 1.0, 1.05, 1.5):
+        second_order_step(zeta, 2.0)
+        step, poles = plt.gcf().axes
+        y = step.lines[0].get_ydata()
+        assert abs(y[-1] - 1) < 0.02 or zeta == 0.05, zeta
+        xs = poles.lines[0].get_xdata()
+        assert poles.get_xlim()[0] < min(xs) and max(xs) < poles.get_xlim()[1]
+        plt.close("all")

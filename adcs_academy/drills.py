@@ -18,6 +18,7 @@ import numpy as np
 
 from adcs_academy import answers, content, sections, state
 from adcs_academy.model import Concept, Problem
+from adcs_academy.words import count
 
 
 SKIP = {"skip", "?"}
@@ -122,9 +123,9 @@ def run_concepts(concept_ids: list[str], rounds: int = 1, seed: int | None = Non
                 right += ok
                 total += 1
     except Stop:
-        print(f"\nStopped. {total} answer(s) saved.")
+        print(f"\nStopped. {count(total, 'answer')} saved.")
     if skipped:
-        print(f"\n{skipped} problem(s) skipped, not scored.")
+        print(f"\n{count(skipped, 'problem')} skipped, not scored.")
     return right, total
 
 
@@ -201,7 +202,7 @@ def review(limit: int = 15, seed: int | None = None) -> None:
     due = interleave(due)
     derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
     if gone:
-        print(f"Skipped {len(gone)} concept id(s) from your progress file that this "
+        print(f"Skipped {count(len(gone), 'concept id')} from your progress file that this "
               f"version of the course does not have: {', '.join(gone)}.")
     if not due and not derivs:
         print("Nothing is due. Good. Run `adcs-academy next` for new work.")
@@ -211,7 +212,7 @@ def review(limit: int = 15, seed: int | None = None) -> None:
             print(f"{limit} of {len(due)} due concepts now (the rest: run `adcs-academy review` "
                   "again, or use -n).")
         else:
-            print(f"{len(due)} concept(s) due for review.")
+            print(f"{count(len(due), 'concept')} due for review.")
         print("(Why reviews come back later and feel hard: `adcs-academy why`.)")
         from adcs_academy.reflect import notes_for
         for lid, note in notes_for(due[:limit]):
