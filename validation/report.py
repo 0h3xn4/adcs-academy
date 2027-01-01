@@ -23,7 +23,7 @@ HEAD = """# Validation: all results
 <!-- Made by `python -m validation.report` from validation/results.json. Do not edit by hand. -->
 
 This is the full list behind the [validation report](validation.md). It was
-made on {date} with version {course} of the course or a later state of its code.
+made on {date} with version {course} of the course.
 **{ok} of {n} checks agree**, with {cases:,} single comparisons.
 
 - **How**: *computed* means that an established program computes the same
