@@ -21,6 +21,10 @@ TOOL = "tool"                 # an established program computes the same quantit
 SIMULATION = "simulation"     # an established simulator flies the case; the quantity is measured
 REFERENCE = "reference"       # published numbers (a standard, an agency, test data of the authors)
 REIMPLEMENTED = "second implementation"  # no tool exists: written again from the specification
+INTERNAL = "internal"         # the course's own numbers fit each other: no independent evidence
+
+
+PER_VALUE = "per value"       # the check sets it, e.g. from the decimals of a printed number
 
 
 @dataclass
@@ -105,6 +109,10 @@ def compare(course, tool, atol, rtol, period=None, sign_free=False):
     return float(np.max(d / tol)), float(np.max(d) / scale)
 
 
+def allowed(atol, rtol):
+    return f"{rtol:g} relative" if rtol else f"{atol:g} absolute"
+
+
 class Registry:
     def __init__(self):
         self.checks = []          # (area, module, item, title, tool, kind, function)
@@ -149,6 +157,8 @@ def _run(res: Result, pairs, atol, rtol, **kw) -> Result:
     try:
         for label, course, tool, *t in pairs:
             a, r = t if t else (atol, rtol)
+            if t:
+                res.tol = PER_VALUE
             worst, diff = compare(course, tool, a, r, **kw)
             res.cases += 1
             res.worst, res.diff = max(res.worst, worst), max(res.diff, diff)
@@ -183,7 +193,7 @@ def run_drills(only=None):
                     continue
                 res.tool, res.kind, res.note = spec["tool"], spec["kind"], spec["note"]
                 res.tol = ("the tolerance of the problem" if spec["accept"]
-                           else f"{spec['rtol']:g} relative")
+                           else allowed(spec["atol"], spec["rtol"]))
 
                 def pairs(spec=spec, g=g):
                     for seed in range(spec["n"]):
@@ -231,7 +241,7 @@ def run_derivs(only=None):
                 yield res
                 continue
             res.tool, res.kind, res.note = spec["tool"], spec["kind"], spec["note"]
-            res.tol = f"{spec['rtol']:g} relative"
+            res.tol = allowed(spec["atol"], spec["rtol"])
             target = sp.lambdify([sp.Symbol(s, real=True) for s in d.symbols],
                                  parse(d.target, d.symbols), "math")
 
@@ -249,5 +259,5 @@ def run_checks(only=None):
         if only and not only(c["module"], c["item"]):
             continue
         res = Result(c["area"], c["module"], c["item"], c["title"], c["tool"], c["kind"],
-                     note=c["note"], tol=f"{c['rtol']:g} relative")
+                     note=c["note"], tol=allowed(c["atol"], c["rtol"]))
         yield _run(res, ((str(i), *t) for i, t in enumerate(c["f"]())), c["atol"], c["rtol"])

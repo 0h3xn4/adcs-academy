@@ -98,6 +98,14 @@ You need C only for Module 10 and the drone labs.
 Every technical statement cites a published source that was read for it.
 Here is the **[list of all sources](docs/sources.md)**.
 
+## Validated with established tools
+
+The problems, formulas, figures and code checks were compared with programs
+that the space industry uses, for example NASA's SPICE, Basilisk, Orekit and
+MuJoCo: 376 checks with more than 11,000 comparisons, and all agree. The
+**[validation report](docs/validation.md)** shows each comparison, and also what
+is *not* validated. The comparison runs again each week.
+
 ## Find what you need
 
 | I want to… | Go to |
@@ -112,6 +120,7 @@ Here is the **[list of all sources](docs/sources.md)**.
 | build the drone | [Drone labs](labs/README.md) |
 | get an answer to a common question | [Common questions](docs/faq.md) |
 | see which books and papers the course uses | [Sources](docs/sources.md) |
+| see how the course was checked | [Validation report](docs/validation.md) |
 | know what the course is not made for | [Disclaimer](docs/disclaimer.md) |
 | see what changed | [Changelog](CHANGELOG.md) |
 | report a mistake or ask something | [Open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose) |
@@ -163,6 +172,7 @@ on this page. If you use git, you work in the first group.
 | `progress/` | your results; they stay on your computer |
 | **⚠ Contain answers: do not open them while you learn** | |
 | `graders/`, `adcs_academy/`, `tests/` | the automatic checks and the program behind the course |
+| [`validation/`](https://github.com/0h3xn4/adcs-academy/tree/main/validation) | the comparison with other programs ([report](docs/validation.md), without answers) |
 | [`sources/`](sources/README.md) | which book page supports which statement |
 | **For people who work on the course** | |
 | `lectures/`, `desktop/` | how the videos and the desktop app are made |

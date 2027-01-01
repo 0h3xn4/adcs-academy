@@ -1,0 +1,31 @@
+# The reference tools of the validation, with the versions that gave validation/results.json.
+# Also needed on the computer: Java 17 or newer (Orekit), R 4 (Rscript) and gcc.
+# pip install -e ".[test]" -c constraints.txt && pip install -r validation/requirements.txt
+ahrs==0.4.0
+allantools==2024.6
+astropy==8.0.3
+bsk==2.13.0
+casadi==3.8.2
+clarabel==0.11.1
+control==0.10.2
+crcmod-plus==2.3.7
+cvxpy==1.10.0
+ecos==2.0.14
+filterpy==2.0.0
+fsrs==6.3.5
+lamberthub==1.0.0
+mpmath==1.3.0
+mujoco==4.2.0
+numdifftools==0.11.2
+numpy==2.5.4          # Basilisk 2.13.0 does not accept the newer one in constraints.txt
+orekit-jpype==13.1.9.1
+pyerfa==2.0.1.5
+pyproj==3.8.0
+scikit-sundae==1.2.0
+slycot==0.7.1
+spiceypy==8.5.0
+statsmodels==0.15.0
+stonesoup==1.9.1
+symengine==0.16.0
+uncertainties==3.3.0
+ussa1976==0.3.4

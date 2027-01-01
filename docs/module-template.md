@@ -22,6 +22,13 @@ Every module has the same parts. Copy the structure of Module 1.
 - Give conventions and definitions. Leave the key step of each exercise to the learner.
 - Each lesson: 2–4 concepts for the review queue, 1–2 derivations.
 
+## Validation against established tools (mandatory)
+
+Each problem type and derivation needs a check with a trusted tool in
+`validation/mXX.py`. The rules are in
+[validation/README.md](https://github.com/0h3xn4/adcs-academy/blob/main/validation/README.md).
+`tests/test_validation.py` fails without the check.
+
 ## Grader validation (mandatory)
 
 1. Write a reference solution **outside the repo** (scratchpad). Never commit it.

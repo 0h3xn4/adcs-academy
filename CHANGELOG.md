@@ -4,6 +4,38 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+The course was compared with the tools that the space industry uses. The result
+is a public [validation report](docs/validation.md).
+
+### Added
+
+- **A validation report**: 376 checks with more than 11,000 comparisons against
+  Basilisk, NASA's SPICE, Orekit, ERFA, MuJoCo, SUNDIALS, CasADi, R and others.
+  They cover all 218 problem types, all 75 derivations, the figures, the
+  constants, the numbers in the texts, the code checks, the exam and the review
+  dates. All agree. The report also says what is *not* validated.
+- The comparison is in `validation/` (it contains answers) and runs again on
+  GitHub each week and with each change of the course.
+- Help, the front page and the common questions lead to the report.
+
+### Fixed
+
+- M10, complementary filter: the practice problem draws only small angles. For
+  very large ones the accepted answer was slightly outside the accepted error
+  for an exact calculation (1 of 800 draws).
+- M2 and M10 checks: all random test bodies have moments of inertia that a real
+  body can have.
+- M10 Lesson 4: the inertia in the example and in the check varies by 5 % and
+  6 %, not 10 % and 15 %, which gave some impossible bodies. The lesson
+  explains it.
+- M1 Lesson 3: the check of the attitude error also looks at the length of the
+  quaternion. Code that returned a wrong length passed before.
+- Desktop app: a screen reader can read the width of the course list and of the
+  help.
+- Videos: a subtitle never overlaps the next one.
+
 ## [0.40.0] - 2027-01-01
 
 A full end-to-end test of the course, its tools and the desktop app. The app

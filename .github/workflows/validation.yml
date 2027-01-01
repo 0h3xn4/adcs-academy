@@ -1,0 +1,111 @@
+name: validation
+# Compares the course with established tools (validation/, report in docs/validation.md).
+# Runs when a compared part changes, and once a week: a failed weekly run e-mails the owner.
+on:
+  pull_request:
+    paths:
+      - adcs_academy/**
+      - graders/**
+      - lessons/**
+      - labs/**
+      - validation/**
+      - constraints.txt
+      - .github/workflows/validation.yml
+  schedule:
+    - cron: "41 5 * * 1"   # Mondays 05:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tools:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Everything except the videos (1.5 GB).
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            constraints.txt
+            validation/requirements.txt
+      # Java (Orekit) and gcc are on the runner. R is not.
+      - run: |
+          # packages.microsoft.com is not needed here and answers 403 at times (2026-12-15/16).
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends r-base-core
+      - run: pip install -e ".[test]" -c constraints.txt
+      - run: pip install -r validation/requirements.txt
+      - name: The course against the tools
+        env:
+          MPLBACKEND: Agg
+          ADCS_ACADEMY_PROGRESS_DIR: ${{ runner.temp }}/progress
+        run: python -m validation.run -j 4
+
+  # The desktop app's pages with axe-core, the accessibility checker of Deque Systems.
+  accessibility:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: pip install -e ".[test,ui]" -c constraints.txt
+      - run: |
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
+          python -m playwright install --with-deps chromium
+      - name: WCAG 2.2 AA
+        run: |
+          npm pack axe-core@4.14.1 --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/axe" && tar xzf "$RUNNER_TEMP"/axe-core-*.tgz -C "$RUNNER_TEMP/axe"
+          python -m validation.access "$RUNNER_TEMP/axe/package/axe.min.js"
+
+  # The released phone app counts like a computer. Not on pull requests: the app is 1.5 GB.
+  phone:
+    if: github.event_name != 'pull_request'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: pip install -e ".[test,ui]" -c constraints.txt
+      - run: |
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
+          python -m playwright install --with-deps chromium
+      - name: The app's Python against CPython
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern ADCS-Academy.apk --dir "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/ADCS-Academy.apk" 'assets/www/pyodide/*' 'assets/www/course/*' 'assets/www/manifest*' -d "$RUNNER_TEMP/apk"
+          rm "$RUNNER_TEMP/ADCS-Academy.apk"
+          python -m validation.phone "$RUNNER_TEMP/apk"

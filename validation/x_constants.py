@@ -5,7 +5,7 @@ import numpy as np
 
 from adcs_academy import constants as C
 from adcs_academy.stubs import m04_perturbations as S4
-from validation.core import REFERENCE, REG, SIMULATION
+from validation.core import REFERENCE, REG, SIMULATION, INTERNAL
 from validation.tools import ok_tle, orekit, rbk, spice
 
 D2R = np.pi / 180
@@ -63,7 +63,7 @@ def _():
     yield 1738000.0, K.MOON_EQUATORIAL_RADIUS
 
 
-@const("m04", "atmosphere-joints", "Atmosphere table: the bands join", "the table itself", kind=REFERENCE, rtol=0.02, atol=0)
+@const("m04", "atmosphere-joints", "Atmosphere table: the bands join", "the table itself", kind=INTERNAL, rtol=0.02, atol=0)
 def _():
     T = S4.ATMO_TABLE
     for a, b in zip(T, T[1:]):

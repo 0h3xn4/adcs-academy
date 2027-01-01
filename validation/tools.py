@@ -340,6 +340,7 @@ def versions():
           "CVXPY": "cvxpy", "Clarabel": "clarabel", "ECOS": "ecos", "SUNDIALS (scikit-sundae)": "scikit-sundae",
           "statsmodels": "statsmodels", "uncertainties": "uncertainties", "mpmath": "mpmath",
           "SymEngine": "symengine", "lamberthub": "lamberthub", "numdifftools": "numdifftools",
+          "FSRS": "fsrs", "crcmod-plus": "crcmod-plus", "ussa1976": "ussa1976",
           "SciPy": "scipy", "NumPy": "numpy"}
     out = {k: version(v) for k, v in pk.items()}
     try:

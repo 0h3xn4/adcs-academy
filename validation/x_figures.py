@@ -504,7 +504,7 @@ def _():
     yield float(re.search(r"(\d+)% inside", d.texts(0)).group(1)), round(100 * np.mean((avg > lo) & (avg < hi)))
 
 
-@figure_check("m06", "plot_errors_with_bounds", "Errors with 3-sigma bounds", "NumPy (direct)", kind="reference")
+@figure_check("m06", "plot_errors_with_bounds", "Errors with 3-sigma bounds", "NumPy (direct)", kind="second implementation")
 def _():
     e, s = np.random.default_rng(0).normal(size=(2, 30, 2))
     d = draw(viz_m06.plot_errors_with_bounds, np.arange(30), e, abs(s), scale=2.0)
