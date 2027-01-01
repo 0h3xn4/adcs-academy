@@ -18,6 +18,34 @@ from scipy.spatial.transform import Rotation as Rot
 
 _COLORS = ["tab:red", "tab:green", "tab:blue"]
 
+# One look for every picture of the course: open axes, a light grid behind the data, calm
+# axis lines, a legend that does not fight with the curves. Line colours stay matplotlib's.
+STYLE = {
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "0.45", "axes.linewidth": 0.9,
+    "axes.grid": True, "axes.axisbelow": True, "grid.color": "0.9", "grid.linewidth": 0.8,
+    "axes.titlesize": 11, "axes.titlepad": 8, "axes.labelcolor": "0.2",
+    "xtick.color": "0.45", "ytick.color": "0.45", "xtick.labelcolor": "0.2", "ytick.labelcolor": "0.2",
+    "legend.framealpha": 0.9, "legend.edgecolor": "0.85", "legend.fancybox": True,
+    "lines.linewidth": 1.7,
+}
+plt.rcParams.update(STYLE)
+
+
+def _sharp_notebook_pictures():
+    """In a notebook, pictures have two pixels for each point of the page: at 100 dpi the text
+    of a plot is blurred on most laptop screens (Windows scales them to 125 % or more)."""
+    try:
+        from IPython import get_ipython
+        from matplotlib_inline.backend_inline import set_matplotlib_formats
+    except ImportError:
+        return
+    if type(get_ipython()).__name__ == "ZMQInteractiveShell":
+        with contextlib.suppress(Exception):       # an inline backend without formats: as before
+            set_matplotlib_formats("retina")
+
+
+_sharp_notebook_pictures()
+
 
 def _A_rotvec(v):
     return Rot.from_rotvec(v).as_matrix().T
@@ -162,6 +190,8 @@ class _LivePanel:
     a fixed number of lines, and the picture keeps its size (see _render_png).
     """
 
+    SHARP = 2       # picture pixels for each pixel of the page (see _sharp_notebook_pictures)
+
     def __init__(self, show, controls):
         from ipywidgets import Layout, Output, VBox
 
@@ -183,7 +213,8 @@ class _LivePanel:
 
         def grab(*_a, **_k):
             for num in plt.get_fignums():
-                pngs.append(_render_png(plt.figure(num), self.state.setdefault(len(pngs), {}))[0])
+                fig = plt.figure(num)
+                pngs.append(_render_png(fig, self.state.setdefault(len(pngs), {}), dpi=fig.dpi * self.SHARP))
             plt.close("all")
 
         printed, error = io.StringIO(), ""
@@ -203,8 +234,11 @@ class _LivePanel:
             self.pictures.children = tuple(self.images)
         for i, img in enumerate(self.images):
             if i < len(pngs):
-                if img.value != pngs[i]:
-                    img.value = pngs[i]
+                png, (width, _height) = pngs[i]
+                if img.value != png:
+                    img.value = png
+                img.layout.width = f"{width / self.SHARP:g}px"
+                img.layout.max_width = "100%"
                 img.layout.display = None
             else:
                 img.layout.display = "none"

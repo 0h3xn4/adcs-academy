@@ -20,7 +20,8 @@ from adcs_academy.viz import slider
 def second_order_step(zeta=0.4, wn=2.0):
     """Step response of wn^2/(s^2 + 2 zeta wn s + wn^2) with its poles."""
     sys = signal.lti([wn ** 2], [1, 2 * zeta * wn, wn ** 2])
-    t = np.linspace(0, 12 / max(zeta * wn, 0.2), 2000)
+    slow = wn * (zeta - np.sqrt(max(zeta ** 2 - 1, 0)))     # decay rate of the slowest pole
+    t = np.linspace(0, 12 / max(slow, 0.2), 2000)
     t, y = signal.step(sys, T=t)
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.5), gridspec_kw={"width_ratios": [2, 1]})
     ax[0].plot(t, y)
@@ -31,7 +32,7 @@ def second_order_step(zeta=0.4, wn=2.0):
     ax[1].plot(p.real, p.imag, "x", ms=10, mew=2)
     ax[1].axvline(0, color="0.5", lw=0.8)
     ax[1].axhline(0, color="0.5", lw=0.8)
-    r = 1.3 * wn
+    r = max(1.3 * wn, 1.15 * np.abs(p).max())              # both poles stay in the picture
     ax[1].set(xlim=(-r, 0.3 * r), ylim=(-r, r), xlabel="Re", ylabel="Im", title="poles")
     ax[1].set_aspect("equal")
     plt.tight_layout()
