@@ -1840,6 +1840,20 @@ _PLANS = [
 
 
 @ui
+@pytest.mark.parametrize("size", [(800, 500), (1366, 700), (1280, 800)], ids=lambda s: f"{s[0]}x{s[1]}")
+def test_the_last_line_of_the_terminal_is_in_view(browser, app_server, size):
+    """The line with the answer was half below the edge of the window, and long lines were cut."""
+    page = _home(browser, app_server, width=size[0], height=size[1])
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
+    page.wait_for_function(_PROMPT, timeout=60000)
+    box = page.evaluate("""() => { const r = document.querySelector('.xterm-screen').getBoundingClientRect();
+                                   return [r.bottom, r.right]; }""")
+    assert box[0] <= size[1] and box[1] <= size[0]
+    page.click("#panel-close")
+    page.close()
+
+
+@ui
 def test_the_link_to_the_next_lesson_looks_like_the_main_button(browser, app_server):
     """On a new computer "Open lesson m01.L1" is a link, and the main colour was for buttons only:
     a new learner saw five equal buttons. The quiet rows of the module have no second main button."""

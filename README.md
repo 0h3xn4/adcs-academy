@@ -126,7 +126,7 @@ The full list of pages is in [docs/](docs/README.md).
 
 ![A lesson in the desktop app](docs/img/screenshots/desktop-notebook.png)
 
-![The lecture player](docs/img/screenshots/desktop-lectures.png)
+![The overview of all lectures](docs/img/screenshots/desktop-lectures.png)
 
 ![The exam runs offline inside the app](docs/img/screenshots/desktop-exam.png)
 

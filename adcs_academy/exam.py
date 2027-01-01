@@ -141,7 +141,7 @@ def _drill(mod: Module, cid: str, rng: np.random.Generator) -> Question:
     each = " for each component" if size > 1 else ""
     hint = f"Accepted: {answers.tolerance_text(p.atol, p.rtol, p.unit)}{each}."
     if size > 1:
-        hint += f" Give {size} numbers, e.g. 0.1, 0.2, 0.3."
+        hint += f" Give {size} numbers, e.g. " + ", ".join(f"{k / 10:.1f}" for k in range(1, size + 1)) + "."
     return Question(0, "drill", cid, concept.title, _lesson_of_concept(mod, cid), p.prompt,
                     hint, size, _secret=p)
 

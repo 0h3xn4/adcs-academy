@@ -217,7 +217,11 @@ details.more[open] > summary::after { transform: translateY(.08em) rotate(225deg
 .output .ok { color: var(--ok); }
 .output .bad { color: var(--bad); }
 .report-sum { font-size: var(--fs-m); line-height: 1.6; }
-.term { flex: 1; padding: var(--sp-2) var(--sp-3); min-height: 0; background: var(--term-bg); }
+.term { flex: 1; min-height: 0; background: var(--term-bg); }
+/* The space is on the terminal itself: the fit counts it there. On .term, the last line (where
+   the learner types the answer) was half under the edge of the window. */
+.term .xterm { padding: var(--sp-2) var(--sp-3); }
+.term .xterm .xterm-viewport { background-color: var(--term-bg); }
 .error { color: var(--bad); }
 
 /* ---- JupyterLab tab -------------------------------------------------------------------------- */
