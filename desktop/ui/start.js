@@ -8,7 +8,7 @@ const hintEl = document.getElementById("hint");
 const spinEl = document.getElementById("spin");
 
 function show(ev) {
-  const { text, error, log } = ev.payload;
+  const { text, error, log, hint } = ev.payload;
   statusEl.textContent = text;
   statusEl.classList.toggle("error", Boolean(error));
   spinEl.hidden = Boolean(error);
@@ -17,7 +17,7 @@ function show(ev) {
     logEl.textContent = log;
     logEl.scrollTop = logEl.scrollHeight;   // the last lines say why it stopped (UX-14)
   }
-  if (error) hintEl.textContent = "Close the app and start it again. If this happens again, send the log above to the course owner.";
+  if (error) hintEl.textContent = hint || "Close the app and start it again. If this happens again, send the log above to the course owner.";
 }
 
 if (window.__TAURI__ && window.__TAURI__.event) {

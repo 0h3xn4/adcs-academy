@@ -225,10 +225,11 @@ pip install -e . -c constraints.txt
 adcs-academy lessons
 ```
 
-- `adcs-academy lessons` makes the notebooks of new lessons. It never changes a
-  notebook that you already have. It lists the ones whose lesson text
-  changed. To get the new text, run `adcs-academy lessons --force --module m01`
-  (your old notebooks are saved in `notebooks/backup/` first).
+- `adcs-academy lessons` makes the notebooks of new lessons. A notebook that you
+  did not edit gets a changed lesson text by itself. A notebook with your own
+  edits stays as it is, and the command lists it. To get the new text there too,
+  run `adcs-academy lessons --changed`. Your old notebooks are saved in
+  `notebooks/backup/` first.
 - git reports a conflict in `workspace/` or `projects/m01/`? Keep your
   version: `git checkout --ours <file>`, then `git add <file>` and
   `git commit`.

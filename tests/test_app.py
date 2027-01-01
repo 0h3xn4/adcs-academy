@@ -1840,6 +1840,24 @@ _PLANS = [
 
 
 @ui
+def test_the_link_to_the_next_lesson_looks_like_the_main_button(browser, app_server):
+    """On a new computer "Open lesson m01.L1" is a link, and the main colour was for buttons only:
+    a new learner saw five equal buttons. The quiet rows of the module have no second main button."""
+    def fresh(d):
+        for lesson in d["modules"][0]["lessons"]:
+            lesson.update(notebook_exists=True, started=False, grader=None, grader_done=False, done=False, due=0)
+        d["plan"] = {"kind": "lesson", "module": "m01", "lesson": "m01.L1", "title": "T", "minutes": 10, "known": False,
+                     "notebook": "notebooks/m01/L1_frames_and_dcms.ipynb", "workspace": "workspace/m01_attitude.py",
+                     "check": None, "passed_before": None, "review": None}
+    page = _with_overview(browser, app_server, fresh)
+    main = page.locator("#next .primary")
+    assert main.all_inner_texts() == ["Open lesson m01.L1"]
+    colour = "el => getComputedStyle(el).backgroundColor"
+    assert main.evaluate(colour) != page.locator("#next .task button").first.evaluate(colour)
+    assert page.locator("td.actions > .primary").count() == 0
+
+
+@ui
 @pytest.mark.parametrize("plan", _PLANS, ids=lambda p: p["kind"])
 @pytest.mark.parametrize("due", [False, True])
 def test_next_card_has_one_main_button(browser, app_server, plan, due):

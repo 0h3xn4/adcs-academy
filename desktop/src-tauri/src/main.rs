@@ -22,6 +22,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod carry_over;
+mod session;
 
 use std::fs;
 use std::io::{Read, Write};
@@ -40,6 +41,8 @@ use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent, Url, WebviewUrl, We
 const START_TIMEOUT: Duration = Duration::from_secs(240);
 /// The longest wait for the home page to save open files before the window closes.
 const CLOSE_SAVE_TIMEOUT: Duration = Duration::from_secs(6);
+/// How long the start waits for the last app to stop its course server.
+const LAST_APP_TIMEOUT: Duration = Duration::from_secs(12);
 /// The home page answers the close question in its title: `adcs-academy-close:<n>:<word>`.
 const CLOSE_SIGNAL: &str = "adcs-academy-close:";
 
@@ -48,11 +51,44 @@ struct Status {
     text: String,
     error: bool,
     log: Option<String>,
+    /// What to do after an error, if it is not the usual "start the app again".
+    hint: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
 struct Settings {
     course_dir: Option<PathBuf>,
+    /// Width and height in logical pixels, maximized.
+    window: Option<(f64, f64, bool)>,
+}
+
+fn load_settings(file: &Path) -> Settings {
+    fs::read_to_string(file).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
+}
+
+fn save_settings(file: &Path, settings: &Settings) {
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(file, serde_json::to_string_pretty(settings).unwrap());
+}
+
+fn settings_file(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("settings.json"))
+}
+
+/// Keep the size of the window for the next start.
+fn remember_window(app: &AppHandle) {
+    let (Some(file), Some(window)) = (settings_file(app), app.get_webview_window("main")) else { return };
+    let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) else { return };
+    let size = size.to_logical::<f64>(scale);
+    let maximized = window.is_maximized().unwrap_or(false);
+    let mut settings = load_settings(&file);
+    let last = settings.window.unwrap_or((session::FIRST_SIZE.width, session::FIRST_SIZE.height, false));
+    // Maximized: keep the size that the window gets when it is restored.
+    settings.window = Some(if maximized { (last.0, last.1, true) } else { (size.width, size.height, false) });
+    save_settings(&file, &settings);
 }
 
 struct Server {
@@ -72,10 +108,16 @@ struct AppState {
     closing: AtomicBool,
     /// The home page agreed: the next close request goes through.
     close_ok: AtomicBool,
+    /// Keeps a second app away from the course folder (session.rs).
+    lock: Mutex<Option<fs::File>>,
 }
 
 fn set_status(app: &AppHandle, text: &str, error: bool, log: Option<String>) {
-    let status = Status { text: text.to_string(), error, log };
+    let status = Status { text: text.to_string(), error, log, hint: None };
+    send_status(app, status);
+}
+
+fn send_status(app: &AppHandle, status: Status) {
     if let Some(state) = app.try_state::<AppState>() {
         *state.status.lock().unwrap() = status.clone();
     }
@@ -84,6 +126,10 @@ fn set_status(app: &AppHandle, text: &str, error: bool, log: Option<String>) {
 
 fn fail(app: &AppHandle, text: &str, log: String) {
     set_status(app, text, true, Some(log.clone()));
+    fail_smoke(app, text, &log);
+}
+
+fn fail_smoke(app: &AppHandle, text: &str, log: &str) {
     if let Some(state) = app.try_state::<AppState>() {
         if let Some(path) = &state.smoke {
             let _ = fs::write(path, format!("FAILED: {text}\n{log}\n"));
@@ -117,21 +163,17 @@ fn course_dir(app: &AppHandle) -> PathBuf {
     if let Some(dir) = carry_over::env("DESKTOP_COURSE_DIR") {
         return PathBuf::from(dir);
     }
-    let settings_file = app.path().app_config_dir().ok().map(|d| d.join("settings.json"));
-    let saved = settings_file.as_ref().and_then(|file| {
-        serde_json::from_str::<Settings>(&fs::read_to_string(file).ok()?).ok()?.course_dir
-    });
+    let file = settings_file(app);
+    let mut settings = file.as_deref().map(load_settings).unwrap_or_default();
+    let saved = settings.course_dir.take();
     let base = dirs::document_dir().or_else(dirs::home_dir).unwrap_or_else(|| PathBuf::from("."));
     let dir = saved.clone().unwrap_or_else(|| carry_over::default_course_folder(&base));
     let dir = carry_over::course_folder(dir);
     if saved.as_ref() == Some(&dir) {
         return dir;
     }
-    if let Some(file) = settings_file {
-        if let Some(parent) = file.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        let _ = fs::write(&file, serde_json::to_string_pretty(&Settings { course_dir: Some(dir.clone()) }).unwrap());
+    if let Some(file) = file {
+        save_settings(&file, &Settings { course_dir: Some(dir.clone()), ..settings });
     }
     dir
 }
@@ -236,8 +278,26 @@ fn start(app: AppHandle) {
     let data = app.path().app_data_dir().unwrap_or_else(|_| course.join(".adcs-academy"));
     let logs = app.path().app_log_dir().unwrap_or_else(|_| data.join("logs"));
     let _ = fs::create_dir_all(&logs);
+    let own = course.join(".adcs-academy");
+    let _ = fs::create_dir_all(&own);
+    let waiting = || set_status(&app, "Waiting for the last window of ADCS Academy to finish…", false, None);
+    match session::lock(&own.join("app.lock"), LAST_APP_TIMEOUT, waiting) {
+        session::Lock::Mine(file) => *app.state::<AppState>().lock.lock().unwrap() = Some(file),
+        session::Lock::None => {}
+        session::Lock::Taken => {
+            let text = "ADCS Academy is already open.";
+            send_status(&app, Status {
+                text: text.into(),
+                error: true,
+                log: None,
+                hint: Some("Go on in the window that is open, and close this one. Two windows on the same \
+                            course folder could overwrite your notebooks.".into()),
+            });
+            return fail_smoke(&app, text, "");
+        }
+    }
     // In the course folder, so Claude Code (the examiner) finds it too (CLAUDE.md).
-    let bin = course.join(".adcs-academy").join("bin");
+    let bin = own.join("bin");
     if let Err(e) = write_launchers(&bin, &python) {
         return fail(&app, "The app cannot write its launcher.", e.to_string());
     }
@@ -472,10 +532,12 @@ fn main() {
             close_word: Mutex::new(None),
             closing: AtomicBool::new(false),
             close_ok: AtomicBool::new(false),
+            lock: Mutex::new(None),
         })
         .on_menu_event(on_menu)
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                remember_window(window.app_handle());
                 on_close_requested(window.app_handle(), api);
             }
         })
@@ -507,11 +569,21 @@ fn main() {
                 carry_over::cache_folder(&dir);
             }
             let menu = build_menu(app.handle())?;
+            let last = settings_file(app.handle())
+                .and_then(|f| load_settings(&f).window)
+                .map(|(width, height, maximized)| session::WindowSize { width, height, maximized });
+            let screen = app.primary_monitor().ok().flatten().map(|m| {
+                let size = m.size().to_logical::<f64>(m.scale_factor());
+                (size.width, size.height)
+            });
+            let size = session::fit(last.unwrap_or(session::FIRST_SIZE), screen);
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("ADCS Academy")
                 .menu(menu)
-                .inner_size(1280.0, 860.0)
-                .min_inner_size(800.0, 560.0)
+                .inner_size(size.width, size.height)
+                .min_inner_size(session::SMALLEST.0, session::SMALLEST.1)
+                .maximized(size.maximized)
+                .center()
                 // Zoom keys stay off here: the home page handles Ctrl +/-/0 and Ctrl+wheel, also
                 // in the JupyterLab frame, keeps the level, and asks for set_webview_zoom
                 // (capabilities/course-zoom.json, the only Tauri call a course page may make).

@@ -85,8 +85,10 @@ jobs:
           rustc --version
           node --version
 
-      - name: Tests of the folder move from the old name
+      - name: Tests of the folder move, the course folder lock and the window size
         run: |
+          rustc --edition 2021 --test -A dead_code -o "$RUNNER_TEMP/session.exe" desktop/src-tauri/src/session.rs
+          "$RUNNER_TEMP/session.exe"
           rustc --edition 2021 --test -A dead_code -o "$RUNNER_TEMP/carry_over.exe" desktop/src-tauri/src/carry_over.rs
           "$RUNNER_TEMP/carry_over.exe"
 

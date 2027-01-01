@@ -792,7 +792,8 @@ function lessonRow(mod, l) {
     lecture: button("Watch the lecture", () => watchLecture(l.id)),
   };
   const next = nextAction(l);
-  if (!l.done || l.due) actions[next].classList.add("primary");
+  // A lesson that is not started stays quiet: the Next card names the one to open now.
+  if (next !== "lesson" && (!l.done || l.due)) actions[next].classList.add("primary");
   const rest = Object.entries(actions).filter(([k]) => k !== next).map(([, a]) => a);
   const cell = el("td", { class: "actions" }, actions[next], moreList("More actions for " + l.id, rest));
   return el("tr", {},

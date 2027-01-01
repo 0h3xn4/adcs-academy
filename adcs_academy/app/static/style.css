@@ -28,8 +28,8 @@ button, .button { font: inherit; font-size: var(--fs); font-weight: var(--fw-med
        transition: background-color var(--fade), border-color var(--fade), color var(--fade); }
 button:hover, .button:hover { background: var(--hover); border-color: var(--line-strong); color: var(--fg); }
 button:active, .button:active { box-shadow: none; }
-button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+button.primary, .button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.primary:hover, .button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 button:disabled, button:disabled:hover { opacity: .5; cursor: default; background: var(--card); border-color: var(--line-strong); }
 button.primary:disabled, button.primary:disabled:hover { background: var(--accent); border-color: var(--accent); }
 /* quiet buttons: Close, Course, Help */
@@ -44,7 +44,7 @@ kbd { font-size: var(--fs-xs); min-width: 1.6em; display: inline-block; text-ali
 
 /* Focus ring (UX-19): 2 px in the accent colour, clear of the control, on every background. */
 :focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
-button.primary:focus-visible, .tree button:focus-visible { outline-offset: 2px; }
+button.primary:focus-visible, .button.primary:focus-visible, .tree button:focus-visible { outline-offset: 2px; }
 
 /* ---- top bar --------------------------------------------------------------------------------- */
 .top { display: flex; justify-content: space-between; align-items: center; padding: 0 var(--sp-4);

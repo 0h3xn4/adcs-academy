@@ -171,7 +171,7 @@ Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
 
 Then run `adcs-academy lessons`. It moves your old notebooks unchanged from
 `lessons/` to `notebooks/`. Because they have no lesson version, it lists
-them; `adcs-academy lessons --force` rebuilds them and saves the old ones first.
+them; `adcs-academy lessons --changed` rebuilds them and saves the old ones first.
 
 </details>
 
