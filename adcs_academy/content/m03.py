@@ -21,7 +21,6 @@ from __future__ import annotations
 import datetime as dt
 
 import numpy as np
-from scipy.spatial.transform import Rotation as Rot
 
 from adcs_academy.constants import MU_EARTH_KM as MU, R_EARTH_KM as RE
 from adcs_academy.model import (Concept, Derivation, InterviewQuestion, Lesson,
@@ -36,9 +35,15 @@ SIDEREAL_DEG_PER_DAY = 360.98564736629
 # Answer helpers
 # --------------------------------------------------------------------------
 
+def _rot():
+    """scipy's Rotation. Loaded at its first use: the import takes longer than most commands."""
+    from scipy.spatial.transform import Rotation
+    return Rotation
+
+
 def _A_elem(axis: int, angle: float) -> np.ndarray:
     """Passive elementary rotation (scipy is active)."""
-    return Rot.from_rotvec(angle * np.eye(3)[axis]).as_matrix().T
+    return _rot().from_rotvec(angle * np.eye(3)[axis]).as_matrix().T
 
 
 def _A_pn(raan, i, argp):

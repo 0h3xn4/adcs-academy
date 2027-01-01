@@ -13,7 +13,6 @@ Conventions:
 from __future__ import annotations
 
 import numpy as np
-import scipy.linalg as sla
 
 from adcs_academy.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
