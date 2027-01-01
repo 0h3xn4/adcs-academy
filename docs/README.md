@@ -15,6 +15,7 @@ the other pages to begin.
 | [Glossary](glossary.md) | you meet an abbreviation that you do not know |
 | [Conventions](conventions.md) | your result has the wrong sign, or you use a formula from another book |
 | [Sources](sources.md) | you want to know which books, papers and web pages the course uses |
+| [Validation report](validation.md) | you want to know how the course was checked with other programs, and what was not checked ([all results](validation-results.md)) |
 | [Disclaimer](disclaimer.md) | you want to know what the course is not made for, and who is responsible |
 | [Roadmap](roadmap.md) | you want to see the plan of all modules and the reasons for the order |
 

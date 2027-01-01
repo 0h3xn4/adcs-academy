@@ -135,7 +135,7 @@ Lambert's problem specifies conditions at both ends of the arc.
 00:02:37.048 --> 00:02:40.148
 It is a boundary value problem and always needs an iteration.
 
-00:02:40.733 --> 00:02:45.808
+00:02:40.733 --> 00:02:45.728
 Our example is a servicing spacecraft in a circular orbit at an altitude of five
 
 00:02:45.728 --> 00:02:47.248
@@ -174,7 +174,7 @@ falls back to the target point.
 00:03:22.833 --> 00:03:25.773
 The velocity change depends strongly on the time.
 
-00:03:26.293 --> 00:03:30.973
+00:03:26.293 --> 00:03:30.953
 The sum of the departure and the arrival burn is eleven point seven kilometres per
 
 00:03:30.953 --> 00:03:35.153
@@ -216,13 +216,13 @@ The time of flight selects the orbit, from fast hyperbolas to slow ellipses,
 00:04:15.245 --> 00:04:17.345
 and it determines the cost of the transfer.
 
-00:04:19.467 --> 00:04:23.467
+00:04:19.467 --> 00:04:23.387
 The first quantity is the transfer angle, which is the angle between
 
 00:04:23.387 --> 00:04:24.587
 the two position vectors.
 
-00:04:25.207 --> 00:04:28.967
+00:04:25.207 --> 00:04:28.907
 Its cosine is the scalar product of the vectors divided by the product
 
 00:04:28.907 --> 00:04:29.647
@@ -243,7 +243,7 @@ The short way has a transfer angle below one hundred and eighty degrees.
 00:04:45.738 --> 00:04:48.018
 The long way goes around the other side of the Earth.
 
-00:04:48.703 --> 00:04:52.023
+00:04:48.703 --> 00:04:51.983
 If the way is specified, the problem has exactly one solution
 
 00:04:51.983 --> 00:04:53.503
@@ -252,7 +252,7 @@ without complete revolutions.
 00:04:54.133 --> 00:04:57.008
 In practice, you specify the direction of motion.
 
-00:04:57.668 --> 00:05:02.828
+00:04:57.668 --> 00:05:02.808
 A prograde orbit moves towards the east, so its angular momentum has a positive
 
 00:05:02.808 --> 00:05:04.888
@@ -267,7 +267,7 @@ has this direction.
 00:05:11.028 --> 00:05:14.208
 If not, the long way is the prograde one.
 
-00:05:14.867 --> 00:05:18.007
+00:05:14.867 --> 00:05:17.927
 In our example the angles are one hundred and twenty and two hundred
 
 00:05:17.927 --> 00:05:18.967
@@ -282,7 +282,7 @@ below the surface of the Earth.
 00:05:25.977 --> 00:05:28.777
 It needs about ninety minutes to become a useful orbit,
 
-00:05:29.117 --> 00:05:33.837
+00:05:29.117 --> 00:05:33.817
 and then it costs one point seven kilometres per second for a satellite that moves
 
 00:05:33.817 --> 00:05:34.737
@@ -297,7 +297,7 @@ This fails if the angle is exactly one hundred and eighty degrees.
 00:05:43.653 --> 00:05:48.453
 Both vectors then lie on one line, and every plane through this line is possible.
 
-00:05:49.113 --> 00:05:52.853
+00:05:49.113 --> 00:05:52.773
 Most solvers can't calculate this case, although the Hohmann transfer is
 
 00:05:52.773 --> 00:05:53.853
@@ -315,7 +315,7 @@ and the target lies only half a degree outside the orbital plane.
 00:06:04.955 --> 00:06:07.855
 The transfer plane is then tilted by twenty-seven degrees,
 
-00:06:07.895 --> 00:06:11.815
+00:06:07.895 --> 00:06:11.795
 and the departure burn increases from one point three to three point eight
 
 00:06:11.795 --> 00:06:13.175
@@ -363,7 +363,7 @@ and the direction of motion decides between the short and the long way.
 00:07:00.098 --> 00:07:02.998
 At one hundred and eighty degrees the plane is undefined.
 
-00:07:03.593 --> 00:07:08.133
+00:07:03.593 --> 00:07:08.113
 Close to this angle, small changes of the target cause large changes
 
 00:07:08.113 --> 00:07:08.933
@@ -390,7 +390,7 @@ He replaced the time by a new independent variable,
 00:07:36.552 --> 00:07:40.592
 which is called the universal variable and written as the Greek letter chi.
 
-00:07:41.432 --> 00:07:45.812
+00:07:41.432 --> 00:07:45.792
 Its rate of change is the square root of the gravitational parameter divided
 
 00:07:45.792 --> 00:07:46.632
@@ -402,7 +402,7 @@ Close to the Earth it changes quickly, far away slowly.
 00:07:51.300 --> 00:07:53.135
 For an ellipse the meaning is simple.
 
-00:07:53.635 --> 00:07:58.135
+00:07:53.635 --> 00:07:58.095
 The universal variable is the change of the eccentric anomaly multiplied by the
 
 00:07:58.095 --> 00:08:00.235
@@ -471,7 +471,7 @@ The figure shows both functions.
 00:09:16.608 --> 00:09:20.388
 They pass smoothly from the hyperbolic side to the elliptical side.
 
-00:09:20.978 --> 00:09:24.638
+00:09:20.978 --> 00:09:24.598
 Nothing special happens at zero, although the equations for both
 
 00:09:24.598 --> 00:09:25.918
@@ -522,7 +522,7 @@ although the correct value is one half.
 00:10:31.963 --> 00:10:34.663
 Such small values are normal in operation.
 
-00:10:35.473 --> 00:10:39.953
+00:10:35.473 --> 00:10:39.873
 A time step of one second in our low orbit gives a value of about ten to
 
 00:10:39.873 --> 00:10:40.733
@@ -531,19 +531,19 @@ the minus six.
 00:10:41.613 --> 00:10:44.793
 Orbits close to a parabola also have a small z,
 
-00:10:45.173 --> 00:10:49.433
+00:10:45.173 --> 00:10:49.413
 and every iteration that crosses from a hyperbola to an ellipse passes
 
 00:10:49.413 --> 00:10:50.553
 through this region.
 
-00:10:51.167 --> 00:10:56.202
+00:10:51.167 --> 00:10:56.182
 Vallado replaces both functions by their constants at zero if z is smaller
 
 00:10:56.182 --> 00:10:57.202
 than one millionth.
 
-00:10:57.792 --> 00:11:02.152
+00:10:57.792 --> 00:11:02.112
 This avoids the failure, but at the limit the result has only about
 
 00:11:02.112 --> 00:11:03.452
@@ -567,7 +567,7 @@ It needs no subtraction of nearly equal numbers.
 00:11:18.728 --> 00:11:21.188
 You derive the first terms yourself.
 
-00:11:21.833 --> 00:11:26.033
+00:11:21.833 --> 00:11:25.993
 Then you decide how many terms are necessary and where the program changes from the
 
 00:11:25.993 --> 00:11:27.533
@@ -708,7 +708,7 @@ The difference is below one millimetre for the ellipse of thirty-five minutes an
 00:14:14.882 --> 00:14:17.482
 also for the hyperbola of twenty minutes.
 
-00:14:18.112 --> 00:14:22.232
+00:14:18.112 --> 00:14:22.152
 The same program calculated both cases, and it didn't need to know the type
 
 00:14:22.152 --> 00:14:22.832
@@ -735,7 +735,7 @@ The universal form of Kepler's equation gives the time as a function of chi.
 00:14:51.197 --> 00:14:56.157
 Newton's method solves it in a few steps, and its derivative is the distance.
 
-00:14:56.822 --> 00:15:01.462
+00:14:56.822 --> 00:15:01.402
 The Lagrange coefficients then give the new position and velocity as combinations of
 
 00:15:01.402 --> 00:15:02.082
@@ -783,7 +783,7 @@ The parabola needs twenty point nine minutes.
 00:15:53.925 --> 00:15:57.145
 Faster transfers are hyperbolas and lie on the left.
 
-00:15:57.720 --> 00:16:01.620
+00:15:57.720 --> 00:16:01.600
 Slower ones are ellipses, and the time grows without a limit when z
 
 00:16:01.600 --> 00:16:03.240
@@ -798,7 +798,7 @@ Therefore each time of flight has exactly one solution in this range,
 00:16:10.893 --> 00:16:14.153
 and for thirty-five minutes it is at three point nine three.
 
-00:16:14.743 --> 00:16:19.763
+00:16:14.743 --> 00:16:19.743
 The solution of a complicated boundary value problem is reduced to the search
 
 00:16:19.743 --> 00:16:20.943
@@ -825,7 +825,7 @@ On the long way, A is negative and this limit doesn't exist.
 00:16:42.300 --> 00:16:44.395
 Vallado uses bisection.
 
-00:16:45.015 --> 00:16:48.415
+00:16:45.015 --> 00:16:48.355
 The interval is divided in the middle, and the half that contains the
 
 00:16:48.355 --> 00:16:49.475
@@ -879,7 +879,7 @@ If the time is long enough, the spacecraft can also complete one or more revolut
 00:17:47.880 --> 00:17:48.740
 before the arrival.
 
-00:17:49.460 --> 00:17:54.000
+00:17:49.460 --> 00:17:53.920
 In our example, one complete revolution is possible above one hundred
 
 00:17:53.920 --> 00:17:55.000
@@ -966,7 +966,7 @@ Each point is the solution of one Lambert problem.
 00:19:32.203 --> 00:19:35.223
 The name comes from the shape of the contour lines.
 
-00:19:35.900 --> 00:19:40.440
+00:19:35.900 --> 00:19:40.360
 We calculated a plot for the transfer from the Earth to Mars at the end
 
 00:19:40.360 --> 00:19:41.480
@@ -984,7 +984,7 @@ The lower one belongs to the short way, and the upper one to the long way.
 00:19:54.200 --> 00:19:57.895
 The best values of both regions are almost equal, about nine.
 
-00:19:58.510 --> 00:20:02.870
+00:19:58.510 --> 00:20:02.790
 The short way starts on the tenth of December and takes two hundred
 
 00:20:02.790 --> 00:20:04.010
@@ -1002,7 +1002,7 @@ The lesson asks you why a ridge separates two such regions.
 00:20:13.800 --> 00:20:15.480
 The arrival is also important.
 
-00:20:15.940 --> 00:20:20.340
+00:20:15.940 --> 00:20:20.300
 On the short way, the spacecraft arrives at Mars with four point nine kilometres per
 
 00:20:20.300 --> 00:20:22.980
@@ -1044,13 +1044,13 @@ Mark a point without a solution as invalid, not as zero.
 00:21:09.298 --> 00:21:14.238
 Otherwise, an optimiser finds this point and reports a transfer without any cost.
 
-00:21:15.377 --> 00:21:20.237
+00:21:15.377 --> 00:21:20.157
 A porkchop plot is a map of Lambert solutions over the departure and
 
 00:21:20.157 --> 00:21:21.097
 the arrival date.
 
-00:21:21.787 --> 00:21:26.647
+00:21:21.787 --> 00:21:26.627
 C three determines the launch vehicle, and the arrival speed determines
 
 00:21:26.627 --> 00:21:27.647
@@ -1062,7 +1062,7 @@ Their minima are at different dates, so the selection is always a compromise.
 00:21:34.700 --> 00:21:37.460
 The most important test of a Lambert solver is simple.
 
-00:21:38.200 --> 00:21:42.660
+00:21:38.200 --> 00:21:42.580
 Take the calculated initial velocity and propagate it over the time of flight with
 
 00:21:42.580 --> 00:21:46.180
@@ -1089,7 +1089,7 @@ Exchange the two points and fly the arc backwards,
 00:22:06.540 --> 00:22:10.200
 then both velocities must be the same with the opposite sign.
 
-00:22:10.815 --> 00:22:16.275
+00:22:10.815 --> 00:22:16.215
 Test short and long way, hyperbolas, and angles close to zero and to one
 
 00:22:16.215 --> 00:22:17.555
@@ -1113,7 +1113,7 @@ The solver reports all of them as valid results, so check the path separately.
 00:22:41.967 --> 00:22:44.192
 Compare the cost with a simple reference.
 
-00:22:44.822 --> 00:22:49.882
+00:22:44.822 --> 00:22:49.862
 The Hohmann transfer between the two circular orbits needs zero point six eight
 
 00:22:49.862 --> 00:22:52.502
@@ -1155,7 +1155,7 @@ Propagate the solution, measure the miss, and correct the initial velocity
 00:23:33.140 --> 00:23:34.580
 with the sensitivity matrix.
 
-00:23:35.225 --> 00:23:39.605
+00:23:35.225 --> 00:23:39.585
 In our example, the first correction reduces the miss from eighteen kilometres to
 
 00:23:39.585 --> 00:23:43.045
@@ -1185,7 +1185,7 @@ Verify each solution by propagation, and check its lowest altitude.
 00:24:09.562 --> 00:24:14.222
 Use Lambert's solution as the first estimate for a model with all relevant forces.
 
-00:24:14.717 --> 00:24:18.977
+00:24:14.717 --> 00:24:18.937
 Then correct it in a few steps, and plan a correction burn for the errors
 
 00:24:18.937 --> 00:24:19.697
@@ -1200,7 +1200,7 @@ The direction of motion selects the short or the long way.
 00:24:29.895 --> 00:24:33.835
 At a transfer angle of one hundred and eighty degrees, the plane isn't defined.
 
-00:24:34.467 --> 00:24:38.522
+00:24:34.467 --> 00:24:38.502
 The universal variable and the Stumpff functions treat all types of orbits
 
 00:24:38.502 --> 00:24:39.742

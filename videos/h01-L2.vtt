@@ -27,7 +27,7 @@ Two hazards remain that size doesn't remove.
 00:00:25.963 --> 00:00:28.163
 One is a lithium battery that can burn.
 
-00:00:28.758 --> 00:00:32.298
+00:00:28.758 --> 00:00:32.218
 The other one is a set of propellers that are driven by flight
 
 00:00:32.218 --> 00:00:33.838
@@ -198,7 +198,7 @@ Small satellites follow the same rule.
 00:04:08.855 --> 00:04:13.495
 The CubeSat design specification requires at least three independent inhibits
 
-00:04:14.215 --> 00:04:17.755
+00:04:14.215 --> 00:04:17.675
 against an inadvertent radio transmission, and three against
 
 00:04:17.675 --> 00:04:19.155
@@ -279,7 +279,7 @@ The analysis counts causes, and not barriers.
 00:05:44.065 --> 00:05:46.785
 Two protections in the same firmware are one barrier.
 
-00:05:47.505 --> 00:05:51.665
+00:05:47.505 --> 00:05:51.585
 Start with passive measures, add the operator, and treat the firmware as
 
 00:05:51.585 --> 00:05:52.345
@@ -303,7 +303,7 @@ The hazard comes from the rate at which it can be released.
 00:06:10.633 --> 00:06:15.108
 For an estimate, we assume an internal resistance of twenty milliohms.
 
-00:06:15.933 --> 00:06:20.013
+00:06:15.933 --> 00:06:19.973
 A short circuit across the terminals then draws in the order of one
 
 00:06:19.973 --> 00:06:21.693
@@ -312,7 +312,7 @@ hundred and ninety amperes.
 00:06:22.378 --> 00:06:27.438
 That's enough to weld a contact, to burn skin, and to heat the cell quickly.
 
-00:06:28.103 --> 00:06:32.003
+00:06:28.103 --> 00:06:31.943
 The first measurement on a new assembly is therefore a check for a short circuit
 
 00:06:31.943 --> 00:06:35.123
@@ -381,7 +381,7 @@ and stay present.
 00:07:49.720 --> 00:07:52.100
 The charger setting is a configuration item.
 
-00:07:52.670 --> 00:07:57.290
+00:07:52.670 --> 00:07:57.250
 These cells are a high voltage type with an end of charge voltage of four point
 
 00:07:57.250 --> 00:08:01.870
@@ -489,7 +489,7 @@ works next to it.
 00:10:02.267 --> 00:10:04.347
 The price is a reduced test coverage.
 
-00:10:05.007 --> 00:10:08.367
+00:10:05.007 --> 00:10:08.327
 A bench test without propellers verifies the motor number and the
 
 00:10:08.327 --> 00:10:09.567
@@ -522,7 +522,7 @@ Whenever propellers are mounted, everybody in the room wears eye protection.
 00:10:39.840 --> 00:10:44.720
 This addresses the consequence with the highest severity, the permanent eye injury.
 
-00:10:45.265 --> 00:10:50.325
+00:10:45.265 --> 00:10:50.245
 The authors of the case report recommend helmets or safety goggles for pilots and
 
 00:10:50.245 --> 00:10:51.345
@@ -618,7 +618,7 @@ One person holds the transmitter and has no other task.
 00:12:37.548 --> 00:12:38.748
 This is the safety pilot.
 
-00:12:39.288 --> 00:12:44.048
+00:12:39.288 --> 00:12:44.028
 The same separation exists in test operations, where the person who can stop the
 
 00:12:44.028 --> 00:12:46.828
@@ -675,7 +675,7 @@ and a tilt beyond a limit.
 00:13:52.067 --> 00:13:54.887
 The response is identical in all three cases.
 
-00:13:55.487 --> 00:14:00.267
+00:13:55.487 --> 00:14:00.207
 The motors are switched off, because the stand carries the vehicle and the unpowered
 
 00:14:00.207 --> 00:14:01.327
@@ -705,7 +705,7 @@ and descends.
 00:14:28.053 --> 00:14:30.813
 Satellites show the same dependence on the mode.
 
-00:14:31.413 --> 00:14:36.773
+00:14:31.413 --> 00:14:36.753
 After a failure, a satellite normally enters a safe mode that keeps the solar arrays
 
 00:14:36.753 --> 00:14:39.293
@@ -741,10 +741,10 @@ A short time reacts to a single lost sample, and a long time lets the error grow
 00:15:15.167 --> 00:15:17.867
 An upper limit of such a time can be estimated.
 
-00:15:18.512 --> 00:15:23.032
+00:15:18.512 --> 00:15:22.952
 Without a height measurement, an acceleration error of half a metre per second
 
-00:15:22.952 --> 00:15:26.932
+00:15:22.952 --> 00:15:26.892
 squared produces a position error of two and a half millimetres after
 
 00:15:26.892 --> 00:15:28.052
@@ -834,7 +834,7 @@ The length of the tether follows from the distance to persons,
 00:17:03.802 --> 00:17:08.772
 to walls and to the ceiling, minus the size of the vehicle and a margin.
 
-00:17:09.407 --> 00:17:13.387
+00:17:09.407 --> 00:17:13.367
 With a tether of one metre, a keep out radius of one and a half
 
 00:17:13.367 --> 00:17:14.427
@@ -921,13 +921,13 @@ This section describes the state of December twenty twenty six for Germany.
 00:18:54.910 --> 00:18:56.190
 It isn't legal advice.
 
-00:18:56.887 --> 00:19:01.267
+00:18:56.887 --> 00:19:01.247
 In Germany, the operator must register with the aviation authority from a take off
 
 00:19:01.247 --> 00:19:03.067
 mass of two hundred and fifty grams.
 
-00:19:03.707 --> 00:19:07.927
+00:19:03.707 --> 00:19:07.867
 Below this mass, registration is required if the drone carries a sensor that can
 
 00:19:07.867 --> 00:19:08.967
@@ -987,7 +987,7 @@ As the manufacturer, you have to know this speed.
 00:20:11.467 --> 00:20:14.762
 For indoor flights, the situation is less documented.
 
-00:20:15.372 --> 00:20:19.592
+00:20:15.372 --> 00:20:19.572
 The Estonian authority states that the European drone rules don't
 
 00:20:19.572 --> 00:20:21.252

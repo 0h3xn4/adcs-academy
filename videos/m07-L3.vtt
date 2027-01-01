@@ -3,7 +3,7 @@ WEBVTT
 00:00:00.010 --> 00:00:02.050
 This lecture is about state feedback.
 
-00:00:02.655 --> 00:00:06.935
+00:00:02.655 --> 00:00:06.895
 The controller uses not only one measured output but the complete state of the
 
 00:00:06.895 --> 00:00:10.515
@@ -12,7 +12,7 @@ system, for example attitude, rate and wheel torque.
 00:00:11.125 --> 00:00:14.165
 We treat the test whether a system can be controlled,
 
-00:00:14.645 --> 00:00:18.705
+00:00:14.645 --> 00:00:18.685
 two methods to calculate the gains, and the estimation of the states
 
 00:00:18.685 --> 00:00:19.845
@@ -96,7 +96,7 @@ You can design an observer, and you know which properties the separation princip
 00:01:53.823 --> 00:01:55.523
 guarantees and which it doesn't.
 
-00:01:57.600 --> 00:02:01.800
+00:01:57.600 --> 00:02:01.780
 The state contains all information that is necessary to predict the future behaviour
 
 00:02:01.780 --> 00:02:02.460
@@ -135,7 +135,7 @@ a time constant of one point five seconds.
 00:02:45.275 --> 00:02:49.295
 The state has three elements, the attitude, the rate, and the torque of the wheel.
 
-00:02:49.900 --> 00:02:56.460
+00:02:49.900 --> 00:02:56.440
 Without control, the poles are two values of zero and one value of minus zero point
 
 00:02:56.440 --> 00:02:57.800
@@ -168,7 +168,7 @@ State feedback includes the wheel in the model and uses its state.
 00:03:29.433 --> 00:03:31.813
 A reference value is added with a feedforward term.
 
-00:03:32.313 --> 00:03:36.633
+00:03:32.313 --> 00:03:36.573
 Its gain is calculated from the model such that the output is equal to the reference
 
 00:03:36.573 --> 00:03:37.493
@@ -231,7 +231,7 @@ The input reaches each state through this chain.
 00:04:49.560 --> 00:04:54.840
 The matrix has rank three, so the pitch axis is controllable with one wheel.
 
-00:04:55.567 --> 00:05:00.047
+00:04:55.567 --> 00:04:59.967
 A system isn't controllable if the input acts on two identical parts in
 
 00:04:59.967 --> 00:05:00.547
@@ -258,7 +258,7 @@ It has six states, and one torque acts on the body.
 00:05:23.638 --> 00:05:27.458
 With two equal arrays the rank of the controllability matrix is four.
 
-00:05:28.138 --> 00:05:31.958
+00:05:28.138 --> 00:05:31.898
 The two missing states are the deflection and the rate of the vibration
 
 00:05:31.898 --> 00:05:32.718
@@ -273,7 +273,7 @@ If they are stable, this is acceptable, and the system is called stabilizable.
 00:05:43.755 --> 00:05:47.775
 The arrays have a small damping, so the vibration decays by itself.
 
-00:05:48.455 --> 00:05:52.995
+00:05:48.455 --> 00:05:52.915
 If the uncontrollable part were unstable, no state feedback could
 
 00:05:52.915 --> 00:05:54.235
@@ -375,7 +375,7 @@ for example the function place poles in SciPy.
 00:07:51.835 --> 00:07:54.915
 Always calculate the eigenvalues of the result as a check.
 
-00:07:55.505 --> 00:08:00.685
+00:07:55.505 --> 00:08:00.645
 We place the poles of our example at minus zero point one with an imaginary part of
 
 00:08:00.645 --> 00:08:03.465
@@ -399,7 +399,7 @@ The largest command, however, increases to thirty-eight millinewton metres,
 00:08:24.532 --> 00:08:27.992
 which is seven times the previous value and almost twice the limit.
 
-00:08:28.627 --> 00:08:33.267
+00:08:28.627 --> 00:08:33.247
 Fast poles generally require large commands, so the actuator limits the
 
 00:08:33.247 --> 00:08:34.267
@@ -456,7 +456,7 @@ The matrix Q weights the deviation of the state,
 00:09:38.562 --> 00:09:40.442
 and the matrix R weights the command.
 
-00:09:41.012 --> 00:09:45.352
+00:09:41.012 --> 00:09:45.332
 The controller with the minimum cost is the best compromise between accuracy and
 
 00:09:45.332 --> 00:09:46.452
@@ -513,7 +513,7 @@ How are the weights selected?
 00:10:45.907 --> 00:10:48.307
 A good first choice is Bryson's rule.
 
-00:10:48.862 --> 00:10:53.582
+00:10:48.862 --> 00:10:53.522
 Both matrices are diagonal, and each element is one divided by the square of the
 
 00:10:53.522 --> 00:10:55.002
@@ -525,7 +525,7 @@ After that, all terms have no unit and a similar size,
 00:10:59.462 --> 00:11:01.802
 and the weights are adjusted with simulations.
 
-00:11:02.515 --> 00:11:07.235
+00:11:02.515 --> 00:11:07.215
 In our example, we accept an error of one degree and a command of
 
 00:11:07.215 --> 00:11:08.615
@@ -576,7 +576,7 @@ The optimum is flat, so small changes of the gains have little effect on the cos
 00:12:01.300 --> 00:12:04.470
 The word optimal refers only to this cost function.
 
-00:12:05.040 --> 00:12:09.260
+00:12:05.040 --> 00:12:09.240
 Q and R are chosen by the designer, and the limits of the actuator aren't
 
 00:12:09.240 --> 00:12:10.280
@@ -618,7 +618,7 @@ can be used directly.
 00:12:52.933 --> 00:12:56.468
 The linear quadratic regulator has a remarkable property.
 
-00:12:57.108 --> 00:13:02.388
+00:12:57.108 --> 00:13:02.328
 For one input, the Nyquist curve never enters the circle with a radius of one around
 
 00:13:02.328 --> 00:13:03.288
@@ -741,7 +741,7 @@ and the design method is applied to the extended system.
 00:15:25.587 --> 00:15:28.867
 You write the extended matrices yourself in the lesson.
 
-00:15:29.467 --> 00:15:33.307
+00:15:29.467 --> 00:15:33.267
 The control law receives a second term, the integral state multiplied by
 
 00:15:33.267 --> 00:15:34.087
@@ -756,7 +756,7 @@ The derivative of the integral state is then zero,
 00:15:42.227 --> 00:15:45.167
 and this means that the output is equal to the reference.
 
-00:15:45.867 --> 00:15:49.107
+00:15:45.867 --> 00:15:49.047
 This argument uses neither the values of the matrices nor the size
 
 00:15:49.047 --> 00:15:49.987
@@ -789,7 +789,7 @@ and it is below two percent of this value after about ninety seconds.
 00:16:21.100 --> 00:16:24.080
 The integral has the same disadvantages as in the PID controller.
 
-00:16:24.535 --> 00:16:28.135
+00:16:24.535 --> 00:16:28.115
 The overshoot after an initial error of one degree increases from five to thirty
 
 00:16:28.115 --> 00:16:30.855
@@ -819,7 +819,7 @@ Usually not all states are measured.
 00:16:58.765 --> 00:17:03.205
 A star tracker gives the attitude, but not the rate and not the torque of the wheel.
 
-00:17:03.800 --> 00:17:07.460
+00:17:03.800 --> 00:17:07.400
 The missing states must be calculated from the measured output and from
 
 00:17:07.400 --> 00:17:08.380
@@ -867,7 +867,7 @@ The property is called duality, and the same program can calculate both gains.
 00:18:01.887 --> 00:18:04.867
 The counterpart of controllability is observability.
 
-00:18:05.647 --> 00:18:10.467
+00:18:05.647 --> 00:18:10.407
 A system is observable if the state can be calculated from the output and the input
 
 00:18:10.407 --> 00:18:11.547
@@ -876,7 +876,7 @@ within a finite time.
 00:18:12.142 --> 00:18:15.162
 The observability matrix must have the full rank.
 
-00:18:15.797 --> 00:18:20.377
+00:18:15.797 --> 00:18:20.317
 For the satellite with two equal arrays, a star tracker on the body doesn't see the
 
 00:18:20.317 --> 00:18:22.317
@@ -936,7 +936,7 @@ If a disturbance torque isn't part of the model, the estimate has a constant err
 00:19:25.553 --> 00:19:27.193
 In our example with a factor of three,
 
-00:19:27.533 --> 00:19:30.713
+00:19:27.533 --> 00:19:30.653
 the attitude error under the constant torque increases from
 
 00:19:30.653 --> 00:19:32.773
@@ -1020,7 +1020,7 @@ The margins, however, are different.
 00:21:07.572 --> 00:21:11.392
 The guarantee of the optimal regulator is valid only for measured states.
 
-00:21:11.992 --> 00:21:15.692
+00:21:11.992 --> 00:21:15.632
 With an observer in the loop there is no guaranteed margin,
 
 00:21:15.632 --> 00:21:19.592
@@ -1050,7 +1050,7 @@ A faster observer recovers a part of the margin.
 00:21:46.847 --> 00:21:49.887
 With a factor of ten the phase margin is fifty-three degrees.
 
-00:21:50.557 --> 00:21:55.977
+00:21:50.557 --> 00:21:55.937
 At the same time, the noise of the command increases from zero point zero five to
 
 00:21:55.937 --> 00:21:58.037
@@ -1083,7 +1083,7 @@ The separation principle guarantees the poles of the nominal system.
 00:22:26.848 --> 00:22:28.268
 It doesn't guarantee robustness.
 
-00:22:28.783 --> 00:22:32.523
+00:22:28.783 --> 00:22:32.463
 The margins of the loop with the observer can be much smaller than those of the
 
 00:22:32.463 --> 00:22:35.543

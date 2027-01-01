@@ -21,7 +21,7 @@ and we treat the noise models of sensors that belong to it.
 00:00:21.553 --> 00:00:24.873
 Errors in this conversion are difficult to detect.
 
-00:00:25.533 --> 00:00:28.613
+00:00:25.533 --> 00:00:28.553
 A filter with a wrong process noise matrix still runs and still
 
 00:00:28.553 --> 00:00:30.393
@@ -57,16 +57,16 @@ The moment of inertia is ten kilogram metres squared.
 00:01:01.072 --> 00:01:06.052
 The on-board computer executes the control and the filter at a fixed interval.
 
-00:01:06.733 --> 00:01:11.708
+00:01:06.733 --> 00:01:11.668
 We assume linear differential equations, the transformation of a covariance from
 
 00:01:11.668 --> 00:01:14.708
 lecture one and the Kalman filter from lecture two.
 
-00:01:15.423 --> 00:01:19.463
+00:01:15.423 --> 00:01:19.423
 The process noise matrix of the example and the discrete form of the Gauss Markov
 
-00:01:19.423 --> 00:01:24.283
+00:01:19.423 --> 00:01:24.263
 process are your derivations on paper, so the lecture shows the method and numerical
 
 00:01:24.263 --> 00:01:26.323
@@ -87,7 +87,7 @@ process noise covariance.
 00:01:40.530 --> 00:01:44.450
 Section six describes a numerical method that gives all matrices at once.
 
-00:01:44.915 --> 00:01:48.755
+00:01:44.915 --> 00:01:48.735
 The last two sections cover models for sensor errors and the verification
 
 00:01:48.735 --> 00:01:49.775
@@ -195,7 +195,7 @@ The discrete model needs F, Gamma and Q d for one step.
 00:04:04.793 --> 00:04:08.833
 The conversion has to describe the behaviour between the sampling times.
 
-00:04:10.920 --> 00:04:15.040
+00:04:10.920 --> 00:04:15.020
 Without input and noise, the solution of the differential equation is the matrix
 
 00:04:15.020 --> 00:04:19.380
@@ -231,7 +231,7 @@ In NumPy, the function exp does the second and is wrong here.
 00:04:55.300 --> 00:04:58.820
 For the satellite axis, A multiplied by itself is zero.
 
-00:04:59.465 --> 00:05:04.785
+00:04:59.465 --> 00:05:04.765
 The series ends after two terms, and F has ones on the diagonal and delta t in the
 
 00:05:04.765 --> 00:05:05.665
@@ -246,7 +246,7 @@ This is the matrix that we used without derivation in the previous lecture.
 00:05:15.393 --> 00:05:18.173
 Many programs always stop after the second term.
 
-00:05:18.823 --> 00:05:23.363
+00:05:18.823 --> 00:05:23.303
 This first-order approximation is adequate only for steps that are short compared
 
 00:05:23.303 --> 00:05:24.243
@@ -312,7 +312,7 @@ Such tests don't need a reference solution and belong in the unit tests.
 00:06:43.017 --> 00:06:47.137
 The transition matrix is the matrix exponential of A times the step.
 
-00:06:47.737 --> 00:06:51.617
+00:06:47.737 --> 00:06:51.597
 The first-order approximation is only valid for steps that are short
 
 00:06:51.597 --> 00:06:52.897
@@ -321,7 +321,7 @@ compared with the dynamics.
 00:06:53.847 --> 00:06:57.187
 Check the identity for a step of zero and the product rule.
 
-00:06:59.233 --> 00:07:03.528
+00:06:59.233 --> 00:07:03.448
 The command to the reaction wheel is calculated once per step and then held until
 
 00:07:03.448 --> 00:07:04.668
@@ -366,7 +366,7 @@ The wheel produces twenty millinewton metres for one second.
 00:07:49.820 --> 00:07:55.080
 The angular acceleration is zero point one one five degrees per second squared.
 
-00:07:55.750 --> 00:08:00.650
+00:07:55.750 --> 00:08:00.550
 After one second the rate is plus zero point zero one five degrees per second and
 
 00:08:00.550 --> 00:08:03.050
@@ -393,7 +393,7 @@ Textbooks sometimes give a formula for Gamma with the inverse of A.
 00:08:28.965 --> 00:08:31.245
 It is valid only if this inverse exists.
 
-00:08:31.880 --> 00:08:36.800
+00:08:31.880 --> 00:08:36.740
 For the satellite axis, A is singular, and the same is true for every model that
 
 00:08:36.740 --> 00:08:37.880
@@ -507,7 +507,7 @@ In the example, this square root is zero point zero zero two degrees per second,
 00:10:49.693 --> 00:10:51.453
 per square root of a second.
 
-00:10:52.118 --> 00:10:56.258
+00:10:52.118 --> 00:10:56.218
 After one hundred seconds without control, the standard deviation of the rate is
 
 00:10:56.218 --> 00:10:58.538
@@ -528,7 +528,7 @@ For sensors the relation is reversed.
 00:11:10.632 --> 00:11:14.932
 A gyro delivers the mean value of the rate during one sampling interval.
 
-00:11:15.617 --> 00:11:20.517
+00:11:15.617 --> 00:11:20.457
 The mean value of white noise has a variance equal to the spectral density divided
 
 00:11:20.457 --> 00:11:21.137
@@ -636,7 +636,7 @@ For short steps this is often adequate, because the next steps add the missing p
 00:13:29.347 --> 00:13:34.087
 For a long step, or for a long gap between two measurements, it isn't.
 
-00:13:34.693 --> 00:13:39.193
+00:13:34.693 --> 00:13:39.153
 A second approximation assumes that the disturbance is constant within a step and
 
 00:13:39.153 --> 00:13:41.133
@@ -645,7 +645,7 @@ changes randomly from step to step.
 00:13:41.668 --> 00:13:44.448
 It gives Gamma W Gamma transposed.
 
-00:13:45.038 --> 00:13:48.638
+00:13:45.038 --> 00:13:48.618
 This is a different physical model, in which the step size is a property
 
 00:13:48.618 --> 00:13:49.518
@@ -660,7 +660,7 @@ We compare the models.
 00:13:56.653 --> 00:13:59.513
 All of them are adjusted for a step of one second,
 
-00:13:59.793 --> 00:14:03.513
+00:13:59.793 --> 00:14:03.433
 and then the uncertainty of the angle is calculated after one
 
 00:14:03.433 --> 00:14:05.093
@@ -675,7 +675,7 @@ This result alone doesn't show which model is correct.
 00:14:14.497 --> 00:14:15.857
 Now the step is changed.
 
-00:14:16.307 --> 00:14:20.987
+00:14:16.307 --> 00:14:20.967
 With a fixed matrix Q, the result is three point seven degrees for ten steps per
 
 00:14:20.967 --> 00:14:25.467
@@ -714,7 +714,7 @@ Van Loan published a method in nineteen seventy-eight that needs only
 00:15:04.725 --> 00:15:06.125
 one matrix exponential.
 
-00:15:06.795 --> 00:15:11.295
+00:15:06.795 --> 00:15:11.235
 The method is used in attitude filters and is suitable for every constant model of
 
 00:15:11.235 --> 00:15:12.495
@@ -870,7 +870,7 @@ A model with a limited variance is preferable here.
 00:18:19.800 --> 00:18:23.275
 The third building block is the first-order Gauss Markov process.
 
-00:18:23.960 --> 00:18:28.760
+00:18:23.960 --> 00:18:28.720
 Its derivative contains an additional term that pulls the value back to zero with
 
 00:18:28.720 --> 00:18:30.260
@@ -882,7 +882,7 @@ A deviation at one time is still partly present later,
 00:18:34.920 --> 00:18:39.540
 but the correlation decreases to about thirty-seven percent after the time tau.
 
-00:18:40.387 --> 00:18:45.027
+00:18:40.387 --> 00:18:45.007
 The figure compares both processes with the same noise and a time constant
 
 00:18:45.007 --> 00:18:45.807
@@ -903,7 +903,7 @@ The limit depends on the spectral density and the time constant.
 00:19:00.777 --> 00:19:02.077
 You derive it in the lesson.
 
-00:19:02.700 --> 00:19:07.890
+00:19:02.700 --> 00:19:07.870
 For this reason, the NASA guide for navigation filters recommends the Gauss Markov
 
 00:19:07.870 --> 00:19:09.050
@@ -927,7 +927,7 @@ often the orbital period because of the temperature.
 00:19:26.848 --> 00:19:29.588
 All three building blocks have the form of our continuous model.
 
-00:19:30.428 --> 00:19:35.188
+00:19:30.428 --> 00:19:35.108
 A bias is added to the state vector as an additional state with its own row in A and
 
 00:19:35.108 --> 00:19:36.788
@@ -939,7 +939,7 @@ The method of the previous section then gives the complete discrete model.
 00:19:41.528 --> 00:19:44.608
 No special code for the individual sensor is required.
 
-00:19:45.637 --> 00:19:50.217
+00:19:45.637 --> 00:19:50.177
 White noise, random walk and the first-order Gauss Markov process are the building
 
 00:19:50.177 --> 00:19:51.677
@@ -978,13 +978,13 @@ One step of ten seconds and ten steps of one second must give the same covarianc
 00:20:28.670 --> 00:20:31.710
 The recursion is F P F transposed plus Q d.
 
-00:20:32.460 --> 00:20:37.720
+00:20:32.460 --> 00:20:37.660
 This test finds a fixed Q, a wrong unit and a missing correlation between angle and
 
 00:20:37.660 --> 00:20:40.300
 rate, because all of them depend on the step.
 
-00:20:40.833 --> 00:20:44.453
+00:20:40.833 --> 00:20:44.373
 The second test compares the matrices with a numerical integration
 
 00:20:44.373 --> 00:20:45.253
@@ -1044,7 +1044,7 @@ but different and documented parameters.
 00:21:44.933 --> 00:21:46.908
 The last point needs an explanation.
 
-00:21:47.488 --> 00:21:51.408
+00:21:47.488 --> 00:21:51.388
 The process noise of the filter usually has to be larger than the noise
 
 00:21:51.388 --> 00:21:52.248

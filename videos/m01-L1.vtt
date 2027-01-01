@@ -9,7 +9,7 @@ They are the basis of everything that follows in attitude determination and cont
 00:00:09.860 --> 00:00:13.800
 because every measurement, every command and every pointing requirement on a
 
-00:00:13.800 --> 00:00:19.260
+00:00:13.800 --> 00:00:19.180
 spacecraft is stated in some reference frame, and the flight software has to convert
 
 00:00:19.180 --> 00:00:20.540
@@ -18,7 +18,7 @@ it into another one.
 00:00:21.167 --> 00:00:24.252
 Consider the data that meet in an attitude control system.
 
-00:00:24.992 --> 00:00:30.032
+00:00:24.992 --> 00:00:29.992
 A star tracker observes star directions in its own sensor axes and compares them
 
 00:00:29.992 --> 00:00:32.992
@@ -30,7 +30,7 @@ Gyros measure in their own mounting axes.
 00:00:37.127 --> 00:00:39.927
 The payload target is a point on the rotating Earth,
 
-00:00:40.247 --> 00:00:44.027
+00:00:40.247 --> 00:00:43.947
 and the reaction wheels produce torque along axes that are fixed in
 
 00:00:43.947 --> 00:00:45.047
@@ -54,10 +54,10 @@ Its definition and its properties are the subject of this lecture.
 00:01:05.638 --> 00:01:08.338
 The accuracy at stake is easy to quantify.
 
-00:01:09.088 --> 00:01:13.268
+00:01:09.088 --> 00:01:13.188
 For a satellite at an altitude of five hundred and fifty kilometres that looks
 
-00:01:13.188 --> 00:01:18.108
+00:01:13.188 --> 00:01:18.048
 straight down, a pointing error of one arc minute moves the image centre by one
 
 00:01:18.048 --> 00:01:19.768
@@ -90,7 +90,7 @@ We define the reference frames and the notation, derive the direction cosine mat
 00:01:57.265 --> 00:01:59.625
 and separate passive from active rotations.
 
-00:02:00.185 --> 00:02:04.445
+00:02:00.185 --> 00:02:04.385
 Then we cover consistency checks, elementary rotations and the composition of
 
 00:02:04.385 --> 00:02:07.065
@@ -114,7 +114,7 @@ and extract the rotation angle and axis without losing precision.
 00:02:30.727 --> 00:02:34.807
 A reference frame consists of an origin and three orthogonal unit vectors.
 
-00:02:35.427 --> 00:02:38.207
+00:02:35.427 --> 00:02:38.127
 By convention these vectors form a right-handed set,
 
 00:02:38.127 --> 00:02:41.767
@@ -141,7 +141,7 @@ Its axes are fixed with respect to several hundred distant radio sources
 00:03:05.048 --> 00:03:06.108
 outside our galaxy.
 
-00:03:06.758 --> 00:03:11.118
+00:03:06.758 --> 00:03:11.078
 For a satellite in Earth orbit we usually move the origin to the centre of the Earth
 
 00:03:11.078 --> 00:03:13.898
@@ -165,7 +165,7 @@ because they are constant there.
 00:03:32.453 --> 00:03:35.693
 Earth pointing satellites also need a frame that moves with the orbit.
 
-00:03:36.183 --> 00:03:40.503
+00:03:36.183 --> 00:03:40.403
 In the local vertical, local horizontal frame the third axis points to the centre of
 
 00:03:40.403 --> 00:03:43.463
@@ -180,7 +180,7 @@ For a circular orbit the first axis coincides with the direction of flight.
 00:03:50.920 --> 00:03:53.040
 The body frame is fixed in the spacecraft.
 
-00:03:53.630 --> 00:03:58.310
+00:03:53.630 --> 00:03:58.210
 The structure is not perfectly rigid, since components shift under launch loads and
 
 00:03:58.210 --> 00:03:59.530
@@ -243,13 +243,13 @@ The subscripts are read from right to left.
 00:05:16.333 --> 00:05:18.393
 We now derive the elements of the matrix.
 
-00:05:19.183 --> 00:05:23.803
+00:05:19.183 --> 00:05:23.783
 A physical vector such as the direction to the Sun or the angular momentum exists
 
 00:05:23.783 --> 00:05:25.303
 independently of any frame.
 
-00:05:26.073 --> 00:05:30.733
+00:05:26.073 --> 00:05:30.713
 A frame assigns three components to it, and each component is the projection of the
 
 00:05:30.713 --> 00:05:35.353
@@ -300,13 +300,13 @@ This is useful in operations.
 00:06:34.963 --> 00:06:37.643
 If the instrument looks along the third body axis,
 
-00:06:38.123 --> 00:06:41.543
+00:06:38.123 --> 00:06:41.523
 the third row of the telemetered matrix is the line of sight
 
 00:06:41.523 --> 00:06:42.743
 in inertial coordinates.
 
-00:06:43.400 --> 00:06:48.120
+00:06:43.400 --> 00:06:48.080
 As a numerical example, take a satellite whose body frame is rotated by sixty
 
 00:06:48.080 --> 00:06:51.000
@@ -333,7 +333,7 @@ zero point five nine zero and zero point two five six.
 00:07:18.098 --> 00:07:22.218
 Multiplication by the attitude matrix gives the same direction in body axes,
 
-00:07:22.298 --> 00:07:27.418
+00:07:22.298 --> 00:07:27.338
 zero point eight nine four, minus zero point three six nine and zero point
 
 00:07:27.338 --> 00:07:28.518
@@ -369,7 +369,7 @@ The projected array area is eighty-nine percent of the full area,
 00:08:01.955 --> 00:08:04.615
 and that number goes directly into the power budget.
 
-00:08:05.650 --> 00:08:10.175
+00:08:05.650 --> 00:08:10.155
 To summarise this section, the attitude matrix contains the direction cosines
 
 00:08:10.155 --> 00:08:11.675
@@ -384,7 +384,7 @@ and its columns are the inertial axes in body components.
 00:08:20.973 --> 00:08:25.573
 A product of a rotation matrix and a vector can be interpreted in two ways.
 
-00:08:26.243 --> 00:08:29.983
+00:08:26.243 --> 00:08:29.883
 In the passive interpretation the vector is fixed and the frame rotates,
 
 00:08:29.883 --> 00:08:33.203
@@ -405,7 +405,7 @@ both interpretations have equal magnitude but opposite sense.
 00:08:46.753 --> 00:08:49.593
 The active matrix is the transpose of the passive one.
 
-00:08:50.188 --> 00:08:55.508
+00:08:50.188 --> 00:08:55.488
 For a rotation about a coordinate axis, the two matrices differ only in the sign of
 
 00:08:55.488 --> 00:08:58.588
@@ -432,7 +432,7 @@ in our convention.
 00:09:21.450 --> 00:09:24.230
 A documented flight case shows the consequence.
 
-00:09:24.985 --> 00:09:29.805
+00:09:24.985 --> 00:09:29.785
 A star tracker moves with the spacecraft, so the apparent direction of every star is
 
 00:09:29.785 --> 00:09:31.505
@@ -453,7 +453,7 @@ On the WMAP spacecraft, which mapped the cosmic microwave background,
 00:09:46.862 --> 00:09:48.622
 this correction had the wrong sign.
 
-00:09:49.227 --> 00:09:54.207
+00:09:49.227 --> 00:09:54.147
 The authors of our main reference name it as an example of an error that comes from
 
 00:09:54.147 --> 00:09:55.467
@@ -477,7 +477,7 @@ With the identity matrix a transposition has no effect at all,
 00:10:13.662 --> 00:10:17.022
 and with very small angles the difference may look like noise.
 
-00:10:17.807 --> 00:10:23.747
+00:10:17.807 --> 00:10:23.707
 A useful unit test applies a rotation of ninety degrees about one axis and compares
 
 00:10:23.707 --> 00:10:25.167
@@ -561,13 +561,13 @@ and this redundancy is both a cost in telemetry and a means of error detection.
 00:12:01.667 --> 00:12:04.717
 The constraints aren't preserved by finite precision arithmetic.
 
-00:12:05.282 --> 00:12:09.962
+00:12:05.282 --> 00:12:09.942
 In this computation we propagate an attitude matrix by multiplication with a small
 
 00:12:09.942 --> 00:12:12.002
 rotation ten times per second.
 
-00:12:12.452 --> 00:12:17.272
+00:12:12.452 --> 00:12:17.212
 After one day in single precision, the elements of A times A transpose deviate from
 
 00:12:17.212 --> 00:12:19.152
@@ -579,13 +579,13 @@ In double precision the deviation stays below one part in ten billion.
 00:12:24.520 --> 00:12:27.660
 A matrix with this defect no longer describes a rotation.
 
-00:12:28.235 --> 00:12:30.755
+00:12:28.235 --> 00:12:30.715
 It changes the length of vectors and distorts angles,
 
 00:12:30.715 --> 00:12:33.515
 so it must be orthogonalised at regular intervals.
 
-00:12:34.140 --> 00:12:38.400
+00:12:34.140 --> 00:12:38.360
 The quaternion in lecture three needs only one scalar normalisation for
 
 00:12:38.360 --> 00:12:39.260
@@ -609,7 +609,7 @@ tolerance, and the determinant must be close to plus one.
 00:12:59.552 --> 00:13:02.752
 The tolerance has to match the precision of the data.
 
-00:13:03.512 --> 00:13:08.572
+00:13:03.512 --> 00:13:08.512
 A matrix that was typed with four decimals can't satisfy a limit of ten to
 
 00:13:08.512 --> 00:13:09.492
@@ -654,7 +654,7 @@ After a rotation by the angle alpha about the third axis,
 00:13:53.053 --> 00:13:58.493
 b one has the components cosine alpha and sine alpha along n one and n two.
 
-00:13:59.173 --> 00:14:03.733
+00:13:59.173 --> 00:14:03.713
 The axis b two is ninety degrees ahead, so its components are minus sine
 
 00:14:03.713 --> 00:14:05.373
@@ -693,7 +693,7 @@ The positive sine stands in row one, column two for the third axis, in row two,
 00:14:46.622 --> 00:14:51.142
 column three for the first axis, and in row three, column one for the second axis.
 
-00:14:51.800 --> 00:14:55.460
+00:14:51.800 --> 00:14:55.420
 An immediate application is the transformation from the inertial frame to
 
 00:14:55.420 --> 00:14:57.000
@@ -729,7 +729,7 @@ The time tag therefore belongs in the pointing error budget,
 00:15:28.543 --> 00:15:29.923
 next to the sensor noise.
 
-00:15:31.037 --> 00:15:34.897
+00:15:31.037 --> 00:15:34.857
 Elementary rotations are the building blocks of all attitude
 
 00:15:34.857 --> 00:15:36.797
@@ -798,7 +798,7 @@ If the stored mounting matrix is wrong by zero point one degrees,
 00:17:00.335 --> 00:17:03.675
 the body attitude is wrong by the same angle in every sample.
 
-00:17:04.435 --> 00:17:08.495
+00:17:04.435 --> 00:17:08.415
 At an altitude of five hundred and fifty kilometres this corresponds to nine hundred
 
 00:17:08.415 --> 00:17:10.035
@@ -897,13 +897,13 @@ has the eigenvalue one.
 00:19:05.808 --> 00:19:08.088
 The eigenvector is the rotation axis.
 
-00:19:08.548 --> 00:19:12.868
+00:19:08.548 --> 00:19:12.848
 The condition A times e equals e says that the axis has the same components in both
 
 00:19:12.848 --> 00:19:17.188
 frames, which is plausible, since a rotation leaves its own axis in place.
 
-00:19:17.867 --> 00:19:23.767
+00:19:17.867 --> 00:19:23.747
 To construct the matrix from e and phi, we split an arbitrary vector x into a part
 
 00:19:23.747 --> 00:19:26.967
@@ -963,7 +963,7 @@ and the single rotation takes one hundred and twenty-nine seconds,
 00:20:35.697 --> 00:20:37.937
 without the time for acceleration and settling.
 
-00:20:38.637 --> 00:20:42.697
+00:20:38.637 --> 00:20:42.657
 A rotation about the Euler axis is therefore a natural starting point
 
 00:20:42.657 --> 00:20:43.597
@@ -999,7 +999,7 @@ If the control is perfect, this matrix is the identity.
 00:21:26.667 --> 00:21:29.707
 The pointing error is the Euler angle of this matrix.
 
-00:21:30.397 --> 00:21:35.217
+00:21:30.397 --> 00:21:35.177
 It can be obtained from the trace, since the trace depends on the angle only and not
 
 00:21:35.177 --> 00:21:35.917
@@ -1026,7 +1026,7 @@ at small angles.
 00:21:54.990 --> 00:21:59.410
 The cosine is flat near zero, so a small angle changes it only in the last digits.
 
-00:22:00.110 --> 00:22:05.610
+00:22:00.110 --> 00:22:05.590
 In double precision the smallest non zero angle that an inverse cosine can return is
 
 00:22:05.590 --> 00:22:08.190
@@ -1035,7 +1035,7 @@ one point five times ten to the minus eight radians.
 00:22:08.867 --> 00:22:11.527
 In single precision the limit is much worse.
 
-00:22:12.222 --> 00:22:16.442
+00:22:12.222 --> 00:22:16.322
 The smallest non zero result is three point five times ten to the minus four
 
 00:22:16.322 --> 00:22:19.202
@@ -1050,13 +1050,13 @@ violation, and both values are artefacts of the arithmetic.
 00:22:29.525 --> 00:22:32.025
 The remedy is to use the sine as well.
 
-00:22:32.530 --> 00:22:37.390
+00:22:32.530 --> 00:22:37.370
 The differences between opposite off diagonal elements are proportional to the sine
 
 00:22:37.370 --> 00:22:40.330
 of the angle, which has full resolution near zero.
 
-00:22:40.885 --> 00:22:45.885
+00:22:40.885 --> 00:22:45.865
 The two-argument arc tangent of the sine and the cosine is then accurate over the
 
 00:22:45.865 --> 00:22:48.825
@@ -1116,7 +1116,7 @@ The attitude matrix A B N converts vector components from the inertial frame
 00:23:58.168 --> 00:23:59.108
 to the body frame.
 
-00:23:59.698 --> 00:24:04.218
+00:23:59.698 --> 00:24:04.198
 Its elements are direction cosines, its rows are the body axes in inertial
 
 00:24:04.198 --> 00:24:07.138
@@ -1152,7 +1152,7 @@ and not from an inverse cosine alone.
 00:24:39.515 --> 00:24:41.795
 In the lesson you implement these functions yourself,
 
-00:24:42.155 --> 00:24:46.375
+00:24:42.155 --> 00:24:46.335
 and automatic tests check them, including angles close to zero and close to one
 
 00:24:46.335 --> 00:24:47.335
@@ -1167,7 +1167,7 @@ because the implementation uses its result.
 00:24:54.383 --> 00:24:56.918
 The next lecture covers Euler angles.
 
-00:24:57.628 --> 00:25:02.448
+00:24:57.628 --> 00:25:02.428
 They describe the same rotations with three numbers that are easy to interpret for
 
 00:25:02.428 --> 00:25:07.488

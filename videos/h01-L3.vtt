@@ -6,7 +6,7 @@ This video covers the data path of the inertial measurement unit,
 00:00:03.615 --> 00:00:05.975
 from the sensor to a log file on the computer.
 
-00:00:06.665 --> 00:00:10.505
+00:00:06.665 --> 00:00:10.465
 The path delivers time stamped samples of the angular rate and the specific
 
 00:00:10.465 --> 00:00:11.905
@@ -18,7 +18,7 @@ It's the subject of the lab in Module three.
 00:00:15.300 --> 00:00:18.280
 This data path stays in use until Module ten.
 
-00:00:18.930 --> 00:00:23.510
+00:00:18.930 --> 00:00:23.450
 The noise analysis, the attitude filter and the controllers all receive
 
 00:00:23.450 --> 00:00:24.470
@@ -78,7 +78,7 @@ and the sensor frame.
 00:01:29.943 --> 00:01:34.843
 The last two sections cover the timing analysis and the static check of the sensor.
 
-00:01:36.937 --> 00:01:41.557
+00:01:36.937 --> 00:01:41.457
 After this video, you can derive the timing requirements of an inertial sensor and
 
 00:01:41.457 --> 00:01:44.717
@@ -90,7 +90,7 @@ You can also design a packet format that detects lost data,
 00:01:48.817 --> 00:01:52.837
 and verify the sampling and the orientation of the sensor with a static test.
 
-00:01:54.980 --> 00:01:59.260
+00:01:54.980 --> 00:01:59.200
 A gyroscope measures the angular rate, and the estimator needs the change
 
 00:01:59.200 --> 00:02:00.020
@@ -135,7 +135,7 @@ At a rate of three hundred degrees per second,
 00:02:45.992 --> 00:02:50.552
 an error of five microseconds corresponds to one point five millidegrees.
 
-00:02:51.167 --> 00:02:54.632
+00:02:51.167 --> 00:02:54.572
 Jitter doesn't accumulate, as long as each interval is computed from
 
 00:02:54.572 --> 00:02:55.432
@@ -174,7 +174,7 @@ and the filter can't distinguish the two.
 00:03:32.683 --> 00:03:33.888
 Two requirements follow.
 
-00:03:34.593 --> 00:03:38.233
+00:03:34.593 --> 00:03:38.213
 Every sample carries its own time stamp, taken as close as possible
 
 00:03:38.213 --> 00:03:38.993
@@ -243,7 +243,7 @@ or at least note its version.
 00:04:50.302 --> 00:04:51.842
 It's your reference configuration.
 
-00:04:52.542 --> 00:04:56.762
+00:04:52.542 --> 00:04:56.742
 If a sensor doesn't respond later, the original firmware shows whether
 
 00:04:56.742 --> 00:04:58.042
@@ -372,7 +372,7 @@ The output data rate is specified by the lab as one kilohertz,
 00:07:29.800 --> 00:07:33.620
 and this sensor supports it for the gyroscope and for the accelerometer.
 
-00:07:34.358 --> 00:07:38.278
+00:07:34.358 --> 00:07:38.178
 The range of the gyroscope can be selected between about sixteen and two thousand
 
 00:07:38.178 --> 00:07:39.198
@@ -402,7 +402,7 @@ The ratio of the ranges is also the ratio of the steps.
 00:08:05.205 --> 00:08:08.545
 Whether the step matters is decided by a comparison with the noise.
 
-00:08:09.230 --> 00:08:14.130
+00:08:09.230 --> 00:08:14.090
 The noise density of this gyroscope is two point eight millidegrees per second per
 
 00:08:14.090 --> 00:08:15.070
@@ -552,7 +552,7 @@ The U S B stack is a typical source of both.
 00:11:01.745 --> 00:11:05.945
 The jitter is a property of the priority scheme, and not of the processor.
 
-00:11:06.633 --> 00:11:11.313
+00:11:06.633 --> 00:11:11.213
 The time stamp comes from a hardware timer that counts at one megahertz and
 
 00:11:11.213 --> 00:11:12.093
@@ -582,7 +582,7 @@ and a thirty two bit counter after seventy one minutes.
 00:11:38.230 --> 00:11:40.390
 The microcontroller offers both.
 
-00:11:41.020 --> 00:11:44.880
+00:11:41.020 --> 00:11:44.820
 With unsigned arithmetic, the difference of two values stays correct
 
 00:11:44.820 --> 00:11:46.020
@@ -687,7 +687,7 @@ Between the interrupt and the U S B transfer sits a ring buffer.
 00:13:51.528 --> 00:13:55.028
 The handler writes at one end, and the main loop reads at the other.
 
-00:13:55.748 --> 00:14:00.048
+00:13:55.748 --> 00:13:59.988
 That decouples the strict timing of the sensor from the irregular timing
 
 00:13:59.988 --> 00:14:00.808
@@ -702,7 +702,7 @@ A packet of about twenty four bytes at one kilohertz produces twenty
 00:14:08.230 --> 00:14:09.830
 four kilobytes per second.
 
-00:14:10.410 --> 00:14:15.390
+00:14:10.410 --> 00:14:15.370
 If the operating system of the computer pauses the transfer for one hundred
 
 00:14:15.370 --> 00:14:19.050
@@ -720,7 +720,7 @@ and it reports the number once per second in a status packet.
 00:14:32.862 --> 00:14:36.442
 A counter that reads zero is evidence, and a missing counter isn't.
 
-00:14:37.072 --> 00:14:40.492
+00:14:37.072 --> 00:14:40.472
 On the computer, a Python program checks the packets and stores the
 
 00:14:40.472 --> 00:14:42.032
@@ -807,7 +807,7 @@ The reference is gravity, and the lab prescribes three static orientations,
 00:16:20.173 --> 00:16:23.313
 which are nose down, right side down, and upside down.
 
-00:16:23.905 --> 00:16:28.605
+00:16:23.905 --> 00:16:28.585
 An accelerometer measures the specific force, which is the acceleration without the
 
 00:16:28.585 --> 00:16:30.005
@@ -858,7 +858,7 @@ At one kilohertz, that's six hundred thousand samples.
 00:17:25.600 --> 00:17:28.260
 The first criterion is completeness.
 
-00:17:28.925 --> 00:17:32.605
+00:17:28.925 --> 00:17:32.585
 The sequence counter has no gap, and the overflow counter of the ring
 
 00:17:32.585 --> 00:17:33.545
@@ -990,7 +990,7 @@ For comparison, the Earth rotates by a quarter of a degree per minute.
 00:20:10.648 --> 00:20:14.768
 So this gyroscope can't measure the rotation of the Earth directly.
 
-00:20:15.400 --> 00:20:19.555
+00:20:15.400 --> 00:20:19.515
 For the accelerometer, compute the mean of each axis and the norm of
 
 00:20:19.515 --> 00:20:20.255
@@ -1005,7 +1005,7 @@ within two percent.
 00:20:26.465 --> 00:20:31.165
 The theoretical value varies from nine point seven eight at the equator to nine
 
-00:20:31.185 --> 00:20:35.655
+00:20:31.185 --> 00:20:35.575
 point eight three at the poles, so the variation of gravity is well
 
 00:20:35.575 --> 00:20:36.875
@@ -1032,7 +1032,7 @@ The bias can be subtracted as a constant.
 00:20:59.350 --> 00:21:02.470
 That improves the result, but it doesn't solve the problem.
 
-00:21:03.100 --> 00:21:07.320
+00:21:03.100 --> 00:21:07.280
 In the published experiment, the bias had changed between the first and the last
 
 00:21:07.280 --> 00:21:11.020
@@ -1068,7 +1068,7 @@ The handler latches the timer and reads all axes.
 00:21:44.288 --> 00:21:47.688
 The packet receives a sequence counter and a C R C.
 
-00:21:48.428 --> 00:21:53.348
+00:21:48.428 --> 00:21:53.328
 The ring buffer decouples the transfer, and the computer checks and archives
 
 00:21:53.328 --> 00:21:54.048

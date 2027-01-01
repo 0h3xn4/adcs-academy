@@ -6,13 +6,13 @@ This lecture introduces the extended Kalman filter.
 00:00:03.455 --> 00:00:06.535
 The filter of module five is limited to linear models,
 
-00:00:06.955 --> 00:00:10.675
+00:00:06.955 --> 00:00:10.635
 but the motion of a satellite and most of its sensors are described
 
 00:00:10.635 --> 00:00:12.055
 by nonlinear equations.
 
-00:00:12.775 --> 00:00:18.435
+00:00:12.775 --> 00:00:18.395
 The extended filter linearises these equations at the current estimate and keeps the
 
 00:00:18.395 --> 00:00:20.335
@@ -30,7 +30,7 @@ in more than one hundred missions of the Space Shuttle and in many robotic missi
 00:00:32.507 --> 00:00:34.407
 The approximation has limits, however.
 
-00:00:34.957 --> 00:00:39.237
+00:00:34.957 --> 00:00:39.177
 An engineer must know when the linearisation is valid and how an invalid
 
 00:00:39.177 --> 00:00:40.257
@@ -48,7 +48,7 @@ A laser range finder measures the distance, and a camera together with a star
 00:00:53.505 --> 00:00:55.185
 tracker measures the direction.
 
-00:00:55.765 --> 00:00:59.785
+00:00:55.765 --> 00:00:59.765
 The filter estimates the relative position and the relative velocity in the
 
 00:00:59.765 --> 00:01:00.645
@@ -81,7 +81,7 @@ Section five treats the calculation and the test of the partial derivatives,
 00:01:35.875 --> 00:01:38.215
 section six the innovation of an angle.
 
-00:01:38.870 --> 00:01:43.170
+00:01:38.870 --> 00:01:43.150
 The last two sections cover the linearisation error and the verification
 
 00:01:43.150 --> 00:01:43.830
@@ -159,7 +159,7 @@ The asteroid is one thousand eight hundred metres ahead,
 00:03:08.213 --> 00:03:12.833
 and its position across the line of sight is uncertain by one hundred metres.
 
-00:03:13.453 --> 00:03:17.493
+00:03:13.453 --> 00:03:17.433
 Every offset to the side increases the distance, to the left as well as
 
 00:03:17.433 --> 00:03:18.053
@@ -174,7 +174,7 @@ with a mean increase of two point eight metres.
 00:03:24.900 --> 00:03:28.980
 In general, the mean value of the function isn't the function of the mean value.
 
-00:03:29.665 --> 00:03:32.785
+00:03:29.665 --> 00:03:32.765
 An exact filter would have to transform the complete probability
 
 00:03:32.765 --> 00:03:34.545
@@ -255,13 +255,13 @@ The point of the linearisation is the current estimate.
 00:05:02.867 --> 00:05:05.367
 This is the essential idea of the extended filter.
 
-00:05:06.157 --> 00:05:10.037
+00:05:06.157 --> 00:05:09.997
 A reference trajectory that is calculated in advance would become inaccurate if the
 
 00:05:09.997 --> 00:05:11.657
 real motion differs from the plan.
 
-00:05:12.217 --> 00:05:16.377
+00:05:12.217 --> 00:05:16.357
 The estimate is updated continuously, so the linearisation always uses
 
 00:05:16.357 --> 00:05:17.937
@@ -276,7 +276,7 @@ In the linear filter, covariance and gain can be calculated before the flight,
 00:05:26.993 --> 00:05:29.373
 because they don't depend on the measured values.
 
-00:05:30.023 --> 00:05:34.883
+00:05:30.023 --> 00:05:34.863
 In the extended filter, the matrices depend on the estimate and the estimate depends
 
 00:05:34.863 --> 00:05:35.643
@@ -285,7 +285,7 @@ on the measurements.
 00:05:36.538 --> 00:05:40.938
 The gain must be calculated on board, and every flight has a different covariance.
 
-00:05:41.600 --> 00:05:45.700
+00:05:41.600 --> 00:05:45.680
 The approximation is good if the curvature of the function is small over the range
 
 00:05:45.680 --> 00:05:46.600
@@ -297,13 +297,13 @@ Both quantities are important.
 00:05:49.475 --> 00:05:52.795
 A strongly curved function is harmless if the estimate is accurate.
 
-00:05:53.645 --> 00:05:58.365
+00:05:53.645 --> 00:05:58.285
 A weakly curved function can cause problems if the initial uncertainty is large and
 
 00:05:58.285 --> 00:05:59.605
 the measurement is precise.
 
-00:06:00.320 --> 00:06:05.660
+00:06:00.320 --> 00:06:05.620
 In the example, the linear model for the distance contains only the offset along the
 
 00:06:05.620 --> 00:06:06.480
@@ -327,7 +327,7 @@ The functions are replaced by a first-order Taylor series at the current estimat
 00:06:29.320 --> 00:06:33.040
 The Jacobian matrices F and H contain the partial derivatives.
 
-00:06:33.620 --> 00:06:37.300
+00:06:33.620 --> 00:06:37.240
 The approximation requires that the curvature is small over the range
 
 00:06:37.240 --> 00:06:38.180
@@ -360,7 +360,7 @@ The new covariance is F P F transposed plus Q, as in the linear filter.
 00:07:10.067 --> 00:07:13.887
 The derivatives are evaluated at the estimate after the previous measurement.
 
-00:07:14.527 --> 00:07:19.127
+00:07:14.527 --> 00:07:19.107
 If the step is long, F must be integrated along the trajectory together
 
 00:07:19.107 --> 00:07:19.807
@@ -522,7 +522,7 @@ which is three metres at the initial distance.
 00:10:42.800 --> 00:10:46.255
 The direction must be calculated with the function arctangent two.
 
-00:10:46.960 --> 00:10:51.540
+00:10:46.960 --> 00:10:51.500
 It uses both components separately and returns the angle in the correct quadrant
 
 00:10:51.500 --> 00:10:54.380
@@ -537,7 +537,7 @@ and it fails if x is zero.
 00:11:01.700 --> 00:11:04.775
 The figure shows the result for one simulated flyby.
 
-00:11:05.515 --> 00:11:10.355
+00:11:05.515 --> 00:11:10.295
 After the first measurement, the uncertainty of the position decreases from one
 
 00:11:10.295 --> 00:11:12.315
@@ -546,7 +546,7 @@ hundred to three metres per axis.
 00:11:12.995 --> 00:11:16.895
 The velocity isn't measured, and it is determined by the change of the position.
 
-00:11:17.540 --> 00:11:22.120
+00:11:17.540 --> 00:11:22.080
 At the end the standard deviations per axis are zero point seven metres and five
 
 00:11:22.080 --> 00:11:23.320
@@ -600,7 +600,7 @@ and the other methods are used to test it.
 00:12:25.000 --> 00:12:26.975
 The test uses central differences.
 
-00:12:27.495 --> 00:12:32.075
+00:12:27.495 --> 00:12:32.035
 One component of the state is increased by a small step and then decreased
 
 00:12:32.035 --> 00:12:33.015
@@ -645,7 +645,7 @@ because two almost equal numbers are subtracted.
 00:13:14.515 --> 00:13:16.535
 The figure shows both effects.
 
-00:13:17.230 --> 00:13:21.490
+00:13:17.230 --> 00:13:21.470
 For the central difference, the error decreases with the square of the step until
 
 00:13:21.470 --> 00:13:22.890
@@ -663,7 +663,7 @@ component of a quaternion.
 00:13:34.963 --> 00:13:38.083
 A practical test calculates the difference for several steps.
 
-00:13:38.788 --> 00:13:43.168
+00:13:38.788 --> 00:13:43.148
 If the analytical derivative is correct, the difference decreases as expected
 
 00:13:43.148 --> 00:13:44.188
@@ -699,7 +699,7 @@ The error must decrease with the square of the step until rounding errors domina
 00:14:26.420 --> 00:14:28.700
 Angles need special attention in a filter.
 
-00:14:29.395 --> 00:14:34.335
+00:14:29.395 --> 00:14:34.295
 The function arctangent two returns values between minus and plus one
 
 00:14:34.295 --> 00:14:35.535
@@ -714,7 +714,7 @@ although the direction changes only slightly.
 00:14:42.335 --> 00:14:46.675
 During the flyby, the asteroid crosses exactly this limit after five minutes.
 
-00:14:47.353 --> 00:14:51.273
+00:14:47.353 --> 00:14:51.233
 Assume that the predicted direction is just below plus one hundred and eighty
 
 00:14:51.233 --> 00:14:55.573
@@ -747,7 +747,7 @@ The calculated standard deviation remains below one metre during the whole time.
 00:15:30.567 --> 00:15:33.327
 The solution is a single additional operation.
 
-00:15:33.932 --> 00:15:38.272
+00:15:33.932 --> 00:15:38.252
 After the subtraction, the difference is reduced to the range between minus and plus
 
 00:15:38.252 --> 00:15:42.452
@@ -768,7 +768,7 @@ In two hundred simulated flybys without the correction,
 00:15:57.518 --> 00:15:59.838
 it appears in only about four of ten cases.
 
-00:16:00.438 --> 00:16:03.638
+00:16:00.438 --> 00:16:03.558
 In the others, prediction and measurement happened to be on the same side
 
 00:16:03.558 --> 00:16:04.158
@@ -786,7 +786,7 @@ The NIS detects the fault immediately.
 00:16:14.493 --> 00:16:17.193
 Its value is more than ten million instead of two.
 
-00:16:17.923 --> 00:16:22.183
+00:16:17.923 --> 00:16:22.163
 With the gating from the previous module, the measurement would be rejected and the
 
 00:16:22.163 --> 00:16:23.323
@@ -795,7 +795,7 @@ damage would be limited.
 00:16:23.903 --> 00:16:25.963
 But this only hides the programming error.
 
-00:16:26.703 --> 00:16:30.183
+00:16:26.703 --> 00:16:30.163
 The same rule applies to longitudes, right ascensions and all
 
 00:16:30.163 --> 00:16:31.583
@@ -825,7 +825,7 @@ The expected value of the measurement is slightly wrong,
 00:16:56.185 --> 00:16:58.245
 so the update has a systematic error.
 
-00:16:58.885 --> 00:17:01.885
+00:16:58.885 --> 00:17:01.845
 And the additional scatter isn't contained in the covariance,
 
 00:17:01.845 --> 00:17:05.305
@@ -843,7 +843,7 @@ with a large error.
 00:17:15.342 --> 00:17:19.282
 The possible positions lie on a curved arc and have no normal distribution.
 
-00:17:19.722 --> 00:17:23.622
+00:17:19.722 --> 00:17:23.562
 The linearised covariance describes a straight ellipse that touches this arc
 
 00:17:23.562 --> 00:17:24.162
@@ -909,7 +909,7 @@ It gives too little weight to the following measurements and corrects the
 00:18:37.015 --> 00:18:38.175
 error only slowly.
 
-00:18:38.825 --> 00:18:43.225
+00:18:38.825 --> 00:18:43.205
 This combination of a large initial uncertainty and a precise sensor is the
 
 00:18:43.205 --> 00:18:45.905
@@ -936,7 +936,7 @@ A better sensor doesn't automatically give a better filter.
 00:19:09.060 --> 00:19:12.460
 The model and the initial uncertainty must match its accuracy.
 
-00:19:13.608 --> 00:19:18.548
+00:19:13.608 --> 00:19:18.468
 Neglected second-order terms cause a systematic error and a covariance that
 
 00:19:18.468 --> 00:19:19.188
@@ -960,7 +960,7 @@ For two hundred flybys and four states, the average NEES has to be between three
 00:19:41.487 --> 00:19:43.067
 point six and four point four.
 
-00:19:43.767 --> 00:19:47.747
+00:19:43.767 --> 00:19:47.707
 The simulated value starts at thirteen and needs about five minutes to
 
 00:19:47.707 --> 00:19:48.667
@@ -990,7 +990,7 @@ and it was used above an uncertainty of one thousand metres.
 00:20:13.100 --> 00:20:17.520
 In our example the same fraction is used above an uncertainty of ten metres.
 
-00:20:18.120 --> 00:20:23.040
+00:20:18.120 --> 00:20:23.000
 The average NEES after the first measurement decreases from thirteen to four point
 
 00:20:23.000 --> 00:20:25.620
@@ -1011,7 +1011,7 @@ The second measure is a repetition of the update.
 00:20:38.158 --> 00:20:40.838
 After the first update the estimate is better,
 
-00:20:41.038 --> 00:20:45.058
+00:20:41.038 --> 00:20:45.038
 so the measurement is linearised again at this new point and the update is
 
 00:20:45.038 --> 00:20:47.698
@@ -1071,7 +1071,7 @@ so small deviations are normal.
 00:21:53.855 --> 00:21:57.215
 With careful analysis and testing the method is very reliable.
 
-00:21:57.835 --> 00:22:01.955
+00:21:57.835 --> 00:22:01.855
 According to NASA, no failure of a mission was ever attributed to an
 
 00:22:01.855 --> 00:22:03.235
@@ -1119,7 +1119,7 @@ And the linearisation error is compared with the noise of the sensor,
 00:22:51.977 --> 00:22:53.597
 especially at the start of the filter.
 
-00:22:54.267 --> 00:22:57.767
+00:22:54.267 --> 00:22:57.727
 In the lesson you build an extended filter that tracks an object with
 
 00:22:57.727 --> 00:22:58.947

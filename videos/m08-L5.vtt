@@ -90,7 +90,7 @@ Section six treats execution errors, section seven the Monte Carlo simulation,
 00:01:42.268 --> 00:01:43.988
 and section eight the number of runs.
 
-00:01:46.117 --> 00:01:50.837
+00:01:46.117 --> 00:01:50.777
 After this lecture you can describe a relative trajectory in the correct coordinate
 
 00:01:50.777 --> 00:01:53.557
@@ -165,7 +165,7 @@ The axes rotate, and this affects the velocity.
 00:03:17.027 --> 00:03:21.647
 The relative velocity in the rotating system is the difference of the inertial
 
-00:03:21.667 --> 00:03:26.067
+00:03:21.667 --> 00:03:26.007
 velocities minus the cross product of the angular velocity and
 
 00:03:26.007 --> 00:03:27.127
@@ -177,7 +177,7 @@ This correction is the transport theorem, which you know from the attitude dynam
 00:03:33.087 --> 00:03:34.707
 An example shows its size.
 
-00:03:35.362 --> 00:03:39.282
+00:03:35.362 --> 00:03:39.242
 Two satellites fly on the same circular orbit at an altitude of five hundred and
 
 00:03:39.242 --> 00:03:41.902
@@ -216,7 +216,7 @@ We describe the deputy relative to the chief in the axes radial,
 00:04:21.110 --> 00:04:22.550
 in-track and cross-track.
 
-00:04:23.230 --> 00:04:28.130
+00:04:23.230 --> 00:04:28.090
 The axes rotate with the orbit, so the relative velocity contains the term
 
 00:04:28.090 --> 00:04:29.530
@@ -297,7 +297,7 @@ This part can be planned separately.
 00:05:53.367 --> 00:05:56.667
 The equations are linear, and their coefficients are constant.
 
-00:05:57.257 --> 00:06:01.917
+00:05:57.257 --> 00:06:01.857
 So the state at any later time is the initial state multiplied by a transition
 
 00:06:01.857 --> 00:06:05.477
@@ -318,7 +318,7 @@ The satellites are within a few kilometres, the orbit of the chief is circular,
 00:06:21.308 --> 00:06:23.468
 and no other forces act between the manoeuvres.
 
-00:06:23.968 --> 00:06:27.528
+00:06:23.968 --> 00:06:27.448
 In section five we check how large the errors are when these
 
 00:06:27.448 --> 00:06:28.768
@@ -351,13 +351,13 @@ It moves ahead on a straight line.
 00:07:01.778 --> 00:07:05.098
 A satellite above the chief falls behind in the same way.
 
-00:07:05.833 --> 00:07:10.193
+00:07:05.833 --> 00:07:10.133
 If the deputy is released two hundred metres above the chief with zero relative
 
 00:07:10.133 --> 00:07:12.153
 velocity, it doesn't stay there.
 
-00:07:12.888 --> 00:07:16.848
+00:07:12.888 --> 00:07:16.808
 The radial term accelerates it upwards, and the Coriolis term turns
 
 00:07:16.808 --> 00:07:17.748
@@ -420,7 +420,7 @@ You find the condition for this velocity in the lesson.
 00:08:24.800 --> 00:08:28.720
 The points directly in front of and behind the chief are special.
 
-00:08:29.420 --> 00:08:34.340
+00:08:29.420 --> 00:08:34.300
 A deputy at rest there stays at rest, because it is on the same orbit with
 
 00:08:34.300 --> 00:08:35.380
@@ -465,7 +465,7 @@ The calculation uses four blocks of the transition matrix,
 00:09:20.958 --> 00:09:22.678
 each with three rows and columns.
 
-00:09:23.258 --> 00:09:27.638
+00:09:23.258 --> 00:09:27.598
 The final position is the first block times the initial position plus the second
 
 00:09:27.598 --> 00:09:29.478
@@ -504,7 +504,7 @@ almost entirely downwards.
 00:10:00.677 --> 00:10:02.677
 The second one has the same magnitude.
 
-00:10:03.202 --> 00:10:08.422
+00:10:03.202 --> 00:10:08.362
 The trajectory passes below the chief's orbit, with a largest distance of about nine
 
 00:10:08.362 --> 00:10:11.842
@@ -567,7 +567,7 @@ for example because the computer has switched to safe mode?
 00:11:17.967 --> 00:11:21.947
 The deputy then continues on its trajectory without control.
 
-00:11:22.597 --> 00:11:27.697
+00:11:22.597 --> 00:11:27.657
 A transfer is called passively safe if this free trajectory doesn't come too close
 
 00:11:27.657 --> 00:11:29.757
@@ -579,7 +579,7 @@ A transfer time of half a revolution has an interesting property.
 00:11:34.237 --> 00:11:38.777
 Both manoeuvres are purely radial, so the period of the deputy doesn't change.
 
-00:11:39.422 --> 00:11:43.782
+00:11:39.422 --> 00:11:43.762
 Without the second manoeuvre, it moves on a closed curve and is back at its starting
 
 00:11:43.762 --> 00:11:45.122
@@ -591,7 +591,7 @@ It never passes the chief.
 00:11:47.833 --> 00:11:50.813
 The economical transfer of seventy-six minutes is different.
 
-00:11:51.438 --> 00:11:56.138
+00:11:51.438 --> 00:11:56.118
 Its first manoeuvre lowers the orbit, and the deputy drifts forward by more than
 
 00:11:56.118 --> 00:11:58.378
@@ -633,7 +633,7 @@ We compare our transfer with a nonlinear calculation of both orbits.
 00:12:33.917 --> 00:12:37.057
 The linear model is wrong by fourteen metres at the end.
 
-00:12:37.692 --> 00:12:42.672
+00:12:37.692 --> 00:12:42.632
 If the transfer starts at twenty kilometres, the error is three hundred
 
 00:12:42.632 --> 00:12:43.512
@@ -696,7 +696,7 @@ A real thruster has two types of errors.
 00:13:47.838 --> 00:13:51.018
 The magnitude is wrong because the thrust and the burn time vary.
 
-00:13:51.708 --> 00:13:56.108
+00:13:51.708 --> 00:13:56.068
 The direction is wrong because the thruster isn't aligned perfectly and the attitude
 
 00:13:56.068 --> 00:13:57.348
@@ -708,13 +708,13 @@ We describe both with normal distributions.
 00:14:00.982 --> 00:14:04.542
 In our example, the standard deviation of the magnitude is one percent.
 
-00:14:05.122 --> 00:14:08.982
+00:14:05.122 --> 00:14:08.942
 For the direction, it is half a degree about each of the two axes
 
 00:14:08.942 --> 00:14:10.422
 perpendicular to the thrust.
 
-00:14:11.082 --> 00:14:15.762
+00:14:11.082 --> 00:14:15.742
 One percent of one point two seven metres per second is thirteen millimetres per
 
 00:14:15.742 --> 00:14:18.902
@@ -729,7 +729,7 @@ The relative motion is linear, so the velocity error becomes a position error
 00:14:26.868 --> 00:14:29.528
 through the same block of the transition matrix as before.
 
-00:14:30.228 --> 00:14:34.028
+00:14:30.228 --> 00:14:33.948
 In the same way, the covariance of the velocity becomes the covariance of
 
 00:14:33.948 --> 00:14:34.908
@@ -759,13 +759,13 @@ Is this acceptable?
 00:15:02.137 --> 00:15:05.237
 The hold point is only three hundred metres away from the chief.
 
-00:15:05.987 --> 00:15:09.547
+00:15:05.987 --> 00:15:09.527
 A deviation of three standard deviations in-track is already two
 
 00:15:09.527 --> 00:15:10.847
 hundred and forty-four metres.
 
-00:15:11.617 --> 00:15:15.137
+00:15:11.617 --> 00:15:15.097
 A rule could demand that the deputy never enters a sphere with a radius of two
 
 00:15:15.097 --> 00:15:16.597
@@ -777,7 +777,7 @@ We need the probability of a violation.
 00:15:20.170 --> 00:15:23.430
 Execution errors are errors of magnitude and direction.
 
-00:15:23.950 --> 00:15:27.550
+00:15:23.950 --> 00:15:27.490
 The transition matrix converts their covariance into the covariance of
 
 00:15:27.490 --> 00:15:28.510
@@ -834,7 +834,7 @@ and this is mostly the error of the linear model from section five.
 00:16:35.267 --> 00:16:38.942
 Two independent methods agree, which is a strong test for both.
 
-00:16:39.622 --> 00:16:43.962
+00:16:39.622 --> 00:16:43.882
 An error in the transition matrix or in the random number generation would
 
 00:16:43.882 --> 00:16:45.182
@@ -903,7 +903,7 @@ If the navigation error is missing, the simulation gives a precise but wrong ans
 00:18:04.272 --> 00:18:05.972
 More runs don't repair this.
 
-00:18:07.202 --> 00:18:10.582
+00:18:07.202 --> 00:18:10.482
 A Monte Carlo simulation repeats the process with random inputs and
 
 00:18:10.482 --> 00:18:12.102
@@ -930,7 +930,7 @@ The error of a mean value decreases with the square root of the number of runs.
 00:18:37.313 --> 00:18:40.653
 For half the error, four times as many runs are necessary.
 
-00:18:41.300 --> 00:18:45.265
+00:18:41.300 --> 00:18:45.185
 Requirements often refer to rare events, for example the deviation that isn't
 
 00:18:45.185 --> 00:18:47.425
@@ -954,7 +954,7 @@ The true value is about two hundred and thirty metres.
 00:19:04.393 --> 00:19:07.253
 We repeated campaigns of each size one thousand times.
 
-00:19:07.923 --> 00:19:12.543
+00:19:07.923 --> 00:19:12.503
 With one hundred runs, nine of ten campaigns give a value between about one hundred
 
 00:19:12.503 --> 00:19:14.543
@@ -1002,7 +1002,7 @@ The result depends on the number of runs and on the desired confidence.
 00:20:01.647 --> 00:20:04.087
 You derive the number of runs in the lesson.
 
-00:20:04.715 --> 00:20:09.695
+00:20:04.715 --> 00:20:09.675
 In practice, campaigns with about two thousand runs were usual for the launch
 
 00:20:09.675 --> 00:20:10.735
@@ -1083,7 +1083,7 @@ The input uncertainties must be complete, and the number of runs limits
 00:21:38.395 --> 00:21:39.615
 the possible statements.
 
-00:21:40.338 --> 00:21:44.538
+00:21:40.338 --> 00:21:44.498
 In the lesson you program the conversion of the frame, the transition matrix,
 
 00:21:44.498 --> 00:21:46.658

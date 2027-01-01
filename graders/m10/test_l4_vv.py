@@ -8,7 +8,7 @@ from graders.m10._support import arr, fmt, ws
 
 RNG = np.random.default_rng(4040)
 
-SPEC = {"mass_pct": 10.0, "inertia_pct": 15.0, "motor_pct": 5.0,
+SPEC = {"mass_pct": 10.0, "inertia_pct": 6.0, "motor_pct": 5.0,
         "gyro_bias_sigma": 0.01, "accel_bias_sigma": 0.1}
 ZERO = {"mass_pct": 0.0, "inertia_pct": 0.0, "motor_pct": 0.0,
         "gyro_bias_sigma": 0.0, "accel_bias_sigma": 0.0}

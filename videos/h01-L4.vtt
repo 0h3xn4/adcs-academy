@@ -1,6 +1,6 @@
 WEBVTT
 
-00:00:00.010 --> 00:00:03.610
+00:00:00.010 --> 00:00:03.550
 This video covers the noise characterisation of a gyroscope with
 
 00:00:03.550 --> 00:00:04.830
@@ -51,7 +51,7 @@ We assume that you know variance, standard deviation and white noise,
 00:00:58.993 --> 00:01:02.473
 and that your data path delivers complete logs with time stamps.
 
-00:01:03.163 --> 00:01:06.923
+00:01:03.163 --> 00:01:06.903
 The curves in this video come from a simulated gyroscope with the noise
 
 00:01:06.903 --> 00:01:08.463
@@ -69,7 +69,7 @@ The first three cover the definition of the Allan variance,
 00:01:20.390 --> 00:01:24.270
 the noise processes with their slopes, and the extraction of the parameters.
 
-00:01:25.070 --> 00:01:29.310
+00:01:25.070 --> 00:01:29.270
 The others cover the validation of the software, the design of the measurement,
 
 00:01:29.270 --> 00:01:32.570
@@ -99,7 +99,7 @@ For a real gyroscope, it isn't.
 00:02:01.833 --> 00:02:03.268
 The reason is the drift.
 
-00:02:03.678 --> 00:02:07.798
+00:02:03.678 --> 00:02:07.718
 The bias changes slowly, so the mean of the first hour differs from the mean
 
 00:02:07.718 --> 00:02:08.618
@@ -153,7 +153,7 @@ If two averages are independent and have the same variance,
 00:03:03.863 --> 00:03:07.783
 the variance of their difference is twice as large, and the factor corrects this.
 
-00:03:08.418 --> 00:03:11.998
+00:03:08.418 --> 00:03:11.938
 For white noise, the Allan deviation therefore equals the ordinary standard
 
 00:03:11.938 --> 00:03:13.698
@@ -180,13 +180,13 @@ from one sampling interval up to a fraction of the record.
 00:03:36.320 --> 00:03:40.140
 The result is a curve, and it's plotted with logarithmic axes.
 
-00:03:40.690 --> 00:03:44.890
+00:03:40.690 --> 00:03:44.870
 Each point states how much an average over the time tau changes from one
 
 00:03:44.870 --> 00:03:46.250
 interval to the next.
 
-00:03:47.322 --> 00:03:50.042
+00:03:47.322 --> 00:03:50.002
 The Allan variance is half the mean squared difference of
 
 00:03:50.002 --> 00:03:51.622
@@ -207,7 +207,7 @@ Three of them matter for the lab.
 00:04:09.767 --> 00:04:13.262
 The first one is white noise of the angular rate.
 
-00:04:13.902 --> 00:04:18.562
+00:04:13.902 --> 00:04:18.542
 The samples are independent, so the average improves with the square root of the
 
 00:04:18.542 --> 00:04:19.502
@@ -366,7 +366,7 @@ only in the range where the curve really has this slope.
 00:07:31.350 --> 00:07:33.850
 The value of this line at one second is N.
 
-00:07:34.500 --> 00:07:39.765
+00:07:34.500 --> 00:07:39.685
 The rate random walk, with the symbol K, is determined in the same way on
 
 00:07:39.685 --> 00:07:40.525
@@ -444,7 +444,7 @@ The conversion is shown for the white noise.
 00:09:07.885 --> 00:09:12.745
 One hour has three thousand six hundred seconds, and the square root is sixty.
 
-00:09:13.430 --> 00:09:18.690
+00:09:13.430 --> 00:09:18.670
 Two point eight millidegrees per second per square root hertz therefore correspond
 
 00:09:18.670 --> 00:09:21.610
@@ -660,7 +660,7 @@ The recommendation can be derived from the example.
 00:13:54.655 --> 00:13:57.255
 At three times the cluster time of the minimum,
 
-00:13:57.795 --> 00:14:01.855
+00:13:57.795 --> 00:14:01.815
 the variance of the random walk is nine times larger than the variance of the white
 
 00:14:01.815 --> 00:14:03.635
@@ -849,7 +849,7 @@ of independent clusters.
 00:17:49.647 --> 00:17:52.947
 It's one divided by the square root of two times n minus one.
 
-00:17:53.547 --> 00:17:57.567
+00:17:53.547 --> 00:17:57.527
 Greenhall calls it naive, and he warns against using it for fewer
 
 00:17:57.527 --> 00:17:58.527
@@ -888,7 +888,7 @@ We generated twelve records of three hours with identical parameters.
 00:18:34.658 --> 00:18:37.458
 Up to one minute, the curves are practically the same.
 
-00:18:37.933 --> 00:18:41.473
+00:18:37.933 --> 00:18:41.453
 At eighteen minutes, they differ considerably, although it's always the
 
 00:18:41.453 --> 00:18:42.593
@@ -933,7 +933,7 @@ If the slope of plus one half isn't visible, the result for K is an upper bound.
 00:19:33.977 --> 00:19:37.237
 The Allan deviation compares the averages of consecutive clusters.
 
-00:19:37.927 --> 00:19:42.527
+00:19:37.927 --> 00:19:42.507
 It separates the white noise, the bias instability and the rate random walk
 
 00:19:42.507 --> 00:19:43.287
@@ -966,7 +966,7 @@ The work for Module four takes five to eight hours, and during most of this time
 00:20:13.412 --> 00:20:15.532
 the board records without supervision.
 
-00:20:16.152 --> 00:20:20.652
+00:20:16.152 --> 00:20:20.632
 Start with the synthetic tests, because the first long log should meet a function
 
 00:20:20.632 --> 00:20:21.772
@@ -975,7 +975,7 @@ that already works.
 00:20:22.650 --> 00:20:27.645
 The next video turns these parameters into a simulation model of your gyroscope.
 
-00:20:28.230 --> 00:20:32.290
+00:20:28.230 --> 00:20:32.270
 It covers the discretisation of the noise, the comparison of the model with the
 
 00:20:32.270 --> 00:20:34.710

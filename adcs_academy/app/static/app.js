@@ -340,6 +340,7 @@ function showPanelArea() {
   const visible = Boolean(session) && panelFits(currentTab);
   document.getElementById("panel").hidden = !visible;
   document.body.classList.toggle("panel-open", visible);   // the JupyterLab frame ends above it
+  if (visible) sayResize("panel");
   if (visible && fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
   showSessionMarker();
 }
@@ -1075,6 +1076,7 @@ function showTree(open) {
   tree.hidden = inLab && !open;
   document.getElementById("tree-close").hidden = !inLab;
   document.getElementById("tree-toggle").setAttribute("aria-expanded", String(inLab && open));
+  if (!tree.hidden) sayResize("tree");
   if (inLab && open) {
     const here = tree.querySelector("[aria-current]") || tree.querySelector("button");
     if (here) here.focus();
@@ -1547,6 +1549,7 @@ function showHelp(open) {
   const help = document.getElementById("help");
   help.hidden = !open;
   document.body.classList.toggle("help-open", open);
+  if (open) sayResize("help");
   document.getElementById("help-toggle").setAttribute("aria-expanded", String(open));
   for (const sec of help.querySelectorAll("section[data-tab]")) sec.classList.toggle("current", sec.dataset.tab === currentTab);
   const first = help.querySelector("section.current");
@@ -1607,9 +1610,19 @@ function clampSize(s, v) {
   return Math.min(max, Math.max(s.min, v));
 }
 
-function setSize(name, value, keep) {
+// The size in words for a screen reader (WCAG 4.1.2: a separator that takes the focus needs a value).
+function sayResize(name, now = SIZERS[name].now()) {
   const s = SIZERS[name];
   const sep = document.getElementById(s.el);
+  sep.setAttribute("aria-valuemin", s.axis === "y" ? Math.round(s.min * 100) : s.min);
+  sep.setAttribute("aria-valuemax", s.axis === "y" ? Math.round(s.max * 100) : s.max);
+  sep.setAttribute("aria-valuenow", s.axis === "y" ? Math.round(now * 100) : Math.round(now));
+  sep.setAttribute("aria-valuetext", s.axis === "y" ? Math.round(now * 100) + " % of the window"
+    : Math.round(now) + " pixels");
+}
+
+function setSize(name, value, keep) {
+  const s = SIZERS[name];
   if (value === null) {
     document.documentElement.style.removeProperty(s.css);
   } else {
@@ -1618,14 +1631,14 @@ function setSize(name, value, keep) {
     else value = Math.round(value * 1000) / 1000;
     document.documentElement.style.setProperty(s.css, s.unit(value));
   }
-  const now = value === null ? s.now() : value;
-  sep.setAttribute("aria-valuemin", s.axis === "y" ? Math.round(s.min * 100) : s.min);
-  sep.setAttribute("aria-valuemax", s.axis === "y" ? Math.round(s.max * 100) : s.max);
-  sep.setAttribute("aria-valuenow", s.axis === "y" ? Math.round(now * 100) : Math.round(now));
-  sep.setAttribute("aria-valuetext", s.axis === "y" ? Math.round(now * 100) + " % of the window"
-    : Math.round(now) + " pixels");
+  sayResize(name, value === null ? s.now() : value);
   if (name === "panel" && fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
   if (keep) savePref(s.pref, value);
+}
+
+// Panels without a size of the learner's own: the value is what the style gives, once they show.
+function sayResizes() {
+  for (const name of Object.keys(SIZERS)) if (!document.getElementById(SIZERS[name].el).closest("[hidden]")) sayResize(name);
 }
 
 function initSizer(name) {
@@ -1721,6 +1734,7 @@ function listenForZoom(win) {
 call("prefs").then((p) => {
   prefs = { ...prefs, ...p };
   for (const [name, sizer] of Object.entries(SIZERS)) if (prefs[sizer.pref] !== null) setSize(name, prefs[sizer.pref], false);
+  sayResizes();
   showContinue();
   showModule();
   if (prefs.help_open) showHelp(true);

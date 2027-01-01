@@ -9,6 +9,11 @@ for money
 ([licence](https://creativecommons.org/licenses/by-nc-nd/4.0/)). Only the optional drone costs money (see
 [hardware](../hardware/README.md)).
 
+**Can I trust the content?**
+The problems, formulas, figures and code checks were compared with
+established programs such as NASA's SPICE, Basilisk and Orekit. The
+[validation report](validation.md) shows the results and the limits.
+
 **Who is the course for?**
 For engineers and software developers who work on satellites, and for master's
 students in aerospace engineering. It also suits you if you prepare for a job in

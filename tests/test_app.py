@@ -721,6 +721,24 @@ def test_layout_text_contrast(browser, app_server, scheme):
 
 
 @ui
+def test_layout_panel_edges_say_their_size(browser, app_server):
+    """VAL-05 (found with axe-core, WCAG 4.1.2): an edge that takes the focus has a value."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#help-toggle")
+    for edge, lo, hi in (("#tree-resize", 160, 480), ("#help-resize", 240, 640)):
+        page.wait_for_selector(f"{edge}[aria-valuenow]", state="attached", timeout=5000)
+        now = float(page.get_attribute(edge, "aria-valuenow"))
+        assert lo <= now <= hi, (edge, now)
+        page.focus(edge)
+        page.keyboard.press("Home")
+        assert float(page.get_attribute(edge, "aria-valuenow")) == lo
+    with page.expect_response("**/prefs"):    # as before, for the next tests
+        page.evaluate("showHelp(false); savePref('tree_w', null); savePref('help_w', null);")
+    page.wait_for_timeout(500)
+    page.close()
+
+
+@ui
 def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
     """VIS-04: the JupyterLab frame does not slide under the top bar."""
     page = _home(browser, app_server, width=1280, height=860)
@@ -1105,6 +1123,9 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     assert frame_bottom <= panel_top + 0.5
     # JupyterLab brings another lesson's notebook to the front: the bar follows.
     page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=60000)
+    # The code file first: when it opens late, it takes the front from the notebook again.
+    page.wait_for_function("document.getElementById('lab').contentWindow.jupyterapp.shell.currentWidget"
+                           "?.title.label === 'm01_attitude.py'", timeout=60000)
     page.evaluate("""() => { document.getElementById('lab').contentWindow.jupyterapp.commands
         .execute('docmanager:open', {path: 'notebooks/m02/L1_inertia.ipynb'}); }""")
     page.wait_for_function("document.getElementById('lessonbar-lesson').value === 'm02.L1'", timeout=30000)

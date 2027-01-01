@@ -54,7 +54,7 @@ The speed is more than fifty centimetres per second.
 00:00:58.688 --> 00:01:01.888
 This video explains the elements that reduce it to about ten.
 
-00:01:02.505 --> 00:01:07.185
+00:01:02.505 --> 00:01:07.165
 We assume that the attitude controller has passed its tests on the stand and on the
 
 00:01:07.165 --> 00:01:11.225
@@ -135,7 +135,7 @@ For a range of one metre, the light needs six point seven nanoseconds.
 00:02:41.890 --> 00:02:45.950
 A resolution of one centimetre corresponds to sixty seven picoseconds.
 
-00:02:46.650 --> 00:02:51.550
+00:02:46.650 --> 00:02:51.530
 A single pulse doesn't provide this accuracy, so the sensor averages a large number
 
 00:02:51.530 --> 00:02:53.330
@@ -156,7 +156,7 @@ On a dark grey target, it's only seventy centimetres.
 00:03:10.367 --> 00:03:12.482
 Both values are relevant for this lab.
 
-00:03:13.082 --> 00:03:17.622
+00:03:13.082 --> 00:03:17.562
 The vehicle hovers at eighty centimetres, and the descent begins at about one
 
 00:03:17.562 --> 00:03:18.402
@@ -216,7 +216,7 @@ The maximum range depends on the reflectance of the floor,
 00:04:25.802 --> 00:04:28.482
 and the minimum range is about eight centimetres.
 
-00:04:29.132 --> 00:04:33.572
+00:04:29.132 --> 00:04:33.552
 The noise is measured at rest, and the range is verified over the real
 
 00:04:33.552 --> 00:04:35.292
@@ -273,7 +273,7 @@ Without the correction, the error also has an unfavourable direction.
 00:05:37.658 --> 00:05:41.778
 The vehicle seems to be too high, so the controller reduces the thrust.
 
-00:05:42.338 --> 00:05:46.158
+00:05:42.338 --> 00:05:46.078
 This happens during a tilt, when the vertical component of the thrust
 
 00:05:46.078 --> 00:05:47.278
@@ -309,10 +309,10 @@ It doesn't measure along a thin beam.
 00:06:20.590 --> 00:06:23.510
 The field of view is a cone of about twenty five degrees.
 
-00:06:24.070 --> 00:06:28.750
+00:06:24.070 --> 00:06:28.710
 If the vehicle tilts by twenty degrees, one edge of the cone is still within eight
 
-00:06:28.710 --> 00:06:32.570
+00:06:28.710 --> 00:06:32.510
 degrees of the vertical, so the raw distance can increase less than
 
 00:06:32.510 --> 00:06:33.750
@@ -321,7 +321,7 @@ the cosine predicts.
 00:06:34.433 --> 00:06:37.893
 In this case, the correction would give an altitude that is too low.
 
-00:06:38.453 --> 00:06:42.173
+00:06:38.453 --> 00:06:42.093
 The datasheet doesn't specify the behaviour, so it's measured at ten and
 
 00:06:42.093 --> 00:06:42.993
@@ -333,7 +333,7 @@ If the measurement contradicts the model, the measured relation is used,
 00:06:47.593 --> 00:06:49.233
 and it's documented in the report.
 
-00:06:50.283 --> 00:06:53.928
+00:06:50.283 --> 00:06:53.868
 The distance along the body axis is converted to an altitude with
 
 00:06:53.868 --> 00:06:55.228
@@ -468,7 +468,7 @@ The altitude then oscillates, although the controller itself is designed correct
 00:09:34.475 --> 00:09:38.355
 Range and acceleration are fused in a Kalman filter with two states.
 
-00:09:39.010 --> 00:09:43.210
+00:09:39.010 --> 00:09:43.170
 The measurement noise comes from a test, and the vertical speed is verified against
 
 00:09:43.170 --> 00:09:44.630
@@ -489,7 +489,7 @@ The model has one degree of freedom.
 00:09:57.508 --> 00:10:00.928
 The acceleration is the thrust divided by the mass, minus gravity.
 
-00:10:01.518 --> 00:10:05.958
+00:10:01.518 --> 00:10:05.938
 The motor is a first order system, with the time constant that was identified
 
 00:10:05.938 --> 00:10:06.838
@@ -504,7 +504,7 @@ The range noise has the measured standard deviation,
 00:10:14.113 --> 00:10:18.993
 and the thrust has a constant error of up to five percent in both directions.
 
-00:10:19.643 --> 00:10:23.743
+00:10:19.643 --> 00:10:23.683
 This error represents the discharge of the battery and the uncertainty of
 
 00:10:23.683 --> 00:10:24.563
@@ -543,7 +543,7 @@ A single violation means that the design isn't accepted.
 00:11:01.233 --> 00:11:04.448
 The diagram shows such a campaign for our example design.
 
-00:11:05.008 --> 00:11:09.248
+00:11:05.008 --> 00:11:09.208
 More than ninety percent of the touchdown speeds lie between eight and fourteen
 
 00:11:09.208 --> 00:11:13.588
@@ -558,7 +558,7 @@ because it shows the margin.
 00:11:19.840 --> 00:11:22.740
 A run that violates the criterion is valuable.
 
-00:11:23.430 --> 00:11:27.790
+00:11:23.430 --> 00:11:27.730
 Its random numbers are known, so it can be repeated exactly and examined
 
 00:11:27.730 --> 00:11:28.630
@@ -600,7 +600,7 @@ and nobody is within the radius of the tether.
 00:12:16.985 --> 00:12:20.105
 The kill switch is tested at the start of every session.
 
-00:12:20.685 --> 00:12:24.625
+00:12:20.685 --> 00:12:24.605
 The reactions to three faults are tested on the bench before the
 
 00:12:24.605 --> 00:12:25.805
@@ -648,7 +648,7 @@ which is more than ten times the permitted touchdown speed.
 00:13:09.100 --> 00:13:11.675
 The altitude controller has two parts.
 
-00:13:12.425 --> 00:13:16.645
+00:13:12.425 --> 00:13:16.585
 The feedforward is the hover thrust, which is known from the model or from
 
 00:13:16.585 --> 00:13:17.325
@@ -681,7 +681,7 @@ The integral part causes a problem on the ground.
 00:13:47.912 --> 00:13:53.072
 Before the take off, the vehicle stands on the floor, and the reference is above it.
 
-00:13:53.712 --> 00:13:58.152
+00:13:53.712 --> 00:13:58.112
 The error is large and constant, so the integrator increases without any
 
 00:13:58.112 --> 00:13:59.492
@@ -696,7 +696,7 @@ This is the windup of the integrator.
 00:14:07.697 --> 00:14:11.497
 The diagram shows a simulated take off with and without the countermeasure.
 
-00:14:12.042 --> 00:14:14.942
+00:14:12.042 --> 00:14:14.902
 In our example, the motors run one and a half seconds after the
 
 00:14:14.902 --> 00:14:15.942
@@ -747,7 +747,7 @@ The target of the guidance is an altitude of five centimetres,
 00:15:11.108 --> 00:15:14.488
 with a remaining descent rate of ten centimetres per second.
 
-00:15:15.068 --> 00:15:19.428
+00:15:15.068 --> 00:15:19.408
 The time of flight is six seconds, and the law is evaluated about fifty
 
 00:15:19.408 --> 00:15:20.508
@@ -768,7 +768,7 @@ The acceleration command is computed from these two values and the remaining tim
 00:15:39.172 --> 00:15:42.352
 The interface to the altitude controller needs attention.
 
-00:15:42.912 --> 00:15:46.792
+00:15:42.912 --> 00:15:46.752
 If gravity is included in the prediction, the output of the law is
 
 00:15:46.752 --> 00:15:48.652
@@ -786,7 +786,7 @@ The interface document has to state who compensates gravity.
 00:15:60.000 --> 00:16:02.480
 The required change of the thrust is small.
 
-00:16:03.080 --> 00:16:07.020
+00:16:03.080 --> 00:16:06.980
 For a time of flight of six seconds, the thrust begins two percent below the hover
 
 00:16:06.980 --> 00:16:09.020
@@ -801,7 +801,7 @@ The thrust command is far from its limits.
 00:16:16.400 --> 00:16:18.870
 The time of flight is the main design parameter.
 
-00:16:19.670 --> 00:16:24.430
+00:16:19.670 --> 00:16:24.390
 With two seconds instead of six, the thrust begins at eighty three percent of the
 
 00:16:24.390 --> 00:16:27.790
@@ -819,13 +819,13 @@ The change of two percent has to be compared with the thrust error of five perce
 00:16:41.768 --> 00:16:44.108
 The error is larger than the command.
 
-00:16:44.578 --> 00:16:49.598
+00:16:44.578 --> 00:16:49.578
 In our simulation with the law alone, the vehicle is on the floor after less than
 
 00:16:49.578 --> 00:16:53.998
 three seconds, with a speed of more than fifty centimetres per second.
 
-00:16:54.458 --> 00:16:58.878
+00:16:54.458 --> 00:16:58.818
 The law corrects the error too slowly, because the remaining time in
 
 00:16:58.818 --> 00:17:00.818
@@ -837,7 +837,7 @@ The lab therefore keeps the altitude controller active.
 00:17:04.955 --> 00:17:09.115
 The guidance law provides the reference trajectory and the feedforward acceleration.
 
-00:17:09.775 --> 00:17:12.915
+00:17:09.775 --> 00:17:12.875
 The controller compares the trajectory with the estimated state and
 
 00:17:12.875 --> 00:17:14.035
@@ -897,7 +897,7 @@ which reacts after one hundred milliseconds without a range.
 00:18:21.795 --> 00:18:24.475
 The software has to distinguish the two cases.
 
-00:18:25.135 --> 00:18:29.715
+00:18:25.135 --> 00:18:29.655
 The loss at one metre is a fault, and the loss close to the floor during
 
 00:18:29.655 --> 00:18:31.115
@@ -1032,7 +1032,7 @@ and fused with the acceleration.
 00:21:03.050 --> 00:21:06.550
 The filter provides the vertical speed that no sensor measures.
 
-00:21:07.267 --> 00:21:11.442
+00:21:07.267 --> 00:21:11.402
 The guidance law provides a trajectory, and the altitude controller holds the
 
 00:21:11.402 --> 00:21:15.062
@@ -1041,13 +1041,13 @@ vehicle on it despite a thrust error of five percent.
 00:21:15.802 --> 00:21:19.262
 A constant descent rate replaces the guidance law before the touchdown.
 
-00:21:19.897 --> 00:21:24.217
+00:21:19.897 --> 00:21:24.197
 Each fault has a defined reaction, and the reaction depends on the phase
 
 00:21:24.197 --> 00:21:24.897
 of the flight.
 
-00:21:25.362 --> 00:21:30.262
+00:21:25.362 --> 00:21:30.162
 The same loss of the range is a fault at one metre and an expected event at the end
 
 00:21:30.162 --> 00:21:30.862
@@ -1059,7 +1059,7 @@ The lab takes three to four sessions of two to three hours.
 00:21:35.127 --> 00:21:39.387
 Only one parameter is changed per flight, and all data are recorded.
 
-00:21:40.002 --> 00:21:43.722
+00:21:40.002 --> 00:21:43.682
 The first flight takes place after all one hundred simulated landings have
 
 00:21:43.682 --> 00:21:44.622

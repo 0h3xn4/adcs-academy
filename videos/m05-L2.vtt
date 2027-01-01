@@ -45,13 +45,13 @@ The example is the approach of a servicing satellite to a target along
 00:00:48.635 --> 00:00:49.295
 a straight line.
 
-00:00:49.835 --> 00:00:53.455
+00:00:49.835 --> 00:00:53.395
 Two hundred metres remain, and the approach velocity is about ten
 
 00:00:53.395 --> 00:00:54.675
 centimetres per second.
 
-00:00:55.355 --> 00:00:59.435
+00:00:55.355 --> 00:00:59.375
 A range finder measures the distance every ten seconds with a standard
 
 00:00:59.375 --> 00:01:00.775
@@ -72,7 +72,7 @@ the covariance of a linear transformation and weighted least squares.
 00:01:15.980 --> 00:01:17.820
 The matrices of the model are given.
 
-00:01:18.475 --> 00:01:22.155
+00:01:18.475 --> 00:01:22.075
 The calculation of these matrices from the differential equation is the topic
 
 00:01:22.075 --> 00:01:22.955
@@ -96,7 +96,7 @@ Then follow the prediction, the correction with a measurement, and the optimal g
 00:01:43.382 --> 00:01:46.422
 Section six shows the complete filter with numbers.
 
-00:01:46.882 --> 00:01:51.442
+00:01:46.882 --> 00:01:51.422
 The last two sections treat the numerical form of the covariance update and the
 
 00:01:51.422 --> 00:01:52.982
@@ -135,7 +135,7 @@ The memory and the calculation time increase with every measurement,
 00:02:30.085 --> 00:02:32.965
 and a new result requires the complete solution again.
 
-00:02:33.455 --> 00:02:37.775
+00:02:33.455 --> 00:02:37.735
 An on-board computer needs an algorithm with constant memory and constant
 
 00:02:37.735 --> 00:02:39.395
@@ -144,7 +144,7 @@ calculation time per step.
 00:02:39.933 --> 00:02:41.533
 The solution uses a simple idea.
 
-00:02:42.263 --> 00:02:46.283
+00:02:42.263 --> 00:02:46.263
 The previous estimate with its covariance is treated like a measurement of the
 
 00:02:46.263 --> 00:02:47.603
@@ -216,7 +216,7 @@ Both forms are only rearrangements of the batch solution.
 00:04:08.830 --> 00:04:11.810
 No information is lost and no approximation is made.
 
-00:04:12.290 --> 00:04:16.710
+00:04:12.290 --> 00:04:16.650
 After the last measurement, the recursive result is identical to the batch result
 
 00:04:16.650 --> 00:04:19.850
@@ -231,13 +231,13 @@ Recursive least squares treats the previous estimate as a measurement.
 00:04:30.047 --> 00:04:33.747
 The information of the new measurement is added to the existing information.
 
-00:04:34.347 --> 00:04:38.707
+00:04:34.347 --> 00:04:38.667
 The covariance form needs only the inverse of a matrix with the size
 
 00:04:38.667 --> 00:04:39.407
 of the measurement.
 
-00:04:41.500 --> 00:04:45.560
+00:04:41.500 --> 00:04:45.520
 The state vector contains all quantities that are necessary to predict the
 
 00:04:45.520 --> 00:04:46.720
@@ -264,7 +264,7 @@ The change from one time step to the next is described by the transition matrix 
 00:05:08.732 --> 00:05:12.512
 The new state is F times the old state plus the process noise w.
 
-00:05:13.162 --> 00:05:17.082
+00:05:13.162 --> 00:05:17.062
 In our example the new distance is the old distance plus ten seconds
 
 00:05:17.062 --> 00:05:17.982
@@ -321,7 +321,7 @@ Process noise and measurement noise have a mean of zero.
 00:06:17.710 --> 00:06:21.510
 They are white, which means that values at different times aren't correlated.
 
-00:06:22.080 --> 00:06:26.900
+00:06:22.080 --> 00:06:26.840
 They aren't correlated with each other, and they aren't correlated with the error of
 
 00:06:26.840 --> 00:06:27.920
@@ -351,7 +351,7 @@ The assumptions are therefore a checklist for the data of every sensor.
 00:06:56.050 --> 00:06:59.140
 The linear model consists of the transition matrix F,
 
-00:06:59.540 --> 00:07:03.980
+00:06:59.540 --> 00:07:03.960
 the process noise covariance Q, the measurement matrix H and the
 
 00:07:03.960 --> 00:07:05.520
@@ -363,7 +363,7 @@ The noises are assumed to be zero-mean, white and not correlated.
 00:07:12.467 --> 00:07:16.747
 The filter works in a cycle with two steps, prediction and update.
 
-00:07:17.332 --> 00:07:21.232
+00:07:17.332 --> 00:07:21.172
 The prediction transfers the estimate from the previous time to the time of
 
 00:07:21.172 --> 00:07:22.192
@@ -405,7 +405,7 @@ and minus zero point one metres per second with five centimetres per second.
 00:08:04.370 --> 00:08:08.650
 After ten seconds, the predicted distance is one hundred and ninety-nine metres.
 
-00:08:09.315 --> 00:08:13.215
+00:08:09.315 --> 00:08:13.175
 The variance of the distance increases from twenty-five to twenty-five point two
 
 00:08:13.175 --> 00:08:14.195
@@ -429,7 +429,7 @@ The prediction has created a relation between a measured and an unmeasured quant
 00:08:32.797 --> 00:08:35.357
 In the next section, the update makes use of it.
 
-00:08:35.900 --> 00:08:40.455
+00:08:35.900 --> 00:08:40.415
 The figure shows the predicted uncertainty of a filter that has worked for ten
 
 00:08:40.415 --> 00:08:42.555
@@ -444,7 +444,7 @@ six metres after five minutes and fifteen metres after ten minutes.
 00:08:51.315 --> 00:08:55.455
 From this curve we read how long the approach may continue without measurements.
 
-00:08:56.555 --> 00:09:02.175
+00:08:56.555 --> 00:09:02.155
 The prediction multiplies the estimate by F and transforms the covariance with F P F
 
 00:09:02.155 --> 00:09:03.375
@@ -462,7 +462,7 @@ Now a measurement arrives.
 00:09:13.023 --> 00:09:17.783
 The filter calculates which value it expects, H times the predicted state.
 
-00:09:18.423 --> 00:09:22.023
+00:09:18.423 --> 00:09:22.003
 The difference between the actual and the expected measurement is
 
 00:09:22.003 --> 00:09:23.383
@@ -471,7 +471,7 @@ called the innovation.
 00:09:24.083 --> 00:09:26.343
 It contains the only new information.
 
-00:09:27.048 --> 00:09:31.508
+00:09:27.048 --> 00:09:31.468
 In the example, one hundred and ninety-nine metres are expected and two hundred and
 
 00:09:31.468 --> 00:09:34.688
@@ -528,7 +528,7 @@ If the prediction is much more accurate,
 00:10:30.455 --> 00:10:33.075
 the measurement changes the estimate only slightly.
 
-00:10:33.595 --> 00:10:38.055
+00:10:33.595 --> 00:10:38.035
 In a system with several states, this weighting is different for every
 
 00:10:38.035 --> 00:10:39.355
@@ -573,7 +573,7 @@ The innovation is the measurement minus its prediction.
 00:11:26.677 --> 00:11:30.257
 Its covariance is H P H transposed plus R.
 
-00:11:31.057 --> 00:11:35.897
+00:11:31.057 --> 00:11:35.817
 The update adds K times the innovation, and the correlations in P also correct
 
 00:11:35.817 --> 00:11:37.397
@@ -597,7 +597,7 @@ after the update, and their sum is the trace.
 00:11:59.433 --> 00:12:01.318
 The derivation has three steps.
 
-00:12:02.063 --> 00:12:06.803
+00:12:02.063 --> 00:12:06.723
 First, the error after the update is written with the error before the update and
 
 00:12:06.723 --> 00:12:07.603
@@ -621,13 +621,13 @@ with the values at the end of the approach.
 00:12:26.120 --> 00:12:31.100
 The horizontal axis is the gain, the vertical axis the variance after the update.
 
-00:12:31.670 --> 00:12:35.830
+00:12:31.670 --> 00:12:35.810
 With a gain of zero, the measurement is ignored and the variance is that
 
 00:12:35.810 --> 00:12:36.590
 of the prediction.
 
-00:12:37.180 --> 00:12:40.700
+00:12:37.180 --> 00:12:40.660
 With a gain of one, the prediction is ignored and the variance is that
 
 00:12:40.660 --> 00:12:41.400
@@ -645,7 +645,7 @@ A small error of the gain therefore costs little accuracy.
 00:12:52.352 --> 00:12:56.352
 This is the reason why filters with stored or simplified gains can work well.
 
-00:12:56.832 --> 00:13:00.592
+00:12:56.832 --> 00:13:00.492
 The calculation of the covariance, however, must match the gain that
 
 00:13:00.492 --> 00:13:01.592
@@ -696,7 +696,7 @@ Then the gain is constant too.
 00:13:59.135 --> 00:14:03.955
 The steady-state value is the solution of the discrete algebraic Riccati equation.
 
-00:14:04.575 --> 00:14:08.675
+00:14:04.575 --> 00:14:08.655
 Simple systems use this constant gain and save the calculation of the
 
 00:14:08.655 --> 00:14:09.875
@@ -768,7 +768,7 @@ The filter obtains it from the change of the distance and from the model.
 00:15:30.572 --> 00:15:33.972
 In the steady state, the two steps of the cycle balance each other.
 
-00:15:34.447 --> 00:15:38.887
+00:15:34.447 --> 00:15:38.847
 The prediction increases the standard deviation of the distance from fifty-two to
 
 00:15:38.847 --> 00:15:42.987
@@ -813,7 +813,7 @@ A leaking valve accelerates the satellite by half a millimetre per second square
 00:16:22.305 --> 00:16:23.665
 The filter doesn't know this.
 
-00:16:24.325 --> 00:16:28.845
+00:16:24.325 --> 00:16:28.805
 The error of the velocity now has a mean value of two point seven centimetres per
 
 00:16:28.805 --> 00:16:31.845
@@ -825,7 +825,7 @@ The covariance is exactly the same as before,
 00:16:35.205 --> 00:16:37.105
 because it doesn't depend on the measurements.
 
-00:16:38.303 --> 00:16:42.863
+00:16:38.303 --> 00:16:42.823
 A filter estimates unmeasured states through the model and reaches a steady state
 
 00:16:42.823 --> 00:16:44.363
@@ -897,7 +897,7 @@ The filter starts with an uncertainty of ten kilometres,
 00:18:02.257 --> 00:18:03.617
 and the sensor has one metre.
 
-00:18:04.342 --> 00:18:08.702
+00:18:04.342 --> 00:18:08.622
 In single precision with about seven digits, the short form returns a variance of
 
 00:18:08.622 --> 00:18:11.082
@@ -912,7 +912,7 @@ The Joseph form returns the correct value of one square metre.
 00:18:18.700 --> 00:18:22.055
 The Joseph form reduces this risk, but doesn't exclude it.
 
-00:18:22.675 --> 00:18:26.275
+00:18:22.675 --> 00:18:26.255
 Many programs also set the matrix to the mean of itself and its
 
 00:18:26.255 --> 00:18:27.715
@@ -972,7 +972,7 @@ The filter must return the same estimate and the same covariance as the batch
 00:19:37.775 --> 00:19:40.475
 solution, except for rounding errors.
 
-00:19:41.187 --> 00:19:45.307
+00:19:41.187 --> 00:19:45.247
 For the approach with sixty measurements, both solutions give a distance of one
 
 00:19:45.247 --> 00:19:49.707
@@ -981,7 +981,7 @@ hundred and thirty-seven point eight metres, and the relative difference is belo
 00:19:49.807 --> 00:19:51.167
 ten to the minus ten.
 
-00:19:51.852 --> 00:19:56.472
+00:19:51.852 --> 00:19:56.452
 This test finds wrong signs, transposed matrices and an incorrect order of
 
 00:19:56.452 --> 00:19:57.692
@@ -1080,7 +1080,7 @@ Recursive least squares treats the previous estimate as a measurement.
 00:21:55.187 --> 00:21:59.527
 The Kalman filter adds a model of the motion and repeats two steps.
 
-00:22:00.212 --> 00:22:04.212
+00:22:00.212 --> 00:22:04.152
 The prediction transforms the estimate and the covariance to the time of
 
 00:22:04.152 --> 00:22:05.112
@@ -1089,7 +1089,7 @@ the next measurement.
 00:22:05.612 --> 00:22:09.432
 The update corrects the prediction with the innovation and the Kalman gain.
 
-00:22:10.033 --> 00:22:13.563
+00:22:10.033 --> 00:22:13.483
 The gain minimises the trace of the covariance and doesn't depend on
 
 00:22:13.483 --> 00:22:14.343
@@ -1128,7 +1128,7 @@ Real models are differential equations with continuous noise.
 00:22:51.075 --> 00:22:55.535
 The next lecture shows how the transition matrix and the process noise covariance
 
-00:22:55.775 --> 00:22:59.855
+00:22:55.775 --> 00:22:59.795
 are calculated from them, and how the units of noise densities in
 
 00:22:59.795 --> 00:23:01.355

@@ -9,7 +9,7 @@ The word static means that the attitude is calculated only from directions that 
 00:00:07.830 --> 00:00:09.330
 measured at the same time.
 
-00:00:09.815 --> 00:00:11.815
+00:00:09.815 --> 00:00:11.775
 The method needs no model of the motion,
 
 00:00:11.775 --> 00:00:15.615
@@ -78,7 +78,7 @@ The second and the third treat the TRIAD method and its accuracy.
 00:01:32.185 --> 00:01:36.665
 Then follow Wahba's problem, Davenport's method and the numerical implementation.
 
-00:01:37.245 --> 00:01:41.725
+00:01:37.245 --> 00:01:41.645
 The last two sections deal with the covariance of the result and with the check of
 
 00:01:41.645 --> 00:01:42.825
@@ -252,7 +252,7 @@ Both are orthogonal, regardless of the measurement errors.
 00:05:15.067 --> 00:05:18.562
 Physically, both matrices describe the same three axes.
 
-00:05:19.202 --> 00:05:24.622
+00:05:19.202 --> 00:05:24.602
 The attitude matrix must therefore transform each axis of the reference version into
 
 00:05:24.602 --> 00:05:27.182
@@ -285,7 +285,7 @@ The construction uses only three of the four available numbers.
 00:05:57.612 --> 00:05:59.552
 The first direction contributes two.
 
-00:06:00.347 --> 00:06:04.327
+00:06:00.347 --> 00:06:04.287
 The second contributes one, because only the plane of both vectors matters
 
 00:06:04.287 --> 00:06:05.387
@@ -330,7 +330,7 @@ This leads to a clear rule.
 00:06:51.362 --> 00:06:54.262
 The more accurate sensor belongs in the first position.
 
-00:06:54.722 --> 00:06:58.522
+00:06:54.722 --> 00:06:58.442
 The derivation of the method assumes that the first vector is much more accurate
 
 00:06:58.442 --> 00:06:59.202
@@ -366,7 +366,7 @@ Perpendicular to the Sun direction, the error is half a degree,
 00:07:32.257 --> 00:07:34.037
 which is the error of the Sun sensor.
 
-00:07:34.512 --> 00:07:38.992
+00:07:34.512 --> 00:07:38.932
 The rotation about the Sun direction comes only from the magnetometer and has an
 
 00:07:38.932 --> 00:07:40.512
@@ -390,7 +390,7 @@ And it accepts only two directions.
 00:07:57.725 --> 00:08:01.225
 A star tracker with nine stars would lose most of its data.
 
-00:08:01.755 --> 00:08:07.255
+00:08:01.755 --> 00:08:07.215
 In our simulation, two random stars give three times the error about the boresight
 
 00:08:07.215 --> 00:08:08.575
@@ -447,7 +447,7 @@ and they differ only in the calculation.
 00:09:08.487 --> 00:09:10.687
 The criterion is a least squares sum.
 
-00:09:11.322 --> 00:09:15.542
+00:09:11.322 --> 00:09:15.482
 For each pair, the difference between the measured vector and the transformed
 
 00:09:15.482 --> 00:09:18.342
@@ -501,7 +501,7 @@ For unit vectors, the squared difference is two minus twice the scalar product.
 00:10:16.512 --> 00:10:18.932
 The constant part doesn't influence the solution.
 
-00:10:19.422 --> 00:10:24.122
+00:10:19.422 --> 00:10:24.082
 Therefore, minimising the sum of the squares is the same as maximising the weighted
 
 00:10:24.082 --> 00:10:28.002
@@ -543,7 +543,7 @@ This constraint makes the problem nonlinear.
 00:11:11.800 --> 00:11:14.535
 How large is the advantage over TRIAD?
 
-00:11:15.490 --> 00:11:19.150
+00:11:15.490 --> 00:11:19.130
 In our example it is hardly measurable, because the Sun sensor is
 
 00:11:19.130 --> 00:11:20.130
@@ -558,7 +558,7 @@ the total error decreases by seven percent.
 00:11:26.885 --> 00:11:31.045
 The real advantage is the use of more than two directions and of correct weights.
 
-00:11:32.213 --> 00:11:36.033
+00:11:32.213 --> 00:11:35.973
 Wahba's problem searches for the rotation with the smallest weighted sum
 
 00:11:35.973 --> 00:11:37.153
@@ -627,7 +627,7 @@ A numerical test finds a wrong sign immediately.
 00:12:53.310 --> 00:12:56.410
 Take a random quaternion and a random matrix B.
 
-00:12:57.105 --> 00:12:59.945
+00:12:57.105 --> 00:12:59.925
 Calculate the trace directly with the attitude matrix,
 
 00:12:59.925 --> 00:13:01.485
@@ -663,7 +663,7 @@ No initial value is necessary, and a local minimum can't mislead the calculation
 00:13:42.247 --> 00:13:46.987
 The sign of the eigenvector is arbitrary, but both signs describe the same attitude.
 
-00:13:47.562 --> 00:13:51.162
+00:13:47.562 --> 00:13:51.142
 For a continuous output, the sign that is closer to the previous
 
 00:13:51.142 --> 00:13:52.522
@@ -690,7 +690,7 @@ At ten degrees the difference is only three tenths of a percent.
 00:14:17.883 --> 00:14:21.703
 With the quaternion, Wahba's problem becomes the maximum of a quadratic form.
 
-00:14:22.343 --> 00:14:26.083
+00:14:22.343 --> 00:14:26.043
 The optimal quaternion is the normalised eigenvector of K for
 
 00:14:26.043 --> 00:14:27.523
@@ -699,7 +699,7 @@ the largest eigenvalue.
 00:14:28.183 --> 00:14:33.203
 If the two largest eigenvalues are equal, the data don't determine the attitude.
 
-00:14:35.267 --> 00:14:38.687
+00:14:35.267 --> 00:14:38.607
 In nineteen seventy-eight, Davenport's method was used for the
 
 00:14:38.607 --> 00:14:41.447
@@ -726,7 +726,7 @@ It searches only for the largest one as the root of the characteristic polynomia
 00:15:04.467 --> 00:15:05.427
 with Newton's method.
 
-00:15:06.057 --> 00:15:08.137
+00:15:06.057 --> 00:15:08.097
 A very good starting value is known in advance,
 
 00:15:08.097 --> 00:15:10.737
@@ -747,7 +747,7 @@ The roots of a characteristic polynomial are in principle less robust than
 00:15:24.337 --> 00:15:26.337
 a direct eigenvalue calculation.
 
-00:15:26.987 --> 00:15:32.367
+00:15:26.987 --> 00:15:32.307
 In addition, the formulas lose their accuracy when the attitude is a rotation of one
 
 00:15:32.307 --> 00:15:33.567
@@ -849,7 +849,7 @@ An attitude without an accuracy can't be used by a filter.
 00:17:29.997 --> 00:17:33.297
 The usual model for the errors of a direction is the QUEST measurement model.
 
-00:17:33.857 --> 00:17:37.477
+00:17:33.857 --> 00:17:37.437
 The error lies in the plane perpendicular to the true direction and has the same
 
 00:17:37.437 --> 00:17:39.897
@@ -900,7 +900,7 @@ and half a degree about the other two axes.
 00:18:34.817 --> 00:18:37.237
 The total is two point four degrees.
 
-00:18:38.027 --> 00:18:41.507
+00:18:38.027 --> 00:18:41.487
 A simulation with forty thousand random measurements gives the same
 
 00:18:41.487 --> 00:18:43.047
@@ -927,7 +927,7 @@ At thirty degrees it is twice as large, at ten degrees almost twelve degrees.
 00:19:05.695 --> 00:19:09.215
 The sensors are the same in all cases, only the geometry changes.
 
-00:19:09.933 --> 00:19:14.588
+00:19:09.933 --> 00:19:14.548
 For a small angle, the largest error belongs to a rotation about the common
 
 00:19:14.548 --> 00:19:15.848
@@ -1083,7 +1083,7 @@ In a polar low orbit, the magnetic field turns by one to two degrees in ten seco
 00:22:12.607 --> 00:22:17.347
 Data of this age cause an error as large as that of the magnetometer.
 
-00:22:18.057 --> 00:22:23.037
+00:22:18.057 --> 00:22:22.997
 If the sensors are read at different times, the gyro data are used to transform all
 
 00:22:22.997 --> 00:22:24.737
@@ -1113,7 +1113,7 @@ no complete attitude.
 00:22:48.333 --> 00:22:52.963
 The filter receives the attitude together with its covariance as the initial value.
 
-00:22:53.743 --> 00:22:58.403
+00:22:53.743 --> 00:22:58.343
 Both belong together, because the initial uncertainty decides how the first
 
 00:22:58.343 --> 00:22:59.403
@@ -1131,7 +1131,7 @@ one of them is wrong.
 00:23:11.850 --> 00:23:17.260
 Twice the minimum of Wahba's criterion is a chi-square test for the data.
 
-00:23:17.940 --> 00:23:21.420
+00:23:17.940 --> 00:23:21.380
 It needs correct weights and more than the minimum number of directions
 
 00:23:21.380 --> 00:23:22.200

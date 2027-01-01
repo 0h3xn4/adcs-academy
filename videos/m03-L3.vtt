@@ -51,7 +51,7 @@ We assume the two-body problem and a known initial state.
 00:01:03.955 --> 00:01:06.495
 The orbit may be an ellipse or a hyperbola.
 
-00:01:07.155 --> 00:01:11.935
+00:01:07.155 --> 00:01:11.895
 The parabola and the universal variables, which treat all conic sections in one
 
 00:01:11.895 --> 00:01:14.955
@@ -78,7 +78,7 @@ The hyperbola follows.
 00:01:35.143 --> 00:01:39.983
 The last two sections treat the propagation of a state vector and its verification.
 
-00:01:42.090 --> 00:01:46.270
+00:01:42.090 --> 00:01:46.210
 After this lecture you can compute the time between two positions and the position
 
 00:01:46.210 --> 00:01:50.750
@@ -90,7 +90,7 @@ propagate a state with the Lagrange coefficients,
 00:01:54.210 --> 00:01:56.010
 and state the limits of the result.
 
-00:01:58.100 --> 00:02:01.820
+00:01:58.100 --> 00:02:01.760
 The angular momentum is constant and equal to r squared times the rate of
 
 00:02:01.760 --> 00:02:02.600
@@ -138,7 +138,7 @@ An assumption of constant rate would be wrong by up to ninety degrees.
 00:02:57.587 --> 00:02:59.727
 This behaviour is the purpose of the orbit.
 
-00:03:00.367 --> 00:03:04.127
+00:03:00.367 --> 00:03:04.067
 The satellite is above twenty thousand kilometres for seventy-three percent
 
 00:03:04.067 --> 00:03:04.727
@@ -147,7 +147,7 @@ of the time.
 00:03:05.417 --> 00:03:08.257
 For the attitude control it has another consequence.
 
-00:03:09.097 --> 00:03:13.117
+00:03:09.097 --> 00:03:13.077
 A nadir-pointing satellite needs a pitch rate that varies by a factor of
 
 00:03:13.077 --> 00:03:17.297
@@ -177,7 +177,7 @@ The swept area does, and it connects time and position.
 00:03:46.833 --> 00:03:49.153
 We define an angle that increases uniformly.
 
-00:03:49.873 --> 00:03:54.433
+00:03:49.873 --> 00:03:54.413
 The mean anomaly M is the mean motion n multiplied by the time since
 
 00:03:54.413 --> 00:03:55.773
@@ -204,7 +204,7 @@ One revolution corresponds to three hundred and sixty degrees, or two pi.
 00:04:19.058 --> 00:04:21.258
 All anomalies agree at two points.
 
-00:04:21.988 --> 00:04:26.808
+00:04:21.988 --> 00:04:26.748
 At the periapsis they are zero, and at the apoapsis they are one hundred
 
 00:04:26.748 --> 00:04:27.648
@@ -315,16 +315,16 @@ Eccentric and true anomaly are connected by a half-angle formula,
 00:06:39.230 --> 00:06:40.650
 which you derive in the lesson.
 
-00:06:41.245 --> 00:06:45.765
+00:06:41.245 --> 00:06:45.705
 For the implementation, the sine and the cosine of the true anomaly are computed
 
-00:06:45.705 --> 00:06:49.325
+00:06:45.705 --> 00:06:49.305
 from the two coordinates, and a function with two arguments gives the angle
 
 00:06:49.305 --> 00:06:50.445
 in the correct quadrant.
 
-00:06:51.100 --> 00:06:55.380
+00:06:51.100 --> 00:06:55.360
 In the example an eccentric anomaly of ninety degrees corresponds to the end
 
 00:06:55.360 --> 00:06:56.380
@@ -342,7 +342,7 @@ and the satellite arrives there after one point six hours.
 00:07:07.260 --> 00:07:09.100
 The next section derives this time.
 
-00:07:10.217 --> 00:07:14.032
+00:07:10.217 --> 00:07:13.992
 The eccentric anomaly is measured at the centre of the ellipse on
 
 00:07:13.992 --> 00:07:15.232
@@ -438,7 +438,7 @@ The angle E stands outside and inside of the sine function,
 00:09:11.920 --> 00:09:13.440
 so it must be in radians.
 
-00:09:14.160 --> 00:09:18.040
+00:09:14.160 --> 00:09:18.000
 With degrees the result is eighty-nine point three degrees instead
 
 00:09:18.000 --> 00:09:19.380
@@ -513,7 +513,7 @@ With an eccentricity of zero point five, five steps are sufficient everywhere.
 00:10:50.400 --> 00:10:53.320
 With zero point nine the maximum is eight.
 
-00:10:54.010 --> 00:10:59.770
+00:10:54.010 --> 00:10:59.750
 With zero point nine nine, eleven percent of all mean anomalies need more than ten
 
 00:10:59.750 --> 00:11:02.750
@@ -522,7 +522,7 @@ steps, and a few of them need more than one hundred.
 00:11:03.367 --> 00:11:04.947
 The solution is a better start value.
 
-00:11:05.482 --> 00:11:08.022
+00:11:05.482 --> 00:11:07.922
 The shape of the function shows on which side of the root the
 
 00:11:07.922 --> 00:11:09.962
@@ -582,7 +582,7 @@ For each point the result is inserted into Kepler's equation.
 00:12:09.342 --> 00:12:11.742
 The residual must be close to the rounding error.
 
-00:12:12.910 --> 00:12:16.990
+00:12:12.910 --> 00:12:16.950
 Newton's method solves Kepler's equation in a few steps if the start
 
 00:12:16.950 --> 00:12:17.830
@@ -633,7 +633,7 @@ There is no period, so the mean anomaly isn't reduced to an interval.
 00:13:16.253 --> 00:13:20.433
 It can have any real value, and negative values belong to the approach.
 
-00:13:21.167 --> 00:13:25.907
+00:13:21.167 --> 00:13:25.887
 As an example a probe leaves a low orbit at two hundred kilometres with an excess
 
 00:13:25.887 --> 00:13:28.007
@@ -654,7 +654,7 @@ and the distance is three hundred and thirty-eight thousand kilometres.
 00:13:42.533 --> 00:13:44.968
 The solver needs its own start value.
 
-00:13:45.648 --> 00:13:51.228
+00:13:45.648 --> 00:13:51.208
 The hyperbolic sine grows exponentially, so a start value that is too large causes
 
 00:13:51.208 --> 00:13:56.108
@@ -705,7 +705,7 @@ The velocity uses their derivatives.
 00:14:50.733 --> 00:14:54.473
 The coefficients can be written with the change of the true anomaly.
 
-00:14:55.098 --> 00:14:57.338
+00:14:55.098 --> 00:14:57.298
 They contain the distances at both times,
 
 00:14:57.298 --> 00:14:59.678
@@ -726,7 +726,7 @@ After ten minutes f is zero point eight four,
 00:15:16.637 --> 00:15:19.157
 and g is five hundred and sixty-nine seconds.
 
-00:15:19.812 --> 00:15:24.252
+00:15:19.812 --> 00:15:24.232
 After one hour f is negative, because the angle to the initial position is larger
 
 00:15:24.232 --> 00:15:25.192
@@ -771,7 +771,7 @@ The algorithm needs one case distinction, between ellipse and hyperbola.
 00:16:10.843 --> 00:16:14.143
 Close to the parabola both forms lose precision.
 
-00:16:14.783 --> 00:16:19.583
+00:16:14.783 --> 00:16:19.503
 The formulation with universal variables treats all conic sections with the same
 
 00:16:19.503 --> 00:16:21.403
@@ -783,7 +783,7 @@ It is recommended for software that processes many satellites on all types of
 00:16:26.188 --> 00:16:29.088
 orbits, and it is an optional topic of this course.
 
-00:16:30.217 --> 00:16:34.167
+00:16:30.217 --> 00:16:34.087
 Position and velocity at any time are linear combinations of the
 
 00:16:34.087 --> 00:16:36.027
@@ -813,7 +813,7 @@ It detects an error in a single coefficient immediately.
 00:17:03.467 --> 00:17:06.542
 The second test uses the reversibility of the motion.
 
-00:17:07.122 --> 00:17:11.762
+00:17:07.122 --> 00:17:11.742
 A propagation by a time interval, followed by a propagation by the negative
 
 00:17:11.742 --> 00:17:14.322
@@ -846,7 +846,7 @@ The two methods have no code in common, so a common error is unlikely.
 00:17:44.300 --> 00:17:48.310
 We compare both methods for one day in our example orbit.
 
-00:17:48.940 --> 00:17:52.660
+00:17:48.940 --> 00:17:52.600
 With a fixed step of sixty seconds the integration differs by nine
 
 00:17:52.600 --> 00:17:53.580
@@ -867,7 +867,7 @@ The agreement confirms the solution of the two-body problem,
 00:18:07.813 --> 00:18:10.033
 not the position of a real satellite.
 
-00:18:10.658 --> 00:18:15.158
+00:18:10.658 --> 00:18:15.138
 We repeat the integration for a low Earth orbit and include the flattening
 
 00:18:15.138 --> 00:18:15.698
@@ -876,7 +876,7 @@ of the Earth.
 00:18:16.308 --> 00:18:19.748
 The same initial state now leads to a different position.
 
-00:18:20.288 --> 00:18:25.388
+00:18:20.288 --> 00:18:25.348
 The deviation is forty-two kilometres after one revolution and more than six hundred
 
 00:18:25.348 --> 00:18:26.888
@@ -888,7 +888,7 @@ The analytical solution is therefore used for design studies, for short predicti
 00:18:33.473 --> 00:18:36.553
 for initial values and as a reference for tests.
 
-00:18:37.203 --> 00:18:41.603
+00:18:37.203 --> 00:18:41.523
 The on-board prediction for pointing usually needs at least the main effect
 
 00:18:41.523 --> 00:18:42.363
@@ -900,7 +900,7 @@ The next module adds it to the same framework.
 00:18:46.617 --> 00:18:49.902
 The propagator is verified with the identity of the coefficients,
 
-00:18:50.282 --> 00:18:53.582
+00:18:50.282 --> 00:18:53.502
 with reversibility, with the constants of motion and with
 
 00:18:53.502 --> 00:18:54.902

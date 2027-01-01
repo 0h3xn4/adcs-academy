@@ -161,10 +161,15 @@ def g_cf_time_constant(rng) -> Problem:
 
 
 def g_cf_bias(rng) -> Problem:
-    k = float(_r(rng.uniform(0.002, 0.05), 3))
-    rate = float(rng.choice([100, 200, 250, 500]))
-    b = float(_r(rng.uniform(0.1, 2.0), 2))
-    dt = 1 / rate
+    while True:
+        k = float(_r(rng.uniform(0.002, 0.05), 3))
+        rate = float(rng.choice([100, 200, 250, 500]))
+        b = float(_r(rng.uniform(0.1, 2.0), 2))
+        dt = 1 / rate
+        # D4 is for small angles. Above about 6 deg the real filter differs from it by more
+        # than the tolerance of this problem (VAL-01), so such numbers are drawn again.
+        if (1 - k) * b * dt / k <= 5.0:
+            break
     return Problem(
         prompt=(f"Complementary filter (gnc.h) at {rate:.0f} Hz, k = {k:.3f}. The vehicle is level "
                 f"and still.\nThe roll gyro has a constant bias of {b:.2f} deg/s. Give the "

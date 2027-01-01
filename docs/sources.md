@@ -218,6 +218,53 @@ their results, it takes them from one of the sources above.
 - E. A. Wan, R. van der Merwe: "The Unscented Kalman Filter for Nonlinear Estimation", IEEE AS-SPCC Symposium, 2000
 - B. Wie: "Space Vehicle Dynamics and Control", AIAA
 
+## Research on learning
+
+The [validation report](validation.md#teaching-methods) and "Why reviews come
+back later" ([how the course works](how-it-works.md)) use these studies:
+
+- N. J. Cepeda, H. Pashler, E. Vul, J. T. Wixted, D. Rohrer: Distributed
+  practice in verbal recall tasks: a review and quantitative synthesis.
+  Psychological Bulletin 132(3), 2006, 354-380.
+  [doi:10.1037/0033-2909.132.3.354](https://doi.org/10.1037/0033-2909.132.3.354)
+- N. J. Cepeda, E. Vul, D. Rohrer, J. T. Wixted, H. Pashler: Spacing effects in
+  learning: a temporal ridgeline of optimal retention. Psychological Science
+  19(11), 2008, 1095-1102.
+  [doi:10.1111/j.1467-9280.2008.02209.x](https://doi.org/10.1111/j.1467-9280.2008.02209.x)
+- J. D. Karpicke, A. Bauernschmidt: Spaced retrieval: absolute spacing enhances
+  learning regardless of relative spacing. Journal of Experimental Psychology:
+  Learning, Memory, and Cognition 37(5), 2011, 1250-1257.
+  [doi:10.1037/a0023436](https://doi.org/10.1037/a0023436)
+- C. A. Rowland: The effect of testing versus restudy on retention: a
+  meta-analytic review of the testing effect. Psychological Bulletin 140(6),
+  2014, 1432-1463. [doi:10.1037/a0037559](https://doi.org/10.1037/a0037559)
+- J. Dunlosky, K. A. Rawson, E. J. Marsh, M. J. Nathan, D. T. Willingham:
+  Improving students' learning with effective learning techniques. Psychological
+  Science in the Public Interest 14(1), 2013, 4-58.
+- D. Rohrer, R. F. Dedrick, M. K. Hartwig, C.-N. Cheung: A randomized controlled
+  trial of interleaved mathematics practice. Journal of Educational Psychology,
+  2020. Numbers from the [review by the What Works
+  Clearinghouse](https://ies.ed.gov/ncee/wwc/Study/88770)
+- C. A. Barbieri, D. Miller-Cotto, S. N. Clerjuste and others: A meta-analysis of
+  the worked examples effect on mathematics performance. Educational Psychology
+  Review 35, 2023, 11.
+  [doi:10.1007/s10648-023-09745-1](https://doi.org/10.1007/s10648-023-09745-1)
+- K. J. St. Hilaire, J. C. K. Chan, D. Ahn: Guessing as a learning intervention: a
+  meta-analytic review of the prequestion effect. Psychonomic Bulletin & Review,
+  2023. [doi:10.3758/s13423-023-02353-8](https://doi.org/10.3758/s13423-023-02353-8)
+- K. Bisra, Q. Liu, J. C. Nesbit, F. Salimi, P. H. Winne: Inducing
+  self-explanation: a meta-analysis. Educational Psychology Review, 2018.
+  [doi:10.1007/s10648-018-9434-x](https://doi.org/10.1007/s10648-018-9434-x)
+- C.-L. C. Kulik, J. A. Kulik, R. L. Bangert-Drowns: Effectiveness of mastery
+  learning programs: a meta-analysis. Review of Educational Research 60(2), 1990,
+  265-299. [doi:10.3102/00346543060002265](https://doi.org/10.3102/00346543060002265)
+- S. Freeman, S. L. Eddy, M. McDonough and others: Active learning increases
+  student performance in science, engineering, and mathematics. PNAS 111(23),
+  2014, 8410-8415.
+  [doi:10.1073/pnas.1319030111](https://doi.org/10.1073/pnas.1319030111)
+- H. L. Roediger, J. D. Karpicke (2006), D. Rohrer, K. Taylor (2007) and R. A.
+  Bjork (1994): the references are in [how the course works](how-it-works.md)
+
 ## Software, fonts and map data
 
 Each of these has its own licence. The MIT licence of the course does not
@@ -265,6 +312,10 @@ in [`constraints.txt`](https://github.com/0h3xn4/adcs-academy/blob/main/constrai
 - [Pandoc](https://pandoc.org) and XeLaTeX, which make the PDF
 - the fonts [TeX Gyre](https://www.gust.org.pl/projects/e-foundry/tex-gyre)
   (GUST Font License) and [DejaVu](https://dejavu-fonts.github.io)
+
+**Tools of the validation, not part of the course files:** the
+[validation report](validation.md#the-tools-and-their-versions) lists them
+with their versions and makers.
 
 **Optional, not part of the course files:**
 

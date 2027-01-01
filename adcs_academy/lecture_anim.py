@@ -1137,7 +1137,9 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1",
                     "-vf", "scale=640:360", "-q:v", "4", str(dest / f"{les}.jpg")], check=True)
     vtt = ["WEBVTT", ""]
-    for a, b, txt in scene.cues:
+    for k, (a, b, txt) in enumerate(scene.cues):
+        if k + 1 < len(scene.cues):   # two cues at the same time would move the text for a moment
+            b = min(b, scene.cues[k + 1][0])
         vtt += [f"{_ts(a)} --> {_ts(b)}", txt, ""]
     (dest / f"{les}.vtt").write_text("\n".join(vtt))
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",

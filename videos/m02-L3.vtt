@@ -27,13 +27,13 @@ and it has returned with small satellites.
 00:00:28.190 --> 00:00:30.890
 A kick stage can spin while its motor burns,
 
-00:00:31.310 --> 00:00:35.930
+00:00:31.310 --> 00:00:35.890
 dual-spin satellites contain a rotating platform, and every reaction wheel is close
 
 00:00:35.890 --> 00:00:37.290
 to an axisymmetric body.
 
-00:00:37.972 --> 00:00:42.772
+00:00:37.972 --> 00:00:42.692
 The question in all these cases is how far the spin axis departs from
 
 00:00:42.692 --> 00:00:44.092
@@ -48,7 +48,7 @@ small transverse rate.
 00:00:50.452 --> 00:00:54.792
 An estimate from the rates alone gives an error of zero point eight degrees.
 
-00:00:55.427 --> 00:01:01.227
+00:00:55.427 --> 00:01:01.187
 The true error is three degrees, and in a burn of five hundred metres per second it
 
 00:01:01.187 --> 00:01:05.067
@@ -66,7 +66,7 @@ Euler angles and rotation matrices are used as in module one.
 00:01:22.173 --> 00:01:23.853
 The lecture has eight sections.
 
-00:01:24.533 --> 00:01:28.813
+00:01:24.533 --> 00:01:28.793
 We define the inertia properties, and we solve the motion first in the body frame
 
 00:01:28.793 --> 00:01:30.333
@@ -141,7 +141,7 @@ We use two configurations with rounded values.
 00:03:01.897 --> 00:03:05.077
 The first is a small science satellite after separation.
 
-00:03:05.857 --> 00:03:11.177
+00:03:05.857 --> 00:03:11.157
 It is oblate, with a transverse moment of twelve and an axial moment of sixteen
 
 00:03:11.157 --> 00:03:12.477
@@ -201,7 +201,7 @@ You derive it on paper in the lesson.
 00:04:23.967 --> 00:04:26.657
 These are the equations of a harmonic oscillator.
 
-00:04:27.162 --> 00:04:31.922
+00:04:27.162 --> 00:04:31.862
 The transverse rate keeps its magnitude, and its direction turns about the axis of
 
 00:04:31.862 --> 00:04:33.882
@@ -219,7 +219,7 @@ A gyro unit in the satellite shows this motion directly.
 00:04:45.782 --> 00:04:50.302
 Suppose that the separation leaves a transverse rate of three degrees per second.
 
-00:04:50.887 --> 00:04:56.047
+00:04:50.887 --> 00:04:56.027
 Gyro one and gyro two then measure sinusoids with this amplitude and a phase
 
 00:04:56.027 --> 00:04:57.767
@@ -249,7 +249,7 @@ because either gyro one or gyro two leads.
 00:05:22.933 --> 00:05:25.798
 The sign convention must be stated in every interface.
 
-00:05:26.458 --> 00:05:30.938
+00:05:26.458 --> 00:05:30.918
 In this course a positive lambda is a right-handed rotation about positive body axis
 
 00:05:30.918 --> 00:05:32.818
@@ -258,7 +258,7 @@ three, seen in the body frame.
 00:05:33.498 --> 00:05:37.198
 The reference book defines its body nutation rate with the opposite sign.
 
-00:05:37.758 --> 00:05:41.778
+00:05:37.758 --> 00:05:41.738
 Both descriptions are correct, but a mixed use gives an attitude error
 
 00:05:41.738 --> 00:05:42.878
@@ -276,7 +276,7 @@ in the telemetry.
 00:05:52.235 --> 00:05:56.015
 Their ratio depends only on the ratio of the two moments of inertia.
 
-00:05:56.785 --> 00:06:00.285
+00:05:56.785 --> 00:06:00.245
 A few minutes of gyro data after separation therefore verify the inertia
 
 00:06:00.245 --> 00:06:01.285
@@ -297,7 +297,7 @@ The inertia ratio should be known before a constant transverse rate is interpret
 00:06:20.908 --> 00:06:23.308
 In the body frame the axial rate is constant,
 
-00:06:23.648 --> 00:06:27.468
+00:06:23.648 --> 00:06:27.428
 and the transverse rate turns about the axis of symmetry with the
 
 00:06:27.428 --> 00:06:29.048
@@ -315,7 +315,7 @@ The angular momentum is the fixed reference.
 00:06:42.305 --> 00:06:45.445
 Its direction is constant as long as no torque acts.
 
-00:06:46.115 --> 00:06:50.715
+00:06:46.115 --> 00:06:50.695
 The axis of symmetry, the angular velocity and the angular momentum always
 
 00:06:50.695 --> 00:06:51.975
@@ -324,7 +324,7 @@ lie in one plane.
 00:06:52.590 --> 00:06:54.430
 The lesson asks for the reason.
 
-00:06:55.120 --> 00:06:59.540
+00:06:55.120 --> 00:06:59.460
 Since the three vectors are coplanar, the angular velocity can be written as a sum
 
 00:06:59.460 --> 00:07:00.240
@@ -336,7 +336,7 @@ The first part is directed along the angular momentum,
 00:07:03.840 --> 00:07:06.020
 and the second part along the axis of symmetry.
 
-00:07:06.740 --> 00:07:10.520
+00:07:06.740 --> 00:07:10.480
 The two directions are not perpendicular, so this isn't a projection
 
 00:07:10.480 --> 00:07:12.020
@@ -360,7 +360,7 @@ and the reference book calls it the inertial nutation rate.
 00:07:28.512 --> 00:07:32.012
 The second part is a rotation of the body about its own axis.
 
-00:07:32.667 --> 00:07:36.747
+00:07:32.667 --> 00:07:36.707
 The angle between the axis of symmetry and the angular momentum is
 
 00:07:36.707 --> 00:07:38.527
@@ -387,7 +387,7 @@ and the axial component is eight point three eight newton metre seconds.
 00:08:03.497 --> 00:08:06.077
 The nutation angle is four point three degrees.
 
-00:08:06.772 --> 00:08:10.692
+00:08:06.772 --> 00:08:10.632
 The axis of symmetry completes one revolution around the angular momentum
 
 00:08:10.632 --> 00:08:11.652
@@ -408,7 +408,7 @@ The rates are what the gyros measure, so the error is easily made.
 00:08:26.667 --> 00:08:28.442
 The kick stage shows the difference.
 
-00:08:29.187 --> 00:08:33.467
+00:08:29.187 --> 00:08:33.447
 A transverse rate of five degrees per second at three hundred and sixty degrees per
 
 00:08:33.447 --> 00:08:38.027
@@ -492,7 +492,7 @@ The complete rotation of the spacecraft is described by this rolling motion.
 00:10:14.233 --> 00:10:15.988
 The picture shows a prolate body.
 
-00:10:16.633 --> 00:10:21.273
+00:10:16.633 --> 00:10:21.213
 The space cone is outside the body cone, and the axis of symmetry is farther from
 
 00:10:21.213 --> 00:10:23.893
@@ -519,7 +519,7 @@ Their sum is the nutation angle of three point zero degrees.
 00:10:46.860 --> 00:10:50.560
 The construction is useful as a quick plausibility test of a simulation.
 
-00:10:51.617 --> 00:10:55.712
+00:10:51.617 --> 00:10:55.672
 The body cone is fixed in the spacecraft, and the space cone is fixed
 
 00:10:55.672 --> 00:10:56.732
@@ -552,7 +552,7 @@ One is the initial attitude, one is the rotation about the angular momentum,
 00:11:30.237 --> 00:11:32.637
 and one is the rotation about the axis of symmetry.
 
-00:11:33.267 --> 00:11:37.467
+00:11:33.267 --> 00:11:37.427
 The order of the factors is important, and you determine it in the lesson from the
 
 00:11:37.427 --> 00:11:39.307
@@ -567,7 +567,7 @@ A simulator for real spacecraft handles a general inertia tensor and external
 00:11:47.665 --> 00:11:51.885
 torques, and in general no exact result is available for comparison.
 
-00:11:52.490 --> 00:11:56.610
+00:11:52.490 --> 00:11:56.550
 The axisymmetric free motion is one of the few cases with an exact reference
 
 00:11:56.550 --> 00:11:57.850
@@ -624,7 +624,7 @@ The closed solution has a clear limit.
 00:12:58.170 --> 00:13:02.170
 In a real spacecraft the two transverse moments are never exactly equal.
 
-00:13:02.855 --> 00:13:07.395
+00:13:02.855 --> 00:13:07.355
 For three different moments the free motion is described by Jacobian elliptic
 
 00:13:07.355 --> 00:13:10.835
@@ -639,7 +639,7 @@ so that the transverse moments are eleven point eight and twelve point two.
 00:13:20.008 --> 00:13:24.408
 The nutation angle then varies between four point two and four point six degrees.
 
-00:13:24.923 --> 00:13:29.343
+00:13:24.923 --> 00:13:29.323
 The attitude differs from the axisymmetric solution by two point seven degrees after
 
 00:13:29.323 --> 00:13:30.423
@@ -672,7 +672,7 @@ If the torque is perpendicular to the angular momentum,
 00:14:02.593 --> 00:14:07.563
 the magnitude remains the same to first order, and only the direction changes.
 
-00:14:08.273 --> 00:14:11.913
+00:14:08.273 --> 00:14:11.833
 The rate of this change is the torque divided by the magnitude of
 
 00:14:11.833 --> 00:14:12.893
@@ -702,7 +702,7 @@ After one hour the satellite has rotated by three hundred and nine degrees.
 00:14:40.167 --> 00:14:42.567
 With the spin of thirty degrees per second,
 
-00:14:42.847 --> 00:14:48.487
+00:14:42.847 --> 00:14:48.407
 the direction of the angular momentum changes by only zero point two five degrees in
 
 00:14:48.407 --> 00:14:49.247
@@ -735,7 +735,7 @@ six times faster than assumed.
 00:15:19.467 --> 00:15:22.652
 The same property makes a commanded change of direction expensive.
 
-00:15:23.252 --> 00:15:27.352
+00:15:23.252 --> 00:15:27.332
 A thruster torque of ten millinewton metres needs twenty-two minutes to rotate the
 
 00:15:27.332 --> 00:15:29.732
@@ -759,7 +759,7 @@ and a wheel with nearly constant speed provides the angular momentum.
 00:15:51.642 --> 00:15:55.922
 The drift relation is valid for the total angular momentum in all three cases.
 
-00:15:57.162 --> 00:16:01.522
+00:15:57.162 --> 00:16:01.502
 A transverse torque turns the angular momentum in the direction of the torque
 
 00:16:01.502 --> 00:16:05.862
@@ -819,7 +819,7 @@ The mean direction isn't the original one either.
 00:17:07.012 --> 00:17:10.832
 On average the thrust of the motor acts along the tilted angular momentum.
 
-00:17:11.500 --> 00:17:15.615
+00:17:11.500 --> 00:17:15.595
 For a burn of five hundred metres per second this gives a lateral velocity of
 
 00:17:15.595 --> 00:17:17.315
@@ -828,7 +828,7 @@ twenty-six metres per second.
 00:17:17.915 --> 00:17:21.735
 The loss along the intended direction is less than one percent.
 
-00:17:22.320 --> 00:17:27.220
+00:17:22.320 --> 00:17:27.180
 The main effect is an error in direction, and it has to be corrected with propellant
 
 00:17:27.180 --> 00:17:28.120
@@ -852,7 +852,7 @@ The spin axis has turned by six degrees, and the nutation is removed.
 00:17:47.582 --> 00:17:52.382
 In the simulation the remaining nutation angle is below zero point zero two degrees.
 
-00:17:53.037 --> 00:17:56.537
+00:17:53.037 --> 00:17:56.497
 The method depends on timing, because the half period follows from the
 
 00:17:56.497 --> 00:17:57.397
@@ -867,7 +867,7 @@ a nutation of about zero point nine degrees remains.
 00:18:06.147 --> 00:18:09.347
 This is another reason to verify the inertia ratio in orbit.
 
-00:18:10.483 --> 00:18:14.943
+00:18:10.483 --> 00:18:14.863
 A transverse impulse tilts the angular momentum and starts a nutation around
 
 00:18:14.863 --> 00:18:15.763
@@ -885,7 +885,7 @@ With energy dissipation it changes slowly, and the direction of the change follo
 00:18:30.775 --> 00:18:31.555
 from the energy.
 
-00:18:32.275 --> 00:18:36.715
+00:18:32.275 --> 00:18:36.655
 At a constant angular momentum the kinetic energy depends only on
 
 00:18:36.655 --> 00:18:37.835
@@ -909,7 +909,7 @@ Dissipation increases the angle until the body rotates about a transverse axis.
 00:19:02.667 --> 00:19:04.822
 The amounts are remarkably small.
 
-00:19:05.407 --> 00:19:09.627
+00:19:05.407 --> 00:19:09.607
 For the flat satellite of our example, a nutation of four point three degrees
 
 00:19:09.607 --> 00:19:13.067
@@ -1023,13 +1023,13 @@ The attitude is a product of three rotations, and it is an exact reference
 00:21:20.305 --> 00:21:21.205
 for a simulator.
 
-00:21:21.993 --> 00:21:25.553
+00:21:21.993 --> 00:21:25.513
 A torque turns the angular momentum with a rate of torque divided
 
 00:21:25.513 --> 00:21:26.633
 by angular momentum.
 
-00:21:27.253 --> 00:21:32.073
+00:21:27.253 --> 00:21:32.053
 An impulse starts a nutation, and energy dissipation removes it only for
 
 00:21:32.053 --> 00:21:33.013
@@ -1044,7 +1044,7 @@ the nutation angle and the closed solution.
 00:21:42.078 --> 00:21:44.738
 The two paper derivations concern the two rates.
 
-00:21:45.383 --> 00:21:49.663
+00:21:45.383 --> 00:21:49.623
 The automatic test compares your closed solution with a numerical integration over
 
 00:21:49.623 --> 00:21:53.683

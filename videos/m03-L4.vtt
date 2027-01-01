@@ -18,7 +18,7 @@ attitude control and ground segment.
 00:00:17.867 --> 00:00:20.242
 The orbit propagator works in an inertial frame.
 
-00:00:20.922 --> 00:00:24.842
+00:00:20.922 --> 00:00:24.782
 A navigation receiver, a ground station and a map use a frame that is fixed
 
 00:00:24.782 --> 00:00:25.442
@@ -39,7 +39,7 @@ The orbit looks correct, the numbers have the correct magnitude,
 00:00:42.853 --> 00:00:45.653
 but the satellite points to a wrong place on the ground.
 
-00:00:46.233 --> 00:00:50.773
+00:00:46.233 --> 00:00:50.733
 A mistake of eighteen seconds in time is a mistake of one hundred and thirty-seven
 
 00:00:50.733 --> 00:00:52.633
@@ -189,10 +189,10 @@ In this course we set U T one equal to U T C.
 00:03:52.198 --> 00:03:55.238
 The error is below zero point nine seconds.
 
-00:03:55.853 --> 00:04:00.353
+00:03:55.853 --> 00:04:00.253
 The surface of the Earth moves with four hundred and sixty-five metres per second at
 
-00:04:00.253 --> 00:04:04.873
+00:04:00.253 --> 00:04:04.833
 the equator, so the position on the ground is wrong by at most about
 
 00:04:04.833 --> 00:04:05.853
@@ -240,7 +240,7 @@ four thousand seven hundred and thirteen B C.
 00:04:57.037 --> 00:04:59.037
 A time interval is a simple difference.
 
-00:04:59.667 --> 00:05:03.182
+00:04:59.667 --> 00:05:03.122
 This algorithm converts a calendar date between the years nineteen
 
 00:05:03.122 --> 00:05:04.722
@@ -273,7 +273,7 @@ and minus three thousand five hundred and forty-nine.
 00:05:31.877 --> 00:05:34.017
 The month term is one hundred and eighty-three.
 
-00:05:34.687 --> 00:05:38.927
+00:05:34.687 --> 00:05:38.867
 The result is two million four hundred and sixty-one thousand five hundred and
 
 00:05:38.867 --> 00:05:41.027
@@ -294,7 +294,7 @@ The Modified Julian Date subtracts two million four hundred thousand point five,
 00:05:54.540 --> 00:05:57.200
 so it starts at midnight and has fewer digits.
 
-00:05:57.867 --> 00:06:03.127
+00:05:57.867 --> 00:06:03.067
 The reference epoch J two thousand has the Julian date two million four hundred and
 
 00:06:03.067 --> 00:06:05.887
@@ -342,13 +342,13 @@ because an integer doesn't lose resolution during the mission.
 00:06:54.883 --> 00:06:58.918
 The Julian date is a continuous count of days that starts at noon.
 
-00:06:59.533 --> 00:07:03.193
+00:06:59.533 --> 00:07:03.173
 The time argument of the models is the number of Julian centuries since
 
 00:07:03.173 --> 00:07:03.993
 J two thousand.
 
-00:07:06.067 --> 00:07:10.427
+00:07:06.067 --> 00:07:10.347
 The transformation needs the rotation angle of the Earth with respect to the
 
 00:07:10.347 --> 00:07:12.747
@@ -372,7 +372,7 @@ This is the sidereal day.
 00:07:30.645 --> 00:07:33.785
 The solar day of twenty-four hours is almost four minutes longer.
 
-00:07:34.540 --> 00:07:38.840
+00:07:34.540 --> 00:07:38.780
 A simulation that rotates the Earth once in twenty-four hours has an error of one
 
 00:07:38.780 --> 00:07:40.240
@@ -420,7 +420,7 @@ and the higher terms are small corrections.
 00:08:21.767 --> 00:08:24.112
 The result has to be converted into an angle.
 
-00:08:24.807 --> 00:08:28.887
+00:08:24.807 --> 00:08:28.867
 It is reduced to one day by a modulo operation with eighty-six thousand
 
 00:08:28.867 --> 00:08:29.947
@@ -477,7 +477,7 @@ The book of Vallado contains one, and the lesson uses it.
 00:09:32.043 --> 00:09:36.963
 The deviation has to be on the level of rounding, about one millionth of a degree.
 
-00:09:38.117 --> 00:09:42.852
+00:09:38.117 --> 00:09:42.812
 Greenwich Mean Sidereal Time is the angle from the vernal equinox to
 
 00:09:42.812 --> 00:09:43.932
@@ -513,10 +513,10 @@ The vector itself doesn't change.
 00:10:24.560 --> 00:10:27.220
 We only compute its components in the other frame.
 
-00:10:27.877 --> 00:10:31.857
+00:10:27.877 --> 00:10:31.837
 In the example a satellite is above the equator at five hundred and fifty
 
-00:10:31.837 --> 00:10:36.517
+00:10:31.837 --> 00:10:36.497
 kilometres, and its inertial position has an angle of seventy-five degrees
 
 00:10:36.497 --> 00:10:37.557
@@ -555,7 +555,7 @@ It is used for ground stations.
 00:11:11.128 --> 00:11:14.468
 A station has constant coordinates in the Earth-fixed frame.
 
-00:11:14.943 --> 00:11:19.783
+00:11:14.943 --> 00:11:19.763
 For the pointing of an antenna its position is transformed into the inertial frame
 
 00:11:19.763 --> 00:11:24.363
@@ -591,7 +591,7 @@ Its projection onto the surface is the ground track,
 00:11:58.488 --> 00:12:01.108
 and it shows which regions the satellite can observe.
 
-00:12:02.117 --> 00:12:07.237
+00:12:02.117 --> 00:12:07.217
 The Earth-fixed position is R three of the sidereal angle times
 
 00:12:07.217 --> 00:12:08.477
@@ -603,7 +603,7 @@ A sign error remains invisible in the norm and in the latitude.
 00:12:15.500 --> 00:12:18.240
 The velocity needs more than a rotation.
 
-00:12:18.825 --> 00:12:24.165
+00:12:18.825 --> 00:12:24.085
 The Earth-fixed frame rotates, so an object at rest in this frame has a velocity in
 
 00:12:24.085 --> 00:12:25.045
@@ -639,7 +639,7 @@ The satellite has an inertial velocity of seven point five nine kilometres per
 00:12:59.453 --> 00:13:01.033
 second at this altitude.
 
-00:13:01.693 --> 00:13:05.773
+00:13:01.693 --> 00:13:05.693
 If only the rotation is applied, the velocity has the correct magnitude in the
 
 00:13:05.693 --> 00:13:09.773
@@ -657,13 +657,13 @@ Consider a sun-synchronous orbit with an inclination of ninety-seven
 00:13:22.455 --> 00:13:23.415
 point six degrees.
 
-00:13:24.080 --> 00:13:28.480
+00:13:24.080 --> 00:13:28.460
 When the satellite crosses the equator, the ground below it moves to the east with
 
 00:13:28.460 --> 00:13:29.940
 the rotation of the Earth.
 
-00:13:30.500 --> 00:13:34.920
+00:13:30.500 --> 00:13:34.900
 The velocity relative to the ground then differs from the inertial velocity by an
 
 00:13:34.900 --> 00:13:37.320
@@ -726,7 +726,7 @@ Precession and nutation describe the motion of the rotation axis in space.
 00:14:47.045 --> 00:14:49.465
 The sidereal rotation follows.
 
-00:14:50.090 --> 00:14:55.890
+00:14:50.090 --> 00:14:55.850
 The last matrix describes polar motion, which is the motion of the axis with respect
 
 00:14:55.850 --> 00:14:56.990
@@ -738,7 +738,7 @@ We use only the sidereal rotation.
 00:15:00.733 --> 00:15:04.913
 The Sun and the Moon exert a torque on the equatorial bulge of the Earth.
 
-00:15:05.483 --> 00:15:10.463
+00:15:05.483 --> 00:15:10.403
 The rotation axis therefore moves on a cone with a half angle of twenty-three point
 
 00:15:10.403 --> 00:15:14.083
@@ -753,7 +753,7 @@ The vernal equinox moves by about fifty arc seconds per year.
 00:15:20.588 --> 00:15:23.648
 Fifty arc seconds are a small angle, but they accumulate.
 
-00:15:24.243 --> 00:15:29.083
+00:15:24.243 --> 00:15:29.043
 From the epoch J two thousand to our date in June twenty twenty-seven the sum is
 
 00:15:29.043 --> 00:15:31.223
@@ -834,7 +834,7 @@ For ground tracks, contact times and studies the simple rotation is sufficient,
 00:17:05.555 --> 00:17:08.335
 provided that all vectors use the same frame.
 
-00:17:09.000 --> 00:17:13.660
+00:17:09.000 --> 00:17:13.640
 An operational system uses a tested library with the complete model and current
 
 00:17:13.640 --> 00:17:15.280
@@ -861,7 +861,7 @@ These coordinates refer to a surface.
 00:17:37.918 --> 00:17:41.038
 The reference surface is an ellipsoid of revolution.
 
-00:17:41.643 --> 00:17:46.723
+00:17:41.643 --> 00:17:46.703
 The standard W G S eighty-four has an equatorial radius of six thousand three
 
 00:17:46.703 --> 00:17:49.563
@@ -873,7 +873,7 @@ and the polar radius is twenty-one point four kilometres smaller.
 00:17:54.433 --> 00:17:56.353
 There are two definitions of latitude.
 
-00:17:56.793 --> 00:18:01.493
+00:17:56.793 --> 00:18:01.433
 The geocentric latitude belongs to the position vector and gives its elevation above
 
 00:18:01.433 --> 00:18:02.553
@@ -882,7 +882,7 @@ the equatorial plane.
 00:18:03.223 --> 00:18:06.883
 The geodetic latitude belongs to the normal of the ellipsoid,
 
-00:18:07.263 --> 00:18:11.143
+00:18:07.263 --> 00:18:11.083
 which is the local vertical, and gives the inclination of this normal to
 
 00:18:11.083 --> 00:18:12.203
@@ -894,7 +894,7 @@ Maps and navigation receivers use the geodetic latitude.
 00:18:16.567 --> 00:18:19.167
 The two agree at the equator and at the poles.
 
-00:18:19.647 --> 00:18:23.507
+00:18:19.647 --> 00:18:23.487
 The difference is largest near forty-five degrees, where it is zero point
 
 00:18:23.487 --> 00:18:24.387
@@ -903,7 +903,7 @@ one nine degrees.
 00:18:24.907 --> 00:18:27.247
 On the ground this is twenty-one kilometres.
 
-00:18:27.852 --> 00:18:31.752
+00:18:27.852 --> 00:18:31.692
 A geocentric latitude in a target list therefore leads to an image of
 
 00:18:31.692 --> 00:18:32.652
@@ -999,7 +999,7 @@ A nadir mode has to state which one it uses.
 00:20:15.683 --> 00:20:19.313
 Geodetic latitude refers to the normal of the ellipsoid.
 
-00:20:19.878 --> 00:20:23.858
+00:20:19.878 --> 00:20:23.798
 An exchange with the geocentric latitude causes an error of up
 
 00:20:23.798 --> 00:20:25.318
@@ -1008,7 +1008,7 @@ to twenty-one kilometres.
 00:20:27.467 --> 00:20:30.012
 The last group of frames moves with the satellite.
 
-00:20:30.582 --> 00:20:35.302
+00:20:30.582 --> 00:20:35.282
 They are used for relative positions, for orbit errors and for the attitude
 
 00:20:35.282 --> 00:20:36.922
@@ -1077,7 +1077,7 @@ The y axis is opposite to the orbit normal, and the x axis completes the set.
 00:22:02.353 --> 00:22:06.133
 In a circular orbit the x axis is parallel to the velocity.
 
-00:22:06.820 --> 00:22:11.100
+00:22:06.820 --> 00:22:11.080
 Roll, pitch and yaw of an Earth-pointing satellite are the angles between the body
 
 00:22:11.080 --> 00:22:12.600
@@ -1116,7 +1116,7 @@ Some documents use the name L V L H for the radial frame.
 00:22:51.102 --> 00:22:54.922
 Others order the axes in another way or reverse a sign.
 
-00:22:55.642 --> 00:22:59.802
+00:22:55.642 --> 00:22:59.722
 Such a difference corresponds to an attitude error of ninety or one
 
 00:22:59.722 --> 00:23:01.002

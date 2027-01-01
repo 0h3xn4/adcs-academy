@@ -1,6 +1,6 @@
 WEBVTT
 
-00:00:00.015 --> 00:00:04.075
+00:00:00.015 --> 00:00:04.015
 The United States Space Force tracks the objects in orbits around the Earth and
 
 00:00:04.015 --> 00:00:06.415
@@ -33,7 +33,7 @@ A team checks its own orbit determination with an independent orbit.
 00:00:33.990 --> 00:00:37.230
 And a mission control screens its satellites against the catalogue.
 
-00:00:37.760 --> 00:00:42.200
+00:00:37.760 --> 00:00:42.100
 The European Space Agency has used these sets for a first screening of two of its
 
 00:00:42.100 --> 00:00:46.280
@@ -42,7 +42,7 @@ satellites, because for most other objects no other public source exists.
 00:00:46.910 --> 00:00:50.090
 Most errors in this chain are errors of interpretation.
 
-00:00:50.770 --> 00:00:55.230
+00:00:50.770 --> 00:00:55.190
 In the example of this lecture, elements that are used in the wrong theory move the
 
 00:00:55.190 --> 00:00:57.470
@@ -57,7 +57,7 @@ and the wrong definition of the latitude up to twenty-one.
 00:01:05.025 --> 00:01:09.285
 The software reports none of them, because every single number looks plausible.
 
-00:01:10.033 --> 00:01:14.873
+00:01:10.033 --> 00:01:14.833
 We assume the Kepler elements, the secular effects of the flattening and the
 
 00:01:14.833 --> 00:01:17.213
@@ -132,7 +132,7 @@ There are no separators and no names.
 00:02:42.447 --> 00:02:46.747
 The inclination, for example, is in the columns nine to sixteen of the second line.
 
-00:02:47.482 --> 00:02:51.602
+00:02:47.482 --> 00:02:51.522
 A blank is therefore part of the data, and a program must not split the line
 
 00:02:51.522 --> 00:02:52.282
@@ -231,7 +231,7 @@ It must never be repaired automatically.
 00:04:33.700 --> 00:04:35.840
 The catalogue number has only five digits,
 
-00:04:36.140 --> 00:04:39.580
+00:04:36.140 --> 00:04:39.520
 and since July twenty twenty-six new objects receive numbers above
 
 00:04:39.520 --> 00:04:40.580
@@ -246,7 +246,7 @@ The long-term replacement is the Orbit Mean Elements Message,
 00:04:49.255 --> 00:04:53.695
 which has named fields and is available as text, J SON or X M L.
 
-00:04:54.345 --> 00:04:58.305
+00:04:54.345 --> 00:04:58.265
 It contains the same mean elements, so the rest of this lecture is valid
 
 00:04:58.265 --> 00:04:59.285
@@ -330,7 +330,7 @@ If the first of January is counted as zero, the epoch is wrong by one day.
 00:06:32.590 --> 00:06:35.550
 The station makes fifteen and a half revolutions in this day.
 
-00:06:36.370 --> 00:06:40.110
+00:06:36.370 --> 00:06:40.010
 The calculated position is therefore almost exactly on the opposite side
 
 00:06:40.010 --> 00:06:40.650
@@ -384,7 +384,7 @@ Don't derive the mass or the area of a satellite from it.
 00:07:29.300 --> 00:07:31.560
 The influence on the prediction is large.
 
-00:07:32.260 --> 00:07:35.800
+00:07:32.260 --> 00:07:35.720
 We propagate the example a second time with B star equal to zero and
 
 00:07:35.720 --> 00:07:36.840
@@ -429,7 +429,7 @@ This difference is the reason for the most important rule of this lecture,
 00:08:23.990 --> 00:08:26.890
 that the set must be used only with its own propagator.
 
-00:08:27.567 --> 00:08:32.727
+00:08:27.567 --> 00:08:32.687
 We calculate the states of the station with S G P four and convert each state into
 
 00:08:32.687 --> 00:08:35.227
@@ -465,7 +465,7 @@ and the theory adds the periodic terms when it calculates a position.
 00:09:14.333 --> 00:09:17.088
 What remains after the separation depends on the theory.
 
-00:09:17.763 --> 00:09:22.243
+00:09:17.763 --> 00:09:22.183
 The definitions of Kozai and Brouwer differ, and so do the numbers for
 
 00:09:22.183 --> 00:09:23.223
@@ -522,7 +522,7 @@ In the other direction there is no simple formula.
 00:10:24.183 --> 00:10:26.843
 A new set is the result of a least-squares fit.
 
-00:10:27.423 --> 00:10:32.463
+00:10:27.423 --> 00:10:32.403
 The mean elements and B star are changed until the output of the propagator agrees
 
 00:10:32.403 --> 00:10:33.463
@@ -543,7 +543,7 @@ Used as osculating elements they cause an error of kilometres already at the epo
 00:10:53.912 --> 00:10:57.432
 Convert them only by running the propagator that belongs to them.
 
-00:10:59.500 --> 00:11:03.315
+00:10:59.500 --> 00:11:03.235
 The development of the simplified general perturbations models began in
 
 00:11:03.235 --> 00:11:04.275
@@ -555,7 +555,7 @@ In nineteen eighty the source code and most of the equations were published in t
 00:11:09.055 --> 00:11:10.715
 third Spacetrack Report.
 
-00:11:11.355 --> 00:11:16.135
+00:11:11.355 --> 00:11:16.095
 In two thousand and six Vallado and three colleagues published a corrected version
 
 00:11:16.095 --> 00:11:17.075
@@ -567,7 +567,7 @@ The common libraries, also the one in this course, are based on this code.
 00:11:22.433 --> 00:11:25.053
 The calculation is a chain of formulas.
 
-00:11:25.718 --> 00:11:29.758
+00:11:25.718 --> 00:11:29.718
 The mean elements are brought to the requested time with the secular rates of
 
 00:11:29.718 --> 00:11:30.718
@@ -669,7 +669,7 @@ If it isn't zero, the position must not be used.
 00:13:20.567 --> 00:13:25.842
 The verification of your own integration is easy, because reference results exist.
 
-00:13:26.257 --> 00:13:30.677
+00:13:26.257 --> 00:13:30.597
 The documentation gives the position of our example for twenty forty-two U T C on
 
 00:13:30.597 --> 00:13:31.257
@@ -702,7 +702,7 @@ There is no covariance and no quality flag.
 00:14:10.717 --> 00:14:13.257
 The user has to assume the error.
 
-00:14:13.907 --> 00:14:18.347
+00:14:13.907 --> 00:14:18.267
 For theories of this kind the total position error at the epoch is at best
 
 00:14:18.267 --> 00:14:19.727
@@ -717,7 +717,7 @@ The error grows with the distance from the epoch.
 00:14:29.278 --> 00:14:32.998
 The documentation of the library gives one to three kilometres per day.
 
-00:14:33.813 --> 00:14:38.813
+00:14:33.813 --> 00:14:38.733
 A study with four satellites that are tracked by laser found a typical growth of one
 
 00:14:38.733 --> 00:14:40.233
@@ -771,7 +771,7 @@ A manoeuvre makes the set invalid.
 00:15:36.553 --> 00:15:39.333
 S G P four has no input for thrust.
 
-00:15:40.083 --> 00:15:44.163
+00:15:40.083 --> 00:15:44.123
 A change of only one metre per second in the direction of flight shifts the
 
 00:15:44.123 --> 00:15:48.683
@@ -795,7 +795,7 @@ each with a very small probability.
 00:16:07.100 --> 00:16:09.320
 They can't justify a manoeuvre.
 
-00:16:10.130 --> 00:16:14.730
+00:16:10.130 --> 00:16:14.710
 They are suitable as a first filter, which selects the objects for a calculation
 
 00:16:14.710 --> 00:16:15.590
@@ -807,7 +807,7 @@ Such data must have a covariance.
 00:16:18.867 --> 00:16:21.347
 In operation you can measure the quality yourself.
 
-00:16:21.942 --> 00:16:26.002
+00:16:21.942 --> 00:16:25.962
 When a new set arrives, propagate the previous one to the new epoch and
 
 00:16:25.962 --> 00:16:27.322
@@ -891,7 +891,7 @@ For that reason, a message with a state vector must contain the name of the fram
 00:18:04.438 --> 00:18:08.758
 The way to the Earth-fixed frame is a single rotation about the z axis.
 
-00:18:09.488 --> 00:18:13.748
+00:18:09.488 --> 00:18:13.668
 The angle is the Greenwich mean sidereal time in the definition
 
 00:18:13.668 --> 00:18:14.608
@@ -951,13 +951,13 @@ first rotate into the pseudo Earth-fixed frame.
 00:19:19.898 --> 00:19:23.498
 From there use the standard transformation into the frame that is required.
 
-00:19:24.123 --> 00:19:28.783
+00:19:24.123 --> 00:19:28.723
 This is the preferred way, because no official definition of the T E M
 
 00:19:28.723 --> 00:19:29.923
 E frame exists.
 
-00:19:30.583 --> 00:19:34.563
+00:19:30.583 --> 00:19:34.483
 Astronomy libraries offer this conversion, and you should use it instead of
 
 00:19:34.483 --> 00:19:35.683
@@ -981,7 +981,7 @@ The reference surface is an ellipsoid.
 00:20:03.160 --> 00:20:06.280
 The geocentric latitude is measured at the centre of the Earth.
 
-00:20:06.885 --> 00:20:11.805
+00:20:06.885 --> 00:20:11.785
 The geodetic latitude uses the local normal of the ellipsoid and gives its
 
 00:20:11.785 --> 00:20:13.965
@@ -1023,7 +1023,7 @@ It uses the radius of curvature N, which depends on the latitude.
 00:20:55.553 --> 00:20:59.033
 The inverse direction usually needs an iteration for the latitude.
 
-00:20:59.643 --> 00:21:03.823
+00:20:59.643 --> 00:21:03.783
 Close to the poles the formula for the height divides by a small number and
 
 00:21:03.783 --> 00:21:04.923
@@ -1053,7 +1053,7 @@ because the map uses the geodetic latitude.
 00:21:30.533 --> 00:21:34.408
 The next revolution crosses the equator further to the west.
 
-00:21:35.003 --> 00:21:39.763
+00:21:35.003 --> 00:21:39.743
 The Earth turns by twenty-three point three degrees while the station makes one
 
 00:21:39.743 --> 00:21:41.503
@@ -1080,7 +1080,7 @@ between two revolutions.
 00:22:02.610 --> 00:22:06.870
 The station crosses the equator fifteen times per day in the direction to the north.
 
-00:22:07.465 --> 00:22:10.845
+00:22:07.465 --> 00:22:10.805
 How the tracks of the following days fill the gaps is a decision in the
 
 00:22:10.805 --> 00:22:11.985
@@ -1116,7 +1116,7 @@ Its highest latitude and its shift are checks for the whole chain.
 00:22:48.640 --> 00:22:51.680
 A ground station is given by its geodetic coordinates.
 
-00:22:52.360 --> 00:22:56.000
+00:22:52.360 --> 00:22:55.980
 We convert them into an Earth-fixed position and subtract it from the
 
 00:22:55.980 --> 00:22:57.200
@@ -1140,7 +1140,7 @@ As an example we use a station at forty-eight degrees north and eleven degrees e
 00:23:14.445 --> 00:23:16.865
 The first pass begins shortly before the epoch.
 
-00:23:17.335 --> 00:23:20.455
+00:23:17.335 --> 00:23:20.415
 The satellite rises in the west at a distance of two thousand
 
 00:23:20.415 --> 00:23:21.555
@@ -1164,7 +1164,7 @@ and the signal passes through much more atmosphere.
 00:23:40.767 --> 00:23:44.947
 An elevation mask defines from which elevation a pass is used.
 
-00:23:45.647 --> 00:23:49.667
+00:23:45.647 --> 00:23:49.647
 With a mask of ten degrees, only six and a half of the ten point
 
 00:23:49.647 --> 00:23:50.607
@@ -1212,13 +1212,13 @@ because the passes change from day to day.
 00:24:37.800 --> 00:24:40.555
 The prediction is also necessary for the frequency.
 
-00:24:41.075 --> 00:24:44.935
+00:24:41.075 --> 00:24:44.915
 During the first pass the distance changes with up to six point nine
 
 00:24:44.915 --> 00:24:46.275
 kilometres per second.
 
-00:24:46.930 --> 00:24:51.070
+00:24:46.930 --> 00:24:51.030
 At two point two gigahertz the received frequency is shifted by up to fifty
 
 00:24:51.030 --> 00:24:52.790
@@ -1242,7 +1242,7 @@ point three seconds.
 00:25:10.880 --> 00:25:12.820
 At the horizon this is negligible.
 
-00:25:13.510 --> 00:25:17.030
+00:25:13.510 --> 00:25:17.010
 At the highest elevation of the first pass, the direction is wrong by one
 
 00:25:17.010 --> 00:25:17.870
@@ -1287,7 +1287,7 @@ A two-line element set contains mean elements in a format with fixed columns.
 00:26:09.728 --> 00:26:12.168
 It is valid only together with S G P four.
 
-00:26:12.898 --> 00:26:17.558
+00:26:12.898 --> 00:26:17.538
 The reader has to check the format, because the checksum alone doesn't
 
 00:26:17.538 --> 00:26:18.538

@@ -24,7 +24,7 @@ The torque of the gravity gradient depends on the sine of the angle,
 00:00:25.288 --> 00:00:27.068
 and every actuator has a limit.
 
-00:00:27.833 --> 00:00:31.193
+00:00:27.833 --> 00:00:31.113
 A linear model describes the behaviour only in the neighbourhood of
 
 00:00:31.113 --> 00:00:32.173
@@ -57,7 +57,7 @@ Two results are your own work.
 00:01:08.072 --> 00:01:11.472
 You linearise the equations of a cart with an inverted pendulum,
 
-00:01:11.912 --> 00:01:16.392
+00:01:11.912 --> 00:01:16.332
 and you derive the overshoot of a second-order system as a function of
 
 00:01:16.332 --> 00:01:17.512
@@ -120,7 +120,7 @@ As an example we use the satellite of lecture two point four in an orbit at an
 00:02:28.093 --> 00:02:30.893
 altitude of five hundred and fifty kilometres.
 
-00:02:31.538 --> 00:02:36.478
+00:02:31.538 --> 00:02:36.418
 We consider the pitch angle, which is the rotation about the axis perpendicular to
 
 00:02:36.418 --> 00:02:37.458
@@ -153,7 +153,7 @@ The state vector has two components, the pitch angle and the pitch rate.
 00:03:10.458 --> 00:03:12.718
 The derivative of the angle is the rate.
 
-00:03:13.343 --> 00:03:17.843
+00:03:13.343 --> 00:03:17.803
 The derivative of the rate is the sum of the three torques divided by the
 
 00:03:17.803 --> 00:03:18.743
@@ -180,7 +180,7 @@ Without an additional torque, the pitch rate must be zero and the sine of twice 
 00:03:42.200 --> 00:03:44.080
 angle must be zero as well.
 
-00:03:44.570 --> 00:03:50.770
+00:03:44.570 --> 00:03:50.750
 This gives four equilibria, at zero, ninety, one hundred and eighty and two hundred
 
 00:03:50.750 --> 00:03:51.950
@@ -243,7 +243,7 @@ A for the state and B for the input.
 00:04:58.953 --> 00:05:01.593
 A and B are Jacobian matrices.
 
-00:05:02.493 --> 00:05:06.813
+00:05:02.493 --> 00:05:06.773
 A column of A contains the derivatives of all components of f with respect
 
 00:05:06.773 --> 00:05:07.573
@@ -276,7 +276,7 @@ The stiffness has the value of forty-three micronewton metres per radian.
 00:05:40.267 --> 00:05:42.712
 The matrix belongs to one equilibrium.
 
-00:05:43.212 --> 00:05:46.972
+00:05:43.212 --> 00:05:46.952
 At ninety degrees, the axis with the smallest moment lies in the
 
 00:05:46.952 --> 00:05:48.132
@@ -285,7 +285,7 @@ direction of flight.
 00:05:48.772 --> 00:05:52.912
 The equations are the same, but the slope of the torque has the opposite sign.
 
-00:05:53.452 --> 00:05:58.072
+00:05:53.452 --> 00:05:57.992
 The first attitude has a restoring torque, while the second one has a torque that
 
 00:05:57.992 --> 00:05:59.552
@@ -366,7 +366,7 @@ It describes deviations.
 00:07:26.668 --> 00:07:29.128
 Each equilibrium has its own matrices.
 
-00:07:29.798 --> 00:07:33.418
+00:07:29.798 --> 00:07:33.378
 The model doesn't contain its own limits, so they must be determined
 
 00:07:33.378 --> 00:07:34.978
@@ -381,13 +381,13 @@ The simulation with aerodynamics, flexible parts and tables exists as a program,
 00:07:45.790 --> 00:07:49.090
 and the matrices are calculated from it with finite differences.
 
-00:07:49.720 --> 00:07:54.060
+00:07:49.720 --> 00:07:53.980
 Finite differences are also an independent test for derivatives that
 
 00:07:53.980 --> 00:07:55.560
 were calculated on paper.
 
-00:07:56.267 --> 00:08:01.887
+00:07:56.267 --> 00:08:01.847
 The forward difference calculates the function at the operating point and at a point
 
 00:08:01.847 --> 00:08:05.387
@@ -402,7 +402,7 @@ For n states, the forward difference needs n plus one calls of the function,
 00:08:14.577 --> 00:08:16.077
 the central difference two n.
 
-00:08:16.700 --> 00:08:21.765
+00:08:16.700 --> 00:08:21.745
 The first error is the truncation error, because the higher terms of the Taylor
 
 00:08:21.745 --> 00:08:23.045
@@ -420,7 +420,7 @@ and the error is proportional to the square of the step.
 00:08:34.010 --> 00:08:36.510
 The second error comes from the computer.
 
-00:08:37.215 --> 00:08:41.715
+00:08:37.215 --> 00:08:41.655
 Two almost equal numbers are subtracted, and their rounding errors are divided
 
 00:08:41.655 --> 00:08:42.475
@@ -432,7 +432,7 @@ This part is inversely proportional to the step.
 00:08:46.355 --> 00:08:50.215
 A smaller step therefore reduces the first error and increases the second.
 
-00:08:50.833 --> 00:08:55.188
+00:08:50.833 --> 00:08:55.148
 The figure shows the relative error of the forward difference for the stiffness of
 
 00:08:55.148 --> 00:08:57.708
@@ -486,7 +486,7 @@ An orbit radius in metres is a number of almost seven million.
 00:09:54.622 --> 00:09:59.322
 Double precision numbers of this size have a distance of about one nanometre.
 
-00:10:00.017 --> 00:10:05.157
+00:10:00.017 --> 00:10:05.097
 If the step is ten nanometres, the step itself is already wrong by up
 
 00:10:05.097 --> 00:10:06.137
@@ -612,7 +612,7 @@ The neglected terms can stabilise or destabilise the system.
 00:12:42.992 --> 00:12:45.812
 Without the damper this is the case for our satellite.
 
-00:12:46.357 --> 00:12:50.937
+00:12:46.357 --> 00:12:50.897
 In practice, small effects such as the motion of propellant then determine whether
 
 00:12:50.897 --> 00:12:52.657
@@ -624,7 +624,7 @@ All real parts must be negative.
 00:12:57.073 --> 00:13:01.213
 The largest real part determines how fast the slowest motion decays.
 
-00:13:01.828 --> 00:13:05.888
+00:13:01.828 --> 00:13:05.828
 For the nonlinear system, the statement is valid only in a neighbourhood of the
 
 00:13:05.828 --> 00:13:11.288
@@ -636,7 +636,7 @@ A flight computer calculates in cycles.
 00:13:16.517 --> 00:13:19.317
 The state is considered only at the sampling times,
 
-00:13:19.717 --> 00:13:23.697
+00:13:19.717 --> 00:13:23.677
 and the next state is a matrix times the present state plus the influence
 
 00:13:23.677 --> 00:13:24.577
@@ -660,7 +660,7 @@ The system is stable if all eigenvalues lie inside the unit circle,
 00:13:44.663 --> 00:13:47.123
 which means that their magnitude is less than one.
 
-00:13:47.833 --> 00:13:52.668
+00:13:47.833 --> 00:13:52.628
 For a constant system, Phi is the matrix exponential of A times
 
 00:13:52.628 --> 00:13:53.708
@@ -762,13 +762,13 @@ the output of a linear system contains the same function, multiplied by a factor
 00:15:47.698 --> 00:15:51.318
 This factor depends on s, and it is called the transfer function.
 
-00:15:51.867 --> 00:15:56.387
+00:15:51.867 --> 00:15:56.347
 In the state space model, the transfer function is C times the inverse of s times
 
 00:15:56.347 --> 00:16:00.087
 the identity matrix minus A, times B, plus D.
 
-00:16:00.887 --> 00:16:05.367
+00:16:00.887 --> 00:16:05.267
 It is equal to the ratio of the Laplace transforms of output and input if the
 
 00:16:05.267 --> 00:16:06.607
@@ -924,7 +924,7 @@ in percent of the final value.
 00:19:08.860 --> 00:19:13.040
 The settling time is the time after which the output remains within two percent.
 
-00:19:13.687 --> 00:19:18.207
+00:19:13.687 --> 00:19:18.147
 As an example we use an attitude control loop of the same satellite with a reaction
 
 00:19:18.147 --> 00:19:22.907
@@ -972,7 +972,7 @@ A small margin to the requirement is therefore of little value.
 00:20:13.233 --> 00:20:15.448
 The final value also needs attention.
 
-00:20:15.858 --> 00:20:20.858
+00:20:15.858 --> 00:20:20.818
 If the simulation ends after thirty-six seconds, the program uses the last sample as
 
 00:20:20.818 --> 00:20:21.678
@@ -1011,7 +1011,7 @@ damping and the end of the motion.
 00:20:57.188 --> 00:20:59.628
 They need a correct final value.
 
-00:21:00.333 --> 00:21:03.653
+00:21:00.333 --> 00:21:03.593
 The settling time isn't a smooth function of the parameters,
 
 00:21:03.593 --> 00:21:05.773
@@ -1041,7 +1041,7 @@ from the origin.
 00:21:33.263 --> 00:21:36.623
 The real part is minus zeta times omega n.
 
-00:21:37.328 --> 00:21:41.788
+00:21:37.328 --> 00:21:41.748
 Zeta is therefore the ratio of the distance from the imaginary axis to the distance
 
 00:21:41.748 --> 00:21:42.668
@@ -1068,7 +1068,7 @@ Above one, both poles are real, and the response becomes slower.
 00:22:05.700 --> 00:22:08.200
 The overshoot depends only on zeta.
 
-00:22:08.860 --> 00:22:13.060
+00:22:08.860 --> 00:22:13.040
 The natural frequency stretches the time axis, but it doesn't change the
 
 00:22:13.040 --> 00:22:14.100
@@ -1092,7 +1092,7 @@ We compare it with the exact response for damping ratios between zero point zero
 00:22:34.712 --> 00:22:36.352
 five and zero point nine.
 
-00:22:36.797 --> 00:22:40.397
+00:22:36.797 --> 00:22:40.357
 The exact value lies between seventy and one hundred and eight percent
 
 00:22:40.357 --> 00:22:41.157
@@ -1104,7 +1104,7 @@ For our satellite with the damper, the estimate is twenty-four thousand seconds.
 00:22:47.397 --> 00:22:50.757
 This is almost seven hours, or a little more than four orbits.
 
-00:22:51.357 --> 00:22:55.057
+00:22:51.357 --> 00:22:55.017
 A disturbance that returns in every orbit therefore meets a motion
 
 00:22:55.017 --> 00:22:56.057
@@ -1119,7 +1119,7 @@ Systems of higher order often behave like their dominant poles,
 00:23:03.142 --> 00:23:05.742
 which are the poles closest to the imaginary axis.
 
-00:23:06.417 --> 00:23:10.317
+00:23:06.417 --> 00:23:10.277
 In our attitude control loop, the dominant pair has a real part of minus
 
 00:23:10.277 --> 00:23:11.857
@@ -1134,7 +1134,7 @@ and its contribution decays quickly.
 00:23:18.083 --> 00:23:19.863
 Zeros can change the result.
 
-00:23:20.343 --> 00:23:24.423
+00:23:20.343 --> 00:23:24.343
 We keep the three poles and apply the damping to the control error instead
 
 00:23:24.343 --> 00:23:25.423
