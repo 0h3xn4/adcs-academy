@@ -732,6 +732,9 @@ def test_layout_panel_edges_say_their_size(browser, app_server):
         page.focus(edge)
         page.keyboard.press("Home")
         assert float(page.get_attribute(edge, "aria-valuenow")) == lo
+    with page.expect_response("**/prefs"):    # as before, for the next tests
+        page.evaluate("showHelp(false); savePref('tree_w', null); savePref('help_w', null);")
+    page.wait_for_timeout(500)
     page.close()
 
 
@@ -1120,6 +1123,9 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     assert frame_bottom <= panel_top + 0.5
     # JupyterLab brings another lesson's notebook to the front: the bar follows.
     page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=60000)
+    # The code file first: when it opens late, it takes the front from the notebook again.
+    page.wait_for_function("document.getElementById('lab').contentWindow.jupyterapp.shell.currentWidget"
+                           "?.title.label === 'm01_attitude.py'", timeout=60000)
     page.evaluate("""() => { document.getElementById('lab').contentWindow.jupyterapp.commands
         .execute('docmanager:open', {path: 'notebooks/m02/L1_inertia.ipynb'}); }""")
     page.wait_for_function("document.getElementById('lessonbar-lesson').value === 'm02.L1'", timeout=30000)
