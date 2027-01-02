@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.0] - 2027-01-02
+
+The desktop app and the phone app have settings now. Both use the same names,
+and each change works at once.
+
+### Added
+
+- **Settings in the desktop app**: the button at the top right, File >
+  Settings, or Ctrl and the comma key.
+  - Theme: as the computer, light or dark. JupyterLab, the start screen and
+    the menu bar follow.
+  - Text size, and the speed and subtitles of the lectures.
+  - Keep all lectures offline with one click, with the size, the progress and
+    a Stop button. One click deletes them again.
+  - Problems in one review (5 to 30, or all). `adcs-academy review` uses it too.
+  - Weekly goal, the settings of JupyterLab's editor, the course folder, and
+    the look for new versions (off or on, and "Check now").
+- **Settings in the phone app**: theme, text size, code size, speed and
+  subtitles, problems in one review, weekly goal, and a screen that stays on
+  in lessons, practice, code and exams.
+- "Reset settings" in both apps. It does not touch progress, goal or files.
+- [Common questions](docs/faq.md#settings) has a table of all settings.
+
+### Changed
+
+- All guides were checked and match the apps. New pictures of both apps.
+- In a narrow window, Settings and Help show only their picture.
+
+### Fixed
+
+- Desktop app: in the list of lessons, "watched" and "offline" are below the
+  title. They took room from it before.
+- Desktop app on Linux: the choice boxes look like the other controls.
+- Phone app: a wide matrix in a worked example scrolls when the text is large.
+
 ## [0.41.0] - 2027-01-01
 
 The course was compared with the tools that the space industry uses. The result
