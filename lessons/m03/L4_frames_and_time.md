@@ -224,7 +224,7 @@ derive("m03.D8", "...")   # symbols: a, e, lat, h
 ## Drill it
 
 `adcs-academy drill m03.L4` in a terminal. Then the module is ready for
-`adcs-academy next`, which leads you to the project and the exam.
+`adcs-academy next`, which leads you to the project, the drone lab and the exam.
 
 ---
 

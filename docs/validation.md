@@ -141,7 +141,7 @@ prove the effect of this course.
 | VAL-03 | low | M10 L4: the inertia was varied so much in the example that a few of the bodies were impossible. | The range is smaller, and the lesson says why. |
 | VAL-04 | low | M1 L3: one grader accepted a quaternion whose length was not 1. | It checks the length. |
 | VAL-05 | low | Desktop app: a screen reader could not read the width of the course list. | It reads the width. |
-| VAL-06 | low | Phone app: with a keyboard you could not scroll wide formulas and tables. | Fixed; it comes with the next version of the phone app. |
+| VAL-06 | low | Phone app: with a keyboard you could not scroll wide formulas and tables. | Fixed in the phone app of course version 0.41.0. |
 | VAL-07 | low | Videos: 1476 of 19,115 subtitles overlapped the next one by less than 0.13 s. | No overlap. |
 
 ## What is not validated

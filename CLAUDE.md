@@ -70,10 +70,15 @@ Repository facts:
 - Home screen layout test (browser): `pip install -e ".[test,ui]" -c constraints.txt`,
   `python -m playwright install chromium`, then
   `ADCS_ACADEMY_UI=1 python -m pytest tests/test_app.py -q -k layout`.
+- Validation against established tools (answers inside): `validation/README.md`.
+  A new problem or derivation needs a check there;
+  `tests/test_validation.py` fails without one.
 - Lint: none is configured. Do not add a linter without a request.
 - CI on pull requests (`.github/workflows/tool-tests.yml`): jobs `unit`
-  (Python 3.11, 3.12, 3.14 on Ubuntu; 3.12 on Windows), `e2e` and
-  `lectures`. `dependency-audit.yml` (`audit`: pip-audit on
+  (Python 3.11, 3.12, 3.14 on Ubuntu; 3.12 on Windows), `e2e` (Ubuntu and
+  Windows; on Ubuntu also the layout test) and `lectures`. Other workflows run
+  when their files change: `validation.yml` (also each Monday), `desktop.yml`,
+  `book.yml`, `fresh-install.yml` and `cfs-lab.yml`. `dependency-audit.yml` (`audit`: pip-audit on
   `constraints.txt`) runs when dependencies change, on `main` and weekly.
   `lectures/pipeline/safemerge.sh` needs `unit`, `e2e` and `lectures` green
   and no failed check. `ci-retry.yml` re-runs a red run's failed jobs when

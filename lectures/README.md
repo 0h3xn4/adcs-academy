@@ -16,10 +16,14 @@ drone videos on `lecture_hardware.py`): the slide style for engineers. Below it 
 - `LN_<slug>.script.md`: the narration, passage by passage,
   with the source of each claim. Format: `adcs_academy/lecture_script.py`.
 - `LN_<slug>.sources.md`: every technical claim with its source.
-- `LN_<slug>.verification.md`: the independent check of those claims.
+- `LN_<slug>.verification.md`: how the claims and numbers were checked, and the
+  result.
 
 The finished videos are in the folder [`videos/`](../videos/README.md) of this
 repository. The Android app ADCS Academy has them inside too.
+
+The tools are in [`pipeline/`](pipeline/README.md), with a list of what is in use
+and what is old.
 
 The render jobs and the Android app are in the repository
 [`gnclab-lectures`](https://github.com/0h3xn4/gnclab-lectures). To put a
@@ -39,16 +43,15 @@ the apps (`adcs_academy/app/videos.txt`). Two rules:
 
 ## Verification records
 
-Each `LN_<slug>.verification.md` records an independent check of the
-lecture: claims against the source pages, and every on-screen number
-recomputed.
+Each `LN_<slug>.verification.md` records the check of the lecture: claims
+against the source pages, and every on-screen number recomputed with another
+algorithm. Each record says who checked. For the present lectures it was the
+writer, not a second person.
 
-- **Records up to 2026-12-11** cite scratchpad scripts. These scripts were
-  not kept. Each record has a note that says so. To re-check a number,
-  recompute it independently.
-- **New records:** keep each verification script, and cite its path in the
-  record. Put the script in the private `gnclab-sources` repository, as
-  `verification/mNN/LN_<slug>_chk.py`. Do not put it in this repository:
+- Keep each verification script, and cite its path in the record. Put the
+  script in the private `gnclab-sources` repository, as
+  `verification/mNN/LN_v8_check.py` (`v8` is the present version of the
+  lectures). Do not put it in this repository:
   a script that recomputes lecture numbers often re-implements workspace
   functions, and this public repository must not hold a reference
   solution (`CLAUDE.md`). A reviewer who re-runs the checks needs the

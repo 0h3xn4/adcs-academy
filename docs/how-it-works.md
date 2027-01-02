@@ -19,6 +19,7 @@ buttons (`adcs-academy app`) or type the [commands](commands.md).
 | Recall first | Try problems from earlier lessons that this lesson uses. | `adcs-academy recall m01.L2` |
 | Lecture and text | Watch the video, or read the text (10 minutes). Try the figures under "See it". | – |
 | Do it: checks | Write the functions in `workspace/`. The check says *what* is wrong, never how to fix it. | `adcs-academy check m01.L1` |
+| Worked example | Three lessons of Module 1 have one (L1, L3 and L4): first all steps, then the last steps are yours. | `adcs-academy worked m01.L1` |
 | Derive it | Derive a formula on paper, then type your final result. Any equivalent form is right. | `adcs-academy derive m01.D1` |
 | Drill it | Short number problems, for pen and calculator. | `adcs-academy drill m01.L1` |
 | Check yourself | Answer the questions from memory, then compare with the key points. | `adcs-academy selfcheck m01.L1` |
@@ -84,9 +85,12 @@ useful. Type `?` for "I don't know"; `q` stops the exam without a record.
 
 ## Your progress and your privacy
 
+You can set a weekly goal in minutes: "Set a weekly goal" on the home screen, or
+`adcs-academy goal 120`. The time in drills, reviews and exams counts.
+
 Your results are in the folder `progress/`. They stay on your computer: git
-ignores the folder, and ADCS Academy does not send your results anywhere. Copy the folder to keep a
-backup.
+ignores the folder, and ADCS Academy does not send your results anywhere. Copy
+the folder to keep a backup.
 
 ## Optional extras with Claude Code
 

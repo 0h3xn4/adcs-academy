@@ -41,6 +41,7 @@ Logs: the app's log folder (`server.log`, `course-sync.log`), for example
 | `icon.svg` | The ADCS Academy icon (a copy of `site/icons/icon.svg` from gnclab-lectures) |
 | `make_icons.py` | Draws every app icon (`src-tauri/icons/`, `ui/icon.png`) from `icon.svg` |
 | `src-tauri/nsis/hooks.nsh` | Windows installer hooks: replace the app of version 0.29 or older, which had another name; Explorer drops its cached icons after an update |
+| `src-tauri/src/session.rs` | One app per course folder (a lock file), and the window size of the last time |
 | `src-tauri/src/carry_over.rs` | Takes over the settings and the course folder of that old app |
 
 ## Build it yourself
