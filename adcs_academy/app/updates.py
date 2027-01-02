@@ -3,9 +3,9 @@
 The desktop app sets ``ADCS_ACADEMY_DESKTOP=1``. Then the home screen asks GitHub
 once a day for the latest release of the course repository and shows a
 download link if it is newer. The request sends no personal data (GitHub
-sees the computer's IP address, as for any web page). Set
-``ADCS_ACADEMY_NO_UPDATE_CHECK=1`` to turn it off. A pip/git install never checks:
-it updates with ``git pull``.
+sees the computer's IP address, as for any web page). The Settings window turns
+it off, and "Check now" there asks at once. ``ADCS_ACADEMY_NO_UPDATE_CHECK=1``
+turns both off. A pip/git install never checks: it updates with ``git pull``.
 """
 
 from __future__ import annotations
@@ -37,8 +37,15 @@ def is_newer(latest: str, current: str = __version__) -> bool:
     return a is not None and b is not None and a > b
 
 
-def enabled() -> bool:
+def available() -> bool:
+    """Can this app ask for new versions at all?"""
     return os.environ.get("ADCS_ACADEMY_DESKTOP") == "1" and os.environ.get("ADCS_ACADEMY_NO_UPDATE_CHECK") != "1"
+
+
+def enabled() -> bool:
+    """Does it ask by itself, once a day?"""
+    from adcs_academy.app import prefs
+    return available() and prefs.load()["update_check"]
 
 
 def _fetch() -> dict:
@@ -49,17 +56,20 @@ def _fetch() -> dict:
     return {"tag": data.get("tag_name", ""), "url": data.get("html_url") or RELEASES_PAGE}
 
 
-def check(cache: Path, now: float | None = None, fetch=_fetch) -> dict:
-    """``{"enabled", "current", "latest", "newer", "url"}``; never raises."""
-    out = {"enabled": enabled(), "current": __version__, "latest": None, "newer": False,
-           "url": RELEASES_PAGE}
-    if not out["enabled"]:
+def check(cache: Path, now: float | None = None, fetch=_fetch, ask: bool = False) -> dict:
+    """``{"available", "enabled", "current", "latest", "newer", "url"}``; never raises.
+
+    ``ask``: the learner asks for it now, so the daily limit and the setting do not count.
+    """
+    out = {"available": available(), "enabled": enabled(), "current": __version__, "latest": None,
+           "newer": False, "url": RELEASES_PAGE}
+    if not (out["enabled"] or (ask and out["available"])):
         return out
     now = time.time() if now is None else now
     info = None
     try:
         cached = json.loads(cache.read_text(encoding="utf-8"))
-        if now - float(cached["time"]) < CACHE_SECONDS:
+        if not ask and now - float(cached["time"]) < CACHE_SECONDS:
             info = cached
     except (OSError, ValueError, KeyError, TypeError):
         pass

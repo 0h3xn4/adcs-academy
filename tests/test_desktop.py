@@ -84,6 +84,9 @@ def test_course_pages_get_no_tauri_api():
     cap = json.loads((DESKTOP / "src-tauri" / "capabilities" / "default.json").read_text(encoding="utf-8"))
     assert "remote" not in cap
     assert cap["permissions"] == ["core:event:default"]
+    # They may zoom the window and set it to light or dark, no more.
+    course = json.loads((DESKTOP / "src-tauri" / "capabilities" / "course-zoom.json").read_text(encoding="utf-8"))
+    assert course["permissions"] == ["core:webview:allow-set-webview-zoom", "core:window:allow-set-theme"]
 
 
 def test_server_listens_on_localhost_only():

@@ -197,7 +197,11 @@ def interleave(concept_ids: list[str]) -> list[str]:
     return out
 
 
-def review(limit: int = 15, seed: int | None = None) -> None:
+def review(limit: int | None = None, seed: int | None = None) -> None:
+    """Review what is due. ``limit``: most concepts; None: the learner's setting (0: all)."""
+    if limit is None:
+        from adcs_academy.app import prefs
+        limit = prefs.load()["review_limit"]
     due, gone = known_due()
     due = interleave(due)
     derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
@@ -208,6 +212,7 @@ def review(limit: int = 15, seed: int | None = None) -> None:
         print("Nothing is due. Good. Run `adcs-academy next` for new work.")
         return
     if due:
+        limit = limit or len(due)
         if len(due) > limit:
             print(f"{limit} of {len(due)} due concepts now (the rest: run `adcs-academy review` "
                   "again, or use -n).")

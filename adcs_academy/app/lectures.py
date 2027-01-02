@@ -20,7 +20,9 @@ with the video. Subtitles must come from the same server as the page
 from __future__ import annotations
 
 import re
+import shutil
 import threading
+import time
 import urllib.request
 from dataclasses import dataclass
 from functools import lru_cache
@@ -327,3 +329,93 @@ def start_download(lecture_id: str, opener=urllib.request.urlopen, wait: bool = 
 def delete_download(lecture_id: str) -> None:
     lid = check_id(lecture_id)
     video_file(lid).unlink(missing_ok=True)
+
+
+# ---- all videos at once (Settings) -------------------------------------------
+
+ROOM = 500_000_000        # bytes that stay free on the disk
+_all = {"running": False, "cancel": False, "error": None}
+
+
+class NoRoom(OSError):
+    """The videos do not fit on the disk."""
+
+
+def _remote_ids() -> list[str]:
+    """Every video that is not a file of the repository here."""
+    return [lid for group in listing() for lid in (x["id"] for x in group["lectures"]) if not in_clone(lid)]
+
+
+def _missing() -> list[str]:
+    return [lid for lid in _remote_ids() if not video_file(lid).is_file() or outdated(lid)]
+
+
+def offline() -> dict:
+    """The offline copies: how many, how large, and what a download of the rest needs."""
+    ids, missing, table = _remote_ids(), _missing(), video_table()
+    with _lock:
+        now = sum(d["done"] for d in _downloads.values() if d.get("running"))
+        state = {"running": _all["running"], "error": _all["error"]}
+    return {"videos": len(table), "remote": len(ids), "kept": len(ids) - len(missing),
+            "bytes": sum(f.stat().st_size for f in folder().glob("*.mp4")) if folder().is_dir() else 0,
+            "left_bytes": max(0, sum(table[lid].size_bytes for lid in missing) - now), **state}
+
+
+def download_all(opener=urllib.request.urlopen, fetch=_get, wait: bool = False) -> dict:
+    """Keep every video offline, one after the other. Goes on where the last time stopped."""
+    missing = _missing()
+    need = sum(video_table()[lid].size_bytes for lid in missing)
+    place = repo_root()
+    free = shutil.disk_usage(place).free
+    if need + ROOM > free:
+        raise NoRoom(f"The videos need {need / 1e9:.1f} GB, and the disk has {free / 1e9:.1f} GB free.")
+    with _lock:
+        if _all["running"]:
+            return {"running": True}
+        _all.update(running=True, cancel=False, error=None)
+    t = threading.Thread(target=_download_all, args=(missing, opener, fetch), daemon=True)
+    t.start()
+    if wait:
+        t.join()
+    return offline()
+
+
+def _download_all(ids: list[str], opener, fetch) -> None:
+    error = None
+    try:
+        for lid in ids:
+            while _download_state(lid).get("download", {}).get("running"):
+                time.sleep(0.2)            # the learner started this one in the player
+            with _lock:
+                if _all["cancel"]:
+                    break
+            _cached(f"{stem(lid)}.vtt", fetch)
+            error = start_download(lid, opener, wait=True).get("error")
+            if error:
+                break
+    except Exception as exc:
+        error = str(exc) or type(exc).__name__
+    with _lock:
+        _all.update(running=False, error=error)
+
+
+def cancel_all() -> bool:
+    """Stop after "download all"; the videos that are complete stay. False if it does not run."""
+    with _lock:
+        if not _all["running"]:
+            return False
+        _all["cancel"] = True
+        for d in _downloads.values():
+            if d.get("running"):
+                d["cancel"] = True
+        return True
+
+
+def delete_all() -> dict:
+    """Delete every offline copy. A video that is open in the player (Windows) stays."""
+    for f in folder().glob("*.mp4") if folder().is_dir() else ():
+        try:
+            f.unlink()
+        except OSError:
+            pass
+    return offline()

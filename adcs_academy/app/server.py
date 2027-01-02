@@ -16,13 +16,18 @@ XSRF header, as every Jupyter API call does):
   ``{"changed": true}`` also rebuilds those whose lesson text changed (``--changed``)
 - ``POST /adcs-academy/api/goal``          ``{"minutes": 120}``: the weekly goal; 0 removes it
 - ``POST /adcs-academy/api/cancel``        ``{"job": "check"|"lessons"}``: stop that running command
-- ``GET  /adcs-academy/api/update``        is a newer desktop app out? (``adcs_academy.app.updates``)
+- ``GET  /adcs-academy/api/update``        is a newer desktop app out? (``adcs_academy.app.updates``);
+  ``POST`` asks now, without the daily limit
 - ``GET  /adcs-academy/api/lectures[/<id>]`` lecture list, or one lecture's player data;
   ``POST`` ``{"action": "download"|"cancel"|"delete"}`` keeps a video for offline use
   (``adcs_academy.app.lectures``); ``GET /adcs-academy/lectures/files/<file>`` serves them
+- ``GET|POST /adcs-academy/api/offline``   the offline copies of all lectures;
+  ``{"action": "download"|"cancel"|"delete"}``
+- ``POST /adcs-academy/api/open-folder``   open the course folder in the file manager (desktop app)
 - ``POST /adcs-academy/api/run``           ``{"cmd": "drill", "arg": "m01.L1"}``: open a Jupyter
   terminal that runs the command; the page connects to it with xterm.js
-- ``GET|POST /adcs-academy/api/prefs``     display preferences such as the zoom (``adcs_academy.app.prefs``)
+- ``GET|POST /adcs-academy/api/prefs``     settings such as the theme (``adcs_academy.app.prefs``);
+  ``{"reset": true}`` gives the settings their defaults
 """
 
 from __future__ import annotations
@@ -118,13 +123,27 @@ def cancel(job: str) -> bool:
     return True
 
 
+def open_folder(path: Path) -> None:
+    """Show ``path`` in the computer's file manager. Raises OSError if there is none."""
+    if os.name == "nt":
+        os.startfile(path)  # type: ignore[attr-defined]
+        return
+    proc = subprocess.Popen(["xdg-open", str(path)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        if proc.wait(timeout=3):
+            raise OSError("no file manager answered")
+    except subprocess.TimeoutExpired:
+        pass      # the file manager itself: it runs until its window closes
+
+
 def _handlers(base_url: str):
     import tornado.ioloop
     import tornado.web
     from jupyter_server.base.handlers import APIHandler, JupyterHandler
     from jupyter_server.utils import url_path_join
 
-    from adcs_academy.app import api
+    from adcs_academy.app import api, prefs
     from adcs_academy.app.updates import REPO_PAGE
 
     class HomeHandler(JupyterHandler):
@@ -137,7 +156,7 @@ def _handlers(base_url: str):
             static = html.escape(url_path_join(self.base_url, "adcs-academy", "static"), quote=True)
             base = json.dumps(self.base_url).replace("<", "\\u003c")
             self.finish(page.replace("{{BASE_URL}}", base).replace("{{STATIC}}", static)
-                        .replace("{{REPO_URL}}", REPO_PAGE))
+                        .replace("{{REPO_URL}}", REPO_PAGE).replace("{{THEME}}", prefs.load()["theme"]))
 
     class OverviewHandler(APIHandler):
         @tornado.web.authenticated
@@ -167,10 +186,18 @@ def _handlers(base_url: str):
     class UpdateHandler(APIHandler):
         @tornado.web.authenticated
         async def get(self):
+            await self.answer(ask=False)
+
+        @tornado.web.authenticated
+        async def post(self):
+            await self.answer(ask=True)
+
+        async def answer(self, ask):
             from adcs_academy.app import updates
             from adcs_academy.paths import repo_root
             cache = repo_root() / ".adcs-academy" / "update-check.json"
-            data = await tornado.ioloop.IOLoop.current().run_in_executor(None, updates.check, cache)
+            data = await tornado.ioloop.IOLoop.current().run_in_executor(
+                None, lambda: updates.check(cache, ask=ask))
             self.finish(json.dumps(data))
 
     from adcs_academy.app import lectures
@@ -212,6 +239,36 @@ def _handlers(base_url: str):
                     raise tornado.web.HTTPError(400, "action must be download, cancel or delete")
             except lectures.UnknownLecture as exc:
                 raise tornado.web.HTTPError(404, str(exc)) from None
+
+    class OfflineHandler(APIHandler):
+        @tornado.web.authenticated
+        def get(self):
+            self.finish(json.dumps(lectures.offline()))
+
+        @tornado.web.authenticated
+        def post(self):
+            action = (self.get_json_body() or {}).get("action")
+            actions = {"download": lectures.download_all, "cancel": lectures.cancel_all, "delete": lectures.delete_all}
+            if action not in actions:
+                raise tornado.web.HTTPError(400, "action must be download, cancel or delete")
+            try:
+                actions[action]()
+            except lectures.NoRoom as exc:
+                raise tornado.web.HTTPError(409, f"{exc} Free some space, then try again.") from None
+            self.finish(json.dumps(lectures.offline()))
+
+    class FolderHandler(APIHandler):
+        @tornado.web.authenticated
+        async def post(self):
+            from adcs_academy.paths import repo_root
+            # Only in the desktop app is the person at the computer that runs this server.
+            if os.environ.get("ADCS_ACADEMY_DESKTOP") != "1":
+                raise tornado.web.HTTPError(404, "only in the desktop app")
+            try:
+                await tornado.ioloop.IOLoop.current().run_in_executor(None, open_folder, repo_root())
+            except OSError as exc:
+                raise tornado.web.HTTPError(409, f"The file manager did not open ({exc}).") from None
+            self.finish(json.dumps({"opened": True}))
 
     class LectureFiles(tornado.web.StaticFileHandler):
         """Videos and subtitles from the clone or the offline copies (byte ranges for seeking)."""
@@ -267,8 +324,6 @@ def _handlers(base_url: str):
             model = manager.create(shell_command=[sys.executable, "-m", "adcs_academy.cli", *args])
             self.finish(json.dumps({"name": model["name"], "command": " ".join(["adcs-academy", *args])}))
 
-    from adcs_academy.app import prefs
-
     class PrefsHandler(APIHandler):
         @tornado.web.authenticated
         def get(self):
@@ -276,8 +331,9 @@ def _handlers(base_url: str):
 
         @tornado.web.authenticated
         def post(self):
+            body = self.get_json_body()
             try:
-                self.finish(json.dumps(prefs.save(self.get_json_body())))
+                self.finish(json.dumps(prefs.reset() if body == {"reset": True} else prefs.save(body)))
             except prefs.BadPref as exc:
                 raise tornado.web.HTTPError(400, str(exc)) from None
 
@@ -292,6 +348,8 @@ def _handlers(base_url: str):
         (url_path_join(root, "api", "update"), UpdateHandler),
         (url_path_join(root, "api", "lectures"), LecturesHandler),
         (url_path_join(root, "api", "lectures", r"([mh]\d\d\.L\d+)"), LectureHandler),
+        (url_path_join(root, "api", "offline"), OfflineHandler),
+        (url_path_join(root, "api", "open-folder"), FolderHandler),
         (url_path_join(root, "lectures", "files", r"([mh]\d\d-L\d+\.(?:mp4|vtt))"), LectureFiles,
          {"path": "."}),
         (url_path_join(root, "api", "run"), RunHandler),

@@ -74,6 +74,14 @@ fn save_settings(file: &Path, settings: &Settings) {
     let _ = fs::write(file, serde_json::to_string_pretty(settings).unwrap());
 }
 
+/// The theme that the learner chose in Settings. Only a look: the course folder can be missing.
+fn chosen_theme(app: &AppHandle) -> Option<tauri::Theme> {
+    let course = carry_over::env("DESKTOP_COURSE_DIR").map(PathBuf::from)
+        .or_else(|| load_settings(&settings_file(app)?).course_dir)?;
+    let text = fs::read_to_string(course.join(".adcs-academy").join("ui.json")).ok()?;
+    session::dark(&text).map(|dark| if dark { tauri::Theme::Dark } else { tauri::Theme::Light })
+}
+
 fn settings_file(app: &AppHandle) -> Option<PathBuf> {
     app.path().app_config_dir().ok().map(|d| d.join("settings.json"))
 }
@@ -481,13 +489,17 @@ fn smoke_report(app: &AppHandle) {
     app.exit(if ok { 0 } else { 1 });
 }
 
-/// A small menu bar, as desktop apps have (UX-22): File > Quit, View > zoom and the three
+/// A small menu bar, as desktop apps have (UX-22): File > Settings and Quit, View > zoom and the three
 /// views, Help > Help and About. The home page does the work (window.academyMenu); on the start
 /// page the items do nothing yet. Keys are shown in the labels: the page itself handles them,
 /// also inside the JupyterLab frame, so the menu sets no accelerators of its own.
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let item = |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
-    let file = Submenu::with_items(app, "File", true, &[&item("quit", "Quit")?])?;
+    let file = Submenu::with_items(app, "File", true, &[
+        &item("settings", "Settings (Ctrl+,)")?,
+        &PredefinedMenuItem::separator(app)?,
+        &item("quit", "Quit")?,
+    ])?;
     let view = Submenu::with_items(app, "View", true, &[
         &item("home", "Home (Alt+1)")?,
         &item("lab", "JupyterLab (Alt+2)")?,
@@ -517,7 +529,7 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
         let _ = window.close(); // the close question and the save run as for the window's X
         return;
     }
-    if ["home", "lab", "lectures", "zoom-in", "zoom-out", "zoom-reset", "help"].contains(&id.as_str()) {
+    if ["home", "lab", "lectures", "settings", "zoom-in", "zoom-out", "zoom-reset", "help"].contains(&id.as_str()) {
         let _ = window.eval(&format!("window.academyMenu && window.academyMenu({id:?})"));
     }
 }
@@ -579,6 +591,7 @@ fn main() {
             let size = session::fit(last.unwrap_or(session::FIRST_SIZE), screen);
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("ADCS Academy")
+                .theme(chosen_theme(app.handle()))
                 .menu(menu)
                 .inner_size(size.width, size.height)
                 .min_inner_size(session::SMALLEST.0, session::SMALLEST.1)
@@ -586,7 +599,7 @@ fn main() {
                 .center()
                 // Zoom keys stay off here: the home page handles Ctrl +/-/0 and Ctrl+wheel, also
                 // in the JupyterLab frame, keeps the level, and asks for set_webview_zoom
-                // (capabilities/course-zoom.json, the only Tauri call a course page may make).
+                // (capabilities/course-zoom.json: this and the theme are the only Tauri calls a course page may make).
                 .on_navigation(|url| {
                     if is_local(url) {
                         return true;
