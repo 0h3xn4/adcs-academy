@@ -1,3 +1,5 @@
+> **Historical note.** This is the log of the first version of the 42 lectures, which was replaced in December 2026. It is not current. What is in use now: [README.md](README.md).
+
 # Batch status (lectures). Pipeline per lecture: writer -> verifier -> writer applies fixes -> I check render summary + audits + frames -> copy video to media/ -> ship in batches (branch from main, PR via gh api, squash merge, release; see CLAUDE.md).
 # Two writers in flight (+ verifiers). Prompts: mkprompt.py writer|verifier MM L (+ CONTINUE_NOTE.md for lectures with files on disk).
 m01/L1-L3: approved earlier, but no video in this container; re-render with the current voice when a render slot is free, then listen-check and copy to media/.

@@ -1,3 +1,5 @@
+> **Historical note.** This guide is for the first version of the lectures (voice "Phonon", until 11 December 2026). It is not current. What is in use now: [README.md](README.md).
+
 # Conductor guide for a parallel lecture session
 
 You run the lecture pipeline for one module in your own cloud container.

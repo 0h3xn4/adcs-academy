@@ -1,6 +1,6 @@
 # h01: the hardware series
 
-Nine videos of about 25 minutes for the drone track, one for each drone lab after
+Nine videos of 21 to 25 minutes for the drone track, one for each drone lab after
 two that prepare them. The audience is the same as for the lectures: engineers, software
 developers and master's students. The videos follow the same standard
 (`lectures/pipeline/LECTURE_BRIEF.md`) and use the same narrator and the same slides

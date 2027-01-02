@@ -225,7 +225,8 @@ derive("m09.D6", "...")   # symbols: m_wet, alpha, rho2, t
 
 ## Drill it
 
-`adcs-academy drill m09.L3` in a terminal. Then the module project.
+`adcs-academy drill m09.L3` in a terminal. Then the module is ready for
+`adcs-academy next`, which leads you to the project, the drone lab and the exam.
 
 ---
 
