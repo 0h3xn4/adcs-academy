@@ -64,15 +64,18 @@ _jobs_lock = threading.Lock()
 
 def _stop_tree(proc: subprocess.Popen, hard: bool) -> None:
     """Stop `proc` and its children (POSIX: its process group; Windows: taskkill /T)."""
-    if proc.poll() is not None:
-        return
     try:
         if os.name == "nt":
+            if proc.poll() is not None:  # taskkill /T finds the tree only through a live parent
+                return
             subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", *(["/F"] if hard else [])],
                            capture_output=True, timeout=30)
             if hard:
                 proc.kill()
         else:
+            # Signal the group even when its leader has already ended: a child that outlived
+            # the polite stop (it ignores SIGTERM, or was busy) still needs the hard kill.
+            # Linux does not reuse the group id while a member of the group still runs.
             os.killpg(proc.pid, signal.SIGKILL if hard else signal.SIGTERM)
     except (OSError, subprocess.SubprocessError):
         pass
