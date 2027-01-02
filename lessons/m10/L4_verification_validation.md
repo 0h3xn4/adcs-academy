@@ -244,9 +244,11 @@ derive("m10.D8", "...")   # symbols: k, n, z
 
 ## Drill it
 
-`adcs-academy drill m10.L4` in a terminal. Then the module project:
-`projects/m10_sil_verification_campaign.md`, and the drone lab
-`labs/m10_autonomous_hover.md`.
+`adcs-academy drill m10.L4` in a terminal. Then the module is ready for
+`adcs-academy next`: the project (`projects/m10_sil_verification_campaign.md`),
+the drone lab (`labs/m10_autonomous_hover.md`) and the exam. An optional
+lab, `labs/m10_cfs_flight_computer.md`, runs the same kind of controller as
+an app on NASA's cFS.
 
 ---
 

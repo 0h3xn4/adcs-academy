@@ -265,7 +265,7 @@ derive("m04.D8", "...")   # symbols: r, R, g
 ## Drill it
 
 `adcs-academy drill m04.L4` in a terminal. Then `adcs-academy next` leads you to the
-project and the exam.
+project, the drone lab and the exam.
 
 ---
 
