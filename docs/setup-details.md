@@ -71,6 +71,16 @@ ADCS Academy looks for `gcc`, `clang`, `cc`, then `zig cc`. Two settings
 | `ADCS_ACADEMY_CC` | Chooses the compiler, for example `ADCS_ACADEMY_CC=clang`. |
 | `ADCS_ACADEMY_CC_TIMEOUT` | Seconds until a compiler that gives no answer is stopped and started once more (default 240). |
 
+## Other settings
+
+You do not need these for the normal course. Set them as environment variables.
+
+| Setting | What it does |
+| --- | --- |
+| `ADCS_ACADEMY_PROGRESS_DIR` | Uses another folder for [your progress](#your-progress-folder). |
+| `ADCS_ACADEMY_CHECK_TIMEOUT` | Seconds until a check of your code is stopped (default 300). |
+| `ADCS_ACADEMY_NO_UPDATE_CHECK` | `1` stops the desktop app from looking for a new version. |
+
 ## Basilisk (Module 1 project)
 
 Basilisk is a spacecraft simulator. The Module 1 project compares your code

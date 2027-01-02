@@ -4,7 +4,7 @@ Choose **one** way. You can change later: the course is the same.
 
 | Way | Choose it if | Size |
 | --- | --- | --- |
-| [A. Desktop app](#a-desktop-app-windows-or-linux) | you have Windows 10/11 or Linux. **Best for most people.** | 200 MB (Windows), 420 MB (Linux) |
+| [A. Desktop app](#a-desktop-app-windows-or-linux) | you have Windows 10/11 or Linux. **Best for most people.** | 200 MB (Windows), 440 MB (Linux) |
 | [B. Phone app](#b-phone-app-android) | you have Android 7 or newer | 1.5 GB, all videos inside |
 | [C. Python and git](#c-python-and-git) | you like the terminal, or want to build the drone | about 4 GB, all videos inside ([1 GB without them](setup-details.md#get-the-course-without-the-videos)) |
 | [D. Printable textbook](#d-printable-textbook) | you want to read on paper | 7 MB |
@@ -41,8 +41,10 @@ You need no terminal and no git.
 Now do [your first lesson](#your-first-lesson).
 
 **Updates.** When a new version is out, the home screen shows a download
-link. Install the new version over the old one. Your code, notebooks and
-progress stay as they are.
+link. Install the new version over the old one. Your code and progress stay as
+they are. If the text of a lesson changed, a notebook that you did not edit
+gets the new text by itself. For notebooks with your own edits, Home shows an
+**Update** button; it keeps a copy of the old ones in `notebooks/backup/`.
 
 ---
 
@@ -185,15 +187,15 @@ You can also [build the book yourself](setup-details.md#build-the-textbook).
 These steps are for the computer. In the phone app, everything is on the
 lesson page.
 
-1. **Watch or read.** On the home screen, open lesson **m01.L1**. Read the
-   text (10 minutes), or open the Lectures tab and watch the video.
-2. **Open your code.** On the home screen, click **your code
-   m01_attitude.py** (the file `workspace/m01_attitude.py`). Find the
-   function `skew`. It is empty: it has a description, and then
-   `raise NotImplementedError`.
+1. **Watch or read.** On the home screen, the card **Next** lists the steps.
+   Click **Open lesson m01.L1** and read the text (10 minutes), or open the
+   Lectures tab and watch the video.
+2. **Open your code.** On the home screen, click **Open your code** (the file
+   `workspace/m01_attitude.py`). Find the function `skew`. It is empty: it has
+   a description, and then `raise NotImplementedError`.
 3. **Write the function.** Replace `raise NotImplementedError` with your own
    code. Save the file.
-4. **Check it.** Click **Check**, or run `adcs-academy check m01.L1`. At first,
+4. **Check it.** Click **Check m01.L1**, or run `adcs-academy check m01.L1`. At first,
    almost everything is red. That is normal: the other functions are still
    empty.
 
