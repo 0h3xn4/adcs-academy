@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.1] - 2027-01-02
+
+### Fixed
+
+- Desktop app on Linux: Cancel now also stops a program of a code check that
+  ignored the first request to stop and outlived the check itself.
+
 ## [0.42.0] - 2027-01-02
 
 The desktop app and the phone app have settings now. Both use the same names,
