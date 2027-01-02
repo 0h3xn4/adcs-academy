@@ -179,7 +179,7 @@ async function openLabSettings() {
   while (!(app = labApp()) && Date.now() < limit) await new Promise((r) => setTimeout(r, TIMING.labStartPollMs));
   if (!app) return;
   await app.restored;
-  app.commands.execute("settingeditor:open", { query: "Notebook" }).catch(() => {});
+  app.commands.execute("settingeditor:open", { query: "CodeMirror" }).catch(() => {});
 }
 
 async function openFolder() {

@@ -35,9 +35,12 @@ button.primary:disabled, button.primary:disabled:hover { background: var(--accen
 /* quiet buttons: Close, Course, Help */
 .ghost, button.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
 .ghost:hover, button.ghost:hover { background: var(--hover); border-color: transparent; color: var(--fg); }
-select { font: inherit; font-size: var(--fs); min-height: var(--control-h); padding: .25rem .5rem;
-         border-radius: var(--radius-s); border: 1px solid var(--line-strong); background: var(--card); color: var(--fg);
-         box-shadow: var(--shadow-xs); }
+/* drawn here, arrow included: WebKitGTK (Linux) would paint its own grey box */
+select { font: inherit; font-size: var(--fs); min-height: var(--control-h); padding: .25rem 1.75rem .25rem .6rem;
+         border-radius: var(--radius-s); border: 1px solid var(--line-strong); color: var(--fg);
+         appearance: none; -webkit-appearance: none; box-shadow: var(--shadow-xs);
+         background: linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 14px center / 5px 5px no-repeat,
+                     linear-gradient(-45deg, transparent 50%, var(--muted) 50%) right 9px center / 5px 5px no-repeat, var(--card); }
 select:hover { border-color: var(--muted); }
 kbd { font-size: var(--fs-xs); min-width: 1.6em; display: inline-block; text-align: center; padding: 0 .35rem;
       border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--neutral-soft); }
@@ -305,7 +308,7 @@ dialog.settings::backdrop { background: var(--backdrop); }
 .settings-head { border-bottom: 1px solid var(--line); padding-right: var(--sp-3); }
 .settings-head h2 { margin: 0; font-size: var(--fs-l); }
 .settings-foot { border-top: 1px solid var(--line); }
-.settings-body { overflow: auto; padding: 0 var(--sp-5) var(--sp-3); outline: none; }
+.settings-body { overflow: auto; overscroll-behavior: contain; padding: 0 var(--sp-5) var(--sp-3); outline: none; }
 .settings-body h3 { margin: var(--sp-4) 0 0; font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-transform: uppercase;
                     letter-spacing: .07em; color: var(--muted); }
 .set { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) 0; min-height: 3.25rem; }

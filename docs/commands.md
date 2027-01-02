@@ -12,7 +12,7 @@ desktop app. This page is for people who like the terminal.
 | --- | --- |
 | `adcs-academy next` | Tells you what to do now. **Start each session with it.** |
 | `adcs-academy check m01.L1` | Checks your code for a lesson. |
-| `adcs-academy review` | Asks the problems that are due today. |
+| `adcs-academy review` | Asks the problems that are due today, up to 15 (you can change that in the app's settings). `-n 5` asks up to 5. |
 | `adcs-academy app` | Opens the home screen in your browser, with buttons for everything below. |
 
 ## Before and in a lesson
