@@ -146,10 +146,10 @@ The full list of pages is in [docs/](docs/README.md).
 
 <p>
 <img src="docs/img/screenshots/phone-learn.png" alt="Learn tab: the next lesson and the module list" width="150">
-<img src="docs/img/screenshots/phone-lesson.png" alt="A lesson: its video and what you can do after it" width="150">
+<img src="docs/img/screenshots/phone-lesson.png" alt="A lesson with its maths" width="150">
 <img src="docs/img/screenshots/phone-player.png" alt="The lecture player" width="150">
-<img src="docs/img/screenshots/phone-drill.png" alt="Practice problems and self-check questions in a lesson" width="150">
-<img src="docs/img/screenshots/phone-exam.png" alt="The start page of a module exam" width="150">
+<img src="docs/img/screenshots/phone-drill.png" alt="A practice problem in a lesson" width="150">
+<img src="docs/img/screenshots/phone-exam.png" alt="A module exam, first question" width="150">
 </p>
 
 </details>
