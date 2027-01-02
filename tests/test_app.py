@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -599,6 +600,46 @@ def test_cancel_stops_a_job_and_its_children(tmp_path):
     stat = Path(f"/proc/{child}/stat")
     assert not _alive(child), stat.read_text() if stat.exists() else f"process {child} still runs"
     assert not server.cancel("check")      # nothing runs now
+
+
+_STUBBORN_TREE = """import subprocess, sys, time
+code = "import signal, sys, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); open(sys.argv[1], 'w').close(); time.sleep(120)"
+child = subprocess.Popen([sys.executable, "-c", code, sys.argv[1]])
+print(child.pid, flush=True)
+time.sleep(120)
+"""
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX process groups")
+def test_cancel_kills_a_child_that_outlives_its_parent(tmp_path):
+    """UX-12: the hard kill also reaches a child that ignores the polite stop after the
+    job's own process has already ended."""
+    import threading
+    from adcs_academy.app import server
+    ready = tmp_path / "ready"
+    result = {}
+    t = threading.Thread(target=lambda: result.update(
+        r=server._run_job([sys.executable, "-c", _STUBBORN_TREE, str(ready)], "check", tmp_path)))
+    t.start()
+    for _ in range(300):
+        if ready.exists():
+            break
+        time.sleep(0.05)
+    assert ready.exists(), "the child did not start"
+    assert server.cancel("check")
+    t.join(30)
+    proc, cancelled = result["r"]
+    assert cancelled
+    child = int(proc.stdout.split()[0])
+    try:
+        for _ in range(int((server.STOP_GRACE + 10) / 0.1)):
+            if not _alive(child):
+                break
+            time.sleep(0.1)
+        assert not _alive(child), f"process {child} still runs after the hard kill"
+    finally:
+        if _alive(child):
+            os.kill(child, signal.SIGKILL)
 
 
 def test_cancel_route(app_server):
