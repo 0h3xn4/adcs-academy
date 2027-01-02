@@ -1127,6 +1127,10 @@ function openFromTree(mod, l) {
   if (action) action.focus();
 }
 
+// A lesson in the course tree: the title, and what is known about its lecture on a line below.
+const treeMark = (id, offline) => [prefs.lectures_watched.includes(id) ? "✓ watched" : "", offline ? "offline" : ""].filter(Boolean).join(" · ");
+const treeName = (title, mark) => el("span", { class: "tree-name" }, title, mark ? el("span", { class: "small mark" }, " " + mark) : null);
+
 function renderTree() {
   const list = document.getElementById("tree-list");
   if (!overview) return;
@@ -1149,9 +1153,7 @@ function renderTree() {
     const lessons = open ? el("ul", { class: "tree-lessons" }, ...m.lessons.map((l) => {
       const known = lectures && lectureMarks;
       const mark = known
-        ? (lectureMarks[l.id] ? [prefs.lectures_watched.includes(l.id) ? " · ✓ watched" : "",
-                                 lectureMarks[l.id].downloaded ? " · offline" : ""].join("")
-                              : " · no lecture")
+        ? (lectureMarks[l.id] ? treeMark(l.id, lectureMarks[l.id].downloaded) : "no lecture")
         : "";
       return el("li", {}, el("button", {
         type: "button", class: "tree-lesson", "data-id": l.id,
@@ -1159,7 +1161,7 @@ function renderTree() {
         disabled: known && !lectureMarks[l.id] ? "" : null,
         onclick: () => openFromTree(m, l),
       }, statusMark(l), " ", el("span", { class: "tree-id" }, l.id.split(".")[1]), " ",
-         l.title, mark ? el("span", { class: "small mark" }, mark) : null));
+         treeName(l.title, mark)));
     })) : null;
     return el("li", { class: "tree-module" }, head, lessons);
   }), ...series(false));
@@ -1179,11 +1181,10 @@ function seriesItem(group, here) {
   }, el("span", { class: "tree-id" }, group.id), " ", el("span", { class: "tree-title" }, group.title),
      el("span", { class: "tree-meta muted small" }, watched + "/" + group.lectures.length + " watched"));
   const videos = open ? el("ul", { class: "tree-lessons" }, ...group.lectures.map((l) => {
-    const mark = [prefs.lectures_watched.includes(l.id) ? " · ✓ watched" : "", l.downloaded ? " · offline" : ""].join("");
     return el("li", {}, el("button", {
       type: "button", class: "tree-lesson", "data-id": l.id, "aria-current": l.id === here ? "location" : null,
       onclick: () => openLecture(l.id),
-    }, el("span", { class: "tree-id" }, l.id.split(".")[1]), " ", l.title, mark ? el("span", { class: "small mark" }, mark) : null));
+    }, el("span", { class: "tree-id" }, l.id.split(".")[1]), " ", treeName(l.title, treeMark(l.id, l.downloaded))));
   })) : null;
   return el("li", { class: "tree-module" }, head, videos);
 }

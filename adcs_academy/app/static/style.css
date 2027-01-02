@@ -408,7 +408,8 @@ body.help-open #lab { width: calc(100% - var(--help-w)); }
 .tree button.tree-lesson { display: flex; align-items: flex-start; gap: .4rem; }
 .tree-lesson .status { margin-top: .05em; }
 .tree-lesson .tree-id { color: var(--muted); font-family: var(--font-mono); font-size: var(--fs-xs); padding-top: .12em; flex: none; }
-.tree-lesson .mark { color: var(--muted); }
+.tree-name { flex: 1; min-width: 0; }
+.tree-lesson .mark { display: block; color: var(--muted); }
 /* The current place: a bar and bold text, not only a colour. */
 .tree-lesson[aria-current] { font-weight: var(--fw-semibold); background: var(--accent-soft); border-left: 3px solid var(--accent);
                              border-radius: 0 var(--radius-s) var(--radius-s) 0; padding-left: calc(.5rem - 2px); }

@@ -130,6 +130,11 @@ right. A change works at once, and the app keeps it.
 | Open the course folder | yes | no |
 | Look for new versions | yes | no |
 
+<p>
+<img src="img/screenshots/desktop-settings.png" alt="The settings of the desktop app" width="480">
+<img src="img/screenshots/phone-settings.png" alt="The settings of the phone app" width="186">
+</p>
+
 "Reset settings" sets them back. It does not touch your progress, your goal
 or your files.
 

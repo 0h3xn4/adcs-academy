@@ -1222,6 +1222,10 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
     page.wait_for_selector("#tree .tree-lesson[data-id='m01.L2'] .mark")
     assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
+    # the mark is below the title and takes no room from it
+    assert page.evaluate("""() => { const n = document.querySelector("#tree .tree-lesson[data-id='m01.L2'] .tree-name");
+        const m = n.querySelector(".mark").getBoundingClientRect(), t = document.createRange(); t.selectNode(n.firstChild);
+        return m.top >= t.getBoundingClientRect().bottom - 2 && n.getBoundingClientRect().width > 100; }""")
     assert "watched" not in page.inner_text("#tree .tree-lesson[data-id='m01.L3']")
     assert page.get_attribute("#tree .tree-lesson[data-id='m01.L1']", "aria-current") == "location"
     _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"lectures_watched": [], "last": None})
