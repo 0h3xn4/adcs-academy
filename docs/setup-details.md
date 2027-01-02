@@ -73,7 +73,9 @@ ADCS Academy looks for `gcc`, `clang`, `cc`, then `zig cc`. Two settings
 
 ## Other settings
 
-You do not need these for the normal course. Set them as environment variables.
+The settings that most people want are in the apps: see
+[settings](faq.md#settings). You do not need the ones below for the normal
+course. Set them as environment variables.
 
 | Setting | What it does |
 | --- | --- |

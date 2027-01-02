@@ -199,7 +199,8 @@ def app_server(tmp_path_factory):
     env = dict(os.environ, ADCS_ACADEMY_ROOT=str(course), ADCS_ACADEMY_PROGRESS_DIR=str(course / "progress"),
                PYTHONPATH=os.pathsep.join(filter(None, [str(course), os.environ.get("PYTHONPATH")])),
                JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8",
-               JUPYTERLAB_WORKSPACES_DIR=str(course / ".workspaces"))   # no layout from other runs
+               JUPYTERLAB_WORKSPACES_DIR=str(course / ".workspaces"),   # no layout from other runs
+               JUPYTERLAB_SETTINGS_DIR=str(course / ".lab-settings"))   # ... and no theme
     extra = ["--allow-root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
     log = open(course / "server.log", "w", encoding="utf-8")
     proc = subprocess.Popen([sys.executable, "-m", "adcs_academy.cli", "app", "--no-browser",
@@ -925,7 +926,8 @@ def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
     from adcs_academy.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
     defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False,
-                "panel_h": None, "tree_w": None, "help_w": None, "subtitles": False}
+                "panel_h": None, "tree_w": None, "help_w": None, "subtitles": False,
+                "theme": "system", "lab_theme": "system", "lecture_speed": 1.0, "review_limit": 15, "update_check": True}
     assert prefs.load() == defaults
     prefs.path().parent.mkdir(parents=True)
     prefs.path().write_text("{not json", encoding="utf-8")
@@ -949,7 +951,8 @@ def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
             {"last": {"kind": "lecture", "id": "../etc"}}, {"last": {"kind": "lesson", "id": "m01.L1", "file": "x"}},
             {"lecture_positions": {"m01.L1": -1}}, {"lecture_positions": {"<b>": 1}},
             {"lectures_watched": ["m01.L1"] * 101}, {"lectures_watched": "m01.L1"},
-            {"panel_h": 0.99}, {"panel_h": "50%"}, {"tree_w": 5000}, {"help_w": False})
+            {"theme": "blue"}, {"theme": None}, {"lecture_speed": 3}, {"lecture_speed": True}, {"review_limit": 7},
+            {"update_check": 1}, {"panel_h": 0.99}, {"panel_h": "50%"}, {"tree_w": 5000}, {"help_w": False})
     for bad in bads:
         with pytest.raises(prefs.BadPref):
             prefs.save(bad)
@@ -1219,6 +1222,10 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
     page.wait_for_selector("#tree .tree-lesson[data-id='m01.L2'] .mark")
     assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
+    # the mark is below the title and takes no room from it
+    assert page.evaluate("""() => { const n = document.querySelector("#tree .tree-lesson[data-id='m01.L2'] .tree-name");
+        const m = n.querySelector(".mark").getBoundingClientRect(), t = document.createRange(); t.selectNode(n.firstChild);
+        return m.top >= t.getBoundingClientRect().bottom - 2 && n.getBoundingClientRect().width > 100; }""")
     assert "watched" not in page.inner_text("#tree .tree-lesson[data-id='m01.L3']")
     assert page.get_attribute("#tree .tree-lesson[data-id='m01.L1']", "aria-current") == "location"
     _post(opener, xsrf, f"{app_server['base']}/adcs-academy/api/prefs", {"lectures_watched": [], "last": None})
@@ -1637,6 +1644,8 @@ def test_design_tokens_are_in_one_place():
     tokens = (STATIC_DIR / "tokens.css").read_text(encoding="utf-8")
     assert (ROOT / "desktop" / "ui" / "tokens.css").read_text(encoding="utf-8") == tokens, \
         "copy adcs_academy/app/static/tokens.css to desktop/ui/tokens.css"
+    assert (ROOT / "desktop" / "ui" / "theme.js").read_bytes() == (STATIC_DIR / "theme.js").read_bytes(), \
+        "copy adcs_academy/app/static/theme.js to desktop/ui/theme.js"
     colour = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
     for css in (STATIC_DIR / "style.css", ROOT / "desktop" / "ui" / "start.css"):
         text = css.read_text(encoding="utf-8")
@@ -1659,7 +1668,7 @@ def test_timing_limits_are_in_one_table():
 
 def _theme_colours(css):
     """The colour tokens of the light theme and of the dark theme, as {name: '#rrggbb'}."""
-    light_part, dark_part = css.split("prefers-color-scheme: dark", 1)
+    light_part, dark_part = css.split(':root[data-theme="dark"]', 1)
     def pick(text):
         out = {}
         for name, value in re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,6})\b", text):

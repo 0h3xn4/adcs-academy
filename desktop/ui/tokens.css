@@ -2,9 +2,11 @@
    in one place (UX-18). The home screen (adcs_academy/app/static/style.css) and the start page of the
    desktop window (desktop/ui/start.css) use only these. desktop/ui/tokens.css is a copy of this
    file (the start page loads before the course server runs); tests/test_app.py keeps the
-   two equal. Timing limits are in the TIMING table at the top of app.js. */
+   two equal. Timing limits are in the TIMING table at the top of app.js.
+   theme.js (also in both folders) sets <html data-theme="light|dark">: the theme of the
+   computer, or the one that the learner chose in Settings. */
 :root {
-  color-scheme: light dark;   /* native scroll bars, menus and video controls follow the theme */
+  color-scheme: light;   /* native scroll bars, menus and video controls follow the theme */
 
   /* colours, light theme. Contrast of text on --card, --bg and --sunken is at least 4.5:1;
      each --x-soft background carries its --x text at 5:1 or more. */
@@ -58,23 +60,22 @@
   /* motion: short colour fades; the busy sign turns */
   --spin-period: 1s; --fade: .12s;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115; --sunken: #0a0c0f; --card: #171a20; --hover: #1d2128;
-    --fg: #e8eaee; --muted: #9ba3af;
-    --line: #262b33; --line-strong: #353b46;
-    --accent: #7ea8ff; --accent-hover: #a3c0ff; --accent-soft: #1b2a47; --on-accent: #0b1530;
-    --ok: #56c98f; --ok-soft: #13291e;
-    --warn: #e5ab4a; --warn-soft: #2e2412;
-    --bad: #ff8f85; --bad-soft: #3a1b19;
-    --neutral-soft: #262b34;
-    --term-bg: #0b0d11;
-    --backdrop: rgba(0, 0, 0, .6);
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
-    --shadow-s: 0 1px 2px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .3);
-    --shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
-    --shadow-up: 0 -6px 18px rgba(0, 0, 0, .4);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1115; --sunken: #0a0c0f; --card: #171a20; --hover: #1d2128;
+  --fg: #e8eaee; --muted: #9ba3af;
+  --line: #262b33; --line-strong: #353b46;
+  --accent: #7ea8ff; --accent-hover: #a3c0ff; --accent-soft: #1b2a47; --on-accent: #0b1530;
+  --ok: #56c98f; --ok-soft: #13291e;
+  --warn: #e5ab4a; --warn-soft: #2e2412;
+  --bad: #ff8f85; --bad-soft: #3a1b19;
+  --neutral-soft: #262b34;
+  --term-bg: #0b0d11;
+  --backdrop: rgba(0, 0, 0, .6);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .3);
+  --shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+  --shadow-up: 0 -6px 18px rgba(0, 0, 0, .4);
 }
 @media (max-width: 900px) { :root { --tree-w: 13rem; } }
 @media (prefers-reduced-motion: reduce) { :root { --spin-period: 0s; --fade: 0s; } }

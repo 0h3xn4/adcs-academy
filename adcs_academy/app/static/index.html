@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme-choice="{{THEME}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home – ADCS Academy</title>
+<script src="{{STATIC}}/theme.js"></script>
 <link rel="stylesheet" href="{{STATIC}}/tokens.css">
 <link rel="stylesheet" href="{{STATIC}}/style.css">
 <link rel="stylesheet" href="{{STATIC}}/vendor/xterm.css">
@@ -18,6 +19,8 @@
     <button type="button" id="tab-lab" class="tab" aria-controls="lab" data-icon="code">JupyterLab</button>
     <button type="button" id="tab-lectures" class="tab" aria-controls="lectures" data-icon="play">Lectures</button>
   </nav>
+  <button type="button" id="settings-open" class="settings-open ghost" data-icon="settings" aria-haspopup="dialog"
+          title="Settings (Ctrl+,)">Settings</button>
   <button type="button" id="help-toggle" class="help-toggle ghost" data-icon="help" aria-expanded="false" aria-controls="help"
           title="Help (F1)">Help</button>
 </header>
@@ -57,9 +60,7 @@
     <video id="video" controls preload="metadata" hidden></video>
     <div id="video-error" class="error" hidden></div>
     <div id="lecture-tools" class="lecture-tools" hidden>
-      <label>Speed <select id="speed">
-        <option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
-      </select></label>
+      <label>Speed <select id="speed"></select></label>
       <button type="button" id="subtitles" aria-pressed="false" title="Subtitles (the narration as text)">Subtitles</button>
       <button type="button" id="lecture-download"></button>
       <a id="lecture-lesson" class="button" href="#">Open the lesson</a>
@@ -165,6 +166,7 @@
     <h3>Keys</h3>
     <dl class="keys">
       <dt><kbd>F1</kbd></dt><dd>Open or close this help</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Settings (in a JupyterLab file: JupyterLab's own settings)</dd>
       <dt><kbd>Esc</kbd></dt><dd>Leave the terminal; again: close the panel</dd>
       <dt><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, out, back to 100 % (desktop app)</dd>
       <dt><kbd>Alt</kbd> <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></dt><dd>Home, JupyterLab, Lectures</dd>
@@ -172,6 +174,12 @@
       <dt><kbd>Enter</kbd></dt><dd>Open a "More" list</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>On a panel edge: make the panel wider, narrower, higher or lower</dd>
     </dl>
+  </section>
+  <section>
+    <h3>Settings</h3>
+    <p><strong>Settings</strong> in the top bar: light or dark, the text size, the speed and subtitles of the
+    lectures, all lectures offline, the number of problems in one review, your weekly goal and your course
+    folder. Changes work at once.</p>
   </section>
   <section>
     <h3>Validation, sources and disclaimer</h3>
@@ -189,6 +197,90 @@
 <div id="zoom-status" class="zoom-status" role="status" hidden></div>
 <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
 
+<dialog id="settings" class="settings" aria-labelledby="settings-h">
+  <div class="settings-head">
+    <h2 id="settings-h">Settings</h2>
+    <button type="button" id="settings-close" class="ghost" data-icon="close">Close</button>
+  </div>
+  <div id="settings-body" class="settings-body" tabindex="-1">
+    <section aria-labelledby="set-look">
+      <h3 id="set-look">Appearance</h3>
+      <div class="set" role="radiogroup" aria-labelledby="set-theme-l">
+        <div><span id="set-theme-l" class="set-name">Theme</span></div>
+        <div class="segments">
+          <label><input type="radio" name="theme" value="system"><span>As the computer</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        </div>
+      </div>
+      <div class="set" id="set-zoom-row" hidden>
+        <label for="set-zoom"><span class="set-name">Text size</span>
+          <span class="set-note">Everything in the window. Also with Ctrl +, Ctrl − and Ctrl 0.</span></label>
+        <select id="set-zoom"></select>
+      </div>
+    </section>
+    <section aria-labelledby="set-lect">
+      <h3 id="set-lect">Lectures</h3>
+      <div class="set">
+        <label for="set-speed" class="set-name">Speed</label>
+        <select id="set-speed"></select>
+      </div>
+      <div class="set">
+        <label for="set-subtitles"><span class="set-name">Subtitles</span></label>
+        <input type="checkbox" role="switch" id="set-subtitles" class="switch">
+      </div>
+      <div class="set" id="set-offline-row" hidden>
+        <div><span class="set-name">Lectures offline</span>
+          <span id="set-offline-note" class="set-note" role="status"></span></div>
+        <div class="set-buttons">
+          <button type="button" id="set-offline-get">Keep all offline</button>
+          <button type="button" id="set-offline-stop" hidden>Stop</button>
+          <button type="button" id="set-offline-delete" hidden>Delete all</button>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="set-prac">
+      <h3 id="set-prac">Practice</h3>
+      <div class="set">
+        <label for="set-review"><span class="set-name">Problems in one review</span>
+          <span class="set-note">The rest stays due for your next review.</span></label>
+        <select id="set-review"></select>
+      </div>
+      <div class="set">
+        <label for="set-goal"><span class="set-name">Weekly goal</span>
+          <span id="set-goal-note" class="set-note" role="status"></span></label>
+        <span class="set-unit"><input type="number" id="set-goal" min="0" max="10080" step="10" inputmode="numeric" placeholder="none"> min</span>
+      </div>
+    </section>
+    <section aria-labelledby="set-app">
+      <h3 id="set-app">Files and app</h3>
+      <div class="set">
+        <div><span class="set-name">Code editor</span>
+          <span class="set-note">Code size, line numbers and line wrap are in JupyterLab's own settings.</span></div>
+        <button type="button" id="set-lab">Open them</button>
+      </div>
+      <div class="set">
+        <div><span class="set-name">Your course folder</span>
+          <span class="set-note">Your work and progress. Copy this folder to make a backup.</span>
+          <code id="set-folder" class="set-note"></code></div>
+        <button type="button" id="set-folder-open" hidden>Open folder</button>
+      </div>
+      <div class="set" id="set-update-row" hidden>
+        <label for="set-update"><span class="set-name">Look for new versions</span>
+          <span id="set-update-note" class="set-note" role="status"></span></label>
+        <div class="set-buttons">
+          <button type="button" id="set-update-now">Check now</button>
+          <input type="checkbox" role="switch" id="set-update" class="switch">
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="settings-foot">
+    <span id="settings-note" class="muted small" role="status">Changes work at once.</span>
+    <button type="button" id="settings-reset" title="The goal, your progress and your files stay as they are">Reset settings</button>
+  </div>
+</dialog>
+
 <dialog id="confirm" class="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
   <h2 id="confirm-title"></h2>
   <p id="confirm-text"></p>
@@ -201,5 +293,6 @@
 <script src="{{STATIC}}/vendor/xterm.js"></script>
 <script src="{{STATIC}}/vendor/addon-fit.js"></script>
 <script src="{{STATIC}}/app.js"></script>
+<script src="{{STATIC}}/settings.js"></script>
 </body>
 </html>

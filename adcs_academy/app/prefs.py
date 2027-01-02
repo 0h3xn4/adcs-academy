@@ -1,13 +1,15 @@
-"""Display preferences of the home screen, kept in ``<course folder>/.adcs-academy/ui.json``.
+"""Settings and display preferences of the home screen, in ``<course folder>/.adcs-academy/ui.json``.
 
 The desktop app starts its server on a new port each time, so the page's
 origin changes and the browser's ``localStorage`` is empty at each start.
 Preferences that must last (the zoom level, the last place for "Continue",
 the lecture positions, the panel sizes) live in the course folder.
 
+The Settings window of the page changes some of them (``SETTINGS``); the page
+keeps the others by itself.
+
 Only known keys with valid values are stored: the file never holds text
-from a request. These are display settings only, not progress
-(``progress/`` is ``adcs_academy.state``'s).
+from a request. This is not progress (``progress/`` is ``adcs_academy.state``'s).
 """
 
 from __future__ import annotations
@@ -97,6 +99,18 @@ def _size(lo: float, hi: float, digits: int) -> Callable[[Any], Any]:
     return check
 
 
+def _one_of(*allowed: Any) -> Callable[[Any], Any]:
+    def check(value: Any) -> Any:
+        if isinstance(value, bool) or value not in allowed:
+            raise ValueError("one of: " + ", ".join(str(a) for a in allowed))
+        return allowed[allowed.index(value)]
+    return check
+
+
+THEMES = ("system", "light", "dark")
+SPEEDS = (0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
+REVIEW_SIZES = (5, 10, 15, 20, 30, 0)     # problems in one review; 0: all that are due
+
 # key -> (validator, default)
 KEYS: dict[str, tuple[Callable[[Any], Any], Any]] = {
     "zoom": (_zoom, 1.0),
@@ -108,7 +122,16 @@ KEYS: dict[str, tuple[Callable[[Any], Any], Any]] = {
     "tree_w": (_size(WIDTH_MIN, WIDTH_MAX, 0), None),
     "help_w": (_size(WIDTH_MIN, WIDTH_MAX, 0), None),
     "subtitles": (_flag, False),   # lecture subtitles: off at first (UX-17)
+    "theme": (_one_of(*THEMES), "system"),
+    "lab_theme": (_one_of(*THEMES), "system"),   # the theme that JupyterLab got last (settings.js)
+    "lecture_speed": (_one_of(*SPEEDS), 1.0),
+    "review_limit": (_one_of(*REVIEW_SIZES), 15),
+    "update_check": (_flag, True),
 }
+
+# What the Settings window shows; "Reset settings" gives these their defaults.
+SETTINGS = ("theme", "zoom", "lecture_speed", "subtitles", "review_limit", "update_check",
+            "panel_h", "tree_w", "help_w")
 
 
 class BadPref(ValueError):
@@ -148,6 +171,18 @@ def save(changes: Any) -> dict[str, Any]:
             prefs[key] = KEYS[key][0](value)
         except ValueError as exc:
             raise BadPref(f"{key}: {exc}") from None
+    return _write(prefs)
+
+
+def reset() -> dict[str, Any]:
+    """The defaults for all settings. Places, lecture positions and watched marks stay."""
+    prefs = load()
+    for key in SETTINGS:
+        prefs[key] = KEYS[key][1]
+    return _write(prefs)
+
+
+def _write(prefs: dict[str, Any]) -> dict[str, Any]:
     p = path()
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")

@@ -133,8 +133,9 @@ def _main(argv: list[str] | None) -> int:
                    help="show the example also when your results in the lesson are strong")
 
     s = sub.add_parser("review", help="spaced-repetition review of due concepts")
-    s.add_argument("-n", "--limit", type=_positive_int, default=15,
-                   help="most concepts per session (default 15)")
+    s.add_argument("-n", "--limit", type=_positive_int,
+                   help="most concepts per session (default: \"Problems in one review\" in the "
+                        "app's settings, 15 at first)")
 
     s = sub.add_parser("interview", help="timed interview questions")
     s.add_argument("modules", nargs="*", default=["m01"], type=_module_id)

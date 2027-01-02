@@ -1,4 +1,4 @@
-//! One app for each course folder, and a window that fits the screen.
+//! One app for each course folder, and a window that fits the screen and has the learner's theme.
 //!
 //! - Two apps on the same course folder would run two course servers on the same notebooks:
 //!   the last one that saves wins. A lock on a file in the course folder keeps the second app
@@ -9,6 +9,18 @@
 use std::fs::{File, OpenOptions, TryLockError};
 use std::path::Path;
 use std::time::{Duration, Instant};
+
+/// What the home page keeps in `<course>/.adcs-academy/ui.json` (adcs_academy/app/prefs.py) says
+/// about the theme: `Some(true)` dark, `Some(false)` light, `None` as the system. The window asks
+/// before its first paint, so that the start page does not flash in the other colours.
+pub fn dark(ui_json: &str) -> Option<bool> {
+    let after = ui_json.split_once("\"theme\"")?.1.trim_start().strip_prefix(':')?.trim_start();
+    match after.split('"').nth(1)? {
+        "dark" => Some(true),
+        "light" => Some(false),
+        _ => None,
+    }
+}
 
 pub enum Lock {
     /// This app may use the course folder while it keeps the file.
@@ -86,6 +98,15 @@ mod tests {
         drop(first);
         assert!(matches!(lock(&file, Duration::ZERO, || ()), Lock::Mine(_)));
         let _ = std::fs::remove_file(file);
+    }
+
+    #[test]
+    fn the_window_has_the_theme_of_the_settings() {
+        assert_eq!(dark("{\n  \"lab_theme\": \"light\",\n  \"theme\": \"dark\"\n}"), Some(true));
+        assert_eq!(dark("{\"theme\":\"light\"}"), Some(false));
+        for none in ["{\"theme\": \"system\"}", "{\"zoom\": 1}", "{\"theme\"", ""] {
+            assert_eq!(dark(none), None, "{none}");
+        }
     }
 
     #[test]

@@ -18,6 +18,7 @@ const TIMING = {
   labWantedMs: 15000,      // the longest time the lesson bar waits for an asked file to open
   labStartPollMs: 250,     // how often the page looks whether JupyterLab has started
   labStartLimitMs: 30000,  // ... and how long it looks
+  labThemeLimitMs: 5000,   // the longest wait for JupyterLab to take a new theme
   positionSaveMs: 5000,    // how often a playing video saves its position
   downloadPollMs: 1500,    // how often a running download shows its progress
   zoomStatusMs: 1500,      // how long "Zoom 125 %" stays on screen
@@ -64,6 +65,7 @@ const ICONS = {
   close: [["path", { d: "M6.5 6.5l11 11M17.5 6.5l-11 11" }]],
   list: [["path", { d: "M9 6.5h11M9 12h11M9 17.5h11" }], ["path", { d: "M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" }]],
   check: [["path", { d: "M4.5 12.5 9.5 17.5 19.5 6.5" }]],
+  settings: [["path", { d: "M4 7h9M19 7h1M4 12h1M11 12h9M4 17h9M19 17h1" }], ["circle", { cx: 16, cy: 7, r: 2.5 }], ["circle", { cx: 8, cy: 12, r: 2.5 }], ["circle", { cx: 16, cy: 17, r: 2.5 }]],
   target: [["circle", { cx: 12, cy: 12, r: 8.5 }], ["circle", { cx: 12, cy: 12, r: 4.5 }], ["path", { d: "M12 12h.01" }]],
 };
 const STATUS_SHAPES = {
@@ -108,7 +110,13 @@ function lessonMeter(lessons) {
     ...lessons.map((l) => el("span", { class: l.mark === "new" ? "" : l.mark })));
 }
 
+function closeSettings() {         // the rest of it: settings.js
+  const window_ = document.getElementById("settings");
+  if (window_.open) window_.close();
+}
+
 function showTab(name) {
+  closeSettings();
   const lab = document.getElementById("lab");
   if (name === "lab" && !lab.getAttribute("src")) setLabSrc(BASE + "lab");
   const views = { home: document.getElementById("home"), lab, lectures: document.getElementById("lectures") };
@@ -479,6 +487,11 @@ async function runCheck(lesson) {
   load();
 }
 
+const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();   // of tokens.css
+const termTheme = () => ({ background: token("--term-bg"), foreground: token("--term-fg"), cursor: token("--term-cursor"),
+                           selectionBackground: token("--term-select") });
+window.addEventListener("themechange", () => { if (term) term.options.theme = termTheme(); });
+
 async function runInTerminal(cmd, arg) {
   const label = ["adcs-academy", cmd, arg].filter(Boolean).join(" ");
   if (!(await showPanel(cmd, label))) return;
@@ -506,10 +519,7 @@ async function runInTerminal(cmd, arg) {
     return;
   }
   termName = r.name;
-  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  term = new window.Terminal({ convertEol: true, fontSize: 14, cursorBlink: true, fontFamily: token("--font-mono"),
-    theme: { background: token("--term-bg"), foreground: token("--term-fg"), cursor: token("--term-cursor"),
-             selectionBackground: token("--term-select") } });
+  term = new window.Terminal({ convertEol: true, fontSize: 14, cursorBlink: true, fontFamily: token("--font-mono"), theme: termTheme() });
   fit = new window.FitAddon.FitAddon();
   term.loadAddon(fit);
   term.open(box);
@@ -558,7 +568,7 @@ window.addEventListener("resize", () => { if (fit && term) fit.fit(); });
 // only leaves it (see runInTerminal).
 document.addEventListener("keydown", (ev) => {
   if (ev.key !== "Escape" || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey) return;
-  if (document.getElementById("confirm").open || document.getElementById("panel").hidden) return;
+  if (document.querySelector("dialog[open]") || document.getElementById("panel").hidden) return;
   ev.preventDefault();
   hidePanel();
 });
@@ -871,7 +881,8 @@ let overview = null;   // the last /adcs-academy/api/overview answer
 // Kept in the course folder (/adcs-academy/api/prefs): the page's localStorage is new at each start.
 
 let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [], help_open: false,
-              panel_h: null, tree_w: null, help_w: null, subtitles: false };
+              panel_h: null, tree_w: null, help_w: null, subtitles: false, theme: "system", lab_theme: "system",
+              lecture_speed: 1, review_limit: 15, update_check: true };
 
 function savePref(key, value) {
   prefs[key] = value;
@@ -999,7 +1010,7 @@ document.getElementById("lab").addEventListener("load", () => {
     const app = labApp();
     if (app || ++tries * TIMING.labStartPollMs > TIMING.labStartLimitMs) {
       clearInterval(wait);
-      if (app) followLab(app);
+      if (app) { followLab(app); themeLab(); }
       Promise.resolve(app && app.restored).then(labStarted, labStarted);
     }
   }, TIMING.labStartPollMs);
@@ -1116,6 +1127,10 @@ function openFromTree(mod, l) {
   if (action) action.focus();
 }
 
+// A lesson in the course tree: the title, and what is known about its lecture on a line below.
+const treeMark = (id, offline) => [prefs.lectures_watched.includes(id) ? "✓ watched" : "", offline ? "offline" : ""].filter(Boolean).join(" · ");
+const treeName = (title, mark) => el("span", { class: "tree-name" }, title, mark ? el("span", { class: "small mark" }, " " + mark) : null);
+
 function renderTree() {
   const list = document.getElementById("tree-list");
   if (!overview) return;
@@ -1138,9 +1153,7 @@ function renderTree() {
     const lessons = open ? el("ul", { class: "tree-lessons" }, ...m.lessons.map((l) => {
       const known = lectures && lectureMarks;
       const mark = known
-        ? (lectureMarks[l.id] ? [prefs.lectures_watched.includes(l.id) ? " · ✓ watched" : "",
-                                 lectureMarks[l.id].downloaded ? " · offline" : ""].join("")
-                              : " · no lecture")
+        ? (lectureMarks[l.id] ? treeMark(l.id, lectureMarks[l.id].downloaded) : "no lecture")
         : "";
       return el("li", {}, el("button", {
         type: "button", class: "tree-lesson", "data-id": l.id,
@@ -1148,7 +1161,7 @@ function renderTree() {
         disabled: known && !lectureMarks[l.id] ? "" : null,
         onclick: () => openFromTree(m, l),
       }, statusMark(l), " ", el("span", { class: "tree-id" }, l.id.split(".")[1]), " ",
-         l.title, mark ? el("span", { class: "small mark" }, mark) : null));
+         treeName(l.title, mark)));
     })) : null;
     return el("li", { class: "tree-module" }, head, lessons);
   }), ...series(false));
@@ -1168,11 +1181,10 @@ function seriesItem(group, here) {
   }, el("span", { class: "tree-id" }, group.id), " ", el("span", { class: "tree-title" }, group.title),
      el("span", { class: "tree-meta muted small" }, watched + "/" + group.lectures.length + " watched"));
   const videos = open ? el("ul", { class: "tree-lessons" }, ...group.lectures.map((l) => {
-    const mark = [prefs.lectures_watched.includes(l.id) ? " · ✓ watched" : "", l.downloaded ? " · offline" : ""].join("");
     return el("li", {}, el("button", {
       type: "button", class: "tree-lesson", "data-id": l.id, "aria-current": l.id === here ? "location" : null,
       onclick: () => openLecture(l.id),
-    }, el("span", { class: "tree-id" }, l.id.split(".")[1]), " ", l.title, mark ? el("span", { class: "small mark" }, mark) : null));
+    }, el("span", { class: "tree-id" }, l.id.split(".")[1]), " ", treeName(l.title, treeMark(l.id, l.downloaded))));
   })) : null;
   return el("li", { class: "tree-module" }, head, videos);
 }
@@ -1362,7 +1374,7 @@ async function openLecture(id) {
   document.getElementById("subtitles").hidden = !d.subtitles;
   showSubtitles();
   video.hidden = false;
-  video.playbackRate = Number(document.getElementById("speed").value);
+  showSpeed();
   // The position lives in the course folder (prefs): localStorage is new at each app start.
   const saved = prefs.lecture_positions[d.id] || 0;
   let lastSave = 0;
@@ -1504,15 +1516,30 @@ function showDownloadState(d) {
 }
 
 document.getElementById("all-lectures").addEventListener("click", closeLecture);
+// The speed of the lectures: one setting, here and in Settings, kept for the next video.
+const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+document.getElementById("speed").append(...SPEEDS.map((s) => el("option", {}, String(s))));
+
+function showSpeed() {
+  document.getElementById("speed").value = String(prefs.lecture_speed);
+  const video = document.getElementById("video");
+  video.defaultPlaybackRate = video.playbackRate = prefs.lecture_speed;
+}
+
 document.getElementById("speed").addEventListener("change", (ev) => {
-  document.getElementById("video").playbackRate = Number(ev.target.value);
+  savePref("lecture_speed", Number(ev.target.value));
+  showSpeed();
 });
 
 // A newer desktop app? (Only the desktop app checks: adcs_academy/app/updates.py.)
 async function checkUpdate() {
   let u;
   try { u = await call("update"); } catch (e) { return; }
-  if (!u.enabled || !u.newer) return;
+  if (u.enabled) showUpdate(u);
+}
+
+function showUpdate(u) {
+  if (!u.newer) return;
   const box = document.getElementById("update");
   // In the desktop app, the app opens this link in the system browser.
   box.replaceChildren("ADCS Academy " + u.latest + " is out (you have " + u.current + "). ",
@@ -1546,6 +1573,7 @@ window.academyBeforeClose = async () => {
 // or F1, opens a panel on the right. It shows the part for the current tab first.
 
 function showHelp(open) {
+  if (open) closeSettings();
   const help = document.getElementById("help");
   help.hidden = !open;
   document.body.classList.toggle("help-open", open);
@@ -1739,6 +1767,7 @@ call("prefs").then((p) => {
   showModule();
   if (prefs.help_open) showHelp(true);
   if (tauri && p.zoom !== 1) setZoom(p.zoom, false);
+  showSpeed();
 }).catch(() => {});
 
 // Shortcuts for frequent actions (UX-20): Alt+1/2/3 views, Ctrl+Shift+Enter Check the current
@@ -1767,6 +1796,7 @@ window.academyMenu = (cmd) => {
   else if (cmd === "zoom-in" && tauri) setZoom(zoomStep(1), true);
   else if (cmd === "zoom-out" && tauri) setZoom(zoomStep(-1), true);
   else if (cmd === "zoom-reset" && tauri) setZoom(1, true);
+  else if (cmd === "settings") openSettings();
   else if (cmd === "help") showHelp(document.getElementById("help").hidden);
 };
 document.getElementById("lab").addEventListener("load", (ev) => {

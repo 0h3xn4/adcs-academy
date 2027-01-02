@@ -108,6 +108,40 @@ In the phone app, use Progress, "Save progress to a file".
 **How do I start again from zero?**
 See [start again from zero](setup-details.md#start-again-from-zero).
 
+## Settings
+
+**Where are the settings?**
+In the desktop app: the Settings button at the top right, File > Settings, or
+Ctrl and the comma key. In the phone app: the settings button at the top
+right. A change works at once, and the app keeps it.
+
+**What can I change?**
+
+| Setting | Desktop app | Phone app |
+| --- | --- | --- |
+| Theme: as the computer or phone, light, or dark | yes, JupyterLab too | yes |
+| Text size | yes | yes |
+| Size of the code in the editor | in JupyterLab's own settings | yes |
+| Speed and subtitles of the lectures | yes | yes |
+| Keep all lectures offline, or delete them | yes | not needed: they are all in the app |
+| Problems in one review (5 to 30, or all) | yes | yes |
+| Weekly goal | yes | yes |
+| Keep the screen on while you learn | no | yes |
+| Open the course folder | yes | no |
+| Look for new versions | yes | no |
+
+<p>
+<img src="img/screenshots/desktop-settings.png" alt="The settings of the desktop app" width="480">
+<img src="img/screenshots/phone-settings.png" alt="The settings of the phone app" width="186">
+</p>
+
+"Reset settings" sets them back. It does not touch your progress, your goal
+or your files.
+
+**Does the desktop app need the network?**
+Only for the videos that you did not save, and once a day to look for a new
+version. You can turn that off in the settings.
+
 ## Something is wrong
 
 **The installation does not work.**
